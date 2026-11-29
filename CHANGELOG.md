@@ -4,6 +4,15 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## Unreleased
+
+### Changed
+
+- Controls are 44 px with a mouse and 48 px on touch (`min-h-control`), the
+  default button 48/52 and the buy button 52/56, up 4 px each, to match the
+  one scale in @levuche/kit 0.3 (look A). Apps that import both get the
+  same heights whichever stylesheet comes last.
+
 ## 0.6.0 (2026-11-29)
 
 Editing blocks in place in the page editor: typing on a block's words, and

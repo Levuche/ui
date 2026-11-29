@@ -789,9 +789,9 @@ resizes every block and the pages stay compact on a phone, tablet or desktop.
 
 | Preset                      | Size                                  | Used for                      |
 | --------------------------- | ------------------------------------- | ----------------------------- |
-| `min-h-control`             | 40 px with a mouse, 44 px on touch    | small buttons, inputs         |
-| `min-h-control-md`          | 44 px, 48 px on touch                 | the default button            |
-| `min-h-control-lg`          | 48 px, 52 px on touch                 | the buy button                |
+| `min-h-control`             | 44 px with a mouse, 48 px on touch    | small buttons, inputs         |
+| `min-h-control-md`          | 48 px, 52 px on touch                 | the default button            |
+| `min-h-control-lg`          | 52 px, 56 px on touch                 | the buy button                |
 | `max-w-site`                | 420 px, 576 px from a tablet up       | a creator page's column       |
 | `max-w-site-wide`           | 640 px, 768 px from a tablet up       | a wider column, for grids     |
 | `text-xs` to `text-2xl`     | Tailwind's type scale (12–24 px)      | all text; body is `text-base` |

@@ -60,9 +60,11 @@
  *
  * Controls are smaller with a mouse and grow on touch screens, where a thumb
  * needs about 44 px:
- *   control     40 px, 44 px on touch   (small buttons, inputs)
- *   control-md  44 px, 48 px on touch   (the default button)
- *   control-lg  48 px, 52 px on touch   (the buy button)
+ *   control     44 px, 48 px on touch   (small buttons, inputs)
+ *   control-md  48 px, 52 px on touch   (the default button)
+ *   control-lg  52 px, 56 px on touch   (the buy button)
+ * These match @levuche/kit (0.3 and up), which sets the same names; an app
+ * that imports both gets one value either way.
  * Widths grow once the screen is a tablet or wider (48rem, 768 px), so a page
  * fills a phone and reads as a comfortable column on a tablet or desktop:
  *   site       420 px, 576 px from a tablet up   (a creator page's column)
@@ -71,17 +73,17 @@
  * own page widths (max-w-page and so on).
  */
 :root {
-  --levuche-control: 2.5rem;
-  --levuche-control-md: 2.75rem;
-  --levuche-control-lg: 3rem;
+  --levuche-control: 2.75rem;
+  --levuche-control-md: 3rem;
+  --levuche-control-lg: 3.25rem;
   --levuche-site: 26.25rem;
   --levuche-site-wide: 40rem;
 }
 @media (pointer: coarse) {
   :root {
-    --levuche-control: 2.75rem;
-    --levuche-control-md: 3rem;
-    --levuche-control-lg: 3.25rem;
+    --levuche-control: 3rem;
+    --levuche-control-md: 3.25rem;
+    --levuche-control-lg: 3.5rem;
   }
 }
 @media (min-width: 48rem) {
