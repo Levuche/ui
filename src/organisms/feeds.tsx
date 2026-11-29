@@ -690,7 +690,7 @@ export function NowPlaying({
       <span className="flex min-w-0 flex-col">
         <span
           {...editable(`labels.${kind}`)}
-          className="text-site-text-2 text-xs font-semibold tracking-wide uppercase"
+          className="text-site-text-2 text-xs font-semibold"
         >
           {words[kind]}
         </span>

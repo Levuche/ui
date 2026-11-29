@@ -62,7 +62,7 @@ export function LogoMarquee({
     <div className="flex w-full items-center gap-2">
       <div
         ref={view}
-        className="group min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)] motion-reduce:[mask-image:none]"
+        className="group mask-fade-x min-w-0 flex-1 overflow-hidden motion-reduce:[mask-image:none]"
       >
         <ul
           ref={list}
