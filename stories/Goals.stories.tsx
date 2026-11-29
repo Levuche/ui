@@ -207,7 +207,8 @@ export const OnTheAccent: Story = {
     await expect(getComputedStyle(fill).backgroundColor).not.toBe(
       getComputedStyle(block).backgroundColor
     );
-    await expect(fill.style.width).toBe('50%');
+    // The fill is full width, slid back by what's left (50% of the goal).
+    await expect(fill.style.getPropertyValue('--progress-gap')).toBe('50%');
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     await expect(getComputedStyle(fill).transitionDuration).toBe(
       still ? '0s' : '0.5s'

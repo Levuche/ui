@@ -108,6 +108,23 @@ PR; `storybook.levuche.com` follows `dev`.
 ## Pitfalls
 
 - Opacity on text fails contrast on strong tones; use the full "on" colour.
+- Focus rings never transition: they show at once. Don't transition the
+  property `:focus-visible` sets (`outline`) for a hover; draw the hover
+  another way (`BlockFrame`'s dashed hover line is a `::before` faded with
+  opacity).
+- Name what a transition animates (`transition-colors`, `-opacity`,
+  `-transform`, `transition-[width,background-color]`), never
+  `transition-all`, behind `motion-safe:`. Prefer a transform to `width`;
+  the progress bar slides a full-width fill (`translate`, clipped by the
+  track) so its rounded end keeps its shape, which `scaleX` would squash.
+- Decorative `<svg>` gets `aria-hidden="true"` (and `focusable="false"`),
+  written as plain attributes so linters see them; a named one gets
+  `role="img"` and `aria-label` (the icons' `title` prop does this).
+- Small labels are sentence case: no `uppercase` or `tracking-*` on them.
+  Capitals only where a creator picks them (`case: 'upper'` in name
+  style).
+- No literal colours in arbitrary classes, masks included: fades at a
+  row's ends use the `mask-fade-x` utility from `tokens.css`.
 - Hydration: fixed locale until hydrated; no clock in calendar links; keep
   `updatedAt` off markup.
 - Never raw `<a href>` with creator input (`/\evil.com` once passed).

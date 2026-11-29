@@ -593,6 +593,20 @@
   --color-site-on-field: var(--site-on-field, var(--site-text));
 }
 /*
+ * Fades a scrolling row out at both ends (LogoStrip, TextStrip). A mask only
+ * reads alpha, so black here is "fully shown", not a colour. --mask-fade is
+ * how far in each fade reaches: 10% unless a row sets its own.
+ */
+@utility mask-fade-x {
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 var(--mask-fade, 10%),
+    #000 calc(100% - var(--mask-fade, 10%)),
+    transparent
+  );
+}
+/*
  * LogoStrip's scrolling row: the list is drawn twice and moves by half, to
  * the left, or to the right in a right-to-left script (--marquee-to).
  */
@@ -768,9 +782,22 @@
   --block-frame-shadow: 0 6px 16px rgba(20, 21, 74, 0.28);
   --block-frame-button: 2rem;
   border-radius: 14px;
-  outline: 2px dashed transparent;
-  outline-offset: 6px;
-  transition: outline-color 120ms ease;
+}
+/*
+ * The dashed line under a pointer is its own layer, faded with opacity, so
+ * the focus ring (the outline below) never transitions and shows at once.
+ * It sits where the outline does: 6px out, 2px wide, corners following.
+ */
+[data-block-frame]::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border: 2px dashed
+    color-mix(in oklab, var(--block-frame-line) 55%, transparent);
+  border-radius: 22px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
 }
 @media (pointer: coarse) {
   [data-block-frame] {
@@ -781,12 +808,8 @@
   outline: none;
 }
 @media (hover: hover) {
-  [data-block-frame]:hover {
-    outline-color: color-mix(
-      in oklab,
-      var(--block-frame-line) 55%,
-      transparent
-    );
+  [data-block-frame]:hover::before {
+    opacity: 1;
   }
 }
 [data-block-frame]:focus-visible,
@@ -911,7 +934,7 @@
   bottom: -0.75rem;
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-block-frame],
+  [data-block-frame]::before,
   [data-block-frame-bar],
   [data-block-frame-add] {
     transition: none;
