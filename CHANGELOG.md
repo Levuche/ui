@@ -4,6 +4,13 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## Unreleased
+
+### Fixed
+
+- `CreatorFooter` with no `links` draws no empty "Site policies"
+  navigation, and the credit keeps its place at the end of the row.
+
 ## 0.6.0 (2026-11-29)
 
 Editing blocks in place in the page editor: typing on a block's words, and
