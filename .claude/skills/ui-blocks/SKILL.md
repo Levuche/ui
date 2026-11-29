@@ -1,0 +1,130 @@
+---
+name: ui-blocks
+description: Building or changing a creator block in @levuche/ui - atomic layers, the registry and settings model, settings-check, the 17 rules every block follows (Block root, tokens, words in six languages, SiteLink, headings, motion, live regions, privacy, accessibility, tracking, selling, forms, edit marks, bad input), look props and size presets, the edit-in-place contract (PreviewMode, EditMode, BlockFrame), stories and tests, and releasing ui. Use before adding or changing any block, molecule, atom, setting, token in ui, or Storybook story.
+---
+
+# ui blocks
+
+README "Adding a block", `.github/CONTRIBUTING.md` and the PR template are
+the rules; this is the working summary. Tokens: `levuche-design-system`.
+Tests: `testing`. Releases: `levuche-release`.
+
+## Layout
+
+`src/system/` (data and functions) → `atoms/` → `molecules/` →
+`organisms/` (blocks) → `templates/` (`SitePage`, `SiteGrid`). Each level
+imports only lower ones; ESLint enforces it ("… can't use …: it sits higher
+up"). Public API `src/index.ts`; `src/tokens.css`; gallery `gallery/` (e2e),
+`stories/`, `e2e/`. Ships TypeScript source, no build.
+
+## The registry and settings
+
+- `src/system/registry.ts` `BLOCKS` is the truth (id, component, grid kind,
+  group, client, pack, summary, settings, appOnly, privacy, accessibility).
+  Packs `core` (free), `growth`, `media`, `feeds`, `developer`.
+- Settings (`src/system/settings.ts`): text, longText, link, toggle,
+  choice, number, colour, dateTime, picture, list, group, words, product.
+  Flags `required`, `slow`, `main` (≤1 link per block), `forApp`, `icon`.
+  `LOOK_SETTINGS` are shared by every block.
+- `src/settings-check.ts` (runs in `npm run typecheck`) fails when a prop is
+  missing from settings/appOnly, a field type doesn't fit, or choice options
+  differ from the prop's union. Read the `never` message: it names
+  `Block.prop` and why.
+
+## The rules every block follows
+
+1. In `src/organisms/` on `<Block name="<registry-id>">`, taking
+   `BlockRootProps`; writes its own `data-block`.
+2. Atoms and molecules before new markup. `--site-*` tokens only;
+   `rounded-block`, `p-block`, `gap-block-gap`, `min-h-control*` for
+   anything tapped.
+3. Every visitor word in a `labels` prop; English in
+   `src/system/words/en.ts`, same keys in de, es, fr, hi, pt; read with
+   `usePageWords(group, labels)`. Words settings get no English default.
+   Numbers and dates with `usePageLocale`.
+4. Links only through `SiteLink` (unsafe hrefs render as text); creator
+   text parsed to data (`parseRichText`), never HTML.
+5. `'use client'` only for state or effects. Client blocks that load
+   another site, open a pop-up or play check `usePreviewMode()` and don't.
+6. Titles are headings: `h3` by default, `headingAs` in `appOnly`; nested
+   titles via `subHeading(level)`.
+7. Nothing loops forever without a pause button (`<MotionToggle>`, WCAG
+   2.2.2). Exactly 3 endless movers today; adding one means changing that
+   count on purpose. Everything stills under reduced motion.
+8. Status lines (live regions) exist in the DOM from the start.
+9. Privacy note per entry (`LOADS_NOTHING`, `SERVER_FETCHED`,
+   `SENDS_ON_SUBMIT`, or services + cookies + reason). Anything loading
+   another site lists the service and takes `consent`; players load only on
+   press.
+10. Accessibility note per entry, matching behaviour.
+11. Blocks never fetch: live data comes in as `LiveProps` from the app.
+12. Tracking: `data-action` on presses that matter (on the **form** for a
+    submit), names `^[a-z][a-z0-9_]{0,39}$`, no personal data.
+13. Selling: `sell` data only, no SDK, Stripe or keys in ui.
+14. Forms: `status` idle/sending/sent/error, disabled button with spinner
+    while sending, result announced.
+15. Mark every creator-set visible part with `editable(path, kind)`.
+16. Survive bad settings: empty lists, unreadable dates, unknown time
+    zones, NaN, broken emoji.
+17. Register it: `BLOCKS`, `src/index.ts`, `gallery/gallery.tsx`,
+    `stories/<Block>.stories.tsx` with a play function and the sample page,
+    `e2e/blocks.spec.ts`, its labels group in `e2e/words.spec.ts`, README
+    "What's in it", CHANGELOG under Unreleased.
+
+## Look and size
+
+Look props write data attributes: `data-block-size` sm/md/lg (pad, gap,
+title, text), `data-radius`, `data-tone` (surface, muted, inset, accent,
+band, notice, outline, plain), `data-hover`, `data-cards` on the page.
+Controls `min-h-control` 40/44, `-md` 44/48, `-lg` 48/52 (same names as
+kit; change both). `src/system/cn.ts` must know every custom utility.
+Theme: `SiteTheme`, `isSafeColor`, `contrastIssues`, `fixContrast`; looks
+`SITE_LOOKS`; languages en, hi, es, de, fr, pt; RTL via logical start/end.
+Grid: `SiteGrid` 10 columns, tablet ≥42rem, desktop ≥56rem measured on the
+page.
+
+## Editing in place
+
+- `PreviewMode`: links, submits, players, pop-ups do nothing; guards attach
+  in a **layout effect** so the first click is stopped too (#104).
+- `EditMode onEdit onPick readValue`: parts marked with `editable(path,
+kind)` (`text`, `longText` typed in place; `link`, `picture`, `setting`
+  picked). Paths are setting names (`links.0.label`). Shared molecules take
+  an `edit` prop. Hidden parts carry no marks. `edit.spec.ts` checks every
+  visible part is marked (`NOT_IN_PLACE` lists the one exception).
+- `BlockFrame`: one per block from the editor (select, move, drop,
+  duplicate, settings, delete, add); a button shows only if its callback is
+  given; uses kit `--lv-*` colours. Blocks never add their own editor
+  buttons.
+
+## Checking
+
+`npm run check && npm run build`, `npm run test:e2e`,
+`npm run test:stories`. Quick loop without a browser:
+`npx playwright test --project=desktop`. Every setting must visibly change
+the HTML (or go in `BROWSER_ONLY` with a story test). Storybook preview per
+PR; `storybook.levuche.com` follows `dev`.
+
+## Pitfalls
+
+- Opacity on text fails contrast on strong tones; use the full "on" colour.
+- Hydration: fixed locale until hydrated; no clock in calendar links; keep
+  `updatedAt` off markup.
+- Never raw `<a href>` with creator input (`/\evil.com` once passed).
+- Screenshot checks live on the unmerged `feature/screenshot-checks`
+  branch; references must be made on CI's Linux runner.
+- Apps install ui by tag, never `#dev`. 0.6.0 is the first tag with
+  `EditMode` and `BlockFrame`, which the app took from `#dev`; it repins to
+  `#v0.6.0` (see `levuche-release`).
+- Check the registry for an existing block before adding one: `QuoteBlock`
+  (`quote-block`) and `Testimonials` already show quotes.
+- The shared look already has `align` (start, centre, end). Check it covers
+  the need before adding a block's own alignment (`tileAlign` on links is
+  the one example), or the panel shows two alignment settings.
+- `system/` can't import from `organisms/`, so a block's choice options are
+  written inline in the registry; `settings-check` keeps them in step with
+  the prop's union.
+
+## When you learn something
+
+Add it here in the same PR (see `levuche-skills`).
