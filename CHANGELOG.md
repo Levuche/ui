@@ -4,7 +4,10 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
-## Unreleased
+## 0.6.0 (2026-11-29)
+
+Editing blocks in place in the page editor: typing on a block's words, and
+one frame around every block with its buttons.
 
 ### Added
 
@@ -22,6 +25,15 @@ change when it moves to that version.
   buttons to drag, move, duplicate, set and delete it, and to add a block
   below, with keyboard shortcuts. One frame serves every block, so no
   block adds buttons of its own; the editor keeps the list of blocks.
+
+### An app must change
+
+- Nothing is required. The edit-mode and frame styles are in
+  `tokens.css`, which apps already import. An app whose own CSS or tests
+  find a block's words by their element should check them, since some
+  blocks wrap a setting's words in one more `span`.
+- An app that pinned `#dev` to get `EditMode` and `BlockFrame` (the app,
+  since app#74) moves to `github:Levuche/ui#v0.6.0`.
 
 ## 0.5.0 (2026-11-27)
 

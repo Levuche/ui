@@ -46,10 +46,8 @@ For a developer, or an AI agent, picking this repository up cold:
    "Branches and releases"), with a CHANGELOG line under Unreleased. Only a
    maintainer approves, merges and pushes tags.
 
-Work in flight: the block review (#93, done in #95; the rest in #96), the
-0.4.0 release (#94, waits for a maintainer's go) and screenshot checks for
-every story (#12, paused to a later release; pull request #56 is for
-reference only and is never merged).
+Work in flight: screenshot checks for every story (#12, paused to a later
+release; pull request #56 is for reference only and is never merged).
 
 ## Use it in a Levuche app
 
@@ -57,7 +55,7 @@ Install a released version straight from GitHub (no npm account or token
 needed):
 
 ```bash
-npm install github:Levuche/ui#v0.5.0
+npm install github:Levuche/ui#v0.6.0
 ```
 
 The package ships TypeScript source. In a Next.js app:
@@ -1189,7 +1187,9 @@ The same flow as Levuche/website:
    `docs/`, `ci/`, `hotfix/`).
 2. Open a pull request into `dev`. CI runs the checks and the end-to-end
    tests. Someone other than the author approves; squash and merge.
-3. Release: bump `version` in `package.json` in a pull request into `dev`,
+3. Release: bump `version` in `package.json` and `package-lock.json` in a
+   pull request into `dev` (`chore/release-x.y.z`), and point the install
+   lines here and in `stories/docs/GettingStarted.mdx` at the new tag,
    then open a pull request from `dev` into `main` and merge it with a merge
    commit. Tag that commit on `main` (`git tag v0.2.0 && git push origin
 v0.2.0`). The release pull request into `dev` also turns `CHANGELOG.md`'s
