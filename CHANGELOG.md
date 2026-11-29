@@ -26,6 +26,11 @@ change when it moves to that version.
   both ends (`--mask-fade` sets how far in, 10% unless set); the logo and
   text strips use it.
 
+### Fixed
+
+- `CreatorFooter` with no `links` draws no empty "Site policies"
+  navigation, and the credit keeps its place at the end of the row.
+
 ## 0.6.0 (2026-11-29)
 
 Editing blocks in place in the page editor: typing on a block's words, and

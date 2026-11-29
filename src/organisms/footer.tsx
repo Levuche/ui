@@ -24,6 +24,8 @@ export function CreatorFooter({
   const own = usePageWords('props');
   const label = labelProp === undefined ? own.policies : labelProp;
   const credit = creditProp === undefined ? own.madeWith : creditProp;
+  // Without links the credit keeps its place at the end of the row.
+  const alone = links.length === 0;
   return (
     <Block
       as="footer"
@@ -35,31 +37,37 @@ export function CreatorFooter({
         root.className
       )}
     >
-      <nav aria-label={label} className="flex flex-wrap gap-3">
-        {links.map((link, i) => (
-          <SiteLink
-            key={`${link.label} ${link.href}`}
-            href={link.href}
-            {...editable(editPath('links', i, 'href'), 'link')}
-            className="text-site-link"
-          >
-            <span {...editable(editPath('links', i, 'label'))}>
-              {link.label}
-            </span>
-          </SiteLink>
-        ))}
-      </nav>
+      {/* No links, no navigation: an empty landmark only adds noise for
+          screen readers. */}
+      {links.length > 0 ? (
+        <nav aria-label={label} className="flex flex-wrap gap-3">
+          {links.map((link, i) => (
+            <SiteLink
+              key={`${link.label} ${link.href}`}
+              href={link.href}
+              {...editable(editPath('links', i, 'href'), 'link')}
+              className="text-site-link"
+            >
+              <span {...editable(editPath('links', i, 'label'))}>
+                {link.label}
+              </span>
+            </SiteLink>
+          ))}
+        </nav>
+      ) : null}
       {credit ? (
         creditHref ? (
           <SiteLink
             href={creditHref}
             {...editable('creditHref', 'link')}
-            className="text-site-text-2"
+            className={cn('text-site-text-2', alone && 'ms-auto')}
           >
             <span {...editable('credit')}>{credit}</span>
           </SiteLink>
         ) : (
-          <span {...editable('credit')}>{credit}</span>
+          <span {...editable('credit')} className={cn(alone && 'ms-auto')}>
+            {credit}
+          </span>
         )
       ) : null}
     </Block>
