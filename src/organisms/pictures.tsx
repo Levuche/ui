@@ -201,7 +201,7 @@ export function LogoStrip({
       {title ? (
         <Heading
           {...editable('title')}
-          className="text-site-text-2 m-0 text-xs font-bold tracking-wide uppercase"
+          className="text-site-text-2 m-0 text-xs font-bold"
         >
           {title}
         </Heading>

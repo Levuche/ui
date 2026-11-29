@@ -348,7 +348,7 @@ export function ImageCarousel({
                   <span
                     aria-hidden
                     className={cn(
-                      'block size-2 rounded-full transition-all motion-reduce:transition-none',
+                      'block size-2 rounded-full motion-safe:transition-[width,background-color]',
                       i === current
                         ? 'bg-site-button w-5'
                         : 'bg-site-border group-hover:bg-site-text-2'

@@ -6,6 +6,22 @@ change when it moves to that version.
 
 ## Unreleased
 
+### Changed
+
+- Small labels are in sentence case, no longer capitals with wide letter
+  spacing: `Eyebrow` (and so every `ItemHead` eyebrow), the event card's
+  month, Now playing's kind ("Listening to") and the logo strip's title.
+  Same size, weight and colour. A creator's own "capitals" choice for a
+  name or heading is unchanged.
+- The page editor's keyboard ring on a block (`BlockFrame`) shows at once;
+  only the dashed line under a pointer still fades in.
+- The progress bar's fill and the carousel's dots animate only what moves
+  (a transform, and the dot's width and colour), and still only for
+  visitors who haven't asked for less motion.
+- `mask-fade-x`, a utility in `tokens.css`, fades a scrolling row out at
+  both ends (`--mask-fade` sets how far in, 10% unless set); the logo and
+  text strips use it.
+
 ### Fixed
 
 - `CreatorFooter` with no `links` draws no empty "Site policies"
