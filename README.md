@@ -1113,7 +1113,7 @@ The gallery (`gallery/`) shows every block in three themes: the sample
 creator's light and dark, and a creator's own colours, corners, button shape
 and font. The end-to-end tests (`e2e/`) open it in Chromium, at desktop and
 phone sizes, and check that each theme reaches every block, tap targets
-(40 px with a mouse, 44 px on touch), links to other sites opening in a new
+(44 px with a mouse, 48 px on touch), links to other sites opening in a new
 tab, the video loading only on play, the checkout's consent box, newsletter validation, no sideways
 scrolling, and accessibility with axe (WCAG 2.2 AA, no serious or critical
 problems). `e2e/theme.spec.ts` checks the YouTube address reader and that a
