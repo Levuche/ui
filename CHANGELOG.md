@@ -8,6 +8,10 @@ change when it moves to that version.
 
 ### Changed
 
+- Controls are 44 px with a mouse and 48 px on touch (`min-h-control`), the
+  default button 48/52 and the buy button 52/56, up 4 px each, to match the
+  one scale in @levuche/kit 0.3 (look A). Apps that import both get the
+  same heights whichever stylesheet comes last.
 - Small labels are in sentence case, no longer capitals with wide letter
   spacing: `Eyebrow` (and so every `ItemHead` eyebrow), the event card's
   month, Now playing's kind ("Listening to") and the logo strip's title.

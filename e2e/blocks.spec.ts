@@ -13,9 +13,9 @@ const THEMES = {
   custom: { scheme: 'light', accent: 'rgb(15, 118, 110)', hex: '#0f766e' },
 } as const;
 
-/** control: 44 px on a touch screen (the phone run), 40 px with a mouse. */
+/** control: 48 px on a touch screen (the phone run), 44 px with a mouse. */
 const tapMin = (page: Page) =>
-  page.evaluate(() => (matchMedia('(pointer: coarse)').matches ? 44 : 40));
+  page.evaluate(() => (matchMedia('(pointer: coarse)').matches ? 48 : 44));
 
 /**
  * The message a block's status line shows. The blocks keep an empty status
@@ -555,7 +555,7 @@ test('the page does not scroll sideways on any screen', async ({ page }) => {
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
-test('controls are 40 px with a mouse and grow to 44 px on touch', async ({
+test('controls are 44 px with a mouse and grow to 48 px on touch', async ({
   page,
 }) => {
   const coarse = await page.evaluate(
@@ -566,5 +566,5 @@ test('controls are 40 px with a mouse and grow to 44 px on touch', async ({
     .getByTestId('buttons')
     .getByRole('button', { name: 'Small', exact: true });
   const box = await small.boundingBox();
-  expect(box?.height).toBe(coarse ? 44 : 40);
+  expect(box?.height).toBe(coarse ? 48 : 44);
 });

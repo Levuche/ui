@@ -76,7 +76,7 @@ up"). Public API `src/index.ts`; `src/tokens.css`; gallery `gallery/` (e2e),
 Look props write data attributes: `data-block-size` sm/md/lg (pad, gap,
 title, text), `data-radius`, `data-tone` (surface, muted, inset, accent,
 band, notice, outline, plain), `data-hover`, `data-cards` on the page.
-Controls `min-h-control` 40/44, `-md` 44/48, `-lg` 48/52 (same names as
+Controls `min-h-control` 44/48, `-md` 48/52, `-lg` 52/56 (same names as
 kit; change both). `src/system/cn.ts` must know every custom utility.
 Theme: `SiteTheme`, `isSafeColor`, `contrastIssues`, `fixContrast`; looks
 `SITE_LOOKS`; languages en, hi, es, de, fr, pt; RTL via logical start/end.
