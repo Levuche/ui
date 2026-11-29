@@ -113,8 +113,9 @@ PR; `storybook.levuche.com` follows `dev`.
 - Never raw `<a href>` with creator input (`/\evil.com` once passed).
 - Screenshot checks live on the unmerged `feature/screenshot-checks`
   branch; references must be made on CI's Linux runner.
-- Apps install ui by tag. The app is on `#dev` until 0.6.0; cutting it is
-  outstanding.
+- Apps install ui by tag, never `#dev`. 0.6.0 is the first tag with
+  `EditMode` and `BlockFrame`, which the app took from `#dev`; it repins to
+  `#v0.6.0` (see `levuche-release`).
 - Check the registry for an existing block before adding one: `QuoteBlock`
   (`quote-block`) and `Testimonials` already show quotes.
 - The shared look already has `align` (start, centre, end). Check it covers
