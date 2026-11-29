@@ -115,6 +115,14 @@ PR; `storybook.levuche.com` follows `dev`.
   branch; references must be made on CI's Linux runner.
 - Apps install ui by tag. The app is on `#dev` until 0.6.0; cutting it is
   outstanding.
+- Check the registry for an existing block before adding one: `QuoteBlock`
+  (`quote-block`) and `Testimonials` already show quotes.
+- The shared look already has `align` (start, centre, end). Check it covers
+  the need before adding a block's own alignment (`tileAlign` on links is
+  the one example), or the panel shows two alignment settings.
+- `system/` can't import from `organisms/`, so a block's choice options are
+  written inline in the registry; `settings-check` keeps them in step with
+  the prop's union.
 
 ## When you learn something
 
