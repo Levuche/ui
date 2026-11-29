@@ -381,9 +381,7 @@ export function EventCard({
             aria-hidden
             className="bg-site-surface text-site-text border-site-border rounded-block-inner flex w-14 flex-none flex-col items-center border py-1.5 leading-none"
           >
-            <span className="text-xs font-bold tracking-wide uppercase">
-              {when.month}
-            </span>
+            <span className="text-xs font-bold">{when.month}</span>
             <span className="text-2xl font-bold tabular-nums">{when.day}</span>
           </span>
         ) : null}

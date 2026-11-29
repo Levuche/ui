@@ -22,9 +22,11 @@ function Svg({
       strokeWidth={2}
       strokeLinecap="round"
       strokeLinejoin="round"
-      {...(title
-        ? { role: 'img', 'aria-label': title }
-        : { 'aria-hidden': true, focusable: false })}
+      // Named when given a title; otherwise decorative and hidden.
+      role={title ? 'img' : undefined}
+      aria-label={title || undefined}
+      aria-hidden={title ? undefined : 'true'}
+      focusable={title ? undefined : 'false'}
       {...props}
     >
       {children}
