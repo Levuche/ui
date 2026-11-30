@@ -1949,7 +1949,7 @@ export const BLOCKS = [
         type: 'choice',
         options: ['band', 'tile'],
         optionLabels: {
-          band: 'The form in the block',
+          band: 'The form in the section',
           tile: 'A small tile with a button',
         },
         default: 'band',
@@ -2981,7 +2981,7 @@ export const BLOCKS = [
     group: 'text',
     client: false,
     pack: 'core',
-    summary: 'An empty gap or a thin line between blocks',
+    summary: 'An empty gap or a thin line between sections',
     settings: [
       {
         name: 'rows',

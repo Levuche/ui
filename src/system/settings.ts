@@ -392,7 +392,7 @@ export const PAGE_SETTINGS = [
     options: PAGE_LANGUAGES,
     optionLabels: PAGE_LANGUAGE_LABELS,
     default: 'en',
-    help: 'The words blocks write themselves, and their numbers and dates, follow it.',
+    help: 'The words sections write themselves, and their numbers and dates, follow it.',
   },
 ] as const satisfies readonly (SettingField & { name: keyof SiteTheme })[];
 
@@ -602,7 +602,7 @@ export const LOOK_SETTINGS = [
       tilt: 'Lean towards the pointer',
     },
     default: 'none',
-    help: 'A short loop once the block is on the page. Always still for visitors who ask for less motion.',
+    help: 'A short loop once the section is on the page. Always still for visitors who ask for less motion.',
     icon: 'eye',
   },
   {
@@ -625,7 +625,7 @@ export const LOOK_SETTINGS = [
     label: 'Own colours',
     type: 'group',
     fields: COLOUR_SETTINGS,
-    help: 'Over the page’s colours, for this block only.',
+    help: 'Over the page’s colours, for this section only.',
   },
   {
     name: 'font',

@@ -200,7 +200,7 @@ function PageEditor() {
                 {adding === block.id ? (
                   <div
                     role="group"
-                    aria-label="Add a block"
+                    aria-label="Add a section"
                     className="flex flex-wrap items-center gap-2 rounded-[14px] border-2 border-dashed p-3"
                     style={{ borderColor: KIT.border, fontFamily: KIT.font }}
                   >
@@ -404,15 +404,15 @@ export const EveryBlockOneFrame: Story = {
       );
     });
 
-    await step('Add a block below another', async () => {
+    await step('Add a section below another', async () => {
       const [profile] = frames(canvasElement, 'Profile');
       profile.focus();
       await userEvent.click(
         await within(profile).findByRole('button', {
-          name: 'Add a block below',
+          name: 'Add a section below',
         })
       );
-      const menu = canvas.getByRole('group', { name: 'Add a block' });
+      const menu = canvas.getByRole('group', { name: 'Add a section' });
       await userEvent.click(within(menu).getByRole('button', { name: 'Text' }));
       await expect(order(canvasElement)).toEqual([
         'Profile',

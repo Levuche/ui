@@ -96,6 +96,11 @@ kind)` (`text`, `longText` typed in place; `link`, `picture`, `setting`
   duplicate, settings, delete, add); a button shows only if its callback is
   given; uses kit `--lv-*` colours. Blocks never add their own editor
   buttons.
+- Words a creator reads (setting labels, help, summaries, `BLOCK_FRAME_LABELS`)
+  say **section**, never "block" (30 Nov 2026, app#94): creators call
+  them sections. Code, ids and comments keep "block". Check with
+  `grep -rnE "'[^']*\bblocks?\b[^']*'" src/system/registry.ts src/system/settings.ts src/system/block-frame.tsx`;
+  ids and comments in what it finds are fine.
 
 ## Checking
 
