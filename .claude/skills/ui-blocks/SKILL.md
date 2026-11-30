@@ -126,6 +126,11 @@ PR; `storybook.levuche.com` follows `dev`.
 
 ## Pitfalls
 
+- A block PR that was open while a rule for every block landed misses
+  that rule, and both PRs are green on their own: `PolicyPage` (#112)
+  and the blank-field rule (#113) merged apart and the empty-fields test
+  failed on `dev` until #114. Before a new block's PR merges, merge `dev`
+  in and rerun its tests.
 - Opacity on text fails contrast on strong tones; use the full "on" colour.
 - Focus rings never transition: they show at once. Don't transition the
   property `:focus-visible` sets (`outline`) for a hover; draw the hover
