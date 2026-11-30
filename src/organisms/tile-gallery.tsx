@@ -20,6 +20,7 @@ import {
 } from '../system/gallery';
 import { isSafeMediaSrc, type LinkBehavior } from '../system/href';
 import { columnSizes, type ImageSrc } from '../system/image';
+import { filled } from '../system/filled';
 
 /** One tile in a TileGallery: a picture, or a video the creator uploaded. */
 export type GalleryItem = LinkBehavior & {
@@ -101,7 +102,7 @@ export function TileGallery({
   const over = isOverCaption(captionStyle);
   return (
     <Block name="tile-gallery" defaults={{ tone: 'plain' }} {...root}>
-      {title ? (
+      {filled(title) ? (
         <Heading
           {...editable('title')}
           className="text-block-title m-0 font-bold"

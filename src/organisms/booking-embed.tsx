@@ -23,6 +23,7 @@ import {
   siteName,
   type ConsentLabels,
 } from '../system/privacy';
+import { filled } from '../system/filled';
 
 export type BookingEmbedLabels = {
   button: string;
@@ -153,9 +154,9 @@ export function BookingEmbed({
       : null;
   const [beforeTime, afterTime = ''] = words.nextFree.split('{time}');
   const facts =
-    duration || nextTime ? (
+    filled(duration) || nextTime ? (
       <ul className="text-site-text-2 m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-sm">
-        {duration ? (
+        {filled(duration) ? (
           <li className="inline-flex items-center gap-1.5">
             <ClockIcon size={16} className="flex-none" />
             <span className="sr-only">{words.length}: </span>

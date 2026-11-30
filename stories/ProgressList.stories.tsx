@@ -41,7 +41,10 @@ export const Skills: Story = {
     await expect(editing).toHaveAttribute('aria-valuetext', '75%');
     await expect(canvas.getByText('90%')).toBeVisible();
     await expect(bars(canvasElement)).toHaveLength(3);
-    await expect(editing.querySelector('span')!.style.width).toBe('75%');
+    // The fill is full width, slid back by the 25% that's left.
+    await expect(
+      editing.querySelector('span')!.style.getPropertyValue('--progress-gap')
+    ).toBe('25%');
   },
 };
 

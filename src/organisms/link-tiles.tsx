@@ -14,6 +14,7 @@ import type { LinkBehavior } from '../system/href';
 import { cssImageUrl, type ImageSrc } from '../system/image';
 import { WORDS_EN } from '../system/words/en';
 import { usePageWords } from '../system/page-words';
+import { filled } from '../system/filled';
 
 /*
  * Single links in their own shapes, each a block the creator places on the
@@ -77,7 +78,13 @@ export function LinkCard({
         imageAlt={imageAlt}
         favicon={favicon}
         look={look}
-        detail={detail ? <span {...editable('detail')}>{detail}</span> : detail}
+        detail={
+          filled(detail) ? (
+            <span {...editable('detail')}>{detail}</span>
+          ) : (
+            detail
+          )
+        }
         trailing={arrow ? 'arrow' : undefined}
         tileStyle={tileStyle}
         newTab={newTab}

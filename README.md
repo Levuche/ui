@@ -55,7 +55,7 @@ Install a released version straight from GitHub (no npm account or token
 needed):
 
 ```bash
-npm install github:Levuche/ui#v0.6.0
+npm install github:Levuche/ui#v0.7.0
 ```
 
 The package ships TypeScript source. In a Next.js app:
@@ -789,9 +789,9 @@ resizes every block and the pages stay compact on a phone, tablet or desktop.
 
 | Preset                      | Size                                  | Used for                      |
 | --------------------------- | ------------------------------------- | ----------------------------- |
-| `min-h-control`             | 40 px with a mouse, 44 px on touch    | small buttons, inputs         |
-| `min-h-control-md`          | 44 px, 48 px on touch                 | the default button            |
-| `min-h-control-lg`          | 48 px, 52 px on touch                 | the buy button                |
+| `min-h-control`             | 44 px with a mouse, 48 px on touch    | small buttons, inputs         |
+| `min-h-control-md`          | 48 px, 52 px on touch                 | the default button            |
+| `min-h-control-lg`          | 52 px, 56 px on touch                 | the buy button                |
 | `max-w-site`                | 420 px, 576 px from a tablet up       | a creator page's column       |
 | `max-w-site-wide`           | 640 px, 768 px from a tablet up       | a wider column, for grids     |
 | `text-xs` to `text-2xl`     | Tailwind's type scale (12–24 px)      | all text; body is `text-base` |
@@ -949,8 +949,13 @@ import { SiteGrid, type PageLayouts } from '@levuche/ui';
   first column (0 to 9) and row, and how many columns and rows it spans. It's
   the shape drag-and-drop grid editors read and write, so an editor's output
   can be saved as it is.
-- **Rows:** as many as the page needs. A row is at least 3rem (48 px) tall
-  and grows to fit what's in it, so nothing is ever cut off.
+- **Rows:** as many as the page needs. Each row is as tall as what's in
+  it: nothing is ever cut off, and a block with little in it (a profile
+  with only a name) leaves no empty space under it, however many rows it
+  spans: the space between rows is each block's bottom margin, not a row
+  gap, which would be added for every row spanned. A row is 3rem
+  (`GRID_ROW`) only in an editor's grid and in a `Spacer`; the heights in
+  `BLOCK_SIZES` guide an editor and never stretch a block on the page.
 - **Screens:** a tablet from 42rem (672 px) wide and a desktop from 56rem
   (896 px), measured on the page itself rather than the window, so a page in
   an editor's preview pane switches at the same sizes.
@@ -1007,7 +1012,7 @@ through `SiteLink`, and one that isn't safe shows as plain words.
 | Theme, look | `CreatorTheme`, `siteThemeStyle`, `isSafeColor`, `isSafeFont`, `contrastIssues`, `fixContrast`, `Block`, `withBlockLook`, `BlockLook`                                                                                                                                                                      |
 | Atoms       | `SiteButton`, `SiteLinkButton`, `SiteLink`, `SiteHeading`, `SiteText`, `Badge`, `Ribbon`, `Thumb`, `Avatar`, `SiteInput`, `Skeleton`, `ProgressBar`, icons                                                                                                                                                 |
 | Molecules   | `SiteSection`, `ItemHead`, `LinkTile`, `Price`, `Rating`, `CheckList`, `Field`, `EmailForm`, `CopyButton`, `PlayFrame`, `ConsentCover`, `SiteDialog`, `Segmented`, `ChoiceChips`, `CountUp`, `DaysLeft`, `StatList`, `Sparkline`, `LiveData`, `AudioBar`, `SellButton`, `MessageComposer`, `AddToCalendar` |
-| Page        | `SitePage`, `SiteGrid`, `CreatorFooter`, `MapCard`, `QrCode`, `TextStrip`                                                                                                                                                                                                                                  |
+| Page        | `SitePage`, `SiteGrid`, `CreatorFooter`, `PolicyPage`, `MapCard`, `QrCode`, `TextStrip`                                                                                                                                                                                                                    |
 | Profile     | `CreatorHeader`, `SocialIcons`, `SocialCard`, `SaveContact`, `LocalTime`                                                                                                                                                                                                                                   |
 | Links       | `ActionCard`, `LinkList`, `FeaturedLink`, `LockedLink`, `LinkCard`, `LogoTile`, `LinkChip`, `AppBadges`                                                                                                                                                                                                    |
 | Selling     | `FeaturedPack`, `PackRow`, `PackGrid`, `BuyButton`, `PackCheckout`, `CourseCard`, `PricingTable`, `CreditPack`, `SlotPicker`, `TopPicks`                                                                                                                                                                   |
@@ -1021,6 +1026,16 @@ through `SiteLink`, and one that isn't safe shows as plain words.
 
 `BLOCKS` in the registry lists every block with its group, so this table
 is a summary; the registry is the full list.
+
+`PolicyPage` draws one of a creator's policies (Privacy policy, Terms,
+Refunds…) as a page of its own in the page's look: the title as the
+page's `h1`, a description, "Last updated" with the date the version was
+published (read in UTC, in the page's language), and the text in the rich
+text format with `## ` and `### ` headings, which get ids so a link can
+point at a part. Text is read up to `POLICY_TEXT_MAX_LENGTH` (100,000
+characters). `pageName` and `backHref` add "Back to {name}". Headings in
+the rich text format come only with `parseRichText(text, { headings: true })`,
+so `##` typed in any other block stays as typed.
 
 `TextStrip` is a band of words that scrolls across (`items`, `speed` in
 seconds a pass, `direction` `start` or `end`, and a `separator`).
@@ -1113,7 +1128,7 @@ The gallery (`gallery/`) shows every block in three themes: the sample
 creator's light and dark, and a creator's own colours, corners, button shape
 and font. The end-to-end tests (`e2e/`) open it in Chromium, at desktop and
 phone sizes, and check that each theme reaches every block, tap targets
-(40 px with a mouse, 44 px on touch), links to other sites opening in a new
+(44 px with a mouse, 48 px on touch), links to other sites opening in a new
 tab, the video loading only on play, the checkout's consent box, newsletter validation, no sideways
 scrolling, and accessibility with axe (WCAG 2.2 AA, no serious or critical
 problems). `e2e/theme.spec.ts` checks the YouTube address reader and that a

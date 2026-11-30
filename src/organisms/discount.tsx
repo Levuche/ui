@@ -9,6 +9,7 @@ import {
 } from '../molecules/copy-button';
 import { usePageWords } from '../system/page-words';
 import { WORDS_EN } from '../system/words/en';
+import { filled } from '../system/filled';
 
 /** The words a discount code shows, which name the code rather than text. */
 export const DISCOUNT_CODE_LABELS: CopyLabels = {
@@ -44,7 +45,7 @@ export function DiscountCode({
       className={cn('flex-row items-center gap-3', root.className)}
     >
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        {detail ? (
+        {filled(detail) ? (
           <p {...editable('detail')} className="m-0 text-sm">
             {detail}
           </p>

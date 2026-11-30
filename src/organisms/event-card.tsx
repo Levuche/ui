@@ -35,6 +35,7 @@ import { useVisitorLocale } from '../system/locale';
 import { usePageWords } from '../system/page-words';
 import { sellJson } from '../system/sell';
 import { WORDS_EN } from '../system/words/en';
+import { filled } from '../system/filled';
 
 /** The words on the card. The "in 4 months" chip comes from the locale. */
 export type EventCardLabels = CalendarLabels & {
@@ -180,8 +181,8 @@ export function EventCard({
     end: start ? end : (end ?? found?.end),
     timeZone: timeZone || found?.timeZone,
     allDay: start ? allDay : (allDay || found?.allDay) === true,
-    venue: venue || found?.venue,
-    city: city || found?.city,
+    venue: filled(venue) ? venue : found?.venue,
+    city: filled(city) ? city : found?.city,
     description: description || found?.description,
     image: image ?? found?.image,
   };
@@ -265,8 +266,8 @@ export function EventCard({
     <span {...editable(event.title ? 'title' : 'labels.untitled')}>{name}</span>
   );
   const place = [
-    event.venue ? { path: 'venue', text: event.venue } : null,
-    event.city ? { path: 'city', text: event.city } : null,
+    filled(event.venue) ? { path: 'venue', text: event.venue } : null,
+    filled(event.city) ? { path: 'city', text: event.city } : null,
   ].filter((part) => part !== null);
   const picture = toImageSource(event.image);
   const tall = tile === '2x2';
@@ -381,9 +382,7 @@ export function EventCard({
             aria-hidden
             className="bg-site-surface text-site-text border-site-border rounded-block-inner flex w-14 flex-none flex-col items-center border py-1.5 leading-none"
           >
-            <span className="text-xs font-bold tracking-wide uppercase">
-              {when.month}
-            </span>
+            <span className="text-xs font-bold">{when.month}</span>
             <span className="text-2xl font-bold tabular-nums">{when.day}</span>
           </span>
         ) : null}

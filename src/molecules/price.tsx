@@ -1,6 +1,7 @@
 import { cn } from '../system/cn';
 import { editable, type EditPaths } from '../system/edit';
 import { usePageWords } from '../system/page-words';
+import { filled } from '../system/filled';
 
 type Amount = {
   number: number;
@@ -103,7 +104,7 @@ export function Price({
         className
       )}
     >
-      {was ? (
+      {filled(was) ? (
         <s className="text-site-text-2 text-sm whitespace-nowrap tabular-nums">
           <span className="sr-only">{own.was} </span>
           <span {...editable(edit.was)}>{was}</span>

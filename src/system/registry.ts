@@ -1949,7 +1949,7 @@ export const BLOCKS = [
         type: 'choice',
         options: ['band', 'tile'],
         optionLabels: {
-          band: 'The form in the block',
+          band: 'The form in the section',
           tile: 'A small tile with a button',
         },
         default: 'band',
@@ -2014,6 +2014,36 @@ export const BLOCKS = [
       keyboard: 'Tab reaches each link; Enter opens it.',
       screenReader:
         'A labelled navigation of policy links, then the credit line.',
+    },
+  },
+  {
+    id: 'creator-policy',
+    component: 'PolicyPage',
+    kind: 'band',
+    group: 'page',
+    client: false,
+    pack: 'core',
+    summary: 'A policy on a page of its own, with when it was last updated',
+    settings: [
+      { name: 'title', label: 'Title', type: 'text', required: true },
+      { name: 'description', label: 'Description', type: 'text' },
+      { name: 'updated', label: 'Last updated', type: 'dateTime' },
+      { name: 'text', label: 'Text', type: 'longText', required: true },
+      { name: 'pageName', label: 'Page name', type: 'text' },
+      { name: 'backHref', label: 'Back link', type: 'link' },
+      {
+        name: 'labels',
+        label: 'Words',
+        type: 'words',
+        from: 'POLICY_LABELS',
+      },
+    ],
+    appOnly: ['headingAs', 'locale'],
+    privacy: LOADS_NOTHING,
+    accessibility: {
+      keyboard: 'Tab reaches the back link and each link in the text.',
+      screenReader:
+        'The title as the page’s heading, when it was last updated, then the text with its own headings and lists.',
     },
   },
   {
@@ -2981,7 +3011,7 @@ export const BLOCKS = [
     group: 'text',
     client: false,
     pack: 'core',
-    summary: 'An empty gap or a thin line between blocks',
+    summary: 'An empty gap or a thin line between sections',
     settings: [
       {
         name: 'rows',

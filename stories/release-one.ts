@@ -31,7 +31,7 @@ export function readAt(props: Props, path: string): string | undefined {
 }
 
 /*
- * The blocks release 1 offers in the app's "Add a block" menu, with every
+ * The blocks release 1 offers in the app's "Add a section" menu, with every
  * setting a visitor can see filled in, as a creator's page would have them.
  */
 export const RELEASE_ONE: Record<string, Props> = {

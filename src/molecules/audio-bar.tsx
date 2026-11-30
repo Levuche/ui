@@ -11,6 +11,7 @@ import type { ImageSrc } from '../system/image';
 import { WORDS_EN } from '../system/words/en';
 import { usePageWords } from '../system/page-words';
 import { usePreviewMode } from '../system/preview-mode';
+import { filled } from '../system/filled';
 
 export type AudioBarLabels = {
   /** {title} is filled in. */
@@ -150,7 +151,7 @@ export function AudioBar({
             <span {...editable(edit.title)}>{title}</span>
           )}
         </p>
-        {detail ? (
+        {filled(detail) ? (
           <p
             {...editable(edit.detail)}
             className="text-site-text-2 m-0 truncate text-xs"

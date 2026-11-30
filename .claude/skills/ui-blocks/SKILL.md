@@ -43,7 +43,10 @@ up"). Public API `src/index.ts`; `src/tokens.css`; gallery `gallery/` (e2e),
    `usePageWords(group, labels)`. Words settings get no English default.
    Numbers and dates with `usePageLocale`.
 4. Links only through `SiteLink` (unsafe hrefs render as text); creator
-   text parsed to data (`parseRichText`), never HTML.
+   text parsed to data (`parseRichText`), never HTML. Headings (`## `,
+   `### `) are read only with `{ headings: true }`, which only `PolicyPage`
+   uses, so `##` typed in a bio stays as typed. A policy's date is read in
+   UTC (`policyDate`) so the server and the browser draw the same day.
 5. `'use client'` only for state or effects. Client blocks that load
    another site, open a pop-up or play check `usePreviewMode()` and don't.
 6. Titles are headings: `h3` by default, `headingAs` in `appOnly`; nested
@@ -58,15 +61,26 @@ up"). Public API `src/index.ts`; `src/tokens.css`; gallery `gallery/` (e2e),
    press.
 10. Accessibility note per entry, matching behaviour.
 11. Blocks never fetch: live data comes in as `LiveProps` from the app.
-12. Tracking: `data-action` on presses that matter (on the **form** for a
+12. A blank field takes no space (owner, 30 Nov 2026). Show an optional
+    field's element only when `filled(value)` (`src/system/filled.ts`: not
+    nothing, `''` or only spaces), never with a bare `value ?`. No picture
+    means no empty tile (initials or an icon only where that's the block's
+    look, listed in `PICTURE_STAND_INS`). A block with nothing to show
+    returns `null` (SocialIcons, EventList). `SiteGrid` has no row gap:
+    each block's `mb-4` spaces the rows, because a row gap is added for
+    every row a block spans and leaves space under it. `e2e/empty-fields.spec.ts`
+    renders every block with each optional field blank and fails on any
+    extra element. `SiteGrid` rows are `auto`: `BLOCK_SIZES` heights guide
+    an editor and never stretch a block on the page.
+13. Tracking: `data-action` on presses that matter (on the **form** for a
     submit), names `^[a-z][a-z0-9_]{0,39}$`, no personal data.
-13. Selling: `sell` data only, no SDK, Stripe or keys in ui.
-14. Forms: `status` idle/sending/sent/error, disabled button with spinner
+14. Selling: `sell` data only, no SDK, Stripe or keys in ui.
+15. Forms: `status` idle/sending/sent/error, disabled button with spinner
     while sending, result announced.
-15. Mark every creator-set visible part with `editable(path, kind)`.
-16. Survive bad settings: empty lists, unreadable dates, unknown time
+16. Mark every creator-set visible part with `editable(path, kind)`.
+17. Survive bad settings: empty lists, unreadable dates, unknown time
     zones, NaN, broken emoji.
-17. Register it: `BLOCKS`, `src/index.ts`, `gallery/gallery.tsx`,
+18. Register it: `BLOCKS`, `src/index.ts`, `gallery/gallery.tsx`,
     `stories/<Block>.stories.tsx` with a play function and the sample page,
     `e2e/blocks.spec.ts`, its labels group in `e2e/words.spec.ts`, README
     "What's in it", CHANGELOG under Unreleased.
@@ -76,7 +90,7 @@ up"). Public API `src/index.ts`; `src/tokens.css`; gallery `gallery/` (e2e),
 Look props write data attributes: `data-block-size` sm/md/lg (pad, gap,
 title, text), `data-radius`, `data-tone` (surface, muted, inset, accent,
 band, notice, outline, plain), `data-hover`, `data-cards` on the page.
-Controls `min-h-control` 40/44, `-md` 44/48, `-lg` 48/52 (same names as
+Controls `min-h-control` 44/48, `-md` 48/52, `-lg` 52/56 (same names as
 kit; change both). `src/system/cn.ts` must know every custom utility.
 Theme: `SiteTheme`, `isSafeColor`, `contrastIssues`, `fixContrast`; looks
 `SITE_LOOKS`; languages en, hi, es, de, fr, pt; RTL via logical start/end.
@@ -96,6 +110,11 @@ kind)` (`text`, `longText` typed in place; `link`, `picture`, `setting`
   duplicate, settings, delete, add); a button shows only if its callback is
   given; uses kit `--lv-*` colours. Blocks never add their own editor
   buttons.
+- Words a creator reads (setting labels, help, summaries, `BLOCK_FRAME_LABELS`)
+  say **section**, never "block" (30 Nov 2026, app#94): creators call
+  them sections. Code, ids and comments keep "block". Check with
+  `grep -rnE "'[^']*\bblocks?\b[^']*'" src/system/registry.ts src/system/settings.ts src/system/block-frame.tsx`;
+  ids and comments in what it finds are fine.
 
 ## Checking
 
@@ -107,7 +126,29 @@ PR; `storybook.levuche.com` follows `dev`.
 
 ## Pitfalls
 
+- A block PR that was open while a rule for every block landed misses
+  that rule, and both PRs are green on their own: `PolicyPage` (#112)
+  and the blank-field rule (#113) merged apart and the empty-fields test
+  failed on `dev` until #114. Before a new block's PR merges, merge `dev`
+  in and rerun its tests.
 - Opacity on text fails contrast on strong tones; use the full "on" colour.
+- Focus rings never transition: they show at once. Don't transition the
+  property `:focus-visible` sets (`outline`) for a hover; draw the hover
+  another way (`BlockFrame`'s dashed hover line is a `::before` faded with
+  opacity).
+- Name what a transition animates (`transition-colors`, `-opacity`,
+  `-transform`, `transition-[width,background-color]`), never
+  `transition-all`, behind `motion-safe:`. Prefer a transform to `width`;
+  the progress bar slides a full-width fill (`translate`, clipped by the
+  track) so its rounded end keeps its shape, which `scaleX` would squash.
+- Decorative `<svg>` gets `aria-hidden="true"` (and `focusable="false"`),
+  written as plain attributes so linters see them; a named one gets
+  `role="img"` and `aria-label` (the icons' `title` prop does this).
+- Small labels are sentence case: no `uppercase` or `tracking-*` on them.
+  Capitals only where a creator picks them (`case: 'upper'` in name
+  style).
+- No literal colours in arbitrary classes, masks included: fades at a
+  row's ends use the `mask-fade-x` utility from `tokens.css`.
 - Hydration: fixed locale until hydrated; no clock in calendar links; keep
   `updatedAt` off markup.
 - Never raw `<a href>` with creator input (`/\evil.com` once passed).

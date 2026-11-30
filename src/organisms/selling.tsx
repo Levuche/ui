@@ -26,6 +26,7 @@ import { sellJson, type SellRef, type SellState } from '../system/sell';
 import { columnSizes, type ImageSrc } from '../system/image';
 import { WORDS_EN } from '../system/words/en';
 import { usePageLocale, usePageWords } from '../system/page-words';
+import { filled } from '../system/filled';
 
 /**
  * A pack in a list: thumbnail, title, what's in it, price. The row links to
@@ -80,7 +81,7 @@ export function PackRow({
         <span {...editable('title')} className="font-semibold">
           {title}
         </span>
-        {detail ? (
+        {filled(detail) ? (
           <span
             {...editable('detail', 'longText')}
             className="text-site-text-2 text-sm"
@@ -88,7 +89,7 @@ export function PackRow({
             {detail}
           </span>
         ) : null}
-        {duration ? (
+        {filled(duration) ? (
           <span className="text-site-text-2 inline-flex items-center gap-1.5 text-sm">
             <ClockIcon size={14} className="flex-none" />
             <span {...editable('duration')}>{duration}</span>
@@ -315,7 +316,9 @@ export function FeaturedPack({
       {...root}
       className={cn('relative', root.className)}
     >
-      {ribbon ? <Ribbon {...editable('ribbon')}>{ribbon}</Ribbon> : null}
+      {filled(ribbon) ? (
+        <Ribbon {...editable('ribbon')}>{ribbon}</Ribbon>
+      ) : null}
       <ItemHead
         title={title}
         detail={detail}
@@ -326,7 +329,7 @@ export function FeaturedPack({
         headingAs={headingAs}
         edit={{ title: 'title', detail: 'detail', image: 'image' }}
       />
-      {duration ? (
+      {filled(duration) ? (
         <p className="text-site-text-2 m-0 inline-flex items-center gap-1.5 text-sm">
           <ClockIcon size={16} className="flex-none" />
           <span {...editable('duration')}>{duration}</span>
@@ -569,7 +572,7 @@ export function CreditPack({
           {words.bonus.replace('{n}', count.format(bonus))}
         </p>
       ) : null}
-      {detail ? (
+      {filled(detail) ? (
         <p
           {...editable('detail', 'longText')}
           className="text-site-text-2 m-0 text-sm"
@@ -586,7 +589,7 @@ export function CreditPack({
           edit={{ save: 'saveLabel', value: 'price', was: 'was' }}
         />
       </p>
-      {expires ? (
+      {filled(expires) ? (
         <p {...editable('expires')} className="text-site-text-2 m-0 text-sm">
           {expires}
         </p>

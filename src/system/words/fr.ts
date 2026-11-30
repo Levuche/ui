@@ -54,6 +54,10 @@ export const WORDS_FR: PageWords = {
     sent: 'Merci !',
     error: 'Le pourboire n’a pas abouti. Veuillez réessayer.',
   },
+  policy: {
+    updated: 'Dernière mise à jour : {date}',
+    back: 'Retour à {name}',
+  },
   countdown: {
     days: 'jours',
     hours: 'heures',

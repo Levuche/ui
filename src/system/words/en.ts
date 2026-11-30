@@ -60,6 +60,10 @@ export const WORDS_EN = {
     sent: 'Thank you!',
     error: 'The tip didn’t go through. Please try again.',
   },
+  policy: {
+    updated: 'Last updated {date}',
+    back: 'Back to {name}',
+  },
   countdown: {
     days: 'days',
     hours: 'hours',

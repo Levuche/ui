@@ -4,6 +4,71 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## Unreleased
+
+## 0.7.0 (2026-11-30)
+
+A page of its own for each of a creator's policies, and a blank field
+takes no space on the page.
+
+### Added
+
+- `PolicyPage` (`creator-policy`, group Page): one of a creator's policies
+  on a page of its own, with its title, description, "Last updated {date}",
+  the text with headings, lists and links, and an optional "Back to
+  {name}". New words group `policy` (`updated`, `back`) in all six
+  languages, `POLICY_LABELS` and `policyDate(updated, locale)`.
+- The rich text format reads `## ` and `### ` headings when asked
+  (`parseRichText(text, { headings: true })`, `<RichText headings>`), and
+  takes a `maxLength` (`POLICY_TEXT_MAX_LENGTH` is 100,000). Other blocks
+  are unchanged: `##` stays as typed.
+
+### Changed
+
+- A blank field takes no space. `SiteGrid` rows are as tall as what's in
+  them, no longer at least 3rem, so a block with little in it, like a
+  profile with only a name, has no empty space under it, however many rows
+  it spans (the space between rows is now each block's margin, not a row
+  gap) (`BLOCK_SIZES`
+  heights now only guide an editor). Every block treats a field that holds
+  only spaces or line breaks as empty (`filled()`), a card with no picture
+  draws no empty tile, and `SocialIcons` with no links and `EventList` with
+  nothing to list and no title draw nothing.
+- Controls are 44 px with a mouse and 48 px on touch (`min-h-control`), the
+  default button 48/52 and the buy button 52/56, up 4 px each, to match the
+  one scale in @levuche/kit 0.3 (look A). Apps that import both get the
+  same heights whichever stylesheet comes last.
+- Small labels are in sentence case, no longer capitals with wide letter
+  spacing: `Eyebrow` (and so every `ItemHead` eyebrow), the event card's
+  month, Now playing's kind ("Listening to") and the logo strip's title.
+  Same size, weight and colour. A creator's own "capitals" choice for a
+  name or heading is unchanged.
+- The page editor's keyboard ring on a block (`BlockFrame`) shows at once;
+  only the dashed line under a pointer still fades in.
+- The progress bar's fill and the carousel's dots animate only what moves
+  (a transform, and the dot's width and colour), and still only for
+  visitors who haven't asked for less motion.
+- Words a creator reads say section, not block: the frame's "Add a
+  section below", a form's setting band, the divider's summary and three
+  setting help lines.
+- `mask-fade-x`, a utility in `tokens.css`, fades a scrolling row out at
+  both ends (`--mask-fade` sets how far in, 10% unless set); the logo and
+  text strips use it.
+
+### Fixed
+
+- `CreatorFooter` with no `links` draws no empty "Site policies"
+  navigation, and the credit keeps its place at the end of the row.
+- `PolicyPage` draws no empty line for a description of only spaces or
+  line breaks, like every other block since the blank-field change.
+
+### An app must change
+
+- Nothing is required. An app that drew policies itself can use
+  `PolicyPage`, and one whose tests look for "Add a block below" looks for
+  "Add a section below" instead. An app with a grid editor that counted on
+  rows being at least 3rem tall reads a block's height from the page.
+
 ## 0.6.0 (2026-11-29)
 
 Editing blocks in place in the page editor: typing on a block's words, and

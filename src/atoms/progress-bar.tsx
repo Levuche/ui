@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { cn } from '../system/cn';
 import {
   filledSteps,
@@ -87,9 +88,14 @@ export function ProgressBar({
           />
         ))
       ) : (
+        // A full-width fill slid back by what's left, so it animates a
+        // transform; the track's overflow clips it, and its rounded end keeps
+        // its shape, which scaling would squash.
         <span
-          className="bg-site-button block h-full rounded-[inherit] motion-safe:transition-[width] motion-safe:duration-500 motion-safe:ease-out"
-          style={{ width: `${progress.percent}%` }}
+          className="bg-site-button block h-full w-full -translate-x-(--progress-gap) rounded-[inherit] motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out rtl:translate-x-(--progress-gap)"
+          style={
+            { '--progress-gap': `${100 - progress.percent}%` } as CSSProperties
+          }
         />
       )}
     </div>

@@ -16,6 +16,7 @@ import { WORDS_EN } from '../system/words/en';
 import { usePageWords } from '../system/page-words';
 import { usePreviewMode } from '../system/preview-mode';
 import { mediaWaits } from './media-notice';
+import { filled } from '../system/filled';
 
 /** A file of captions, subtitles or descriptions for a video (WebVTT). */
 export type VideoTrack = {
@@ -308,7 +309,7 @@ export function VideoFrame({
           </div>
         ) : null}
       </div>
-      {caption && !(over && mode === 'watch') ? (
+      {filled(caption) && !(over && mode === 'watch') ? (
         <TileCaption captionStyle={captionStyle} edit={edit.caption}>
           {caption}
         </TileCaption>

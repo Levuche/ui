@@ -53,6 +53,10 @@ export const WORDS_HI: PageWords = {
     sent: 'धन्यवाद!',
     error: 'टिप नहीं हो सकी। कृपया फिर से कोशिश करें।',
   },
+  policy: {
+    updated: 'अंतिम अपडेट: {date}',
+    back: '{name} पर वापस जाएँ',
+  },
   countdown: {
     days: 'दिन',
     hours: 'घंटे',

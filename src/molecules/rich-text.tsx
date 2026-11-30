@@ -1,9 +1,11 @@
 import { Fragment, type ReactNode } from 'react';
 import { SiteLink } from '../atoms/link';
+import { SiteHeading } from '../atoms/text';
 import { cn } from '../system/cn';
 import type { EditMarks } from '../system/edit';
 import { isSafeHref } from '../system/href';
 import {
+  anchorId,
   parseRichText,
   type RichInline,
   type RichLine,
@@ -36,6 +38,15 @@ function inline(nodes: RichInline[]): ReactNode[] {
   });
 }
 
+/** A line's plain words, for a heading's id. */
+function lineWords(nodes: RichInline[]): string {
+  return nodes
+    .map((node) =>
+      node.type === 'text' ? node.text : lineWords(node.children)
+    )
+    .join('');
+}
+
 function lines(rows: RichLine[]): ReactNode[] {
   return rows.map((row, i) => (
     <Fragment key={i}>
@@ -55,6 +66,8 @@ export function RichText({
   markers = 'outside',
   className,
   marks,
+  headings = false,
+  maxLength,
 }: {
   text: string | null | undefined;
   /** `inside` keeps bullets with centred or end-aligned text. */
@@ -62,8 +75,24 @@ export function RichText({
   className?: string;
   /** Marks the text for edit mode, as editable(path, 'longText'). */
   marks?: EditMarks;
+  /**
+   * Reads `## ` and `### ` lines as headings (h2 and h3, under the page's
+   * h1), each with an id to link to. For policy pages; off for text blocks.
+   */
+  headings?: boolean;
+  /** The most text read (see parseRichText). */
+  maxLength?: number;
 }) {
-  const blocks = parseRichText(text);
+  const blocks = parseRichText(text, { headings, maxLength });
+  // Two headings with the same words get -2, -3… so each id stays unique.
+  const ids = new Map<string, number>();
+  const headingId = (line: RichLine) => {
+    const base = anchorId(lineWords(line));
+    if (!base) return undefined;
+    const seen = (ids.get(base) ?? 0) + 1;
+    ids.set(base, seen);
+    return seen === 1 ? base : `${base}-${seen}`;
+  };
   if (blocks.length === 0) return null;
   const list = cn(
     'm-0 flex flex-col gap-1',
@@ -75,6 +104,19 @@ export function RichText({
       className={cn('flex flex-col gap-[0.75em] leading-relaxed', className)}
     >
       {blocks.map((block, i) => {
+        if (block.type === 'heading') {
+          return (
+            <SiteHeading
+              key={i}
+              as={block.level === 2 ? 'h2' : 'h3'}
+              size={block.level === 2 ? 'md' : 'sm'}
+              id={headingId(block.line)}
+              className="mt-[0.5em] scroll-mt-4"
+            >
+              {inline(block.line)}
+            </SiteHeading>
+          );
+        }
         if (block.type === 'paragraph') {
           return (
             <p key={i} className="m-0">

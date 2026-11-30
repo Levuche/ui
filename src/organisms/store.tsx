@@ -14,6 +14,7 @@ import type { LinkBehavior } from '../system/href';
 import type { ImageSrc } from '../system/image';
 import { WORDS_EN } from '../system/words/en';
 import { usePageLocale, usePageWords } from '../system/page-words';
+import { filled } from '../system/filled';
 
 /* -------------------------------------------------------------- CourseCard */
 
@@ -114,7 +115,7 @@ export function CourseCard({
               </span>
             </span>
           ) : null}
-          {duration ? (
+          {filled(duration) ? (
             <span className="inline-flex items-center gap-1.5">
               <ClockIcon size={16} />
               <span {...editable('duration')}>{duration}</span>
@@ -202,7 +203,7 @@ export function TopPicks({
   const anyAffiliate = picks.some((pick) => pick.affiliate);
   return (
     <Block name="top-picks" {...root}>
-      {title ? (
+      {filled(title) ? (
         <ItemHead
           title={title}
           headingAs={headingAs}

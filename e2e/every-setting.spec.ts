@@ -34,6 +34,12 @@ const BROWSER_ONLY: Record<string, string> = {
     'Counts up on screen in the browser: EverySetting.stories.tsx',
 };
 
+/**
+ * Blocks that draw nothing at all when they have nothing to show, so they
+ * leave no empty strip or card on the page (empty-fields.spec.ts).
+ */
+const EMPTY_DRAWS_NOTHING = new Set(['social-icons', 'event-list']);
+
 /** States that show a setting: sold out, waiting for consent, time up... */
 const STATES: Props[] = [
   { sell: undefined },
@@ -108,6 +114,8 @@ for (const block of BLOCKS) {
         ...app,
         ...own(way.props),
       });
+      expect(errors, `${block.id}: ${way.label}`).toEqual([]);
+      if (page === '' && EMPTY_DRAWS_NOTHING.has(block.id)) continue;
       expect(page, `${block.id}: ${way.label}`).toContain(
         `data-block="${block.id}"`
       );

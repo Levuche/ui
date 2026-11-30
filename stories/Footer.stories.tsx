@@ -39,3 +39,12 @@ export const NoCredit: Story = {
     await expect(canvas.getAllByRole('link')).toHaveLength(2);
   },
 };
+
+/** No policy links: no empty navigation, only the credit. */
+export const NoLinks: Story = {
+  args: { links: [] },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole('navigation')).toBeNull();
+    await expect(canvas.getByText('Made with Levuche')).toBeVisible();
+  },
+};

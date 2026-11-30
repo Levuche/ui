@@ -22,6 +22,7 @@ import { ItemHead, type HeadingTag } from '../molecules/item-head';
 import { WORDS_EN } from '../system/words/en';
 import { usePageWords } from '../system/page-words';
 import { HiddenText, MessageComposer } from '../molecules/message-composer';
+import { filled } from '../system/filled';
 
 export type ContactFormLabels = {
   name: string;
@@ -85,7 +86,7 @@ export function ContactForm({
       onSubmit={onSubmit}
       {...root}
     >
-      {title ? (
+      {filled(title) ? (
         <ItemHead
           title={title}
           detail={detail}
@@ -233,7 +234,7 @@ export function SaveContact({
   )}`;
   return (
     <Block name="save-contact" {...root}>
-      {title ? (
+      {filled(title) ? (
         <ItemHead
           title={title}
           detail={detail}
@@ -371,7 +372,7 @@ export function MessageCard({
             >
               {name}
             </Heading>
-            {detail ? (
+            {filled(detail) ? (
               <p
                 {...editable('detail', 'longText')}
                 className="text-site-text-2 m-0 text-sm"
@@ -390,7 +391,7 @@ export function MessageCard({
           </div>
         </div>
         <div className="gap-block-gap flex min-w-0 flex-col">
-          {text && !changeable ? (
+          {filled(text) && !changeable ? (
             <p className="bg-site-surface-2 text-site-text rounded-block-inner m-0 max-w-[90%] self-start rounded-ss-sm px-3.5 py-2.5 text-start text-sm [overflow-wrap:anywhere] whitespace-pre-line">
               <span className="sr-only">{words.preview}: </span>
               <span {...editable('message', 'longText')}>{text}</span>

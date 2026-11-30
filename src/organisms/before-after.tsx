@@ -11,6 +11,7 @@ import { useControllableState } from '../system/state';
 import type { ImageSrc } from '../system/image';
 import { WORDS_EN } from '../system/words/en';
 import { usePageWords } from '../system/page-words';
+import { filled } from '../system/filled';
 
 export type BeforeAfterLabels = {
   before: string;
@@ -139,7 +140,7 @@ export function BeforeAfter({
           className="pointer-events-none absolute inset-0 rounded-[inherit] peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2"
         />
       </div>
-      {caption ? (
+      {filled(caption) ? (
         <figcaption
           {...editable('caption')}
           className="text-site-text-2 text-sm"

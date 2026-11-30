@@ -8,8 +8,10 @@ import {
   TextBlock,
   spacerHeight,
 } from '../src/organisms/text-blocks';
+import { PolicyPage, policyDate } from '../src/organisms/policy';
 import { BLOCKS } from '../src/system/registry';
 import {
+  POLICY_TEXT_MAX_LENGTH,
   RICH_TEXT_MAX_LENGTH,
   anchorId,
   parseInline,
@@ -234,4 +236,77 @@ test('long runs of punctuation or hyphens stay fast', () => {
   expect(anchorId('-'.repeat(100_000) + 'a' + '-'.repeat(100_000))).toBe('a');
   parseRichText('https://example.com/' + '!'.repeat(100_000) + 'x');
   expect(performance.now() - start).toBeLessThan(1000);
+});
+
+test('headings only when asked for: text blocks keep ## as typed', () => {
+  expect(parseRichText('## Who')[0]).toMatchObject({ type: 'paragraph' });
+  const blocks = parseRichText(
+    '## Who\nAnyone\n### How *fast*\n\n#### Not a heading',
+    {
+      headings: true,
+    }
+  );
+  expect(blocks.map((block) => block.type)).toEqual([
+    'heading',
+    'paragraph',
+    'heading',
+    'paragraph',
+  ]);
+  expect(blocks[0]).toEqual({
+    type: 'heading',
+    level: 2,
+    line: [{ type: 'text', text: 'Who' }],
+  });
+  expect(blocks[2]).toMatchObject({ level: 3 });
+  // A heading ends a paragraph, and # alone or ## with no words is text.
+  expect(
+    parseRichText('# One\n##\n##   ', { headings: true }).map((b) => b.type)
+  ).toEqual(['paragraph']);
+  expect(richTextWords('## Who\nAnyone', { headings: true })).toBe(
+    'Who\n\nAnyone'
+  );
+});
+
+test('a policy reads up to its own longer limit', () => {
+  const long = 'a'.repeat(RICH_TEXT_MAX_LENGTH + 10);
+  expect(richTextWords(long)).toHaveLength(RICH_TEXT_MAX_LENGTH);
+  expect(
+    richTextWords(long, { maxLength: POLICY_TEXT_MAX_LENGTH })
+  ).toHaveLength(RICH_TEXT_MAX_LENGTH + 10);
+});
+
+test('a policy page: its title, date, headings with ids and the way back', () => {
+  const out = html(
+    createElement(PolicyPage, {
+      title: 'Privacy policy',
+      description: 'What we keep.',
+      updated: '2026-11-30T23:30:00Z',
+      pageName: 'Chai Co.',
+      backHref: 'https://chai.levuche.page/',
+      text: '## Email\n\nOnly yours.\n\n## Email\n\n<script>x</script>',
+    })
+  );
+  expect(out).toContain('data-block="creator-policy"');
+  expect(out).toMatch(/<h1[^>]*>Privacy policy<\/h1>/);
+  // The day it was published, in UTC, whatever the server's time zone.
+  expect(out).toContain('Last updated November 30, 2026');
+  expect(out).toContain('id="email"');
+  expect(out).toContain('id="email-2"');
+  expect(out).toContain('Back to Chai Co.');
+  expect(out).not.toContain('<script>');
+  const plain = html(
+    createElement(PolicyPage, {
+      title: 'Terms',
+      text: 'Be kind.',
+      pageName: 'x',
+    })
+  );
+  expect(plain).not.toContain('Last updated');
+  expect(plain).not.toContain('Back to');
+  expect(policyDate('not a date')).toBe('');
+  expect(policyDate(undefined)).toBe('');
+  expect(policyDate('2026-11-30', 'de')).toBe('30. November 2026');
+  expect(policyDate('2026-11-30', 'xx-not-a-locale-!!')).toBe(
+    'November 30, 2026'
+  );
 });

@@ -14,6 +14,7 @@ import type { ImageSrc } from '../system/image';
 import { WORDS_EN } from '../system/words/en';
 import { usePageWords } from '../system/page-words';
 import { OUTSIDE_SERVICES, type ConsentLabels } from '../system/privacy';
+import { filled } from '../system/filled';
 
 /* ---------------------------------------------------------------- StatsRow */
 
@@ -61,7 +62,7 @@ export function StatsRow({
   const cols = columns ?? (Math.min(4, Math.max(2, stats.length)) as 2 | 3 | 4);
   return (
     <Block name="stats-row" {...root}>
-      {title ? (
+      {filled(title) ? (
         <ItemHead
           title={title}
           headingAs={headingAs}
@@ -134,7 +135,7 @@ export function Timeline({
   const ItemHeading = subHeading(headingAs);
   return (
     <Block name="timeline" {...root}>
-      {title ? (
+      {filled(title) ? (
         <ItemHead
           title={title}
           headingAs={headingAs}
@@ -360,7 +361,7 @@ export function MapCard({
             </p>
           ) : null}
         </div>
-      ) : image !== undefined && image !== null ? (
+      ) : image ? (
         // No map to load: the picture of the place on its own.
         <Thumb
           src={image}
@@ -370,7 +371,7 @@ export function MapCard({
         />
       ) : null}
       <ItemHead title={place} headingAs={headingAs} edit={{ title: 'place' }} />
-      {address ? (
+      {filled(address) ? (
         <address className="text-site-text-2 flex gap-2 not-italic">
           <MapPinIcon size={18} className="mt-0.5 flex-none" />
           <span {...editable('address', 'longText')}>{address}</span>
