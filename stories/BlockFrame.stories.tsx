@@ -367,6 +367,14 @@ export const EveryBlockOneFrame: Story = {
             .visibility
         ).toBe('visible')
       );
+      // The add button sits under the block's words, never over them.
+      const words = [...text.querySelectorAll<HTMLElement>('[data-edit]')].at(
+        -1
+      )!;
+      const add = text.querySelector<HTMLElement>('[data-block-frame-add]')!;
+      await expect(add.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+        Math.floor(words.getBoundingClientRect().bottom)
+      );
       // The keyboard selects too, and the first block can't go up.
       const [profile] = frames(canvasElement, 'Profile');
       profile.focus();
@@ -478,7 +486,9 @@ export const EveryBlockOneFrame: Story = {
       'Words still type in place, and settings open beside',
       async () => {
         const [text] = frames(canvasElement, 'Text').slice(-1);
-        const words = text.querySelector<HTMLElement>('[data-edit]')!;
+        const words = [...text.querySelectorAll<HTMLElement>('[data-edit]')].at(
+          -1
+        )!;
         await userEvent.click(words);
         const box = await canvas.findByRole('textbox');
         await userEvent.keyboard(
