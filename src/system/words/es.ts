@@ -53,6 +53,10 @@ export const WORDS_ES: PageWords = {
     sent: '¡Gracias!',
     error: 'La propina no se completó. Inténtalo de nuevo.',
   },
+  policy: {
+    updated: 'Última actualización: {date}',
+    back: 'Volver a {name}',
+  },
   countdown: {
     days: 'días',
     hours: 'horas',

@@ -1007,7 +1007,7 @@ through `SiteLink`, and one that isn't safe shows as plain words.
 | Theme, look | `CreatorTheme`, `siteThemeStyle`, `isSafeColor`, `isSafeFont`, `contrastIssues`, `fixContrast`, `Block`, `withBlockLook`, `BlockLook`                                                                                                                                                                      |
 | Atoms       | `SiteButton`, `SiteLinkButton`, `SiteLink`, `SiteHeading`, `SiteText`, `Badge`, `Ribbon`, `Thumb`, `Avatar`, `SiteInput`, `Skeleton`, `ProgressBar`, icons                                                                                                                                                 |
 | Molecules   | `SiteSection`, `ItemHead`, `LinkTile`, `Price`, `Rating`, `CheckList`, `Field`, `EmailForm`, `CopyButton`, `PlayFrame`, `ConsentCover`, `SiteDialog`, `Segmented`, `ChoiceChips`, `CountUp`, `DaysLeft`, `StatList`, `Sparkline`, `LiveData`, `AudioBar`, `SellButton`, `MessageComposer`, `AddToCalendar` |
-| Page        | `SitePage`, `SiteGrid`, `CreatorFooter`, `MapCard`, `QrCode`, `TextStrip`                                                                                                                                                                                                                                  |
+| Page        | `SitePage`, `SiteGrid`, `CreatorFooter`, `PolicyPage`, `MapCard`, `QrCode`, `TextStrip`                                                                                                                                                                                                                    |
 | Profile     | `CreatorHeader`, `SocialIcons`, `SocialCard`, `SaveContact`, `LocalTime`                                                                                                                                                                                                                                   |
 | Links       | `ActionCard`, `LinkList`, `FeaturedLink`, `LockedLink`, `LinkCard`, `LogoTile`, `LinkChip`, `AppBadges`                                                                                                                                                                                                    |
 | Selling     | `FeaturedPack`, `PackRow`, `PackGrid`, `BuyButton`, `PackCheckout`, `CourseCard`, `PricingTable`, `CreditPack`, `SlotPicker`, `TopPicks`                                                                                                                                                                   |
@@ -1021,6 +1021,16 @@ through `SiteLink`, and one that isn't safe shows as plain words.
 
 `BLOCKS` in the registry lists every block with its group, so this table
 is a summary; the registry is the full list.
+
+`PolicyPage` draws one of a creator's policies (Privacy policy, Terms,
+Refunds…) as a page of its own in the page's look: the title as the
+page's `h1`, a description, "Last updated" with the date the version was
+published (read in UTC, in the page's language), and the text in the rich
+text format with `## ` and `### ` headings, which get ids so a link can
+point at a part. Text is read up to `POLICY_TEXT_MAX_LENGTH` (100,000
+characters). `pageName` and `backHref` add "Back to {name}". Headings in
+the rich text format come only with `parseRichText(text, { headings: true })`,
+so `##` typed in any other block stays as typed.
 
 `TextStrip` is a band of words that scrolls across (`items`, `speed` in
 seconds a pass, `direction` `start` or `end`, and a `separator`).

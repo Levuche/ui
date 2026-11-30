@@ -53,6 +53,10 @@ export const WORDS_DE: PageWords = {
     sent: 'Danke!',
     error: 'Das Trinkgeld hat nicht geklappt. Bitte versuch es noch einmal.',
   },
+  policy: {
+    updated: 'Zuletzt aktualisiert am {date}',
+    back: 'Zurück zu {name}',
+  },
   countdown: {
     days: 'Tage',
     hours: 'Stunden',

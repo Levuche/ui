@@ -43,7 +43,10 @@ up"). Public API `src/index.ts`; `src/tokens.css`; gallery `gallery/` (e2e),
    `usePageWords(group, labels)`. Words settings get no English default.
    Numbers and dates with `usePageLocale`.
 4. Links only through `SiteLink` (unsafe hrefs render as text); creator
-   text parsed to data (`parseRichText`), never HTML.
+   text parsed to data (`parseRichText`), never HTML. Headings (`## `,
+   `### `) are read only with `{ headings: true }`, which only `PolicyPage`
+   uses, so `##` typed in a bio stays as typed. A policy's date is read in
+   UTC (`policyDate`) so the server and the browser draw the same day.
 5. `'use client'` only for state or effects. Client blocks that load
    another site, open a pop-up or play check `usePreviewMode()` and don't.
 6. Titles are headings: `h3` by default, `headingAs` in `appOnly`; nested

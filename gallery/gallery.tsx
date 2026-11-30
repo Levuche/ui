@@ -19,6 +19,7 @@ import {
   Testimonials,
   CameraIcon,
   CreatorFooter,
+  PolicyPage,
   CreatorHeader,
   CreatorTheme,
   EmailIcon,
@@ -532,6 +533,18 @@ export function Panel({
             { label: 'Privacy', href: '#top' },
             { label: 'Refunds', href: '#top' },
           ]}
+        />
+        <SiteDivider />
+        <PolicyPage
+          title="Refund policy"
+          description="When you can get your money back for a print."
+          updated="2026-11-30"
+          pageName="Chai Co."
+          backHref="#top"
+          headingAs="h2"
+          text={
+            '## Who can ask\n\nAnyone who bought a print in the last **30 days**.\n\n### How\n\n- Write to us from the [contact form](#top)\n- Keep the print in its sleeve'
+          }
         />
       </CreatorTheme>
     </section>

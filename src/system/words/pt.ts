@@ -53,6 +53,10 @@ export const WORDS_PT: PageWords = {
     sent: 'Obrigado!',
     error: 'A gorjeta não foi concluída. Tente de novo.',
   },
+  policy: {
+    updated: 'Última atualização: {date}',
+    back: 'Voltar para {name}',
+  },
   countdown: {
     days: 'dias',
     hours: 'horas',
