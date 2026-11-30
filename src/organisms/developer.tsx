@@ -5,13 +5,23 @@ import { SiteLinkButton } from '../atoms/button';
 import { CodeIcon, DownloadIcon, ForkIcon, StarIcon } from '../atoms/icons';
 import { SiteLink } from '../atoms/link';
 import { Skeleton } from '../atoms/skeleton';
-import { ItemHead, type HeadingTag } from '../molecules/item-head';
+import {
+  ItemHead,
+  subHeading,
+  type HeadingTag,
+  type SubHeadingTag,
+} from '../molecules/item-head';
 import { LiveData, SkeletonLines } from '../molecules/live-data';
 import { Sparkline } from '../molecules/sparkline';
 import { StatList } from '../molecules/stat-list';
 import { cn } from '../system/cn';
+import { editable, editPath } from '../system/edit';
+import { imageAttrs } from '../system/image';
 import type { LiveProps } from '../system/live';
 import { isSafeColor } from '../system/theme';
+import { WORDS_EN } from '../system/words/en';
+import { usePageLocale, usePageWords } from '../system/page-words';
+import { filled } from '../system/filled';
 
 const compact = (n: number, locale?: string) =>
   new Intl.NumberFormat(locale, { notation: 'compact' }).format(n);
@@ -38,20 +48,16 @@ export type GitHubLabels = {
   button: string;
 };
 
-export const GITHUB_LABELS: GitHubLabels = {
-  followers: 'Followers',
-  repos: 'Repos',
-  stars: 'Stars',
-  button: 'Follow on GitHub',
-};
+export const GITHUB_LABELS: GitHubLabels = WORDS_EN.github;
 
 /** A developer's GitHub: picture, name, bio, followers, repos and stars. */
 export function GitHubProfile({
   data,
   loading,
   error,
+  updatedAt,
   labels,
-  locale,
+  locale: localeProp,
   headingAs = 'h3',
   ...root
 }: BlockRootProps &
@@ -60,7 +66,8 @@ export function GitHubProfile({
     locale?: string;
     headingAs?: HeadingTag;
   }) {
-  const words = { ...GITHUB_LABELS, ...labels };
+  const locale = usePageLocale(localeProp);
+  const words = usePageWords('github', labels);
   const Heading = headingAs;
   return (
     <Block name="github-profile" {...root}>
@@ -68,6 +75,7 @@ export function GitHubProfile({
         data={data}
         loading={loading}
         error={error}
+        updatedAt={updatedAt}
         skeleton={
           <span className="flex items-center gap-3">
             <Skeleton shape="circle" />
@@ -96,10 +104,24 @@ export function GitHubProfile({
             <StatList
               locale={locale}
               items={[
-                { label: words.followers, value: profile.followers },
-                { label: words.repos, value: profile.publicRepos },
+                {
+                  label: words.followers,
+                  value: profile.followers,
+                  edit: 'labels.followers',
+                },
+                {
+                  label: words.repos,
+                  value: profile.publicRepos,
+                  edit: 'labels.repos',
+                },
                 ...(profile.stars != null
-                  ? [{ label: words.stars, value: profile.stars }]
+                  ? [
+                      {
+                        label: words.stars,
+                        value: profile.stars,
+                        edit: 'labels.stars',
+                      },
+                    ]
                   : []),
               ]}
             />
@@ -110,7 +132,7 @@ export function GitHubProfile({
               action="github_profile"
               fullWidth
             >
-              {words.button}
+              <span {...editable('labels.button')}>{words.button}</span>
             </SiteLinkButton>
           </>
         )}
@@ -123,6 +145,10 @@ export function GitHubProfile({
 
 /** A year of contributions: 52 or 53 weeks of 7 days, oldest first. */
 export type ContributionData = {
+  /**
+   * Each week's counts, Sunday first. The first week may start later in
+   * the week and the last may end early, as GitHub gives them.
+   */
   weeks: number[][];
   total: number;
   currentStreak: number;
@@ -138,12 +164,20 @@ export type ContributionLabels = {
   days: string;
 };
 
-export const CONTRIBUTION_LABELS: ContributionLabels = {
-  total: '{n} contributions in the last year',
-  current: 'Current streak',
-  longest: 'Longest streak',
-  days: '{n} days',
-};
+export const CONTRIBUTION_LABELS: ContributionLabels = WORDS_EN.contributions;
+
+/**
+ * The graph's weeks as seven cells each, so every day sits in its own row:
+ * a short first week gets empty cells (null) before its days, as it starts
+ * later in the week, and a short last week gets them after.
+ */
+export function contributionCells(weeks: number[][]): (number | null)[][] {
+  return weeks.map((week, w) => {
+    const days = week.slice(0, 7);
+    const gap: null[] = Array.from({ length: 7 - days.length }, () => null);
+    return w === 0 && weeks.length > 1 ? [...gap, ...days] : [...days, ...gap];
+  });
+}
 
 const LEVELS = [
   'bg-site-surface-2',
@@ -168,9 +202,10 @@ export function ContributionGraph({
   data,
   loading,
   error,
+  updatedAt,
   title,
   labels,
-  locale,
+  locale: localeProp,
   headingAs = 'h3',
   ...root
 }: BlockRootProps &
@@ -180,15 +215,23 @@ export function ContributionGraph({
     locale?: string;
     headingAs?: HeadingTag;
   }) {
-  const words = { ...CONTRIBUTION_LABELS, ...labels };
+  const locale = usePageLocale(localeProp);
+  const words = usePageWords('contributions', labels);
   const days = (n: number) => words.days.replace('{n}', compact(n, locale));
   return (
     <Block name="contribution-graph" {...root}>
-      {title ? <ItemHead title={title} headingAs={headingAs} /> : null}
+      {filled(title) ? (
+        <ItemHead
+          title={title}
+          headingAs={headingAs}
+          edit={{ title: 'title' }}
+        />
+      ) : null}
       <LiveData
         data={data}
         loading={loading}
         error={error}
+        updatedAt={updatedAt}
         skeleton={<Skeleton shape="box" className="aspect-[53/7]" />}
       >
         {(year) => {
@@ -203,13 +246,14 @@ export function ContributionGraph({
               </p>
               <div className="overflow-x-auto" aria-hidden>
                 <div className="grid w-max grid-flow-col grid-rows-7 gap-[3px]">
-                  {year.weeks.flatMap((week, w) =>
+                  {contributionCells(year.weeks).flatMap((week, w) =>
                     week.map((count, d) => (
                       <span
                         key={`${w}-${d}`}
                         className={cn(
                           'size-2.5 rounded-[2px]',
-                          LEVELS[contributionLevel(count, max)]
+                          count !== null &&
+                            LEVELS[contributionLevel(count, max)]
                         )}
                       />
                     ))
@@ -219,8 +263,16 @@ export function ContributionGraph({
               <StatList
                 locale={locale}
                 items={[
-                  { label: words.current, value: days(year.currentStreak) },
-                  { label: words.longest, value: days(year.longestStreak) },
+                  {
+                    label: words.current,
+                    value: days(year.currentStreak),
+                    edit: 'labels.current',
+                  },
+                  {
+                    label: words.longest,
+                    value: days(year.longestStreak),
+                    edit: 'labels.longest',
+                  },
                 ]}
               />
             </>
@@ -248,7 +300,7 @@ export type RepoData = {
 
 export type RepoLabels = { stars: string; forks: string };
 
-export const REPO_LABELS: RepoLabels = { stars: 'stars', forks: 'forks' };
+export const REPO_LABELS: RepoLabels = WORDS_EN.repo;
 
 function RepoBody({
   repo,
@@ -259,7 +311,7 @@ function RepoBody({
   repo: RepoData;
   locale?: string;
   words: RepoLabels;
-  Heading: HeadingTag;
+  Heading: HeadingTag | SubHeadingTag;
 }) {
   const dot =
     repo.languageColor && isSafeColor(repo.languageColor)
@@ -309,8 +361,9 @@ export function RepoCard({
   data,
   loading,
   error,
+  updatedAt,
   labels,
-  locale,
+  locale: localeProp,
   headingAs = 'h3',
   ...root
 }: BlockRootProps &
@@ -319,10 +372,16 @@ export function RepoCard({
     locale?: string;
     headingAs?: HeadingTag;
   }) {
-  const words = { ...REPO_LABELS, ...labels };
+  const locale = usePageLocale(localeProp);
+  const words = usePageWords('repo', labels);
   return (
     <Block as="article" name="repo-card" {...root}>
-      <LiveData data={data} loading={loading} error={error}>
+      <LiveData
+        data={data}
+        loading={loading}
+        error={error}
+        updatedAt={updatedAt}
+      >
         {(repo) => (
           <RepoBody
             repo={repo}
@@ -341,10 +400,11 @@ export function RepoList({
   data,
   loading,
   error,
+  updatedAt,
   title,
   columns = 2,
   labels,
-  locale,
+  locale: localeProp,
   headingAs = 'h2',
   ...root
 }: BlockRootProps &
@@ -355,12 +415,24 @@ export function RepoList({
     locale?: string;
     headingAs?: HeadingTag;
   }) {
-  const words = { ...REPO_LABELS, ...labels };
-  const itemHeading: HeadingTag = headingAs === 'h2' ? 'h3' : 'h4';
+  const locale = usePageLocale(localeProp);
+  const words = usePageWords('repo', labels);
+  const itemHeading = subHeading(headingAs);
   return (
     <Block name="repo-list" {...root}>
-      {title ? <ItemHead title={title} headingAs={headingAs} /> : null}
-      <LiveData data={data} loading={loading} error={error}>
+      {filled(title) ? (
+        <ItemHead
+          title={title}
+          headingAs={headingAs}
+          edit={{ title: 'title' }}
+        />
+      ) : null}
+      <LiveData
+        data={data}
+        loading={loading}
+        error={error}
+        updatedAt={updatedAt}
+      >
         {(repos) => (
           <ul
             className={cn(
@@ -407,19 +479,16 @@ export type PackageLabels = {
   chart: string;
 };
 
-export const PACKAGE_LABELS: PackageLabels = {
-  version: 'Version',
-  weekly: 'Weekly downloads',
-  chart: 'Downloads per week over the last {n} weeks',
-};
+export const PACKAGE_LABELS: PackageLabels = WORDS_EN.package;
 
 /** A package's version, weekly downloads and a small chart of them. */
 export function PackageStats({
   data,
   loading,
   error,
+  updatedAt,
   labels,
-  locale,
+  locale: localeProp,
   headingAs = 'h3',
   ...root
 }: BlockRootProps &
@@ -428,11 +497,17 @@ export function PackageStats({
     locale?: string;
     headingAs?: HeadingTag;
   }) {
-  const words = { ...PACKAGE_LABELS, ...labels };
+  const locale = usePageLocale(localeProp);
+  const words = usePageWords('package', labels);
   const Heading = headingAs;
   return (
     <Block name="package-stats" {...root}>
-      <LiveData data={data} loading={loading} error={error}>
+      <LiveData
+        data={data}
+        loading={loading}
+        error={error}
+        updatedAt={updatedAt}
+      >
         {(pkg) => (
           <>
             <Heading className="m-0 inline-flex items-center gap-2 font-mono text-base font-bold">
@@ -444,11 +519,16 @@ export function PackageStats({
             <StatList
               locale={locale}
               items={[
-                { label: words.version, value: pkg.version },
+                {
+                  label: words.version,
+                  value: pkg.version,
+                  edit: 'labels.version',
+                },
                 {
                   label: words.weekly,
                   value: pkg.weeklyDownloads,
                   icon: <DownloadIcon size={12} />,
+                  edit: 'labels.weekly',
                 },
               ]}
             />
@@ -488,23 +568,32 @@ export function TechStack({
 }) {
   return (
     <Block name="tech-stack" {...root}>
-      {title ? <ItemHead title={title} headingAs={headingAs} /> : null}
+      {filled(title) ? (
+        <ItemHead
+          title={title}
+          headingAs={headingAs}
+          edit={{ title: 'title' }}
+        />
+      ) : null}
       <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
-        {items.map((item) => {
+        {items.map((item, n) => {
           const chip = (
             <>
               {typeof item.logo === 'string' ? (
-                <img
-                  src={item.logo}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  className="size-5 object-contain"
-                />
+                item.logo.trim() ? (
+                  <img
+                    {...editable(editPath('items', n, 'logo'), 'picture')}
+                    {...imageAttrs({ src: item.logo.trim() }, '20px')}
+                    alt=""
+                    className="size-5 object-contain"
+                  />
+                ) : null
               ) : (
                 item.logo
               )}
-              {item.name}
+              <span {...editable(editPath('items', n, 'name'))}>
+                {item.name}
+              </span>
             </>
           );
           const chipClass =
@@ -513,6 +602,7 @@ export function TechStack({
             <li key={item.name}>
               {item.href ? (
                 <SiteLink
+                  {...editable(editPath('items', n, 'href'), 'link')}
                   href={item.href}
                   newTab
                   action="tech_click"

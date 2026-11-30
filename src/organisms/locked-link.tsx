@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  useEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -17,8 +18,13 @@ import { LockIcon } from '../atoms/icons';
 import { SiteDialog } from '../molecules/dialog';
 import { Field } from '../molecules/field';
 import { FormNotice } from '../molecules/form-notice';
+import { editable } from '../system/edit';
 import { isSafeHref, type LinkBehavior } from '../system/href';
+import { usePreviewMode } from '../system/preview-mode';
 import type { FormStatus } from '../system/state';
+import { WORDS_EN } from '../system/words/en';
+import { usePageWords } from '../system/page-words';
+import { filled } from '../system/filled';
 
 /**
  * What stands before the link: a `code` the visitor types, an `age` they
@@ -43,20 +49,7 @@ export type LockedLinkLabels = {
   close: string;
 };
 
-export const LOCKED_LINK_LABELS: LockedLinkLabels = {
-  code: 'Code',
-  unlock: 'Unlock',
-  wrongCode: 'That code didn’t work. Check it and try again.',
-  ageQuestion: 'Are you {age} or older?',
-  ageYes: 'Yes, continue',
-  ageNo: 'No',
-  ageDenied: 'Sorry, this link is only for people {age} and over.',
-  warningTitle: 'Before you open this',
-  continue: 'Continue',
-  cancel: 'Cancel',
-  open: 'Open the link',
-  close: 'Close',
-};
+export const LOCKED_LINK_LABELS: LockedLinkLabels = WORDS_EN.lockedLink;
 
 /**
  * Checks a code on the server and answers the link's address, or nothing
@@ -126,7 +119,15 @@ export function LockedLink({
     buttonVariant?: SiteButtonVariant;
     onUnlock?: () => void;
   }) {
-  const words = { ...LOCKED_LINK_LABELS, ...labels };
+  const words = usePageWords('lockedLink', labels);
+  // One of the block's words, marked with its path for edit mode.
+  const word = (
+    part: keyof LockedLinkLabels,
+    text: ReactNode = words[part]
+  ) => <span {...editable(`labels.${part}`)}>{text}</span>;
+  const buttonWords = <span {...editable('label')}>{label}</span>;
+  // On the age and warning links only: a code's goes where the server says.
+  const hrefMarks = editable('href', 'link');
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -135,6 +136,7 @@ export function LockedLink({
   const [denied, setDenied] = useState(false);
   const [status, setStatus] = useState<FormStatus>('idle');
   const [opened, setOpened] = useState<string | null>(null);
+  const preview = usePreviewMode();
 
   // Asked already in this tab? Read after hydration, so server and browser agree.
   const askedBefore = useSyncExternalStore(
@@ -143,20 +145,31 @@ export function LockedLink({
     () => false
   );
 
+  // The button the visitor pressed is swapped for the link once they pass,
+  // so focus goes to the link rather than to the page.
+  const unlocked = useRef<HTMLElement>(null);
+  const focusLink = useRef(false);
+  useEffect(() => {
+    if (!passed || !focusLink.current) return;
+    focusLink.current = false;
+    unlocked.current?.querySelector('a')?.focus();
+  }, [passed]);
+
   const link = { newTab, sponsored, nofollow };
   const target = mode === 'code' ? opened : isSafeHref(href) ? href : null;
 
   if (mode !== 'code' && (passed || askedBefore) && target) {
     return (
-      <Block name="locked-link" {...root}>
+      <Block name="locked-link" ref={unlocked} {...root}>
         <SiteLinkButton
           href={target}
           {...link}
+          {...hrefMarks}
           variant={buttonVariant}
           action="link_click"
           fullWidth
         >
-          {label}
+          {buttonWords}
         </SiteLinkButton>
       </Block>
     );
@@ -167,6 +180,7 @@ export function LockedLink({
   };
   const pass = () => {
     remember(key);
+    focusLink.current = true;
     setPassed(true);
     onUnlock?.();
     close();
@@ -201,20 +215,22 @@ export function LockedLink({
         aria-haspopup="dialog"
         fullWidth
         onClick={() => {
+          // The page editor selects the block; nothing opens.
+          if (preview) return;
           setDenied(false);
           dialog.current?.showModal();
         }}
       >
-        {label}
+        {buttonWords}
       </SiteButton>
       <SiteDialog
         ref={dialog}
         title={
           mode === 'age'
-            ? fill(words.ageQuestion, minAge)
+            ? word('ageQuestion', fill(words.ageQuestion, minAge))
             : mode === 'warning'
-              ? words.warningTitle
-              : label
+              ? word('warningTitle')
+              : buttonWords
         }
         onClose={() => trigger.current?.focus()}
       >
@@ -227,14 +243,18 @@ export function LockedLink({
             fullWidth
             onClick={close}
           >
-            {words.open}
+            {word('open')}
           </SiteLinkButton>
         ) : null}
 
         {mode === 'code' && !opened ? (
-          <form onSubmit={submit} className="flex flex-col gap-3">
+          <form
+            onSubmit={submit}
+            data-action="lock_unlock"
+            className="flex flex-col gap-3"
+          >
             <Field
-              label={words.code}
+              label={word('code')}
               name="code"
               autoComplete="off"
               required
@@ -247,28 +267,31 @@ export function LockedLink({
               action="lock_unlock"
               fullWidth
             >
-              {words.unlock}
+              {word('unlock')}
             </SiteButton>
-            <FormNotice status={status} error={words.wrongCode} />
+            <FormNotice status={status} error={word('wrongCode')} />
           </form>
         ) : null}
 
         {mode === 'age' ? (
-          denied ? (
-            <p role="status" className="m-0">
-              {fill(words.ageDenied, minAge)}
-            </p>
-          ) : target ? (
+          // In the page from the start, so the refusal is read out.
+          <p role="status" className="m-0 empty:sr-only">
+            {denied ? word('ageDenied', fill(words.ageDenied, minAge)) : null}
+          </p>
+        ) : null}
+        {mode === 'age' ? (
+          denied ? null : target ? (
             <div className="flex flex-col gap-2">
               <SiteLinkButton
                 href={target}
                 {...link}
+                {...hrefMarks}
                 variant={buttonVariant}
                 action="lock_continue"
                 fullWidth
                 onClick={pass}
               >
-                {words.ageYes}
+                {word('ageYes')}
               </SiteLinkButton>
               <SiteButton
                 variant="outline"
@@ -280,7 +303,7 @@ export function LockedLink({
                   requestAnimationFrame(() => closeButton.current?.focus());
                 }}
               >
-                {words.ageNo}
+                {word('ageNo')}
               </SiteButton>
             </div>
           ) : null
@@ -288,16 +311,24 @@ export function LockedLink({
 
         {mode === 'warning' && target ? (
           <>
-            {message ? <div className="text-site-text-2">{message}</div> : null}
+            {filled(message) ? (
+              <div
+                {...editable('message', 'longText')}
+                className="text-site-text-2"
+              >
+                {message}
+              </div>
+            ) : null}
             <SiteLinkButton
               href={target}
               {...link}
+              {...hrefMarks}
               variant={buttonVariant}
               action="lock_continue"
               fullWidth
               onClick={pass}
             >
-              {words.continue}
+              {word('continue')}
             </SiteLinkButton>
           </>
         ) : null}
@@ -309,7 +340,7 @@ export function LockedLink({
           fullWidth
           onClick={close}
         >
-          {mode === 'warning' ? words.cancel : words.close}
+          {mode === 'warning' ? word('cancel') : word('close')}
         </SiteButton>
       </SiteDialog>
     </Block>

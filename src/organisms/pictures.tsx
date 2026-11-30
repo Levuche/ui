@@ -1,16 +1,31 @@
 import type { ReactNode } from 'react';
 import { Block, type BlockRootProps } from '../atoms/block';
+import { WORDS_EN } from '../system/words/en';
 import { SiteLink } from '../atoms/link';
+import { LogoMarquee } from '../molecules/logo-marquee';
+import type { MotionToggleLabels } from '../molecules/motion-toggle';
+import type { HeadingTag } from '../molecules/item-head';
 import { Thumb, type ThumbRatio } from '../atoms/thumb';
+import { TileCaption, UNDER_CAPTION } from '../molecules/tile-caption';
+import { isOverCaption, type CaptionStyle } from '../system/gallery';
 import { cn } from '../system/cn';
+import { editable, editPath } from '../system/edit';
 import type { LinkBehavior } from '../system/href';
 import { imageAttrs, toImageSource, type ImageSrc } from '../system/image';
+import { usePageWords } from '../system/page-words';
+import { motionSeconds } from '../system/motion';
+import { filled } from '../system/filled';
 
-/** One picture, with an optional caption, and a link if given. */
+/**
+ * One picture, with an optional caption, and a link if given. The caption
+ * sits under the picture, or over it on a frosted bar or a small label
+ * (`captionStyle`).
+ */
 export function SiteImage({
   src,
   alt,
   caption,
+  captionStyle = 'below',
   href,
   ratio = 'auto',
   fit = 'cover',
@@ -24,12 +39,23 @@ export function SiteImage({
     /** What the picture shows; it also names the link. Empty if decorative. */
     alt: string;
     caption?: ReactNode;
+    /** Where the caption sits: under the picture, or over it. */
+    captionStyle?: CaptionStyle;
     href?: string;
     ratio?: ThumbRatio;
     fit?: 'cover' | 'contain';
   }) {
+  // A caption over the picture shares its grid cell (see TileCaption).
+  const over = Boolean(caption) && isOverCaption(captionStyle);
   const picture = (
-    <Thumb src={src} alt={alt} ratio={ratio} fit={fit} className="w-full" />
+    <Thumb
+      src={src}
+      alt={alt}
+      ratio={ratio}
+      fit={fit}
+      className={cn('w-full', over && !href && UNDER_CAPTION)}
+      marks={editable('src', 'picture')}
+    />
   );
   return (
     <Block
@@ -37,7 +63,7 @@ export function SiteImage({
       name="site-image"
       defaults={{ tone: 'plain' }}
       {...root}
-      className={cn('m-0', root.className)}
+      className={cn('m-0', over && 'grid grid-cols-1', root.className)}
     >
       {href ? (
         <SiteLink
@@ -46,15 +72,18 @@ export function SiteImage({
           sponsored={sponsored}
           nofollow={nofollow}
           action="image_click"
-          className="block"
+          className={cn('block', over && UNDER_CAPTION)}
+          {...editable('href', 'link')}
         >
           {picture}
         </SiteLink>
       ) : (
         picture
       )}
-      {caption ? (
-        <figcaption className="text-site-text-2 text-sm">{caption}</figcaption>
+      {filled(caption) ? (
+        <TileCaption captionStyle={captionStyle} edit="caption">
+          {caption}
+        </TileCaption>
       ) : null}
     </Block>
   );
@@ -68,19 +97,27 @@ export type Logo = LinkBehavior & {
   href?: string;
 };
 
+export type LogoStripLabels = MotionToggleLabels;
+
+/** What a scrolling LogoStrip's pause button says, in English. */
+export const LOGO_STRIP_LABELS: LogoStripLabels = WORDS_EN.logoStrip;
+
 /**
  * Brand logos in a row, as "As seen in" or "Worked with". `scroll` moves
- * them slowly across, pausing on hover or focus; visitors who ask for less
- * motion get a still, wrapped row instead.
+ * them slowly across, with a pause button (WCAG 2.2.2), pausing on hover or
+ * focus and while off screen; visitors who ask for less motion get a still,
+ * wrapped row instead.
  */
 export function LogoStrip({
   title,
   logos,
   mode = 'still',
-  speed = 30,
+  speed,
   logoHeight = 32,
   muted = true,
-  label = 'Brands',
+  label: labelProp,
+  labels,
+  headingAs: Heading = 'h3',
   ...root
 }: BlockRootProps & {
   /** Above the logos, such as "As seen in". */
@@ -95,12 +132,20 @@ export function LogoStrip({
   muted?: boolean;
   /** The list's name for screen readers. */
   label?: string;
+  /** What the pause button of a scrolling strip says to screen readers. */
+  labels?: Partial<LogoStripLabels>;
+  /** The title's level on the page. `p` when it's only for looks. */
+  headingAs?: HeadingTag;
 }) {
+  const own = usePageWords('props');
+  const label = labelProp === undefined ? own.brands : labelProp;
   const item = (logo: Logo, i: number, hidden = false) => {
     const source = toImageSource(logo.src);
+    const path = editPath('logos', i);
     // Logos are at most 160 px wide (max-w-40).
     const image = source ? (
       <img
+        {...editable(editPath(path, 'src'), 'picture')}
         {...imageAttrs(source, '160px')}
         alt={hidden ? '' : logo.alt}
         style={{ height: logoHeight }}
@@ -111,7 +156,12 @@ export function LogoStrip({
         )}
       />
     ) : (
-      <span className="text-site-text-2 font-bold">{logo.alt}</span>
+      <span
+        {...editable(editPath(path, 'alt'))}
+        className="text-site-text-2 font-bold"
+      >
+        {logo.alt}
+      </span>
     );
     return (
       <li
@@ -130,6 +180,7 @@ export function LogoStrip({
             nofollow={logo.nofollow}
             action="logo_click"
             className="flex items-center"
+            {...editable(editPath(path, 'href'), 'link')}
           >
             {image}
           </SiteLink>
@@ -148,22 +199,22 @@ export function LogoStrip({
       defaults={{ tone: 'plain', align: 'center' }}
       {...root}
     >
-      {title ? (
-        <p className="text-site-text-2 m-0 text-xs font-bold tracking-wide uppercase">
+      {filled(title) ? (
+        <Heading
+          {...editable('title')}
+          className="text-site-text-2 m-0 text-xs font-bold"
+        >
           {title}
-        </p>
+        </Heading>
       ) : null}
       {scrolling ? (
-        <div className="group w-full overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)]">
-          <ul
-            className="m-0 flex w-max list-none gap-10 p-0 pe-10 group-focus-within:[animation-play-state:paused] group-hover:[animation-play-state:paused] motion-safe:animate-[levuche-marquee_var(--marquee)_linear_infinite] motion-reduce:w-full motion-reduce:flex-wrap motion-reduce:justify-center rtl:[--marquee-to:50%]"
-            style={{ ['--marquee' as string]: `${Math.max(5, speed)}s` }}
-          >
-            {logos.map((logo, i) => item(logo, i))}
-            {/* The second copy makes the loop seamless; screen readers skip it. */}
-            {logos.map((logo, i) => item(logo, i, true))}
-          </ul>
-        </div>
+        <LogoMarquee
+          seconds={motionSeconds(speed, 30)}
+          labels={labels}
+          logos={logos.map((logo, i) => item(logo, i))}
+          // The copies make the loop seamless; screen readers skip them.
+          copies={logos.map((logo, i) => item(logo, i, true))}
+        />
       ) : (
         <ul className="m-0 flex list-none flex-wrap items-center justify-center gap-x-10 gap-y-4 p-0">
           {logos.map((logo, i) => item(logo, i))}

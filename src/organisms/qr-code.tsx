@@ -5,7 +5,11 @@ import { siteButtonClasses, type SiteButtonVariant } from '../atoms/button';
 import { DownloadIcon } from '../atoms/icons';
 import { ItemHead, type HeadingTag } from '../molecules/item-head';
 import { cn } from '../system/cn';
+import { editable } from '../system/edit';
+import { safeImageSource } from '../system/image';
 import { isSafeColor } from '../system/theme';
+import { usePageWords } from '../system/page-words';
+import { filled } from '../system/filled';
 
 /**
  * How much of the code can be covered or damaged and still scan: about 7%
@@ -81,9 +85,9 @@ export function QrCode({
   caption,
   dark = '#000000',
   light = '#ffffff',
-  size = 'md',
+  size,
   download = true,
-  downloadLabel = 'Save the QR code',
+  downloadLabel: downloadLabelProp,
   fileName = 'qr-code',
   buttonVariant = 'outline',
   headingAs = 'h3',
@@ -95,7 +99,10 @@ export function QrCode({
   encode?: QrEncoder;
   /** How much damage the code survives. Defaults to M. */
   level?: QrLevel;
-  /** A picture of the code, instead of `encode`. */
+  /**
+   * A picture of the code, instead of `encode`. An address a page may not
+   * load is ignored, and the code is drawn from `value`.
+   */
   src?: string | null;
   title?: ReactNode;
   detail?: ReactNode;
@@ -103,6 +110,7 @@ export function QrCode({
   caption?: ReactNode;
   dark?: string;
   light?: string;
+  /** The block's size, as on every block; it also sets the code's width. */
   size?: 'sm' | 'md' | 'lg';
   download?: boolean;
   downloadLabel?: ReactNode;
@@ -111,25 +119,47 @@ export function QrCode({
   buttonVariant?: SiteButtonVariant;
   headingAs?: HeadingTag;
 }) {
+  const own = usePageWords('props');
+  const downloadLabel =
+    downloadLabelProp === undefined ? own.saveQr : downloadLabelProp;
   const ink = isSafeColor(dark) ? dark : '#000000';
   const paper = isSafeColor(light) ? light : '#ffffff';
-  const name = `QR code for ${value.replace(/^https?:\/\//, '')}`;
-  const modules = src ? null : encode(value, level);
+  const name = own.qrFor.replace(
+    '{address}',
+    value.replace(/^https?:\/\//, '')
+  );
+  const ownPicture = safeImageSource(src)?.src ?? null;
+  const modules = ownPicture ? null : encode(value, level);
   const svg = modules?.length
     ? qrSvg(modules, { dark: ink, light: paper, title: name })
     : null;
   const picture = svg
     ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
-    : (src ?? null);
-  const width = { sm: 'w-32', md: 'w-44', lg: 'w-60' }[size];
+    : ownPicture;
+  const width = { sm: 'w-32', md: 'w-44', lg: 'w-60' }[size ?? 'md'];
   const file = `${fileName.replace(/[\\/:*?"<>|]/g, '')}.${svg ? 'svg' : 'png'}`;
   return (
-    <Block name="qr-code" defaults={{ align: 'center' }} {...root}>
-      {title ? (
-        <ItemHead title={title} detail={detail} headingAs={headingAs} />
+    <Block name="qr-code" defaults={{ align: 'center' }} size={size} {...root}>
+      {filled(title) ? (
+        <ItemHead
+          title={title}
+          detail={detail}
+          headingAs={headingAs}
+          edit={{ title: 'title', detail: 'detail' }}
+        />
+      ) : filled(detail) ? (
+        <p
+          {...editable('detail', 'longText')}
+          className="text-site-text-2 m-0 text-sm"
+        >
+          {detail}
+        </p>
       ) : null}
       {picture ? (
         <img
+          {...(ownPicture
+            ? editable('src', 'picture')
+            : editable('value', 'link'))}
           src={picture}
           alt={name}
           className={cn(
@@ -139,7 +169,12 @@ export function QrCode({
           style={{ background: paper }}
         />
       ) : null}
-      <p className="text-site-text-2 m-0 text-sm break-all">
+      <p
+        {...(caption === undefined || caption === null
+          ? editable('value', 'link')
+          : editable('caption'))}
+        className="text-site-text-2 m-0 text-sm break-all"
+      >
         {caption ?? value.replace(/^https?:\/\//, '')}
       </p>
       {download && picture ? (
@@ -153,7 +188,7 @@ export function QrCode({
           })}
         >
           <DownloadIcon size={18} />
-          {downloadLabel}
+          <span {...editable('downloadLabel')}>{downloadLabel}</span>
         </a>
       ) : null}
     </Block>

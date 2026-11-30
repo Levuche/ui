@@ -5,15 +5,23 @@ import { ItemHead, type HeadingTag } from '../molecules/item-head';
 import { LinkTile } from '../molecules/link-tile';
 import { PlayFrame } from '../molecules/play-frame';
 import {
+  appleMusicEmbed,
+  deezerEmbed,
   embedFor,
   instagramEmbed,
+  soundcloudEmbed,
   spotifyEmbed,
   tiktokEmbed,
   type Embed,
   type EmbedService,
 } from '../system/embeds';
 import { youtubeId } from './media';
+import { editable } from '../system/edit';
 import type { ImageSrc } from '../system/image';
+import { WORDS_EN } from '../system/words/en';
+import { usePageWords } from '../system/page-words';
+import { OUTSIDE_SERVICES, type ConsentLabels } from '../system/privacy';
+import { filled } from '../system/filled';
 
 /** What every player from another site may do inside its frame. */
 const SANDBOX =
@@ -24,7 +32,7 @@ export type EmbedLabels = {
   play: string;
 };
 
-export const EMBED_LABELS: EmbedLabels = { play: 'Play: {title}' };
+export const EMBED_LABELS: EmbedLabels = WORDS_EN.embed;
 
 type EmbedProps = BlockRootProps & {
   /** The link the creator pasted. */
@@ -37,6 +45,13 @@ type EmbedProps = BlockRootProps & {
   /** A picture shown until the visitor presses play. */
   poster?: ImageSrc | null;
   labels?: Partial<EmbedLabels>;
+  /**
+   * Whether the visitor agreed to the service, from the page's cookie
+   * notice. False shows a notice and a Load button first; leave it out on
+   * pages that don't ask.
+   */
+  consent?: boolean;
+  consentLabels?: Partial<ConsentLabels>;
   headingAs?: HeadingTag;
 };
 
@@ -53,36 +68,66 @@ function EmbedBody({
   detail,
   poster,
   labels,
+  consent,
+  consentLabels,
   headingAs = 'h3',
   ...root
 }: EmbedProps & { name: string; embed: Embed | null }) {
-  const words = { ...EMBED_LABELS, ...labels };
+  const words = usePageWords('embed', labels);
   return (
     <Block name={name} data-service={embed?.service} {...root}>
-      {showTitle ? (
-        <ItemHead title={title} detail={detail} headingAs={headingAs} />
+      {/* A plain link's tile shows its own title and detail. */}
+      {showTitle && embed ? (
+        <ItemHead
+          title={title}
+          detail={detail}
+          headingAs={headingAs}
+          edit={{ title: 'title', detail: 'detail' }}
+        />
       ) : null}
       {embed ? (
-        <PlayFrame
-          src={embed.src}
-          title={title}
-          poster={poster}
-          ratio={embed.shape}
-          playLabel={words.play.replace('{title}', title)}
-          playIcon={<PlayIcon size={28} />}
-          sandbox={SANDBOX}
-          action={`play_${embed.service}`}
-        />
+        // The cover picture shows until play is pressed: a click on it
+        // changes the picture.
+        <div {...editable('poster', 'picture')}>
+          <PlayFrame
+            src={embed.src}
+            title={title}
+            poster={poster}
+            ratio={embed.shape}
+            playLabel={words.play.replace('{title}', title)}
+            playIcon={<PlayIcon size={28} />}
+            sandbox={SANDBOX}
+            action={`play_${embed.service}`}
+            tint={embed.tint}
+            consent={consent}
+            site={OUTSIDE_SERVICES[embed.service].name}
+            consentLabels={consentLabels}
+          />
+        </div>
       ) : (
         <LinkTile
           href={url}
           icon={<LinkIcon size={20} />}
-          detail={detail}
+          detail={
+            filled(detail) ? (
+              <span {...editable('detail', 'longText')}>{detail}</span>
+            ) : undefined
+          }
           tileStyle="soft"
+          edit={{ href: 'url' }}
         >
-          {title}
+          <span {...editable('title')}>{title}</span>
         </LinkTile>
       )}
+      {/* Without the title above the player, its detail sits under it. */}
+      {embed && !showTitle && filled(detail) ? (
+        <p
+          {...editable('detail', 'longText')}
+          className="text-site-text-2 m-0 text-sm"
+        >
+          {detail}
+        </p>
+      ) : null}
     </Block>
   );
 }
@@ -95,6 +140,44 @@ export function SpotifyEmbed(props: EmbedProps) {
       embed={spotifyEmbed(props.url)}
       {...props}
     />
+  );
+}
+
+/** How a SoundCloud player looks: a slim bar, or big artwork. */
+export type SoundCloudPlayer = 'compact' | 'visual';
+
+/**
+ * A SoundCloud track or playlist, in the page's button colour. `player`
+ * picks the slim compact player (the default) or the one with big artwork.
+ */
+export function SoundCloudEmbed({
+  player = 'compact',
+  ...props
+}: EmbedProps & { player?: SoundCloudPlayer }) {
+  return (
+    <EmbedBody
+      name="soundcloud-embed"
+      embed={soundcloudEmbed(props.url, { visual: player === 'visual' })}
+      {...props}
+    />
+  );
+}
+
+/** An Apple Music song, album or playlist. */
+export function AppleMusicEmbed(props: EmbedProps) {
+  return (
+    <EmbedBody
+      name="apple-music-embed"
+      embed={appleMusicEmbed(props.url)}
+      {...props}
+    />
+  );
+}
+
+/** A Deezer track, album or playlist. */
+export function DeezerEmbed(props: EmbedProps) {
+  return (
+    <EmbedBody name="deezer-embed" embed={deezerEmbed(props.url)} {...props} />
   );
 }
 
@@ -118,8 +201,8 @@ export function InstagramPost(props: EmbedProps) {
 
 /**
  * Any link from a service on the list (YouTube, Spotify, TikTok, Instagram,
- * Vimeo, SoundCloud and Loom) plays in place. Anything else is shown as a
- * link. `services` narrows the list.
+ * Vimeo, SoundCloud, Loom, Apple Music and Deezer) plays in place. Anything
+ * else is shown as a link. `services` narrows the list; empty allows all.
  */
 export function LinkEmbed({
   services,

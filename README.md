@@ -19,13 +19,43 @@ code is free to use, change and ship in your own sites and apps, including
 commercial ones, but not to resell as a component library, kit or template,
 or to use for training AI models.
 
+## Start here
+
+For a developer, or an AI agent, picking this repository up cold:
+
+1. **Set up.** Node 22 (CI uses it). `npm ci`, then `npm run check` and
+   `npm run build`. Both must pass before any push.
+2. **Find the work.** Open issues are grouped by milestone: **R1 Launch**
+   first, then R2 Polish, R3 More pages and stats, R4 Selling and extras.
+   The plan behind them is Levuche/app#45. Check an issue's milestone
+   before starting it, and finish R1 before anything later.
+3. **Know the code.** `src/atoms`, `src/molecules` and `src/organisms` are
+   the blocks, smallest to largest; `src/templates` holds whole pages.
+   `src/system/registry.ts` describes every block's settings for the page
+   editor, and `src/settings-check.ts` fails the type check when a prop is
+   in neither `settings` nor `appOnly`. `src/system/words/` holds every word
+   a visitor reads, one file per language. `src/index.ts` is what apps
+   import. `gallery/` is the test page, `stories/` is Storybook, `e2e/` the
+   tests.
+4. **Test.** `npm run test:e2e` runs every test in Chromium. Without a
+   browser installed, `npx playwright test --project=desktop` still runs the
+   plain tests (settings, words, registry, parsers) and skips the rest;
+   CI runs them all. Run the full phone, tablet and desktop checks once per
+   release, not on every push.
+5. **Ship.** One branch and one pull request into `dev` per issue (see
+   "Branches and releases"), with a CHANGELOG line under Unreleased. Only a
+   maintainer approves, merges and pushes tags.
+
+Work in flight: screenshot checks for every story (#12, paused to a later
+release; pull request #56 is for reference only and is never merged).
+
 ## Use it in a Levuche app
 
 Install a released version straight from GitHub (no npm account or token
 needed):
 
 ```bash
-npm install github:Levuche/ui#v0.2.0
+npm install github:Levuche/ui#v0.7.1
 ```
 
 The package ships TypeScript source. In a Next.js app:
@@ -114,9 +144,18 @@ Every block reads only `--site-*` CSS variables. `<CreatorTheme>` sets them:
   shadow tinted with the accent) or `glass` (see-through and blurred over the
   page's background). It restyles every card on the page; a block that picks
   its own `shadow` keeps it. The page's background itself is set by the app.
-- `hover`: `lift` (the default) raises links and linked cards a little under
-  the pointer and presses them in on tap; `none` keeps them still. Neither
-  moves for visitors who ask for less motion.
+- `hover`: what links and linked cards do under the pointer, on tap and when
+  a keyboard reaches them. `lift` (the default) raises them a little and
+  presses them in on tap; `tint` deepens their fill; `zoom` grows the picture
+  inside a little, clipped to the card; `glow` draws a line and a soft glow in
+  the button colour inside the edge; `none` keeps them still. Nothing moves
+  for visitors who ask for less motion: colour changes stay, and `zoom`
+  tints instead. A block can pick its own with the `hover` look prop. Your
+  own linked card joins in with a `data-lift` attribute, and the page editor
+  can show a hover without the pointer with `data-hover-preview` (`press` for
+  the tap) on the card or anything around it.
+- `language`: the page's language, as a tag such as `hi`, `es` or `pt-BR`.
+  See "The page's language" below.
 
 Buttons also take `variant` (`solid`, `outline`, `soft`, `text`) and `size`
 (`sm`, `md`, `lg`), so creators can pick them per block.
@@ -126,27 +165,73 @@ Buttons also take `variant` (`solid`, `outline`, `soft`, `text`) and `size`
 Every block also takes the same look props, on top of the page theme, so a
 creator can change one block without touching the others:
 
-| Prop     | Values                                                              |
-| -------- | ------------------------------------------------------------------- |
-| `tone`   | `surface`, `muted`, `accent`, `band`, `notice`, `outline`, `plain`  |
-| `size`   | `sm`, `md`, `lg`: padding, gaps and type together                   |
-| `radius` | `theme` (the page's corners), `none`, `sm`, `md`, `lg`, `full`      |
-| `align`  | `start`, `center`, `end`                                            |
-| `shadow` | `none`, `sm`, `md`, `lg`                                            |
-| `motion` | `none`, `fade`, `rise`, `scale` (off for visitors who ask for less) |
-| `colors` | this block's own colours, the same keys as the theme                |
-| `font`   | this block's own font                                               |
-| `hideOn` | screens to hide it on: `phone`, `tablet`, `desktop`                 |
+| Prop         | Values                                                                      |
+| ------------ | --------------------------------------------------------------------------- |
+| `tone`       | `surface`, `muted`, `inset`, `accent`, `band`, `notice`, `outline`, `plain` |
+| `size`       | `sm`, `md`, `lg`: padding, gaps and type together                           |
+| `radius`     | `theme` (the page's corners), `none`, `sm`, `md`, `lg`, `full`              |
+| `align`      | `start`, `center`, `end`                                                    |
+| `shadow`     | `none`, `sm`, `md`, `lg`                                                    |
+| `motion`     | `none`, `fade`, `rise`, `scale` (off for visitors who ask for less)         |
+| `effect`     | `none`, `float`, `pulse`, `shimmer`, `tilt` (a small loop)                  |
+| `colors`     | this block's own colours, the same keys as the theme                        |
+| `font`       | this block's own font                                                       |
+| `background` | a gradient, a faint pattern or a picture behind the words (see below)       |
+| `hideOn`     | screens to hide it on: `phone`, `tablet`, `desktop`                         |
+| `hover`      | its links' hover: `lift`, `tint`, `zoom`, `glow`, `none`                    |
+
+`effect` keeps a block moving a little once it's on the page: `float`,
+`pulse` and `shimmer` each play for under five seconds, so they need no pause
+button, and `tilt` leans towards the mouse. None of them flashes or moves for
+visitors who ask for less motion. Put `<BlockEffects />` (or call
+`useBlockEffects()`) once on the page so loops hold still while a block is
+off screen and `tilt` follows the pointer; without it the loops still play.
 
 A tone swaps the colours inside the block, so text, links and buttons stay
 readable: in an `accent` block, solid buttons turn inside out. Text boxes keep
 the page's colours in any tone. Blocks also take an `id`, `className`,
 `style`, `ref` and `data-*` attributes.
 
+`inset` presses the block into the page: a shade off the page's colour with a
+soft shadow inside its top edge, beside cards that are raised.
+
+#### A block's own background
+
+`background` puts a gradient, a pattern or a picture behind a block's words,
+over any tone, corners and card style, and inside `withBlockLook` and
+`<Block>` too. Colours are the theme's, by name, so a background follows the
+creator's theme and dark mode; a creator never types CSS.
+
+```tsx
+// Two or three theme colours, at any angle. `move` drifts it across once.
+<BookingCard background={{ type: 'gradient', stops: ['accent', 'band'], angle: 135 }} />
+
+// lines, rings, dots, grid or waves, in a theme colour, 12% strong (30% at most).
+<BookingCard background={{ type: 'pattern', pattern: 'rings', color: 'accent' }} />
+
+// A picture, cropped to fill, under a layer of the block's own colour:
+// `dim` is that layer's strength, 80% if left out and never under 50%.
+<BookingCard background={{ type: 'image', src: heroPicture, position: 'top', dim: 85 }} />
+```
+
+- **Words stay readable.** `backgroundIssues(look, theme)` checks the
+  block's text against every gradient colour, the pattern's lines and the
+  worst picture there could be, as `contrastIssues` does for a theme.
+  `fixBackground(look, theme)` returns the background with the smallest
+  change that passes (a stronger layer, or fainter lines). The defaults pass
+  in the sample theme, light and dark, for the quieter tones; on `accent` or
+  `band` a picture needs a stronger layer.
+- **Pictures are checked.** A picture takes a plain address or an
+  `ImageSource`; only https, http, same-site, `blob:` and `data:image/`
+  addresses are drawn (`cssImageUrl`). A background picture is decoration:
+  one that says something belongs in a picture block, with `alt` text.
+- **Nothing moves** for visitors who ask their device for less motion.
+
 Behaviour is set the same way. Links take `newTab` (`auto` opens other
 sites in a new tab), `sponsored` and `nofollow`, and an unsafe address
 (`javascript:` and the like) shows its words without a link. Words a block
-shows take a `labels` prop, so a page can be in any language. Forms take
+shows take a `labels` prop, over the page's language (see "The page's
+language"). Forms take
 `status` (`idle`, `sending`, `sent`, `error`) from the app: the button spins
 while sending and the result is read out to screen readers.
 
@@ -184,8 +269,8 @@ The React ideas it uses, and why:
   page reports every link, button and form as `{ action, block, label }`,
   with no tracking prop on each block.
 - **A registry**: `BLOCKS` lists every block once, with its `data-block` id,
-  its grid kind and its group, for the editor and for analytics. A test
-  checks each id is used only once.
+  its grid kind, its group and its settings, for the editor and for
+  analytics. A test checks each id is used only once.
 
 ### Data from other services
 
@@ -229,6 +314,66 @@ const user = res.ok ? await res.json() : null;
 function that draws the data. Stories use fixed sample data, so tests never
 reach a service.
 
+### Privacy, consent and cookie notices
+
+Every registry entry has a `privacy` note: the other sites the block can
+load in a visitor's browser (`services`, from `OUTSIDE_SERVICES`), the most
+cookies that may come with it (`cookies`: `none`, `needed`, `preferences`,
+`statistics` or `marketing`) and a `reason` a visitor can read. Players load only on a press, unless
+`autoLoad` is set for a small one. Maps, calendars and booking pages in the
+page load when they're shown. Pass `consent={false}` while the visitor
+hasn't agreed to that site in your cookie notice: every one of these then
+shows what loading would share and a Load button first. Feed and developer
+blocks show data your server fetched (see above).
+
+`CalendarEmbed` and `TicketEmbed` take only links they can check: a Google
+Calendar share, embed or iCal link or a published Outlook calendar, and a
+Luma event (its embed link or `evt-` id) or an Eventbrite event page. Check
+a pasted link with `calendarEmbed` or `ticketsFor` before saving it.
+Eventbrite's checkout needs its own script, which no block loads, so an
+Eventbrite event opens on Eventbrite.
+
+`pagePrivacy` adds up a page's blocks, for the cookie notice and the
+privacy page:
+
+```tsx
+import { pagePrivacy } from '@levuche/ui';
+
+const privacy = pagePrivacy([
+  'creator-header',
+  'youtube-video',
+  // The one service a pasted link plays, when you know it:
+  { id: 'link-embed', services: ['vimeo'] },
+]);
+privacy.services; // YouTube, then Vimeo, each with the blocks that load it
+privacy.cookies; // ['statistics', 'marketing']
+privacy.blocks; // each block that loads or sets anything, with its reason
+privacy.needsConsent; // true: ask before these load
+```
+
+Serve a feed's pictures (thumbnails, avatars, covers) from your own host,
+or pass the service, as `{ id: 'latest-videos', services: ['youtube'] }`,
+so the list stays true.
+
+Every block that loads another site takes `consent`. Leave it out on pages
+that don't ask. Pass `false` until the visitor says yes in the cookie
+notice: the block then shows a line on what loading will share and a Load
+button in place of the player, map or booking page, and loads it only on
+that press (YouTube's own picture waits too). Audio players show the line
+under the player; play is the press that loads it. The words are
+`consentLabels` (defaults in `CONSENT_LABELS`, `{service}` filled in);
+`ConsentCover` is the same cover for a block of your own.
+
+```tsx
+<YouTubeVideo video={url} title="How tea came to India" consent={agreed} />
+```
+
+Each entry also has an `accessibility` note: how the block is used with a
+keyboard and what a screen reader hears. **Docs/Every block** in Storybook
+lists both notes for every block. A test (`e2e/privacy.spec.ts`) fails when
+a block puts another site's frame or address on the page without listing
+the service, or lists one without taking `consent`.
+
 ### Tracking clicks and sign-ups with BuildBase
 
 Blocks load no analytics. `useBlockActions` reports every link, button and
@@ -270,11 +415,12 @@ export function BlockTracking({ children }: { children: React.ReactNode }) {
 - Event names follow BuildBase's rule: lowercase letters, digits and
   underscores, starting with a letter, 40 characters at most. The built-in
   names are `link_click`, `button_click` and `form_submit`; a block's own
-  `data-action` (`buy`, `tip`, `save_contact`, `qr_download`,
+  `data-action` (`buy`, `tip`, `save_contact`, `contact`, `qr_download`,
   `audio_play`, …) follows the same rule, and so must yours.
 - Send ids and labels only. Never send what a visitor typed, an email
   address, a name or anything else that identifies them: every tag
-  forbids it.
+  forbids it. A link marked `data-href-private` (a `MessageCard`'s button,
+  which carries the message) is reported without its query.
 - Each press is reported once: a submit button is reported by its form's
   submit, and a click inside a form (ticking its consent box, say) isn't
   the form's action.
@@ -282,6 +428,152 @@ export function BlockTracking({ children }: { children: React.ReactNode }) {
   (Google Ads, X, LinkedIn), map its name to the label under **Settings,
   Tracking & tags** in the BuildBase console.
 - Cookie consent isn't here: BuildBase's consent banner covers it.
+
+### Preview mode in the page editor
+
+The page editor ([Levuche/app#20](https://github.com/Levuche/app/issues/20))
+shows a creator's page with the same blocks, exactly as they look live. There
+a click should select a block, not open its link, send its form, start a
+checkout or load a player from another site. Wrap the canvas in
+`<PreviewMode>` once, and every block inside, including blocks added to the
+package later, behaves that way, with nothing to set on each block:
+
+```tsx
+'use client';
+import { PreviewMode, SitePage } from '@levuche/ui';
+
+<PreviewMode>
+  <SitePage>{/* the creator's blocks, as on the live page */}</SitePage>
+</PreviewMode>;
+```
+
+- **Links don't open and forms don't send.** A link, a download, a submit
+  button or a form inside is never followed or sent, and a form's own
+  `onSubmit` and React form actions don't run. Clicks still reach the page,
+  so the editor's own click handler can select the block.
+- **Nothing is tracked.** `useBlockActions` (and `readBlockAction`) report
+  nothing from inside a preview, so the editor adds no clicks to a creator's
+  numbers and never starts a checkout.
+- **Players stay still.** YouTube, Spotify and every other `PlayFrame`
+  player, the map, and a booking page show their picture or a placeholder,
+  marked `data-preview-placeholder`, and never load the other site, even
+  with `autoLoad`. Pop-ups (a booking page, a locked link) don't open, audio
+  doesn't play and the copy button copies nothing.
+- **Every block stays in the tab order.** Nothing is removed, hidden,
+  `inert` or given `tabindex="-1"`, so the editor can select blocks from the
+  keyboard. Enter on a link doesn't follow it.
+- **It doesn't change the layout.** It wraps the page in one element with
+  `display: contents` and `data-preview="on"`. `enabled={false}` turns it
+  off, also for one part inside a preview (`data-preview="off"`).
+
+Most blocks are Server Components, which can't read React context, so the
+rule isn't a prop on each block: `<PreviewMode>` stops what would leave the
+page where the browser hands it over, in the capture phase, whatever element
+did it (`previewStop(event)` says what it stops, and `inPreview(element)`
+whether an element is in a preview). Client blocks also read
+`usePreviewMode()` for what only they know, such as loading a player; an
+app's own client blocks and `renderBuy` buttons can do the same.
+`Editor/Preview mode` in Storybook presses every link, button and form of
+every block on the gallery and in the registry in preview mode.
+
+### Editing a block on the page
+
+In the page editor a creator can also edit a block where it is: click its
+words and type, or click a link or a picture and change it beside the
+block. Wrap the canvas in `<EditMode>` in place of `<PreviewMode>` (it is a
+preview too, so links and forms are stopped the same way) and give each
+block `data-edit-block` with its id:
+
+```tsx
+'use client';
+import { EditMode, SitePage } from '@levuche/ui';
+
+<EditMode
+  onEdit={({ block, path, value }) => save(block, path, value)}
+  onPick={({ block, path, kind, element }) => openPanel(block, path, element)}
+  readValue={({ block, path }) => settingOf(block, path)}
+>
+  <SitePage>
+    <LinkList data-edit-block={block.id} {...block.props} />
+  </SitePage>
+</EditMode>;
+```
+
+- **Words are typed in place.** A click (or Enter or F2 on a part reached
+  with Tab) opens a text box in the same place and look. Enter keeps a line
+  of text, Ctrl+Enter or Cmd+Enter keeps several lines, leaving the box
+  keeps it too, and Escape puts it back. `onEdit` hears the block, the
+  setting's path (`title`, `links.0.label`, `address.city`,
+  `labels.subscribe`, as the registry names them) and the new value, only
+  when it changed. The box is a copy of the part, laid over it, so React's
+  own elements are never changed.
+- **Links, pictures and other settings are picked.** `onPick` hears the
+  block, the path, its kind (`link`, `picture` or `setting`) and the element,
+  so the editor can open what sets it next to it.
+- **`readValue`** gives a box the text to start with, where the page shows
+  it otherwise: rich text, words cut short, or a part that's empty.
+
+Blocks only mark what can be edited, with `editable(path, kind)` from
+`src/system/edit.ts`, which sets `data-edit` and `data-edit-kind`; shared
+pieces such as `ItemHead`, `Price` and `LinkTile` take an `edit` prop with
+their parts' paths. On a live page the marks do nothing. `e2e/edit.spec.ts`
+renders every block with every setting set and checks that every word, link
+and picture a creator set is marked with its path.
+
+### Buttons on every block in the editor
+
+The editor puts one `<BlockFrame>` around each block it shows, so every block
+gets the same buttons and no block has buttons of its own: its name, a grip
+to drag it, Move up and Move down, Duplicate, Settings, Delete, and a button
+under it to add a block below. The frame names the block for edit mode, so
+the block itself needs no `data-edit-block`:
+
+```tsx
+<EditMode onEdit={save} onPick={openPanel}>
+  <SitePage gap="lg">
+    {blocks.map((block, i) => (
+      <BlockFrame
+        key={block.id}
+        id={block.id}
+        label="Links"
+        first={i === 0}
+        last={i === blocks.length - 1}
+        selected={block.id === selected}
+        onSelect={setSelected}
+        onMove={(by) => move(block.id, by)}
+        onDrop={(from, place) => drop(from, block.id, place)}
+        onDuplicate={() => duplicate(block.id)}
+        onSettings={() => openSettings(block.id)}
+        onDelete={() => remove(block.id)}
+        onAdd={() => openAddMenu(block.id)}
+      >
+        <LinkList {...block.props} />
+      </BlockFrame>
+    ))}
+  </SitePage>
+</EditMode>
+```
+
+- **The frame only reports.** Each button calls its callback, and the editor
+  changes and saves its list of blocks (and offers an undo after a delete).
+  A button shows only when its callback is given, so a block that can't be
+  deleted simply gets no `onDelete`.
+- **When the buttons show.** Under a pointer, while the frame or anything in
+  it has the keyboard, and while the block is selected. A click or tap
+  anywhere in a block selects it and still reaches its words, so typing in
+  place works as before, and on a touch screen a tap shows the buttons.
+- **From the keyboard.** Tab reaches each block. On the block itself,
+  Delete or Backspace deletes it, Alt+Up and Alt+Down move it, and Ctrl+D
+  (Cmd+D) duplicates it; in a text box these keys type as usual.
+- **Dragging.** The grip drags the block; a line shows where it will land,
+  and `onDrop` hears the dragged block's id and `before` or `after`.
+- **Colours.** The frame is the editor's, not the creator's page, so it
+  takes Levuche's product colours from `@levuche/kit`'s theme (`--lv-*`),
+  light and dark: the line and the add button are the primary colour, the
+  bar is brand navy, with Sora type and pill shapes like the app's
+  buttons. Without the kit it falls back to the kit's light colours.
+- The buttons' words are in `labels`. `Editor/Block frame` in Storybook is a
+  working editor around release 1's blocks, with a test of every button.
 
 ### Sending forms to BuildBase Forms
 
@@ -415,6 +707,10 @@ page.
   `referralHref(href, code)` puts a creator's own code on a link as `?ref=`.
 - `BookingEmbed` stays for booking pages outside BuildBase; `SlotPicker`
   is the BuildBase way.
+- A product sold on another site: give `FeaturedPack` (or `PackRow`) an
+  `href` to that checkout instead of `sell`. `BookingEmbed` can show
+  `duration` and the next free time (`nextFree`, with `timeZone`), which
+  the app reads from the booking service.
 
 ### Free and paid blocks
 
@@ -427,7 +723,7 @@ doesn't unlock a pack in Levuche.
 | Pack          | What's in it                                                                                                                                           |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `core` (free) | Profile, links, contact and newsletter, basic pictures and video, FAQs and testimonials, map and QR code, and every block that sells through BuildBase |
-| `growth`      | Countdown, discount code, locked link, top picks, stats, logo strip, timeline and review summary                                                       |
+| `growth`      | Countdown, discount code, locked link, top picks, stats, logo strip, text strip, timeline and review summary                                           |
 | `media`       | Carousel, before and after, reels, Spotify, TikTok, Instagram, link embed, audio player and podcast episodes                                           |
 | `feeds`       | Latest videos and posts, live status, events and now playing                                                                                           |
 | `developer`   | GitHub profile, contribution graph, repositories, package stats and tech stack                                                                         |
@@ -436,6 +732,56 @@ Each registry entry has a `pack`. `blocksInPack('media')` lists a pack's
 blocks and `isPaidPack(pack)` says whether the editor should ask for the
 unlock. Blocks that take payments stay in `core`, so every creator can sell.
 
+### Each block's settings
+
+Every registry entry describes what a creator can set on the block, so the
+page editor builds the block's settings panel from it instead of a form made
+by hand for each block. `settings` lists the block's own fields in panel
+order; `appOnly` lists the props the app fills in itself (callbacks, data it
+fetches, form status, `locale`, `headingAs`, `children`). The look every
+block shares is described once, as `LOOK_SETTINGS`, and goes on every panel.
+
+```tsx
+import { settingsPanel, mainLinkSetting, settingIcon } from '@levuche/ui';
+
+const panel = settingsPanel('tip-jar');
+// panel.settings: title, detail, amounts, currency... then panel.look
+mainLinkSetting('youtube-video'); // the `video` field: a pasted link goes here
+```
+
+Each field (`SettingField`) has a `name` (the prop it sets), a `label`, an
+optional `help` line, a `type` and a `default`, and may be:
+
+- `required`: the block needs it
+- `slow`: it makes a network call (a link that loads a preview, a channel
+  that loads a feed), so the editor waits until typing stops before it
+  reloads the block
+- `main` (links only): where a link pasted with the panel open goes; at
+  most one per block
+- `forApp`: not a prop of the block; the app reads it, as the channel or
+  feed to load the block's data from, or a code it checks on its server
+- `icon`: one of `SETTING_ICONS`, when the type's own (`settingIcon(field)`)
+  says less, as `person` for a name or `mail` for an email address
+
+The types are `text`, `longText`, `link`, `toggle`, `choice` (`options`, with
+`multiple` for a list of them), `number` (`min`, `max`, `step`, `unit`),
+`colour`, `dateTime`, `picture`, `list` (items made of `fields`, or plain
+values with `of`), `group` (a few fields kept together), `words` (the words a
+visitor sees, with defaults from the export named in `from`, as
+`TIP_JAR_LABELS`) and `product` (something to sell from the creator's
+BuildBase store). Choices reuse the package's own lists (`BLOCK_TONES`,
+`EMBED_SERVICES`...). `fitsSetting(field, value)` checks a value a creator
+typed, and `settingDefaults(fields)` gives a new block's starting values.
+
+`src/settings-check.ts` keeps the settings in step with the code: `npm run
+typecheck` fails, naming the block and prop, when a prop is in neither
+`settings` nor `appOnly`, a setting names a prop the block doesn't take, a
+field's type doesn't fit its prop, a choice's options aren't exactly the
+values the prop takes, or a prop the block needs isn't a required setting.
+`e2e/settings.spec.ts` checks the rest: unique names, options, defaults, at
+most one main link. `Editor/Settings panel` in Storybook previews any
+block's panel.
+
 ## Size presets
 
 Blocks use named sizes, never fixed pixels, so one change in `tokens.css`
@@ -443,9 +789,9 @@ resizes every block and the pages stay compact on a phone, tablet or desktop.
 
 | Preset                      | Size                                  | Used for                      |
 | --------------------------- | ------------------------------------- | ----------------------------- |
-| `min-h-control`             | 40 px with a mouse, 44 px on touch    | small buttons, inputs         |
-| `min-h-control-md`          | 44 px, 48 px on touch                 | the default button            |
-| `min-h-control-lg`          | 48 px, 52 px on touch                 | the buy button                |
+| `min-h-control`             | 44 px with a mouse, 48 px on touch    | small buttons, inputs         |
+| `min-h-control-md`          | 48 px, 52 px on touch                 | the default button            |
+| `min-h-control-lg`          | 52 px, 56 px on touch                 | the buy button                |
 | `max-w-site`                | 420 px, 576 px from a tablet up       | a creator page's column       |
 | `max-w-site-wide`           | 640 px, 768 px from a tablet up       | a wider column, for grids     |
 | `text-xs` to `text-2xl`     | Tailwind's type scale (12–24 px)      | all text; body is `text-base` |
@@ -502,13 +848,58 @@ with the other sizes it comes in, so a phone downloads a small copy:
   are only workspace and profile pictures, so creator media needs an image
   service that resizes by address.
 
+### The page's language
+
+A creator picks the page's language once, and every block's own words
+(buttons, countdown units, "Copied", "Sold out", form messages, screen-reader
+names) and its numbers and dates follow it, with no `labels` on any block.
+Ready word sets come in English, Hindi, Spanish, German, French and
+Portuguese (`PAGE_LANGUAGES`), each in its own file, so a page loads only its
+own:
+
+```tsx
+// app/page.tsx, a server component.
+import { CreatorTheme, loadPageWords } from '@levuche/ui';
+
+<CreatorTheme theme={theme} words={await loadPageWords(theme.language)}>
+  ...
+</CreatorTheme>;
+```
+
+- `theme.language` puts `lang` on the page, so screen readers read it in that
+  language, and blocks write numbers and dates in it. A block's own `locale`
+  wins; without either, they use the visitor's own.
+- `words` are the words blocks write themselves, grouped by block
+  (`PageWords`; `WORDS_EN` is the English set). `loadPageWords` picks the set
+  for a language ("pt-BR" uses Portuguese) and falls back to English. Pass
+  only some groups or words to change just those across the page.
+- A block's own `labels`, and word props such as a tip jar's `buttonLabel`,
+  always win over the page's words, word by word. For a block in a second
+  language, pass that language's group as its `labels`:
+  `labels={(await loadPageWords('es')).countdown}`.
+- A language tag a creator typed is checked (`safeLanguage`); one the browser
+  can't read is dropped.
+- The page editor offers it from `PAGE_SETTINGS`, the settings a creator sets
+  once for the page, as a choice of the ready languages with
+  `PAGE_LANGUAGE_LABELS`. Block settings for words a block writes itself
+  (a button's words, a screen-reader name) have no English `default`, so a
+  new block left as it is follows the page.
+
+Blocks read the page's words with `usePageWords(group, labels)` and its
+locale with `usePageLocale(locale)`. In the browser these come from React
+context; in React Server Components, which can't read context,
+`<CreatorTheme>` keeps them for the rest of the request, so a request renders
+one page language. In Storybook, the toolbar's Language menu shows any story
+in each language, and **Pages/Page language** checks them.
+
 ### Right-to-left scripts and long text
 
 Blocks use start and end, not left and right, so `dir="rtl"` on the page, or
 on any element around the blocks, mirrors them for Arabic, Hebrew or Urdu:
 link icons sit on the right, the carousel's next slide is on the left (and the
 left arrow key moves to it), the before-and-after picture shows from the
-right, scrolling logos move right, and grid pages mirror their columns.
+right, scrolling logos and words move right, and grid pages mirror their
+columns.
 
 Long names, titles and addresses wrap inside their block, even a word with no
 place to break, so nothing spills off a phone; prices stay on one line. In
@@ -558,8 +949,13 @@ import { SiteGrid, type PageLayouts } from '@levuche/ui';
   first column (0 to 9) and row, and how many columns and rows it spans. It's
   the shape drag-and-drop grid editors read and write, so an editor's output
   can be saved as it is.
-- **Rows:** as many as the page needs. A row is at least 3rem (48 px) tall
-  and grows to fit what's in it, so nothing is ever cut off.
+- **Rows:** as many as the page needs. Each row is as tall as what's in
+  it: nothing is ever cut off, and a block with little in it (a profile
+  with only a name) leaves no empty space under it, however many rows it
+  spans: the space between rows is each block's bottom margin, not a row
+  gap, which would be added for every row spanned. A row is 3rem
+  (`GRID_ROW`) only in an editor's grid and in a `Spacer`; the heights in
+  `BLOCK_SIZES` guide an editor and never stretch a block on the page.
 - **Screens:** a tablet from 42rem (672 px) wide and a desktop from 56rem
   (896 px), measured on the page itself rather than the window, so a page in
   an editor's preview pane switches at the same sizes.
@@ -569,8 +965,8 @@ import { SiteGrid, type PageLayouts } from '@levuche/ui';
   in a grid on the left, two links or cards to a row where they fit, and the
   profile on the right. Set `side: true` on any block to put it in the
   profile's column too.
-- **Size limits:** each block has a `kind` (profile, link, links, card,
-  media, gallery, text or band), and `BLOCK_SIZES` gives each kind's smallest
+- **Size limits:** each block has a `kind` (profile, link, links, tile,
+  chip, card, media, gallery, text or band), and `BLOCK_SIZES` gives each kind's smallest
   and largest width and height in rem. `limitsFor(kind, screen)` turns those
   into the `minW`, `maxW`, `minH` and `maxH` an editor takes, in columns and
   rows for that screen.
@@ -593,37 +989,127 @@ In Storybook, **Pages/Grid page** shows the sample page on each screen, and a
 creator's own desktop arrangement. Each story checks where the blocks landed,
 that no block covers another and that the page never scrolls sideways.
 
+### Headings, text and quotes
+
+`SectionHeading` starts a part of the page ("My works"), with a line of
+detail; give it an `id` and any link to `#that-id` jumps to it (`anchorId`
+cleans what a creator typed). `TextBlock` takes the creator's words in a
+small format: `**bold**`, `*italic*`, `[words](https://…)`, lines starting
+`- ` or `1. ` for lists, a blank line between paragraphs, and emoji as they
+are. `QuoteBlock` shows a quote with who said it and a small picture, and
+`Spacer` leaves a gap of whole grid rows (`rows`), or draws a thin `line`, so
+nobody needs an empty heading to make room. All four are in the free `core`
+pack.
+
+What a creator types is read into plain data (`parseRichText`) and drawn as
+React elements, never as HTML, so it can't add tags or run code; links go
+through `SiteLink`, and one that isn't safe shows as plain words.
+
 ## What's in it
 
-| Group       | Blocks                                                                                                                                                                                                                                     |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Theme, look | `CreatorTheme`, `siteThemeStyle`, `isSafeColor`, `isSafeFont`, `contrastIssues`, `fixContrast`, `Block`, `withBlockLook`, `BlockLook`                                                                                                      |
-| Atoms       | `SiteButton`, `SiteLinkButton`, `SiteLink`, `SiteHeading`, `SiteText`, `Badge`, `Ribbon`, `Thumb`, `Avatar`, `SiteInput`, `Skeleton`, icons                                                                                                |
-| Molecules   | `SiteSection`, `ItemHead`, `LinkTile`, `Price`, `Rating`, `CheckList`, `Field`, `EmailForm`, `CopyButton`, `PlayFrame`, `SiteDialog`, `Segmented`, `ChoiceChips`, `CountUp`, `StatList`, `Sparkline`, `LiveData`, `AudioBar`, `SellButton` |
-| Page        | `SitePage`, `SiteGrid`, `CreatorFooter`, `MapCard`, `QrCode`                                                                                                                                                                               |
-| Profile     | `CreatorHeader`, `SocialIcons`, `SaveContact`                                                                                                                                                                                              |
-| Links       | `ActionCard`, `LinkList`, `FeaturedLink`, `LockedLink`                                                                                                                                                                                     |
-| Selling     | `FeaturedPack`, `PackRow`, `PackGrid`, `BuyButton`, `PackCheckout`, `CourseCard`, `PricingTable`, `CreditPack`, `SlotPicker`, `TopPicks`                                                                                                   |
-| Offers      | `BookingCard`, `BookingEmbed`, `MembershipCard`, `LeadMagnet`, `TipJar`, `DiscountCode`, `Countdown`                                                                                                                                       |
-| Trust       | `Testimonials`, `FaqList`, `LogoStrip`, `StatsRow`, `Timeline`                                                                                                                                                                             |
-| Media       | `YouTubeVideo`, `ReelGrid`, `ImageGrid`, `SiteImage`, `ImageCarousel`, `BeforeAfter`, `SpotifyEmbed`, `TikTokVideo`, `InstagramPost`, `LinkEmbed`, `AudioPlayer`, `PodcastEpisodes`                                                        |
-| Forms       | `NewsletterBand`, `ContactForm`                                                                                                                                                                                                            |
-| Feeds       | `LatestVideos`, `LatestPosts`, `LiveStatus`, `EventList`, `ReviewSummary`, `NowPlaying`                                                                                                                                                    |
-| Developer   | `GitHubProfile`, `ContributionGraph`, `RepoCard`, `RepoList`, `PackageStats`, `TechStack`                                                                                                                                                  |
+| Group       | Blocks                                                                                                                                                                                                                                                                                                     |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Theme, look | `CreatorTheme`, `siteThemeStyle`, `isSafeColor`, `isSafeFont`, `contrastIssues`, `fixContrast`, `Block`, `withBlockLook`, `BlockLook`                                                                                                                                                                      |
+| Atoms       | `SiteButton`, `SiteLinkButton`, `SiteLink`, `SiteHeading`, `SiteText`, `Badge`, `Ribbon`, `Thumb`, `Avatar`, `SiteInput`, `Skeleton`, `ProgressBar`, icons                                                                                                                                                 |
+| Molecules   | `SiteSection`, `ItemHead`, `LinkTile`, `Price`, `Rating`, `CheckList`, `Field`, `EmailForm`, `CopyButton`, `PlayFrame`, `ConsentCover`, `SiteDialog`, `Segmented`, `ChoiceChips`, `CountUp`, `DaysLeft`, `StatList`, `Sparkline`, `LiveData`, `AudioBar`, `SellButton`, `MessageComposer`, `AddToCalendar` |
+| Page        | `SitePage`, `SiteGrid`, `CreatorFooter`, `PolicyPage`, `MapCard`, `QrCode`, `TextStrip`                                                                                                                                                                                                                    |
+| Profile     | `CreatorHeader`, `SocialIcons`, `SocialCard`, `SaveContact`, `LocalTime`                                                                                                                                                                                                                                   |
+| Links       | `ActionCard`, `LinkList`, `FeaturedLink`, `LockedLink`, `LinkCard`, `LogoTile`, `LinkChip`, `AppBadges`                                                                                                                                                                                                    |
+| Selling     | `FeaturedPack`, `PackRow`, `PackGrid`, `BuyButton`, `PackCheckout`, `CourseCard`, `PricingTable`, `CreditPack`, `SlotPicker`, `TopPicks`                                                                                                                                                                   |
+| Offers      | `BookingCard`, `BookingEmbed`, `MembershipCard`, `LeadMagnet`, `TipJar`, `DiscountCode`, `Countdown`, `EventCard`                                                                                                                                                                                          |
+| Trust       | `Testimonials`, `FaqList`, `LogoStrip`, `StatsRow`, `Timeline`, `GoalTracker`, `ProgressList`                                                                                                                                                                                                              |
+| Text        | `SectionHeading`, `TextBlock`, `QuoteBlock`, `Spacer`, `RichText`                                                                                                                                                                                                                                          |
+| Media       | `YouTubeVideo`, `ReelGrid`, `ImageGrid`, `SiteImage`, `ImageCarousel`, `TileGallery`, `VideoTile`, `BeforeAfter`, `SpotifyEmbed`, `SoundCloudEmbed`, `AppleMusicEmbed`, `DeezerEmbed`, `TikTokVideo`, `InstagramPost`, `LinkEmbed`, `AudioPlayer`, `PodcastEpisodes`                                       |
+| Forms       | `NewsletterBand`, `ContactForm`, `MessageCard`                                                                                                                                                                                                                                                             |
+| Feeds       | `LatestVideos`, `LatestPosts`, `LiveStatus`, `EventList`, `ReviewSummary`, `NowPlaying`                                                                                                                                                                                                                    |
+| Developer   | `GitHubProfile`, `ContributionGraph`, `RepoCard`, `RepoList`, `PackageStats`, `TechStack`                                                                                                                                                                                                                  |
 
 `BLOCKS` in the registry lists every block with its group, so this table
 is a summary; the registry is the full list.
+
+`PolicyPage` draws one of a creator's policies (Privacy policy, Terms,
+Refunds…) as a page of its own in the page's look: the title as the
+page's `h1`, a description, "Last updated" with the date the version was
+published (read in UTC, in the page's language), and the text in the rich
+text format with `## ` and `### ` headings, which get ids so a link can
+point at a part. Text is read up to `POLICY_TEXT_MAX_LENGTH` (100,000
+characters). `pageName` and `backHref` add "Back to {name}". Headings in
+the rich text format come only with `parseRichText(text, { headings: true })`,
+so `##` typed in any other block stays as typed.
+
+`TextStrip` is a band of words that scrolls across (`items`, `speed` in
+seconds a pass, `direction` `start` or `end`, and a `separator`).
+`CreatorHeader` can turn a ring of words around the picture (`wordRing`,
+`wordRingSpeed`), and `LogoStrip` with `mode="scroll"` moves its logos
+across. All three have a pause button (WCAG 2.2.2), hold still while off
+screen, stand still for visitors who ask for less motion, and are read to
+screen readers once, in order.
+
+`CreatorHeader` can set the creator's name apart from the rest of the text:
+`nameColor` (`text`, `accent` or `link` from the theme), `nameTint` (a
+colour of their own, used only when `isSafeColor` passes), `nameCase`
+(`upper` for capitals) and `nameWeight` (`medium` to `black`).
+`SectionHeading` takes the same as `titleColor`, `titleTint`, `titleCase`
+and `titleWeight`. Capitals are only a style, so screen readers hear the
+words as typed. `nameColorIssue(name, look, theme)` says when the colour is
+too faint to read on its block, as `contrastIssues` does for a theme, and
+suggests the theme's text colour.
+
+`MessageCard` opens a chat on WhatsApp, Telegram, a text, email or
+Messenger with a message ready to send (`channel`, `to`, `message`, and
+`subject` for email). `messageHref` builds the link on its own: phone
+numbers become digits only, usernames keep to each service's characters,
+an email address can't carry another address or header, and the message is
+URL-encoded. The number or address stays out of the page's HTML until the
+page runs (`hideFromSource={false}` to turn that off); `editable` lets the
+visitor change the message first.
 
 `BookingCard` and `MembershipCard` link to the page that takes the booking
 or the payment, or sell through BuildBase with `sell` (see below). `LeadMagnet`, `TipJar` and `NewsletterBand` are forms: give
 them an `action` to post to, or an `onSubmit`. `TipJar` sends `amount`.
 `Countdown` ticks in the visitor's browser (pass `now` to freeze it in a
-preview). `DiscountCode` copies with the browser's clipboard and says so to
+preview). `LocalTime` shows the creator's time in their city: the server
+writes the time from `now` (or a placeholder without it), and the browser
+moves it on once a minute while it's on screen, with how far ahead or behind
+the visitor that is and an "Open now" chip from the creator's hours. The
+time-zone maths (`localTimeZone`, `zoneOffset`, `describeOffset`,
+`isOpenAt`...) is exported on its own.
+
+`EventCard` is one event: a date badge, a chip saying how far away it is
+("In 4 months", in the visitor's language), the date and time with the
+event's time zone, the place, tickets (a link, or `sell` through BuildBase)
+and "Add to calendar". It comes as `2x1` (the picture behind the words) and
+`2x2` (the picture on top, with the description), with a soft wash of the
+accent colour when there's no picture, and it turns grey and says "Ended"
+once the event is over. The app can read the event's own page and pass what
+it found in `details`, to fill the fields the creator left empty.
+
+`AddToCalendar`, on `EventCard` and on each `EventList` row with a
+`dateTime`, opens a Google Calendar link and an .ics file for any other
+calendar. Both are made from the event's fields by plain functions in
+`calendar.ts` (`googleCalendarHref`, `icsText`, `icsHref`), with no clock and
+no JavaScript, so they render on the server and never cause a hydration
+mismatch. Times are read as written: `"2027-03-15"` is a whole day,
+`"2027-03-15T19:00"` with `timeZone: "Europe/London"` is 7 pm in London, a
+time with an offset (`+01:00`, `Z`) is that moment, and one with neither is
+7 pm wherever the visitor is. `DiscountCode` copies with the browser's clipboard and says so to
 screen readers.
 
 `YouTubeVideo` shows a play button first and loads YouTube (privacy-enhanced
 mode) only when the visitor presses it. `youtubeId` reads the id from any
 YouTube address a creator pastes, including Shorts.
+
+`TileGallery` puts pictures and uploaded videos in square cells, each tile
+one cell or bigger (`span`: `1x1`, `2x1`, `1x2`, `2x2`), two columns on a
+phone and `columns` from 448 px up. `VideoTile` plays a video file the
+creator uploaded (mp4, mov or webm), wide or `tall`, with its first frame or
+a `poster` as the cover. Both play with sound only when pressed; with
+`loop` a video plays without sound, round and round, with pause and sound
+buttons, and never moves for visitors who ask for less motion. Captions come
+from `tracks` (WebVTT files). Captions on pictures (`captionStyle` on
+`SiteImage` and `TileGallery`) sit under the picture, on a frosted `bar`
+over its bottom, or on a small `chip` in its corner. `ImageCarousel` takes
+`counter` for a "1/4" on the picture.
 
 ## Work on it
 
@@ -642,7 +1128,7 @@ The gallery (`gallery/`) shows every block in three themes: the sample
 creator's light and dark, and a creator's own colours, corners, button shape
 and font. The end-to-end tests (`e2e/`) open it in Chromium, at desktop and
 phone sizes, and check that each theme reaches every block, tap targets
-(40 px with a mouse, 44 px on touch), links to other sites opening in a new
+(44 px with a mouse, 48 px on touch), links to other sites opening in a new
 tab, the video loading only on play, the checkout's consent box, newsletter validation, no sideways
 scrolling, and accessibility with axe (WCAG 2.2 AA, no serious or critical
 problems). `e2e/theme.spec.ts` checks the YouTube address reader and that a
@@ -656,10 +1142,13 @@ and state, with its props as controls and docs built from them. The toolbar's
 Theme menu shows any story in the sample creator's light or dark scheme or in
 a creator's own theme, and `Pages/Creator page` shows a whole page in each. The
 Cards menu shows it in each card style, and `Pages/Card styles` shows a whole
-page in each. The Direction menu shows it right to left. `Docs/Getting started`
+page in each. The Hover menu shows each hover, and `Pages/Hover` hovers,
+presses and focuses links in each. The Direction menu shows it right to left, and the Language
+menu in each ready language. `Docs/Getting started`
 walks through installing and theming, and `Docs/Every block` lists every block
-with what it's for, its grid kind and whether it's free, read from the
-registry. `CHANGELOG.md` lists what changed in each release.
+with what it's for, its grid kind, whether it's free and how many settings
+it has, read from the registry. `Editor/Settings panel` previews the settings
+panel for any block. `CHANGELOG.md` lists what changed in each release.
 
 Each story is also a test. `npm run test:stories` opens every story in
 Chromium (Vitest with the Storybook plugin), runs its play function, which
@@ -706,15 +1195,29 @@ small differences from CI's pictures.
    before writing new markup, `--site-*` tokens only (no raw colours),
    `rounded-block` or `rounded-block-inner` for corners, `p-block` and
    `gap-block-gap` for spacing, and the size presets above (`min-h-control`
-   or more for anything tapped). Put words in a `labels` prop, links through
-   `SiteLink`, and add `'use client'` only if it has state.
-2. Add it to `BLOCKS` in `src/system/registry.ts` and export it from
-   `src/index.ts`.
+   or more for anything tapped). Put words in a `labels` prop, with their
+   English in a group of `src/system/words/en.ts` (and the same keys in every
+   other language's file there), read with `usePageWords`; links through
+   `SiteLink`, and add `'use client'` only if it has state. A client block
+   that loads another site, opens a pop-up or plays something checks
+   `usePreviewMode()` and doesn't, in the page editor (links and forms are
+   stopped for it). Mark every part a creator sets with `editable(path)`
+   (see "Editing a block on the page"), so `e2e/edit.spec.ts` passes.
+2. Add it to `BLOCKS` in `src/system/registry.ts`, with a `settings` entry
+   for each prop a creator sets and the rest in `appOnly` (`npm run
+typecheck` says what's missing), and export it from `src/index.ts`.
 3. Show it in `gallery/gallery.tsx`, inside a `Group`.
 4. Add `stories/<Block>.stories.tsx`, with a play function that does what a
    visitor would, and add it to the sample page in `stories/sample-page.tsx`.
    Then make its reference screenshots (see Screenshot checks above).
-5. Test what it does in `e2e/blocks.spec.ts`.
+5. Test what it does in `e2e/blocks.spec.ts`, and add its labels group to
+   the list in `e2e/words.spec.ts`, which checks that every language has
+   every word.
+6. Give its registry entry a `privacy` note (`LOADS_NOTHING`, or the sites
+   it loads in a visitor's browser) and its accessibility text, list it in
+   "What's in it" above, and add a CHANGELOG line under Unreleased.
+7. A press that matters for tracking names itself with `data-action` (on
+   the form for a send, not its button), so `useBlockActions` reports it.
 
 ## Branches and releases
 
@@ -724,7 +1227,9 @@ The same flow as Levuche/website:
    `docs/`, `ci/`, `hotfix/`).
 2. Open a pull request into `dev`. CI runs the checks and the end-to-end
    tests. Someone other than the author approves; squash and merge.
-3. Release: bump `version` in `package.json` in a pull request into `dev`,
+3. Release: bump `version` in `package.json` and `package-lock.json` in a
+   pull request into `dev` (`chore/release-x.y.z`), and point the install
+   lines here and in `stories/docs/GettingStarted.mdx` at the new tag,
    then open a pull request from `dev` into `main` and merge it with a merge
    commit. Tag that commit on `main` (`git tag v0.2.0 && git push origin
 v0.2.0`). The release pull request into `dev` also turns `CHANGELOG.md`'s

@@ -5,8 +5,13 @@ import { PauseIcon, PlayIcon } from '../atoms/icons';
 import { SiteLink } from '../atoms/link';
 import { Thumb } from '../atoms/thumb';
 import { cn } from '../system/cn';
+import { editable, type EditPaths } from '../system/edit';
 import { isSafeMediaSrc } from '../system/href';
 import type { ImageSrc } from '../system/image';
+import { WORDS_EN } from '../system/words/en';
+import { usePageWords } from '../system/page-words';
+import { usePreviewMode } from '../system/preview-mode';
+import { filled } from '../system/filled';
 
 export type AudioBarLabels = {
   /** {title} is filled in. */
@@ -19,13 +24,7 @@ export type AudioBarLabels = {
   transcript: string;
 };
 
-export const AUDIO_BAR_LABELS: AudioBarLabels = {
-  play: 'Play {title}',
-  pause: 'Pause {title}',
-  seek: 'Position',
-  position: '{time} of {total}',
-  transcript: 'Transcript',
-};
+export const AUDIO_BAR_LABELS: AudioBarLabels = WORDS_EN.audioBar;
 
 /** Seconds as "4:05" or "1:02:03". */
 export function clock(seconds: number) {
@@ -48,8 +47,10 @@ export function AudioBar({
   detail,
   image,
   transcriptHref,
+  href,
   labels,
   onPlay,
+  edit = {},
   className,
 }: {
   /** The audio file's address. */
@@ -60,20 +61,37 @@ export function AudioBar({
   image?: ImageSrc | null;
   /** A page with the words, for visitors who can't listen. */
   transcriptHref?: string;
+  /** The track's or episode's own page; its title links there. */
+  href?: string;
   labels?: Partial<AudioBarLabels>;
   onPlay?: () => void;
+  /**
+   * Each part's setting path, for edit mode (see edit.ts); `src` marks the
+   * whole bar and `transcript` the transcript link's words.
+   */
+  edit?: EditPaths<
+    | 'src'
+    | 'title'
+    | 'detail'
+    | 'image'
+    | 'href'
+    | 'transcriptHref'
+    | 'transcript'
+  >;
   className?: string;
 }) {
-  const words = { ...AUDIO_BAR_LABELS, ...labels };
+  const words = usePageWords('audioBar', labels);
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
   const [total, setTotal] = useState(0);
+  const preview = usePreviewMode();
   if (!isSafeMediaSrc(src)) return null;
 
   const toggle = () => {
     const el = audio.current;
-    if (!el) return;
+    // The page editor selects the block; nothing downloads or plays.
+    if (!el || preview) return;
     if (el.paused) {
       document.querySelectorAll('audio').forEach((other) => {
         if (other !== el) other.pause();
@@ -89,6 +107,7 @@ export function AudioBar({
 
   return (
     <div
+      {...editable(edit.src, 'link')}
       data-audio-bar=""
       className={cn(
         'bg-site-surface-2 rounded-block-inner flex items-center gap-3 p-2',
@@ -102,6 +121,7 @@ export function AudioBar({
           ratio="square"
           sizes="56px"
           className="w-14 flex-none"
+          marks={editable(edit.image, 'picture')}
         />
       ) : null}
       <button
@@ -117,9 +137,27 @@ export function AudioBar({
         {playing ? <PauseIcon size={20} /> : <PlayIcon size={20} />}
       </button>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <p className="m-0 truncate text-sm font-semibold">{title}</p>
-        {detail ? (
-          <p className="text-site-text-2 m-0 truncate text-xs">{detail}</p>
+        <p className="m-0 truncate text-sm font-semibold">
+          {href ? (
+            <SiteLink
+              {...editable(edit.href, 'link')}
+              href={href}
+              newTab
+              action="audio_open"
+            >
+              <span {...editable(edit.title)}>{title}</span>
+            </SiteLink>
+          ) : (
+            <span {...editable(edit.title)}>{title}</span>
+          )}
+        </p>
+        {filled(detail) ? (
+          <p
+            {...editable(edit.detail)}
+            className="text-site-text-2 m-0 truncate text-xs"
+          >
+            {detail}
+          </p>
         ) : null}
         <div className="flex items-center gap-2">
           <input
@@ -146,11 +184,12 @@ export function AudioBar({
         </div>
         {transcriptHref ? (
           <SiteLink
+            {...editable(edit.transcriptHref, 'link')}
             href={transcriptHref}
             action="audio_transcript"
             className="self-start text-xs font-semibold"
           >
-            {words.transcript}
+            <span {...editable(edit.transcript)}>{words.transcript}</span>
           </SiteLink>
         ) : null}
       </div>

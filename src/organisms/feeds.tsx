@@ -5,16 +5,22 @@ import { CalendarIcon, MapPinIcon } from '../atoms/icons';
 import { SiteLink } from '../atoms/link';
 import { Badge } from '../atoms/text';
 import { Thumb } from '../atoms/thumb';
-import { ItemHead, type HeadingTag } from '../molecules/item-head';
+import {
+  AddToCalendar,
+  type CalendarLabels,
+} from '../molecules/add-to-calendar';
+import { ItemHead, subHeading, type HeadingTag } from '../molecules/item-head';
 import { LiveData } from '../molecules/live-data';
 import { PlayFrame } from '../molecules/play-frame';
 import { Rating } from '../molecules/rating';
 import { cn } from '../system/cn';
+import { editable, editPath } from '../system/edit';
 import type { LiveProps } from '../system/live';
 import { columnSizes, type ImageSrc } from '../system/image';
-
-const subHeading = (tag: HeadingTag): HeadingTag =>
-  tag === 'h2' ? 'h3' : tag === 'h3' ? 'h4' : 'p';
+import { WORDS_EN } from '../system/words/en';
+import { usePageLocale, usePageWords } from '../system/page-words';
+import { OUTSIDE_SERVICES, type ConsentLabels } from '../system/privacy';
+import { filled } from '../system/filled';
 
 /* ------------------------------------------------------------ LatestVideos */
 
@@ -32,11 +38,12 @@ export function LatestVideos({
   data,
   loading,
   error,
+  updatedAt,
   title,
   limit = 4,
   columns = 2,
   channelHref,
-  channelLabel = 'See the channel',
+  channelLabel: channelLabelProp,
   headingAs = 'h2',
   ...root
 }: BlockRootProps &
@@ -48,11 +55,25 @@ export function LatestVideos({
     channelLabel?: ReactNode;
     headingAs?: HeadingTag;
   }) {
+  const own = usePageWords('props');
+  const channelLabel =
+    channelLabelProp === undefined ? own.seeChannel : channelLabelProp;
   const Item = subHeading(headingAs);
   return (
     <Block name="latest-videos" {...root}>
-      {title ? <ItemHead title={title} headingAs={headingAs} /> : null}
-      <LiveData data={data} loading={loading} error={error}>
+      {filled(title) ? (
+        <ItemHead
+          title={title}
+          headingAs={headingAs}
+          edit={{ title: 'title' }}
+        />
+      ) : null}
+      <LiveData
+        data={data}
+        loading={loading}
+        error={error}
+        updatedAt={updatedAt}
+      >
         {(videos) => (
           <>
             <ul
@@ -69,7 +90,7 @@ export function LatestVideos({
                     newTab
                     action="video_click"
                     data-lift=""
-                    className="flex flex-col gap-2 no-underline"
+                    className="rounded-block-inner flex flex-col gap-2 no-underline"
                   >
                     <Thumb
                       src={video.thumbnail}
@@ -91,13 +112,14 @@ export function LatestVideos({
             </ul>
             {channelHref ? (
               <SiteLinkButton
+                {...editable('channelHref', 'link')}
                 href={channelHref}
                 newTab
                 variant="outline"
                 action="channel_click"
                 fullWidth
               >
-                {channelLabel}
+                <span {...editable('channelLabel')}>{channelLabel}</span>
               </SiteLinkButton>
             ) : null}
           </>
@@ -125,6 +147,7 @@ export function LatestPosts({
   data,
   loading,
   error,
+  updatedAt,
   title,
   limit = 3,
   showImages = true,
@@ -143,8 +166,19 @@ export function LatestPosts({
   const Item = subHeading(headingAs);
   return (
     <Block name="latest-posts" {...root}>
-      {title ? <ItemHead title={title} headingAs={headingAs} /> : null}
-      <LiveData data={data} loading={loading} error={error}>
+      {filled(title) ? (
+        <ItemHead
+          title={title}
+          headingAs={headingAs}
+          edit={{ title: 'title' }}
+        />
+      ) : null}
+      <LiveData
+        data={data}
+        loading={loading}
+        error={error}
+        updatedAt={updatedAt}
+      >
         {(posts) => (
           <ul className="m-0 flex list-none flex-col gap-4 p-0">
             {posts.slice(0, limit).map((post) => (
@@ -217,13 +251,7 @@ export type LiveStatusLabels = {
   play: string;
 };
 
-export const LIVE_STATUS_LABELS: LiveStatusLabels = {
-  live: 'Live now',
-  offline: 'Offline',
-  viewers: '{n} watching',
-  watch: 'Watch on the channel',
-  play: 'Watch {channel} live',
-};
+export const LIVE_STATUS_LABELS: LiveStatusLabels = WORDS_EN.liveStatus;
 
 /**
  * Live or offline, from data the app reads from the streaming service. While
@@ -234,9 +262,12 @@ export function LiveStatus({
   data,
   loading,
   error,
+  updatedAt,
   parents,
   labels,
-  locale,
+  consent,
+  consentLabels,
+  locale: localeProp,
   headingAs = 'h3',
   ...root
 }: BlockRootProps &
@@ -244,15 +275,28 @@ export function LiveStatus({
     /** The page's own hosts, such as ["levuche.com"], for Twitch's player. */
     parents?: string[];
     labels?: Partial<LiveStatusLabels>;
+    /**
+     * Whether the visitor agreed to Twitch, from the page's cookie notice.
+     * False shows a notice and a Load button in place of the player's
+     * button; leave it out on pages that don't ask.
+     */
+    consent?: boolean;
+    consentLabels?: Partial<ConsentLabels>;
     locale?: string;
     headingAs?: HeadingTag;
   }) {
-  const words = { ...LIVE_STATUS_LABELS, ...labels };
+  const locale = usePageLocale(localeProp);
+  const words = usePageWords('liveStatus', labels);
   const Heading = headingAs;
   const hosts = (parents ?? []).filter((h) => /^[a-z0-9.-]+$/i.test(h));
   return (
     <Block name="live-status" {...root}>
-      <LiveData data={data} loading={loading} error={error}>
+      <LiveData
+        data={data}
+        loading={loading}
+        error={error}
+        updatedAt={updatedAt}
+      >
         {(status) => {
           const twitch =
             status.live &&
@@ -272,10 +316,16 @@ export function LiveStatus({
                   {status.live ? (
                     <span
                       aria-hidden
-                      className="bg-site-on-button size-2 rounded-full motion-safe:animate-pulse"
+                      className="bg-site-on-button size-2 rounded-full motion-safe:animate-[levuche-live-pulse_2s_cubic-bezier(0.4,0,0.6,1)_2]"
                     />
                   ) : null}
-                  {status.live ? words.live : words.offline}
+                  <span
+                    {...editable(
+                      status.live ? 'labels.live' : 'labels.offline'
+                    )}
+                  >
+                    {status.live ? words.live : words.offline}
+                  </span>
                 </Badge>
               </div>
               {status.live && status.title ? (
@@ -302,6 +352,9 @@ export function LiveStatus({
                   title={status.title ?? status.channel}
                   playLabel={words.play.replace('{channel}', status.channel)}
                   action="play_live"
+                  consent={consent}
+                  site={OUTSIDE_SERVICES.twitch.name}
+                  consentLabels={consentLabels}
                 />
               ) : null}
               <SiteLinkButton
@@ -311,7 +364,7 @@ export function LiveStatus({
                 action="live_channel"
                 fullWidth
               >
-                {words.watch}
+                <span {...editable('labels.watch')}>{words.watch}</span>
               </SiteLinkButton>
             </>
           );
@@ -327,7 +380,15 @@ export function LiveStatus({
 export type EventItem = {
   /** As the visitor reads it, such as "Sat 6 Dec". */
   date: string;
+  /**
+   * When it starts, as "2026-12-06T19:00" or "2026-12-06" (see calendar.ts).
+   * With it, the row gets an "Add to calendar" button.
+   */
   dateTime?: string;
+  /** When it ends; for an all-day event, its last day. */
+  end?: string;
+  /** Where it happens, as "Europe/London". */
+  timeZone?: string;
   title: string;
   venue?: string;
   city?: string;
@@ -336,79 +397,142 @@ export type EventItem = {
   soldOut?: boolean;
 };
 
-export type EventListLabels = { tickets: string; soldOut: string };
-
-export const EVENT_LIST_LABELS: EventListLabels = {
-  tickets: 'Tickets',
-  soldOut: 'Sold out',
+export type EventListLabels = CalendarLabels & {
+  tickets: string;
+  soldOut: string;
 };
+
+export const EVENT_LIST_LABELS: EventListLabels = WORDS_EN.eventList;
 
 /**
  * Upcoming events or tour dates with ticket links. Type them in, or let the
- * app pass them from a tour-dates feed.
+ * app pass them from a tour-dates feed. A row whose `dateTime` can be read
+ * gets "Add to calendar" too, unless `calendar` is off.
  */
 export function EventList({
   data,
   loading,
   error,
+  updatedAt,
   title,
+  calendar = true,
   labels,
   headingAs = 'h2',
   ...root
 }: BlockRootProps &
   LiveProps<EventItem[]> & {
     title?: ReactNode;
+    /** Show "Add to calendar" on each row with a `dateTime`. */
+    calendar?: boolean;
     labels?: Partial<EventListLabels>;
     headingAs?: HeadingTag;
   }) {
-  const words = { ...EVENT_LIST_LABELS, ...labels };
+  const words = usePageWords('eventList', labels);
   const Item = subHeading(headingAs);
+  // Nothing to list and nothing on its way: no empty card on the page.
+  if (!loading && !error && !data?.length && !filled(title)) return null;
   return (
     <Block name="event-list" {...root}>
-      {title ? <ItemHead title={title} headingAs={headingAs} /> : null}
-      <LiveData data={data} loading={loading} error={error}>
-        {(events) => (
-          <ul className="m-0 flex list-none flex-col gap-3 p-0">
-            {events.map((event, n) => (
-              <li
-                key={n}
-                className="border-site-border flex flex-wrap items-center gap-3 border-b pb-3 last:border-0 last:pb-0"
-              >
-                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <time
-                    dateTime={event.dateTime}
-                    className="inline-flex items-center gap-1.5 text-sm font-bold"
-                  >
-                    <CalendarIcon size={16} />
-                    {event.date}
-                  </time>
-                  <Item className="m-0 text-base font-semibold">
-                    {event.title}
-                  </Item>
-                  {event.venue || event.city ? (
-                    <p className="text-site-text-2 m-0 inline-flex items-center gap-1.5 text-sm">
-                      <MapPinIcon size={14} />
-                      {[event.venue, event.city].filter(Boolean).join(', ')}
-                    </p>
-                  ) : null}
-                </div>
-                {event.soldOut ? (
-                  <Badge tone="outline">{words.soldOut}</Badge>
-                ) : event.href ? (
-                  <SiteLinkButton
-                    href={event.href}
-                    newTab
-                    size="sm"
-                    action="event_tickets"
-                    aria-label={`${words.tickets}: ${event.title}, ${event.date}`}
-                  >
-                    {words.tickets}
-                  </SiteLinkButton>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        )}
+      {filled(title) ? (
+        <ItemHead
+          title={title}
+          headingAs={headingAs}
+          edit={{ title: 'title' }}
+        />
+      ) : null}
+      <LiveData
+        data={data}
+        loading={loading}
+        error={error}
+        updatedAt={updatedAt}
+      >
+        {(events) =>
+          events.length ? (
+            <ul className="m-0 flex list-none flex-col gap-3 p-0">
+              {events.map((event, n) => (
+                <li
+                  key={n}
+                  className="border-site-border flex flex-wrap items-start gap-3 border-b pb-3 last:border-0 last:pb-0"
+                >
+                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <time
+                      dateTime={event.dateTime}
+                      className="inline-flex items-center gap-1.5 text-sm font-bold"
+                    >
+                      <CalendarIcon size={16} />
+                      <span {...editable(editPath('data', n, 'date'))}>
+                        {event.date}
+                      </span>
+                    </time>
+                    <Item
+                      {...editable(editPath('data', n, 'title'))}
+                      className="m-0 text-base font-semibold"
+                    >
+                      {event.title}
+                    </Item>
+                    {event.venue || event.city ? (
+                      <p className="text-site-text-2 m-0 inline-flex items-center gap-1.5 text-sm">
+                        <MapPinIcon size={14} />
+                        <span>
+                          {filled(event.venue) ? (
+                            <span {...editable(editPath('data', n, 'venue'))}>
+                              {event.venue}
+                            </span>
+                          ) : null}
+                          {filled(event.venue) && event.city ? ', ' : null}
+                          {filled(event.city) ? (
+                            <span {...editable(editPath('data', n, 'city'))}>
+                              {event.city}
+                            </span>
+                          ) : null}
+                        </span>
+                      </p>
+                    ) : null}
+                  </div>
+                  <div className="flex flex-wrap items-start gap-2">
+                    {event.soldOut ? (
+                      <Badge tone="outline" className="mt-2.5">
+                        <span {...editable('labels.soldOut')}>
+                          {words.soldOut}
+                        </span>
+                      </Badge>
+                    ) : event.href ? (
+                      <SiteLinkButton
+                        {...editable(editPath('data', n, 'href'), 'link')}
+                        href={event.href}
+                        newTab
+                        size="sm"
+                        action="event_tickets"
+                        aria-label={`${words.tickets}: ${event.title}, ${event.date}`}
+                      >
+                        <span {...editable('labels.tickets')}>
+                          {words.tickets}
+                        </span>
+                      </SiteLinkButton>
+                    ) : null}
+                    {calendar && event.dateTime ? (
+                      <AddToCalendar
+                        event={{
+                          title: event.title,
+                          start: event.dateTime,
+                          end: event.end,
+                          timeZone: event.timeZone,
+                          location:
+                            [event.venue, event.city]
+                              .filter(Boolean)
+                              .join(', ') || undefined,
+                          url: event.href,
+                        }}
+                        labels={words}
+                        context={`${event.title}, ${event.date}`}
+                      />
+                    ) : null}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : null
+        }
       </LiveData>
     </Block>
   );
@@ -437,10 +561,8 @@ export type ReviewSummaryLabels = {
   all: string;
 };
 
-export const REVIEW_SUMMARY_LABELS: ReviewSummaryLabels = {
-  summary: '{rating} from {count} reviews',
-  all: 'Read all reviews',
-};
+export const REVIEW_SUMMARY_LABELS: ReviewSummaryLabels =
+  WORDS_EN.reviewSummary;
 
 /**
  * The star rating and a few recent reviews from a review site. `attribution`
@@ -451,11 +573,12 @@ export function ReviewSummary({
   data,
   loading,
   error,
+  updatedAt,
   title,
   attribution,
   limit = 3,
   labels,
-  locale,
+  locale: localeProp,
   headingAs = 'h2',
   ...root
 }: BlockRootProps &
@@ -467,11 +590,23 @@ export function ReviewSummary({
     locale?: string;
     headingAs?: HeadingTag;
   }) {
-  const words = { ...REVIEW_SUMMARY_LABELS, ...labels };
+  const locale = usePageLocale(localeProp);
+  const words = usePageWords('reviewSummary', labels);
   return (
     <Block name="review-summary" {...root}>
-      {title ? <ItemHead title={title} headingAs={headingAs} /> : null}
-      <LiveData data={data} loading={loading} error={error}>
+      {filled(title) ? (
+        <ItemHead
+          title={title}
+          headingAs={headingAs}
+          edit={{ title: 'title' }}
+        />
+      ) : null}
+      <LiveData
+        data={data}
+        loading={loading}
+        error={error}
+        updatedAt={updatedAt}
+      >
         {(summary) => (
           <>
             <div className="flex flex-wrap items-center gap-2">
@@ -507,9 +642,9 @@ export function ReviewSummary({
               ))}
             </ul>
             <p className="text-site-text-2 m-0 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span>{attribution}</span>
+              <span {...editable('attribution')}>{attribution}</span>
               <SiteLink href={summary.url} newTab action="reviews_all">
-                {words.all}
+                <span {...editable('labels.all')}>{words.all}</span>
               </SiteLink>
             </p>
           </>
@@ -523,11 +658,8 @@ export function ReviewSummary({
 
 export type NowPlayingKind = 'listening' | 'reading' | 'watching';
 
-export const NOW_PLAYING_LABELS: Record<NowPlayingKind, string> = {
-  listening: 'Listening to',
-  reading: 'Reading',
-  watching: 'Watching',
-};
+export const NOW_PLAYING_LABELS: Record<NowPlayingKind, string> =
+  WORDS_EN.nowPlaying;
 
 /** A small card for what the creator is listening to, reading or watching. */
 export function NowPlaying({
@@ -547,7 +679,7 @@ export function NowPlaying({
   href?: string;
   labels?: Partial<Record<NowPlayingKind, string>>;
 }) {
-  const words = { ...NOW_PLAYING_LABELS, ...labels };
+  const words = usePageWords('nowPlaying', labels);
   const body = (
     <>
       {image !== undefined ? (
@@ -557,15 +689,29 @@ export function NowPlaying({
           ratio="square"
           sizes="56px"
           className="w-14 flex-none"
+          marks={editable('image', 'picture')}
         />
       ) : null}
       <span className="flex min-w-0 flex-col">
-        <span className="text-site-text-2 text-xs font-semibold tracking-wide uppercase">
+        <span
+          {...editable(`labels.${kind}`)}
+          className="text-site-text-2 text-xs font-semibold"
+        >
           {words[kind]}
         </span>
-        <span className="text-site-text truncate font-semibold">{title}</span>
-        {by ? (
-          <span className="text-site-text-2 truncate text-sm">{by}</span>
+        <span
+          {...editable('title')}
+          className="text-site-text truncate font-semibold"
+        >
+          {title}
+        </span>
+        {filled(by) ? (
+          <span
+            {...editable('by')}
+            className="text-site-text-2 truncate text-sm"
+          >
+            {by}
+          </span>
         ) : null}
       </span>
     </>
@@ -574,6 +720,7 @@ export function NowPlaying({
     <Block name="now-playing" {...root}>
       {href ? (
         <SiteLink
+          {...editable('href', 'link')}
           href={href}
           newTab
           action="now_playing"

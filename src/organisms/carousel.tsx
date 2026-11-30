@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  useSyncExternalStore,
   useEffect,
   useId,
   useRef,
@@ -10,17 +11,18 @@ import {
 } from 'react';
 import { Block, type BlockRootProps } from '../atoms/block';
 import { SiteLinkButton } from '../atoms/button';
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  PauseIcon,
-  PlayIcon,
-} from '../atoms/icons';
+import { ChevronLeftIcon, ChevronRightIcon } from '../atoms/icons';
 import { Thumb, type ThumbRatio } from '../atoms/thumb';
+import { MotionToggle } from '../molecules/motion-toggle';
+import type { HeadingTag } from '../molecules/item-head';
 import { cn } from '../system/cn';
+import { editable, editPath } from '../system/edit';
 import type { LinkBehavior } from '../system/href';
 import { useControllableState } from '../system/state';
 import type { ImageSrc } from '../system/image';
+import { WORDS_EN } from '../system/words/en';
+import { usePageWords } from '../system/page-words';
+import { filled } from '../system/filled';
 
 /** One slide in an ImageCarousel. */
 export type CarouselSlide = {
@@ -41,13 +43,7 @@ export type CarouselLabels = {
   play: string;
 };
 
-export const CAROUSEL_LABELS: CarouselLabels = {
-  previous: 'Previous slide',
-  next: 'Next slide',
-  slide: 'Slide {n} of {total}',
-  pause: 'Pause slides',
-  play: 'Play slides',
-};
+export const CAROUSEL_LABELS: CarouselLabels = WORDS_EN.carousel;
 
 const fill = (text: string, n: number, total: number) =>
   text.replace('{n}', String(n)).replace('{total}', String(total));
@@ -58,6 +54,13 @@ const isRtl = (el: Element) => getComputedStyle(el).direction === 'rtl';
 const prefersLessMotion = () =>
   typeof matchMedia === 'function' &&
   matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const watchLessMotion = (change: () => void) => {
+  if (typeof matchMedia !== 'function') return () => {};
+  const query = matchMedia('(prefers-reduced-motion: reduce)');
+  query.addEventListener('change', change);
+  return () => query.removeEventListener('change', change);
+};
 
 /**
  * Pictures to swipe through, or step with the arrows and the arrow keys,
@@ -71,6 +74,7 @@ const prefersLessMotion = () =>
 export function ImageCarousel({
   slides,
   title,
+  headingAs: Heading = 'h3',
   ratio = 'video',
   index,
   defaultIndex = 0,
@@ -78,12 +82,15 @@ export function ImageCarousel({
   autoplay,
   loop = true,
   showDots = true,
+  counter = false,
   labels,
-  label = 'Pictures',
+  label: labelProp,
   ...root
 }: BlockRootProps & {
   slides: CarouselSlide[];
   title?: ReactNode;
+  /** The title's level on the page. `p` when it's only for looks. */
+  headingAs?: HeadingTag;
   ratio?: ThumbRatio;
   index?: number;
   defaultIndex?: number;
@@ -93,11 +100,15 @@ export function ImageCarousel({
   /** Next from the last slide goes back to the first. */
   loop?: boolean;
   showDots?: boolean;
+  /** A small "1/4" on the picture, for the slide shown and how many there are. */
+  counter?: boolean;
   labels?: Partial<CarouselLabels>;
   /** The carousel's name for screen readers, when there's no title. */
   label?: string;
 }) {
-  const words = { ...CAROUSEL_LABELS, ...labels };
+  const own = usePageWords('props');
+  const label = labelProp === undefined ? own.pictures : labelProp;
+  const words = usePageWords('carousel', labels);
   const id = useId();
   const track = useRef<HTMLDivElement>(null);
   const total = slides.length;
@@ -109,8 +120,27 @@ export function ImageCarousel({
   // Kept to the slides there are, so a slide always shows when slides are
   // taken away or the app passes an index past the end.
   const current = Math.min(Math.max(0, chosen), Math.max(0, total - 1));
-  const [playing, setPlaying] = useState(Boolean(autoplay));
+  // Seconds per slide: at least 2, as the editor allows; 0 for still.
+  const every =
+    typeof autoplay === 'number' && Number.isFinite(autoplay) && autoplay > 0
+      ? Math.max(2, autoplay)
+      : 0;
+  const [playing, setPlaying] = useState(every > 0);
+  // Autoplay turned on or off after the first render starts or stops it.
+  const [autoOn, setAutoOn] = useState(every > 0);
+  if (autoOn !== every > 0) {
+    setAutoOn(every > 0);
+    setPlaying(every > 0);
+  }
   const [held, setHeld] = useState(false);
+  // False on the server and while hydrating, then the browser's setting.
+  const lessMotion = useSyncExternalStore(
+    watchLessMotion,
+    prefersLessMotion,
+    () => false
+  );
+  // Moving on its own right now; while it is, the slide isn't read out.
+  const turning = every > 0 && playing && !held && !lessMotion && total > 1;
 
   const go = (next: number) => {
     if (total === 0) return;
@@ -148,13 +178,11 @@ export function ImageCarousel({
 
   // Move on its own, unless paused, held, or less motion is asked for.
   useEffect(() => {
-    if (!autoplay || !playing || held || total < 2 || prefersLessMotion()) {
-      return;
-    }
-    const timer = setTimeout(() => go(current + 1), autoplay * 1000);
+    if (!turning) return;
+    const timer = setTimeout(() => go(current + 1), every * 1000);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoplay, playing, held, current, total]);
+  }, [turning, every, current]);
 
   // A swipe moves the track; read the slide it settled on.
   const onScroll = () => {
@@ -196,13 +224,20 @@ export function ImageCarousel({
       onKeyDown={onKeyDown}
       {...root}
     >
-      {title ? <p className="text-block-title m-0 font-bold">{title}</p> : null}
+      {filled(title) ? (
+        <Heading
+          {...editable('title')}
+          className="text-block-title m-0 font-bold"
+        >
+          {title}
+        </Heading>
+      ) : null}
       <div className="relative">
         {/* A scrolling area must be reachable with the keyboard (WCAG 2.1.1). */}
         <div
           ref={track}
           id={`${id}-track`}
-          aria-live={playing && autoplay ? 'off' : 'polite'}
+          aria-live={turning ? 'off' : 'polite'}
           // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
           tabIndex={0}
           onScroll={onScroll}
@@ -226,9 +261,15 @@ export function ImageCarousel({
                 alt={slide.alt}
                 ratio={ratio}
                 className="w-full"
+                marks={editable(editPath('slides', i, 'src'), 'picture')}
               />
               {slide.caption ? (
-                <p className="text-site-text-2 m-0 text-sm">{slide.caption}</p>
+                <p
+                  {...editable(editPath('slides', i, 'caption'))}
+                  className="text-site-text-2 m-0 text-sm"
+                >
+                  {slide.caption}
+                </p>
               ) : null}
               {slide.button ? (
                 <SiteLinkButton
@@ -239,13 +280,26 @@ export function ImageCarousel({
                   action="slide_button"
                   size="sm"
                   className="self-start"
+                  {...editable(editPath('slides', i, 'button', 'href'), 'link')}
                 >
-                  {slide.button.label}
+                  <span {...editable(editPath('slides', i, 'button', 'label'))}>
+                    {slide.button.label}
+                  </span>
                 </SiteLinkButton>
               ) : null}
             </div>
           ))}
         </div>
+        {counter && total > 1 ? (
+          // Screen readers already hear "Slide 1 of 4" from the slide itself.
+          <span
+            aria-hidden
+            data-carousel-counter=""
+            className="bg-site-text text-site-surface rounded-block-inner pointer-events-none absolute end-2 top-2 px-2 py-1 text-xs font-semibold tabular-nums"
+          >
+            {current + 1}/{total}
+          </span>
+        ) : null}
         {total > 1 ? (
           <>
             <button
@@ -273,17 +327,14 @@ export function ImageCarousel({
           </>
         ) : null}
       </div>
-      {total > 1 && (showDots || autoplay) ? (
+      {total > 1 && (showDots || every > 0) ? (
         <div className="flex items-center justify-center gap-1">
-          {autoplay ? (
-            <button
-              type="button"
-              aria-label={playing ? words.pause : words.play}
-              onClick={() => setPlaying(!playing)}
-              className="text-site-text size-control inline-flex cursor-pointer items-center justify-center rounded-full border-0 bg-transparent"
-            >
-              {playing ? <PauseIcon size={18} /> : <PlayIcon size={18} />}
-            </button>
+          {every > 0 ? (
+            <MotionToggle
+              playing={playing}
+              onToggle={() => setPlaying(!playing)}
+              labels={words}
+            />
           ) : null}
           {showDots
             ? slides.map((_, i) => (
@@ -298,7 +349,7 @@ export function ImageCarousel({
                   <span
                     aria-hidden
                     className={cn(
-                      'block size-2 rounded-full transition-all motion-reduce:transition-none',
+                      'block size-2 rounded-full motion-safe:transition-[width,background-color]',
                       i === current
                         ? 'bg-site-button w-5'
                         : 'bg-site-border group-hover:bg-site-text-2'

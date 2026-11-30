@@ -1,4 +1,7 @@
 import { cn } from '../system/cn';
+import { editable, type EditPaths } from '../system/edit';
+import { usePageWords } from '../system/page-words';
+import { filled } from '../system/filled';
 
 type Amount = {
   number: number;
@@ -49,6 +52,20 @@ export function priceSaving(value: string, was: string): string | null {
 }
 
 /**
+ * The whole percent a year's price saves over twelve months of the monthly
+ * one ("₹299" a month, "₹2,999" a year: 16), or null when the two can't be
+ * compared or the year saves less than 1%.
+ */
+export function yearlySaving(monthly: string, yearly: string): number | null {
+  const month = readAmount(monthly);
+  const year = readAmount(yearly);
+  if (!month || !year || !(month.number > 0)) return null;
+  if (month.prefix !== year.prefix || month.suffix !== year.suffix) return null;
+  const percent = Math.floor((1 - year.number / (month.number * 12)) * 100);
+  return percent >= 1 ? percent : null;
+}
+
+/**
  * A price as the creator wrote it ("$40", "Free", "₹499"), with an optional
  * period ("/ month") and an old price struck through.
  */
@@ -56,8 +73,9 @@ export function Price({
   value,
   period,
   was,
-  saveLabel = 'Save {amount}',
+  saveLabel: saveLabelProp,
   size = 'md',
+  edit = {},
   className,
 }: {
   value: string;
@@ -71,8 +89,12 @@ export function Price({
    */
   saveLabel?: string | null;
   size?: 'sm' | 'md' | 'lg';
+  /** Each part's setting path, for edit mode (see edit.ts). */
+  edit?: EditPaths<'value' | 'period' | 'was' | 'save'>;
   className?: string;
 }) {
+  const own = usePageWords('props');
+  const saveLabel = saveLabelProp === undefined ? own.save : saveLabelProp;
   const sizes = { sm: 'text-sm', md: 'text-base', lg: 'text-2xl' };
   const saving = was && saveLabel ? priceSaving(value, was) : null;
   return (
@@ -82,10 +104,10 @@ export function Price({
         className
       )}
     >
-      {was ? (
+      {filled(was) ? (
         <s className="text-site-text-2 text-sm whitespace-nowrap tabular-nums">
-          <span className="sr-only">Was </span>
-          {was}
+          <span className="sr-only">{own.was} </span>
+          <span {...editable(edit.was)}>{was}</span>
         </s>
       ) : null}
       <span
@@ -94,13 +116,18 @@ export function Price({
           sizes[size] ?? sizes.md
         )}
       >
-        {value}
+        <span {...editable(edit.value)}>{value}</span>
       </span>
       {period ? (
-        <span className="text-site-text-2 text-sm">/ {period}</span>
+        <span className="text-site-text-2 text-sm">
+          / <span {...editable(edit.period)}>{period}</span>
+        </span>
       ) : null}
       {saving && saveLabel ? (
-        <span className="text-site-link text-sm font-semibold">
+        <span
+          {...editable(edit.save)}
+          className="text-site-link text-sm font-semibold"
+        >
           {saveLabel.replace('{amount}', saving)}
         </span>
       ) : null}

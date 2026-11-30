@@ -6,10 +6,12 @@ import {
   type SiteButtonSize,
   type SiteButtonVariant,
 } from '../atoms/button';
+import { ClockIcon } from '../atoms/icons';
 import { SiteLink } from '../atoms/link';
 import { Badge, Ribbon } from '../atoms/text';
 import { Thumb, type ThumbRatio } from '../atoms/thumb';
 import { cn } from '../system/cn';
+import { editable, editPath } from '../system/edit';
 import type { LinkBehavior } from '../system/href';
 import type { FormStatus } from '../system/state';
 import { FormNotice } from '../molecules/form-notice';
@@ -20,8 +22,11 @@ import {
   SellField,
   type SellProps,
 } from '../molecules/sell-button';
-import type { SellRef, SellState } from '../system/sell';
+import { sellJson, type SellRef, type SellState } from '../system/sell';
 import { columnSizes, type ImageSrc } from '../system/image';
+import { WORDS_EN } from '../system/words/en';
+import { usePageLocale, usePageWords } from '../system/page-words';
+import { filled } from '../system/filled';
 
 /**
  * A pack in a list: thumbnail, title, what's in it, price. The row links to
@@ -41,8 +46,9 @@ export function PackRow({
   sellState,
   sellLabels,
   renderBuy,
-  buttonLabel = 'Buy',
+  buttonLabel: buttonLabelProp,
   saveLabel,
+  duration,
   ...root
 }: BlockRootProps &
   LinkBehavior &
@@ -53,30 +59,59 @@ export function PackRow({
     buttonLabel?: ReactNode;
     title: string;
     detail?: ReactNode;
+    /** How long a service takes, as "4.5 h", shown with a clock. */
+    duration?: ReactNode;
     price: string;
     was?: string;
     image?: ImageSrc | null;
     href?: string;
   }) {
+  const own = usePageWords('props');
+  const buttonLabel = buttonLabelProp === undefined ? own.buy : buttonLabelProp;
   const body = (
     <>
-      <Thumb src={image} ratio="square" sizes="52px" className="size-13" />
+      <Thumb
+        src={image}
+        ratio="square"
+        sizes="52px"
+        className="size-13"
+        marks={editable('image', 'picture')}
+      />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="font-semibold">{title}</span>
-        {detail ? (
-          <span className="text-site-text-2 text-sm">{detail}</span>
+        <span {...editable('title')} className="font-semibold">
+          {title}
+        </span>
+        {filled(detail) ? (
+          <span
+            {...editable('detail', 'longText')}
+            className="text-site-text-2 text-sm"
+          >
+            {detail}
+          </span>
+        ) : null}
+        {filled(duration) ? (
+          <span className="text-site-text-2 inline-flex items-center gap-1.5 text-sm">
+            <ClockIcon size={14} className="flex-none" />
+            <span {...editable('duration')}>{duration}</span>
+          </span>
         ) : null}
       </span>
-      <Price saveLabel={saveLabel} value={price} was={was} />
+      <Price
+        saveLabel={saveLabel}
+        value={price}
+        was={was}
+        edit={{ save: 'saveLabel', value: 'price', was: 'was' }}
+      />
     </>
   );
   const row = 'text-site-text flex items-center gap-3 no-underline';
   return (
     <Block name="pack-row" {...root}>
-      {sell ? (
+      {sellJson(sell) ? (
         <div className="flex flex-wrap items-center gap-3">
           <div className={cn(row, 'min-w-48 flex-1')}>{body}</div>
           <SellButton
+            edit={{ sell: 'sell' }}
             sell={sell}
             sellState={sellState}
             sellLabels={sellLabels}
@@ -84,11 +119,12 @@ export function PackRow({
             size="sm"
             fullWidth={false}
           >
-            {buttonLabel}
+            <span {...editable('buttonLabel')}>{buttonLabel}</span>
           </SellButton>
         </div>
       ) : href ? (
         <SiteLink
+          {...editable('href', 'link')}
           href={href}
           newTab={newTab}
           sponsored={sponsored}
@@ -109,7 +145,7 @@ export function PackRow({
 export function BuyButton({
   variant = 'solid',
   size = 'lg',
-  children = 'I’ll take it',
+  children: childrenProp,
   type = 'button',
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -117,6 +153,8 @@ export function BuyButton({
   size?: SiteButtonSize;
   loading?: boolean;
 }) {
+  const own = usePageWords('props');
+  const children = childrenProp === undefined ? own.takeIt : childrenProp;
   return (
     <SiteButton
       type={type}
@@ -133,8 +171,12 @@ export function BuyButton({
 
 /** The words a checkout shows. */
 export type PackCheckoutLabels = {
+  /** Once the payment went through. */
+  sent: ReactNode;
   error: ReactNode;
 };
+
+export const PACK_CHECKOUT_LABELS: PackCheckoutLabels = WORDS_EN.packCheckout;
 
 /**
  * Checkout for a digital pack: the consent to start the download now (the
@@ -143,7 +185,7 @@ export type PackCheckoutLabels = {
  */
 export function PackCheckout({
   price,
-  consent = 'I want to download now and understand I lose my 14-day right to cancel.',
+  consent: consentProp,
   buttonLabel,
   buttonVariant,
   labels,
@@ -165,6 +207,9 @@ export function PackCheckout({
   onSubmit?: FormEventHandler<HTMLFormElement>;
   action?: string | ((data: FormData) => void | Promise<void>);
 }) {
+  const own = usePageWords('props');
+  const consent = consentProp === undefined ? own.consent : consentProp;
+  const words = usePageWords('packCheckout', labels);
   return (
     <Block
       as="form"
@@ -184,36 +229,42 @@ export function PackCheckout({
           required
           className="accent-site-button m-0 size-5.5 flex-none"
         />
-        {consent}
+        <span {...editable('consent', 'longText')}>{consent}</span>
       </label>
       <BuyButton
         type="submit"
         variant={buttonVariant}
         loading={status === 'sending'}
       >
-        {buttonLabel ?? <>I’ll take it, {price}</>}
+        <span {...editable('buttonLabel')}>
+          {buttonLabel ?? own.takeItFor.replace('{price}', price)}
+        </span>
       </BuyButton>
       <FormNotice
         status={status}
-        error={
-          labels?.error ?? 'The payment didn’t go through. Please try again.'
-        }
+        sent={<span {...editable('labels.sent')}>{words.sent}</span>}
+        error={<span {...editable('labels.error')}>{words.error}</span>}
       />
     </Block>
   );
 }
 
-/** The featured pack: big picture, title, what's in it, price and buy. */
+/**
+ * The featured pack: big picture, title, a line about it, price and buy. With
+ * `sell` the button checks out through BuildBase; with `href` it links to a
+ * checkout on another site.
+ */
 export function FeaturedPack({
   title,
   detail,
+  duration,
   price,
   was,
   image,
   imageAlt = '',
   ratio,
   action,
-  buttonLabel = 'I’ll take it',
+  buttonLabel: buttonLabelProp,
   headingAs = 'h2',
   ribbon,
   sell,
@@ -221,8 +272,13 @@ export function FeaturedPack({
   sellLabels,
   renderBuy,
   saveLabel,
+  href,
+  newTab,
+  sponsored,
+  nofollow,
   ...root
 }: BlockRootProps &
+  LinkBehavior &
   SellProps & {
     /** With `was`, what the visitor saves ("Save {amount}"); null hides it. */
     saveLabel?: string | null;
@@ -230,19 +286,29 @@ export function FeaturedPack({
     ribbon?: ReactNode;
     title: string;
     detail?: ReactNode;
+    /** How long a service takes, as "4.5 h", shown with a clock. */
+    duration?: ReactNode;
     price: string;
     was?: string;
     image?: ImageSrc | null;
     imageAlt?: string;
     ratio?: ThumbRatio;
     /**
-     * The buy control. Defaults to a buy button for `sell`, or else a pill with
-     * `buttonLabel` that does nothing.
+     * The buy control. Defaults to a buy button for `sell`, a link to `href`,
+     * or else a pill with `buttonLabel` that does nothing.
      */
     action?: ReactNode;
+    /**
+     * A checkout on another site, for a product not sold through BuildBase.
+     * Not used with `sell`.
+     */
+    href?: string;
     buttonLabel?: ReactNode;
     headingAs?: HeadingTag;
   }) {
+  const own = usePageWords('props');
+  const buttonLabel =
+    buttonLabelProp === undefined ? own.takeIt : buttonLabelProp;
   return (
     <Block
       as="article"
@@ -250,7 +316,9 @@ export function FeaturedPack({
       {...root}
       className={cn('relative', root.className)}
     >
-      {ribbon ? <Ribbon>{ribbon}</Ribbon> : null}
+      {filled(ribbon) ? (
+        <Ribbon {...editable('ribbon')}>{ribbon}</Ribbon>
+      ) : null}
       <ItemHead
         title={title}
         detail={detail}
@@ -259,23 +327,44 @@ export function FeaturedPack({
         ratio={ratio}
         media="top"
         headingAs={headingAs}
+        edit={{ title: 'title', detail: 'detail', image: 'image' }}
       />
+      {filled(duration) ? (
+        <p className="text-site-text-2 m-0 inline-flex items-center gap-1.5 text-sm">
+          <ClockIcon size={16} className="flex-none" />
+          <span {...editable('duration')}>{duration}</span>
+        </p>
+      ) : null}
       <div className="flex items-center justify-between gap-3">
-        <Price saveLabel={saveLabel} value={price} was={was} size="lg" />
+        <Price
+          saveLabel={saveLabel}
+          value={price}
+          was={was}
+          size="lg"
+          edit={{ save: 'saveLabel', value: 'price', was: 'was' }}
+        />
         {action ??
-          (sell ? (
+          (sell || href ? (
             <SellButton
+              edit={{ href: 'href', sell: 'sell' }}
               sell={sell}
               sellState={sellState}
               sellLabels={sellLabels}
               renderBuy={renderBuy}
+              href={href}
+              newTab={newTab}
+              sponsored={sponsored}
+              nofollow={nofollow}
               size="sm"
               fullWidth={false}
             >
-              {buttonLabel}
+              <span {...editable('buttonLabel')}>{buttonLabel}</span>
             </SellButton>
           ) : (
-            <span className={siteButtonClasses({ size: 'sm' })}>
+            <span
+              {...editable('buttonLabel')}
+              className={siteButtonClasses({ size: 'sm' })}
+            >
               {buttonLabel}
             </span>
           ))}
@@ -288,7 +377,7 @@ export function FeaturedPack({
 export function PackGrid({
   packs,
   columns = 2,
-  buttonLabel = 'Buy',
+  buttonLabel: buttonLabelProp,
   sellLabels,
   renderBuy,
   saveLabel,
@@ -312,6 +401,8 @@ export function PackGrid({
     /** Packs to a row from a tablet up; two on a phone. */
     columns?: 2 | 3 | 4;
   }) {
+  const own = usePageWords('props');
+  const buttonLabel = buttonLabelProp === undefined ? own.buy : buttonLabelProp;
   return (
     <Block name="pack-grid" defaults={{ tone: 'plain' }} {...root}>
       <ul
@@ -329,13 +420,21 @@ export function PackGrid({
                   src={image}
                   sizes={columnSizes(1 / columns, 1 / 2)}
                   className="h-15 w-full"
+                  marks={editable(editPath('packs', i, 'image'), 'picture')}
                 />
-                <strong>{title}</strong>
+                <strong {...editable(editPath('packs', i, 'title'))}>
+                  {title}
+                </strong>
                 <Price
                   saveLabel={saveLabel}
                   value={price}
                   was={was}
                   size="sm"
+                  edit={{
+                    save: 'saveLabel',
+                    value: editPath('packs', i, 'price'),
+                    was: editPath('packs', i, 'was'),
+                  }}
                 />
               </>
             );
@@ -343,10 +442,11 @@ export function PackGrid({
               'bg-site-surface text-site-text rounded-block flex h-full flex-col gap-1.5 p-2.5 no-underline';
             return (
               <li key={`${i}-${title}`} className="m-0">
-                {sell ? (
+                {sellJson(sell) ? (
                   <div className={tile}>
                     {body}
                     <SellButton
+                      edit={{ sell: 'sell' }}
                       sell={sell}
                       sellState={sellState}
                       sellLabels={sellLabels}
@@ -354,11 +454,12 @@ export function PackGrid({
                       size="sm"
                       className="mt-auto"
                     >
-                      {buttonLabel}
+                      <span {...editable('buttonLabel')}>{buttonLabel}</span>
                     </SellButton>
                   </div>
                 ) : href ? (
                   <SiteLink
+                    {...editable(editPath('packs', i, 'href'), 'link')}
                     href={href}
                     newTab={link.newTab}
                     sponsored={link.sponsored}
@@ -389,11 +490,7 @@ export type CreditPackLabels = {
   button: string;
 };
 
-export const CREDIT_PACK_LABELS: CreditPackLabels = {
-  credits: '{n} credits',
-  bonus: '+{n} bonus',
-  button: 'Buy credits',
-};
+export const CREDIT_PACK_LABELS: CreditPackLabels = WORDS_EN.creditPack;
 
 /**
  * A pack of credits: how many, any bonus, the price, how long they last and
@@ -415,7 +512,7 @@ export function CreditPack({
   featured = false,
   featuredLabel,
   labels,
-  locale,
+  locale: localeProp,
   headingAs: Heading = 'h3',
   saveLabel,
   ...root
@@ -439,7 +536,8 @@ export function CreditPack({
     locale?: string;
     headingAs?: HeadingTag;
   }) {
-  const words = { ...CREDIT_PACK_LABELS, ...labels };
+  const locale = usePageLocale(localeProp);
+  const words = usePageWords('creditPack', labels);
   const count = new Intl.NumberFormat(locale);
   return (
     <Block
@@ -453,30 +551,51 @@ export function CreditPack({
       )}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Heading className="text-block-title m-0 font-bold tabular-nums">
+        <Heading
+          {...editable('labels.credits')}
+          className="text-block-title m-0 font-bold tabular-nums"
+        >
           {words.credits.replace('{n}', count.format(credits))}
         </Heading>
         {featured && featuredLabel ? (
-          <Badge tone="solid">{featuredLabel}</Badge>
+          <Badge {...editable('featuredLabel')} tone="solid">
+            {featuredLabel}
+          </Badge>
         ) : bonus ? (
-          <Badge tone="outline">
+          <Badge {...editable('labels.bonus')} tone="outline">
             {words.bonus.replace('{n}', count.format(bonus))}
           </Badge>
         ) : null}
       </div>
       {featured && featuredLabel && bonus ? (
-        <p className="m-0 text-sm font-semibold">
+        <p {...editable('labels.bonus')} className="m-0 text-sm font-semibold">
           {words.bonus.replace('{n}', count.format(bonus))}
         </p>
       ) : null}
-      {detail ? <p className="text-site-text-2 m-0 text-sm">{detail}</p> : null}
+      {filled(detail) ? (
+        <p
+          {...editable('detail', 'longText')}
+          className="text-site-text-2 m-0 text-sm"
+        >
+          {detail}
+        </p>
+      ) : null}
       <p className="m-0">
-        <Price saveLabel={saveLabel} value={price} was={was} size="lg" />
+        <Price
+          saveLabel={saveLabel}
+          value={price}
+          was={was}
+          size="lg"
+          edit={{ save: 'saveLabel', value: 'price', was: 'was' }}
+        />
       </p>
-      {expires ? (
-        <p className="text-site-text-2 m-0 text-sm">{expires}</p>
+      {filled(expires) ? (
+        <p {...editable('expires')} className="text-site-text-2 m-0 text-sm">
+          {expires}
+        </p>
       ) : null}
       <SellButton
+        edit={{ href: 'href', sell: 'sell' }}
         href={href}
         sell={sell}
         sellState={sellState}
@@ -485,7 +604,7 @@ export function CreditPack({
         variant={featured ? 'solid' : 'outline'}
         action="buy_credits"
       >
-        {words.button}
+        <span {...editable('labels.button')}>{words.button}</span>
       </SellButton>
     </Block>
   );

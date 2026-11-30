@@ -6,14 +6,15 @@ import {
   type SiteButtonVariant,
 } from '../atoms/button';
 import { cn } from '../system/cn';
+import { editable, type EditPaths } from '../system/edit';
 import type { LinkBehavior } from '../system/href';
 import {
-  SELL_LABELS,
   sellJson,
   type SellLabels,
   type SellRef,
   type SellState,
 } from '../system/sell';
+import { usePageWords } from '../system/page-words';
 
 /** What `renderBuy` gets, to draw the app's own buy button in its place. */
 export type BuyRender = {
@@ -23,6 +24,11 @@ export type BuyRender = {
   label: ReactNode;
   /** The press's name, such as "buy" or "book". */
   action: string;
+  /**
+   * True until the visitor has chosen what the press needs, such as a time.
+   * The app's button should be off while it is.
+   */
+  disabled: boolean;
 };
 
 /** The props every selling block shares. */
@@ -54,6 +60,7 @@ export function SellButton({
   fullWidth = true,
   className,
   disabled = false,
+  edit = {},
   children,
   newTab,
   sponsored,
@@ -68,14 +75,27 @@ export function SellButton({
     className?: string;
     /** Off until the visitor has chosen, such as a time. */
     disabled?: boolean;
+    /**
+     * The setting paths of the link and of what it sells, for edit mode
+     * (see edit.ts). Mark the button's words where they're passed in.
+     */
+    edit?: EditPaths<'href' | 'sell'>;
     children: ReactNode;
   }) {
-  const words = { ...SELL_LABELS, ...sellLabels };
+  const words = usePageWords('sell', sellLabels);
   const json = sellJson(sell);
   if (sell && json) {
     if (renderBuy) {
       return (
-        <>{renderBuy({ sell, state: sellState, label: children, action })}</>
+        <>
+          {renderBuy({
+            sell,
+            state: sellState,
+            label: children,
+            action,
+            disabled,
+          })}
+        </>
       );
     }
     const closed = sellState === 'sold_out' || sellState === 'unavailable';
@@ -96,6 +116,7 @@ export function SellButton({
         )}
       >
         <SiteButton
+          {...editable(edit.sell, 'setting')}
           type="button"
           variant={variant}
           size={size}
@@ -123,6 +144,7 @@ export function SellButton({
   if (!href) return null;
   return (
     <SiteLinkButton
+      {...editable(edit.href, 'link')}
       href={href}
       variant={variant}
       size={size}

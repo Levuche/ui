@@ -2,6 +2,11 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import { Block, type BlockRootProps } from '../atoms/block';
+import { editable } from '../system/edit';
+import { WORDS_EN } from '../system/words/en';
+import { usePageWords } from '../system/page-words';
+import type { HeadingTag } from '../molecules/item-head';
+import { filled } from '../system/filled';
 
 /** The names of the units, as the visitor reads them. */
 export type CountdownLabels = {
@@ -11,12 +16,7 @@ export type CountdownLabels = {
   seconds: string;
 };
 
-export const COUNTDOWN_LABELS: CountdownLabels = {
-  days: 'days',
-  hours: 'hours',
-  minutes: 'minutes',
-  seconds: 'seconds',
-};
+export const COUNTDOWN_LABELS: CountdownLabels = WORDS_EN.countdown;
 
 const UNITS = [
   { key: 'days', ms: 86_400_000 },
@@ -43,7 +43,8 @@ export function timeLeft(to: Date | string, now: number) {
 export function Countdown({
   to,
   title,
-  doneLabel = 'It’s live',
+  headingAs: Heading = 'h3',
+  doneLabel: doneLabelProp,
   doneContent,
   labels,
   showSeconds = true,
@@ -53,6 +54,8 @@ export function Countdown({
 }: BlockRootProps & {
   to: Date | string;
   title?: ReactNode;
+  /** The title's level on the page. `p` when it's only for looks. */
+  headingAs?: HeadingTag;
   doneLabel?: ReactNode;
   /** Shown under `doneLabel` once time is up, such as a link to the stream. */
   doneContent?: ReactNode;
@@ -63,7 +66,9 @@ export function Countdown({
   /** Called once when time runs out in the visitor's browser. */
   onDone?: () => void;
 }) {
-  const words = { ...COUNTDOWN_LABELS, ...labels };
+  const own = usePageWords('props');
+  const doneLabel = doneLabelProp === undefined ? own.live : doneLabelProp;
+  const words = usePageWords('countdown', labels);
   // The clock starts in the browser, so the server and the first render
   // agree (no time until it has ticked once).
   const [ticked, setTicked] = useState<number | null>(null);
@@ -79,7 +84,10 @@ export function Countdown({
   }, [fixedNow]);
   const now = fixedNow ?? ticked;
 
-  const done = now !== null && new Date(to).getTime() <= now;
+  // A date that can't be read shows dashes and never ends.
+  const end = new Date(to).getTime();
+  const valid = Number.isFinite(end);
+  const done = valid && now !== null && end <= now;
   useEffect(() => {
     if (done && fixedNow === undefined) onDone?.();
     // Only when it turns done.
@@ -87,23 +95,36 @@ export function Countdown({
   }, [done]);
 
   const parts = (
-    now === null
+    now === null || !valid
       ? UNITS.map((u) => ({ label: u.key as string, value: null }))
       : timeLeft(to, now)
   ).filter((part) => showSeconds || part.label !== 'seconds');
 
   return (
     <Block name="countdown" defaults={{ align: 'center' }} {...root}>
-      {title ? <p className="m-0 font-bold">{title}</p> : null}
+      {filled(title) ? (
+        <Heading {...editable('title')} className="m-0 font-bold">
+          {title}
+        </Heading>
+      ) : null}
+      {/* In the page from the start, so the done words are read out when
+          they arrive rather than mounting with the region. */}
+      <p
+        role="status"
+        className="text-site-link m-0 text-xl font-bold empty:sr-only"
+      >
+        {done ? <span {...editable('doneLabel')}>{doneLabel}</span> : null}
+      </p>
       {done ? (
-        <>
-          <p role="status" className="text-site-link m-0 text-xl font-bold">
-            {doneLabel}
-          </p>
-          {doneContent}
-        </>
+        doneContent ? (
+          <div {...editable('doneContent', 'longText')}>{doneContent}</div>
+        ) : null
       ) : (
-        <p role="timer" className="m-0 flex justify-center gap-2">
+        <p
+          {...editable('to', 'setting')}
+          role="timer"
+          className="m-0 flex justify-center gap-2"
+        >
           {parts.map((part) => (
             <span
               key={part.label}
@@ -114,7 +135,10 @@ export function Countdown({
                   ? '–'
                   : String(part.value).padStart(2, '0')}
               </span>
-              <span className="text-site-text-2 text-xs">
+              <span
+                {...editable(`labels.${part.label}`)}
+                className="text-site-text-2 text-xs"
+              >
                 {words[part.label as keyof CountdownLabels]}
               </span>
             </span>

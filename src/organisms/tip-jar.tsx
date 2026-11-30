@@ -5,11 +5,15 @@ import { Block, type BlockRootProps } from '../atoms/block';
 import { SiteButton } from '../atoms/button';
 import { HeartIcon } from '../atoms/icons';
 import { SiteInput } from '../atoms/input';
+import { editable, editPath } from '../system/edit';
 import type { FormStatus } from '../system/state';
 import { ChoiceChips } from '../molecules/choice-chips';
 import { FormNotice } from '../molecules/form-notice';
 import { SellField } from '../molecules/sell-button';
 import type { SellRef } from '../system/sell';
+import { WORDS_EN } from '../system/words/en';
+import { usePageWords } from '../system/page-words';
+import { filled } from '../system/filled';
 
 /** The words a tip jar shows. */
 export type TipJarLabels = {
@@ -18,11 +22,7 @@ export type TipJarLabels = {
   error: ReactNode;
 };
 
-export const TIP_JAR_LABELS: TipJarLabels = {
-  other: 'Other amount',
-  sent: 'Thank you!',
-  error: 'The tip didn’t go through. Please try again.',
-};
+export const TIP_JAR_LABELS: TipJarLabels = WORDS_EN.tipJar;
 
 /**
  * A tip jar: preset amounts to pick, or any other amount. The form sends
@@ -31,14 +31,14 @@ export const TIP_JAR_LABELS: TipJarLabels = {
  * the form also sends it as `sell`; the app adds the amount in minor units.
  */
 export function TipJar({
-  title = 'Leave a tip',
+  title: titleProp,
   detail,
   icon,
   amounts = [3, 5, 10],
   defaultAmount,
   currency = '$',
   allowOther = true,
-  buttonLabel = 'Tip',
+  buttonLabel: buttonLabelProp,
   labels,
   status = 'idle',
   onSubmit,
@@ -53,7 +53,10 @@ export function TipJar({
   /** Beside the title; a heart by default, `null` for none. */
   icon?: ReactNode;
   amounts?: number[];
-  /** The amount picked at first; the middle one by default. */
+  /**
+   * The amount picked at first; the middle one by default. One that isn't
+   * among `amounts` starts in the Other box, when it shows.
+   */
   defaultAmount?: number;
   /** Put before the amount, as "$" or "€". */
   currency?: string;
@@ -66,12 +69,32 @@ export function TipJar({
   onSubmit?: FormEventHandler<HTMLFormElement>;
   action?: string | ((data: FormData) => void | Promise<void>);
 }) {
-  const words = { ...TIP_JAR_LABELS, ...labels };
+  const own = usePageWords('props');
+  const title = titleProp === undefined ? own.leaveTip : titleProp;
+  const buttonLabel = buttonLabelProp === undefined ? own.tip : buttonLabelProp;
+  const words = usePageWords('tipJar', labels);
   const id = useId();
+  // The first amount: `defaultAmount` when it's one of the chips, or typed
+  // in the Other box when it isn't and the box shows, so the form sends what
+  // the button says. Otherwise the middle chip.
+  const startOwn =
+    typeof defaultAmount === 'number' &&
+    Number.isInteger(defaultAmount) &&
+    defaultAmount > 0
+      ? defaultAmount
+      : undefined;
+  const startChip =
+    startOwn !== undefined && amounts.includes(startOwn)
+      ? startOwn
+      : amounts[Math.floor(amounts.length / 2)];
+  const startOther =
+    startOwn !== undefined && !amounts.includes(startOwn) && allowOther
+      ? String(startOwn)
+      : '';
   const [picked, setPicked] = useState<string>(
-    String(defaultAmount ?? amounts[1] ?? amounts[0] ?? '')
+    startChip === undefined ? '' : String(startChip)
   );
-  const [other, setOther] = useState('');
+  const [other, setOther] = useState(startOther);
   const amount = other || picked;
   return (
     <Block
@@ -91,10 +114,15 @@ export function TipJar({
           ) : (
             icon
           )}
-          {title}
+          <span {...editable('title')}>{title}</span>
         </legend>
-        {detail ? (
-          <p className="text-site-text-2 m-0 text-sm">{detail}</p>
+        {filled(detail) ? (
+          <p
+            {...editable('detail', 'longText')}
+            className="text-site-text-2 m-0 text-sm"
+          >
+            {detail}
+          </p>
         ) : null}
         <ChoiceChips
           // Always one group, so the arrow keys move between amounts. While
@@ -105,9 +133,17 @@ export function TipJar({
             setPicked(value);
             setOther('');
           }}
-          options={amounts.map((value) => ({
+          options={amounts.map((value, i) => ({
             value: String(value),
-            label: `${currency}${value}`,
+            // One span, so the chip's flex layout doesn't split the name.
+            label: (
+              <span>
+                <span {...editable('currency')}>{currency}</span>
+                <span {...editable(editPath('amounts', i), 'setting')}>
+                  {value}
+                </span>
+              </span>
+            ),
           }))}
         />
         {allowOther ? (
@@ -115,7 +151,7 @@ export function TipJar({
             htmlFor={`${id}-other`}
             className="text-site-text-2 flex flex-col gap-1 text-sm"
           >
-            {words.other}
+            <span {...editable('labels.other')}>{words.other}</span>
             <SiteInput
               id={`${id}-other`}
               type="number"
@@ -137,9 +173,21 @@ export function TipJar({
         disabled={!amount}
         loading={status === 'sending'}
       >
-        {buttonLabel} {amount ? `${currency}${amount}` : ''}
+        <span>
+          <span {...editable('buttonLabel')}>{buttonLabel}</span>{' '}
+          {amount ? (
+            <>
+              <span {...editable('currency')}>{currency}</span>
+              {amount}
+            </>
+          ) : null}
+        </span>
       </SiteButton>
-      <FormNotice status={status} sent={words.sent} error={words.error} />
+      <FormNotice
+        status={status}
+        sent={<span {...editable('labels.sent')}>{words.sent}</span>}
+        error={<span {...editable('labels.error')}>{words.error}</span>}
+      />
     </Block>
   );
 }

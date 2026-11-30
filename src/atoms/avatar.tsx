@@ -1,9 +1,13 @@
 import { cn } from '../system/cn';
 import { imageAttrs, toImageSource, type ImageSrc } from '../system/image';
+import type { EditMarks } from '../system/edit';
 
-/** First letters of up to two words: "Desi Origins" becomes "DO". */
+/**
+ * First letters of up to two words: "Desi Origins" becomes "DO". Empty for
+ * a missing name, which saved settings can leave.
+ */
 export function initials(name: string) {
-  return name
+  return (typeof name === 'string' ? name : '')
     .trim()
     .split(/\s+/)
     .slice(0, 2)
@@ -21,8 +25,10 @@ export function Avatar({
   size = 48,
   shape = 'circle',
   ring = false,
+  initialsFont = 'body',
   alt = '',
   className,
+  marks,
 }: {
   name: string;
   src?: ImageSrc | null;
@@ -32,8 +38,12 @@ export function Avatar({
   shape?: 'circle' | 'rounded' | 'square';
   /** A ring in the button colour around it. */
   ring?: boolean;
+  /** The initials' font: the page's own, or the theme's display font. */
+  initialsFont?: 'body' | 'display';
   alt?: string;
   className?: string;
+  /** Marks the picture for edit mode, as editable(path, 'picture'). */
+  marks?: EditMarks;
 }) {
   const style = { width: size, height: size, fontSize: Math.round(size / 3) };
   const classes = cn(
@@ -51,6 +61,7 @@ export function Avatar({
   if (source) {
     return (
       <img
+        {...marks}
         {...imageAttrs(source, `${size}px`)}
         alt={alt}
         width={size}
@@ -62,10 +73,13 @@ export function Avatar({
   }
   return (
     <span
+      {...marks}
       {...(alt ? { role: 'img', 'aria-label': alt } : { 'aria-hidden': true })}
       style={style}
       className={cn(
         'bg-site-button text-site-on-button inline-flex items-center justify-center font-bold',
+        initialsFont === 'display' &&
+          'font-[family-name:var(--site-display-font,var(--site-font))]',
         classes
       )}
     >

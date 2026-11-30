@@ -3,9 +3,17 @@ import { Block, type BlockRootProps } from '../atoms/block';
 import { SiteLink } from '../atoms/link';
 import { Thumb, type ThumbRatio } from '../atoms/thumb';
 import { cn } from '../system/cn';
+import { editable, editPath, editPaths } from '../system/edit';
 import type { LinkBehavior } from '../system/href';
-import { LinkTile, type LinkTileStyle } from '../molecules/link-tile';
+import {
+  LinkTile,
+  type LinkTileLook,
+  type LinkTileStyle,
+  type LinkTileVariant,
+} from '../molecules/link-tile';
 import type { ImageSrc } from '../system/image';
+import { usePageWords } from '../system/page-words';
+import { filled } from '../system/filled';
 
 /** One link in a list. */
 export type LinkItem = LinkBehavior & {
@@ -13,8 +21,12 @@ export type LinkItem = LinkBehavior & {
   href: string;
   icon?: ReactNode;
   /** A small picture on the start side, in place of the icon. */
-  image?: string | null;
+  image?: ImageSrc | null;
   imageAlt?: string;
+  /** The site's small icon, for the list's `look` favicon or preview. */
+  favicon?: ImageSrc | null;
+  /** The link's brand colour, as "#ff0000", for chips and square tiles. */
+  tint?: string;
   detail?: ReactNode;
   /** A price, or `arrow` for a round arrow. */
   trailing?: ReactNode | 'arrow';
@@ -24,13 +36,19 @@ export type LinkItem = LinkBehavior & {
  * A column of links, as on a link-in-bio page. On a tablet and desktop it
  * can show two or three to a row. Sits on the page by default (tone plain);
  * each link is a tile in `tileStyle`.
+ *
+ * `variant` icon shows square logo tiles, two to a row (three from a tablet
+ * with `columns` 3); `variant` chip shows small tinted chips, four to a row.
+ * `look` picks what every link shows of its site (see LinkTileLook).
  */
 export function LinkList({
   links,
-  label = 'Links',
+  label: labelProp,
   tileStyle = 'filled',
   tileAlign = 'start',
   columns = 1,
+  variant = 'row',
+  look,
   ...root
 }: BlockRootProps & {
   links: LinkItem[];
@@ -38,9 +56,13 @@ export function LinkList({
   label?: string;
   tileStyle?: LinkTileStyle;
   tileAlign?: 'start' | 'center';
-  /** Links to a row from a tablet up. */
+  /** Links to a row from a tablet up. Rows and square tiles. */
   columns?: 1 | 2 | 3;
+  variant?: LinkTileVariant;
+  look?: LinkTileLook;
 }) {
+  const own = usePageWords('props');
+  const label = labelProp === undefined ? own.links : labelProp;
   return (
     <Block
       as="nav"
@@ -50,21 +72,53 @@ export function LinkList({
       {...root}
     >
       <ul
+        data-variant={variant}
         className={cn(
           'm-0 grid list-none gap-2.5 p-0',
-          columns === 2 && 'md:grid-cols-2',
-          columns === 3 && 'md:grid-cols-3'
+          variant === 'chip'
+            ? 'grid-cols-4 gap-2'
+            : variant === 'icon'
+              ? cn('grid-cols-2', columns === 3 && 'md:grid-cols-3')
+              : cn(
+                  columns === 2 && 'md:grid-cols-2',
+                  columns === 3 && 'md:grid-cols-3'
+                )
         )}
       >
-        {links.map(({ label: text, href, ...link }, i) => (
-          <li key={`${i}-${href}`} className="m-0">
+        {links.map(({ label: text, href, detail, trailing, ...link }, i) => (
+          <li key={`${i}-${href}`} className="m-0 min-w-0">
             <LinkTile
               href={href}
               tileStyle={tileStyle}
               align={tileAlign}
+              variant={variant}
+              look={look}
               {...link}
+              detail={
+                detail ? (
+                  <span {...editable(editPath('links', i, 'detail'))}>
+                    {detail}
+                  </span>
+                ) : (
+                  detail
+                )
+              }
+              trailing={
+                trailing && trailing !== 'arrow' ? (
+                  <span {...editable(editPath('links', i, 'trailing'))}>
+                    {trailing}
+                  </span>
+                ) : (
+                  trailing
+                )
+              }
+              edit={editPaths(editPath('links', i), [
+                'href',
+                'image',
+                'favicon',
+              ])}
             >
-              {text}
+              <span {...editable(editPath('links', i, 'label'))}>{text}</span>
             </LinkTile>
           </li>
         ))}
@@ -102,6 +156,7 @@ export function FeaturedLink({
     <Block
       name="featured-link"
       defaults={{ tone: 'surface' }}
+      data-lift=""
       {...root}
       className={cn('overflow-hidden p-0', root.className)}
     >
@@ -111,6 +166,7 @@ export function FeaturedLink({
         sponsored={sponsored}
         nofollow={nofollow}
         action="link_click"
+        {...editable('href', 'link')}
         className="text-site-text flex flex-col no-underline"
       >
         <Thumb
@@ -118,11 +174,19 @@ export function FeaturedLink({
           alt={imageAlt}
           ratio={ratio}
           className="w-full rounded-none"
+          marks={editable('image', 'picture')}
         />
         <span className="p-block flex flex-col gap-0.5">
-          <span className="font-semibold">{title}</span>
-          {detail ? (
-            <span className="text-site-text-2 text-sm">{detail}</span>
+          <span {...editable('title')} className="font-semibold">
+            {title}
+          </span>
+          {filled(detail) ? (
+            <span
+              {...editable('detail', 'longText')}
+              className="text-site-text-2 text-sm"
+            >
+              {detail}
+            </span>
           ) : null}
         </span>
       </SiteLink>
@@ -133,7 +197,7 @@ export function FeaturedLink({
 /** A row of icon links to the creator's social accounts. */
 export function SocialIcons({
   links,
-  label = 'Social accounts',
+  label: labelProp,
   iconStyle = 'plain',
   ...root
 }: BlockRootProps & {
@@ -146,6 +210,10 @@ export function SocialIcons({
    */
   iconStyle?: 'plain' | 'filled' | 'outline' | 'chip';
 }) {
+  const own = usePageWords('props');
+  const label = labelProp === undefined ? own.socialAccounts : labelProp;
+  // No links, nothing to show: no empty strip on the page.
+  if (!links.length) return null;
   return (
     <Block
       as="nav"
@@ -162,6 +230,8 @@ export function SocialIcons({
               aria-label={name}
               title={name}
               action="social_click"
+              data-lift=""
+              {...editable(editPath('links', i, 'href'), 'link')}
               {...link}
               className={cn(
                 'text-site-text size-control-md inline-flex items-center justify-center rounded-full',

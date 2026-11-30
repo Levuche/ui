@@ -1,12 +1,28 @@
 import type { FormEventHandler, ReactNode } from 'react';
 import { Block, type BlockRootProps } from '../atoms/block';
 import { SiteButton, type SiteButtonVariant } from '../atoms/button';
-import { DownloadIcon } from '../atoms/icons';
+import { Avatar } from '../atoms/avatar';
+import { ChatIcon, DownloadIcon, EmailIcon, SendIcon } from '../atoms/icons';
 import { siteButtonClasses } from '../atoms/button';
+import { cn } from '../system/cn';
+import { editable } from '../system/edit';
+import type { ImageSrc } from '../system/image';
+import {
+  cleanMessageTarget,
+  cleanMessageText,
+  hideText,
+  messageTargetText,
+  SUBJECT_MAX_LENGTH,
+  type MessageChannel,
+} from '../system/message';
 import type { FormStatus } from '../system/state';
 import { Field } from '../molecules/field';
 import { FormNotice } from '../molecules/form-notice';
 import { ItemHead, type HeadingTag } from '../molecules/item-head';
+import { WORDS_EN } from '../system/words/en';
+import { usePageWords } from '../system/page-words';
+import { HiddenText, MessageComposer } from '../molecules/message-composer';
+import { filled } from '../system/filled';
 
 export type ContactFormLabels = {
   name: string;
@@ -17,14 +33,7 @@ export type ContactFormLabels = {
   error: ReactNode;
 };
 
-export const CONTACT_FORM_LABELS: ContactFormLabels = {
-  name: 'Your name',
-  email: 'Your email',
-  message: 'Message',
-  button: 'Send',
-  sent: 'Thanks! I’ll get back to you soon.',
-  error: 'That didn’t go through. Please try again.',
-};
+export const CONTACT_FORM_LABELS: ContactFormLabels = WORDS_EN.contactForm;
 
 /**
  * Name, email and a message, posted to `action` (a URL or a React server
@@ -63,26 +72,33 @@ export function ContactForm({
   /** More fields, above the button. */
   children?: ReactNode;
 }) {
-  const words = { ...CONTACT_FORM_LABELS, ...labels };
+  const words = usePageWords('contactForm', labels);
   const sent = status === 'sent' && hideWhenSent;
   const busy = status === 'sending';
   return (
     <Block
       as="form"
       name="contact-form"
+      // A submit is reported from the form, not its button.
+      data-action="contact"
       action={action}
       method={typeof action === 'string' ? 'post' : undefined}
       onSubmit={onSubmit}
       {...root}
     >
-      {title ? (
-        <ItemHead title={title} detail={detail} headingAs={headingAs} />
+      {filled(title) ? (
+        <ItemHead
+          title={title}
+          detail={detail}
+          headingAs={headingAs}
+          edit={{ title: 'title', detail: 'detail' }}
+        />
       ) : null}
       {sent ? null : (
         <>
           {askName ? (
             <Field
-              label={words.name}
+              label={<span {...editable('labels.name')}>{words.name}</span>}
               name="name"
               autoComplete="name"
               required
@@ -90,7 +106,7 @@ export function ContactForm({
             />
           ) : null}
           <Field
-            label={words.email}
+            label={<span {...editable('labels.email')}>{words.email}</span>}
             name="email"
             type="email"
             autoComplete="email"
@@ -98,7 +114,7 @@ export function ContactForm({
             readOnly={busy}
           />
           <Field
-            label={words.message}
+            label={<span {...editable('labels.message')}>{words.message}</span>}
             name="message"
             multiline
             rows={4}
@@ -123,11 +139,15 @@ export function ContactForm({
             action="contact"
             fullWidth
           >
-            {words.button}
+            <span {...editable('labels.button')}>{words.button}</span>
           </SiteButton>
         </>
       )}
-      <FormNotice status={status} sent={words.sent} error={words.error} />
+      <FormNotice
+        status={status}
+        sent={<span {...editable('labels.sent')}>{words.sent}</span>}
+        error={<span {...editable('labels.error')}>{words.error}</span>}
+      />
     </Block>
   );
 }
@@ -171,6 +191,10 @@ export function toVCard(card: ContactCard) {
   return lines.filter(Boolean).join('\r\n');
 }
 
+/** Half of a UTF-16 pair, without its other half. */
+const LONE_SURROGATE =
+  /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g;
+
 /**
  * "Save my contact": a button that downloads the creator's contact card, which
  * a phone offers to add to its contacts. Works without JavaScript.
@@ -179,7 +203,7 @@ export function SaveContact({
   contact,
   title,
   detail,
-  buttonLabel = 'Save contact',
+  buttonLabel: buttonLabelProp,
   buttonVariant,
   fileName,
   headingAs = 'h3',
@@ -194,17 +218,33 @@ export function SaveContact({
   fileName?: string;
   headingAs?: HeadingTag;
 }) {
-  const file = `${(fileName ?? contact.name).replace(/[\\/:*?"<>|]/g, '')}.vcf`;
+  const own = usePageWords('props');
+  const buttonLabel =
+    buttonLabelProp === undefined ? own.saveContact : buttonLabelProp;
+  const file = `${
+    [fileName, contact.name]
+      .map((name) =>
+        typeof name === 'string' ? name.replace(/[\\/:*?"<>|]/g, '').trim() : ''
+      )
+      .find(Boolean) ?? 'contact'
+  }.vcf`;
+  // A broken emoji (half of a pair) would make encodeURIComponent throw.
   const href = `data:text/vcard;charset=utf-8,${encodeURIComponent(
-    toVCard(contact)
+    toVCard(contact).replace(LONE_SURROGATE, '\ufffd')
   )}`;
   return (
     <Block name="save-contact" {...root}>
-      {title ? (
-        <ItemHead title={title} detail={detail} headingAs={headingAs} />
+      {filled(title) ? (
+        <ItemHead
+          title={title}
+          detail={detail}
+          headingAs={headingAs}
+          edit={{ title: 'title', detail: 'detail' }}
+        />
       ) : null}
       {/* Our own contact card, built here; not an address a creator typed. */}
       <a
+        {...editable('contact', 'setting')}
         href={href}
         download={file}
         data-action="save_contact"
@@ -214,8 +254,177 @@ export function SaveContact({
         })}
       >
         <DownloadIcon size={18} />
-        {buttonLabel}
+        <span {...editable('buttonLabel')}>{buttonLabel}</span>
       </a>
+    </Block>
+  );
+}
+
+export type MessageCardLabels = Record<MessageChannel, string> & {
+  /** Read out before the message bubble, for screen readers. */
+  preview: string;
+  /** The box for the message, when the visitor can change it. */
+  message: string;
+  /** Under that box. */
+  hint: string;
+};
+
+/** The button's words for each channel, and the card's other words. */
+export const MESSAGE_CARD_LABELS: MessageCardLabels = WORDS_EN.messageCard;
+
+const CHANNEL_ICONS: Record<MessageChannel, ReactNode> = {
+  whatsapp: <ChatIcon size={18} />,
+  telegram: <SendIcon size={18} />,
+  sms: <ChatIcon size={18} />,
+  email: <EmailIcon size={18} />,
+  messenger: <ChatIcon size={18} />,
+};
+
+/**
+ * A card that opens a chat with the creator on WhatsApp, Telegram, a text,
+ * email or Messenger, with a message ready to send: the name, a picture, the
+ * number or handle, the message in a chat bubble and a button. `to` is a
+ * phone number with its country code, a username or an email address; it's
+ * checked for the channel, and with nothing valid the button has no link.
+ *
+ * By default the number or address stays out of the page's HTML, so
+ * scrapers can't lift it: it's shown, and the button links, once the page
+ * runs. `hideFromSource={false}` puts it in the HTML, so the link works
+ * without JavaScript. `editable` lets the visitor change the message first.
+ * A press is reported to tracking as "contact", without the message.
+ *
+ * Half a row wide (1x1) it stacks; a full row (2x1) puts the message and the
+ * button beside the name, from 36rem wide.
+ */
+export function MessageCard({
+  channel,
+  name,
+  picture,
+  detail,
+  to,
+  message,
+  subject,
+  editable: changeable = false,
+  showTarget = true,
+  hideFromSource = true,
+  buttonLabel,
+  buttonVariant,
+  labels,
+  headingAs: Heading = 'h3',
+  ...root
+}: BlockRootProps & {
+  channel: MessageChannel;
+  /** The creator's or business's name. */
+  name: string;
+  /** undefined: no picture; null: their initials. */
+  picture?: ImageSrc | null;
+  /** A line under the name, as "Usually replies within an hour". */
+  detail?: ReactNode;
+  /** A phone number with its country code, a username or an email address. */
+  to: string;
+  /** The ready-made message, as "Hi! I'd like a quote." */
+  message?: string;
+  /** Email only: the subject, as "Stay request". */
+  subject?: string;
+  /** Let the visitor change the message before sending. */
+  editable?: boolean;
+  /** Show the number, handle or address under the name. */
+  showTarget?: boolean;
+  /** Keep the number or address out of the page's HTML. */
+  hideFromSource?: boolean;
+  /** The button's words; defaults to the channel's in `labels`. */
+  buttonLabel?: string;
+  buttonVariant?: SiteButtonVariant;
+  labels?: Partial<MessageCardLabels>;
+  headingAs?: HeadingTag;
+}) {
+  const words = usePageWords('messageCard', labels);
+  const target = cleanMessageTarget(channel, to);
+  const shown = messageTargetText(channel, to);
+  const text = cleanMessageText(message);
+  const title =
+    channel === 'email'
+      ? cleanMessageText(subject, SUBJECT_MAX_LENGTH)
+      : undefined;
+  const conceal = (value: string) => (hideFromSource ? hideText(value) : value);
+  return (
+    <Block
+      as="article"
+      name="message-card"
+      data-channel={channel}
+      {...root}
+      className={cn('@container', root.className)}
+    >
+      <div className="gap-block-gap grid grid-cols-1 @xl:grid-cols-2 @xl:items-center">
+        <div className="flex min-w-0 items-center gap-3">
+          {picture !== undefined ? (
+            <Avatar
+              name={name}
+              src={picture}
+              size={52}
+              marks={editable('picture', 'picture')}
+            />
+          ) : null}
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <Heading
+              {...editable('name')}
+              className="text-block-title m-0 leading-tight font-bold [overflow-wrap:anywhere]"
+            >
+              {name}
+            </Heading>
+            {filled(detail) ? (
+              <p
+                {...editable('detail', 'longText')}
+                className="text-site-text-2 m-0 text-sm"
+              >
+                {detail}
+              </p>
+            ) : null}
+            {showTarget && shown ? (
+              <p className="text-site-text-2 m-0 min-h-5 text-sm [overflow-wrap:anywhere]">
+                {/* A number reads left to right in any script. */}
+                <span {...editable('to')} dir="ltr">
+                  <HiddenText text={conceal(shown)} hidden={hideFromSource} />
+                </span>
+              </p>
+            ) : null}
+          </div>
+        </div>
+        <div className="gap-block-gap flex min-w-0 flex-col">
+          {filled(text) && !changeable ? (
+            <p className="bg-site-surface-2 text-site-text rounded-block-inner m-0 max-w-[90%] self-start rounded-ss-sm px-3.5 py-2.5 text-start text-sm [overflow-wrap:anywhere] whitespace-pre-line">
+              <span className="sr-only">{words.preview}: </span>
+              <span {...editable('message', 'longText')}>{text}</span>
+            </p>
+          ) : null}
+          <MessageComposer
+            channel={channel}
+            to={target ? conceal(target) : null}
+            hidden={hideFromSource}
+            message={text}
+            subject={title}
+            editable={changeable}
+            fieldLabel={
+              <span {...editable('labels.message')}>{words.message}</span>
+            }
+            hint={<span {...editable('labels.hint')}>{words.hint}</span>}
+            button={
+              <span
+                {...editable(
+                  buttonLabel === undefined
+                    ? `labels.${channel}`
+                    : 'buttonLabel'
+                )}
+              >
+                {buttonLabel ?? words[channel]}
+              </span>
+            }
+            buttonVariant={buttonVariant}
+            icon={CHANNEL_ICONS[channel]}
+            edit={{ message: 'message' }}
+          />
+        </div>
+      </div>
     </Block>
   );
 }

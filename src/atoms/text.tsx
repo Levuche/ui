@@ -58,10 +58,7 @@ export function Eyebrow({
 }: HTMLAttributes<HTMLParagraphElement>) {
   return (
     <p
-      className={cn(
-        'text-site-link m-0 text-xs font-bold tracking-wide uppercase',
-        className
-      )}
+      className={cn('text-site-link m-0 text-xs font-bold', className)}
       {...props}
     />
   );

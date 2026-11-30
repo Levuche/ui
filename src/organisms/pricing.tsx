@@ -2,14 +2,19 @@
 
 import { useId, type ReactNode } from 'react';
 import { Block, type BlockRootProps } from '../atoms/block';
-import { ItemHead, type HeadingTag } from '../molecules/item-head';
+import { ItemHead, subHeading, type HeadingTag } from '../molecules/item-head';
 import { Segmented } from '../molecules/segmented';
+import { yearlySaving } from '../molecules/price';
 import { cn } from '../system/cn';
+import { editable, editPath } from '../system/edit';
 import type { LinkBehavior } from '../system/href';
 import { useControllableState } from '../system/state';
 import type { SellProps } from '../molecules/sell-button';
 import type { SellRef, SellState } from '../system/sell';
-import { MembershipCard } from './offers';
+import { MembershipTier } from './offers';
+import { WORDS_EN } from '../system/words/en';
+import { usePageLocale, usePageWords } from '../system/page-words';
+import { filled } from '../system/filled';
 
 /**
  * What a plan checks out for its yearly price: `yearlySell`, or the monthly
@@ -61,19 +66,18 @@ export type PricingTableLabels = {
   billing: string;
   monthly: string;
   yearly: string;
-  /** Shown beside Yearly, such as "Save 20%". */
+  /**
+   * Shown beside Yearly, such as "Save 20%". Left out, `yearlySave` with
+   * the least any plan saves by paying yearly, when the prices say.
+   */
   yearlyNote?: ReactNode;
+  /** {n} is the percent saved. */
+  yearlySave: string;
   month: string;
   year: string;
 };
 
-export const PRICING_TABLE_LABELS: PricingTableLabels = {
-  billing: 'Billing',
-  monthly: 'Monthly',
-  yearly: 'Yearly',
-  month: 'month',
-  year: 'year',
-};
+export const PRICING_TABLE_LABELS: PricingTableLabels = WORDS_EN.pricingTable;
 
 const PLAN_COLUMNS = {
   2: '@xl:grid-cols-2',
@@ -119,7 +123,24 @@ export function PricingTable({
     cardTone?: BlockRootProps['tone'];
     headingAs?: HeadingTag;
   }) {
-  const words = { ...PRICING_TABLE_LABELS, ...labels };
+  const words = usePageWords('pricingTable', labels);
+  const locale = usePageLocale();
+  // What every yearly plan saves at least, so the note is true for each.
+  const savings = plans.map((plan) =>
+    plan.yearlyPrice ? yearlySaving(plan.price, plan.yearlyPrice) : undefined
+  );
+  const leastSaving = savings.some((saving) => saving === null)
+    ? null
+    : Math.min(...savings.filter((saving): saving is number => saving != null));
+  const yearlyNote =
+    words.yearlyNote ??
+    (leastSaving !== null && Number.isFinite(leastSaving)
+      ? words.yearlySave.replace(
+          '{n}',
+          new Intl.NumberFormat(locale ?? 'en-US').format(leastSaving)
+        )
+      : undefined);
+  const noteEdit = words.yearlyNote ? 'labels.yearlyNote' : 'labels.yearlySave';
   const name = useId();
   const [shown, setShown] = useControllableState({
     value: period,
@@ -129,31 +150,47 @@ export function PricingTable({
   const hasYearly = plans.some((plan) => plan.yearlyPrice);
   const yearly = hasYearly && shown === 'yearly';
   const cols = Math.min(4, Math.max(2, plans.length)) as 2 | 3 | 4;
-  const planHeading =
-    headingAs === 'h2' ? 'h3' : headingAs === 'h3' ? 'h4' : 'p';
+  const planHeading = subHeading(headingAs);
   return (
     <Block name="pricing-table" {...root}>
-      {title ? (
-        <ItemHead title={title} detail={detail} headingAs={headingAs} />
+      {filled(title) ? (
+        <ItemHead
+          title={title}
+          detail={detail}
+          headingAs={headingAs}
+          edit={{ title: 'title', detail: 'detail' }}
+        />
       ) : null}
       {hasYearly ? (
         <Segmented
-          legend={words.billing}
+          legend={<span {...editable('labels.billing')}>{words.billing}</span>}
           name={name}
           value={shown}
           onChange={setShown}
           className="self-center"
           options={[
-            { value: 'monthly', label: words.monthly },
-            { value: 'yearly', label: words.yearly, note: words.yearlyNote },
+            {
+              value: 'monthly',
+              label: (
+                <span {...editable('labels.monthly')}>{words.monthly}</span>
+              ),
+            },
+            {
+              value: 'yearly',
+              label: <span {...editable('labels.yearly')}>{words.yearly}</span>,
+              note: yearlyNote ? (
+                <span {...editable(noteEdit)}>{yearlyNote}</span>
+              ) : undefined,
+            },
           ]}
         />
       ) : null}
       <div className={cn('@container grid gap-4', PLAN_COLUMNS[cols])}>
-        {plans.map((plan) => {
+        {plans.map((plan, i) => {
           const useYear = yearly && plan.yearlyPrice;
+          const at = (part: string) => editPath('plans', i, part);
           return (
-            <MembershipCard
+            <MembershipTier
               saveLabel={saveLabel}
               key={plan.name}
               title={plan.name}
@@ -175,6 +212,18 @@ export function PricingTable({
               newTab={newTab}
               sponsored={sponsored}
               nofollow={nofollow}
+              edit={{
+                title: at('name'),
+                price: at(useYear ? 'yearlyPrice' : 'price'),
+                was: at('was'),
+                period: useYear ? 'labels.year' : 'labels.month',
+                perks: at('perks'),
+                buttonLabel: at('buttonLabel'),
+                featuredLabel: at('featuredLabel'),
+                ribbon: at('ribbon'),
+                href: at(useYear && plan.yearlyHref ? 'yearlyHref' : 'href'),
+                sell: at(useYear && plan.yearlySell ? 'yearlySell' : 'sell'),
+              }}
             />
           );
         })}

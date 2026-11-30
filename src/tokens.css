@@ -60,9 +60,11 @@
  *
  * Controls are smaller with a mouse and grow on touch screens, where a thumb
  * needs about 44 px:
- *   control     40 px, 44 px on touch   (small buttons, inputs)
- *   control-md  44 px, 48 px on touch   (the default button)
- *   control-lg  48 px, 52 px on touch   (the buy button)
+ *   control     44 px, 48 px on touch   (small buttons, inputs)
+ *   control-md  48 px, 52 px on touch   (the default button)
+ *   control-lg  52 px, 56 px on touch   (the buy button)
+ * These match @levuche/kit (0.3 and up), which sets the same names; an app
+ * that imports both gets one value either way.
  * Widths grow once the screen is a tablet or wider (48rem, 768 px), so a page
  * fills a phone and reads as a comfortable column on a tablet or desktop:
  *   site       420 px, 576 px from a tablet up   (a creator page's column)
@@ -71,17 +73,17 @@
  * own page widths (max-w-page and so on).
  */
 :root {
-  --levuche-control: 2.5rem;
-  --levuche-control-md: 2.75rem;
-  --levuche-control-lg: 3rem;
+  --levuche-control: 2.75rem;
+  --levuche-control-md: 3rem;
+  --levuche-control-lg: 3.25rem;
   --levuche-site: 26.25rem;
   --levuche-site-wide: 40rem;
 }
 @media (pointer: coarse) {
   :root {
-    --levuche-control: 2.75rem;
-    --levuche-control-md: 3rem;
-    --levuche-control-lg: 3.25rem;
+    --levuche-control: 3rem;
+    --levuche-control-md: 3.25rem;
+    --levuche-control-lg: 3.5rem;
   }
 }
 @media (min-width: 48rem) {
@@ -145,7 +147,12 @@
   --site-page-link: var(--site-link);
   --site-page-border: var(--site-border);
 }
-[data-site] [data-block]:is([data-tone='surface'], [data-tone='muted']) {
+[data-site]
+  [data-block]:is(
+    [data-tone='surface'],
+    [data-tone='muted'],
+    [data-tone='inset']
+  ) {
   --site-surface: var(--site-page-surface);
   --site-surface-2: var(--site-page-surface-2);
   --site-text: var(--site-page-text);
@@ -225,6 +232,128 @@
   --site-button: var(--site-on-notice);
   --site-on-button: var(--site-notice);
 }
+/*
+ * The inset tone: pressed into the page, a shade off the page's colour with a
+ * soft shadow inside its top edge. A block's own shadow replaces it.
+ */
+[data-block][data-tone='inset']:not([data-shadow]) {
+  box-shadow:
+    inset 0 2px 6px color-mix(in oklab, var(--site-text) 14%, transparent),
+    inset 0 0 0 1px color-mix(in oklab, var(--site-text) 6%, transparent);
+}
+/*
+ * A block's own background (see src/system/background.ts): a gradient, a
+ * pattern or a picture, over the tone's fill. --block-fill is that fill, the
+ * colour a picture is dimmed with so the tone's text stays readable on it.
+ */
+[data-block] {
+  --block-fill: var(--site-surface);
+}
+[data-block][data-tone='muted'] {
+  --block-fill: color-mix(in oklab, var(--site-text) 6%, var(--site-bg));
+}
+[data-block][data-tone='inset'] {
+  --block-fill: color-mix(in oklab, var(--site-text) 8%, var(--site-bg));
+}
+[data-block]:is([data-tone='outline'], [data-tone='plain']) {
+  --block-fill: var(--site-bg);
+}
+/* A plain block gets its padding back, so words don't touch the edge. */
+[data-block][data-tone='plain'][data-background] {
+  padding: var(--block-pad);
+}
+[data-block][data-background='gradient'] {
+  background-image: var(--block-gradient);
+}
+[data-block][data-background='image'] {
+  background-image:
+    linear-gradient(
+      color-mix(in oklab, var(--block-fill) var(--block-dim), transparent),
+      color-mix(in oklab, var(--block-fill) var(--block-dim), transparent)
+    ),
+    var(--block-picture);
+  background-size: cover;
+  background-position: var(--block-picture-position, center);
+  background-repeat: no-repeat;
+}
+/* Patterns: thin lines in --block-ink, a theme colour at a low strength. */
+[data-block][data-pattern='lines'] {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--block-ink) 0 1px,
+    transparent 1px 10px
+  );
+}
+[data-block][data-pattern='rings'] {
+  background-image: repeating-radial-gradient(
+    circle at 100% 0%,
+    var(--block-ink) 0 1px,
+    transparent 1px 14px
+  );
+}
+[data-block][data-pattern='dots'] {
+  background-image: radial-gradient(var(--block-ink) 1.5px, transparent 1.75px);
+  background-size: 16px 16px;
+}
+[data-block][data-pattern='grid'] {
+  background-image:
+    linear-gradient(var(--block-ink) 1px, transparent 1px),
+    linear-gradient(90deg, var(--block-ink) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+[data-block][data-pattern='waves'] {
+  background-image:
+    radial-gradient(
+      circle at 50% 100%,
+      transparent 7px,
+      var(--block-ink) 7px 8px,
+      transparent 8px
+    ),
+    radial-gradient(
+      circle at 50% 0%,
+      transparent 7px,
+      var(--block-ink) 7px 8px,
+      transparent 8px
+    );
+  background-size: 24px 12px;
+  background-position:
+    0 0,
+    12px 12px;
+}
+/*
+ * A gradient that drifts across once, in under five seconds, so it needs no
+ * pause button (WCAG 2.2.2); never for visitors who ask for less motion.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-block][data-background='gradient'][data-background-move] {
+    background-size: 200% 200%;
+    animation: levuche-drift 4.8s ease-in-out both;
+  }
+}
+/*
+ * A live dot that pulses and a picture's ping that spreads: each plays a
+ * few times, under five seconds in all, then rests (WCAG 2.2.2).
+ */
+@keyframes levuche-live-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+@keyframes levuche-live-ping {
+  75%,
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+@keyframes levuche-drift {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
 /* How a block appears; never for visitors who ask for less motion. */
 @media (prefers-reduced-motion: no-preference) {
   [data-motion='fade'] {
@@ -291,25 +420,164 @@
     color-mix(in oklab, var(--site-text) 12%, transparent);
 }
 /*
- * Links and linked cards (data-lift) rise a little under the pointer and
- * press in on tap, unless the theme says hover: none (data-hover) or the
- * visitor asks for less motion.
+ * Hover: what links and linked cards (data-lift) do under the pointer, on tap
+ * and when a keyboard reaches them. The page picks one (SiteTheme.hover,
+ * data-hover on the page) and a block can pick its own (BlockLook.hover,
+ * data-hover on the block). Each choice only sets these variables, so the
+ * nearest one wins and reaches every link inside:
+ *
+ *   lift  rises 2px, presses in on tap (the default)
+ *   tint  the fill deepens with a little of the text colour
+ *   zoom  the picture grows a little, clipped to the card; a link with no
+ *         picture deepens instead, as tint does
+ *   glow  a line and a soft glow in the button colour, inside the edge
+ *   none  stays still
+ *
+ * Movement (rise, zoom, press) is only for visitors who haven't asked for
+ * less motion. For those who have, colour changes stay and zoom tints.
  */
-@media (prefers-reduced-motion: no-preference) {
+[data-site],
+:is([data-site], [data-block])[data-hover] {
+  --block-hover-y: 0px;
+  --block-hover-press: 1;
+  --block-hover-tint: 0%;
+  --block-hover-bare: 0%;
+  --block-hover-zoom: 1;
+  --block-hover-line: 0px;
+  --block-hover-glow: 0%;
+}
+[data-site]:not([data-hover]),
+:is([data-site], [data-block])[data-hover='lift'] {
+  --block-hover-y: -2px;
+  --block-hover-press: 0.98;
+}
+:is([data-site], [data-block])[data-hover='tint'] {
+  --block-hover-tint: 8%;
+  --block-hover-bare: 8%;
+}
+:is([data-site], [data-block])[data-hover='zoom'] {
+  --block-hover-bare: 8%;
+  --block-hover-zoom: 1.06;
+  --block-hover-press: 0.98;
+}
+:is([data-site], [data-block])[data-hover='glow'] {
+  --block-hover-line: 2px;
+  --block-hover-glow: 40%;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is([data-site], [data-block])[data-hover='zoom'] {
+    --block-hover-tint: 8%;
+  }
+}
+/*
+ * The colour change is a layer over the card (::after), so it works over any
+ * fill, picture or card style. A link with a picture (img) takes the tint;
+ * one without takes the "bare" tint. The card clips what grows inside it. In
+ * the base layer, so a block's own position or overflow class still wins.
+ */
+@layer base {
   [data-lift] {
+    position: relative;
+    overflow: clip;
+  }
+}
+[data-lift] {
+  --block-hover-fill: var(--block-hover-tint);
+}
+[data-lift]:not(:has(img)) {
+  --block-hover-fill: var(--block-hover-bare);
+}
+[data-lift]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow:
+    inset 0 0 0 var(--block-hover-line) var(--site-button),
+    inset 0 0 18px
+      color-mix(
+        in oklab,
+        var(--site-button) var(--block-hover-glow),
+        transparent
+      ),
+    inset 0 0 0 100vmax
+      color-mix(in oklab, currentColor var(--block-hover-fill), transparent);
+}
+/*
+ * The hover state: under a pointer that can hover, on tap, from a keyboard,
+ * or when the page editor previews it (data-hover-preview on the link or on
+ * anything around it, "press" for the tap).
+ */
+@media (hover: hover) {
+  [data-lift]:hover::after {
+    opacity: 1;
+  }
+}
+[data-lift]:is(
+    :active,
+    :focus-visible,
+    :has(:focus-visible),
+    [data-hover-preview],
+    [data-hover-preview] *
+  )::after {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-lift],
+  [data-lift] img {
     transition:
       translate 0.15s ease-out,
-      scale 0.15s ease-out,
+      scale 0.2s ease-out,
       opacity 0.15s ease-out;
   }
+  [data-lift]::after {
+    transition: opacity 0.15s ease-out;
+  }
   @media (hover: hover) {
-    [data-site]:not([data-hover='none']) [data-lift]:hover {
-      translate: 0 -2px;
+    [data-lift]:hover {
+      translate: 0 var(--block-hover-y);
+    }
+    [data-lift]:hover img {
+      scale: var(--block-hover-zoom);
     }
   }
-  [data-site]:not([data-hover='none']) [data-lift]:active {
+  [data-lift]:is(
+    :focus-visible,
+    :has(:focus-visible),
+    [data-hover-preview],
+    [data-hover-preview] *
+  ) {
+    translate: 0 var(--block-hover-y);
+  }
+  [data-lift]:is(
+      :focus-visible,
+      :has(:focus-visible),
+      [data-hover-preview],
+      [data-hover-preview] *
+    )
+    img {
+    scale: var(--block-hover-zoom);
+  }
+  [data-lift]:is(
+    :active,
+    [data-hover-preview='press'],
+    [data-hover-preview='press'] *
+  ) {
     translate: 0 0;
-    scale: 0.98;
+    scale: var(--block-hover-press);
+  }
+}
+/*
+ * A keyboard always shows where it is. A linked card draws the ring on
+ * itself, since the link inside may be clipped by the card. In the base
+ * layer, so an app's own focus style wins.
+ */
+@layer base {
+  [data-lift]:is(:focus-visible, :has(:focus-visible)) {
+    outline: 2px solid var(--site-page-text, currentColor);
+    outline-offset: 2px;
   }
 }
 @theme inline {
@@ -325,12 +593,111 @@
   --color-site-on-field: var(--site-on-field, var(--site-text));
 }
 /*
+ * Fades a scrolling row out at both ends (LogoStrip, TextStrip). A mask only
+ * reads alpha, so black here is "fully shown", not a colour. --mask-fade is
+ * how far in each fade reaches: 10% unless a row sets its own.
+ */
+@utility mask-fade-x {
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 var(--mask-fade, 10%),
+    #000 calc(100% - var(--mask-fade, 10%)),
+    transparent
+  );
+}
+/*
  * LogoStrip's scrolling row: the list is drawn twice and moves by half, to
  * the left, or to the right in a right-to-left script (--marquee-to).
  */
 @keyframes levuche-marquee {
   to {
     translate: var(--marquee-to, -50%) 0;
+  }
+}
+/*
+ * Small loops (BlockLook.effect, written as data-effect). Float, pulse and
+ * shimmer play for under five seconds, so WCAG 2.2.2 asks for no pause
+ * button, and hold still while useBlockEffects marks the block off screen
+ * (data-offscreen). They use transform and background-position, so they run
+ * alongside how the block appears (translate, scale and opacity). Tilt leans
+ * towards the pointer by --tilt-x and --tilt-y, which useBlockEffects sets.
+ * Nothing flashes, and nothing moves for visitors who ask for less motion.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-effect] {
+    --levuche-effect: none;
+  }
+  [data-effect='float'] {
+    --levuche-effect: levuche-float 2.4s ease-in-out 2;
+    animation: var(--levuche-effect);
+  }
+  [data-effect='pulse'] {
+    --levuche-effect: levuche-pulse 1.6s ease-in-out 3;
+    animation: var(--levuche-effect);
+  }
+  [data-effect='shimmer'] {
+    --levuche-effect: levuche-shimmer 2.4s ease-in-out 2;
+    animation: var(--levuche-effect);
+    background-image: linear-gradient(
+      100deg,
+      transparent 40%,
+      color-mix(in oklab, var(--site-text) 9%, transparent) 50%,
+      transparent 60%
+    );
+    background-size: 250% 100%;
+    background-repeat: no-repeat;
+  }
+  [data-motion='fade'][data-effect] {
+    animation:
+      levuche-fade 0.5s ease-out both,
+      var(--levuche-effect);
+  }
+  [data-motion='rise'][data-effect] {
+    animation:
+      levuche-rise 0.5s ease-out both,
+      var(--levuche-effect);
+  }
+  [data-motion='scale'][data-effect] {
+    animation:
+      levuche-scale 0.4s ease-out both,
+      var(--levuche-effect);
+  }
+  [data-effect][data-offscreen] {
+    animation-play-state: paused;
+  }
+  [data-effect='tilt'] {
+    transition: transform 0.3s ease-out;
+  }
+  @media (hover: hover) {
+    [data-effect='tilt']:hover {
+      transform: perspective(60rem) rotateX(var(--tilt-y, 0deg))
+        rotateY(var(--tilt-x, 0deg));
+    }
+  }
+}
+@keyframes levuche-float {
+  50% {
+    transform: translateY(-0.375rem);
+  }
+}
+@keyframes levuche-pulse {
+  50% {
+    transform: scale(1.025);
+  }
+}
+@keyframes levuche-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+/* A ring of words turning around the profile picture (WordRing). */
+@keyframes levuche-turn {
+  to {
+    rotate: 1turn;
   }
 }
 /*
@@ -341,5 +708,239 @@
 @layer base {
   [data-block] {
     overflow-wrap: anywhere;
+  }
+}
+
+/*
+ * Edit mode (EditMode): what a creator can edit shows a dashed line under a
+ * pointer or from the keyboard, and the text box open in its place a solid
+ * one, in the block's own text colour so it reads on any tone.
+ */
+[data-edit-mode='on'] [data-edit] {
+  cursor: text;
+  border-radius: 0.25em;
+  /* Captions laid over a picture let clicks through live; here they're edited. */
+  pointer-events: auto;
+}
+[data-edit-mode='on']
+  [data-edit]:is(
+    [data-edit-kind='link'],
+    [data-edit-kind='picture'],
+    [data-edit-kind='setting']
+  ) {
+  cursor: pointer;
+}
+@media (hover: hover) {
+  [data-edit-mode='on'] [data-edit]:hover {
+    outline: 2px dashed color-mix(in oklab, currentColor 55%, transparent);
+    outline-offset: 2px;
+  }
+}
+[data-edit-mode='on'] [data-edit]:focus-visible {
+  outline: 2px dashed currentColor;
+  outline-offset: 2px;
+}
+/* A link stretched over its card lets a click reach the words under it. */
+[data-edit-mode='on'] :is(a, button, [data-edit])::before,
+[data-edit-mode='on'] :is(a, button, [data-edit])::after {
+  pointer-events: none;
+}
+[data-edit-mode='on'] [data-edit][hidden] {
+  display: none !important;
+}
+[data-editing] {
+  cursor: text;
+  min-width: 2ch;
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 0.25em;
+  white-space: pre-wrap;
+}
+
+/*
+ * The editor's frame around each block (BlockFrame): a line round the block,
+ * its name and buttons at the top, and a button to add one under it. They
+ * show under a pointer, from the keyboard and on the selected block.
+ *
+ * They're the editor's, not the creator's page, so they take Levuche's
+ * product colours from @levuche/kit's theme (--lv-*), which the app loads,
+ * and follow its light and dark modes; the values after each name are the
+ * kit's light ones, for places without the kit, like this Storybook. The
+ * line, the add button and the keyboard ring are the product's primary
+ * (navy, amber in dark mode); the bar is brand navy in both modes, so it
+ * reads on any creator page, with Sora type and pill shapes like the app's
+ * buttons.
+ */
+[data-block-frame] {
+  --block-frame-line: var(--lv-primary, #24257a);
+  --block-frame-on-line: var(--lv-on-primary, #ffffff);
+  --block-frame-bar: var(--lv-brand, #24257a);
+  --block-frame-text: var(--lv-on-brand, #ffffff);
+  --block-frame-hover: rgb(255 255 255 / 0.16);
+  /* The kit's dark-mode danger colour: the bar is always navy. */
+  --block-frame-danger: #ff9b9b;
+  --block-frame-shadow: 0 6px 16px rgba(20, 21, 74, 0.28);
+  --block-frame-button: 2rem;
+  border-radius: 14px;
+  /* Room for the half of the add button that sits inside the frame, so it
+     never covers the block's last line, like a profile's name with no
+     tagline under it. Only the editor's frame has it, not the live page. */
+  padding-bottom: calc(var(--block-frame-button) / 2 - 0.25rem);
+}
+/*
+ * The dashed line under a pointer is its own layer, faded with opacity, so
+ * the focus ring (the outline below) never transitions and shows at once.
+ * It sits where the outline does: 6px out, 2px wide, corners following.
+ */
+[data-block-frame]::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border: 2px dashed
+    color-mix(in oklab, var(--block-frame-line) 55%, transparent);
+  border-radius: 22px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+@media (pointer: coarse) {
+  [data-block-frame] {
+    --block-frame-button: 2.75rem;
+  }
+}
+[data-block-frame]:focus {
+  outline: none;
+}
+@media (hover: hover) {
+  [data-block-frame]:hover::before {
+    opacity: 1;
+  }
+}
+[data-block-frame]:focus-visible,
+[data-block-frame][data-selected] {
+  outline: 2px solid var(--block-frame-line);
+  outline-offset: 6px;
+}
+[data-block-frame-bar] {
+  position: absolute;
+  z-index: 20;
+  top: calc(var(--block-frame-button) / -2 - 0.25rem);
+  right: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.25rem 0.25rem 0.875rem;
+  border-radius: 999px;
+  background: var(--block-frame-bar);
+  color: var(--block-frame-text);
+  font-family: var(--font-sora, var(--font-sans, system-ui)), sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+  box-shadow: var(--block-frame-shadow);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 120ms ease,
+    visibility 120ms;
+}
+[data-block-frame-buttons] {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+}
+[data-block-frame-bar] button,
+[data-block-frame-grip] {
+  display: grid;
+  place-items: center;
+  width: var(--block-frame-button);
+  height: var(--block-frame-button);
+  border-radius: 999px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+[data-block-frame-grip] {
+  cursor: grab;
+}
+[data-block-frame-bar] button:hover,
+[data-block-frame-grip]:hover {
+  background: var(--block-frame-hover);
+}
+[data-block-frame-bar] button[data-danger]:hover {
+  color: var(--block-frame-danger);
+}
+[data-block-frame-bar] button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background: transparent;
+}
+/* The bar is navy in both modes, so its ring is the kit's accent. */
+[data-block-frame-bar] button:focus-visible {
+  outline: 2px solid var(--lv-accent, #ffb627);
+  outline-offset: 1px;
+}
+[data-block-frame-add]:focus-visible {
+  outline: 2px solid var(--block-frame-line);
+  outline-offset: 2px;
+}
+[data-block-frame-add] {
+  position: absolute;
+  z-index: 20;
+  left: 50%;
+  bottom: calc(var(--block-frame-button) / -2 - 0.25rem);
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  width: var(--block-frame-button);
+  height: var(--block-frame-button);
+  border-radius: 999px;
+  background: var(--block-frame-line);
+  color: var(--block-frame-on-line);
+  box-shadow: var(--block-frame-shadow);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 120ms ease,
+    visibility 120ms;
+}
+@media (hover: hover) {
+  [data-block-frame]:hover
+    > :is([data-block-frame-bar], [data-block-frame-add]) {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+[data-block-frame]:focus-within
+  > :is([data-block-frame-bar], [data-block-frame-add]),
+[data-block-frame][data-selected]
+  > :is([data-block-frame-bar], [data-block-frame-add]) {
+  opacity: 1;
+  visibility: visible;
+}
+/* Where a dragged block will land: a line above or below this one. */
+[data-block-frame][data-drop]::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--block-frame-line);
+  pointer-events: none;
+}
+[data-block-frame][data-drop='before']::after {
+  top: -0.75rem;
+}
+[data-block-frame][data-drop='after']::after {
+  bottom: -0.75rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-block-frame]::before,
+  [data-block-frame-bar],
+  [data-block-frame-add] {
+    transition: none;
   }
 }

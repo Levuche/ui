@@ -6,10 +6,15 @@ import { ChoiceChips } from '../molecules/choice-chips';
 import { ItemHead, type HeadingTag } from '../molecules/item-head';
 import { LiveData } from '../molecules/live-data';
 import { SellButton, type SellProps } from '../molecules/sell-button';
+import { isTimeZone } from '../system/calendar';
+import { editable } from '../system/edit';
 import type { LiveProps } from '../system/live';
 import { useVisitorLocale } from '../system/locale';
 import type { ItemSell } from '../system/sell';
 import { useControllableState } from '../system/state';
+import { WORDS_EN } from '../system/words/en';
+import { usePageWords } from '../system/page-words';
+import { filled } from '../system/filled';
 
 export type SlotPickerLabels = {
   day: string;
@@ -23,14 +28,7 @@ export type SlotPickerLabels = {
   none: ReactNode;
 };
 
-export const SLOT_PICKER_LABELS: SlotPickerLabels = {
-  day: 'Day',
-  time: 'Time',
-  zone: 'Times are in {zone}.',
-  pick: 'Pick a time',
-  book: 'Book {time}',
-  none: 'No free times right now. Please check back soon.',
-};
+export const SLOT_PICKER_LABELS: SlotPickerLabels = WORDS_EN.slotPicker;
 
 /**
  * Free times for a booking, from the app (BuildBase's booking calendar), as
@@ -42,6 +40,7 @@ export function SlotPicker({
   data,
   loading,
   error,
+  updatedAt,
   sell,
   sellState,
   sellLabels,
@@ -73,7 +72,7 @@ export function SlotPicker({
     labels?: Partial<SlotPickerLabels>;
     headingAs?: HeadingTag;
   }) {
-  const words = { ...SLOT_PICKER_LABELS, ...labels };
+  const words = usePageWords('slotPicker', labels);
   const [picked, setPicked] = useControllableState({
     value,
     defaultValue,
@@ -81,21 +80,23 @@ export function SlotPicker({
   });
   const id = useId();
   const shownLocale = useVisitorLocale(locale);
+  // A zone that isn't one would make the dates throw; show UTC instead.
+  const zone = isTimeZone(timeZone) ? timeZone : 'UTC';
   const days = useMemo(() => {
     const dayKey = new Intl.DateTimeFormat('en-CA', {
-      timeZone,
+      timeZone: zone,
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
     });
     const dayName = new Intl.DateTimeFormat(shownLocale, {
-      timeZone,
+      timeZone: zone,
       weekday: 'short',
       day: 'numeric',
       month: 'short',
     });
     const timeName = new Intl.DateTimeFormat(shownLocale, {
-      timeZone,
+      timeZone: zone,
       hour: 'numeric',
       minute: '2-digit',
     });
@@ -116,7 +117,7 @@ export function SlotPicker({
       byDay.set(key, day);
     }
     return [...byDay.entries()].map(([key, day]) => ({ key, ...day }));
-  }, [data, timeZone, shownLocale]);
+  }, [data, zone, shownLocale]);
 
   const [dayKey, setDayKey] = useState('');
   const pickedDay =
@@ -124,20 +125,41 @@ export function SlotPicker({
     days.find((day) => day.key === dayKey) ??
     days[0];
   const pickedTime = pickedDay?.times.find((t) => t.value === picked);
+  // The zone line's words around the zone, which is its own setting.
+  const [zoneBefore, ...zoneAfter] = words.zone.split('{zone}');
 
   return (
     <Block name="slot-picker" {...root}>
-      {title ? (
-        <ItemHead title={title} detail={detail} headingAs={headingAs} />
+      {filled(title) ? (
+        <ItemHead
+          title={title}
+          detail={detail}
+          headingAs={headingAs}
+          edit={{ title: 'title', detail: 'detail' }}
+        />
       ) : null}
-      <LiveData data={data} loading={loading} error={error}>
+      <LiveData
+        data={data}
+        loading={loading}
+        error={error}
+        updatedAt={updatedAt}
+      >
         {() =>
           days.length === 0 ? (
-            <p className="text-site-text-2 m-0 text-sm">{words.none}</p>
+            <p
+              {...editable('labels.none')}
+              className="text-site-text-2 m-0 text-sm"
+            >
+              {words.none}
+            </p>
           ) : (
             <>
               <ChoiceChips
-                legend={words.day}
+                legend={
+                  words.day ? (
+                    <span {...editable('labels.day')}>{words.day}</span>
+                  ) : null
+                }
                 name={`${id}-day`}
                 value={pickedDay?.key ?? ''}
                 onChange={(key) => {
@@ -151,16 +173,30 @@ export function SlotPicker({
                 }))}
               />
               <ChoiceChips
-                legend={words.time}
+                legend={
+                  words.time ? (
+                    <span {...editable('labels.time')}>{words.time}</span>
+                  ) : null
+                }
                 name={`${id}-time`}
                 value={pickedTime?.value ?? ''}
                 onChange={setPicked}
                 options={pickedDay?.times ?? []}
               />
-              <p className="text-site-text-2 m-0 text-sm">
-                {words.zone.replace('{zone}', timeZone)}
+              <p
+                {...editable('labels.zone')}
+                className="text-site-text-2 m-0 text-sm"
+              >
+                {zoneBefore}
+                {zoneAfter.length ? (
+                  <>
+                    <span {...editable('timeZone')}>{zone}</span>
+                    {zoneAfter.join('{zone}')}
+                  </>
+                ) : null}
               </p>
               <SellButton
+                edit={{ sell: 'sell' }}
                 sell={
                   pickedTime
                     ? // As UTC, which BuildBase always takes, whatever way
@@ -177,12 +213,14 @@ export function SlotPicker({
                 action="book"
                 disabled={!pickedTime}
               >
-                {pickedTime
-                  ? words.book.replace(
-                      '{time}',
-                      `${pickedDay.label}, ${pickedTime.label}`
-                    )
-                  : words.pick}
+                <span {...editable(pickedTime ? 'labels.book' : 'labels.pick')}>
+                  {pickedTime
+                    ? words.book.replace(
+                        '{time}',
+                        `${pickedDay.label}, ${pickedTime.label}`
+                      )
+                    : words.pick}
+                </span>
               </SellButton>
             </>
           )

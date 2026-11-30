@@ -7,7 +7,11 @@ import { Thumb } from '../atoms/thumb';
 import { SellButton, type SellProps } from '../molecules/sell-button';
 import type { HeadingTag } from '../molecules/item-head';
 import { cn } from '../system/cn';
+import { editable, editPath } from '../system/edit';
 import type { LinkBehavior } from '../system/href';
+import { usePageWords } from '../system/page-words';
+import { sellJson } from '../system/sell';
+import { filled } from '../system/filled';
 
 /**
  * What sits beside an action card's title:
@@ -35,6 +39,7 @@ const FAN = [
 ];
 
 function Media({ media }: { media: ActionCardMedia }) {
+  const live = usePageWords('liveStatus').live;
   if (media.type === 'picture') {
     return (
       <Thumb
@@ -42,11 +47,17 @@ function Media({ media }: { media: ActionCardMedia }) {
         alt={media.alt ?? ''}
         ratio="square"
         className="size-18 flex-none"
+        marks={editable('media.src', 'picture')}
       />
     );
   }
   if (media.type === 'covers') {
-    const covers = media.covers.slice(0, 3);
+    // Saved settings can leave the list out.
+    const covers = (Array.isArray(media.covers) ? media.covers : []).slice(
+      0,
+      3
+    );
+    if (covers.length === 0) return null;
     return (
       <span className="relative isolate block h-20 w-24 flex-none">
         {covers.map((cover, i) => (
@@ -59,6 +70,7 @@ function Media({ media }: { media: ActionCardMedia }) {
               'ring-site-surface absolute top-1 w-13 shadow-md ring-2',
               FAN[covers.length === 1 ? 1 : i]
             )}
+            marks={editable(editPath('media.covers', i, 'src'), 'picture')}
           />
         ))}
       </span>
@@ -66,14 +78,19 @@ function Media({ media }: { media: ActionCardMedia }) {
   }
   return (
     <span className="relative block flex-none">
-      <Avatar name={media.name} src={media.src} size={64} />
+      <Avatar
+        name={media.name}
+        src={media.src}
+        size={64}
+        marks={editable('media.src', 'picture')}
+      />
       {media.live ? (
         <span
           role="img"
-          aria-label={media.liveLabel ?? 'Live now'}
+          aria-label={media.liveLabel ?? live}
           className="bg-site-button ring-site-surface absolute end-0.5 bottom-0.5 size-4 rounded-full ring-3"
         >
-          <span className="bg-site-button absolute inset-0 rounded-full motion-safe:animate-ping" />
+          <span className="bg-site-button absolute inset-0 rounded-full motion-safe:animate-[levuche-live-ping_1s_cubic-bezier(0,0,0.2,1)_4]" />
         </span>
       ) : null}
     </span>
@@ -123,6 +140,10 @@ export function ActionCard({
     /** The press's name in tracking. Defaults to buy with `sell`, else link_click. */
     action?: string;
   }) {
+  // A sell that can't check out falls back to the link, as SellButton does.
+  const selling = Boolean(sellJson(sell));
+  // SellButton passes no marks on, so the bar's inside carries them.
+  const bar = selling ? editable('sell', 'setting') : editable('href', 'link');
   return (
     <Block
       as="article"
@@ -131,34 +152,52 @@ export function ActionCard({
       {...root}
       className={cn('relative', root.className)}
     >
-      {ribbon ? <Ribbon>{ribbon}</Ribbon> : null}
+      {filled(ribbon) ? (
+        <Ribbon {...editable('ribbon')}>{ribbon}</Ribbon>
+      ) : null}
       <div className="flex items-center gap-4">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <Heading className="text-block-title m-0 font-bold">{title}</Heading>
-          {detail ? <p className="text-site-text-2 m-0">{detail}</p> : null}
+          <Heading
+            {...editable('title')}
+            className="text-block-title m-0 font-bold"
+          >
+            {title}
+          </Heading>
+          {filled(detail) ? (
+            <p
+              {...editable('detail', 'longText')}
+              className="text-site-text-2 m-0"
+            >
+              {detail}
+            </p>
+          ) : null}
         </div>
         {media ? <Media media={media} /> : null}
       </div>
       <SellButton
+        edit={{ href: 'href', sell: 'sell' }}
         href={href}
         sell={sell}
         sellState={sellState}
         sellLabels={sellLabels}
         renderBuy={renderBuy}
-        action={action ?? (sell ? 'buy' : 'link_click')}
+        action={action ?? (selling ? 'buy' : 'link_click')}
         newTab={newTab}
         sponsored={sponsored}
         nofollow={nofollow}
         // The bar's ::after covers the card, so a press anywhere on the card
         // is a press on it.
         className={
-          sell
+          selling
             ? "[&>button]:after:absolute [&>button]:after:inset-0 [&>button]:after:content-['']"
             : "after:absolute after:inset-0 after:content-['']"
         }
       >
-        <span className="flex w-full items-center justify-between gap-3">
-          {buttonLabel}
+        <span
+          {...bar}
+          className="flex w-full items-center justify-between gap-3"
+        >
+          <span {...editable('buttonLabel')}>{buttonLabel}</span>
           <span
             aria-hidden
             className="bg-site-on-button text-site-button flex size-7 flex-none items-center justify-center rounded-full"

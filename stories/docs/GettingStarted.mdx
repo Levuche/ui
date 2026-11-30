@@ -13,7 +13,7 @@ theme, works on a phone, a tablet and a desktop, and passes WCAG 2.2 AA.
 From a tag on GitHub, with no npm account or token:
 
 ```bash
-npm install github:Levuche/ui#v0.2.0
+npm install github:Levuche/ui#v0.7.1
 ```
 
 The package ships TypeScript source. In a Next.js app, let Next build it:
@@ -64,6 +64,19 @@ const theme: SiteTheme = {
 </CreatorTheme>;
 ```
 
+To start from a ready-made look, pass one of `SITE_LOOKS` (clean, soft, bold,
+night, paper and terminal). Each sets colours, cards, corners, buttons and
+fonts together and passes the contrast checks. `siteLook` lays a creator's own
+changes over it, colour by colour:
+
+```tsx
+import { CreatorTheme, siteLook } from '@levuche/ui';
+
+<CreatorTheme theme={siteLook('night', { colors: { accent: '#f472b6' } })}>
+  …
+</CreatorTheme>;
+```
+
 Add `dir="rtl"` around the page for Arabic, Hebrew or Urdu.
 
 ## 4. Lay the page out
@@ -101,8 +114,10 @@ import { SiteGrid } from '@levuche/ui';
 ## 5. Change any block's look
 
 Every block takes the same look props: `tone`, `size`, `radius`, `align`,
-`shadow`, `motion`, `colors`, `font` and `hideOn`, so one block can stand out,
-or hide on one screen, without new code.
+`shadow`, `motion`, `effect`, `colors`, `font` and `hideOn`, so one block can
+stand out, or hide on one screen, without new code. For `effect` loops to hold
+still off screen and `tilt` to follow the mouse, put `<BlockEffects />` once
+on the page.
 Words a visitor sees can be changed with the block's `labels` prop, for
 another language.
 

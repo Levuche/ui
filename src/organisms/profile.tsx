@@ -2,8 +2,18 @@ import type { ReactNode } from 'react';
 import { Avatar } from '../atoms/avatar';
 import { Block, type BlockRootProps } from '../atoms/block';
 import { CheckIcon } from '../atoms/icons';
+import { WordRing, type WordRingLabels } from '../molecules/word-ring';
 import { cn } from '../system/cn';
+import { editable } from '../system/edit';
 import { toImageSource, type ImageSrc } from '../system/image';
+import {
+  nameLook,
+  type NameCase,
+  type NameColor,
+  type NameWeight,
+} from '../system/name-style';
+import { usePageWords } from '../system/page-words';
+import { filled } from '../system/filled';
 
 const NAME_SIZES = {
   md: 'text-block-title',
@@ -35,13 +45,21 @@ export function CreatorHeader({
   avatarSize = 76,
   avatarShape = 'circle',
   avatarRing = false,
+  initialsFont = 'body',
   badge,
   verified = false,
-  verifiedLabel = 'Verified',
+  verifiedLabel: verifiedLabelProp,
   nameSize = 'md',
+  nameColor,
+  nameTint,
+  nameCase,
+  nameWeight,
   highlight,
   layout = 'stack',
   headingAs: Heading = 'h1',
+  wordRing,
+  wordRingSpeed,
+  wordRingLabels,
   children,
   ...root
 }: BlockRootProps & {
@@ -51,6 +69,11 @@ export function CreatorHeader({
   avatarSize?: number;
   avatarShape?: 'circle' | 'rounded' | 'square';
   avatarRing?: boolean;
+  /**
+   * The font of the initials shown when there's no picture: the page's own,
+   * or the theme's display font.
+   */
+  initialsFont?: 'body' | 'display';
   /** Beside the name, after the verified tick. */
   badge?: ReactNode;
   /** A tick in the button colour beside the name. */
@@ -59,6 +82,18 @@ export function CreatorHeader({
   verifiedLabel?: string;
   /** `lg` and `xl` make the name bigger, for a page that leads with it. */
   nameSize?: 'md' | 'lg' | 'xl';
+  /** The name's colour from the theme: text (as the rest), accent or links. */
+  nameColor?: NameColor;
+  /**
+   * A colour of the creator's own for the name, in place of `nameColor`.
+   * Only a plain colour is used (isSafeColor); nameColorIssue says whether
+   * it can be read on the block.
+   */
+  nameTint?: string;
+  /** `upper` writes the name in capitals; screen readers hear it as typed. */
+  nameCase?: NameCase;
+  /** How heavy the name is: bold if left out. */
+  nameWeight?: NameWeight;
   /**
    * Words of the tagline to set apart, in italics and the theme's display
    * font. The tagline must be plain text that contains them.
@@ -68,9 +103,28 @@ export function CreatorHeader({
   layout?: 'stack' | 'row';
   /** 'h1' on the creator's own page; 'p' inside a preview on another page. */
   headingAs?: 'h1' | 'h2' | 'p';
+  /**
+   * Words that turn slowly in a ring around the picture, such as "Chai •
+   * Stories • Since 2019". It has a pause button and stays still for
+   * visitors who ask for less motion; screen readers hear the words once.
+   */
+  wordRing?: string;
+  /** Seconds for one turn of the ring, at least 5. */
+  wordRingSpeed?: number;
+  /** What the ring's pause button says. */
+  wordRingLabels?: Partial<WordRingLabels>;
   /** Under the tagline, such as social icons or a button. */
   children?: ReactNode;
 }) {
+  const own = usePageWords('props');
+  const nameStyle = nameLook({
+    color: nameColor,
+    tint: nameTint,
+    case: nameCase,
+    weight: nameWeight,
+  });
+  const verifiedLabel =
+    verifiedLabelProp === undefined ? own.verified : verifiedLabelProp;
   // The header is at the top of the page, so its picture loads at once.
   const source = toImageSource(avatar);
   const picture = source ? { priority: true, ...source } : null;
@@ -78,11 +132,13 @@ export function CreatorHeader({
     <>
       <Heading
         className={cn(
-          'text-site-text m-0 inline-flex items-center gap-1.5 font-bold',
-          NAME_SIZES[nameSize] ?? NAME_SIZES.md
+          'm-0 inline-flex items-center gap-1.5',
+          NAME_SIZES[nameSize] ?? NAME_SIZES.md,
+          nameStyle.className
         )}
+        style={nameStyle.style}
       >
-        {name}
+        <span {...editable('name')}>{name}</span>
         {verified ? (
           <span
             role="img"
@@ -92,14 +148,41 @@ export function CreatorHeader({
             <CheckIcon size={13} strokeWidth={3} />
           </span>
         ) : null}
-        {badge}
+        {filled(badge) ? <span {...editable('badge')}>{badge}</span> : null}
       </Heading>
-      {tagline ? (
-        <p className="text-site-text-2 m-0 text-sm">
+      {filled(tagline) ? (
+        <p
+          {...editable('tagline', 'longText')}
+          className="text-site-text-2 m-0 text-sm"
+        >
           {withHighlight(tagline, highlight)}
         </p>
       ) : null}
     </>
+  );
+  const avatarImage = (
+    <Avatar
+      name={name}
+      src={picture}
+      size={avatarSize}
+      shape={avatarShape}
+      ring={avatarRing}
+      initialsFont={initialsFont}
+      marks={editable('avatar', 'picture')}
+    />
+  );
+  const photo = wordRing?.trim() ? (
+    <WordRing
+      words={wordRing}
+      size={avatarSize}
+      speed={wordRingSpeed}
+      labels={wordRingLabels}
+      edit="wordRing"
+    >
+      {avatarImage}
+    </WordRing>
+  ) : (
+    avatarImage
   );
   return (
     <Block
@@ -110,26 +193,14 @@ export function CreatorHeader({
     >
       {layout === 'row' ? (
         <div className="flex items-center gap-3 text-start">
-          <Avatar
-            name={name}
-            src={picture}
-            size={avatarSize}
-            shape={avatarShape}
-            ring={avatarRing}
-          />
+          {photo}
           <div className="flex min-w-0 flex-col gap-1">{words}</div>
         </div>
       ) : (
         // Lines up with the block's own align. Tailwind has no items-inherit
         // class, so the style says it.
         <div className="flex flex-col gap-2" style={{ alignItems: 'inherit' }}>
-          <Avatar
-            name={name}
-            src={picture}
-            size={avatarSize}
-            shape={avatarShape}
-            ring={avatarRing}
-          />
+          {photo}
           {words}
         </div>
       )}

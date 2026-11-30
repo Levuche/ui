@@ -1,7 +1,22 @@
 import type { ReactNode } from 'react';
 import { Block, type BlockRootProps } from '../atoms/block';
 import { cn } from '../system/cn';
-import { CopyButton, type CopyLabels } from '../molecules/copy-button';
+import { editable, editPaths } from '../system/edit';
+import {
+  COPY_LABELS,
+  CopyButton,
+  type CopyLabels,
+} from '../molecules/copy-button';
+import { usePageWords } from '../system/page-words';
+import { WORDS_EN } from '../system/words/en';
+import { filled } from '../system/filled';
+
+/** The words a discount code shows, which name the code rather than text. */
+export const DISCOUNT_CODE_LABELS: CopyLabels = {
+  ...COPY_LABELS,
+  copy: WORDS_EN.props.copyCode,
+  failedStatus: WORDS_EN.props.copyCodeFailed,
+};
 
 /**
  * A discount code the visitor copies with one tap. On the notice colour by
@@ -21,6 +36,7 @@ export function DiscountCode({
   copy?: (text: string) => Promise<void>;
   labels?: Partial<CopyLabels>;
 }) {
+  const own = usePageWords('props');
   return (
     <Block
       name="discount-code"
@@ -29,8 +45,15 @@ export function DiscountCode({
       className={cn('flex-row items-center gap-3', root.className)}
     >
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        {detail ? <p className="m-0 text-sm">{detail}</p> : null}
-        <code className="font-[inherit] text-lg font-bold tracking-wider break-all">
+        {filled(detail) ? (
+          <p {...editable('detail')} className="m-0 text-sm">
+            {detail}
+          </p>
+        ) : null}
+        <code
+          {...editable('code')}
+          className="font-[inherit] text-lg font-bold tracking-wider break-all"
+        >
           {code}
         </code>
       </div>
@@ -39,9 +62,15 @@ export function DiscountCode({
         copy={copy}
         action="copy_code"
         className="flex-none"
+        edit={editPaths('labels', [
+          'copy',
+          'copied',
+          'copiedStatus',
+          'failedStatus',
+        ])}
         labels={{
-          copy: 'Copy code',
-          failedStatus: 'Couldn’t copy. The code is {text}.',
+          copy: own.copyCode,
+          failedStatus: own.copyCodeFailed,
           ...labels,
         }}
       />

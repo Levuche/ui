@@ -22,9 +22,11 @@ function Svg({
       strokeWidth={2}
       strokeLinecap="round"
       strokeLinejoin="round"
-      {...(title
-        ? { role: 'img', 'aria-label': title }
-        : { 'aria-hidden': true, focusable: false })}
+      // Named when given a title; otherwise decorative and hidden.
+      role={title ? 'img' : undefined}
+      aria-label={title || undefined}
+      aria-hidden={title ? undefined : 'true'}
+      focusable={title ? undefined : 'false'}
       {...props}
     >
       {children}
@@ -72,6 +74,18 @@ export const EmailIcon = (p: IconProps) => (
     <path d="M3 7l9 6 9-6" />
   </Svg>
 );
+export const ChatIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4 5h16v11H9l-5 4z" />
+    <path d="M8 9.5h8M8 12.5h5" />
+  </Svg>
+);
+export const SendIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M21 3L3 10.5l7 2.5 2.5 7z" />
+    <path d="M10 13l11-10" />
+  </Svg>
+);
 export const LockIcon = (p: IconProps) => (
   <Svg {...p}>
     <rect x="5" y="11" width="14" height="10" rx="2" />
@@ -109,6 +123,18 @@ export const PauseIcon = (p: IconProps) => (
     <path d="M9 5v14M15 5v14" />
   </Svg>
 );
+export const SoundOnIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4 9v6h4l5 4V5L8 9H4z" />
+    <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />
+  </Svg>
+);
+export const SoundOffIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4 9v6h4l5 4V5L8 9H4z" />
+    <path d="M17 9.5l5 5M22 9.5l-5 5" />
+  </Svg>
+);
 export const ArrowsHorizontalIcon = (p: IconProps) => (
   <Svg {...p}>
     <path d="M8 7l-5 5 5 5M16 7l5 5-5 5" />
@@ -131,6 +157,12 @@ export const CalendarIcon = (p: IconProps) => (
   <Svg {...p}>
     <rect x="3" y="5" width="18" height="16" rx="2" />
     <path d="M3 10h18M8 3v4M16 3v4" />
+  </Svg>
+);
+export const TicketIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z" />
+    <path d="M14 6v12" strokeDasharray="2 2" />
   </Svg>
 );
 export const ClockIcon = (p: IconProps) => (

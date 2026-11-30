@@ -6,8 +6,12 @@ import { ArrowsHorizontalIcon } from '../atoms/icons';
 import { Badge } from '../atoms/text';
 import { Thumb, type ThumbRatio } from '../atoms/thumb';
 import { cn } from '../system/cn';
+import { editable } from '../system/edit';
 import { useControllableState } from '../system/state';
 import type { ImageSrc } from '../system/image';
+import { WORDS_EN } from '../system/words/en';
+import { usePageWords } from '../system/page-words';
+import { filled } from '../system/filled';
 
 export type BeforeAfterLabels = {
   before: string;
@@ -18,12 +22,7 @@ export type BeforeAfterLabels = {
   value: string;
 };
 
-export const BEFORE_AFTER_LABELS: BeforeAfterLabels = {
-  before: 'Before',
-  after: 'After',
-  slider: 'Compare before and after',
-  value: '{before}% before, {after}% after',
-};
+export const BEFORE_AFTER_LABELS: BeforeAfterLabels = WORDS_EN.beforeAfter;
 
 type Picture = { src: ImageSrc | null | undefined; alt: string };
 
@@ -56,7 +55,7 @@ export function BeforeAfter({
   showLabels?: boolean;
   labels?: Partial<BeforeAfterLabels>;
 }) {
-  const words = { ...BEFORE_AFTER_LABELS, ...labels };
+  const words = usePageWords('beforeAfter', labels);
   const id = useId();
   const [value, setValue] = useControllableState({
     value: position,
@@ -78,6 +77,7 @@ export function BeforeAfter({
           alt={after.alt}
           ratio={ratio}
           className="w-full rounded-none"
+          marks={editable('after.src', 'picture')}
         />
         {/* The before picture shows from the side the text starts on, so it
             follows the slider in right-to-left scripts too. */}
@@ -90,14 +90,23 @@ export function BeforeAfter({
             alt={before.alt}
             ratio={ratio}
             className="size-full rounded-none"
+            marks={editable('before.src', 'picture')}
           />
         </div>
         {showLabels ? (
           <>
-            <Badge className="absolute start-2 top-2" aria-hidden>
+            <Badge
+              {...editable('labels.before')}
+              className="absolute start-2 top-2"
+              aria-hidden
+            >
               {words.before}
             </Badge>
-            <Badge className="absolute end-2 top-2" aria-hidden>
+            <Badge
+              {...editable('labels.after')}
+              className="absolute end-2 top-2"
+              aria-hidden
+            >
               {words.after}
             </Badge>
           </>
@@ -131,8 +140,13 @@ export function BeforeAfter({
           className="pointer-events-none absolute inset-0 rounded-[inherit] peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2"
         />
       </div>
-      {caption ? (
-        <figcaption className="text-site-text-2 text-sm">{caption}</figcaption>
+      {filled(caption) ? (
+        <figcaption
+          {...editable('caption')}
+          className="text-site-text-2 text-sm"
+        >
+          {caption}
+        </figcaption>
       ) : null}
     </Block>
   );

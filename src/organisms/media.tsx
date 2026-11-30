@@ -2,8 +2,11 @@ import { Block, type BlockRootProps } from '../atoms/block';
 import { SiteLink } from '../atoms/link';
 import { Thumb } from '../atoms/thumb';
 import { cn } from '../system/cn';
+import { editable, editPath } from '../system/edit';
 import { PlayFrame } from '../molecules/play-frame';
 import { columnSizes, type ImageSrc } from '../system/image';
+import { OUTSIDE_SERVICES, type ConsentLabels } from '../system/privacy';
+import { usePageWords } from '../system/page-words';
 
 /** Reel thumbnails in a grid of three (9:14), each one a link if given. */
 export function ReelGrid({
@@ -14,6 +17,7 @@ export function ReelGrid({
   reels: { image?: ImageSrc | null; label?: string; href?: string }[];
   columns?: 2 | 3 | 4;
 }) {
+  const own = usePageWords('props');
   return (
     <Block name="reel-grid" defaults={{ tone: 'plain' }} {...root}>
       <ul
@@ -30,6 +34,7 @@ export function ReelGrid({
               ratio="reel"
               sizes={columnSizes(1 / columns, 1 / Math.min(columns, 3))}
               className="w-full"
+              marks={editable(editPath('reels', i, 'image'), 'picture')}
             />
           );
           return (
@@ -39,7 +44,10 @@ export function ReelGrid({
                   href={reel.href}
                   newTab
                   action="open_reel"
-                  aria-label={reel.label ?? `Reel ${i + 1}`}
+                  {...editable(editPath('reels', i, 'href'), 'link')}
+                  aria-label={
+                    reel.label?.trim() || own.reel.replace('{n}', String(i + 1))
+                  }
                   className="block"
                 >
                   {tile}
@@ -88,7 +96,8 @@ export function youtubeId(input: string): string | null {
  * A YouTube video on the creator's page. It shows the video's picture and a
  * play button first, and loads YouTube (in its privacy-enhanced mode) only
  * when the visitor presses play, so the page stays fast and sets no YouTube
- * cookies until then.
+ * cookies until then. With `consent={false}` it also skips YouTube's picture
+ * and says what loading will share before the visitor presses Load.
  */
 export function YouTubeVideo({
   video,
@@ -97,6 +106,8 @@ export function YouTubeVideo({
   vertical = false,
   start,
   playLabel,
+  consent,
+  consentLabels,
   ...root
 }: BlockRootProps & {
   /** The video's address or id. */
@@ -109,25 +120,38 @@ export function YouTubeVideo({
   vertical?: boolean;
   /** Start this many seconds in. */
   start?: number;
-  /** The play button's name; defaults to "Play video: {title}". */
+  /** The play button's name; defaults to "Play: {title}" in the page’s language. */
   playLabel?: string;
+  /**
+   * Whether the visitor agreed to YouTube, from the page's cookie notice.
+   * False shows a notice and a Load button first; leave it out on pages
+   * that don't ask.
+   */
+  consent?: boolean;
+  consentLabels?: Partial<ConsentLabels>;
 }) {
   const id = youtubeId(video);
   if (!id) return null;
   const from = start && start > 0 ? `&start=${Math.floor(start)}` : '';
   return (
     <Block name="youtube-video" defaults={{ tone: 'plain' }} {...root}>
-      <PlayFrame
-        src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0${from}`}
-        title={title}
-        playLabel={playLabel ?? `Play video: ${title}`}
-        poster={
-          poster === undefined
-            ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg`
-            : poster
-        }
-        ratio={vertical ? 'vertical' : 'video'}
-      />
+      {/* The cover picture, or YouTube's own when it's left empty. */}
+      <div {...editable('poster', 'picture')}>
+        <PlayFrame
+          src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0${from}`}
+          title={title}
+          playLabel={playLabel}
+          poster={
+            poster === undefined && consent !== false
+              ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg`
+              : poster
+          }
+          ratio={vertical ? 'vertical' : 'video'}
+          consent={consent}
+          site={OUTSIDE_SERVICES.youtube.name}
+          consentLabels={consentLabels}
+        />
+      </div>
     </Block>
   );
 }
