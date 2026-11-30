@@ -7,6 +7,9 @@
  *   **bold**  *italic* or _italic_  [words](https://example.com)
  *   - a bullet (or * or •)          1. a numbered item (or 1))
  *
+ * With `headings` on (policy pages), a line starting `## ` or `### ` is a
+ * heading; elsewhere it stays a paragraph, so text blocks read as before.
+ *
  * A blank line starts a new paragraph and a single line break stays a line
  * break. A link written out in full (https://…) becomes a link by itself.
  * A backslash before * _ [ ] ( ) or \ keeps it as it is. Emoji are just
@@ -23,16 +26,29 @@ export type RichInline =
 /** One line of runs. */
 export type RichLine = RichInline[];
 
-/** A paragraph (its lines) or a list (its items). */
+/** A paragraph (its lines), a list (its items) or a heading. */
 export type RichBlock =
   | { type: 'paragraph'; lines: RichLine[] }
-  | { type: 'list'; ordered: boolean; start: number; items: RichLine[] };
+  | { type: 'list'; ordered: boolean; start: number; items: RichLine[] }
+  | { type: 'heading'; level: 2 | 3; line: RichLine };
 
 /** The most text read; anything longer is cut, so a page can't stall. */
 export const RICH_TEXT_MAX_LENGTH = 20_000;
 
+/** The most text a policy page reads (`maxLength` for one). */
+export const POLICY_TEXT_MAX_LENGTH = 100_000;
+
+/** How parseRichText reads text. */
+export type RichTextOptions = {
+  /** Reads `## ` and `### ` lines as headings. Off for text blocks. */
+  headings?: boolean;
+  /** The most text read; RICH_TEXT_MAX_LENGTH unless set. */
+  maxLength?: number;
+};
+
 const BULLET = /^\s*[-*•]\s+(.*)$/;
 const NUMBERED = /^\s*(\d{1,6})[.)]\s+(.*)$/;
+const HEADING = /^\s*(#{2,3})\s+(.*\S)\s*$/;
 const ESCAPABLE = '*_[]()\\';
 const URL = /^https?:\/\/[^\s<>"]+/i;
 const WORD = /[\p{L}\p{N}]/u;
@@ -42,16 +58,30 @@ const REACH = 2000;
 const MAX_DEPTH = 8;
 
 /** Reads a creator's text into paragraphs and lists. */
-export function parseRichText(text: string | null | undefined): RichBlock[] {
+export function parseRichText(
+  text: string | null | undefined,
+  options: RichTextOptions = {}
+): RichBlock[] {
   if (typeof text !== 'string') return [];
+  const max = options.maxLength ?? RICH_TEXT_MAX_LENGTH;
   const lines = text
-    .slice(0, RICH_TEXT_MAX_LENGTH)
+    .slice(0, max > 0 ? max : RICH_TEXT_MAX_LENGTH)
     .replace(/\r\n?/g, '\n')
     .split('\n');
   const blocks: RichBlock[] = [];
   // The block being added to: the last one, unless a blank line ended it.
   let open = false;
   for (const line of lines) {
+    const heading = options.headings ? HEADING.exec(line) : null;
+    if (heading) {
+      blocks.push({
+        type: 'heading',
+        level: heading[1]!.length === 2 ? 2 : 3,
+        line: parseInline(heading[2]!),
+      });
+      open = false;
+      continue;
+    }
     const bullet = BULLET.exec(line);
     const numbered = bullet ? null : NUMBERED.exec(line);
     const last = open ? blocks.at(-1) : undefined;
@@ -212,14 +242,21 @@ export function parseInline(
 }
 
 /** The plain words of a creator's text, without marks, as for a summary. */
-export function richTextWords(text: string | null | undefined): string {
+export function richTextWords(
+  text: string | null | undefined,
+  options: RichTextOptions = {}
+): string {
   const words = (nodes: RichInline[]): string =>
     nodes
       .map((node) => (node.type === 'text' ? node.text : words(node.children)))
       .join('');
-  return parseRichText(text)
+  return parseRichText(text, options)
     .map((block) =>
-      (block.type === 'list' ? block.items : block.lines).map(words).join('\n')
+      block.type === 'heading'
+        ? words(block.line)
+        : (block.type === 'list' ? block.items : block.lines)
+            .map(words)
+            .join('\n')
     )
     .join('\n\n');
 }

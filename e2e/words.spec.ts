@@ -69,6 +69,7 @@ test('each block’s English labels are the English word set', () => {
     ['slotPicker', ui.SLOT_PICKER_LABELS],
     ['tipJar', ui.TIP_JAR_LABELS],
     ['countdown', ui.COUNTDOWN_LABELS],
+    ['policy', ui.POLICY_LABELS],
     ['carousel', ui.CAROUSEL_LABELS],
     ['beforeAfter', ui.BEFORE_AFTER_LABELS],
     ['contactForm', ui.CONTACT_FORM_LABELS],

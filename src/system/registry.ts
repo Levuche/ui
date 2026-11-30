@@ -2017,6 +2017,36 @@ export const BLOCKS = [
     },
   },
   {
+    id: 'creator-policy',
+    component: 'PolicyPage',
+    kind: 'band',
+    group: 'page',
+    client: false,
+    pack: 'core',
+    summary: 'A policy on a page of its own, with when it was last updated',
+    settings: [
+      { name: 'title', label: 'Title', type: 'text', required: true },
+      { name: 'description', label: 'Description', type: 'text' },
+      { name: 'updated', label: 'Last updated', type: 'dateTime' },
+      { name: 'text', label: 'Text', type: 'longText', required: true },
+      { name: 'pageName', label: 'Page name', type: 'text' },
+      { name: 'backHref', label: 'Back link', type: 'link' },
+      {
+        name: 'labels',
+        label: 'Words',
+        type: 'words',
+        from: 'POLICY_LABELS',
+      },
+    ],
+    appOnly: ['headingAs', 'locale'],
+    privacy: LOADS_NOTHING,
+    accessibility: {
+      keyboard: 'Tab reaches the back link and each link in the text.',
+      screenReader:
+        'The title as the page’s heading, when it was last updated, then the text with its own headings and lists.',
+    },
+  },
+  {
     id: 'site-image',
     component: 'SiteImage',
     kind: 'media',

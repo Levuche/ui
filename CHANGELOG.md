@@ -6,6 +6,18 @@ change when it moves to that version.
 
 ## Unreleased
 
+### Added
+
+- `PolicyPage` (`creator-policy`, group Page): one of a creator's policies
+  on a page of its own, with its title, description, "Last updated {date}",
+  the text with headings, lists and links, and an optional "Back to
+  {name}". New words group `policy` (`updated`, `back`) in all six
+  languages, `POLICY_LABELS` and `policyDate(updated, locale)`.
+- The rich text format reads `## ` and `### ` headings when asked
+  (`parseRichText(text, { headings: true })`, `<RichText headings>`), and
+  takes a `maxLength` (`POLICY_TEXT_MAX_LENGTH` is 100,000). Other blocks
+  are unchanged: `##` stays as typed.
+
 ### Changed
 
 - Controls are 44 px with a mouse and 48 px on touch (`min-h-control`), the
