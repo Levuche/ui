@@ -19,8 +19,9 @@ export type PolicyLabels = {
 export const POLICY_LABELS: PolicyLabels = WORDS_EN.policy;
 
 /**
- * `updated` as a date in `locale`, such as "12 December 2026", or '' when
- * it isn't a date. Read in UTC, so the server and the browser agree.
+ * `updated` as a date in `locale` (English when none), such as "December
+ * 12, 2026", or '' when it isn't a date. Read in UTC, so the server and the
+ * browser agree.
  */
 export function policyDate(
   updated: string | Date | null | undefined,
@@ -30,7 +31,7 @@ export function policyDate(
   const date = new Date(updated);
   if (Number.isNaN(date.getTime())) return '';
   try {
-    return new Intl.DateTimeFormat(locale, {
+    return new Intl.DateTimeFormat(locale || 'en', {
       dateStyle: 'long',
       timeZone: 'UTC',
     }).format(date);

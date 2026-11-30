@@ -35,7 +35,7 @@ export const Default: Story = {
       canvas.getByRole('heading', { level: 1, name: 'Privacy policy' })
     ).toBeVisible();
     await expect(
-      canvas.getByText('Last updated 30 November 2026')
+      canvas.getByText('Last updated November 30, 2026')
     ).toBeVisible();
     await expect(
       canvas.getByRole('heading', { level: 2, name: 'What we keep' })
