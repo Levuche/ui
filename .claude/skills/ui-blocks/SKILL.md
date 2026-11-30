@@ -109,7 +109,10 @@ kind)` (`text`, `longText` typed in place; `link`, `picture`, `setting`
 - `BlockFrame`: one per block from the editor (select, move, drop,
   duplicate, settings, delete, add); a button shows only if its callback is
   given; uses kit `--lv-*` colours. Blocks never add their own editor
-  buttons.
+  buttons. The frame's `padding-bottom` is the add button's half that sits
+  inside it, so the button never covers a block's last line (app#104: with
+  0.7.0's snug grid a profile with only a name had the 44 px touch button
+  over the name).
 - Words a creator reads (setting labels, help, summaries, `BLOCK_FRAME_LABELS`)
   say **section**, never "block" (30 Nov 2026, app#94): creators call
   them sections. Code, ids and comments keep "block". Check with
