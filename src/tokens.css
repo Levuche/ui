@@ -782,6 +782,10 @@
   --block-frame-shadow: 0 6px 16px rgba(20, 21, 74, 0.28);
   --block-frame-button: 2rem;
   border-radius: 14px;
+  /* Room for the half of the add button that sits inside the frame, so it
+     never covers the block's last line, like a profile's name with no
+     tagline under it. Only the editor's frame has it, not the live page. */
+  padding-bottom: calc(var(--block-frame-button) / 2 - 0.25rem);
 }
 /*
  * The dashed line under a pointer is its own layer, faded with opacity, so

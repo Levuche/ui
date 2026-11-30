@@ -6,6 +6,12 @@ change when it moves to that version.
 
 ## Unreleased
 
+### Fixed
+
+- The editor's add button under a selected block never covers the block's
+  last line: the frame keeps room for it. With 0.7.0's snug rows, a profile
+  with only a name had the button over the name on a phone or tablet.
+
 ## 0.7.0 (2026-11-30)
 
 A page of its own for each of a creator's policies, and a blank field
