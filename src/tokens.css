@@ -325,10 +325,93 @@
  * pause button (WCAG 2.2.2); never for visitors who ask for less motion.
  */
 @media (prefers-reduced-motion: no-preference) {
-  [data-block][data-background='gradient'][data-background-move] {
+  [data-block][data-background='gradient'][data-background-move],
+  [data-site][data-page-background='gradient'][data-page-background-move] {
     background-size: 200% 200%;
     animation: levuche-drift 4.8s ease-in-out both;
   }
+}
+/*
+ * The page's own background (SiteTheme.background, pageBackgroundProps), on
+ * the element with data-site, over the page's colour. Its variables are
+ * --page-*, so a block's own background never picks them up. Plain blocks
+ * let it show through; cards keep their fill.
+ */
+[data-site][data-page-background='glow'] {
+  background-image: radial-gradient(
+    ellipse 90% 60% at var(--page-glow-at, 50% 0%),
+    var(--page-glow),
+    transparent 70%
+  );
+  background-repeat: no-repeat;
+}
+[data-site][data-page-background='gradient'] {
+  background-image: var(--page-gradient);
+}
+/*
+ * A picture stays put while the page scrolls over it, so a long page doesn't
+ * stretch it. Phones and tablets scroll it with the page, as most of them
+ * ignore a fixed background.
+ */
+[data-site][data-page-background='image'] {
+  background-image:
+    linear-gradient(
+      color-mix(in oklab, var(--site-bg) var(--page-dim), transparent),
+      color-mix(in oklab, var(--site-bg) var(--page-dim), transparent)
+    ),
+    var(--page-picture);
+  background-size: cover;
+  background-position: var(--page-picture-position, center);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+@media (pointer: coarse) {
+  [data-site][data-page-background='image'] {
+    background-attachment: scroll;
+  }
+}
+[data-site][data-page-pattern='lines'] {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--page-ink) 0 1px,
+    transparent 1px 10px
+  );
+}
+[data-site][data-page-pattern='rings'] {
+  background-image: repeating-radial-gradient(
+    circle at 100% 0%,
+    var(--page-ink) 0 1px,
+    transparent 1px 14px
+  );
+}
+[data-site][data-page-pattern='dots'] {
+  background-image: radial-gradient(var(--page-ink) 1.5px, transparent 1.75px);
+  background-size: 16px 16px;
+}
+[data-site][data-page-pattern='grid'] {
+  background-image:
+    linear-gradient(var(--page-ink) 1px, transparent 1px),
+    linear-gradient(90deg, var(--page-ink) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+[data-site][data-page-pattern='waves'] {
+  background-image:
+    radial-gradient(
+      circle at 50% 100%,
+      transparent 7px,
+      var(--page-ink) 7px 8px,
+      transparent 8px
+    ),
+    radial-gradient(
+      circle at 50% 0%,
+      transparent 7px,
+      var(--page-ink) 7px 8px,
+      transparent 8px
+    );
+  background-size: 24px 12px;
+  background-position:
+    0 0,
+    12px 12px;
 }
 /*
  * A live dot that pulses and a picture's ping that spreads: each plays a
