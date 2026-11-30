@@ -6,6 +6,11 @@ change when it moves to that version.
 
 ## Unreleased
 
+## 0.7.0 (2026-11-30)
+
+A page of its own for each of a creator's policies, and a blank field
+takes no space on the page.
+
 ### Added
 
 - `PolicyPage` (`creator-policy`, group Page): one of a creator's policies
@@ -43,6 +48,9 @@ change when it moves to that version.
 - The progress bar's fill and the carousel's dots animate only what moves
   (a transform, and the dot's width and colour), and still only for
   visitors who haven't asked for less motion.
+- Words a creator reads say section, not block: the frame's "Add a
+  section below", a form's setting band, the divider's summary and three
+  setting help lines.
 - `mask-fade-x`, a utility in `tokens.css`, fades a scrolling row out at
   both ends (`--mask-fade` sets how far in, 10% unless set); the logo and
   text strips use it.
@@ -51,6 +59,13 @@ change when it moves to that version.
 
 - `CreatorFooter` with no `links` draws no empty "Site policies"
   navigation, and the credit keeps its place at the end of the row.
+
+### An app must change
+
+- Nothing is required. An app that drew policies itself can use
+  `PolicyPage`, and one whose tests look for "Add a block below" looks for
+  "Add a section below" instead. An app with a grid editor that counted on
+  rows being at least 3rem tall reads a block's height from the page.
 
 ## 0.6.0 (2026-11-29)
 
