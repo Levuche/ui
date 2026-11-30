@@ -59,6 +59,8 @@ takes no space on the page.
 
 - `CreatorFooter` with no `links` draws no empty "Site policies"
   navigation, and the credit keeps its place at the end of the row.
+- `PolicyPage` draws no empty line for a description of only spaces or
+  line breaks, like every other block since the blank-field change.
 
 ### An app must change
 

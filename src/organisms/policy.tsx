@@ -4,6 +4,7 @@ import { SiteHeading, SiteText } from '../atoms/text';
 import { RichText } from '../molecules/rich-text';
 import { cn } from '../system/cn';
 import { editable } from '../system/edit';
+import { filled } from '../system/filled';
 import { usePageLocale, usePageWords } from '../system/page-words';
 import { POLICY_TEXT_MAX_LENGTH } from '../system/rich-text';
 import { WORDS_EN } from '../system/words/en';
@@ -106,7 +107,7 @@ export function PolicyPage({
         <SiteHeading as={Heading} size="lg" {...editable('title')}>
           {title}
         </SiteHeading>
-        {description ? (
+        {filled(description) ? (
           <SiteText muted {...editable('description')}>
             {description}
           </SiteText>
