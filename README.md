@@ -949,8 +949,13 @@ import { SiteGrid, type PageLayouts } from '@levuche/ui';
   first column (0 to 9) and row, and how many columns and rows it spans. It's
   the shape drag-and-drop grid editors read and write, so an editor's output
   can be saved as it is.
-- **Rows:** as many as the page needs. A row is at least 3rem (48 px) tall
-  and grows to fit what's in it, so nothing is ever cut off.
+- **Rows:** as many as the page needs. Each row is as tall as what's in
+  it: nothing is ever cut off, and a block with little in it (a profile
+  with only a name) leaves no empty space under it, however many rows it
+  spans: the space between rows is each block's bottom margin, not a row
+  gap, which would be added for every row spanned. A row is 3rem
+  (`GRID_ROW`) only in an editor's grid and in a `Spacer`; the heights in
+  `BLOCK_SIZES` guide an editor and never stretch a block on the page.
 - **Screens:** a tablet from 42rem (672 px) wide and a desktop from 56rem
   (896 px), measured on the page itself rather than the window, so a page in
   an editor's preview pane switches at the same sizes.

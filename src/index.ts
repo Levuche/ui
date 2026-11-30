@@ -853,3 +853,4 @@ export {
   type HowFar,
   type WallTime,
 } from './system/calendar';
+export { filled } from './system/filled';

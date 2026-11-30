@@ -13,6 +13,7 @@ import {
   type NameWeight,
 } from '../system/name-style';
 import { anchorId } from '../system/rich-text';
+import { filled } from '../system/filled';
 
 /*
  * Blocks for the words on a page: a heading that starts a part of the page,
@@ -80,7 +81,7 @@ export function SectionHeading({
       >
         {title}
       </SiteHeading>
-      {detail ? (
+      {filled(detail) ? (
         <p
           {...editable('detail', 'longText')}
           className="text-site-text-2 m-0 leading-snug"
@@ -157,7 +158,7 @@ export function QuoteBlock({
           {quote}
         </p>
       </blockquote>
-      {name ? (
+      {filled(name) ? (
         <figcaption className="flex items-center gap-2.5 text-sm">
           {avatar !== undefined ? (
             <Avatar
@@ -171,7 +172,7 @@ export function QuoteBlock({
             <span {...editable('name')} className="font-semibold">
               {name}
             </span>
-            {detail ? (
+            {filled(detail) ? (
               <span {...editable('detail')} className="text-site-text-2">
                 {detail}
               </span>

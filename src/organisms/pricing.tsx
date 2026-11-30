@@ -14,6 +14,7 @@ import type { SellRef, SellState } from '../system/sell';
 import { MembershipTier } from './offers';
 import { WORDS_EN } from '../system/words/en';
 import { usePageLocale, usePageWords } from '../system/page-words';
+import { filled } from '../system/filled';
 
 /**
  * What a plan checks out for its yearly price: `yearlySell`, or the monthly
@@ -152,7 +153,7 @@ export function PricingTable({
   const planHeading = subHeading(headingAs);
   return (
     <Block name="pricing-table" {...root}>
-      {title ? (
+      {filled(title) ? (
         <ItemHead
           title={title}
           detail={detail}

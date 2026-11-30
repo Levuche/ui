@@ -20,6 +20,15 @@ change when it moves to that version.
 
 ### Changed
 
+- A blank field takes no space. `SiteGrid` rows are as tall as what's in
+  them, no longer at least 3rem, so a block with little in it, like a
+  profile with only a name, has no empty space under it, however many rows
+  it spans (the space between rows is now each block's margin, not a row
+  gap) (`BLOCK_SIZES`
+  heights now only guide an editor). Every block treats a field that holds
+  only spaces or line breaks as empty (`filled()`), a card with no picture
+  draws no empty tile, and `SocialIcons` with no links and `EventList` with
+  nothing to list and no title draw nothing.
 - Controls are 44 px with a mouse and 48 px on touch (`min-h-control`), the
   default button 48/52 and the buy button 52/56, up 4 px each, to match the
   one scale in @levuche/kit 0.3 (look A). Apps that import both get the

@@ -27,6 +27,7 @@ import {
 import type { ImageSrc } from '../system/image';
 import { usePageWords } from '../system/page-words';
 import { WORDS_EN } from '../system/words/en';
+import { filled } from '../system/filled';
 
 /**
  * A call or session to book: what it is, how long, the price, and a link to
@@ -202,7 +203,9 @@ export function MembershipTier({
         root.className
       )}
     >
-      {ribbon ? <Ribbon {...editable(edit.ribbon)}>{ribbon}</Ribbon> : null}
+      {filled(ribbon) ? (
+        <Ribbon {...editable(edit.ribbon)}>{ribbon}</Ribbon>
+      ) : null}
       <div className="flex items-center justify-between gap-2">
         <Heading
           {...editable(edit.title)}

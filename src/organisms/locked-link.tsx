@@ -24,6 +24,7 @@ import { usePreviewMode } from '../system/preview-mode';
 import type { FormStatus } from '../system/state';
 import { WORDS_EN } from '../system/words/en';
 import { usePageWords } from '../system/page-words';
+import { filled } from '../system/filled';
 
 /**
  * What stands before the link: a `code` the visitor types, an `age` they
@@ -310,7 +311,7 @@ export function LockedLink({
 
         {mode === 'warning' && target ? (
           <>
-            {message ? (
+            {filled(message) ? (
               <div
                 {...editable('message', 'longText')}
                 className="text-site-text-2"

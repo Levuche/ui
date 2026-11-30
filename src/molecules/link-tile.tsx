@@ -12,6 +12,7 @@ import { editable, type EditPaths } from '../system/edit';
 import type { LinkBehavior } from '../system/href';
 import { cssImageUrl, type ImageSrc } from '../system/image';
 import { isSafeColor } from '../system/theme';
+import { filled } from '../system/filled';
 
 /** How a link tile looks. */
 export type LinkTileStyle = 'filled' | 'outline' | 'soft' | 'plain';
@@ -354,7 +355,7 @@ export function LinkTile({
         )}
       >
         {children}
-        {detail ? (
+        {filled(detail) ? (
           <span className="text-site-text-2 text-sm font-normal">{detail}</span>
         ) : null}
       </span>

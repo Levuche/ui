@@ -19,6 +19,7 @@ import {
   type ProgressBarStyle,
   type ProgressValueStyle,
 } from '../system/progress';
+import { filled } from '../system/filled';
 
 /* ------------------------------------------------------------- GoalTracker */
 
@@ -148,7 +149,7 @@ export function GoalTracker({
           </Badge>
         ) : null}
       </div>
-      {detail ? (
+      {filled(detail) ? (
         <p
           {...editable('detail', 'longText')}
           className="text-site-text-2 m-0 text-sm"
@@ -281,7 +282,7 @@ export function ProgressList({
   const id = useId();
   return (
     <Block name="progress-list" {...root}>
-      {title ? (
+      {filled(title) ? (
         <ItemHead
           title={title}
           headingAs={headingAs}

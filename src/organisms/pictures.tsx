@@ -14,6 +14,7 @@ import type { LinkBehavior } from '../system/href';
 import { imageAttrs, toImageSource, type ImageSrc } from '../system/image';
 import { usePageWords } from '../system/page-words';
 import { motionSeconds } from '../system/motion';
+import { filled } from '../system/filled';
 
 /**
  * One picture, with an optional caption, and a link if given. The caption
@@ -79,7 +80,7 @@ export function SiteImage({
       ) : (
         picture
       )}
-      {caption ? (
+      {filled(caption) ? (
         <TileCaption captionStyle={captionStyle} edit="caption">
           {caption}
         </TileCaption>
@@ -198,7 +199,7 @@ export function LogoStrip({
       defaults={{ tone: 'plain', align: 'center' }}
       {...root}
     >
-      {title ? (
+      {filled(title) ? (
         <Heading
           {...editable('title')}
           className="text-site-text-2 m-0 text-xs font-bold"

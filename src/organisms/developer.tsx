@@ -21,6 +21,7 @@ import type { LiveProps } from '../system/live';
 import { isSafeColor } from '../system/theme';
 import { WORDS_EN } from '../system/words/en';
 import { usePageLocale, usePageWords } from '../system/page-words';
+import { filled } from '../system/filled';
 
 const compact = (n: number, locale?: string) =>
   new Intl.NumberFormat(locale, { notation: 'compact' }).format(n);
@@ -219,7 +220,7 @@ export function ContributionGraph({
   const days = (n: number) => words.days.replace('{n}', compact(n, locale));
   return (
     <Block name="contribution-graph" {...root}>
-      {title ? (
+      {filled(title) ? (
         <ItemHead
           title={title}
           headingAs={headingAs}
@@ -419,7 +420,7 @@ export function RepoList({
   const itemHeading = subHeading(headingAs);
   return (
     <Block name="repo-list" {...root}>
-      {title ? (
+      {filled(title) ? (
         <ItemHead
           title={title}
           headingAs={headingAs}
@@ -567,7 +568,7 @@ export function TechStack({
 }) {
   return (
     <Block name="tech-stack" {...root}>
-      {title ? (
+      {filled(title) ? (
         <ItemHead
           title={title}
           headingAs={headingAs}
