@@ -28,6 +28,9 @@ import {
 
 type Props = Record<string, unknown>;
 
+/** Blocks that draw nothing when there's nothing in them to show. */
+const EMPTY_DRAWS_NOTHING = new Set(['social-icons', 'event-list']);
+
 const meta = {
   title: 'Checks/Every setting',
   parameters: { layout: 'padded' },
@@ -113,10 +116,14 @@ function groupStory(group: BlockGroup): Story {
             );
             // Let effects run, as they would on a page.
             await new Promise((done) => setTimeout(done, 0));
-            await expect(
-              host.querySelector(`[data-block="${block.id}"]`),
-              `${block.id}: ${way.label}`
-            ).not.toBeNull();
+            // A block with nothing to show draws nothing at all, rather
+            // than an empty box (see e2e/empty-fields.spec.ts).
+            if (!(EMPTY_DRAWS_NOTHING.has(block.id) && host.innerHTML === '')) {
+              await expect(
+                host.querySelector(`[data-block="${block.id}"]`),
+                `${block.id}: ${way.label}`
+              ).not.toBeNull();
+            }
             root.unmount();
             await expect(warnings, `${block.id}: ${way.label}`).toEqual([]);
           }

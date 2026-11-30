@@ -134,4 +134,7 @@ test('the grid sets no row height of its own, so a short block stays short', () 
   );
   expect(html).toContain('auto-rows-auto');
   expect(html).not.toMatch(/auto-rows-\[minmax/);
+  // No row gap, which would add space for every row a block spans.
+  expect(html).toContain('gap-x-4');
+  expect(html).not.toMatch(/[" ]gap-4[" ]/);
 });

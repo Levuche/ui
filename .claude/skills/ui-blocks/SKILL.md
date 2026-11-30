@@ -63,7 +63,9 @@ up"). Public API `src/index.ts`; `src/tokens.css`; gallery `gallery/` (e2e),
     nothing, `''` or only spaces), never with a bare `value ?`. No picture
     means no empty tile (initials or an icon only where that's the block's
     look, listed in `PICTURE_STAND_INS`). A block with nothing to show
-    returns `null` (SocialIcons, EventList). `e2e/empty-fields.spec.ts`
+    returns `null` (SocialIcons, EventList). `SiteGrid` has no row gap:
+    each block's `mb-4` spaces the rows, because a row gap is added for
+    every row a block spans and leaves space under it. `e2e/empty-fields.spec.ts`
     renders every block with each optional field blank and fails on any
     extra element. `SiteGrid` rows are `auto`: `BLOCK_SIZES` heights guide
     an editor and never stretch a block on the page.

@@ -54,17 +54,16 @@ export function ItemHead({
   className?: string;
 }) {
   // No picture, no empty tile in its place.
-  const picture =
-    image ? (
-      <Thumb
-        src={image}
-        alt={imageAlt}
-        ratio={ratio ?? (media === 'top' ? 'auto' : 'square')}
-        sizes={media === 'top' ? undefined : '52px'}
-        className={media === 'top' ? 'h-28 w-full' : 'size-13'}
-        marks={editable(edit.image, 'picture')}
-      />
-    ) : null;
+  const picture = image ? (
+    <Thumb
+      src={image}
+      alt={imageAlt}
+      ratio={ratio ?? (media === 'top' ? 'auto' : 'square')}
+      sizes={media === 'top' ? undefined : '52px'}
+      className={media === 'top' ? 'h-28 w-full' : 'size-13'}
+      marks={editable(edit.image, 'picture')}
+    />
+  ) : null;
   const words = (
     <div className="flex min-w-0 flex-1 flex-col gap-1">
       {filled(eyebrow) ? (

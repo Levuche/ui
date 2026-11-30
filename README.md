@@ -951,7 +951,9 @@ import { SiteGrid, type PageLayouts } from '@levuche/ui';
   can be saved as it is.
 - **Rows:** as many as the page needs. Each row is as tall as what's in
   it: nothing is ever cut off, and a block with little in it (a profile
-  with only a name) leaves no empty space under it. A row is 3rem
+  with only a name) leaves no empty space under it, however many rows it
+  spans: the space between rows is each block's bottom margin, not a row
+  gap, which would be added for every row spanned. A row is 3rem
   (`GRID_ROW`) only in an editor's grid and in a `Spacer`; the heights in
   `BLOCK_SIZES` guide an editor and never stretch a block on the page.
 - **Screens:** a tablet from 42rem (672 px) wide and a desktop from 56rem

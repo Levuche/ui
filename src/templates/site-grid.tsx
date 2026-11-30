@@ -55,7 +55,8 @@ function placeStyle(places: Record<GridScreen, GridItem | undefined>) {
  *
  * Each row is as tall as what's in it, so text is never cut off and a block
  * with little in it, like a profile with only a name, leaves no empty space
- * under it. The kinds' heights in BLOCK_SIZES only guide an editor. The screen is chosen by the page's own width: a tablet from
+ * under it, however many rows it spans. The kinds' heights in BLOCK_SIZES
+ * only guide an editor. The screen is chosen by the page's own width: a tablet from
  * 42rem and a desktop from 56rem. Screen readers and the Tab key follow the
  * order of `blocks`, whatever the arrangement.
  */
@@ -82,14 +83,17 @@ export function SiteGrid({
       className={cn('@container mx-auto w-full max-w-6xl', className)}
       {...props}
     >
-      <div className="grid auto-rows-auto grid-cols-10 gap-4">
+      {/* The space between rows is each block's own bottom margin, not a row
+          gap: a gap would be added for every row a block spans, even an
+          empty one, and leave space under a tall block with little in it. */}
+      <div className="-mb-4 grid auto-rows-auto grid-cols-10 gap-x-4">
         {blocks.map((block) => (
           <div
             key={block.id}
             data-grid-block={block.id}
             className={cn(
               PLACE,
-              'flex min-w-0 flex-col *:grow',
+              'mb-4 flex min-w-0 flex-col *:grow',
               block.sticky && '@2xl:sticky @2xl:top-6 @2xl:self-start'
             )}
             style={placeStyle({
