@@ -56,7 +56,7 @@ export const BLOCK_FRAME_LABELS: BlockFrameLabels = {
   duplicate: 'Duplicate',
   settings: 'Settings',
   delete: 'Delete',
-  add: 'Add a block below',
+  add: 'Add a section below',
 };
 
 /** The type a dragged block carries, so a drop takes only blocks. */
