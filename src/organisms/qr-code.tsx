@@ -9,6 +9,7 @@ import { editable } from '../system/edit';
 import { safeImageSource } from '../system/image';
 import { isSafeColor } from '../system/theme';
 import { usePageWords } from '../system/page-words';
+import { filled } from '../system/filled';
 
 /**
  * How much of the code can be covered or damaged and still scan: about 7%
@@ -139,14 +140,14 @@ export function QrCode({
   const file = `${fileName.replace(/[\\/:*?"<>|]/g, '')}.${svg ? 'svg' : 'png'}`;
   return (
     <Block name="qr-code" defaults={{ align: 'center' }} size={size} {...root}>
-      {title ? (
+      {filled(title) ? (
         <ItemHead
           title={title}
           detail={detail}
           headingAs={headingAs}
           edit={{ title: 'title', detail: 'detail' }}
         />
-      ) : detail ? (
+      ) : filled(detail) ? (
         <p
           {...editable('detail', 'longText')}
           className="text-site-text-2 m-0 text-sm"

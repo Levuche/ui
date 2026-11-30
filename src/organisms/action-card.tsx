@@ -11,6 +11,7 @@ import { editable, editPath } from '../system/edit';
 import type { LinkBehavior } from '../system/href';
 import { usePageWords } from '../system/page-words';
 import { sellJson } from '../system/sell';
+import { filled } from '../system/filled';
 
 /**
  * What sits beside an action card's title:
@@ -151,7 +152,9 @@ export function ActionCard({
       {...root}
       className={cn('relative', root.className)}
     >
-      {ribbon ? <Ribbon {...editable('ribbon')}>{ribbon}</Ribbon> : null}
+      {filled(ribbon) ? (
+        <Ribbon {...editable('ribbon')}>{ribbon}</Ribbon>
+      ) : null}
       <div className="flex items-center gap-4">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <Heading
@@ -160,7 +163,7 @@ export function ActionCard({
           >
             {title}
           </Heading>
-          {detail ? (
+          {filled(detail) ? (
             <p
               {...editable('detail', 'longText')}
               className="text-site-text-2 m-0"

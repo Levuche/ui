@@ -1,6 +1,7 @@
 import type { HTMLAttributes, ReactNode } from 'react';
 import { SiteHeading } from '../atoms/text';
 import { cn } from '../system/cn';
+import { filled } from '../system/filled';
 
 /** A part of the page with an optional heading above what's in it. */
 export function SiteSection({
@@ -20,7 +21,7 @@ export function SiteSection({
     <section className={cn('flex flex-col gap-3', className)} {...props}>
       {title || action ? (
         <div className="flex items-center justify-between gap-3">
-          {title ? (
+          {filled(title) ? (
             <SiteHeading as={headingAs} size="sm">
               {title}
             </SiteHeading>

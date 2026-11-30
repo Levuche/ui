@@ -13,6 +13,7 @@ import {
 } from '../molecules/link-tile';
 import type { ImageSrc } from '../system/image';
 import { usePageWords } from '../system/page-words';
+import { filled } from '../system/filled';
 
 /** One link in a list. */
 export type LinkItem = LinkBehavior & {
@@ -179,7 +180,7 @@ export function FeaturedLink({
           <span {...editable('title')} className="font-semibold">
             {title}
           </span>
-          {detail ? (
+          {filled(detail) ? (
             <span
               {...editable('detail', 'longText')}
               className="text-site-text-2 text-sm"
@@ -211,6 +212,8 @@ export function SocialIcons({
 }) {
   const own = usePageWords('props');
   const label = labelProp === undefined ? own.socialAccounts : labelProp;
+  // No links, nothing to show: no empty strip on the page.
+  if (!links.length) return null;
   return (
     <Block
       as="nav"

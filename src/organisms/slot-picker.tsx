@@ -14,6 +14,7 @@ import type { ItemSell } from '../system/sell';
 import { useControllableState } from '../system/state';
 import { WORDS_EN } from '../system/words/en';
 import { usePageWords } from '../system/page-words';
+import { filled } from '../system/filled';
 
 export type SlotPickerLabels = {
   day: string;
@@ -129,7 +130,7 @@ export function SlotPicker({
 
   return (
     <Block name="slot-picker" {...root}>
-      {title ? (
+      {filled(title) ? (
         <ItemHead
           title={title}
           detail={detail}

@@ -21,6 +21,7 @@ import type { ImageSrc } from '../system/image';
 import { WORDS_EN } from '../system/words/en';
 import { usePageWords } from '../system/page-words';
 import { OUTSIDE_SERVICES, type ConsentLabels } from '../system/privacy';
+import { filled } from '../system/filled';
 
 /** What every player from another site may do inside its frame. */
 const SANDBOX =
@@ -108,7 +109,7 @@ function EmbedBody({
           href={url}
           icon={<LinkIcon size={20} />}
           detail={
-            detail ? (
+            filled(detail) ? (
               <span {...editable('detail', 'longText')}>{detail}</span>
             ) : undefined
           }
@@ -119,7 +120,7 @@ function EmbedBody({
         </LinkTile>
       )}
       {/* Without the title above the player, its detail sits under it. */}
-      {embed && !showTitle && detail ? (
+      {embed && !showTitle && filled(detail) ? (
         <p
           {...editable('detail', 'longText')}
           className="text-site-text-2 m-0 text-sm"

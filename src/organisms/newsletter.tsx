@@ -8,6 +8,7 @@ import { EmailForm, type EmailFormLabels } from '../molecules/email-form';
 import { WORDS_EN } from '../system/words/en';
 import { usePageWords } from '../system/page-words';
 import type { HeadingTag } from '../molecules/item-head';
+import { filled } from '../system/filled';
 
 /** The words of the compact tile (`display="tile"`). */
 export type NewsletterTileLabels = {
@@ -70,7 +71,7 @@ export function NewsletterBand({
     sent: 'labels.sent',
     error: 'labels.error',
   };
-  const about = detail ? (
+  const about = filled(detail) ? (
     <p
       {...editable('detail', 'longText')}
       className="text-site-text-2 m-0 text-sm"

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
-import type { PageLayouts } from '../src';
+import { CreatorHeader, SiteGrid, type PageLayouts } from '../src';
 import { SampleGridPage } from './sample-grid';
 import { SCREENS, onScreen, type ScreenName } from './screens';
 
@@ -194,4 +194,50 @@ export const CreatorsOwnDesktopLayout: Story = {
     const footer = boxOf(canvasElement, 'footer');
     await expect(Math.round(footer.left)).toBe(Math.round(profile.left));
   },
+};
+
+/*
+ * A profile with only a name, the way a creator starts: each row is as tall
+ * as what's in it, so the block ends right under the name, with no empty
+ * space where a tagline or links would go, on every screen.
+ */
+async function expectNoSpaceUnder(root: HTMLElement) {
+  const block = root.querySelector<HTMLElement>(
+    '[data-grid-block="profile"] > *'
+  )!;
+  const inner = block.firstElementChild as HTMLElement;
+  const gap =
+    block.getBoundingClientRect().bottom -
+    inner.getBoundingClientRect().bottom -
+    Number.parseFloat(getComputedStyle(block).paddingBottom);
+  await expect(gap).toBeLessThan(2);
+}
+
+const onlyAName = () => (
+  <SiteGrid
+    blocks={[
+      {
+        id: 'profile',
+        kind: 'profile',
+        children: <CreatorHeader name="Test" />,
+      },
+      {
+        id: 'link',
+        kind: 'link',
+        children: <CreatorHeader name="A second block" headingAs="p" />,
+      },
+    ]}
+  />
+);
+
+export const ProfileWithOnlyANameOnPhone: Story = {
+  render: onlyAName,
+  globals: { theme: 'light', ...onScreen('phone') },
+  play: async ({ canvasElement }) => expectNoSpaceUnder(canvasElement),
+};
+
+export const ProfileWithOnlyANameOnDesktop: Story = {
+  render: onlyAName,
+  globals: { theme: 'light', ...onScreen('desktop') },
+  play: async ({ canvasElement }) => expectNoSpaceUnder(canvasElement),
 };

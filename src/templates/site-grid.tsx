@@ -53,8 +53,9 @@ function placeStyle(places: Record<GridScreen, GridItem | undefined>) {
  * default one (see defaultLayout). Saved layouts go through fitLayout first,
  * so a block that's gone, new or out of bounds can't break the page.
  *
- * Rows are 3rem tall at the least and grow to fit what's in them, so text is
- * never cut off. The screen is chosen by the page's own width: a tablet from
+ * Each row is as tall as what's in it, so text is never cut off and a block
+ * with little in it, like a profile with only a name, leaves no empty space
+ * under it. The kinds' heights in BLOCK_SIZES only guide an editor. The screen is chosen by the page's own width: a tablet from
  * 42rem and a desktop from 56rem. Screen readers and the Tab key follow the
  * order of `blocks`, whatever the arrangement.
  */
@@ -81,7 +82,7 @@ export function SiteGrid({
       className={cn('@container mx-auto w-full max-w-6xl', className)}
       {...props}
     >
-      <div className="grid auto-rows-[minmax(3rem,auto)] grid-cols-10 gap-4">
+      <div className="grid auto-rows-auto grid-cols-10 gap-4">
         {blocks.map((block) => (
           <div
             key={block.id}

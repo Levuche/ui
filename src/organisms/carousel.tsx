@@ -22,6 +22,7 @@ import { useControllableState } from '../system/state';
 import type { ImageSrc } from '../system/image';
 import { WORDS_EN } from '../system/words/en';
 import { usePageWords } from '../system/page-words';
+import { filled } from '../system/filled';
 
 /** One slide in an ImageCarousel. */
 export type CarouselSlide = {
@@ -223,7 +224,7 @@ export function ImageCarousel({
       onKeyDown={onKeyDown}
       {...root}
     >
-      {title ? (
+      {filled(title) ? (
         <Heading
           {...editable('title')}
           className="text-block-title m-0 font-bold"

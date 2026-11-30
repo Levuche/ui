@@ -13,6 +13,7 @@ import {
   type NameWeight,
 } from '../system/name-style';
 import { usePageWords } from '../system/page-words';
+import { filled } from '../system/filled';
 
 const NAME_SIZES = {
   md: 'text-block-title',
@@ -147,9 +148,9 @@ export function CreatorHeader({
             <CheckIcon size={13} strokeWidth={3} />
           </span>
         ) : null}
-        {badge ? <span {...editable('badge')}>{badge}</span> : null}
+        {filled(badge) ? <span {...editable('badge')}>{badge}</span> : null}
       </Heading>
-      {tagline ? (
+      {filled(tagline) ? (
         <p
           {...editable('tagline', 'longText')}
           className="text-site-text-2 m-0 text-sm"

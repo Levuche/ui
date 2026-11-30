@@ -6,6 +6,7 @@ import { editable } from '../system/edit';
 import { WORDS_EN } from '../system/words/en';
 import { usePageWords } from '../system/page-words';
 import type { HeadingTag } from '../molecules/item-head';
+import { filled } from '../system/filled';
 
 /** The names of the units, as the visitor reads them. */
 export type CountdownLabels = {
@@ -101,7 +102,7 @@ export function Countdown({
 
   return (
     <Block name="countdown" defaults={{ align: 'center' }} {...root}>
-      {title ? (
+      {filled(title) ? (
         <Heading {...editable('title')} className="m-0 font-bold">
           {title}
         </Heading>

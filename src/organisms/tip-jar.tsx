@@ -13,6 +13,7 @@ import { SellField } from '../molecules/sell-button';
 import type { SellRef } from '../system/sell';
 import { WORDS_EN } from '../system/words/en';
 import { usePageWords } from '../system/page-words';
+import { filled } from '../system/filled';
 
 /** The words a tip jar shows. */
 export type TipJarLabels = {
@@ -115,7 +116,7 @@ export function TipJar({
           )}
           <span {...editable('title')}>{title}</span>
         </legend>
-        {detail ? (
+        {filled(detail) ? (
           <p
             {...editable('detail', 'longText')}
             className="text-site-text-2 m-0 text-sm"

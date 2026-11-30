@@ -4,6 +4,7 @@ import { Thumb, type ThumbRatio } from '../atoms/thumb';
 import { cn } from '../system/cn';
 import { editable, type EditPaths } from '../system/edit';
 import type { ImageSrc } from '../system/image';
+import { filled } from '../system/filled';
 
 export type HeadingTag = 'h2' | 'h3' | 'h4' | 'p';
 
@@ -52,8 +53,9 @@ export function ItemHead({
   edit?: EditPaths<'title' | 'detail' | 'eyebrow' | 'image'>;
   className?: string;
 }) {
+  // No picture, no empty tile in its place.
   const picture =
-    image !== undefined ? (
+    image ? (
       <Thumb
         src={image}
         alt={imageAlt}
@@ -65,7 +67,7 @@ export function ItemHead({
     ) : null;
   const words = (
     <div className="flex min-w-0 flex-1 flex-col gap-1">
-      {eyebrow ? (
+      {filled(eyebrow) ? (
         <Eyebrow {...editable(edit.eyebrow)}>{eyebrow}</Eyebrow>
       ) : null}
       <Heading
@@ -74,7 +76,7 @@ export function ItemHead({
       >
         {title}
       </Heading>
-      {detail ? (
+      {filled(detail) ? (
         <p
           {...editable(edit.detail, 'longText')}
           className="text-site-text-2 m-0 text-sm"

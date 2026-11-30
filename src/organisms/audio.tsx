@@ -10,6 +10,7 @@ import type { ImageSrc } from '../system/image';
 import { usePageWords } from '../system/page-words';
 import { MediaNotice } from '../molecules/media-notice';
 import type { ConsentLabels } from '../system/privacy';
+import { filled } from '../system/filled';
 
 type AudioConsent = {
   /**
@@ -51,7 +52,7 @@ export function AudioPlayer({
   }) {
   return (
     <Block name="audio-player" {...root}>
-      {heading ? (
+      {filled(heading) ? (
         <ItemHead
           title={heading}
           headingAs={headingAs}
@@ -129,7 +130,7 @@ export function PodcastEpisodes({
   const allLabel = allLabelProp === undefined ? own.allEpisodes : allLabelProp;
   return (
     <Block name="podcast-episodes" {...root}>
-      {title ? (
+      {filled(title) ? (
         <ItemHead
           title={title}
           headingAs={headingAs}
