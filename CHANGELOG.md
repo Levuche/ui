@@ -6,11 +6,20 @@ change when it moves to that version.
 
 ## Unreleased
 
+## 0.7.1 (2026-11-30)
+
+A fix for the page editor on phones and tablets.
+
 ### Fixed
 
 - The editor's add button under a selected block never covers the block's
   last line: the frame keeps room for it. With 0.7.0's snug rows, a profile
   with only a name had the button over the name on a phone or tablet.
+
+### An app must change
+
+Nothing is required. In the editor, each section's frame has a little
+more room under it (12 px with a mouse, 18 px on touch).
 
 ## 0.7.0 (2026-11-30)
 
