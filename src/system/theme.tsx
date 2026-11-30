@@ -1,4 +1,5 @@
 import type { CSSProperties, HTMLAttributes } from 'react';
+import { pageBackgroundProps, type PageBackground } from './background';
 import { cn } from './cn';
 import { safeLanguage, type PageWordsInput } from './language';
 import { PageProvider, type PageSettings } from './page-context';
@@ -78,6 +79,13 @@ export type SiteTheme = {
   /** What links do under the pointer; see SiteHover. */
   hover?: SiteHover;
   /**
+   * The page's own background behind every block: a glow of the accent from
+   * a corner, a gradient, a faint pattern or a dimmed picture, over the
+   * page's colour (see PageBackground). Left out, the page is plain.
+   * pageBackgroundIssues checks that words on it can be read.
+   */
+  background?: PageBackground;
+  /**
    * The page's language, as a tag such as "hi", "es" or "pt-BR". Blocks write
    * numbers and dates in it, and screen readers read the page in it. The
    * words blocks write themselves come from <CreatorTheme words>.
@@ -147,25 +155,32 @@ export function siteThemeStyle(theme: SiteTheme = {}): CSSProperties {
   if (theme.displayFont && isSafeFont(theme.displayFont)) {
     style['--site-display-font'] = theme.displayFont;
   }
+  Object.assign(style, pageBackgroundProps(theme.background).style);
   return style as CSSProperties;
 }
 
 /**
- * The data attributes for a theme's card style and hover, which tokens.css
- * turns into styles. Unknown values are dropped, so the defaults apply.
+ * The data attributes for a theme's card style, hover and page background,
+ * which tokens.css turns into styles. Unknown values are dropped, so the
+ * defaults apply.
  */
 export function siteThemeAttributes(theme: SiteTheme = {}) {
   const cards = SITE_CARD_STYLES.find((value) => value === theme.cards);
   const hover = SITE_HOVERS.find((value) => value === theme.hover);
+  const page = pageBackgroundProps(theme.background);
   return {
     ...(cards && cards !== 'flat' ? { 'data-cards': cards } : {}),
     ...(hover && hover !== 'lift' ? { 'data-hover': hover } : {}),
+    'data-page-background': page['data-page-background'],
+    'data-page-pattern': page['data-page-pattern'],
+    'data-page-background-move': page['data-page-background-move'],
   };
 }
 
 /**
  * Applies a creator's theme to everything inside: the scheme (light or dark)
- * and any colours, shapes, card style, hover and font they chose. Every page
+ * and any colours, shapes, card style, hover, font and page background they
+ * chose. Every page
  * block reads only these --site-* variables and data attributes.
  *
  * With `theme.language` or `words`, it also gives every block inside the
