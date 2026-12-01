@@ -130,7 +130,9 @@ contrastIssues({ colors: { accent: '#fbbf24', onAccent: '#ffffff' } });
 
 Every block reads only `--site-*` CSS variables. `<CreatorTheme>` sets them:
 
-- `scheme`: `light` or `dark`, the sample creator's base colours.
+- `scheme`: `light` or `dark`, the sample creator's base colours, or
+  `auto` for whichever the visitor's device is set to, with `colors` as the
+  light version and `darkColors` as the dark one.
 - `colors`: any of `bg`, `surface`, `surface2`, `border`, `text`, `text2`,
   `link`, `accent`, `onAccent`, `band`, `onBand`. Only plain colour values
   (hex, `rgb()`, `hsl()`, `oklch()`) are used; anything else is dropped, since

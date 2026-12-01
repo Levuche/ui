@@ -8,13 +8,41 @@ import {
 } from './background';
 import type { BlockLook } from './look';
 import { nameTint, type NameLook } from './name-style';
-import { isSafeColor, type SiteColors, type SiteTheme } from './theme';
+import {
+  isSafeColor,
+  schemeTheme,
+  type SiteColors,
+  type SiteTheme,
+} from './theme';
 
 /*
  * Contrast checks for a creator's own colours. isSafeColor only says a colour
  * is a plain value; these say whether text on it can be read, by WCAG 2.2 AA:
  * 4.5:1 for text, 3:1 for buttons and other controls against the page.
+ *
+ * A theme with scheme 'auto' has a light and a dark version, and each check
+ * looks at both: an issue in the dark version says "in dark mode" and has
+ * `inDark: true`.
  */
+
+/**
+ * Runs a check on each version of a theme: once for light or dark, twice
+ * for 'auto', with the dark version's issues marked.
+ */
+function inBoth<T extends { label: string }>(
+  theme: SiteTheme,
+  check: (version: SiteTheme) => T[]
+): (T & { inDark?: true })[] {
+  if (theme.scheme !== 'auto') return check(theme);
+  return [
+    ...check(schemeTheme(theme, 'light')),
+    ...check(schemeTheme(theme, 'dark')).map((issue) => ({
+      ...issue,
+      label: `${issue.label} in dark mode`,
+      inDark: true as const,
+    })),
+  ];
+}
 
 type ColorKey = keyof SiteColors;
 type Rgba = { r: number; g: number; b: number; a: number };
@@ -125,6 +153,11 @@ export type ContrastIssue = {
   change: ColorKey;
   /** A nearby colour for `change`, same hue, that passes (#rrggbb). */
   suggestion: string;
+  /**
+   * For scheme 'auto': the issue is in the dark version, so `change` is a
+   * key of darkColors.
+   */
+  inDark?: true;
 };
 
 /**
@@ -134,6 +167,10 @@ export type ContrastIssue = {
  * CreatorTheme, so the scheme's own colour is checked in their place.
  */
 export function contrastIssues(theme: SiteTheme = {}): ContrastIssue[] {
+  return inBoth(theme, oneContrastIssues);
+}
+
+function oneContrastIssues(theme: SiteTheme): ContrastIssue[] {
   const scheme = theme.scheme === 'dark' ? 'dark' : 'light';
   const chosen = new Set<ColorKey>();
   const colors: Record<ColorKey, Rgba> = {} as Record<ColorKey, Rgba>;
@@ -179,6 +216,12 @@ export function contrastIssues(theme: SiteTheme = {}): ContrastIssue[] {
  * colour the creator chose changes only as far as it must.
  */
 export function fixContrast(theme: SiteTheme = {}): SiteTheme {
+  if (theme.scheme === 'auto') {
+    // Each version on its own, then back together.
+    const light = fixContrast(schemeTheme(theme, 'light'));
+    const dark = fixContrast(schemeTheme(theme, 'dark'));
+    return { ...theme, colors: light.colors, darkColors: dark.colors };
+  }
   let fixed: SiteTheme = { ...theme, colors: { ...theme.colors } };
   // Each step fixes one pair; a change can't undo an earlier one more than a
   // few times, so this always ends.
@@ -230,6 +273,8 @@ export type BackgroundIssue = {
    * colours are the creator's to pick again.
    */
   suggestion?: BlockBackground;
+  /** For scheme 'auto': the issue is in the dark version. */
+  inDark?: true;
 };
 
 const FILL_NAMES: Record<BackgroundFill, string> = {
@@ -366,6 +411,13 @@ export function backgroundIssues(
   look: Pick<BlockLook, 'background' | 'tone' | 'colors'>,
   theme: SiteTheme = {}
 ): BackgroundIssue[] {
+  return inBoth(theme, (version) => oneBackgroundIssues(look, version));
+}
+
+function oneBackgroundIssues(
+  look: Pick<BlockLook, 'background' | 'tone' | 'colors'>,
+  theme: SiteTheme
+): BackgroundIssue[] {
   const clean = cleanBackground(look.background);
   if (!clean) return [];
   const block = blockPalette(theme, look);
@@ -430,6 +482,15 @@ export function fixBackground(
   look: Pick<BlockLook, 'background' | 'tone' | 'colors'>,
   theme: SiteTheme = {}
 ): BlockBackground | undefined {
+  if (theme.scheme === 'auto') {
+    // Light first, then dark from there: a fainter pattern or a stronger
+    // layer never makes the light version harder to read.
+    const light = fixBackground(look, schemeTheme(theme, 'light'));
+    return fixBackground(
+      { ...look, background: light },
+      schemeTheme(theme, 'dark')
+    );
+  }
   const fix = backgroundIssues(look, theme).find((issue) => issue.suggestion);
   return fix?.suggestion ?? look.background;
 }
@@ -451,6 +512,10 @@ export type PageBackgroundIssue = Omit<BackgroundIssue, 'suggestion'> & {
 export function pageBackgroundIssues(
   theme: SiteTheme = {}
 ): PageBackgroundIssue[] {
+  return inBoth(theme, onePageBackgroundIssues);
+}
+
+function onePageBackgroundIssues(theme: SiteTheme): PageBackgroundIssue[] {
   const clean = cleanPageBackground(theme.background);
   if (!clean) return [];
   if (clean.type !== 'glow')
@@ -490,6 +555,14 @@ export function pageBackgroundIssues(
 export function fixPageBackground(
   theme: SiteTheme = {}
 ): PageBackground | undefined {
+  if (theme.scheme === 'auto') {
+    // Light first, then dark from there, as fixBackground does.
+    const light = fixPageBackground(schemeTheme(theme, 'light'));
+    return fixPageBackground({
+      ...schemeTheme(theme, 'dark'),
+      background: light,
+    });
+  }
   const fix = pageBackgroundIssues(theme).find((issue) => issue.suggestion);
   return fix?.suggestion ?? theme.background;
 }
@@ -504,6 +577,8 @@ export type NameColorIssue = {
   needed: number;
   /** The theme's text colour passes there, so the editor can offer it. */
   suggestion?: 'text';
+  /** For scheme 'auto': it's the dark version that can't be read. */
+  inDark?: true;
 };
 
 /**
@@ -519,6 +594,13 @@ export function nameColorIssue(
   look: Pick<BlockLook, 'tone' | 'colors'> = {},
   theme: SiteTheme = {}
 ): NameColorIssue | null {
+  if (theme.scheme === 'auto') {
+    const dark = nameColorIssue(name, look, schemeTheme(theme, 'dark'));
+    return (
+      nameColorIssue(name, look, schemeTheme(theme, 'light')) ??
+      (dark ? { ...dark, inDark: true } : null)
+    );
+  }
   const block = blockPalette(theme, look);
   const tint = nameTint(name.tint);
   const own = tint ? parseColor(tint) : null;
