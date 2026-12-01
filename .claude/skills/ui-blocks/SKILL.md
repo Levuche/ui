@@ -94,6 +94,26 @@ Controls `min-h-control` 44/48, `-md` 48/52, `-lg` 52/56 (same names as
 kit; change both). `src/system/cn.ts` must know every custom utility.
 Theme: `SiteTheme`, `isSafeColor`, `contrastIssues`, `fixContrast`; looks
 `SITE_LOOKS`; languages en, hi, es, de, fr, pt; RTL via logical start/end.
+
+Light, dark or the device (`SiteTheme.scheme`, `SITE_SCHEMES`): `auto`
+draws `data-site="auto"`; `colors` are the light version's and `darkColors`
+the dark's. `siteThemeStyle` writes them as `--site-light-*` and
+`--site-dark-*` (never `--site-*`, which inline would beat the media query),
+and tokens.css picks one under `prefers-color-scheme`, falling back to the
+scheme's own colours (e2e/contrast.spec.ts keeps those in step). Never
+style a block on `[data-site='dark']`: an auto page in dark is
+`data-site="auto"`; read the `--site-*` variables instead. `schemeTheme(theme,
+'light' | 'dark')` gives one version; `CreatorTheme scheme="dark"` on an auto
+theme draws that version alone (an editor's preview). Every check
+(`contrastIssues`, `backgroundIssues`, `pageBackgroundIssues`,
+`nameColorIssue`) looks at both versions and marks dark ones `inDark` and
+"in dark mode"; `fixContrast` fixes each version's colours, the background
+fixes go light then dark. Each look has `versions: { light, dark }`, and
+`lookTheme(name, scheme)` builds it in any scheme; e2e/looks.spec.ts checks
+every version passes. Index `SCHEME_COLORS` with `scheme === 'dark' ?
+'dark' : 'light'`, never `scheme` itself. The gallery's `panel-auto` and
+e2e/scheme.spec.ts check the switch in a real browser
+(`page.emulateMedia({ colorScheme })`); there's no browser locally.
 Grid: `SiteGrid` 10 columns, tablet ≥42rem, desktop ≥56rem measured on the
 page.
 

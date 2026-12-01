@@ -6,6 +6,22 @@ change when it moves to that version.
 
 ## Unreleased
 
+### Added
+
+- A page can follow the visitor's device (app #3): `SiteTheme.scheme` takes
+  `auto` (`SITE_SCHEMES`), with `colors` as the light version and the new
+  `darkColors` as the dark one. Visitors see whichever their device is set
+  to, and it switches when they change it, with no script. `CreatorTheme
+scheme="light"` or `"dark"` on an auto theme shows that version alone,
+  and `schemeTheme(theme, scheme)` gives it as a theme.
+- Every look has a light and a dark version (`SiteLook.versions`), and
+  `lookTheme(name, scheme)` builds a look in light, dark or `auto`. Every
+  version can be read.
+- `contrastIssues`, `backgroundIssues`, `pageBackgroundIssues` and
+  `nameColorIssue` check both versions of an auto theme, marking dark ones
+  with `inDark: true` and "in dark mode" in the label. `fixContrast`,
+  `fixBackground` and `fixPageBackground` fix both.
+
 ## 0.8.0 (2026-11-30)
 
 A background for the whole page, behind every block.

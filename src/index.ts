@@ -15,6 +15,8 @@ export {
   isSafeFont,
   SITE_CARD_STYLES,
   SITE_HOVERS,
+  SITE_SCHEMES,
+  schemeTheme,
   siteThemeAttributes,
   siteThemeStyle,
   type SiteButtonShape,
@@ -22,6 +24,7 @@ export {
   type SiteColors,
   type SiteCorners,
   type SiteHover,
+  type SiteScheme,
   type SiteTheme,
 } from './system/theme';
 export {
@@ -56,6 +59,7 @@ export {
 export {
   SITE_LOOKS,
   SITE_LOOK_NAMES,
+  lookTheme,
   siteLook,
   type SiteLook,
   type SiteLookName,

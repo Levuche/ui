@@ -1,11 +1,17 @@
 import { expect, test } from '@playwright/test';
-import { contrastIssues } from '../src/system/contrast';
-import { SITE_LOOKS, SITE_LOOK_NAMES, siteLook } from '../src/system/looks';
+import { contrastIssues, fixContrast } from '../src/system/contrast';
+import {
+  SITE_LOOKS,
+  SITE_LOOK_NAMES,
+  lookTheme,
+  siteLook,
+} from '../src/system/looks';
 import {
   SITE_CARD_STYLES,
   SITE_HOVERS,
   isSafeColor,
   isSafeFont,
+  schemeTheme,
   siteThemeStyle,
 } from '../src/system/theme';
 
@@ -49,4 +55,56 @@ test('siteLook lays a creator’s changes over a look, colour by colour', () => 
   // The look itself is left as it was.
   expect(SITE_LOOKS.night.theme.colors?.accent).toBe('#a78bfa');
   expect(siteLook('clean')).toEqual(SITE_LOOKS.clean.theme);
+});
+
+test('every look has a light and a dark version, and both can be read', () => {
+  for (const name of SITE_LOOK_NAMES) {
+    const { theme, versions } = SITE_LOOKS[name];
+    // The look as first drawn is one of its versions.
+    expect(theme.colors, name).toEqual(versions[theme.scheme as 'light']);
+    for (const scheme of ['light', 'dark'] as const) {
+      const version = lookTheme(name, scheme);
+      expect(version.scheme).toBe(scheme);
+      expect(version.colors, `${name} ${scheme}`).toEqual(versions[scheme]);
+      expect(version.cards).toBe(theme.cards);
+      expect(version.font).toBe(theme.font);
+      expect(contrastIssues(version), `${name} ${scheme}`).toEqual([]);
+      for (const [key, value] of Object.entries(versions[scheme])) {
+        expect(isSafeColor(value), `${name} ${scheme} ${key}`).toBe(true);
+      }
+    }
+    const auto = lookTheme(name, 'auto');
+    expect(auto).toMatchObject({
+      scheme: 'auto',
+      colors: versions.light,
+      darkColors: versions.dark,
+    });
+    expect(contrastIssues(auto), name).toEqual([]);
+    expect(schemeTheme(auto, 'dark').colors).toEqual(versions.dark);
+    // Left out, the look's own scheme.
+    expect(lookTheme(name)).toEqual({ ...theme, colors: theme.colors });
+  }
+  // A copy each time, so a change never reaches the look itself.
+  const mine = lookTheme('clean', 'auto');
+  mine.darkColors!.accent = '#000000';
+  expect(SITE_LOOKS.clean.versions.dark.accent).not.toBe('#000000');
+});
+
+test('an auto theme is checked and fixed in both versions', () => {
+  const theme = {
+    ...lookTheme('clean', 'auto'),
+    darkColors: { ...SITE_LOOKS.clean.versions.dark, text2: '#334155' },
+  };
+  const issues = contrastIssues(theme);
+  expect(issues.length).toBeGreaterThan(0);
+  for (const issue of issues) {
+    expect(issue.inDark).toBe(true);
+    expect(issue.label).toMatch(/ in dark mode$/);
+    expect(issue.change).toBe('text2');
+  }
+  const fixed = fixContrast(theme);
+  expect(fixed.scheme).toBe('auto');
+  expect(fixed.colors).toEqual(SITE_LOOKS.clean.versions.light);
+  expect(fixed.darkColors?.text2).not.toBe('#334155');
+  expect(contrastIssues(fixed)).toEqual([]);
 });
