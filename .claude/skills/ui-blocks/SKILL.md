@@ -113,7 +113,9 @@ fixes go light then dark. Each look has `versions: { light, dark }`, and
 every version passes. Index `SCHEME_COLORS` with `scheme === 'dark' ?
 'dark' : 'light'`, never `scheme` itself. The gallery's `panel-auto` and
 e2e/scheme.spec.ts check the switch in a real browser
-(`page.emulateMedia({ colorScheme })`); there's no browser locally.
+(`page.emulateMedia({ colorScheme })`); there's no browser locally. The
+gallery's built CSS writes `#ffffff` as `#fff`, so a browser test reads a
+token from tokens.css as the colour drawn (`backgroundColor`), not as text.
 Grid: `SiteGrid` 10 columns, tablet ≥42rem, desktop ≥56rem measured on the
 page.
 

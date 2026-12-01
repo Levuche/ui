@@ -47,9 +47,11 @@ test('a device set to dark sees the dark version', async ({ page }) => {
   // It follows the device as it changes, with no reload.
   await page.emulateMedia({ colorScheme: 'light' });
   await expect.poll(async () => (await pageColors(page)).bg).toBe(light.bg);
-  // The other panels keep their own scheme.
+  // The other panels keep their own scheme. (The built CSS may write the
+  // colour short, so compare the colour drawn.)
+  await page.emulateMedia({ colorScheme: 'dark' });
   const fixed = await page
     .getByTestId('panel-light')
-    .evaluate((el) => getComputedStyle(el).getPropertyValue('--site-bg'));
-  expect(fixed.trim()).toBe('#ffffff');
+    .evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(fixed).toBe('rgb(255, 255, 255)');
 });
