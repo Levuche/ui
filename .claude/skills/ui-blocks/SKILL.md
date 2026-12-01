@@ -66,7 +66,9 @@ up"). Public API `src/index.ts`; `src/tokens.css`; gallery `gallery/` (e2e),
    `SENDS_ON_SUBMIT`, or services + cookies + reason). Anything loading
    another site lists the service and takes `consent`; players load only on
    press. A player's button must work with no script (a live levuche.page
-   runs none): give `PlayFrame` an `href` to the thing at the other site.
+   runs none): give `PlayFrame` an `href` to the thing at the other site,
+   and `hrefEdit` (as `'url'`) when that address is the creator's own
+   setting, or the edit-in-place test finds the link unmarked.
 10. Accessibility note per entry, matching behaviour.
 11. Blocks never fetch: live data comes in as `LiveProps` from the app.
 12. A blank field takes no space (owner, 30 Nov 2026). Show an optional
