@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { PlayIcon } from '../atoms/icons';
 import { cn } from '../system/cn';
+import { editable } from '../system/edit';
 import { isExternalHref, safeHref } from '../system/href';
 import { tintedSrc } from '../system/embeds';
 import { consentNotice, siteName, type ConsentLabels } from '../system/privacy';
@@ -64,6 +65,7 @@ export function PlayFrame({
   playIcon,
   sandbox,
   href,
+  hrefEdit,
   action = 'play',
   tint,
   onPlay,
@@ -92,6 +94,11 @@ export function PlayFrame({
    * tab when the page runs no script. See above.
    */
   href?: string;
+  /**
+   * The setting `href` comes from, when the creator typed it (as 'url'),
+   * so the link is marked as that setting like any other link on the page.
+   */
+  hrefEdit?: string;
   /** What the press is called in `onAction`. */
   action?: string;
   /**
@@ -217,6 +224,7 @@ export function PlayFrame({
         }}
         aria-label={label}
         className={cn(frame, 'cursor-pointer')}
+        {...editable(hrefEdit, 'link')}
       >
         {face}
       </a>

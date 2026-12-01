@@ -98,6 +98,7 @@ function EmbedBody({
             playIcon={<PlayIcon size={28} />}
             sandbox={SANDBOX}
             href={url}
+            hrefEdit="url"
             action={`play_${embed.service}`}
             tint={embed.tint}
             consent={consent}
