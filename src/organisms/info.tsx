@@ -344,6 +344,7 @@ export function MapCard({
             playLabel={fill(words.showMap, place)}
             poster={image}
             playIcon={<MapPinIcon size={28} />}
+            href={directions}
             action="map_load"
             allow=""
             frameClassName={MAP_STYLE_CLASSES[mapStyle]}

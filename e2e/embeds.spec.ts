@@ -1,5 +1,10 @@
 import { isSafeMediaSrc } from '../src/system/href';
 import { expect, test } from '@playwright/test';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { SpotifyEmbed } from '../src/organisms/embeds';
+import { YouTubeVideo } from '../src/organisms/media';
+import { PreviewMode } from '../src/system/preview-mode';
 import { youtubeId } from '../src';
 import { colorHex } from '../src/system/contrast';
 import {
@@ -211,4 +216,53 @@ test('audio takes a link or a local clip, nothing else', () => {
   expect(isSafeMediaSrc('data:video/mp4;base64,AAAA', 'video')).toBe(true);
   expect(isSafeMediaSrc('javascript:alert(1)')).toBe(false);
   expect(isSafeMediaSrc('mailto:a@example.com')).toBe(false);
+});
+
+/* A live levuche.page runs no script, so a play button that only plays
+ * through script would do nothing there. With the thing's own page the
+ * button is a link to it: script plays it here, no script opens it there. */
+const html = (node: ReturnType<typeof createElement>) =>
+  renderToStaticMarkup(node);
+
+test('a player’s button is a link to the song or video itself', () => {
+  const song = 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC';
+  const spotify = html(
+    createElement(SpotifyEmbed, { url: song, title: 'A song' })
+  );
+  expect(spotify).toContain(`href="${song}"`);
+  expect(spotify).toContain('target="_blank"');
+  expect(spotify).toContain('rel="noopener noreferrer"');
+  expect(spotify).not.toContain('<iframe');
+
+  const video = html(
+    createElement(YouTubeVideo, {
+      video: 'dQw4w9WgXcQ',
+      title: 'A video',
+      start: 42,
+    })
+  );
+  expect(video).toContain(
+    'href="https://www.youtube.com/watch?v=dQw4w9WgXcQ&amp;t=42"'
+  );
+  const short = html(
+    createElement(YouTubeVideo, {
+      video: 'dQw4w9WgXcQ',
+      title: 'A short',
+      vertical: true,
+    })
+  );
+  expect(short).toContain('href="https://www.youtube.com/shorts/dQw4w9WgXcQ"');
+});
+
+test('the editor’s preview keeps a still button, never a link', () => {
+  const song = 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC';
+  const preview = html(
+    createElement(
+      PreviewMode,
+      { enabled: true },
+      createElement(SpotifyEmbed, { url: song, title: 'A song' })
+    )
+  );
+  expect(preview).not.toContain(`href="${song}"`);
+  expect(preview).toContain('data-preview-placeholder');
 });

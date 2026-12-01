@@ -97,6 +97,7 @@ function EmbedBody({
             playLabel={words.play.replace('{title}', title)}
             playIcon={<PlayIcon size={28} />}
             sandbox={SANDBOX}
+            href={url}
             action={`play_${embed.service}`}
             tint={embed.tint}
             consent={consent}

@@ -4,6 +4,30 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## Unreleased
+
+### Fixed
+
+- A player's play button works on a page that runs no script, such as a
+  live levuche.page: it's a link to the song, video, map or stream at the
+  other site, and with script the press still plays it in the page. In the
+  editor's preview it stays a still button. `PlayFrame` takes the link as
+  `href`; the players, YouTube, the map and the live stream pass theirs.
+- The inline Luma ticket and the booking calendar draw a still picture
+  until script runs, so a live page shows no blocked frame.
+
+### Added
+
+- `settingsToJsonSchema(fields, { notes, words })` and `settingToJsonSchema`
+  describe a block's settings as JSON Schema, for AI agents and other
+  programs that build a page. They use plain keywords only (no `$ref`,
+  `oneOf` or `patternProperties`), so strict tool schemas accept them.
+
+### An app must change
+
+Nothing is required. A live page that drew players as dead buttons now
+draws links, with no change in the app.
+
 ## 0.9.0 (2026-12-01)
 
 Light, dark, or as the visitor's device is set.

@@ -30,6 +30,13 @@ up"). Public API `src/index.ts`; `src/tokens.css`; gallery `gallery/` (e2e),
   missing from settings/appOnly, a field type doesn't fit, or choice options
   differ from the prop's union. Read the `never` message: it names
   `Block.prop` and why.
+- `settingsToJsonSchema(fields, { notes, words })` is what an agent is told
+  a block takes: plain keywords only (no `$ref`, `oneOf`,
+  `patternProperties`), `additionalProperties: false`, `forApp` left out.
+  Pass `words` (`{ EMBED_LABELS, ... }`) or a `words` field is an object of
+  free keys, which strict tool modes refuse. A new setting type needs a
+  case in `src/system/json-schema.ts`; `e2e/json-schema.spec.ts` checks
+  every block's samples fit.
 
 ## The rules every block follows
 
@@ -58,7 +65,8 @@ up"). Public API `src/index.ts`; `src/tokens.css`; gallery `gallery/` (e2e),
 9. Privacy note per entry (`LOADS_NOTHING`, `SERVER_FETCHED`,
    `SENDS_ON_SUBMIT`, or services + cookies + reason). Anything loading
    another site lists the service and takes `consent`; players load only on
-   press.
+   press. A player's button must work with no script (a live levuche.page
+   runs none): give `PlayFrame` an `href` to the thing at the other site.
 10. Accessibility note per entry, matching behaviour.
 11. Blocks never fetch: live data comes in as `LiveProps` from the app.
 12. A blank field takes no space (owner, 30 Nov 2026). Show an optional

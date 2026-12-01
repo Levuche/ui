@@ -149,7 +149,7 @@ export const Live: StoryObj<typeof LiveStatus> = {
     await expect(canvas.getByText('Live now')).toBeVisible();
     await expect(canvas.getByText('1.8K watching')).toBeVisible();
     await expect(
-      canvas.getByRole('button', { name: 'Watch ashacooks live' })
+      canvas.getByRole('link', { name: 'Watch ashacooks live' })
     ).toBeVisible();
   },
 };
