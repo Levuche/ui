@@ -52,8 +52,8 @@ export const NotSpotify: Story = {
 
 /** The height of a block's player, in pixels. */
 const playerHeight = (canvasElement: HTMLElement, name: RegExp) =>
-  [...canvasElement.querySelectorAll('button')]
-    .find((button) => name.test(button.getAttribute('aria-label') ?? ''))
+  [...canvasElement.querySelectorAll('a, button')]
+    .find((control) => name.test(control.getAttribute('aria-label') ?? ''))
     ?.getBoundingClientRect().height ?? 0;
 
 /**
