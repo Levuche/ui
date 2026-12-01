@@ -97,6 +97,16 @@ Theme: `SiteTheme`, `isSafeColor`, `contrastIssues`, `fixContrast`; looks
 Grid: `SiteGrid` 10 columns, tablet ≥42rem, desktop ≥56rem measured on the
 page.
 
+Page background (`SiteTheme.background`, `src/system/background.ts`): a
+`glow` (corner, accent/band/link, strength ≤40) or any block background,
+drawn on the `data-site` element by `data-page-background` /
+`data-page-pattern` and `--page-*` variables, never `--block-*`, so blocks
+inside don't inherit it. Plain blocks show it; cards keep their fill. A
+picture is `background-attachment: fixed` except on touch. Check words on
+it with `pageBackgroundIssues` / `fixPageBackground` (plain-tone text, as
+`backgroundIssues`; a glow at its strongest point). Stories:
+`System/Page backgrounds`.
+
 ## Editing in place
 
 - `PreviewMode`: links, submits, players, pop-ups do nothing; guards attach

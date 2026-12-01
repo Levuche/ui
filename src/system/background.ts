@@ -232,3 +232,142 @@ export function backgroundProps(
     'data-background': 'image',
   };
 }
+
+/* ---------- The page's background ---------- */
+
+/** Where a glow comes from. */
+export const BACKGROUND_CORNERS = [
+  'top-left',
+  'top',
+  'top-right',
+  'bottom-left',
+  'bottom-right',
+] as const;
+export type BackgroundCorner = (typeof BACKGROUND_CORNERS)[number];
+
+/** The theme colours a glow can be, by name. */
+export const GLOW_INKS = ['accent', 'band', 'link'] as const;
+export type GlowInk = (typeof GLOW_INKS)[number];
+
+/**
+ * A soft glow of one of the theme's colours from a corner of the page,
+ * fading into the page's own colour. `strength` is in percent: 24 if left
+ * out, and never more than 40, so words on it stay readable.
+ */
+export type GlowBackground = {
+  type: 'glow';
+  corner?: BackgroundCorner;
+  color?: GlowInk;
+  strength?: number;
+};
+
+/**
+ * The page's own background, behind every block (SiteTheme.background):
+ * a glow from a corner, or any block background (a gradient, a faint pattern
+ * or a dimmed picture), laid over the page's colour. Plain is no background.
+ */
+export type PageBackground = BlockBackground | GlowBackground;
+
+/** The kinds of page background, for an editor's picker. */
+export const PAGE_BACKGROUND_TYPES = [
+  'glow',
+  'gradient',
+  'pattern',
+  'image',
+] as const;
+export type PageBackgroundType = (typeof PAGE_BACKGROUND_TYPES)[number];
+
+export type CleanPageBackground = CleanBackground | Required<GlowBackground>;
+
+export const DEFAULT_GLOW_STRENGTH = 24;
+export const MAX_GLOW_STRENGTH = 40;
+
+/** Each corner as a CSS position, for the glow's radial gradient. */
+const CORNER_AT: Record<BackgroundCorner, string> = {
+  'top-left': '0% 0%',
+  top: '50% 0%',
+  'top-right': '100% 0%',
+  'bottom-left': '0% 100%',
+  'bottom-right': '100% 100%',
+};
+
+/**
+ * A page background with every value checked, as cleanBackground does for a
+ * block's. Null for plain, or when nothing usable is left.
+ */
+export function cleanPageBackground(
+  background: PageBackground | null | undefined
+): CleanPageBackground | null {
+  if (!background || typeof background !== 'object') return null;
+  if (background.type === 'glow') {
+    return {
+      type: 'glow',
+      corner: oneOf(BACKGROUND_CORNERS, background.corner) ?? 'top',
+      color: oneOf(GLOW_INKS, background.color) ?? 'accent',
+      strength: within(
+        background.strength,
+        1,
+        MAX_GLOW_STRENGTH,
+        DEFAULT_GLOW_STRENGTH
+      ),
+    };
+  }
+  return cleanBackground(background);
+}
+
+/** What a page background puts on the page's root (CreatorTheme). */
+export type PageBackgroundProps = {
+  style: Record<`--${string}`, string>;
+  'data-page-background'?: PageBackgroundType;
+  'data-page-pattern'?: BackgroundPattern;
+  'data-page-background-move'?: 'true';
+};
+
+/**
+ * The data attributes and CSS variables that draw the page's background
+ * (see tokens.css), on the element that carries data-site. Every value is a
+ * theme variable, a number or a checked address, never text a creator typed.
+ * Its own --page-* variables, so blocks inside never pick them up.
+ */
+export function pageBackgroundProps(
+  background: PageBackground | null | undefined
+): PageBackgroundProps {
+  const clean = cleanPageBackground(background);
+  if (!clean) return { style: {} };
+  if (clean.type === 'glow') {
+    return {
+      style: {
+        '--page-glow-at': CORNER_AT[clean.corner],
+        '--page-glow': `color-mix(in oklab, var(${SITE_VARS[clean.color]}) ${clean.strength}%, transparent)`,
+      },
+      'data-page-background': 'glow',
+    };
+  }
+  if (clean.type === 'gradient') {
+    const stops = clean.stops.map((stop) => `var(${SITE_VARS[stop]})`);
+    return {
+      style: {
+        '--page-gradient': `linear-gradient(${clean.angle}deg, ${stops.join(', ')})`,
+      },
+      'data-page-background': 'gradient',
+      ...(clean.move ? { 'data-page-background-move': 'true' as const } : {}),
+    };
+  }
+  if (clean.type === 'pattern') {
+    return {
+      style: {
+        '--page-ink': `color-mix(in oklab, var(${SITE_VARS[clean.color]}) ${clean.opacity}%, transparent)`,
+      },
+      'data-page-background': 'pattern',
+      'data-page-pattern': clean.pattern,
+    };
+  }
+  return {
+    style: {
+      '--page-picture': cssImageUrl(clean.src)!,
+      '--page-picture-position': clean.position,
+      '--page-dim': `${clean.dim}%`,
+    },
+    'data-page-background': 'image',
+  };
+}

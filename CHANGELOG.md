@@ -6,6 +6,28 @@ change when it moves to that version.
 
 ## Unreleased
 
+## 0.8.0 (2026-11-30)
+
+A background for the whole page, behind every block.
+
+### Added
+
+- A page background behind every block, set with `SiteTheme.background`
+  (app #3): a soft glow of the accent, band or link colour from a corner
+  (`{ type: 'glow', corner, color, strength }`), or any block background
+  (a gradient, a faint pattern or a picture under a layer of the page's
+  colour). `CreatorTheme` draws it; `siteThemeStyle` and
+  `siteThemeAttributes` carry it for an app that builds its own root.
+- `pageBackgroundIssues(theme)` and `fixPageBackground(theme)` check that
+  words straight on the page can be read on it, and suggest a fainter glow
+  or pattern, or a stronger layer over a picture.
+
+### An app must change
+
+Nothing is required. A theme without `background` draws a plain page, as
+before. To offer page backgrounds, keep `background` in the saved design,
+clean it with `cleanPageBackground` and pass it in `SiteTheme`.
+
 ## 0.7.1 (2026-11-30)
 
 A fix for the page editor on phones and tablets.

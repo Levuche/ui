@@ -1,8 +1,10 @@
 import {
   cleanBackground,
+  cleanPageBackground,
   type BackgroundFill,
   type BackgroundInk,
   type BlockBackground,
+  type PageBackground,
 } from './background';
 import type { BlockLook } from './look';
 import { nameTint, type NameLook } from './name-style';
@@ -430,6 +432,66 @@ export function fixBackground(
 ): BlockBackground | undefined {
   const fix = backgroundIssues(look, theme).find((issue) => issue.suggestion);
   return fix?.suggestion ?? look.background;
+}
+
+/** A page background issue: as a block's, with a page background to suggest. */
+export type PageBackgroundIssue = Omit<BackgroundIssue, 'suggestion'> & {
+  suggestion?: PageBackground;
+};
+
+/**
+ * Whether words straight on the page (a profile, plain text blocks, the
+ * footer) can be read on the page's background (SiteTheme.background), by
+ * WCAG 2.2 AA, as backgroundIssues checks a block's: a glow where it's
+ * strongest, every gradient colour, a pattern's lines and any picture under
+ * its dim layer. Cards keep their own fill, so their words aren't checked
+ * here. Each issue for a glow, picture or pattern carries the smallest change
+ * that passes.
+ */
+export function pageBackgroundIssues(
+  theme: SiteTheme = {}
+): PageBackgroundIssue[] {
+  const clean = cleanPageBackground(theme.background);
+  if (!clean) return [];
+  if (clean.type !== 'glow')
+    return backgroundIssues({ background: clean, tone: 'plain' }, theme);
+  const page = blockPalette(theme, { tone: 'plain' });
+  const ink = page.color(clean.color);
+  const ratioAt = (text: Rgba, strength: number) =>
+    contrast(text, mix(ink, strength / 100, page.fill));
+  const passes = (strength: number) =>
+    page.texts.every(([, text]) => ratioAt(text, strength) >= TEXT_CONTRAST);
+  const value = Array.from(
+    { length: clean.strength },
+    (_, i) => clean.strength - i
+  ).find(passes);
+  const round = (ratio: number) => Math.floor(ratio * 100) / 100;
+  const issues: PageBackgroundIssue[] = [];
+  for (const [label, text] of page.texts) {
+    const ratio = ratioAt(text, clean.strength);
+    if (ratio >= TEXT_CONTRAST) continue;
+    issues.push({
+      label: `${label} on the glow`,
+      ratio: round(ratio),
+      needed: TEXT_CONTRAST,
+      ...(value === undefined
+        ? {}
+        : { suggestion: { ...clean, strength: value } }),
+    });
+  }
+  return issues;
+}
+
+/**
+ * The page's background with the change pageBackgroundIssues suggests, as
+ * fixBackground does for a block's. Unchanged when it passes or no change
+ * to it can help.
+ */
+export function fixPageBackground(
+  theme: SiteTheme = {}
+): PageBackground | undefined {
+  const fix = pageBackgroundIssues(theme).find((issue) => issue.suggestion);
+  return fix?.suggestion ?? theme.background;
 }
 
 /* ---------- A name in its own colour ---------- */
