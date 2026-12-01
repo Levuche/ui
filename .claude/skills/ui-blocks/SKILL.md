@@ -68,7 +68,11 @@ up"). Public API `src/index.ts`; `src/tokens.css`; gallery `gallery/` (e2e),
    press. A player's button must work with no script (a live levuche.page
    runs none): give `PlayFrame` an `href` to the thing at the other site,
    and `hrefEdit` (as `'url'`) when that address is the creator's own
-   setting, or the edit-in-place test finds the link unmarked.
+   setting, or the edit-in-place test finds the link unmarked. A host that
+   is only ever a link (like `www.youtube.com/watch`) goes in
+   `LINK_ONLY_HOSTS` in `e2e/privacy.spec.ts`; a setting that shows only
+   once the page runs (a consent cover's `consentLabels`) goes in
+   `BROWSER_ONLY` with the story that tests it.
 10. Accessibility note per entry, matching behaviour.
 11. Blocks never fetch: live data comes in as `LiveProps` from the app.
 12. A blank field takes no space (owner, 30 Nov 2026). Show an optional

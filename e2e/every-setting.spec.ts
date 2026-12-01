@@ -28,8 +28,10 @@ type Props = Record<string, unknown>;
 
 /** Settings that change nothing until the page runs, and where they're tested. */
 const BROWSER_ONLY: Record<string, string> = {
-  'youtube-video.start':
-    'In the player’s address once play is pressed: EverySetting.stories.tsx',
+  'ticket-embed.consentLabels':
+    'The Load notice waits for the page to run: Privacy.stories.tsx',
+  'booking-embed.consentLabels':
+    'The Load notice waits for the page to run: Privacy.stories.tsx',
   'stats-row.animate':
     'Counts up on screen in the browser: EverySetting.stories.tsx',
 };

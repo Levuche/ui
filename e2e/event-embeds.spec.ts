@@ -298,8 +298,11 @@ test('Luma tickets wait for the page to run, Eventbrite tickets are a link', () 
       consent: false,
     })
   );
+  // Load needs script, so the notice waits for the page to run too: until
+  // then it's the same still picture and link.
   expect(asking).not.toContain('<iframe');
-  expect(asking).toContain('Luma');
+  expect(asking).toContain('role="img"');
+  expect(asking).toContain('href="https://luma.com/event/evt-AbC123xyz"');
   const eventbrite = render(
     createElement(TicketEmbed, {
       src: 'https://www.eventbrite.com/e/summer-workshop-tickets-123456789012',

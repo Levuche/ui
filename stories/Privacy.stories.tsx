@@ -7,6 +7,7 @@ import {
   MapCard,
   OUTSIDE_SERVICES,
   SpotifyEmbed,
+  TicketEmbed,
   YouTubeVideo,
   blockInfo,
 } from '../src';
@@ -111,6 +112,32 @@ export const MapBeforeConsent: StoryObj<typeof MapCard> = {
     await expect(OUTSIDE_SERVICES.openstreetmap.hosts).toContain(
       hostOf(canvasElement.querySelector('iframe'))
     );
+  },
+};
+
+/** Luma tickets in the page name Luma before the checkout loads. */
+export const TicketBeforeConsent: StoryObj<typeof TicketEmbed> = {
+  globals: onScreen('tablet'),
+  render: () => (
+    <TicketEmbed
+      display="inline"
+      height={24}
+      title="Launch night"
+      src="evt-AbC123xyz"
+      consent={false}
+    />
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvasElement.querySelector('iframe')).toBeNull();
+    await expect(canvas.getByText(/This loads from Luma,/)).toBeVisible();
+    // The plain link works without loading anything.
+    await expect(
+      canvas.getByRole('link', { name: /Open the ticket page/ })
+    ).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Load: Tickets: Launch night' })
+    );
+    await expect(canvas.getByTitle('Tickets: Launch night')).toHaveFocus();
   },
 };
 
