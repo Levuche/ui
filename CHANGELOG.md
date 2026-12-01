@@ -4,7 +4,9 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
-## Unreleased
+## 0.9.0 (2026-12-01)
+
+Light, dark, or as the visitor's device is set.
 
 ### Added
 
@@ -21,6 +23,14 @@ scheme="light"` or `"dark"` on an auto theme shows that version alone,
   `nameColorIssue` check both versions of an auto theme, marking dark ones
   with `inDark: true` and "in dark mode" in the label. `fixContrast`,
   `fixBackground` and `fixPageBackground` fix both.
+
+### An app must change
+
+Nothing is required. Light and dark themes draw as before. Code that
+indexes `SCHEME_COLORS` with `theme.scheme` must check for `'dark'` first
+(`scheme === 'dark' ? 'dark' : 'light'`), since `scheme` can now be
+`'auto'`. To offer the device's setting, keep `scheme: 'auto'` and
+`darkColors` in the saved design and pass them in `SiteTheme`.
 
 ## 0.8.0 (2026-11-30)
 
