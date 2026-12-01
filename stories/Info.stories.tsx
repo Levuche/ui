@@ -103,7 +103,7 @@ export const Place: Story = {
     />
   ),
   play: async ({ canvas }) => {
-    const show = canvas.getByRole('button', {
+    const show = canvas.getByRole('link', {
       name: 'Show Spice Room, Fort Kochi on a map',
     });
     await expect(show).toHaveAttribute('data-action', 'map_load');
@@ -133,7 +133,7 @@ export const DarkMapWithCaption: Story = {
     const caption = canvas.getByText('Upstairs, blue door');
     await expect(caption).toBeVisible();
     await expect(getComputedStyle(caption).pointerEvents).toBe('none');
-    const show = canvas.getByRole('button', {
+    const show = canvas.getByRole('link', {
       name: 'Show Spice Room, Fort Kochi on a map',
     });
     // The caption sits inside the map's box.

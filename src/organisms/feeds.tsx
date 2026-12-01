@@ -351,6 +351,7 @@ export function LiveStatus({
                   src={twitch}
                   title={status.title ?? status.channel}
                   playLabel={words.play.replace('{channel}', status.channel)}
+                  href={status.url}
                   action="play_live"
                   consent={consent}
                   site={OUTSIDE_SERVICES.twitch.name}

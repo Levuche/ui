@@ -13,6 +13,7 @@ import { SiteDialog } from '../molecules/dialog';
 import { ItemHead, type HeadingTag } from '../molecules/item-head';
 import { ticketsFor } from '../system/embeds';
 import { editable } from '../system/edit';
+import { useHydrated } from '../system/locale';
 import { isSafeHref } from '../system/href';
 import { usePageWords } from '../system/page-words';
 import { usePreviewMode } from '../system/preview-mode';
@@ -86,6 +87,7 @@ export function TicketEmbed({
   const [open, setOpen] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const preview = usePreviewMode();
+  const hydrated = useHydrated();
   // After Load, focus moves into the checkout.
   useEffect(() => {
     if (agreed) frameRef.current?.focus();
@@ -145,42 +147,45 @@ export function TicketEmbed({
   const name = words.frame.replace('{title}', title);
   const size = { height: `${Math.min(80, Math.max(24, height))}rem` };
   const shown = consent !== false || agreed;
-  const frame = preview ? (
-    <div
-      role="img"
-      aria-label={name}
-      data-preview-placeholder=""
-      style={size}
-      className="bg-site-surface-2 text-site-text-2 rounded-block-inner flex w-full items-center justify-center"
-    >
-      <TicketIcon size={32} />
-    </div>
-  ) : shown ? (
-    <iframe
-      {...editable('src', 'link')}
-      ref={frameRef}
-      src={tickets.src}
-      title={name}
-      loading="lazy"
-      allow="payment"
-      sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
-      style={size}
-      className="bg-site-surface-2 rounded-block-inner block w-full border-0"
-    />
-  ) : (
-    <ConsentCover
-      notice={consentNotice(
-        OUTSIDE_SERVICES[tickets.service].name,
-        consentWords
-      )}
-      load={consentWords.load}
-      title={name}
-      action="tickets_load"
-      onLoad={() => setAgreed(true)}
-      style={size}
-      edit={{ load: 'consentLabels.load' }}
-    />
-  );
+  // A page that runs no script (a live levuche.page) never hydrates and
+  // allows no frames: it keeps the still picture and the link under it.
+  const frame =
+    preview || !hydrated ? (
+      <div
+        role="img"
+        aria-label={name}
+        data-preview-placeholder={preview ? '' : undefined}
+        style={size}
+        className="bg-site-surface-2 text-site-text-2 rounded-block-inner flex w-full items-center justify-center"
+      >
+        <TicketIcon size={32} />
+      </div>
+    ) : shown ? (
+      <iframe
+        {...editable('src', 'link')}
+        ref={frameRef}
+        src={tickets.src}
+        title={name}
+        loading="lazy"
+        allow="payment"
+        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+        style={size}
+        className="bg-site-surface-2 rounded-block-inner block w-full border-0"
+      />
+    ) : (
+      <ConsentCover
+        notice={consentNotice(
+          OUTSIDE_SERVICES[tickets.service].name,
+          consentWords
+        )}
+        load={consentWords.load}
+        title={name}
+        action="tickets_load"
+        onLoad={() => setAgreed(true)}
+        style={size}
+        edit={{ load: 'consentLabels.load' }}
+      />
+    );
 
   return (
     <Block

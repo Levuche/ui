@@ -784,6 +784,40 @@ values the prop takes, or a prop the block needs isn't a required setting.
 most one main link. `Editor/Settings panel` in Storybook previews any
 block's panel.
 
+### Settings as JSON Schema
+
+`settingsToJsonSchema(fields)` turns settings into a JSON Schema object that
+an AI agent, a script or a form builder reads: each field's label is its
+`title`, its help, unit, options' words and what it holds its
+`description`, `required` fields are required and nothing else is
+accepted. Fields marked `forApp` are left out. `notes` adds a line of the
+app's own to every field of a type, and `words` names a `words` field's
+keys from its set, so strict tool modes, which refuse an object of free
+keys, accept it:
+
+```tsx
+import {
+  EMBED_LABELS,
+  LOOK_SETTINGS,
+  blockInfo,
+  settingsToJsonSchema,
+} from '@levuche/ui';
+
+const block = blockInfo('spotify-embed');
+const schema = block
+  ? settingsToJsonSchema([...block.settings, ...LOOK_SETTINGS], {
+      notes: { picture: 'An address this site already holds.' },
+      words: { EMBED_LABELS },
+    })
+  : undefined;
+```
+
+It uses plain keywords only (no `$ref`, `oneOf` or `patternProperties`).
+AI apps differ in what they enforce, so the limits in it are hints: what's
+saved is still checked (`isSafeHref`, `isSafeColor`, the app's own rules for
+pictures and length). `e2e/json-schema.spec.ts` checks every block's sample
+settings fit it.
+
 ## Size presets
 
 Blocks use named sizes, never fixed pixels, so one change in `tokens.css`

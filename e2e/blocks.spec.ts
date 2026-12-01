@@ -86,9 +86,17 @@ for (const [id, expected] of Object.entries(THEMES)) {
     test('video loads YouTube only after play is pressed', async () => {
       const video = panel.getByTestId('video');
       await expect(video.locator('iframe')).toHaveCount(0);
-      await video
-        .getByRole('button', { name: 'Play: How tea came to India' })
-        .click();
+      // A link to the video on YouTube, so it works with no script; with
+      // script the press plays it here and opens no tab.
+      const play = video.getByRole('link', {
+        name: 'Play: How tea came to India',
+      });
+      await expect(play).toHaveAttribute(
+        'href',
+        'https://www.youtube.com/watch?v=M7lc1UVf-VE'
+      );
+      await play.click();
+      expect(panel.page().context().pages()).toHaveLength(1);
       const frame = video.locator('iframe');
       await expect(frame).toHaveAttribute('title', 'How tea came to India');
       await expect(frame).toHaveAttribute(
@@ -102,7 +110,7 @@ for (const [id, expected] of Object.entries(THEMES)) {
     }) => {
       const music = panel.getByTestId('music');
       await expect(music.locator('iframe')).toHaveCount(0);
-      const play = music.getByRole('button', { name: 'Play: Chai at dawn' });
+      const play = music.getByRole('link', { name: 'Play: Chai at dawn' });
       const box = await play.boundingBox();
       expect(box?.height ?? 0).toBeGreaterThanOrEqual(await tapMin(page));
       await play.click();

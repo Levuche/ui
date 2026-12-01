@@ -269,7 +269,9 @@ test('a calendar waits for the page to load, and for consent', () => {
   ).toBe('');
 });
 
-test('Luma tickets load in a frame, Eventbrite tickets are a link', () => {
+test('Luma tickets wait for the page to run, Eventbrite tickets are a link', () => {
+  // On the server, and on a live page that runs no script, the frame is a
+  // still picture with the plain link under it: such a page allows no frame.
   const luma = render(
     createElement(TicketEmbed, {
       src: 'evt-AbC123xyz',
@@ -277,11 +279,10 @@ test('Luma tickets load in a frame, Eventbrite tickets are a link', () => {
       display: 'inline',
     })
   );
-  expect(luma).toContain(
-    'src="https://luma.com/embed/event/evt-AbC123xyz/simple"'
-  );
-  expect(luma).toContain('sandbox=');
-  expect(luma).toContain('title="Tickets: Launch night"');
+  expect(luma).not.toContain('<iframe');
+  expect(luma).toContain('role="img"');
+  expect(luma).toContain('aria-label="Tickets: Launch night"');
+  expect(luma).not.toContain('data-preview-placeholder');
   expect(luma).toContain('href="https://luma.com/event/evt-AbC123xyz"');
   // In a pop-up, nothing loads until the button is pressed.
   const popup = render(
@@ -297,8 +298,11 @@ test('Luma tickets load in a frame, Eventbrite tickets are a link', () => {
       consent: false,
     })
   );
+  // Load needs script, so the notice waits for the page to run too: until
+  // then it's the same still picture and link.
   expect(asking).not.toContain('<iframe');
-  expect(asking).toContain('Luma');
+  expect(asking).toContain('role="img"');
+  expect(asking).toContain('href="https://luma.com/event/evt-AbC123xyz"');
   const eventbrite = render(
     createElement(TicketEmbed, {
       src: 'https://www.eventbrite.com/e/summer-workshop-tickets-123456789012',

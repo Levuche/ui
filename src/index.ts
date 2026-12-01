@@ -232,6 +232,12 @@ export {
   settingsPanel,
 } from './system/registry';
 export {
+  settingToJsonSchema,
+  settingsToJsonSchema,
+  type JsonSchema,
+  type JsonSchemaOptions,
+} from './system/json-schema';
+export {
   CONSENT_LABELS,
   COOKIE_KINDS,
   LOADS_NOTHING,
