@@ -260,6 +260,7 @@ export const BLOCKS = [
         label: 'Ring around the picture',
         type: 'toggle',
         default: false,
+        panel: 'style',
       },
       {
         name: 'initialsFont',
@@ -332,6 +333,8 @@ export const BLOCKS = [
         name: 'verifiedLabel',
         label: 'What screen readers say for the tick',
         type: 'text',
+        panel: 'content',
+        when: { field: 'verified', is: [true] },
       },
       {
         name: 'badge',
@@ -356,6 +359,7 @@ export const BLOCKS = [
         unit: 'seconds',
         default: 24,
         icon: 'clock',
+        when: { field: 'wordRing', filled: true },
       },
       {
         name: 'wordRingLabels',
@@ -447,7 +451,12 @@ export const BLOCKS = [
           { name: 'href', label: 'Address', type: 'link', required: true },
           { name: 'detail', label: 'Line under the title', type: 'text' },
           { name: 'image', label: 'Small picture', type: 'picture' },
-          { name: 'imageAlt', label: 'What the picture shows', type: 'text' },
+          {
+            name: 'imageAlt',
+            label: 'What the picture shows',
+            type: 'text',
+            when: { field: 'image', filled: true },
+          },
           {
             name: 'favicon',
             label: 'Site icon',
@@ -459,6 +468,7 @@ export const BLOCKS = [
             label: 'Brand colour',
             type: 'colour',
             help: 'For chips and square tiles.',
+            panel: 'style',
           },
           {
             name: 'trailing',
@@ -655,6 +665,7 @@ export const BLOCKS = [
         type: 'text',
         default: '',
         help: 'Leave empty when it only repeats the title.',
+        when: { field: 'image', filled: true },
       },
       {
         name: 'ratio',
@@ -720,6 +731,7 @@ export const BLOCKS = [
         type: 'text',
         default: '',
         help: 'Leave empty when it only repeats the title.',
+        when: { field: 'image', filled: true },
       },
       {
         name: 'favicon',
@@ -745,6 +757,7 @@ export const BLOCKS = [
         label: 'Round arrow at the end',
         type: 'toggle',
         default: true,
+        panel: 'style',
       },
       ...LINK_BEHAVIOR_SETTINGS,
     ],
@@ -786,6 +799,7 @@ export const BLOCKS = [
         type: 'text',
         default: '',
         help: 'Leave empty when it only repeats the title.',
+        when: { field: 'image', filled: true },
       },
       {
         name: 'favicon',
@@ -824,6 +838,7 @@ export const BLOCKS = [
         label: 'Brand colour',
         type: 'colour',
         help: 'Washes the tile in this colour.',
+        panel: 'style',
       },
       ...LINK_BEHAVIOR_SETTINGS,
     ],
@@ -867,6 +882,7 @@ export const BLOCKS = [
         type: 'text',
         default: '',
         help: 'Leave empty when it only repeats the title.',
+        when: { field: 'image', filled: true },
       },
       {
         name: 'favicon',
@@ -892,6 +908,7 @@ export const BLOCKS = [
         label: 'Brand colour',
         type: 'colour',
         help: 'The accent colour when unset.',
+        panel: 'style',
       },
       ...LINK_BEHAVIOR_SETTINGS,
     ],
@@ -1446,6 +1463,7 @@ export const BLOCKS = [
         type: 'text',
         help: 'As "Most popular".',
         icon: 'tag',
+        when: { field: 'featured', is: [true] },
       },
       { name: 'ribbon', label: 'Ribbon', type: 'text', icon: 'tag' },
       ...SELL_SETTINGS,
@@ -1743,6 +1761,7 @@ export const BLOCKS = [
         min: 0,
         step: 1,
         help: 'By position, from 0.',
+        panel: 'content',
       },
     ],
     appOnly: [],
@@ -2673,6 +2692,7 @@ export const BLOCKS = [
         label: 'Email subject',
         type: 'text',
         help: 'Email only.',
+        when: { field: 'channel', is: ['email'] },
       },
       {
         name: 'editable',
@@ -2692,6 +2712,7 @@ export const BLOCKS = [
         type: 'toggle',
         default: true,
         help: 'Off: the link also works without JavaScript.',
+        panel: 'more',
       },
       { name: 'buttonLabel', label: 'Words on the button', type: 'text' },
       {
@@ -2777,6 +2798,7 @@ export const BLOCKS = [
         label: 'File name',
         type: 'text',
         help: 'Left empty: the name, as "Desi Origins.vcf".',
+        panel: 'more',
       },
     ],
     appOnly: ['headingAs'],
@@ -2907,6 +2929,7 @@ export const BLOCKS = [
         type: 'text',
         help: 'A link to #this-name jumps here. Kept as small letters, numbers and hyphens, so “My Works” becomes #my-works.',
         icon: 'link',
+        panel: 'more',
       },
       {
         name: 'titleColor',
@@ -3029,6 +3052,7 @@ export const BLOCKS = [
         label: 'Draw a line across',
         type: 'toggle',
         default: false,
+        panel: 'style',
       },
     ],
     appOnly: [],
@@ -3064,6 +3088,7 @@ export const BLOCKS = [
         max: 90,
         help: 'With the longitude, puts a pin on a map.',
         icon: 'place',
+        panel: 'more',
       },
       {
         name: 'lng',
@@ -3072,6 +3097,7 @@ export const BLOCKS = [
         min: -180,
         max: 180,
         icon: 'place',
+        panel: 'more',
       },
       { name: 'showMap', label: 'Show the map', type: 'toggle', default: true },
       {
@@ -3086,12 +3112,14 @@ export const BLOCKS = [
           satellite: 'Satellite',
         },
         default: 'standard',
+        when: { field: 'showMap', is: [true] },
       },
       {
         name: 'mapCaption',
         label: 'Line over the map',
         type: 'text',
         help: 'A short line on the map’s corner, as "Upstairs, blue door".',
+        when: { field: 'showMap', is: [true] },
       },
       {
         name: 'image',
@@ -3178,6 +3206,7 @@ export const BLOCKS = [
         options: ['L', 'M', 'Q', 'H'],
         optionLabels: { L: 'A little', M: 'Some', Q: 'More', H: 'Most' },
         default: 'M',
+        panel: 'more',
       },
       { name: 'dark', label: 'Squares', type: 'colour', default: '#000000' },
       {
@@ -3196,12 +3225,14 @@ export const BLOCKS = [
         name: 'downloadLabel',
         label: 'Words on it',
         type: 'text',
+        when: { field: 'download', is: [true] },
       },
       {
         name: 'fileName',
         label: 'File name',
         type: 'text',
         default: 'qr-code',
+        panel: 'more',
       },
       {
         name: 'buttonVariant',
@@ -4883,6 +4914,7 @@ export const BLOCKS = [
         min: 0,
         step: 1,
         help: 'Written short, as 1.1K. Left empty, no count is shown.',
+        panel: 'content',
       },
       {
         name: 'verified',
@@ -4897,6 +4929,7 @@ export const BLOCKS = [
         type: 'toggle',
         default: true,
         help: 'Colour the button and the mark in the platform’s colour.',
+        panel: 'style',
       },
       {
         name: 'color',
@@ -4931,6 +4964,7 @@ export const BLOCKS = [
           message: 'Message',
         },
         help: 'Left empty, the platform’s own word.',
+        panel: 'content',
       },
       {
         name: 'buttonLabel',

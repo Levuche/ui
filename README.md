@@ -768,6 +768,22 @@ optional `help` line, a `type` and a `default`, and may be:
 - `icon`: one of `SETTING_ICONS`, when the type's own (`settingIcon(field)`)
   says less, as `person` for a name or `mail` for an email address
 
+Four optional hints are for people's editors only. `settingsToJsonSchema`
+doesn't write them, so what an agent is told stays the same, and
+`fitsSetting`, `settingDefaults` and component links ignore them. Left out,
+the editor decides from the field's type.
+
+- `panel`: the tab it goes in, one of `SETTING_PANELS` (`content`,
+  `style`, `more`)
+- `when`: show it only when a field beside it is one of `is`, or, with
+  `filled: true`, isn't blank, as
+  `{ field: 'verified', is: [true] }`. `../name` names a field beside its
+  group.
+- `control`: a drawing the editor may use, one of `SETTING_CONTROLS`
+  (`segments`, `swatches`, `tiles`, `menu`, `slider`, `chips`)
+- `optionIcons`: an icon from `SETTING_ICONS` for each option of a choice,
+  by `String(value)`, as `align-start` for Start
+
 The types are `text`, `longText`, `link`, `toggle`, `choice` (`options`, with
 `multiple` for a list of them), `number` (`min`, `max`, `step`, `unit`),
 `colour`, `dateTime`, `picture`, `list` (items made of `fields`, or plain
@@ -782,7 +798,9 @@ typed, and `settingDefaults(fields)` gives a new block's starting values.
 typecheck` fails, naming the block and prop, when a prop is in neither
 `settings` nor `appOnly`, a setting names a prop the block doesn't take, a
 field's type doesn't fit its prop, a choice's options aren't exactly the
-values the prop takes, or a prop the block needs isn't a required setting.
+values the prop takes, a prop the block needs isn't a required setting, or
+a `when` hint names a field that isn't beside it or a value that field
+can't take.
 `e2e/settings.spec.ts` checks the rest: unique names, options, defaults, at
 most one main link. `Editor/Settings panel` in Storybook previews any
 block's panel.

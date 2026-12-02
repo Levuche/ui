@@ -4,6 +4,24 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## Unreleased
+
+### Added
+
+- Editor hints on any setting, for people's editors only: `panel` (the
+  tab it goes in: content, style or more), `when` (show it only when a
+  field beside it has one of some values, or is filled), `control` (a
+  drawing the editor may use) and `optionIcons` (an icon per option).
+  `SETTING_PANELS`, `SETTING_CONTROLS` and the types `SettingPanel`,
+  `SettingControl` and `SettingWhen` are exported, and `SETTING_ICONS`
+  gains `align-start`, `align-center`, `align-end`, `tablet` and
+  `desktop`. The look, link behaviour and the editor's sections carry
+  them. `settingsToJsonSchema` doesn't write them, so what an agent is
+  told a block takes is the same; `fitsSetting`, `settingDefaults` and
+  component links ignore them. Nothing to change in an app.
+- `npm run typecheck` fails on a `when` hint that names a field not
+  beside it, or a value that field can't take.
+
 ## 0.11.0 (2026-12-02)
 
 Component links you can copy from the gallery and paste into the editor,
