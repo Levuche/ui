@@ -141,7 +141,12 @@ inside don't inherit it. Plain blocks show it; cards keep their fill. A
 picture is `background-attachment: fixed` except on touch. Check words on
 it with `pageBackgroundIssues` / `fixPageBackground` (plain-tone text, as
 `backgroundIssues`; a glow at its strongest point). Stories:
-`System/Page backgrounds`.
+`System/Page backgrounds`. A gradient's `strength` (10–100, 100 if left
+out, so `cleanBackground` always returns it) mixes each stop into the fill
+(`--block-fill`, or `--site-bg` for the page) with `color-mix`; the checks
+mix the same way and suggest the strongest one that reads, so
+`fixBackground` / `fixPageBackground` soften a gradient through the accent
+rather than leave it unreadable.
 
 ## Editing in place
 

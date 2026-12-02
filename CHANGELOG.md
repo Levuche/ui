@@ -4,6 +4,28 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## Unreleased
+
+### Added
+
+- A gradient's `strength`: how much of each colour shows over the block's
+  fill, or the page's colour for the page's own gradient, from 10 to 100
+  percent (100 if left out, as before). A block's Background settings have
+  it as Gradient strength. `MIN_GRADIENT_STRENGTH` is exported.
+
+### Changed
+
+- `backgroundIssues` and `pageBackgroundIssues` suggest a softer gradient
+  when words can't be read on one of its colours, so `fixBackground` and
+  `fixPageBackground` now soften a gradient through the accent or band
+  instead of leaving it unchanged.
+
+### An app must change
+
+- `cleanBackground` and `cleanPageBackground` now always return a
+  gradient's `strength` (100 when it was left out). Code or tests that
+  compare a cleaned gradient field by field must expect it.
+
 ## 0.10.0 (2026-12-02)
 
 Players that work on a page with no script, and block settings as JSON

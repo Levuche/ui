@@ -162,3 +162,37 @@ export const PictureTooFaint: Story = {
     );
   },
 };
+
+/**
+ * A gradient into the accent is too strong to read words on, so the check
+ * suggests the strongest softer one that passes: each colour mixed into the
+ * page's colour.
+ */
+export const AccentGradientSoftened: Story = {
+  render: () => {
+    const fixed = fixPageBackground({
+      background: { type: 'gradient', stops: ['bg', 'accent'], angle: 160 },
+    });
+    return (
+      <Page
+        label="A soft gradient into the accent"
+        theme={{ background: fixed }}
+      />
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const theme: SiteTheme = {
+      background: { type: 'gradient', stops: ['bg', 'accent'], angle: 160 },
+    };
+    await expect(pageBackgroundIssues(theme).length).toBeGreaterThan(0);
+    const fixed = fixPageBackground(theme);
+    await expect(fixed).toMatchObject({ type: 'gradient', angle: 160 });
+    await expect(pageBackgroundIssues({ ...theme, background: fixed })).toEqual(
+      []
+    );
+    const page = canvasElement.querySelector<HTMLElement>('[data-page]')!;
+    await expect(page.style.getPropertyValue('--page-gradient')).toContain(
+      'color-mix'
+    );
+  },
+};

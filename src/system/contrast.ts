@@ -1,6 +1,7 @@
 import {
   cleanBackground,
   cleanPageBackground,
+  MIN_GRADIENT_STRENGTH,
   type BackgroundFill,
   type BackgroundInk,
   type BlockBackground,
@@ -425,14 +426,34 @@ function oneBackgroundIssues(
   const issues: BackgroundIssue[] = [];
 
   if (clean.type === 'gradient') {
-    for (const stop of new Set(clean.stops)) {
+    // Each colour as drawn: mixed into the fill when the gradient is softer.
+    const colorAt = (stop: BackgroundFill, strength: number) =>
+      strength < 100
+        ? mix(block.color(stop), strength / 100, block.fill)
+        : block.color(stop);
+    const stops = [...new Set(clean.stops)];
+    const passes = (strength: number) =>
+      stops.every((stop) =>
+        block.texts.every(
+          ([, text]) => contrast(text, colorAt(stop, strength)) >= TEXT_CONTRAST
+        )
+      );
+    // The strongest gradient words can be read on, no stronger than now.
+    const value = Array.from(
+      { length: clean.strength - MIN_GRADIENT_STRENGTH + 1 },
+      (_, i) => clean.strength - i
+    ).find(passes);
+    for (const stop of stops) {
       for (const [label, text] of block.texts) {
-        const ratio = contrast(text, block.color(stop));
+        const ratio = contrast(text, colorAt(stop, clean.strength));
         if (ratio >= TEXT_CONTRAST) continue;
         issues.push({
           label: `${label} on the gradient's ${FILL_NAMES[stop]} colour`,
           ratio: round(ratio),
           needed: TEXT_CONTRAST,
+          ...(value === undefined
+            ? {}
+            : { suggestion: { ...clean, strength: value } }),
         });
       }
     }

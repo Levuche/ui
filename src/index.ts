@@ -110,6 +110,7 @@ export {
   MAX_GLOW_STRENGTH,
   MAX_PATTERN_OPACITY,
   MIN_DIM,
+  MIN_GRADIENT_STRENGTH,
   PAGE_BACKGROUND_TYPES,
   backgroundProps,
   cleanBackground,
