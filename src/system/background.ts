@@ -60,12 +60,17 @@ export type BackgroundPosition = (typeof BACKGROUND_POSITIONS)[number];
  * A gradient through two or three of the theme's colours. `angle` is in
  * degrees (135, from the top left, if left out). `move` lets it drift across
  * once, in under five seconds, never for visitors who ask their device for less motion.
+ * `strength` is how much of each colour shows over the block's fill (the
+ * page's colour, for the page), in percent: 100 if left out, and never less
+ * than 10. A softer gradient keeps words readable on a strong colour, such
+ * as the accent; backgroundIssues suggests one.
  */
 export type GradientBackground = {
   type: 'gradient';
   stops: BackgroundFill[];
   angle?: number;
   move?: boolean;
+  strength?: number;
 };
 
 /**
@@ -110,6 +115,7 @@ export type CleanBackground =
   | Required<ImageBackground>;
 
 export const DEFAULT_ANGLE = 135;
+export const MIN_GRADIENT_STRENGTH = 10;
 export const DEFAULT_PATTERN_OPACITY = 12;
 export const MAX_PATTERN_OPACITY = 30;
 export const DEFAULT_DIM = 80;
@@ -157,6 +163,7 @@ export function cleanBackground(
       stops,
       angle: within(background.angle, 0, 360, DEFAULT_ANGLE),
       move: background.move === true,
+      strength: within(background.strength, MIN_GRADIENT_STRENGTH, 100, 100),
     };
   }
   if (background.type === 'pattern') {
@@ -195,6 +202,19 @@ export type BackgroundProps = {
 };
 
 /**
+ * A clean gradient as CSS: each colour by its theme variable, mixed into
+ * `fill` when the gradient is softer than full strength.
+ */
+function gradientCss(clean: Required<GradientBackground>, fill: string) {
+  const stops = clean.stops.map((stop) =>
+    clean.strength < 100
+      ? `color-mix(in oklab, var(${SITE_VARS[stop]}) ${clean.strength}%, var(${fill}))`
+      : `var(${SITE_VARS[stop]})`
+  );
+  return `linear-gradient(${clean.angle}deg, ${stops.join(', ')})`;
+}
+
+/**
  * The data attributes and CSS variables that draw a background (see
  * tokens.css). Every value is a theme variable, a number or a checked
  * address, never text a creator typed.
@@ -205,10 +225,9 @@ export function backgroundProps(
   const clean = cleanBackground(background);
   if (!clean) return { style: {} };
   if (clean.type === 'gradient') {
-    const stops = clean.stops.map((stop) => `var(${SITE_VARS[stop]})`);
     return {
       style: {
-        '--block-gradient': `linear-gradient(${clean.angle}deg, ${stops.join(', ')})`,
+        '--block-gradient': gradientCss(clean, '--block-fill'),
       },
       'data-background': 'gradient',
       ...(clean.move ? { 'data-background-move': 'true' as const } : {}),
@@ -344,10 +363,9 @@ export function pageBackgroundProps(
     };
   }
   if (clean.type === 'gradient') {
-    const stops = clean.stops.map((stop) => `var(${SITE_VARS[stop]})`);
     return {
       style: {
-        '--page-gradient': `linear-gradient(${clean.angle}deg, ${stops.join(', ')})`,
+        '--page-gradient': gradientCss(clean, '--site-bg'),
       },
       'data-page-background': 'gradient',
       ...(clean.move ? { 'data-page-background-move': 'true' as const } : {}),

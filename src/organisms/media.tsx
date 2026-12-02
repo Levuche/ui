@@ -133,6 +133,10 @@ export function YouTubeVideo({
   const id = youtubeId(video);
   if (!id) return null;
   const from = start && start > 0 ? `&start=${Math.floor(start)}` : '';
+  // The video on YouTube itself, for a page that runs no script.
+  const watch = vertical
+    ? `https://www.youtube.com/shorts/${id}`
+    : `https://www.youtube.com/watch?v=${id}${start && start > 0 ? `&t=${Math.floor(start)}` : ''}`;
   return (
     <Block name="youtube-video" defaults={{ tone: 'plain' }} {...root}>
       {/* The cover picture, or YouTube's own when it's left empty. */}
@@ -147,6 +151,7 @@ export function YouTubeVideo({
               : poster
           }
           ratio={vertical ? 'vertical' : 'video'}
+          href={watch}
           consent={consent}
           site={OUTSIDE_SERVICES.youtube.name}
           consentLabels={consentLabels}

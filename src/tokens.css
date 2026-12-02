@@ -54,6 +54,50 @@
 }
 
 /*
+ * scheme 'auto': the version the visitor's device asks for. A creator's
+ * colours for each come in as --site-light-* and --site-dark-* (see
+ * siteThemeStyle); the scheme's own fill any gaps.
+ */
+[data-site='auto'] {
+  --site-bg: var(--site-light-bg, #ffffff);
+  --site-surface: var(--site-light-surface, #fff4ec);
+  --site-surface-2: var(--site-light-surface-2, #ffe6d4);
+  --site-border: var(--site-light-border, #f1dfd2);
+  --site-text: var(--site-light-text, #1a1325);
+  --site-text-2: var(--site-light-text-2, #4b4458);
+  --site-link: var(--site-light-link, #9a3412);
+  --site-accent: var(--site-light-accent, #c2410c);
+  --site-on-accent: var(--site-light-on-accent, #ffffff);
+  --site-band: var(--site-light-band, #c2410c);
+  --site-on-band: var(--site-light-on-band, #ffffff);
+  --site-notice: #fff4dc;
+  --site-on-notice: #3d2a00;
+  --site-danger: #b91c1c;
+  --site-danger-bg: #fef2f2;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  [data-site='auto'] {
+    --site-bg: var(--site-dark-bg, #0f1020);
+    --site-surface: var(--site-dark-surface, #1b1c33);
+    --site-surface-2: var(--site-dark-surface-2, #2a2b4a);
+    --site-border: var(--site-dark-border, #23244a);
+    --site-text: var(--site-dark-text, #f4f4f8);
+    --site-text-2: var(--site-dark-text-2, #c2c3d8);
+    --site-link: var(--site-dark-link, #ffb27a);
+    --site-accent: var(--site-dark-accent, #ff8a3d);
+    --site-on-accent: var(--site-dark-on-accent, #0f1020);
+    --site-band: var(--site-dark-band, #ff8a3d);
+    --site-on-band: var(--site-dark-on-band, #0f1020);
+    --site-notice: #fff4dc;
+    --site-on-notice: #3d2a00;
+    --site-danger: #fca5a5;
+    --site-danger-bg: #2a1220;
+    color-scheme: dark;
+  }
+}
+
+/*
  * Size presets, so blocks (and any app that imports this file) say
  * min-h-control-md or max-w-site instead of a fixed pixel size. Type and
  * spacing use Tailwind's own presets (text-sm, text-base, p-3, size-13).

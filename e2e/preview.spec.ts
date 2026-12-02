@@ -137,7 +137,11 @@ test('a booking page shows a still placeholder in preview', () => {
     title: 'Origin story review',
     display: 'inline',
   });
-  expect(render(booking, false)).toContain('<iframe');
+  // Live, it waits for the page to run script, as a page that runs none
+  // allows no frame: the still picture without the preview mark.
+  const live = render(booking, false);
+  expect(live).not.toContain('<iframe');
+  expect(live).not.toContain('data-preview-placeholder');
   const html = render(booking, true);
   expect(html).not.toContain('<iframe');
   expect(html).toMatch(

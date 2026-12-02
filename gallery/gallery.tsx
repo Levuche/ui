@@ -47,6 +47,7 @@ import {
   TextStrip,
   VideoIcon,
   YouTubeVideo,
+  lookTheme,
   type SiteTheme,
 } from '../src';
 import {
@@ -63,6 +64,11 @@ const NOW = Date.UTC(2026, 11, 1, 9, 0, 0);
 const THEMES: { id: string; title: string; theme: SiteTheme }[] = [
   { id: 'light', title: 'Light', theme: { scheme: 'light' } },
   { id: 'dark', title: 'Dark', theme: { scheme: 'dark' } },
+  {
+    id: 'auto',
+    title: 'Light or dark, as the device is set',
+    theme: lookTheme('clean', 'auto'),
+  },
   {
     id: 'custom',
     title: 'A creator’s own theme',

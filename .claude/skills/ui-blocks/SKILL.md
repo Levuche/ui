@@ -30,6 +30,20 @@ up"). Public API `src/index.ts`; `src/tokens.css`; gallery `gallery/` (e2e),
   missing from settings/appOnly, a field type doesn't fit, or choice options
   differ from the prop's union. Read the `never` message: it names
   `Block.prop` and why.
+- `settingsToJsonSchema(fields, { notes, words })` is what an agent is told
+  a block takes: plain keywords only (no `$ref`, `oneOf`,
+  `patternProperties`), `additionalProperties: false`, `forApp` left out.
+  Pass `words` (`{ EMBED_LABELS, ... }`) or a `words` field is an object of
+  free keys, which strict tool modes refuse. A new setting type needs a
+  case in `src/system/json-schema.ts`; `e2e/json-schema.spec.ts` checks
+  every block's samples fit.
+- Component links (`src/system/component-link.ts`): the public gallery on
+  levuche.com writes `<origin>/components/<id>?settings=<base64url JSON>`
+  with `componentLink`, and the app's paste-a-link reads it with
+  `readComponentLink(text, origins)`. Reading drops settings the block
+  lacks, values that don't fit and every picture (even inside list items),
+  so a pasted link never brings a stranger's picture. Keep the address
+  shape stable: links people already copied must keep working.
 
 ## The rules every block follows
 
@@ -58,7 +72,14 @@ up"). Public API `src/index.ts`; `src/tokens.css`; gallery `gallery/` (e2e),
 9. Privacy note per entry (`LOADS_NOTHING`, `SERVER_FETCHED`,
    `SENDS_ON_SUBMIT`, or services + cookies + reason). Anything loading
    another site lists the service and takes `consent`; players load only on
-   press.
+   press. A player's button must work with no script (a live levuche.page
+   runs none): give `PlayFrame` an `href` to the thing at the other site,
+   and `hrefEdit` (as `'url'`) when that address is the creator's own
+   setting, or the edit-in-place test finds the link unmarked. A host that
+   is only ever a link (like `www.youtube.com/watch`) goes in
+   `LINK_ONLY_HOSTS` in `e2e/privacy.spec.ts`; a setting that shows only
+   once the page runs (a consent cover's `consentLabels`) goes in
+   `BROWSER_ONLY` with the story that tests it.
 10. Accessibility note per entry, matching behaviour.
 11. Blocks never fetch: live data comes in as `LiveProps` from the app.
 12. A blank field takes no space (owner, 30 Nov 2026). Show an optional
@@ -94,6 +115,28 @@ Controls `min-h-control` 44/48, `-md` 48/52, `-lg` 52/56 (same names as
 kit; change both). `src/system/cn.ts` must know every custom utility.
 Theme: `SiteTheme`, `isSafeColor`, `contrastIssues`, `fixContrast`; looks
 `SITE_LOOKS`; languages en, hi, es, de, fr, pt; RTL via logical start/end.
+
+Light, dark or the device (`SiteTheme.scheme`, `SITE_SCHEMES`): `auto`
+draws `data-site="auto"`; `colors` are the light version's and `darkColors`
+the dark's. `siteThemeStyle` writes them as `--site-light-*` and
+`--site-dark-*` (never `--site-*`, which inline would beat the media query),
+and tokens.css picks one under `prefers-color-scheme`, falling back to the
+scheme's own colours (e2e/contrast.spec.ts keeps those in step). Never
+style a block on `[data-site='dark']`: an auto page in dark is
+`data-site="auto"`; read the `--site-*` variables instead. `schemeTheme(theme,
+'light' | 'dark')` gives one version; `CreatorTheme scheme="dark"` on an auto
+theme draws that version alone (an editor's preview). Every check
+(`contrastIssues`, `backgroundIssues`, `pageBackgroundIssues`,
+`nameColorIssue`) looks at both versions and marks dark ones `inDark` and
+"in dark mode"; `fixContrast` fixes each version's colours, the background
+fixes go light then dark. Each look has `versions: { light, dark }`, and
+`lookTheme(name, scheme)` builds it in any scheme; e2e/looks.spec.ts checks
+every version passes. Index `SCHEME_COLORS` with `scheme === 'dark' ?
+'dark' : 'light'`, never `scheme` itself. The gallery's `panel-auto` and
+e2e/scheme.spec.ts check the switch in a real browser
+(`page.emulateMedia({ colorScheme })`); there's no browser locally. The
+gallery's built CSS writes `#ffffff` as `#fff`, so a browser test reads a
+token from tokens.css as the colour drawn (`backgroundColor`), not as text.
 Grid: `SiteGrid` 10 columns, tablet ≥42rem, desktop ≥56rem measured on the
 page.
 
@@ -105,7 +148,12 @@ inside don't inherit it. Plain blocks show it; cards keep their fill. A
 picture is `background-attachment: fixed` except on touch. Check words on
 it with `pageBackgroundIssues` / `fixPageBackground` (plain-tone text, as
 `backgroundIssues`; a glow at its strongest point). Stories:
-`System/Page backgrounds`.
+`System/Page backgrounds`. A gradient's `strength` (10–100, 100 if left
+out, so `cleanBackground` always returns it) mixes each stop into the fill
+(`--block-fill`, or `--site-bg` for the page) with `color-mix`; the checks
+mix the same way and suggest the strongest one that reads, so
+`fixBackground` / `fixPageBackground` soften a gradient through the accent
+rather than leave it unreadable.
 
 ## Editing in place
 
@@ -128,6 +176,10 @@ kind)` (`text`, `longText` typed in place; `link`, `picture`, `setting`
   them sections. Code, ids and comments keep "block". Check with
   `grep -rnE "'[^']*\bblocks?\b[^']*'" src/system/registry.ts src/system/settings.ts src/system/block-frame.tsx`;
   ids and comments in what it finds are fine.
+- A short extra beside a heading's words (the profile's badge) is a small
+  pill (`text-xs`, `bg-site-surface-2`, `rounded-full`) in a `flex-wrap`
+  heading, never words at the heading's size: at that size a longer badge
+  squeezed the name onto several lines (gallery, 2 Dec 2026).
 
 ## Checking
 

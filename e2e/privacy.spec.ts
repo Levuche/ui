@@ -41,8 +41,12 @@ function regions(source: string) {
 const FILES = readdirSync(ORGANISMS).filter((f) => f.endsWith('.tsx'));
 const ALL_REGIONS = FILES.flatMap((file) => regions(code(file)));
 
-/** Hosts a block links to, which open only when a visitor follows them. */
-const LINK_ONLY_HOSTS = ['www.google.com'];
+/**
+ * Hosts a block links to, which open only when a visitor follows them:
+ * Google Maps directions, and a YouTube video's own page, which the play
+ * button opens on a page that runs no script.
+ */
+const LINK_ONLY_HOSTS = ['www.google.com', 'www.youtube.com'];
 
 const hostService = (host: string) =>
   OUTSIDE_SERVICE_IDS.find((id) =>

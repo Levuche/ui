@@ -58,13 +58,30 @@ export const SITE_HOVERS = ['lift', 'tint', 'zoom', 'glow', 'none'] as const;
 export type SiteHover = (typeof SITE_HOVERS)[number];
 
 /**
- * A creator's theme, as chosen in the page editor: light or dark, their own
- * colours, corner and button shapes, and font. Saved with the page and passed
- * to <CreatorTheme>.
+ * Light, dark, or `auto`: whichever the visitor's device is set to, with a
+ * version of the page for each (SiteTheme.darkColors).
+ */
+export const SITE_SCHEMES = ['light', 'dark', 'auto'] as const;
+export type SiteScheme = (typeof SITE_SCHEMES)[number];
+
+/**
+ * A creator's theme, as chosen in the page editor: light, dark or the
+ * visitor's device, their own colours, corner and button shapes, and font.
+ * Saved with the page and passed to <CreatorTheme>.
  */
 export type SiteTheme = {
-  scheme?: 'light' | 'dark';
+  scheme?: SiteScheme;
+  /**
+   * The page's colours. With scheme `auto`, these are the light version's,
+   * and darkColors the dark version's.
+   */
   colors?: SiteColors;
+  /**
+   * With scheme `auto`, the colours visitors see when their device is set to
+   * dark. Ignored for light and dark. Each is optional; the dark scheme
+   * fills gaps.
+   */
+  darkColors?: SiteColors;
   corners?: SiteCorners;
   buttonShape?: SiteButtonShape;
   /** A CSS font-family list, such as "'Sora', sans-serif". */
@@ -134,14 +151,51 @@ export function isSafeFont(value: string) {
   return /^[\w\s"',-]{1,200}$/.test(value);
 }
 
-/** The CSS variables for a theme, for a style attribute. */
-export function siteThemeStyle(theme: SiteTheme = {}): CSSProperties {
-  const style: Record<string, string> = {};
-  for (const [key, value] of Object.entries(theme.colors ?? {})) {
+/**
+ * One version of a theme: for scheme `auto`, the light or the dark one, with
+ * that version's colours as `colors`. A light or dark theme has only one
+ * version, so it comes back as it is. Contrast checks and an editor's
+ * preview of each version use it.
+ */
+export function schemeTheme(
+  theme: SiteTheme,
+  scheme: 'light' | 'dark'
+): SiteTheme {
+  if (theme.scheme !== 'auto') return theme;
+  const version: SiteTheme = { ...theme, scheme };
+  delete version.darkColors;
+  delete version.colors;
+  const colors = scheme === 'dark' ? theme.darkColors : theme.colors;
+  if (colors) version.colors = colors;
+  return version;
+}
+
+/** A theme's colours as CSS variables, `--site-<prefix>bg` and so on. */
+function colorVars(
+  style: Record<string, string>,
+  colors: SiteColors | undefined,
+  prefix: '' | 'light-' | 'dark-'
+) {
+  for (const [key, value] of Object.entries(colors ?? {})) {
     const name = COLOR_VARS[key as keyof SiteColors];
     if (name && typeof value === 'string' && isSafeColor(value)) {
-      style[name] = value.trim();
+      style[name.replace('--site-', `--site-${prefix}`)] = value.trim();
     }
+  }
+}
+
+/**
+ * The CSS variables for a theme, for a style attribute. For scheme `auto`,
+ * each version's colours go in --site-light-* and --site-dark-*, and
+ * tokens.css picks one by the visitor's device.
+ */
+export function siteThemeStyle(theme: SiteTheme = {}): CSSProperties {
+  const style: Record<string, string> = {};
+  if (theme.scheme === 'auto') {
+    colorVars(style, theme.colors, 'light-');
+    colorVars(style, theme.darkColors, 'dark-');
+  } else {
+    colorVars(style, theme.colors, '');
   }
   if (theme.corners && CORNERS[theme.corners]) {
     style['--site-radius'] = CORNERS[theme.corners];
@@ -178,8 +232,8 @@ export function siteThemeAttributes(theme: SiteTheme = {}) {
 }
 
 /**
- * Applies a creator's theme to everything inside: the scheme (light or dark)
- * and any colours, shapes, card style, hover, font and page background they
+ * Applies a creator's theme to everything inside: the scheme (light, dark,
+ * or the visitor's device for `auto`) and any colours, shapes, card style, hover, font and page background they
  * chose. Every page
  * block reads only these --site-* variables and data attributes.
  *
@@ -198,25 +252,31 @@ export function CreatorTheme({
   ...props
 }: HTMLAttributes<HTMLDivElement> & {
   theme?: SiteTheme;
-  /** Shorthand for theme.scheme. */
-  scheme?: 'light' | 'dark';
+  /**
+   * Shorthand for theme.scheme. For a theme with scheme `auto`, `light` or
+   * `dark` shows that version alone, as an editor's preview does.
+   */
+  scheme?: SiteScheme;
   /**
    * The words blocks write themselves, from loadPageWords or a WORDS_* set,
    * or only some of them. A block's own `labels` win over these.
    */
   words?: PageWordsInput;
 }) {
+  const wanted = scheme ?? theme?.scheme ?? 'light';
+  // A version of an auto theme, or the theme as it is.
+  const drawn = theme && wanted !== 'auto' ? schemeTheme(theme, wanted) : theme;
   const language = safeLanguage(theme?.language);
   const page: PageSettings | null =
     language || words ? { language, words } : null;
   if (page) rememberPage(page);
   return (
     <div
-      data-site={scheme ?? theme?.scheme ?? 'light'}
+      data-site={SITE_SCHEMES.includes(wanted) ? wanted : 'light'}
       className={cn('bg-site-bg text-site-text', className)}
-      style={{ ...siteThemeStyle(theme), ...style }}
+      style={{ ...siteThemeStyle(drawn), ...style }}
       lang={language}
-      {...siteThemeAttributes(theme)}
+      {...siteThemeAttributes(drawn)}
       {...props}
     >
       {page ? <PageProvider value={page}>{children}</PageProvider> : children}

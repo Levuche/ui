@@ -183,41 +183,44 @@ export function BookingEmbed({
 
   const pageHeight = { height: `${Math.min(80, Math.max(24, height))}rem` };
   const shown = consent !== false || agreed;
-  const frame = preview ? (
-    <div
-      role="img"
-      aria-label={words.frame.replace('{title}', title)}
-      data-preview-placeholder=""
-      style={pageHeight}
-      className="bg-site-surface-2 text-site-text-2 rounded-block-inner flex w-full items-center justify-center"
-    >
-      <CalendarIcon size={32} />
-    </div>
-  ) : shown ? (
-    <iframe
-      {...editable('src', 'link')}
-      ref={frameRef}
-      src={src}
-      title={words.frame.replace('{title}', title)}
-      loading="lazy"
-      sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
-      style={pageHeight}
-      className="bg-site-surface-2 rounded-block-inner block w-full border-0"
-    />
-  ) : (
-    <ConsentCover
-      notice={consentNotice(
-        siteName(src) ?? OUTSIDE_SERVICES.booking.name,
-        consentWords
-      )}
-      load={consentWords.load}
-      title={words.frame.replace('{title}', title)}
-      action="booking_load"
-      onLoad={() => setAgreed(true)}
-      style={pageHeight}
-      edit={{ load: 'consentLabels.load' }}
-    />
-  );
+  // A page that runs no script (a live levuche.page) never hydrates and
+  // allows no frames: it keeps the still picture and the link under it.
+  const frame =
+    preview || !hydrated ? (
+      <div
+        role="img"
+        aria-label={words.frame.replace('{title}', title)}
+        data-preview-placeholder={preview ? '' : undefined}
+        style={pageHeight}
+        className="bg-site-surface-2 text-site-text-2 rounded-block-inner flex w-full items-center justify-center"
+      >
+        <CalendarIcon size={32} />
+      </div>
+    ) : shown ? (
+      <iframe
+        {...editable('src', 'link')}
+        ref={frameRef}
+        src={src}
+        title={words.frame.replace('{title}', title)}
+        loading="lazy"
+        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+        style={pageHeight}
+        className="bg-site-surface-2 rounded-block-inner block w-full border-0"
+      />
+    ) : (
+      <ConsentCover
+        notice={consentNotice(
+          siteName(src) ?? OUTSIDE_SERVICES.booking.name,
+          consentWords
+        )}
+        load={consentWords.load}
+        title={words.frame.replace('{title}', title)}
+        action="booking_load"
+        onLoad={() => setAgreed(true)}
+        style={pageHeight}
+        edit={{ load: 'consentLabels.load' }}
+      />
+    );
   const fallback = (
     <SiteLinkButton
       {...editable('src', 'link')}

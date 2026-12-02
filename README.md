@@ -55,7 +55,7 @@ Install a released version straight from GitHub (no npm account or token
 needed):
 
 ```bash
-npm install github:Levuche/ui#v0.8.0
+npm install github:Levuche/ui#v0.11.0
 ```
 
 The package ships TypeScript source. In a Next.js app:
@@ -130,7 +130,9 @@ contrastIssues({ colors: { accent: '#fbbf24', onAccent: '#ffffff' } });
 
 Every block reads only `--site-*` CSS variables. `<CreatorTheme>` sets them:
 
-- `scheme`: `light` or `dark`, the sample creator's base colours.
+- `scheme`: `light` or `dark`, the sample creator's base colours, or
+  `auto` for whichever the visitor's device is set to, with `colors` as the
+  light version and `darkColors` as the dark one.
 - `colors`: any of `bg`, `surface`, `surface2`, `border`, `text`, `text2`,
   `link`, `accent`, `onAccent`, `band`, `onBand`. Only plain colour values
   (hex, `rgb()`, `hsl()`, `oklch()`) are used; anything else is dropped, since
@@ -781,6 +783,68 @@ values the prop takes, or a prop the block needs isn't a required setting.
 `e2e/settings.spec.ts` checks the rest: unique names, options, defaults, at
 most one main link. `Editor/Settings panel` in Storybook previews any
 block's panel.
+
+### Settings as JSON Schema
+
+`settingsToJsonSchema(fields)` turns settings into a JSON Schema object that
+an AI agent, a script or a form builder reads: each field's label is its
+`title`, its help, unit, options' words and what it holds its
+`description`, `required` fields are required and nothing else is
+accepted. Fields marked `forApp` are left out. `notes` adds a line of the
+app's own to every field of a type, and `words` names a `words` field's
+keys from its set, so strict tool modes, which refuse an object of free
+keys, accept it:
+
+```tsx
+import {
+  EMBED_LABELS,
+  LOOK_SETTINGS,
+  blockInfo,
+  settingsToJsonSchema,
+} from '@levuche/ui';
+
+const block = blockInfo('spotify-embed');
+const schema = block
+  ? settingsToJsonSchema([...block.settings, ...LOOK_SETTINGS], {
+      notes: { picture: 'An address this site already holds.' },
+      words: { EMBED_LABELS },
+    })
+  : undefined;
+```
+
+It uses plain keywords only (no `$ref`, `oneOf` or `patternProperties`).
+AI apps differ in what they enforce, so the limits in it are hints: what's
+saved is still checked (`isSafeHref`, `isSafeColor`, the app's own rules for
+pictures and length). `e2e/json-schema.spec.ts` checks every block's sample
+settings fit it.
+
+### Component links
+
+A component link is one block and its settings as an address, so a
+component in Levuche's public gallery (levuche.com/components) can be
+copied and pasted into the page editor, which adds that block as shown.
+`componentLink` writes one, `readComponentLink` reads one back:
+
+```tsx
+import { componentLink, readComponentLink } from '@levuche/ui';
+
+const link = componentLink('https://levuche.com', 'creator-header', {
+  name: 'Asha Rao',
+  layout: 'row',
+});
+// https://levuche.com/components/creator-header?settings=eyJuYW1lIjoi…
+
+readComponentLink(link, ['https://levuche.com']);
+// { id: 'creator-header', settings: { name: 'Asha Rao', layout: 'row' } }
+```
+
+The settings are base64url JSON in `?settings=`, and the address still
+opens the block's gallery page in a browser. Reading keeps only the
+block's own settings and `LOOK_SETTINGS` whose values pass `fitsSetting`,
+and leaves every picture out (a creator adds their own, and a pasted link
+can't put a stranger's picture on a page). Only the origins passed count,
+and anything longer than `MAX_COMPONENT_LINK_LENGTH` is not a link.
+`e2e/component-link.spec.ts` covers it.
 
 ## Size presets
 

@@ -4,7 +4,91 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
-## Unreleased
+## 0.11.0 (2026-12-02)
+
+Component links you can copy from the gallery and paste into the editor,
+and softer gradients.
+
+### Added
+
+- Component links: `componentLink` writes a block and its settings as an
+  address on the public gallery (`<origin>/components/<id>?settings=…`),
+  and `readComponentLink` reads one back for the page editor, keeping only
+  the block's own and look settings whose values fit, and never a picture.
+  Also `COMPONENT_LINK_PATH`, `COMPONENT_LINK_PARAM` and
+  `MAX_COMPONENT_LINK_LENGTH`.
+- A gradient's `strength`: how much of each colour shows over the block's
+  fill, or the page's colour for the page's own gradient, from 10 to 100
+  percent (100 if left out, as before). A block's Background settings have
+  it as Gradient strength. `MIN_GRADIENT_STRENGTH` is exported.
+
+### Changed
+
+- `backgroundIssues` and `pageBackgroundIssues` suggest a softer gradient
+  when words can't be read on one of its colours, so `fixBackground` and
+  `fixPageBackground` now soften a gradient through the accent or band
+  instead of leaving it unchanged.
+
+### An app must change
+
+- `cleanBackground` and `cleanPageBackground` now always return a
+  gradient's `strength` (100 when it was left out). Code or tests that
+  compare a cleaned gradient field by field must expect it.
+
+## 0.10.0 (2026-12-02)
+
+Players that work on a page with no script, and block settings as JSON
+Schema.
+
+### Fixed
+
+- A player's play button works on a page that runs no script, such as a
+  live levuche.page: it's a link to the song, video, map or stream at the
+  other site, and with script the press still plays it in the page. In the
+  editor's preview it stays a still button. `PlayFrame` takes the link as
+  `href`; the players, YouTube, the map and the live stream pass theirs.
+- The inline Luma ticket and the booking calendar draw a still picture
+  until script runs, so a live page shows no blocked frame.
+
+### Added
+
+- `settingsToJsonSchema(fields, { notes, words })` and `settingToJsonSchema`
+  describe a block's settings as JSON Schema, for AI agents and other
+  programs that build a page. They use plain keywords only (no `$ref`,
+  `oneOf` or `patternProperties`), so strict tool schemas accept them.
+
+### An app must change
+
+Nothing is required. A live page that drew players as dead buttons now
+draws links, with no change in the app.
+
+## 0.9.0 (2026-12-01)
+
+Light, dark, or as the visitor's device is set.
+
+### Added
+
+- A page can follow the visitor's device (app #3): `SiteTheme.scheme` takes
+  `auto` (`SITE_SCHEMES`), with `colors` as the light version and the new
+  `darkColors` as the dark one. Visitors see whichever their device is set
+  to, and it switches when they change it, with no script. `CreatorTheme
+scheme="light"` or `"dark"` on an auto theme shows that version alone,
+  and `schemeTheme(theme, scheme)` gives it as a theme.
+- Every look has a light and a dark version (`SiteLook.versions`), and
+  `lookTheme(name, scheme)` builds a look in light, dark or `auto`. Every
+  version can be read.
+- `contrastIssues`, `backgroundIssues`, `pageBackgroundIssues` and
+  `nameColorIssue` check both versions of an auto theme, marking dark ones
+  with `inDark: true` and "in dark mode" in the label. `fixContrast`,
+  `fixBackground` and `fixPageBackground` fix both.
+
+### An app must change
+
+Nothing is required. Light and dark themes draw as before. Code that
+indexes `SCHEME_COLORS` with `theme.scheme` must check for `'dark'` first
+(`scheme === 'dark' ? 'dark' : 'light'`), since `scheme` can now be
+`'auto'`. To offer the device's setting, keep `scheme: 'auto'` and
+`darkColors` in the saved design and pass them in `SiteTheme`.
 
 ## 0.8.0 (2026-11-30)
 

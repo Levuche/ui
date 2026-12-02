@@ -132,7 +132,7 @@ export function CreatorHeader({
     <>
       <Heading
         className={cn(
-          'm-0 inline-flex items-center gap-1.5',
+          'm-0 inline-flex flex-wrap items-center gap-x-1.5 gap-y-1',
           NAME_SIZES[nameSize] ?? NAME_SIZES.md,
           nameStyle.className
         )}
@@ -148,7 +148,16 @@ export function CreatorHeader({
             <CheckIcon size={13} strokeWidth={3} />
           </span>
         ) : null}
-        {filled(badge) ? <span {...editable('badge')}>{badge}</span> : null}
+        {filled(badge) ? (
+          // A small pill, not words at the name's size, so a longer badge
+          // goes under the name instead of squeezing it.
+          <span
+            {...editable('badge')}
+            className="bg-site-surface-2 text-site-text-2 rounded-full px-2 py-0.5 text-xs leading-normal font-semibold"
+          >
+            {badge}
+          </span>
+        ) : null}
       </Heading>
       {filled(tagline) ? (
         <p

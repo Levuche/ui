@@ -15,6 +15,8 @@ export {
   isSafeFont,
   SITE_CARD_STYLES,
   SITE_HOVERS,
+  SITE_SCHEMES,
+  schemeTheme,
   siteThemeAttributes,
   siteThemeStyle,
   type SiteButtonShape,
@@ -22,6 +24,7 @@ export {
   type SiteColors,
   type SiteCorners,
   type SiteHover,
+  type SiteScheme,
   type SiteTheme,
 } from './system/theme';
 export {
@@ -56,6 +59,7 @@ export {
 export {
   SITE_LOOKS,
   SITE_LOOK_NAMES,
+  lookTheme,
   siteLook,
   type SiteLook,
   type SiteLookName,
@@ -106,6 +110,7 @@ export {
   MAX_GLOW_STRENGTH,
   MAX_PATTERN_OPACITY,
   MIN_DIM,
+  MIN_GRADIENT_STRENGTH,
   PAGE_BACKGROUND_TYPES,
   backgroundProps,
   cleanBackground,
@@ -227,6 +232,20 @@ export {
   pagePrivacy,
   settingsPanel,
 } from './system/registry';
+export {
+  COMPONENT_LINK_PARAM,
+  COMPONENT_LINK_PATH,
+  MAX_COMPONENT_LINK_LENGTH,
+  componentLink,
+  readComponentLink,
+  type ComponentLink,
+} from './system/component-link';
+export {
+  settingToJsonSchema,
+  settingsToJsonSchema,
+  type JsonSchema,
+  type JsonSchemaOptions,
+} from './system/json-schema';
 export {
   CONSENT_LABELS,
   COOKIE_KINDS,

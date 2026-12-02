@@ -19,6 +19,7 @@ import {
   DEFAULT_PATTERN_OPACITY,
   MAX_PATTERN_OPACITY,
   MIN_DIM,
+  MIN_GRADIENT_STRENGTH,
 } from './background';
 import type { SellKind } from './sell';
 import { PAGE_LANGUAGES, type PageLanguage } from './language';
@@ -511,6 +512,16 @@ export const LOOK_SETTINGS = [
         type: 'toggle',
         default: false,
         help: 'Always still for visitors who ask for less motion.',
+      },
+      {
+        name: 'strength',
+        label: 'Gradient strength',
+        type: 'number',
+        min: MIN_GRADIENT_STRENGTH,
+        max: 100,
+        unit: '%',
+        default: 100,
+        help: 'Softer keeps the words readable on a strong colour.',
       },
       {
         name: 'pattern',

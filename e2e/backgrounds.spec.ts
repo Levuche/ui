@@ -4,14 +4,21 @@ import {
   BLOCK_TONES,
   DEFAULT_DIM,
   MIN_DIM,
+  MIN_GRADIENT_STRENGTH,
+  SITE_LOOK_NAMES,
   backgroundIssues,
   backgroundProps,
   cleanBackground,
   cssImageUrl,
   fixBackground,
+  fixPageBackground,
   lookProps,
+  lookTheme,
+  pageBackgroundIssues,
+  pageBackgroundProps,
   splitLook,
   type BlockBackground,
+  type PageBackground,
 } from '../src';
 
 /* A block's own background: gradients, patterns and pictures. No browser. */
@@ -61,6 +68,38 @@ test('a gradient runs through theme colours by name, never typed CSS', () => {
       angle: 999,
     })
   ).toMatchObject({ stops: ['bg', 'surface', 'accent'], angle: 360 });
+});
+
+test('a softer gradient mixes each colour into the fill', () => {
+  expect(
+    backgroundProps({
+      type: 'gradient',
+      stops: ['bg', 'accent'],
+      angle: 180,
+      strength: 30,
+    }).style['--block-gradient']
+  ).toBe(
+    'linear-gradient(180deg, color-mix(in oklab, var(--site-bg) 30%, var(--block-fill)), color-mix(in oklab, var(--site-accent) 30%, var(--block-fill)))'
+  );
+  // The page's own gradient mixes into the page's colour.
+  expect(
+    pageBackgroundProps({
+      type: 'gradient',
+      stops: ['bg', 'band'],
+      strength: 25,
+    }).style['--page-gradient']
+  ).toBe(
+    'linear-gradient(135deg, color-mix(in oklab, var(--site-bg) 25%, var(--site-bg)), color-mix(in oklab, var(--site-band) 25%, var(--site-bg)))'
+  );
+  // Full strength when left out; never fainter than MIN_GRADIENT_STRENGTH.
+  const clean = (strength: unknown) =>
+    cleanBackground(
+      loose({ type: 'gradient', stops: ['bg', 'accent'], strength })
+    );
+  expect(clean(undefined)).toMatchObject({ strength: 100 });
+  expect(clean(2)).toMatchObject({ strength: MIN_GRADIENT_STRENGTH });
+  expect(clean(250)).toMatchObject({ strength: 100 });
+  expect(clean('30%; color: red')).toMatchObject({ strength: 100 });
 });
 
 test('a pattern is a known shape in a theme colour, kept faint', () => {
@@ -281,7 +320,7 @@ test('a picture or pattern that hides the words gets the smallest fix', () => {
   ).toEqual([]);
 });
 
-test('a gradient behind dark words through the accent is reported, not changed', () => {
+test('a gradient behind dark words through the accent is softened to read', () => {
   const look = {
     tone: 'surface' as const,
     background: {
@@ -294,8 +333,26 @@ test('a gradient behind dark words through the accent is reported, not changed',
     "Text on the gradient's accent colour",
     "Softer text on the gradient's accent colour",
   ]);
-  expect(issues.every((issue) => !issue.suggestion)).toBe(true);
-  expect(fixBackground(look)).toBe(look.background);
+  // The strongest gradient the words can be read on.
+  const fixed = fixBackground(look);
+  expect(fixed).toMatchObject({
+    type: 'gradient',
+    stops: ['surface', 'accent'],
+  });
+  const strength = (fixed as { strength: number }).strength;
+  expect(strength).toBeLessThan(100);
+  expect(strength).toBeGreaterThanOrEqual(MIN_GRADIENT_STRENGTH);
+  expect(issues[0].suggestion).toEqual(fixed);
+  expect(backgroundIssues({ ...look, background: fixed })).toEqual([]);
+  expect(
+    backgroundIssues({
+      ...look,
+      background: {
+        ...(fixed as BlockBackground),
+        strength: strength + 1,
+      } as BlockBackground,
+    }).length
+  ).toBeGreaterThan(0);
   // The block's own colours are checked, over the theme's.
   expect(
     backgroundIssues({
@@ -323,5 +380,26 @@ test('an animated background stops for visitors who ask for less motion', () => 
     const depth =
       (block.match(/\{/g)?.length ?? 0) - (block.match(/\}/g)?.length ?? 0);
     expect(depth).toBeGreaterThan(0);
+  }
+});
+
+test('a page gradient through the accent is softened until words read', () => {
+  for (const name of SITE_LOOK_NAMES) {
+    for (const scheme of ['light', 'dark', 'auto'] as const) {
+      const theme = {
+        ...lookTheme(name, scheme),
+        background: {
+          type: 'gradient',
+          stops: ['bg', 'accent'],
+          angle: 160,
+        } as PageBackground,
+      };
+      const fixed = fixPageBackground(theme);
+      const at = `${name} ${scheme}`;
+      expect(fixed, at).toMatchObject({ type: 'gradient', angle: 160 });
+      expect(pageBackgroundIssues({ ...theme, background: fixed }), at).toEqual(
+        []
+      );
+    }
   }
 });

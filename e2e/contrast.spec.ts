@@ -70,6 +70,26 @@ test('the scheme colours match tokens.css', () => {
       );
     }
   }
+  // 'auto' falls back to the same colours, light and then dark.
+  const auto = /\[data-site='auto'\] \{([^}]*)\}/.exec(css)?.[1];
+  const autoDark =
+    /prefers-color-scheme: dark\)\s*\{\s*\[data-site='auto'\] \{([^}]*)\}/.exec(
+      css
+    )?.[1];
+  for (const [scheme, block] of [
+    ['light', auto],
+    ['dark', autoDark],
+  ] as const) {
+    expect(block, `auto ${scheme}`).toBeTruthy();
+    for (const [key, name] of Object.entries(VARS)) {
+      const value = new RegExp(
+        `--site-${name}:\\s*var\\(--site-${scheme}-${name},\\s*([^)]+)\\);`
+      ).exec(block!)?.[1];
+      expect(value, `auto ${scheme} ${key}`).toBe(
+        SCHEME_COLORS[scheme][key as keyof (typeof SCHEME_COLORS)['light']]
+      );
+    }
+  }
 });
 
 test('names each faint pair and suggests a nearby colour that passes', () => {

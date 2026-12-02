@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { youtubeId } from '../src/organisms/media';
 import {
   isSafeColor,
+  schemeTheme,
   siteThemeAttributes,
   siteThemeStyle,
   type SiteTheme,
@@ -72,4 +73,36 @@ test('a theme writes only known card styles and hovers', () => {
   // Anything else a saved theme holds is dropped.
   const saved = { cards: 'url(x)', hover: '"><b>' } as unknown as SiteTheme;
   expect(siteThemeAttributes(saved)).toEqual({});
+});
+
+test('an auto theme writes each version’s colours for the device to pick', () => {
+  const theme: SiteTheme = {
+    scheme: 'auto',
+    colors: { bg: '#ffffff', accent: '#2563eb' },
+    darkColors: { bg: '#0b1120', accent: 'url(x)' },
+    corners: 'round',
+  };
+  expect(siteThemeStyle(theme)).toEqual({
+    '--site-light-bg': '#ffffff',
+    '--site-light-accent': '#2563eb',
+    '--site-dark-bg': '#0b1120',
+    '--site-radius': '28px',
+  });
+  // Light and dark themes have no second version.
+  expect(
+    siteThemeStyle({ scheme: 'dark', darkColors: { bg: '#000000' } })
+  ).toEqual({});
+  // Each version alone, as an editor previews it.
+  expect(schemeTheme(theme, 'light')).toEqual({
+    scheme: 'light',
+    colors: { bg: '#ffffff', accent: '#2563eb' },
+    corners: 'round',
+  });
+  expect(schemeTheme(theme, 'dark')).toEqual({
+    scheme: 'dark',
+    colors: { bg: '#0b1120', accent: 'url(x)' },
+    corners: 'round',
+  });
+  const light: SiteTheme = { scheme: 'light', colors: { bg: '#fff' } };
+  expect(schemeTheme(light, 'dark')).toBe(light);
 });
