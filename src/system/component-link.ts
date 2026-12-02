@@ -56,8 +56,12 @@ function fromBase64Url(value: string): string | null {
   }
 }
 
-/** The origin without a trailing slash, as `https://levuche.com`. */
-const cleanOrigin = (origin: string) => origin.replace(/\/+$/, '');
+/** `text` without trailing slashes, as `https://levuche.com`. */
+function trimSlashes(text: string): string {
+  let end = text.length;
+  while (end > 0 && text[end - 1] === '/') end -= 1;
+  return text.slice(0, end);
+}
 
 /**
  * A component link for block `id` with `settings`, at the gallery on
@@ -72,7 +76,7 @@ export function componentLink(
   const info = BLOCKS.find((block) => block.id === id) as BlockInfo | undefined;
   const kept = info ? keepSettings(info, settings) : {};
   const path = COMPONENT_LINK_PATH + encodeURIComponent(id);
-  const base = cleanOrigin(origin) + path;
+  const base = trimSlashes(origin) + path;
   return Object.keys(kept).length
     ? `${base}?${COMPONENT_LINK_PARAM}=${toBase64Url(JSON.stringify(kept))}`
     : base;
@@ -91,7 +95,7 @@ function keepValue(field: SettingField, value: unknown): unknown {
     return field.max === undefined ? items : items.slice(0, field.max);
   }
   if (field.type === 'list') {
-    if (field.of === 'picture' || !Array.isArray(value)) return undefined;
+    if (!Array.isArray(value)) return undefined;
     const one = { name: '', label: '', type: field.of ?? 'text' };
     const items = value.filter((item) =>
       fitsSetting(one as SettingField, item)
@@ -147,11 +151,16 @@ export function readComponentLink(
   } catch {
     return null;
   }
-  if (!origins.map(cleanOrigin).includes(url.origin)) return null;
+  if (!origins.map(trimSlashes).includes(url.origin)) return null;
   if (!url.pathname.startsWith(COMPONENT_LINK_PATH)) return null;
-  const id = decodeURIComponent(
-    url.pathname.slice(COMPONENT_LINK_PATH.length).replace(/\/+$/, '')
-  );
+  let id: string;
+  try {
+    id = decodeURIComponent(
+      trimSlashes(url.pathname.slice(COMPONENT_LINK_PATH.length))
+    );
+  } catch {
+    return null;
+  }
   const info = BLOCKS.find((block) => block.id === id) as BlockInfo | undefined;
   if (!info) return null;
   const encoded = url.searchParams.get(COMPONENT_LINK_PARAM);

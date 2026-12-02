@@ -99,6 +99,7 @@ test('anything else is not a component link', () => {
     good.replace(ORIGIN, 'http://levuche.com'),
     `${ORIGIN}/pricing`,
     `${ORIGIN}/components/not-a-block`,
+    `${ORIGIN}/components/%E0%A4`,
     `${spacer}%%%`,
     `${spacer}${encoded('[1,2]')}`,
     `${spacer}${encoded('not json')}`,
