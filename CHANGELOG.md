@@ -11,7 +11,7 @@ change when it moves to that version.
 - Component links: `componentLink(origin, id, settings)` writes a block and
   its settings as an address on the public gallery
   (`<origin>/components/<id>?settings=…`), and `readComponentLink(text,
-  origins)` reads one back for the page editor, keeping only the block's
+origins)` reads one back for the page editor, keeping only the block's
   own and look settings whose values fit, and never a picture. Also
   `COMPONENT_LINK_PATH`, `COMPONENT_LINK_PARAM` and
   `MAX_COMPONENT_LINK_LENGTH`.

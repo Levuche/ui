@@ -14,6 +14,7 @@ import {
 
 const ORIGIN = 'https://levuche.com';
 const ORIGINS = [ORIGIN, 'https://dev.levuche.com'];
+const encoded = (text: string) => Buffer.from(text).toString('base64url');
 
 test('a link reads back as the block and its settings', () => {
   const settings = {
@@ -25,9 +26,8 @@ test('a link reads back as the block and its settings', () => {
     tone: 'accent',
   };
   const link = componentLink(ORIGIN, 'creator-header', settings);
-  expect(link.startsWith(`${ORIGIN}${COMPONENT_LINK_PATH}creator-header?`)).toBe(
-    true
-  );
+  const page = `${ORIGIN}${COMPONENT_LINK_PATH}creator-header?`;
+  expect(link.startsWith(page)).toBe(true);
   expect(link).not.toMatch(/\s/);
   expect(readComponentLink(link, ORIGINS)).toEqual({
     id: 'creator-header',
@@ -44,7 +44,7 @@ test('a block with no settings links to its plain page', () => {
   });
 });
 
-test('settings the block lacks, values that do not fit and pictures are left out', () => {
+test('settings that do not fit, and pictures, are left out', () => {
   const link = componentLink(ORIGIN, 'creator-header', {
     name: 'Asha',
     avatar: 'https://example.com/me.jpg',
@@ -77,17 +77,13 @@ test('pictures inside list items are left out, their words kept', () => {
 });
 
 test('a hand-made link is checked as strictly as one the gallery wrote', () => {
-  const encode = (value: unknown) =>
-    Buffer.from(JSON.stringify(value)).toString('base64url');
-  const read = readComponentLink(
-    `${ORIGIN}/components/creator-header?settings=${encode({
-      name: 'Asha',
-      layout: 'row',
-      nameTint: 'url(javascript:alert(1))',
-    })}`,
-    ORIGINS
-  );
-  expect(read).toEqual({
+  const settings = JSON.stringify({
+    name: 'Asha',
+    layout: 'row',
+    nameTint: 'url(javascript:alert(1))',
+  });
+  const page = `${ORIGIN}/components/creator-header?settings=`;
+  expect(readComponentLink(page + encoded(settings), ORIGINS)).toEqual({
     id: 'creator-header',
     settings: { name: 'Asha', layout: 'row' },
   });
@@ -95,6 +91,7 @@ test('a hand-made link is checked as strictly as one the gallery wrote', () => {
 
 test('anything else is not a component link', () => {
   const good = componentLink(ORIGIN, 'spacer', { rows: 2 });
+  const spacer = `${ORIGIN}/components/spacer?settings=`;
   for (const text of [
     '',
     'hello',
@@ -102,11 +99,11 @@ test('anything else is not a component link', () => {
     good.replace(ORIGIN, 'http://levuche.com'),
     `${ORIGIN}/pricing`,
     `${ORIGIN}/components/not-a-block`,
-    `${ORIGIN}/components/spacer?settings=%%%`,
-    `${ORIGIN}/components/spacer?settings=${Buffer.from('[1,2]').toString('base64url')}`,
-    `${ORIGIN}/components/spacer?settings=${Buffer.from('not json').toString('base64url')}`,
+    `${spacer}%%%`,
+    `${spacer}${encoded('[1,2]')}`,
+    `${spacer}${encoded('not json')}`,
     `${good} and more words`,
-    `${ORIGIN}/components/spacer?settings=${'a'.repeat(MAX_COMPONENT_LINK_LENGTH)}`,
+    `${spacer}${'a'.repeat(MAX_COMPONENT_LINK_LENGTH)}`,
   ])
     expect(readComponentLink(text, ORIGINS), text).toBeNull();
 });

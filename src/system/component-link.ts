@@ -39,7 +39,10 @@ function toBase64Url(text: string): string {
   const bytes = new TextEncoder().encode(text);
   let binary = '';
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return btoa(binary)
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
 }
 
 function fromBase64Url(value: string): string | null {
@@ -68,7 +71,8 @@ export function componentLink(
 ): string {
   const info = BLOCKS.find((block) => block.id === id) as BlockInfo | undefined;
   const kept = info ? keepSettings(info, settings) : {};
-  const base = `${cleanOrigin(origin)}${COMPONENT_LINK_PATH}${encodeURIComponent(id)}`;
+  const path = COMPONENT_LINK_PATH + encodeURIComponent(id);
+  const base = cleanOrigin(origin) + path;
   return Object.keys(kept).length
     ? `${base}?${COMPONENT_LINK_PARAM}=${toBase64Url(JSON.stringify(kept))}`
     : base;
@@ -82,15 +86,15 @@ function keepValue(field: SettingField, value: unknown): unknown {
     if (!Array.isArray(value)) return undefined;
     // Items keep their words even when a picture they need is left out:
     // the editor then asks for it, as for any section still being filled.
-    const items = value
-      .filter(isRecord)
-      .map((item) => keepFields(field.fields ?? [], item));
+    const records = value.filter(isRecord);
+    const items = records.map((item) => keepFields(field.fields ?? [], item));
     return field.max === undefined ? items : items.slice(0, field.max);
   }
   if (field.type === 'list') {
     if (field.of === 'picture' || !Array.isArray(value)) return undefined;
+    const one = { name: '', label: '', type: field.of ?? 'text' };
     const items = value.filter((item) =>
-      fitsSetting({ name: '', label: '', type: field.of ?? 'text' } as SettingField, item)
+      fitsSetting(one as SettingField, item)
     );
     return field.max === undefined ? items : items.slice(0, field.max);
   }
