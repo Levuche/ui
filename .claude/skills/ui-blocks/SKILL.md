@@ -37,6 +37,13 @@ up"). Public API `src/index.ts`; `src/tokens.css`; gallery `gallery/` (e2e),
   free keys, which strict tool modes refuse. A new setting type needs a
   case in `src/system/json-schema.ts`; `e2e/json-schema.spec.ts` checks
   every block's samples fit.
+- Component links (`src/system/component-link.ts`): the public gallery on
+  levuche.com writes `<origin>/components/<id>?settings=<base64url JSON>`
+  with `componentLink`, and the app's paste-a-link reads it with
+  `readComponentLink(text, origins)`. Reading drops settings the block
+  lacks, values that don't fit and every picture (even inside list items),
+  so a pasted link never brings a stranger's picture. Keep the address
+  shape stable: links people already copied must keep working.
 
 ## The rules every block follows
 
