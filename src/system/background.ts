@@ -32,6 +32,7 @@ export const BACKGROUND_PATTERNS = [
   'dots',
   'grid',
   'waves',
+  'stars',
 ] as const;
 export type BackgroundPattern = (typeof BACKGROUND_PATTERNS)[number];
 
@@ -76,13 +77,18 @@ export type GradientBackground = {
 /**
  * A faint pattern over the block's fill, in one of the theme's colours.
  * `opacity` is how strong the lines are, in percent: 12 if left out, and
- * never more than 30, so words on it stay readable.
+ * never more than 30, so words on it stay readable. `stars` is small stars
+ * joined by fainter lines, like constellations; with `move` they twinkle a
+ * couple of times as the page opens, in under five seconds, never for
+ * visitors who ask their device for less motion. `move` does nothing for
+ * the other patterns.
  */
 export type PatternBackground = {
   type: 'pattern';
   pattern: BackgroundPattern;
   color?: BackgroundInk;
   opacity?: number;
+  move?: boolean;
 };
 
 /**
@@ -179,6 +185,7 @@ export function cleanBackground(
         MAX_PATTERN_OPACITY,
         DEFAULT_PATTERN_OPACITY
       ),
+      move: pattern === 'stars' && background.move === true,
     };
   }
   if (background.type === 'image') {
@@ -240,6 +247,7 @@ export function backgroundProps(
       },
       'data-background': 'pattern',
       'data-pattern': clean.pattern,
+      ...(clean.move ? { 'data-background-move': 'true' as const } : {}),
     };
   }
   return {
@@ -378,6 +386,7 @@ export function pageBackgroundProps(
       },
       'data-page-background': 'pattern',
       'data-page-pattern': clean.pattern,
+      ...(clean.move ? { 'data-page-background-move': 'true' as const } : {}),
     };
   }
   return {
