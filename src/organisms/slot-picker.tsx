@@ -31,10 +31,22 @@ export type SlotPickerLabels = {
 export const SLOT_PICKER_LABELS: SlotPickerLabels = WORDS_EN.slotPicker;
 
 /**
+ * The buy page with the picked slot's start, in UTC, as `slot`: the link
+ * carries the choice, since the page sends nothing else. The buy page reads
+ * it and checks it is still free.
+ */
+function slotHref(href: string, start: Date) {
+  const slot = encodeURIComponent(start.toISOString());
+  return `${href}${href.includes('?') ? '&' : '?'}slot=${slot}`;
+}
+
+/**
  * Free times for a booking, from the app (BuildBase's booking calendar), as
- * days and then times to pick. The chosen start goes into the sale as
- * `slotStart`, so the buy button books that slot. Times show in `timeZone`,
- * named under them, so the server and the visitor's browser agree.
+ * days and then times to pick. The chosen start goes on the buy link as
+ * `slot` (and to `renderBuy` as the sale's `slotStart`), so the press books
+ * that slot. Until a time is picked, the link's words show as a hint.
+ * Times show in `timeZone`, named under them, so the server and the
+ * visitor's browser agree.
  */
 export function SlotPicker({
   data,
@@ -44,6 +56,7 @@ export function SlotPicker({
   sell,
   sellState,
   sellLabels,
+  buyHref,
   renderBuy,
   timeZone,
   locale,
@@ -209,6 +222,11 @@ export function SlotPicker({
                 }
                 sellState={sellState}
                 sellLabels={sellLabels}
+                buyHref={
+                  pickedTime && buyHref
+                    ? slotHref(buyHref, new Date(pickedTime.value))
+                    : buyHref
+                }
                 renderBuy={renderBuy}
                 action="book"
                 disabled={!pickedTime}

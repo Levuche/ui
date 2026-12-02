@@ -103,9 +103,8 @@ function Media({ media }: { media: ActionCardMedia }) {
  * across the bottom that says what happens next. It's in the accent colour
  * unless the creator picks another tone.
  *
- * The whole card is one press: a link to `href`, or with `sell` a button that
- * reports what it buys and lets the app start the checkout, as the selling
- * blocks do.
+ * The whole card is one press: a link to `href`, or with `sell` a link to
+ * the app's buy page, as the selling blocks do.
  */
 export function ActionCard({
   title,
@@ -119,6 +118,7 @@ export function ActionCard({
   sell,
   sellState,
   sellLabels,
+  buyHref,
   renderBuy,
   newTab,
   sponsored,
@@ -180,18 +180,15 @@ export function ActionCard({
         sell={sell}
         sellState={sellState}
         sellLabels={sellLabels}
+        buyHref={buyHref}
         renderBuy={renderBuy}
         action={action ?? (selling ? 'buy' : 'link_click')}
         newTab={newTab}
         sponsored={sponsored}
         nofollow={nofollow}
         // The bar's ::after covers the card, so a press anywhere on the card
-        // is a press on it.
-        className={
-          selling
-            ? "[&>button]:after:absolute [&>button]:after:inset-0 [&>button]:after:content-['']"
-            : "after:absolute after:inset-0 after:content-['']"
-        }
+        // is a press on it. The buy link is a link too, so the same holds.
+        className="after:absolute after:inset-0 after:content-['']"
       >
         <span
           {...bar}

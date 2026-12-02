@@ -24,10 +24,9 @@ const SAMPLE_TEXT: Record<string, string> = {
   duration: '30 min',
 };
 
+/** A creator's page sells its own items only (CREATOR_SELLS). */
 const PRODUCTS = {
   item: { itemId: 'item_1', variantId: 'variant_1', priceId: 'price_1' },
-  plan: { planVersionId: 'plan_1' },
-  credits: { creditPackageId: 'credits_1' },
 } as const;
 
 const slug = (name: string) => name.replace(/[^a-z0-9]+/gi, '-').toLowerCase();
@@ -103,6 +102,8 @@ export function sampleFields(
 export function sampleProps(block: BlockInfo): Record<string, unknown> {
   return {
     ...sampleFields(block.settings),
+    // The buy page the app gives a block that sells, on the site itself.
+    ...(block.appOnly.includes('buyHref') ? { buyHref: '/buy/sample' } : {}),
     // Data from another service comes from the app; until then, loading.
     ...(block.appOnly.includes('data') ? { loading: true } : {}),
   };

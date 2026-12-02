@@ -24,6 +24,7 @@ import {
   SellField,
   type SellProps,
 } from '../molecules/sell-button';
+import { sellJson } from '../system/sell';
 import type { ImageSrc } from '../system/image';
 import { usePageWords } from '../system/page-words';
 import { WORDS_EN } from '../system/words/en';
@@ -31,7 +32,8 @@ import { filled } from '../system/filled';
 
 /**
  * A call or session to book: what it is, how long, the price, and a link to
- * the booking page or, with `sell`, a button that starts a BuildBase booking.
+ * the booking page or, with `sell`, to the app's buy page for the creator's
+ * booking item, whose price then comes from the item.
  */
 export function BookingCard({
   title,
@@ -42,6 +44,7 @@ export function BookingCard({
   sell,
   sellState,
   sellLabels,
+  buyHref,
   renderBuy,
   buttonLabel: buttonLabelProp,
   buttonVariant = 'solid',
@@ -84,7 +87,11 @@ export function BookingCard({
           <ClockIcon size={16} />
           <span {...editable('duration')}>{duration}</span>
         </span>
-        <Price value={price} edit={{ value: 'price' }} />
+        <Price
+          value={price}
+          locked={sellJson(sell) ? 'sell' : undefined}
+          edit={{ value: 'price' }}
+        />
       </p>
       <SellButton
         edit={{ href: 'href', sell: 'sell' }}
@@ -92,6 +99,7 @@ export function BookingCard({
         sell={sell}
         sellState={sellState}
         sellLabels={sellLabels}
+        buyHref={buyHref}
         renderBuy={renderBuy}
         variant={buttonVariant}
         newTab={newTab}
@@ -175,6 +183,7 @@ export function MembershipTier({
   sell,
   sellState,
   sellLabels,
+  buyHref,
   renderBuy,
   buttonLabel: buttonLabelProp,
   featured = false,
@@ -226,6 +235,7 @@ export function MembershipTier({
           was={was}
           period={period}
           size="lg"
+          locked={sellJson(sell) ? edit.sell : undefined}
           edit={{
             save: 'saveLabel',
             value: edit.price,
@@ -241,6 +251,7 @@ export function MembershipTier({
         sell={sell}
         sellState={sellState}
         sellLabels={sellLabels}
+        buyHref={buyHref}
         renderBuy={renderBuy}
         variant={featured ? 'solid' : 'outline'}
         newTab={newTab}
@@ -267,8 +278,8 @@ export const LEAD_MAGNET_LABELS: LeadMagnetLabels = {
 /**
  * Something free in return for an email address, such as a guide: the
  * visitor types their address and the creator's app sends it. `status` is
- * how the send went (see EmailForm). With `sell` (a free item), the form
- * also carries it, so the app can make the claim through BuildBase.
+ * how the send went (see EmailForm). With `sell` (the creator's free item),
+ * the form also carries it, so the app can make the claim.
  */
 export function LeadMagnet({
   title,

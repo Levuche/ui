@@ -8,6 +8,7 @@ import { Thumb } from '../atoms/thumb';
 import { ItemHead, type HeadingTag } from '../molecules/item-head';
 import { Price } from '../molecules/price';
 import { SellButton, type SellProps } from '../molecules/sell-button';
+import { sellJson } from '../system/sell';
 import { cn } from '../system/cn';
 import { editable, editPath } from '../system/edit';
 import type { LinkBehavior } from '../system/href';
@@ -45,6 +46,7 @@ export function CourseCard({
   sell,
   sellState,
   sellLabels,
+  buyHref,
   renderBuy,
   labels,
   buttonVariant = 'solid',
@@ -126,6 +128,7 @@ export function CourseCard({
           saveLabel={saveLabel}
           value={price}
           was={was}
+          locked={sellJson(sell) ? 'sell' : undefined}
           edit={{ save: 'saveLabel', value: 'price', was: 'was' }}
         />
       </div>
@@ -135,6 +138,7 @@ export function CourseCard({
         sell={sell}
         sellState={sellState}
         sellLabels={sellLabels}
+        buyHref={buyHref}
         renderBuy={renderBuy}
         variant={buttonVariant}
         newTab={newTab}
