@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type RefObject } from 'react';
 import { inPreview } from './preview';
-import { readSell, type SellRef } from './sell';
+import { readSell, type ItemSell } from './sell';
 
 /*
  * Clicks and sign-ups on blocks, for analytics (such as Buildbase tracking).
@@ -25,11 +25,11 @@ export type BlockAction = {
    */
   href?: string;
   /**
-   * What the press buys, when the block sells through BuildBase: start the
-   * checkout with it. Checked, but a visitor can change a page, so the
+   * The item a form sends (its hidden `sell` field), checked: a plan or
+   * credit pack never comes through. A visitor can change a page, so the
    * server checks the price again as checkout always does.
    */
-  sell?: SellRef;
+  sell?: ItemSell;
 };
 
 /**

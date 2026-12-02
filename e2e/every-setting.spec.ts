@@ -12,6 +12,7 @@ import {
   sampleProps,
   sampleValue,
   variants,
+  withBuyLinks,
 } from './setting-samples';
 
 /*
@@ -46,8 +47,9 @@ const EMPTY_DRAWS_NOTHING = new Set(['social-icons', 'event-list']);
 const STATES: Props[] = [
   { sell: undefined },
   { sellState: 'sold_out' },
-  { sellState: 'error' },
   { sellState: 'unavailable' },
+  { sellState: 'not_taking_orders' },
+  { buyHref: undefined },
   { sell: undefined, was: '$20' },
   { consent: false },
   { to: new Date(SAMPLE_NOW - 1000).toISOString() },
@@ -55,6 +57,9 @@ const STATES: Props[] = [
   { status: 'error' },
   { preview: true },
 ];
+
+/** The states of a sale the app can give, beside idle. */
+const SELL_STATES = ['sold_out', 'unavailable', 'not_taking_orders'];
 
 /** What React says is wrong while rendering, as its console errors. */
 function render(component: ReturnType<typeof BLOCK_COMPONENT>, props: Props) {
@@ -88,7 +93,7 @@ for (const block of BLOCKS) {
       return `threw ${(error as Error).message}`;
     }
   };
-  const full = sampleProps(block.settings, block.id);
+  const full = withBuyLinks(block, sampleProps(block.settings, block.id));
   const least = leastProps(block.settings, block.id);
   const fields = (block.settings as readonly SettingField[]).filter(
     (field) => !field.forApp
@@ -236,7 +241,7 @@ for (const block of BLOCKS) {
       }
     }
     if (takes.has('sellState')) {
-      for (const sellState of ['sending', 'sold_out', 'unavailable', 'error']) {
+      for (const sellState of SELL_STATES) {
         states.push([`sellState ${sellState}`, { sellState }]);
       }
     }
@@ -247,7 +252,7 @@ for (const block of BLOCKS) {
       }
       const sells = field.fields.some((item) => item.name === 'sell');
       if (!sells) continue;
-      for (const sellState of ['sending', 'sold_out', 'unavailable', 'error']) {
+      for (const sellState of SELL_STATES) {
         states.push([
           `${field.name} items ${sellState}`,
           {
@@ -283,7 +288,7 @@ test('every look setting changes every block', () => {
     const Component = BLOCK_COMPONENT(block);
     const props = {
       ...appProps(block),
-      ...sampleProps(block.settings, block.id),
+      ...withBuyLinks(block, sampleProps(block.settings, block.id)),
     };
     for (const field of LOOK_SETTINGS) {
       const values = [

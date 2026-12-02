@@ -18,9 +18,11 @@ import {
 import { onScreen } from './screens';
 
 /*
- * Selling through BuildBase: each block takes `sell`, its button reports the
- * press with it, and the app starts the checkout. Here the "app" only shows
- * the last action, so a test can read what a press would check out.
+ * Selling through BuildBase: a block takes `sell`, one of the creator's own
+ * items, and the app gives it `buyHref`, the item's buy page on the
+ * creator's own address. The press is a plain link there: a creator's page
+ * runs no script and says nothing about what it sells. A sold-out item, or
+ * one with no buy page, shows words instead of a link.
  */
 
 const PACK: ItemSell = { itemId: 'pack1', variantId: 'std', priceId: 'inr' };
@@ -28,6 +30,225 @@ const SESSION: ItemSell = {
   itemId: 'call1',
   variantId: 'session',
   priceId: 'inr',
+};
+
+/** A link's address, as written on the page. */
+const hrefOf = (link: HTMLElement) => link.getAttribute('href');
+
+const meta = {
+  title: 'Blocks/Selling through BuildBase',
+  component: PackRow,
+  tags: ['autodocs'],
+  args: {
+    title: 'Weeknight dinners',
+    detail: '24 recipes, PDF',
+    price: '₹499',
+    sell: PACK,
+    buyHref: '/buy/b1',
+  },
+} satisfies Meta<typeof PackRow>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** The press is a link to the buy page, never a button. */
+export const Row: Story = {
+  globals: onScreen('phone'),
+  play: async ({ canvas, canvasElement }) => {
+    const buy = canvas.getByRole('link', { name: 'Buy' });
+    await expect(hrefOf(buy)).toBe('/buy/b1');
+    await expect(buy).not.toHaveAttribute('target');
+    await expect(canvas.queryByRole('button')).toBeNull();
+    await expect(canvasElement.querySelector('[data-sell]')).toBeNull();
+    // The price comes from the product, so the page says nothing more.
+    await expect(canvas.getByText('₹499')).toBeVisible();
+  },
+};
+
+/** Sold out: words, not a link. */
+export const SoldOut: Story = {
+  args: { sellState: 'sold_out' },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Sold out')).toBeVisible();
+    await expect(canvas.queryByRole('link')).toBeNull();
+  },
+};
+
+/** Not on sale right now: words, not a link. */
+export const NotOnSale: Story = {
+  args: { sellState: 'unavailable' },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Not on sale right now')).toBeVisible();
+    await expect(canvas.queryByRole('link')).toBeNull();
+  },
+};
+
+/** The creator isn't taking orders for now. */
+export const NotTakingOrders: Story = {
+  args: { sellState: 'not_taking_orders' },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Not taking orders right now')).toBeVisible();
+    await expect(canvas.queryByRole('link')).toBeNull();
+  },
+};
+
+/** No buy page from the app (or one on another site): never a dead press. */
+export const NoBuyPage: Story = {
+  args: { buyHref: 'https://example.com/checkout' },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Not on sale right now')).toBeVisible();
+    await expect(canvas.queryByRole('link')).toBeNull();
+  },
+};
+
+/** The app's own buy control, drawn in the block's place. */
+export const OwnControl: Story = {
+  args: {
+    renderBuy: ({ label, sell, href }) => (
+      <a href={href} data-item={sell.itemId}>
+        App: {label}
+      </a>
+    ),
+  },
+  play: async ({ canvas }) => {
+    const own = canvas.getByRole('link', { name: 'App: Buy' });
+    await expect(own).toHaveAttribute('data-item', 'pack1');
+    await expect(hrefOf(own)).toBe('/buy/b1');
+  },
+};
+
+/** The featured pack and a grid, each pack with its own buy page. */
+export const Packs: Story = {
+  globals: onScreen('tablet'),
+  render: () => (
+    <div className="flex flex-col gap-4">
+      <FeaturedPack
+        title="The full kitchen"
+        price="₹1,499"
+        image={null}
+        sell={{ ...PACK, itemId: 'bundle1' }}
+        buyHref="/buy/b2"
+      />
+      <PackGrid
+        columns={3}
+        packs={[
+          {
+            title: 'Breads',
+            price: '₹299',
+            image: null,
+            sell: { ...PACK, itemId: 'bread' },
+            buyHref: '/buy/b3',
+          },
+          {
+            title: 'Curries',
+            price: '₹299',
+            image: null,
+            sell: { ...PACK, itemId: 'curry' },
+            buyHref: '/buy/b4',
+            sellState: 'sold_out',
+          },
+          {
+            title: 'Sweets',
+            price: '₹299',
+            image: null,
+            href: 'https://example.com/sweets',
+          },
+        ]}
+      />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(hrefOf(canvas.getByRole('link', { name: /take it/ }))).toBe(
+      '/buy/b2'
+    );
+    const buys = canvas.getAllByRole('link', { name: 'Buy' });
+    await expect(buys.map(hrefOf)).toEqual(['/buy/b3']);
+    await expect(canvas.getByText('Sold out')).toBeVisible();
+    await expect(canvas.getByRole('link', { name: /Sweets/ })).toBeVisible();
+  },
+};
+
+/** A course and a call keep their own words on the link. */
+export const CourseAndCall: Story = {
+  render: () => (
+    <div className="flex flex-col gap-4">
+      <CourseCard
+        title="Spice basics"
+        price="₹999"
+        lessons={12}
+        sell={PACK}
+        buyHref="/buy/course"
+      />
+      <BookingCard
+        title="1:1 call"
+        duration="30 min"
+        price="₹1,200"
+        sell={SESSION}
+        buyHref="/buy/call"
+      />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(
+      hrefOf(canvas.getByRole('link', { name: 'Book a call' }))
+    ).toBe('/buy/call');
+  },
+};
+
+/** The yearly switch moves the link to the yearly item's buy page. */
+export const Plans: Story = {
+  globals: onScreen('desktop'),
+  render: () => (
+    <PricingTable
+      plans={[
+        {
+          name: 'Member',
+          price: '₹299',
+          yearlyPrice: '₹2,999',
+          perks: ['Every recipe', 'Monthly live class'],
+          sell: { itemId: 'member', variantId: 'month', priceId: 'inr' },
+          yearlySell: { itemId: 'member', variantId: 'year', priceId: 'inr' },
+          buyHref: '/buy/plans?plan=0',
+          yearlyBuyHref: '/buy/plans?plan=0&year=1',
+        },
+      ]}
+    />
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await expect(hrefOf(canvas.getByRole('link', { name: 'Join' }))).toBe(
+      '/buy/plans?plan=0'
+    );
+    // The saving comes from the prices: ₹2,999 against 12 × ₹299.
+    await userEvent.click(
+      canvas.getByRole('radio', { name: 'Yearly Save 16%' })
+    );
+    await expect(hrefOf(canvas.getByRole('link', { name: 'Join' }))).toBe(
+      '/buy/plans?plan=0&year=1'
+    );
+  },
+};
+
+/** A plan with no yearly item sells nothing yearly, not the monthly one. */
+export const PlansWithoutYearlyItem: Story = {
+  globals: onScreen('desktop'),
+  render: () => (
+    <PricingTable
+      plans={[
+        {
+          name: 'Member',
+          price: '₹299',
+          yearlyPrice: '₹2,999',
+          perks: ['Every recipe'],
+          sell: { itemId: 'member', variantId: 'month', priceId: 'inr' },
+          buyHref: '/buy/plans?plan=0',
+        },
+      ]}
+    />
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('radio', { name: /^Yearly/ }));
+    await expect(canvas.queryByRole('link', { name: 'Join' })).toBeNull();
+  },
 };
 
 function App({ children }: { children: ReactNode }) {
@@ -44,229 +265,7 @@ function App({ children }: { children: ReactNode }) {
   );
 }
 
-async function lastAction(canvas: {
-  getByLabelText: (t: string) => HTMLElement;
-}) {
-  let parsed: { action: string; sell?: Record<string, unknown> } | null = null;
-  await waitFor(() => {
-    const text = canvas.getByLabelText('Last action').textContent ?? '';
-    expect(text).not.toBe('');
-    parsed = JSON.parse(text);
-  });
-  return parsed!;
-}
-
-const meta = {
-  title: 'Blocks/Selling through BuildBase',
-  component: PackRow,
-  tags: ['autodocs'],
-  args: {
-    title: 'Weeknight dinners',
-    detail: '24 recipes, PDF',
-    price: '₹499',
-    sell: PACK,
-  },
-  render: (args) => (
-    <App>
-      <PackRow {...args} />
-    </App>
-  ),
-} satisfies Meta<typeof PackRow>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-/** A press reports what it buys, and goes nowhere by itself. */
-export const Row: Story = {
-  globals: onScreen('phone'),
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole('button', { name: 'Buy' }));
-    await expect(await lastAction(canvas)).toEqual({
-      action: 'buy',
-      sell: PACK,
-    });
-  },
-};
-
-/** While the app starts the checkout, the button waits. */
-export const Sending: Story = {
-  args: { sellState: 'sending' },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole('button', { name: 'Buy' })).toBeDisabled();
-  },
-};
-
-/** Sold out: the button says so and can't be pressed. */
-export const SoldOut: Story = {
-  args: { sellState: 'sold_out' },
-  play: async ({ canvas }) => {
-    await expect(
-      canvas.getByRole('button', { name: 'Sold out' })
-    ).toBeDisabled();
-  },
-};
-
-/** The checkout was refused: the words say to try again. */
-export const Refused: Story = {
-  args: { sellState: 'error' },
-  play: async ({ canvas }) => {
-    // The app's own <output> is a status too, so find the words.
-    await expect(
-      canvas.getByText('That didn’t go through. Please try again.')
-    ).toHaveAttribute('role', 'status');
-    await expect(canvas.getByRole('button', { name: 'Buy' })).toBeEnabled();
-  },
-};
-
-/** The app's own buy button, drawn in the block's place. */
-export const OwnButton: Story = {
-  args: {
-    renderBuy: ({ label, sell }) => (
-      <button type="button" data-item={'itemId' in sell ? sell.itemId : ''}>
-        App: {label}
-      </button>
-    ),
-  },
-  play: async ({ canvas }) => {
-    await expect(
-      canvas.getByRole('button', { name: 'App: Buy' })
-    ).toHaveAttribute('data-item', 'pack1');
-  },
-};
-
-/** The featured pack and a grid, each pack with its own sale, on a tablet. */
-export const Packs: Story = {
-  globals: onScreen('tablet'),
-  render: () => (
-    <App>
-      <FeaturedPack
-        title="The full kitchen"
-        price="₹1,499"
-        image={null}
-        sell={{ ...PACK, itemId: 'bundle1' }}
-      />
-      <PackGrid
-        columns={3}
-        packs={[
-          {
-            title: 'Breads',
-            price: '₹299',
-            image: null,
-            sell: { ...PACK, itemId: 'bread' },
-          },
-          {
-            title: 'Curries',
-            price: '₹299',
-            image: null,
-            sell: { ...PACK, itemId: 'curry' },
-            sellState: 'sold_out',
-          },
-          {
-            title: 'Sweets',
-            price: '₹299',
-            image: null,
-            href: 'https://example.com/sweets',
-          },
-        ]}
-      />
-    </App>
-  ),
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getAllByRole('button', { name: 'Buy' })[0]);
-    await expect((await lastAction(canvas)).sell).toEqual({
-      ...PACK,
-      itemId: 'bread',
-    });
-    await expect(
-      canvas.getByRole('button', { name: 'Sold out' })
-    ).toBeDisabled();
-    await expect(canvas.getByRole('link', { name: /Sweets/ })).toBeVisible();
-  },
-};
-
-/** A course and a call keep their own action names, with the sale on them. */
-export const CourseAndCall: Story = {
-  render: () => (
-    <App>
-      <CourseCard title="Spice basics" price="₹999" lessons={12} sell={PACK} />
-      <BookingCard
-        title="1:1 call"
-        duration="30 min"
-        price="₹1,200"
-        sell={SESSION}
-      />
-    </App>
-  ),
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole('button', { name: 'Book a call' }));
-    await expect(await lastAction(canvas)).toEqual({
-      action: 'book',
-      sell: SESSION,
-    });
-  },
-};
-
-/** Plans as subscriptions: the yearly switch changes what is checked out. */
-export const Plans: Story = {
-  globals: onScreen('desktop'),
-  render: () => (
-    <App>
-      <PricingTable
-        plans={[
-          {
-            name: 'Member',
-            price: '₹299',
-            yearlyPrice: '₹2,999',
-            perks: ['Every recipe', 'Monthly live class'],
-            sell: { planVersionId: 'member', billingInterval: 'monthly' },
-            yearlySell: { planVersionId: 'member', billingInterval: 'yearly' },
-          },
-        ]}
-      />
-    </App>
-  ),
-  play: async ({ canvas, userEvent }) => {
-    // The saving comes from the prices: ₹2,999 against 12 × ₹299.
-    await userEvent.click(
-      canvas.getByRole('radio', { name: 'Yearly Save 16%' })
-    );
-    await userEvent.click(canvas.getByRole('button', { name: 'Join' }));
-    await expect((await lastAction(canvas)).sell).toEqual({
-      planVersionId: 'member',
-      billingInterval: 'yearly',
-    });
-  },
-};
-
-/** A plan with no yearlySell is billed yearly, not checked out monthly. */
-export const PlansBilledYearly: Story = {
-  globals: onScreen('desktop'),
-  render: () => (
-    <App>
-      <PricingTable
-        plans={[
-          {
-            name: 'Member',
-            price: '₹299',
-            yearlyPrice: '₹2,999',
-            perks: ['Every recipe'],
-            sell: { planVersionId: 'member' },
-          },
-        ]}
-      />
-    </App>
-  ),
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole('radio', { name: /^Yearly/ }));
-    await userEvent.click(canvas.getByRole('button', { name: 'Join' }));
-    await expect((await lastAction(canvas)).sell).toEqual({
-      planVersionId: 'member',
-      billingInterval: 'yearly',
-    });
-  },
-};
-
-/** Ticking the consent box is not a buy: only sending the form is. */
+/** The app's own checkout form, which carries the item as a hidden field. */
 export const CheckoutConsent: Story = {
   render: () => (
     <App>
@@ -282,36 +281,36 @@ export const CheckoutConsent: Story = {
     await new Promise((done) => setTimeout(done, 100));
     await expect(canvas.getByLabelText('Last action')).toHaveTextContent('');
     await userEvent.click(canvas.getByRole('button', { name: /take it/ }));
-    await expect(await lastAction(canvas)).toEqual({
-      action: 'buy',
-      sell: PACK,
+    let parsed: { action: string; sell?: unknown } | null = null;
+    await waitFor(() => {
+      const text = canvas.getByLabelText('Last action').textContent ?? '';
+      expect(text).not.toBe('');
+      parsed = JSON.parse(text);
     });
+    await expect(parsed).toEqual({ action: 'buy', sell: PACK });
   },
 };
 
-/** A credit pack. */
+/** A credit pack, sold as one of the creator's items. */
 export const Credits: Story = {
   render: () => (
-    <App>
-      <CreditPack
-        credits={500}
-        bonus={50}
-        price="₹399"
-        expires="Credits last a year"
-        locale="en"
-        sell={{ creditPackageId: 'starter' }}
-      />
-    </App>
+    <CreditPack
+      credits={500}
+      bonus={50}
+      price="₹399"
+      expires="Credits last a year"
+      locale="en"
+      sell={{ itemId: 'credits500', variantId: 'std', priceId: 'inr' }}
+      buyHref="/buy/credits"
+    />
   ),
-  play: async ({ canvas, userEvent }) => {
+  play: async ({ canvas }) => {
     await expect(
       canvas.getByRole('heading', { name: '500 credits' })
     ).toBeVisible();
-    await userEvent.click(canvas.getByRole('button', { name: 'Buy credits' }));
-    await expect(await lastAction(canvas)).toEqual({
-      action: 'buy_credits',
-      sell: { creditPackageId: 'starter' },
-    });
+    await expect(
+      hrefOf(canvas.getByRole('link', { name: 'Buy credits' }))
+    ).toBe('/buy/credits');
   },
 };
 
@@ -321,57 +320,52 @@ const SLOTS = [
   '2026-12-03T09:30:00.000Z',
 ];
 
-/** Free times by day; the chosen time goes into the sale as slotStart. */
+/** Free times by day; the chosen time goes on the buy link as `slot`. */
 export const Slots: Story = {
   globals: onScreen('phone'),
   render: () => (
-    <App>
-      <SlotPicker
-        title="Book a 1:1 call"
-        data={SLOTS}
-        timeZone="Asia/Kolkata"
-        locale="en-GB"
-        sell={SESSION}
-      />
-    </App>
+    <SlotPicker
+      title="Book a 1:1 call"
+      data={SLOTS}
+      timeZone="Asia/Kolkata"
+      locale="en-GB"
+      sell={SESSION}
+      buyHref="/buy/call"
+    />
   ),
   play: async ({ canvas, userEvent }) => {
-    const book = canvas.getByRole('button', { name: 'Pick a time' });
-    await expect(book).toBeDisabled();
+    // Until a time is picked there's nothing to follow.
+    await expect(canvas.getByText('Pick a time')).toBeVisible();
+    await expect(canvas.queryByRole('link')).toBeNull();
     await userEvent.click(canvas.getByRole('radio', { name: '11:30' }));
-    await userEvent.click(
-      canvas.getByRole('button', { name: 'Book Wed 2 Dec, 11:30' })
+    const book = canvas.getByRole('link', { name: 'Book Wed 2 Dec, 11:30' });
+    await expect(hrefOf(book)).toBe(
+      `/buy/call?slot=${encodeURIComponent('2026-12-02T06:00:00.000Z')}`
     );
-    await expect(await lastAction(canvas)).toEqual({
-      action: 'book',
-      sell: { ...SESSION, slotStart: '2026-12-02T06:00:00.000Z' },
-    });
     // Another day clears the time, so nothing is booked by surprise.
     await userEvent.click(canvas.getByRole('radio', { name: 'Thu 3 Dec' }));
-    await expect(
-      canvas.getByRole('button', { name: 'Pick a time' })
-    ).toBeDisabled();
+    await expect(canvas.getByText('Pick a time')).toBeVisible();
+    await expect(canvas.queryByRole('link')).toBeNull();
   },
 };
 
 /**
  * Times written with any offset come out in time order, and the one picked
- * goes into the sale in UTC.
+ * goes on the link in UTC.
  */
 export const SlotsAnyOffset: Story = {
   render: () => (
-    <App>
-      <SlotPicker
-        data={[
-          '2026-12-02T12:00:00+05:30',
-          '2026-12-02T06:00:00Z',
-          '2026-12-02T10:00:00+0530',
-        ]}
-        timeZone="Asia/Kolkata"
-        locale="en-GB"
-        sell={SESSION}
-      />
-    </App>
+    <SlotPicker
+      data={[
+        '2026-12-02T12:00:00+05:30',
+        '2026-12-02T06:00:00Z',
+        '2026-12-02T10:00:00+0530',
+      ]}
+      timeZone="Asia/Kolkata"
+      locale="en-GB"
+      sell={SESSION}
+      buyHref="/buy/call?from=page"
+    />
   ),
   play: async ({ canvas, userEvent }) => {
     const times = canvas
@@ -384,17 +378,22 @@ export const SlotsAnyOffset: Story = {
     await userEvent.keyboard('{ArrowRight}');
     await expect(canvas.getByRole('radio', { name: '11:30' })).toBeChecked();
     await userEvent.keyboard('{ArrowLeft}');
-    await userEvent.click(canvas.getByRole('button', { name: /^Book/ }));
-    await expect((await lastAction(canvas)).sell).toEqual({
-      ...SESSION,
-      slotStart: '2026-12-02T04:30:00.000Z',
-    });
+    await expect(hrefOf(canvas.getByRole('link', { name: /^Book/ }))).toBe(
+      `/buy/call?from=page&slot=${encodeURIComponent('2026-12-02T04:30:00.000Z')}`
+    );
   },
 };
 
 /** No free times: the block says so. */
 export const NoSlots: Story = {
-  render: () => <SlotPicker data={[]} timeZone="Asia/Kolkata" sell={SESSION} />,
+  render: () => (
+    <SlotPicker
+      data={[]}
+      timeZone="Asia/Kolkata"
+      sell={SESSION}
+      buyHref="/buy/call"
+    />
+  ),
   play: async ({ canvas }) => {
     await expect(canvas.getByText(/No free times right now/)).toBeVisible();
   },

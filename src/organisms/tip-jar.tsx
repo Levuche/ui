@@ -10,7 +10,7 @@ import type { FormStatus } from '../system/state';
 import { ChoiceChips } from '../molecules/choice-chips';
 import { FormNotice } from '../molecules/form-notice';
 import { SellField } from '../molecules/sell-button';
-import type { SellRef } from '../system/sell';
+import type { ItemSell } from '../system/sell';
 import { WORDS_EN } from '../system/words/en';
 import { usePageWords } from '../system/page-words';
 import { filled } from '../system/filled';
@@ -47,7 +47,7 @@ export function TipJar({
   ...root
 }: BlockRootProps & {
   /** The pay-what-you-want item the tip buys through BuildBase. */
-  sell?: SellRef;
+  sell?: ItemSell;
   title?: ReactNode;
   detail?: ReactNode;
   /** Beside the title; a heart by default, `null` for none. */

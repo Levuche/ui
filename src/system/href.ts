@@ -31,6 +31,16 @@ export function safeHref(href: string | null | undefined) {
   return isSafeHref(href) ? href.trim() : undefined;
 }
 
+/**
+ * A path on this same site, as "/buy/abc", or undefined: never another
+ * site, a scheme, "//host" or "/\host". A buy link goes only here, so a
+ * press can't be sent to a checkout somewhere else.
+ */
+export function sameSitePath(href: string | null | undefined) {
+  const safe = safeHref(href);
+  return safe && /^\/(?![/\\])/.test(safe) ? safe : undefined;
+}
+
 /** A page on another site (http or https). */
 export function isExternalHref(href: string) {
   return /^https?:\/\//i.test(href.trim());

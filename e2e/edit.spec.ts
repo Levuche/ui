@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test';
 import {
   EDIT_ATTR,
   EDIT_KIND_ATTR,
+  cleanItemSell,
   editPath,
   editPaths,
   editTargetOf,
@@ -17,6 +18,7 @@ import {
   BLOCK_COMPONENT,
   appProps,
   sampleProps,
+  withBuyLinks,
 } from './setting-samples';
 
 /*
@@ -30,7 +32,9 @@ import {
  *   a group's, the block's `labels`) sits inside a part marked with that
  *   setting's path, to be typed in place;
  * - every link and picture a setting put on the page has a part marked with
- *   its path, to be picked.
+ *   its path, to be picked;
+ * - a price that comes from a product (`fromProduct`) isn't typed: while the
+ *   product is set it sits inside the product's part, as a setting.
  *
  * What isn't on the page (a screen-reader name, a code) is set in the
  * editor's panel, so it needs no mark. The few that show but can't be
@@ -138,8 +142,16 @@ function markOf(node: Node | null) {
   return null;
 }
 
-/** What one setting put on the page, for the checks below. */
-type Shown = { path: string; type: SettingField['type']; value: string };
+/**
+ * What one setting put on the page, for the checks below. `locked` is the
+ * path of the product it comes from, while that product is set.
+ */
+type Shown = {
+  path: string;
+  type: SettingField['type'];
+  value: string;
+  locked?: string;
+};
 
 /** Each text, link and picture value in `props`, with its path. */
 function shownValues(
@@ -160,7 +172,14 @@ function shownValues(
       typeof value === 'string' &&
       value
     ) {
-      found.push({ path, type: field.type, value });
+      const from = field.type === 'text' ? field.fromProduct : undefined;
+      const locked =
+        from && cleanItemSell(props[from]) ? editPath(base, from) : undefined;
+      found.push(
+        locked
+          ? { path, type: field.type, value, locked }
+          : { path, type: field.type, value }
+      );
     } else if (field.type === 'group' && value && typeof value === 'object') {
       found.push(...shownValues(field.fields, value as Props, path));
     } else if (field.type === 'list' && Array.isArray(value)) {
@@ -263,7 +282,7 @@ for (const block of BLOCKS) {
       ...block.appOnly,
       ...LOOK_SETTINGS.map((field) => field.name as string),
     ]);
-    const props = sampleProps(block.settings, block.id);
+    const props = withBuyLinks(block, sampleProps(block.settings, block.id));
     const own = Object.fromEntries(
       Object.entries(props).filter(([key]) => takes.has(key))
     );
@@ -283,6 +302,13 @@ for (const block of BLOCKS) {
       shownAll
         .filter((other) => other.value === value)
         .map((other) => other.path);
+    // A price from a product sits inside that product's part.
+    const lockedOf = (value: string) =>
+      new Set(
+        shownAll
+          .filter((other) => other.value === value && other.locked)
+          .map((other) => other.locked)
+      );
 
     for (const shown of shownAll) {
       const root = editPath(shown.path.split('.')[0]) ?? shown.path;
@@ -317,6 +343,9 @@ for (const block of BLOCKS) {
       });
       for (const node of showing) {
         const mark = markOf(node);
+        if (mark?.kind === 'setting' && lockedOf(shown.value).has(mark.path)) {
+          continue;
+        }
         if (
           !mark ||
           !pathsOf(shown.value).includes(mark.path) ||

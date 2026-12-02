@@ -6,6 +6,12 @@ import { expect } from 'storybook/test';
  * test:stories) runs at the size its story picks.
  */
 export const SCREENS = {
+  /** The narrowest phone a page is made for. */
+  small: {
+    name: 'Small phone (320 × 640)',
+    styles: { width: '320px', height: '640px' },
+    type: 'mobile',
+  },
   phone: {
     name: 'Phone (390 × 844)',
     styles: { width: '390px', height: '844px' },
