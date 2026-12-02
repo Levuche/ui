@@ -233,6 +233,14 @@ export {
   settingsPanel,
 } from './system/registry';
 export {
+  COMPONENT_LINK_PARAM,
+  COMPONENT_LINK_PATH,
+  MAX_COMPONENT_LINK_LENGTH,
+  componentLink,
+  readComponentLink,
+  type ComponentLink,
+} from './system/component-link';
+export {
   settingToJsonSchema,
   settingsToJsonSchema,
   type JsonSchema,

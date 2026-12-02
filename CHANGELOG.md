@@ -8,6 +8,13 @@ change when it moves to that version.
 
 ### Added
 
+- Component links: `componentLink(origin, id, settings)` writes a block and
+  its settings as an address on the public gallery
+  (`<origin>/components/<id>?settings=…`), and `readComponentLink(text,
+  origins)` reads one back for the page editor, keeping only the block's
+  own and look settings whose values fit, and never a picture. Also
+  `COMPONENT_LINK_PATH`, `COMPONENT_LINK_PARAM` and
+  `MAX_COMPONENT_LINK_LENGTH`.
 - A gradient's `strength`: how much of each colour shows over the block's
   fill, or the page's colour for the page's own gradient, from 10 to 100
   percent (100 if left out, as before). A block's Background settings have

@@ -818,6 +818,34 @@ saved is still checked (`isSafeHref`, `isSafeColor`, the app's own rules for
 pictures and length). `e2e/json-schema.spec.ts` checks every block's sample
 settings fit it.
 
+### Component links
+
+A component link is one block and its settings as an address, so a
+component in Levuche's public gallery (levuche.com/components) can be
+copied and pasted into the page editor, which adds that block as shown.
+`componentLink` writes one, `readComponentLink` reads one back:
+
+```tsx
+import { componentLink, readComponentLink } from '@levuche/ui';
+
+const link = componentLink('https://levuche.com', 'creator-header', {
+  name: 'Asha Rao',
+  layout: 'row',
+});
+// https://levuche.com/components/creator-header?settings=eyJuYW1lIjoi…
+
+readComponentLink(link, ['https://levuche.com']);
+// { id: 'creator-header', settings: { name: 'Asha Rao', layout: 'row' } }
+```
+
+The settings are base64url JSON in `?settings=`, and the address still
+opens the block's gallery page in a browser. Reading keeps only the
+block's own settings and `LOOK_SETTINGS` whose values pass `fitsSetting`,
+and leaves every picture out (a creator adds their own, and a pasted link
+can't put a stranger's picture on a page). Only the origins passed count,
+and anything longer than `MAX_COMPONENT_LINK_LENGTH` is not a link.
+`e2e/component-link.spec.ts` covers it.
+
 ## Size presets
 
 Blocks use named sizes, never fixed pixels, so one change in `tokens.css`
