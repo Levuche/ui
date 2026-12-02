@@ -17,6 +17,9 @@
  *   no fewer
  * - a `words` field names an export of the package that fits the prop
  * - a prop the block needs is a required setting
+ * - an editor hint's `when` names a field beside it (or `../name`, beside
+ *   its group), and its `is` values are that field's options (true or
+ *   false for a toggle)
  */
 import type { BlockRootProps } from './atoms/block';
 import type * as ui from './index';
@@ -129,6 +132,36 @@ type FieldProblems<F, T, Path extends string> = F extends {
             : never)
   : never;
 
+/** The values a field can take, for a `when` that names it. */
+type ValuesOf<F> = F extends { type: 'choice'; options: readonly (infer O)[] }
+  ? O
+  : F extends { type: 'toggle' }
+    ? boolean
+    : never;
+
+/** What's wrong with one field's `when` hint, among its siblings. */
+type WhenProblem<E, Siblings, Path extends string> = E extends {
+  name: infer N extends string;
+  when: { field: infer W extends string };
+}
+  ? W extends `../${string}`
+    ? never
+    : W extends (Siblings extends { name: infer S } ? S : never)
+      ? E extends { when: { is: readonly (infer V)[] } }
+        ? [V] extends [ValuesOf<Extract<Siblings, { name: W }>>]
+          ? never
+          : `${Path}.${N}: when.is isn't one of ${W}'s options`
+        : never
+      : `${Path}.${N}: when names ${W}, not a field beside it`
+  : never;
+
+/** What's wrong with the `when` hints of a list of fields, as messages. */
+type WhenProblems<F extends Fields, Path extends string> = WhenProblem<
+  F[number],
+  F[number],
+  Path
+>;
+
 /** What's wrong with a list of fields for an object type, as messages. */
 type ObjectProblems<F extends Fields, AppOnly, T, Path extends string, Skip> =
   | {
@@ -153,7 +186,8 @@ type ObjectProblems<F extends Fields, AppOnly, T, Path extends string, Skip> =
             ? never
             : `${Path}.${K}: the block needs it, so it's required`;
         }[Exclude<RequiredKeys<T>, Skip | AppOnly> & string])
-  | FieldProblems<F[number], T, Path>;
+  | FieldProblems<F[number], T, Path>
+  | WhenProblems<F, Path>;
 
 type Entry = (typeof BLOCKS)[number];
 type PropsOf<C> = C extends (props: infer P) => unknown ? P : never;

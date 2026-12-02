@@ -195,3 +195,31 @@ test('no schema uses a keyword some AI apps refuse', () => {
     expect(text, block.id).not.toMatch(refused);
   }
 });
+
+/** `fields` with the editor's hints taken out, inside lists and groups. */
+function withoutHints(fields: readonly SettingField[]): SettingField[] {
+  return fields.map((field) => {
+    const rest: Record<string, unknown> = { ...field };
+    for (const hint of ['panel', 'when', 'control', 'optionIcons'])
+      delete rest[hint];
+    return ('fields' in field && field.fields
+      ? { ...rest, fields: withoutHints(field.fields) }
+      : rest) as unknown as SettingField;
+  });
+}
+
+test('the editor’s hints don’t change what an agent is told (ui#133)', () => {
+  let hinted = 0;
+  const count = (fields: readonly SettingField[]): void =>
+    fields.forEach((field) => {
+      if ('panel' in field || 'when' in field || 'control' in field) hinted++;
+      if ('fields' in field && field.fields) count(field.fields);
+    });
+  for (const block of BLOCKS) {
+    count(panel(block));
+    expect(JSON.stringify(settingsToJsonSchema(panel(block))), block.id).toBe(
+      JSON.stringify(settingsToJsonSchema(withoutHints(panel(block))))
+    );
+  }
+  expect(hinted).toBeGreaterThan(20);
+});
