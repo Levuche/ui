@@ -4,7 +4,10 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
-## Unreleased
+## 0.10.0 (2026-12-02)
+
+Players that work on a page with no script, and block settings as JSON
+Schema.
 
 ### Fixed
 
