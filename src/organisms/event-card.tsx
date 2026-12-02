@@ -130,6 +130,7 @@ export function EventCard({
   sell,
   sellState,
   sellLabels,
+  buyHref,
   renderBuy,
   newTab,
   sponsored,
@@ -293,6 +294,7 @@ export function EventCard({
         // The Sold out toggle closes the buy button too.
         sellState={soldOut ? 'sold_out' : sellState}
         sellLabels={sellLabels}
+        buyHref={buyHref}
         renderBuy={renderBuy}
         newTab={newTab}
         sponsored={sponsored}

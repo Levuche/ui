@@ -251,12 +251,13 @@ export function sampleValue(
       return sampleProps(field.fields, blockId, n);
     case 'words':
       return words(field.from);
-    case 'product': {
-      const kind = field.sells[0];
-      if (kind === 'plan') return { planVersionId: 'plan-1' };
-      if (kind === 'credits') return { creditPackageId: 'credits-1' };
-      return { itemId: 'item-1', variantId: 'variant-1', priceId: 'price-1' };
-    }
+    case 'product':
+      // A creator's page sells items only (CREATOR_SELLS).
+      return {
+        itemId: `item-${n + 1}`,
+        variantId: `variant-${n + 1}`,
+        priceId: `price-${n + 1}`,
+      };
   }
 }
 
@@ -291,9 +292,13 @@ export function leastProps(
   return props;
 }
 
+/** The buy page the app gives a block that sells, a path on the site. */
+export const SAMPLE_BUY_HREF = '/buy/sample';
+
 /** Props every block can take from the app, for a fixed clock. */
 export function appProps(block: BlockInfo): Record<string, unknown> {
   return {
+    ...(block.appOnly.includes('buyHref') ? { buyHref: SAMPLE_BUY_HREF } : {}),
     ...(block.appOnly.includes('now') ? { now: SAMPLE_NOW } : {}),
     ...(block.appOnly.includes('live') ? { live: false } : {}),
     ...(block.appOnly.includes('visitorTimeZone')
@@ -304,6 +309,37 @@ export function appProps(block: BlockInfo): Record<string, unknown> {
     ...(block.appOnly.includes('parents') ? { parents: ['example.com'] } : {}),
     ...APP_DATA[block.id],
   };
+}
+
+/**
+ * `props` with the buy pages the app gives each list item that sells
+ * (`buyHref`, `yearlyBuyHref`), as appProps does for the block. Kept out of
+ * sampleProps, which holds only settings.
+ */
+export function withBuyLinks(
+  block: BlockInfo,
+  props: Record<string, unknown>
+): Record<string, unknown> {
+  const out = { ...props };
+  for (const field of block.settings as readonly SettingField[]) {
+    if (field.type !== 'list' || !Array.isArray(out[field.name])) continue;
+    const app = (field.appOnly ?? []) as readonly string[];
+    const links = ['buyHref', 'yearlyBuyHref'].filter((name) =>
+      app.includes(name)
+    );
+    if (links.length === 0) continue;
+    out[field.name] = (out[field.name] as unknown[]).map((item, i) =>
+      item && typeof item === 'object'
+        ? {
+            ...item,
+            ...Object.fromEntries(
+              links.map((name) => [name, `${SAMPLE_BUY_HREF}-${name}-${i + 1}`])
+            ),
+          }
+        : item
+    );
+  }
+  return out;
 }
 
 /** Each way one setting can be set, beyond the sample: options and toggles. */

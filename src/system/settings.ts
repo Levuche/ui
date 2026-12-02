@@ -21,7 +21,7 @@ import {
   MIN_DIM,
   MIN_GRADIENT_STRENGTH,
 } from './background';
-import type { SellKind } from './sell';
+import type { CreatorSellKind } from './sell';
 import { PAGE_LANGUAGES, type PageLanguage } from './language';
 import { SITE_HOVERS, isSafeColor, type SiteTheme } from './theme';
 
@@ -60,7 +60,7 @@ import { SITE_HOVERS, isSafeColor, type SiteTheme } from './theme';
  * - group: a few fields kept together, such as an address card
  * - words: the words a visitor sees, one box per key of `from`, the name of
  *   the package's export that holds the defaults (as TIP_JAR_LABELS)
- * - product: something to sell, picked from the creator's BuildBase store
+ * - product: one of the creator's own items, picked from this page's products
  */
 export const SETTING_TYPES = [
   'text',
@@ -196,6 +196,14 @@ export type TextSetting = SettingBase & {
    * page's language (WORDS_EN.props and the other word sets).
    */
   default?: string;
+  /**
+   * A price a product sets: the name of the product field beside it (in
+   * the same block or list item), as 'sell'. Once that field names a
+   * product, the app fills this from the product, the panel shows it
+   * locked, and it isn't typed in place: the price shown is the price
+   * charged.
+   */
+  fromProduct?: string;
 };
 
 export type LinkSetting = SettingBase & {
@@ -286,8 +294,12 @@ export type WordsSetting = SettingBase & {
 
 export type ProductSetting = SettingBase & {
   type: 'product';
-  /** The kinds of thing it can sell (see SellRef). */
-  sells: readonly SellKind[];
+  /**
+   * The kinds of thing it can sell. A creator's page sells its own items
+   * only, so this is always ['item'] (plans and credit packs are
+   * Levuche's own catalog).
+   */
+  sells: readonly CreatorSellKind[];
 };
 
 /** One field in a block's settings panel. */
@@ -790,8 +802,8 @@ export const SELL_SETTINGS = [
     name: 'sell',
     label: 'Product',
     type: 'product',
-    sells: ['item', 'plan', 'credits'],
-    help: 'What the button checks out through BuildBase.',
+    sells: ['item'],
+    help: 'One of this page’s products. Its price comes from the product.',
   },
   {
     name: 'sellLabels',
@@ -801,8 +813,27 @@ export const SELL_SETTINGS = [
   },
 ] as const satisfies readonly SettingField[];
 
-/** The props a selling block takes from the app, not the creator. */
-export const SELL_APP_ONLY = ['sellState', 'renderBuy'] as const;
+/**
+ * The props a selling block takes from the app, not the creator: where the
+ * sale stands, the buy page its link goes to, and the app's own control.
+ */
+export const SELL_APP_ONLY = ['sellState', 'buyHref', 'renderBuy'] as const;
+
+/**
+ * The fields a product fills, by name, each with the product field it
+ * comes from (see TextSetting.fromProduct): { price: 'sell', was: 'sell' }.
+ */
+export function productFields(
+  fields: readonly SettingField[]
+): Record<string, string> {
+  const found: Record<string, string> = {};
+  for (const field of fields) {
+    if ('fromProduct' in field && field.fromProduct) {
+      found[field.name] = field.fromProduct;
+    }
+  }
+  return found;
+}
 
 /** The "Save {amount}" line beside an old price. */
 export const SAVE_LABEL_SETTING = {
