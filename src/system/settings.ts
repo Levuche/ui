@@ -508,10 +508,10 @@ export const LOOK_SETTINGS = [
       },
       {
         name: 'move',
-        label: 'Drift slowly',
+        label: 'Move gently',
         type: 'toggle',
         default: false,
-        help: 'Always still for visitors who ask for less motion.',
+        help: 'A gradient drifts across once and stars twinkle, in under five seconds. Always still for visitors who ask for less motion.',
       },
       {
         name: 'strength',
@@ -534,6 +534,7 @@ export const LOOK_SETTINGS = [
           dots: 'Dots',
           grid: 'Grid',
           waves: 'Waves',
+          stars: 'Stars',
         },
       },
       {

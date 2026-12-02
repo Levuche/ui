@@ -208,8 +208,11 @@ creator's theme and dark mode; a creator never types CSS.
 // Two or three theme colours, at any angle. `move` drifts it across once.
 <BookingCard background={{ type: 'gradient', stops: ['accent', 'band'], angle: 135 }} />
 
-// lines, rings, dots, grid or waves, in a theme colour, 12% strong (30% at most).
+// lines, rings, dots, grid, waves or stars, in a theme colour, 12% strong (30% at most).
 <BookingCard background={{ type: 'pattern', pattern: 'rings', color: 'accent' }} />
+
+// Stars joined by fainter lines; `move` makes them twinkle twice as the page opens.
+<BookingCard background={{ type: 'pattern', pattern: 'stars', move: true }} />
 
 // A picture, cropped to fill, under a layer of the block's own colour:
 // `dim` is that layer's strength, 80% if left out and never under 50%.
