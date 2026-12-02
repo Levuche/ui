@@ -162,14 +162,23 @@ const Patterns: Story = {
       ...BACKGROUND_PATTERNS,
     ]);
     for (const card of cards) {
-      await expect(style(card).backgroundImage).toMatch(/gradient/);
+      if (card.dataset.pattern === 'stars') {
+        // A drawing masks a layer of the ink, under the words.
+        const layer = getComputedStyle(card, '::before');
+        await expect(layer.maskImage || layer.webkitMaskImage).toContain(
+          'data:image/svg+xml'
+        );
+        await expect(layer.zIndex).toBe('-1');
+      } else {
+        await expect(style(card).backgroundImage).toMatch(/gradient/);
+      }
       // The lines sit over the tone's fill, which stays.
       await expect(style(card).backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
     }
   },
 };
 
-/** Fine lines, rings, dots, a grid and waves, faint, in a theme colour. */
+/** Fine lines, rings, dots, a grid, waves and stars, faint, in a theme colour. */
 export const PatternLight: Story = { ...Patterns };
 export const PatternDark: Story = { ...Patterns, globals: { theme: 'dark' } };
 export const PatternInACreatorsOwnTheme: Story = {

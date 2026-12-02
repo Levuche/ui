@@ -1,14 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useRef, useState, type ReactNode } from 'react';
-import { expect, waitFor } from 'storybook/test';
-import {
-  ActionCard,
-  FeaturedPack,
-  PricingTable,
-  useBlockActions,
-  type BlockAction,
-  type ItemSell,
-} from '../src';
+import { expect } from 'storybook/test';
+import { ActionCard, FeaturedPack, PricingTable, type ItemSell } from '../src';
 import { expectTapSize } from './expect-tap-size';
 import { onScreen } from './screens';
 
@@ -116,21 +108,10 @@ export const WithALivePhoto: Story = {
 
 const PACK: ItemSell = { itemId: 'pack1', variantId: 'std', priceId: 'inr' };
 
-function App({ children }: { children: ReactNode }) {
-  const root = useRef<HTMLDivElement>(null);
-  const [last, setLast] = useState<BlockAction | null>(null);
-  useBlockActions(setLast, root);
-  return (
-    <div ref={root} className="flex flex-col gap-4">
-      {children}
-      <output aria-label="Last action" className="font-mono text-xs">
-        {last ? JSON.stringify({ action: last.action, sell: last.sell }) : ''}
-      </output>
-    </div>
-  );
-}
-
-/** Selling through BuildBase: a press reports what it buys, once. */
+/**
+ * Selling through BuildBase: the whole card is one link to the item's buy
+ * page, and the page says nothing of what it sells.
+ */
 export const Selling: Story = {
   args: {
     title: 'Origins reel pack',
@@ -138,26 +119,28 @@ export const Selling: Story = {
     buttonLabel: 'Buy for ₹999',
     href: undefined,
     sell: PACK,
+    buyHref: '/buy/reels',
   },
-  render: (args) => (
-    <App>
-      <ActionCard {...args} />
-    </App>
-  ),
-  play: async ({ canvas, userEvent }) => {
-    const buy = canvas.getByRole('button', { name: 'Buy for ₹999' });
+  play: async ({ canvas, canvasElement }) => {
+    const buy = canvas.getByRole('link', { name: 'Buy for ₹999' });
+    await expect(buy).toHaveAttribute('href', '/buy/reels');
+    await expect(canvasElement.querySelector('[data-sell]')).toBeNull();
     await expectTapSize(buy, 'bar');
     const [x, y] = titleCentre(
       canvas.getByRole('heading', { name: 'Origins reel pack' })
     );
+    // A press on the title is a press on the link.
     const hit = document.elementFromPoint(x, y) as HTMLElement;
     await expect(buy.contains(hit)).toBe(true);
-    await userEvent.click(hit);
-    await waitFor(() => {
-      const text = canvas.getByLabelText('Last action').textContent ?? '';
-      const last = JSON.parse(text || 'null');
-      expect(last).toEqual({ action: 'buy', sell: PACK });
-    });
+  },
+};
+
+/** Sold out: the card says so, and nothing on it is a press. */
+export const SellingSoldOut: Story = {
+  args: { ...Selling.args, sellState: 'sold_out' },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Sold out')).toBeVisible();
+    await expect(canvas.queryByRole('link')).toBeNull();
   },
 };
 

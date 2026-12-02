@@ -196,3 +196,46 @@ export const AccentGradientSoftened: Story = {
     );
   },
 };
+
+const STARS: PageBackground = {
+  type: 'pattern',
+  pattern: 'stars',
+  opacity: 24,
+  move: true,
+};
+
+/**
+ * Stars joined by fainter lines, like constellations, in the accent. They
+ * twinkle twice as the page opens and then rest, and stay still for
+ * visitors who ask for less motion. A card on them keeps its own fill.
+ */
+export const Stars: Story = {
+  render: () => (
+    <div className="flex flex-col gap-4">
+      <Page label="Stars, light" theme={{ background: STARS }} />
+      <Page label="Stars, dark" theme={{ scheme: 'dark', background: STARS }} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const pages = [
+      ...canvasElement.querySelectorAll<HTMLElement>('[data-page]'),
+    ];
+    await expect(pages).toHaveLength(2);
+    for (const page of pages) {
+      await expect(page.dataset.pagePattern).toBe('stars');
+      await expect(page.dataset.pageBackgroundMove).toBe('true');
+      // Drawn as a mask over a layer of the ink, under the words.
+      const layer = getComputedStyle(page, '::before');
+      await expect(layer.maskImage || layer.webkitMaskImage).toContain(
+        'data:image/svg+xml'
+      );
+      await expect(layer.zIndex).toBe('-1');
+      const card = page.querySelector<HTMLElement>('[data-block]')!;
+      await expect(getComputedStyle(card, '::before').content).toBe('none');
+    }
+    await expect(pageBackgroundIssues({ background: STARS })).toEqual([]);
+    await expect(
+      pageBackgroundIssues({ scheme: 'dark', background: STARS })
+    ).toEqual([]);
+  },
+};

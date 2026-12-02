@@ -1,12 +1,17 @@
 /*
  * Selling from a block. A block that sells takes a `sell` reference: plain
  * data naming what BuildBase selling should check out. The block shows the
- * offer and reports the press; the app starts the checkout. Nothing here
- * calls the network or knows a key, and every block stays a Server Component.
+ * offer; the press is a plain link to the app's buy page (`buyHref`, see
+ * BuyLink), because a creator's page runs no script. Nothing here calls the
+ * network or knows a key, and every block stays a Server Component.
  *
- * A reference is written on the button as data-sell, and in a form as a
- * hidden `sell` field, both as JSON. `useBlockActions` reads it back into
- * the action (`action.sell`), and a server action reads it with `readSell`.
+ * A creator's page sells the creator's own items only (`ItemSell`). Plans
+ * and credit packs name Levuche's own catalog, so `readSell`, `sellJson` and
+ * the blocks refuse them; `cleanSellRef` still reads all three, for a server
+ * check that must say which kind it refused.
+ *
+ * A form block (PackCheckout, TipJar, LeadMagnet) carries the item as a
+ * hidden `sell` field, as JSON; a server action reads it with `readSell`.
  */
 
 import { WORDS_EN } from './words/en';
@@ -29,7 +34,10 @@ export type ItemSell = {
   couponCode?: string;
 };
 
-/** A plan of the app itself, as a subscription. */
+/**
+ * A plan of the app itself, as a subscription. Levuche's own catalog: never
+ * on a creator's page.
+ */
 export type PlanSell = {
   planVersionId: string;
   /** As "monthly" or "yearly"; monthly when left out. */
@@ -37,7 +45,7 @@ export type PlanSell = {
   promotionCode?: string;
 };
 
-/** A pack of credits. */
+/** A pack of the app's own credits. Never on a creator's page. */
 export type CreditSell = {
   creditPackageId: string;
   promotionCode?: string;
@@ -48,20 +56,36 @@ export type SellRef = ItemSell | PlanSell | CreditSell;
 
 export type SellKind = 'item' | 'plan' | 'credits';
 
+/** What a creator's page may sell: the creator's own items, nothing else. */
+export const CREATOR_SELLS = ['item'] as const;
+export type CreatorSellKind = (typeof CREATOR_SELLS)[number];
+
 export function sellKind(ref: SellRef): SellKind {
   if ('planVersionId' in ref) return 'plan';
   if ('creditPackageId' in ref) return 'credits';
   return 'item';
 }
 
-/** Where the sale stands, from the app. */
+/**
+ * Where the sale stands, from the app, as the page was published:
+ *
+ * - idle: on sale; the press is a link to the buy page
+ * - sold_out: "Sold out", not a link
+ * - unavailable: "Not on sale right now", not a link (removed, unpublished,
+ *   its price changed)
+ * - not_taking_orders: "Not taking orders right now", not a link (the
+ *   seller or selling is paused)
+ *
+ * The buy page decides again on every visit, since a published page is
+ * cached and never repaints.
+ */
 export type SellState =
-  'idle' | 'sending' | 'sold_out' | 'unavailable' | 'error';
+  'idle' | 'sold_out' | 'unavailable' | 'not_taking_orders';
 
 export type SellLabels = {
   soldOut: string;
   unavailable: string;
-  error: string;
+  notTakingOrders: string;
 };
 
 export const SELL_LABELS: SellLabels = WORDS_EN.sell;
@@ -139,19 +163,32 @@ export function cleanSellRef(value: unknown): SellRef | null {
   });
 }
 
-/** The reference as JSON, for data-sell or a hidden field; '' if unusable. */
-export function sellJson(ref: SellRef | null | undefined): string {
-  const clean = ref ? cleanSellRef(ref) : null;
+/**
+ * An item a creator's page may sell, each field checked, or null: for a
+ * plan or credit pack (Levuche's own catalog) as for anything unusable.
+ */
+export function cleanItemSell(value: unknown): ItemSell | null {
+  const clean = cleanSellRef(value);
+  return clean && sellKind(clean) === 'item' ? (clean as ItemSell) : null;
+}
+
+/**
+ * The item as JSON, for a form's hidden field; '' when it isn't an item a
+ * creator's page may sell.
+ */
+export function sellJson(ref: ItemSell | null | undefined): string {
+  const clean = ref ? cleanItemSell(ref) : null;
   return clean ? JSON.stringify(clean) : '';
 }
 
 /**
- * Reads a reference back: from a form's data in a server action, or from
- * the JSON a block wrote. Null when it's missing or not a sale.
+ * Reads an item back: from a form's data in a server action, or from the
+ * JSON a block wrote. Null when it's missing, unusable, or a plan or credit
+ * pack, which a creator's page never sells.
  */
 export function readSell(
   source: FormData | string | null | undefined
-): SellRef | null {
+): ItemSell | null {
   const raw =
     typeof source === 'string'
       ? source
@@ -160,7 +197,7 @@ export function readSell(
         : null;
   if (typeof raw !== 'string' || !raw || raw.length > 2000) return null;
   try {
-    return cleanSellRef(JSON.parse(raw));
+    return cleanItemSell(JSON.parse(raw));
   } catch {
     return null;
   }

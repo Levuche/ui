@@ -4,6 +4,88 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## 0.12.0 (2026-12-02)
+
+Example pages an app can start a page from, creator pages that sell the
+creator's own items with a plain buy link, the buyer's buy and order pages,
+editor hints on settings, a stars background that can twinkle, and a
+smaller profile badge.
+
+### Added
+
+- Example pages: `EXAMPLES`, 200 made-up creator pages in 10 categories
+  (`EXAMPLE_CATEGORIES`), 8 layouts (`EXAMPLE_LAYOUTS`) and 20 brand themes
+  (`EXAMPLE_THEMES`), moved here from levuche.com so the app can start a
+  page from one. `exampleTheme(example)` is the SiteTheme to save and
+  `exampleStarter(example, { name })` the sections with everything made up
+  taken out. Also `exampleBySlug`, `examplesIn`, `exampleCategory`,
+  `mixedExamples`, `relatedExamples`, `exampleIssues`, `examplePicturesFrom`
+  and the theme helpers (`exampleSiteTheme`, `exampleThemeFacts`,
+  `exampleBackgroundWords`, `EXAMPLE_FONTS`, `EXAMPLE_FONT_NAMES`).
+- A `stars` background pattern: small stars joined by fainter lines, like
+  constellations. A pattern's `move` makes them twinkle a couple of times
+  as the page opens, in under five seconds, and never for visitors who ask
+  their device for less motion. The Background setting that was Drift
+  slowly is now Move gently and says so.
+- `BuyLink`: the buy control of a creator's page, a plain `<a>` to the
+  item's buy page in the site's button look, or words that aren't a link
+  ("Sold out", "Not on sale right now", "Not taking orders right now").
+  It only links to a path on the same site (`sameSitePath`).
+- `buyHref` on every block that sells (and `yearlyBuyHref` on a pricing
+  plan): the item's buy page, from the app. `SlotPicker` adds the chosen
+  start as `?slot=`.
+- `BuySummary` and `OrderSummary`: the bodies of the buyer's buy page and
+  order page, with no script, and their words in every page language
+  (`BUY_SUMMARY_LABELS`, `ORDER_SUMMARY_LABELS`, page words `buySummary`
+  and `orderSummary`).
+- `SaleSplit`: what a sale splits into, for the creator, from kit's
+  `feeSplit` output, with `SALE_SPLIT_LABELS`.
+- `CREATOR_SELLS` and `cleanItemSell`; `fromProduct` on a price setting and
+  `productFields(settings)`, to list the prices that come from a product.
+- `Field` takes `error`, shown under the box and read with it.
+- A 320 px Small phone screen in Storybook.
+- Editor hints on any setting, for people's editors only: `panel` (the
+  tab it goes in: content, style or more), `when` (show it only when a
+  field beside it has one of some values, or is filled), `control` (a
+  drawing the editor may use) and `optionIcons` (an icon per option).
+  `SETTING_PANELS`, `SETTING_CONTROLS` and the types `SettingPanel`,
+  `SettingControl` and `SettingWhen` are exported, and `SETTING_ICONS`
+  gains `align-start`, `align-center`, `align-end`, `tablet` and
+  `desktop`. The look, link behaviour and the editor's sections carry
+  them. `settingsToJsonSchema` doesn't write them, so what an agent is
+  told a block takes is the same; `fitsSetting`, `settingDefaults` and
+  component links ignore them. Nothing to change in an app.
+- `npm run typecheck` fails on a `when` hint that names a field not
+  beside it, or a value that field can't take.
+
+### Changed
+
+- A creator's page sells items only: every product setting has
+  `sells: ['item']`, and `readSell`, `sellJson` and the blocks refuse plans
+  and credit packs. `sell` on the blocks is now `ItemSell`.
+- The press is a link, never a button: blocks no longer write `data-sell`
+  or report a sale through `useBlockActions`. A block with `sell` and no
+  `buyHref` shows "Not on sale right now".
+- While a product is set, its prices are marked as the product in edit
+  mode, not as text to type.
+- The profile header's badge is a small pill that wraps under the name,
+  not words at the name's size, so a longer badge no longer squeezes the
+  name onto several lines.
+
+### An app must change
+
+- `SellState` is now `idle`, `sold_out`, `unavailable` or
+  `not_taking_orders`: `sending` and `error` are gone (an unknown state
+  shows as not on sale). `SellLabels` is now `soldOut`, `unavailable` and
+  `notTakingOrders`.
+- Give each selling block `buyHref` (`/buy/<section>`), or it shows as not
+  on sale. Code that read `data-sell` from the page, or passed a plan or
+  credit pack as `sell`, must stop.
+- `BuyRender` now has `sell: ItemSell` and `href`.
+- `cleanBackground` and `cleanPageBackground` now always return a
+  pattern's `move` (`true` only for `stars` with `move` set). Code or tests
+  that compare a cleaned pattern field by field must expect it.
+
 ## 0.11.0 (2026-12-02)
 
 Component links you can copy from the gallery and paste into the editor,
