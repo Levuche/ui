@@ -26,6 +26,17 @@ up"). Public API `src/index.ts`; `src/tokens.css`; gallery `gallery/` (e2e),
   choice, number, colour, dateTime, picture, list, group, words, product.
   Flags `required`, `slow`, `main` (≤1 link per block), `forApp`, `icon`.
   `LOOK_SETTINGS` are shared by every block.
+- Editor hints (ui#133, app#173), for people's editors only: `panel`
+  (content, style, more), `when` (`{ field, is }` or `{ field, filled:
+true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
+  menu, slider, chips) and `optionIcons`. `settingsToJsonSchema` never
+  writes them (`e2e/json-schema.spec.ts` compares every block's schema
+  with them stripped), and settings-check fails on a `when` naming a
+  missing sibling or a value it can't take. A `when` can't go in a list
+  that's spread into blocks with different field names (as
+  `LINK_BEHAVIOR_SETTINGS`): put it on the block. In a type check over a
+  union, `F[number]` in a conditional's true branch narrows to the member
+  being checked: pass the siblings as a separate type parameter.
 - `src/settings-check.ts` (runs in `npm run typecheck`) fails when a prop is
   missing from settings/appOnly, a field type doesn't fit, or choice options
   differ from the prop's union. Read the `never` message: it names
@@ -105,7 +116,17 @@ up"). Public API `src/index.ts`; `src/tokens.css`; gallery `gallery/` (e2e),
     an editor and never stretch a block on the page.
 13. Tracking: `data-action` on presses that matter (on the **form** for a
     submit), names `^[a-z][a-z0-9_]{0,39}$`, no personal data.
-14. Selling: `sell` data only, no SDK, Stripe or keys in ui.
+14. Selling: `sell` is an `ItemSell` only (`CREATOR_SELLS`, product
+    settings `sells: ['item']`); plans and credit packs are Levuche's own
+    and refused (`cleanItemSell`). No SDK, Stripe or keys in ui. The press
+    is `SellButton`/`BuyLink`: a plain `<a>` to `buyHref` (a same-site
+    path from the app, `appOnly`), never a button, never `data-sell` on
+    the page. Closed states (`sold_out`, `unavailable`,
+    `not_taking_orders`, or no `buyHref`) are words, not a link. Price
+    settings beside a product get `fromProduct: '<product field>'` and the
+    block passes `locked` to `Price`, so edit mode marks them as the
+    product (`setting`), not text. No fee or price is worked out in ui:
+    `SaleSplit` shows kit's `feeSplit` output.
 15. Forms: `status` idle/sending/sent/error, disabled button with spinner
     while sending, result announced.
 16. Mark every creator-set visible part with `editable(path, kind)`.
@@ -205,7 +226,8 @@ kind)` (`text`, `longText` typed in place; `link`, `picture`, `setting`
 ## Checking
 
 `npm run check && npm run build`, `npm run test:e2e`,
-`npm run test:stories`. Quick loop without a browser:
+`npm run test:stories`. Storybook's `small` screen is 320 px, the
+narrowest a page is made for. Quick loop without a browser:
 `npx playwright test --project=desktop`. Every setting must visibly change
 the HTML (or go in `BROWSER_ONLY` with a story test). Storybook preview per
 PR; `storybook.levuche.com` follows `dev`.
@@ -248,6 +270,20 @@ PR; `storybook.levuche.com` follows `dev`.
 - The shared look already has `align` (start, centre, end). Check it covers
   the need before adding a block's own alignment (`tileAlign` on links is
   the one example), or the panel shows two alignment settings.
+- The buyer's pages (`BuySummary`, `OrderSummary` in
+  `organisms/checkout.tsx`) aren't registry blocks: they write no
+  `data-block` (registry.spec fails on any unknown `data-block` in the
+  gallery), take no settings and no edit marks, and run no script. Their
+  form posts to a same-site `action`; the app decides every state.
+- A selling block's sample needs its buy page: `appProps` gives `buyHref`
+  to blocks whose `appOnly` has it, and `withBuyLinks(block, props)` (in
+  `e2e/setting-samples.ts`) fills list items' `buyHref`/`yearlyBuyHref`.
+  Keep these out of `sampleProps`, which json-schema.spec validates as
+  settings. Without them an idle item and `unavailable` look the same and
+  the states test fails.
+- React puts `<!-- -->` between text pieces in `renderToString`, so
+  "Sold by {seller}" isn't one string in the HTML: strip the marks before
+  `toContain`, and look for attributes case-blind (`autoComplete`).
 - `system/` can't import from `organisms/`, so a block's choice options are
   written inline in the registry; `settings-check` keeps them in step with
   the prop's union.

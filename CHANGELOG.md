@@ -17,6 +17,66 @@ change when it moves to that version.
   `mixedExamples`, `relatedExamples`, `exampleIssues`, `examplePicturesFrom`
   and the theme helpers (`exampleSiteTheme`, `exampleThemeFacts`,
   `exampleBackgroundWords`, `EXAMPLE_FONTS`, `EXAMPLE_FONT_NAMES`).
+Creator pages sell the creator's own items only, with a plain buy link, and
+the buyer's buy and order pages.
+
+### Added
+
+- `BuyLink`: the buy control of a creator's page, a plain `<a>` to the
+  item's buy page in the site's button look, or words that aren't a link
+  ("Sold out", "Not on sale right now", "Not taking orders right now").
+  It only links to a path on the same site (`sameSitePath`).
+- `buyHref` on every block that sells (and `yearlyBuyHref` on a pricing
+  plan): the item's buy page, from the app. `SlotPicker` adds the chosen
+  start as `?slot=`.
+- `BuySummary` and `OrderSummary`: the bodies of the buyer's buy page and
+  order page, with no script, and their words in every page language
+  (`BUY_SUMMARY_LABELS`, `ORDER_SUMMARY_LABELS`, page words `buySummary`
+  and `orderSummary`).
+- `SaleSplit`: what a sale splits into, for the creator, from kit's
+  `feeSplit` output, with `SALE_SPLIT_LABELS`.
+- `CREATOR_SELLS` and `cleanItemSell`; `fromProduct` on a price setting and
+  `productFields(settings)`, to list the prices that come from a product.
+- `Field` takes `error`, shown under the box and read with it.
+- A 320 px Small phone screen in Storybook.
+
+### Changed
+
+- A creator's page sells items only: every product setting has
+  `sells: ['item']`, and `readSell`, `sellJson` and the blocks refuse plans
+  and credit packs. `sell` on the blocks is now `ItemSell`.
+- The press is a link, never a button: blocks no longer write `data-sell`
+  or report a sale through `useBlockActions`. A block with `sell` and no
+  `buyHref` shows "Not on sale right now".
+- While a product is set, its prices are marked as the product in edit
+  mode, not as text to type.
+
+### An app must change
+
+- `SellState` is now `idle`, `sold_out`, `unavailable` or
+  `not_taking_orders`: `sending` and `error` are gone (an unknown state
+  shows as not on sale). `SellLabels` is now `soldOut`, `unavailable` and
+  `notTakingOrders`.
+- Give each selling block `buyHref` (`/buy/<section>`), or it shows as not
+  on sale. Code that read `data-sell` from the page, or passed a plan or
+  credit pack as `sell`, must stop.
+- `BuyRender` now has `sell: ItemSell` and `href`.
+
+### Added
+
+- Editor hints on any setting, for people's editors only: `panel` (the
+  tab it goes in: content, style or more), `when` (show it only when a
+  field beside it has one of some values, or is filled), `control` (a
+  drawing the editor may use) and `optionIcons` (an icon per option).
+  `SETTING_PANELS`, `SETTING_CONTROLS` and the types `SettingPanel`,
+  `SettingControl` and `SettingWhen` are exported, and `SETTING_ICONS`
+  gains `align-start`, `align-center`, `align-end`, `tablet` and
+  `desktop`. The look, link behaviour and the editor's sections carry
+  them. `settingsToJsonSchema` doesn't write them, so what an agent is
+  told a block takes is the same; `fitsSetting`, `settingDefaults` and
+  component links ignore them. Nothing to change in an app.
+- `npm run typecheck` fails on a `when` hint that names a field not
+  beside it, or a value that field can't take.
 
 ## 0.11.0 (2026-12-02)
 

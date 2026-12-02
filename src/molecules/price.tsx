@@ -67,7 +67,9 @@ export function yearlySaving(monthly: string, yearly: string): number | null {
 
 /**
  * A price as the creator wrote it ("$40", "Free", "₹499"), with an optional
- * period ("/ month") and an old price struck through.
+ * period ("/ month") and an old price struck through. With `locked` (the
+ * block sells a product) the price and the old price come from the product:
+ * they aren't typed in place, and a click in edit mode opens the product.
  */
 export function Price({
   value,
@@ -76,6 +78,7 @@ export function Price({
   saveLabel: saveLabelProp,
   size = 'md',
   edit = {},
+  locked,
   className,
 }: {
   value: string;
@@ -91,14 +94,22 @@ export function Price({
   size?: 'sm' | 'md' | 'lg';
   /** Each part's setting path, for edit mode (see edit.ts). */
   edit?: EditPaths<'value' | 'period' | 'was' | 'save'>;
+  /**
+   * The path of the product the price comes from, as "sell": the price and
+   * the old price are marked as that setting, not as words to type.
+   */
+  locked?: string;
   className?: string;
 }) {
   const own = usePageWords('props');
   const saveLabel = saveLabelProp === undefined ? own.save : saveLabelProp;
   const sizes = { sm: 'text-sm', md: 'text-base', lg: 'text-2xl' };
   const saving = was && saveLabel ? priceSaving(value, was) : null;
+  const valuePath = locked ? undefined : edit.value;
+  const wasPath = locked ? undefined : edit.was;
   return (
     <span
+      {...editable(locked, 'setting')}
       className={cn(
         'inline-flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5',
         className
@@ -107,7 +118,7 @@ export function Price({
       {filled(was) ? (
         <s className="text-site-text-2 text-sm whitespace-nowrap tabular-nums">
           <span className="sr-only">{own.was} </span>
-          <span {...editable(edit.was)}>{was}</span>
+          <span {...editable(wasPath)}>{was}</span>
         </s>
       ) : null}
       <span
@@ -116,7 +127,7 @@ export function Price({
           sizes[size] ?? sizes.md
         )}
       >
-        <span {...editable(edit.value)}>{value}</span>
+        <span {...editable(valuePath)}>{value}</span>
       </span>
       {period ? (
         <span className="text-site-text-2 text-sm">

@@ -4,11 +4,14 @@ import { cn } from '../system/cn';
 
 /**
  * A labelled text box: the label above, an optional hint under it. `multiline`
- * makes it a bigger box for a message. Everything else goes to the input.
+ * makes it a bigger box for a message. `error` says what to fix, under the
+ * box, and marks the box as invalid, for a form a server checked. Everything
+ * else goes to the input.
  */
 export function Field({
   label,
   hint,
+  error,
   multiline = false,
   id,
   className,
@@ -16,6 +19,8 @@ export function Field({
 }: {
   label: ReactNode;
   hint?: ReactNode;
+  /** What to fix, as "Add your name.": shown under the box, read with it. */
+  error?: ReactNode;
   multiline?: boolean;
   id?: string;
   name: string;
@@ -37,19 +42,37 @@ export function Field({
   const auto = useId();
   const fieldId = id ?? auto;
   const hintId = hint ? `${fieldId}-hint` : undefined;
+  const errorId = error ? `${fieldId}-error` : undefined;
+  const described = [hintId, errorId].filter(Boolean).join(' ') || undefined;
+  const invalid = error ? true : undefined;
   return (
     <div className={cn('flex flex-col gap-1', className)}>
       <label htmlFor={fieldId} className="text-sm font-semibold">
         {label}
       </label>
       {multiline ? (
-        <SiteTextarea id={fieldId} aria-describedby={hintId} {...input} />
+        <SiteTextarea
+          id={fieldId}
+          aria-describedby={described}
+          aria-invalid={invalid}
+          {...input}
+        />
       ) : (
-        <SiteInput id={fieldId} aria-describedby={hintId} {...input} />
+        <SiteInput
+          id={fieldId}
+          aria-describedby={described}
+          aria-invalid={invalid}
+          {...input}
+        />
       )}
       {hint ? (
         <p id={hintId} className="text-site-text-2 m-0 text-xs">
           {hint}
+        </p>
+      ) : null}
+      {error ? (
+        <p id={errorId} className="m-0 text-sm font-semibold">
+          {error}
         </p>
       ) : null}
     </div>

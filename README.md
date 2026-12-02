@@ -662,60 +662,79 @@ captchas, spam rules and the `form.submitted` workflow trigger.
 
 ### Selling through BuildBase
 
-Every block that sells takes `sell`: plain data naming what BuildBase
-selling checks out. The block shows the offer and reports the press; your
-app starts the checkout with the BuildBase SDK. ui has no SDK, no Stripe and
-no keys, and the blocks stay Server Components.
+A creator's page sells the creator's own items, nothing else. Every block
+that sells takes `sell`, one of the page's products:
 
-| What is sold                                     | `sell`                                                        |
-| ------------------------------------------------ | ------------------------------------------------------------- |
-| An item, one-time or a subscription price        | `{ itemId, variantId, priceId, quantity?, recurring? }`       |
-| Pay what you want, or free                       | the same, with `amount` (minor units) or `free: true`         |
-| A booking (`BookingCard`, `SlotPicker`)          | the same; `SlotPicker` adds the chosen `slotStart`            |
-| A plan of the app (`PricingTable`, `yearlySell`) | `{ planVersionId, billingInterval? }`                         |
-| Credits (`CreditPack`)                           | `{ creditPackageId }`                                         |
-| A coupon                                         | `couponCode` on an item, `promotionCode` on a plan or credits |
+| What is sold                              | `sell`                                                  |
+| ----------------------------------------- | ------------------------------------------------------- |
+| An item, one-time or a subscription price | `{ itemId, variantId, priceId, quantity?, recurring? }` |
+| Pay what you want, or free                | the same, with `amount` (minor units) or `free: true`   |
+| A booking (`BookingCard`, `SlotPicker`)   | the same                                                |
+| A coupon                                  | `couponCode`                                            |
 
-Blocks with a button (`ActionCard`, `PackRow`, `FeaturedPack`, `PackGrid`, `CourseCard`,
-`BookingCard`, `MembershipCard`, `PricingTable`, `CreditPack`,
-`SlotPicker`) write it on the button; form blocks (`PackCheckout`,
-`TipJar`, `LeadMagnet`) send it as a hidden `sell` field. Any action with
-`sell` is a sale, whatever its name (`buy`, `book`, `join`, …):
+Plans and credit packs (`PlanSell`, `CreditSell`) are Levuche's own
+catalog and never on a creator's page: `readSell`, `sellJson` and every
+block refuse them (`cleanItemSell`), and each product setting says
+`sells: ['item']` (`CREATOR_SELLS`). `cleanSellRef` and `sellKind` still
+read all three, for a server check that has to say which kind it refused.
 
-```tsx
-'use client';
-import { useBlockActions } from '@levuche/ui';
-import { useCheckout } from '@buildbase/sdk/react';
+A creator's page runs no script, so the press is a plain link. The app
+gives each block `buyHref`, the item's buy page on the creator's own
+address (`/buy/<section>`), and `BuyLink` draws it in the site's button
+look. It only ever links to a path on the same site (`sameSitePath`). With
+no `buyHref`, or one on another site, it says "Not on sale right now"
+instead, so a page never shows a press that goes nowhere. Nothing on the
+page says what it sells: no `data-sell`, no item ids.
 
-export function Checkout({ children }: { children: React.ReactNode }) {
-  const { checkout } = useCheckout();
-  useBlockActions(async ({ sell }) => {
-    if (!sell || !('itemId' in sell)) return;
-    // free and recurring are for the SDK's <BuyButton>; checkout reads the price.
-    const { itemId, free: _free, recurring: _recurring, ...input } = sell;
-    const start = await checkout(itemId, input);
-    if (start.url) window.location.assign(start.url);
-  });
-  return children;
-}
-```
-
-In a server action, `readSell(formData)` reads a form's sale back, checked.
-Check the price on the server as BuildBase does: a visitor can change a
-page.
-
-- `sellState` (`idle`, `sending`, `sold_out`, `unavailable`, `error`)
-  shows where the sale stands; the words are in `sellLabels`.
-- `renderBuy` draws your own buy button (such as the SDK's `<BuyButton>`)
-  in the block's place.
+- `sellState` is where the sale stood when the page was published:
+  `idle` (the link), `sold_out`, `unavailable` and `not_taking_orders`,
+  which show words in `sellLabels`, not a link. The buy page decides again
+  on every visit.
+- `SlotPicker` puts the chosen start on the link as `?slot=<ISO time>`;
+  until a time is picked the link is a hint, not a press.
+- `PricingTable` plans take `buyHref` and `yearlyBuyHref`, for `sell` and
+  `yearlySell`.
+- Prices come from the product. A price setting marked `fromProduct`
+  (`price`, `was`, `yearlyPrice`) is filled in by the app while the
+  product is set, and in edit mode it is marked as the product, not as text
+  to type (`productFields(settings)` lists them).
+- `renderBuy` draws your own control in the block's place; it gets the
+  `href` too.
+- Form blocks (`PackCheckout`, `TipJar`, `LeadMagnet`) send the item as a
+  hidden `sell` field; `readSell(formData)` reads it back, checked. Check
+  the price on the server: a visitor can change a page.
 - Affiliates: BuildBase keeps the visitor's referral token itself.
   `referralHref(href, code)` puts a creator's own code on a link as `?ref=`.
 - `BookingEmbed` stays for booking pages outside BuildBase; `SlotPicker`
   is the BuildBase way.
 - A product sold on another site: give `FeaturedPack` (or `PackRow`) an
-  `href` to that checkout instead of `sell`. `BookingEmbed` can show
-  `duration` and the next free time (`nextFree`, with `timeZone`), which
-  the app reads from the booking service.
+  `href` to that checkout instead of `sell`.
+
+The buyer's pages, on the creator's own address in the creator's theme,
+are drawn by the app with two organisms. Neither runs a script or writes
+`data-block`; both show what the app gives them and decide nothing:
+
+- `BuySummary`, the body of `/buy/<section>`: the product, its price as
+  charged, "Sold by {seller}", "By buying, you agree to {seller}'s Terms and
+  Refund policy", the item's refund text, the Privacy link, name and email,
+  the EU box when `euConsent` is given (required when shown), the small
+  print and Continue to payment. It is a plain `<form method="post">` to a
+  path on the site (`action`), with `name`, `email` and `euConsent=yes`.
+  `values` and `invalid` draw it again after the app's check. `state`
+  (`sold-out`, `not-on-sale`, `not-taking-orders`, `busy`) shows why it
+  can't be bought, with Back to the page, and Try again when busy.
+- `OrderSummary`, the body of `/order/<order>`: thanks (or "Confirming your
+  payment", while the app's page refreshes itself), the product, "Sold by",
+  a download link per file once `paid`, the receipt line and the consent
+  line.
+
+Their words are the page words `buySummary` and `orderSummary`, in every
+page language.
+
+`SaleSplit` shows a creator what a sale splits into (Buyer pays, Levuche
+fee, Stripe's card fee about, You get about), or "Free. No fee.". It works
+nothing out: give it kit's `feeSplit` output and, if you like, your own
+`labels` and `format`.
 
 ### Free and paid blocks
 
@@ -768,6 +787,22 @@ optional `help` line, a `type` and a `default`, and may be:
 - `icon`: one of `SETTING_ICONS`, when the type's own (`settingIcon(field)`)
   says less, as `person` for a name or `mail` for an email address
 
+Four optional hints are for people's editors only. `settingsToJsonSchema`
+doesn't write them, so what an agent is told stays the same, and
+`fitsSetting`, `settingDefaults` and component links ignore them. Left out,
+the editor decides from the field's type.
+
+- `panel`: the tab it goes in, one of `SETTING_PANELS` (`content`,
+  `style`, `more`)
+- `when`: show it only when a field beside it is one of `is`, or, with
+  `filled: true`, isn't blank, as
+  `{ field: 'verified', is: [true] }`. `../name` names a field beside its
+  group.
+- `control`: a drawing the editor may use, one of `SETTING_CONTROLS`
+  (`segments`, `swatches`, `tiles`, `menu`, `slider`, `chips`)
+- `optionIcons`: an icon from `SETTING_ICONS` for each option of a choice,
+  by `String(value)`, as `align-start` for Start
+
 The types are `text`, `longText`, `link`, `toggle`, `choice` (`options`, with
 `multiple` for a list of them), `number` (`min`, `max`, `step`, `unit`),
 `colour`, `dateTime`, `picture`, `list` (items made of `fields`, or plain
@@ -782,7 +817,9 @@ typed, and `settingDefaults(fields)` gives a new block's starting values.
 typecheck` fails, naming the block and prop, when a prop is in neither
 `settings` nor `appOnly`, a setting names a prop the block doesn't take, a
 field's type doesn't fit its prop, a choice's options aren't exactly the
-values the prop takes, or a prop the block needs isn't a required setting.
+values the prop takes, a prop the block needs isn't a required setting, or
+a `when` hint names a field that isn't beside it or a value that field
+can't take.
 `e2e/settings.spec.ts` checks the rest: unique names, options, defaults, at
 most one main link. `Editor/Settings panel` in Storybook previews any
 block's panel.
@@ -1103,22 +1140,22 @@ through `SiteLink`, and one that isn't safe shows as plain words.
 
 ## What's in it
 
-| Group       | Blocks                                                                                                                                                                                                                                                                                                     |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Theme, look | `CreatorTheme`, `siteThemeStyle`, `isSafeColor`, `isSafeFont`, `contrastIssues`, `fixContrast`, `Block`, `withBlockLook`, `BlockLook`                                                                                                                                                                      |
-| Atoms       | `SiteButton`, `SiteLinkButton`, `SiteLink`, `SiteHeading`, `SiteText`, `Badge`, `Ribbon`, `Thumb`, `Avatar`, `SiteInput`, `Skeleton`, `ProgressBar`, icons                                                                                                                                                 |
-| Molecules   | `SiteSection`, `ItemHead`, `LinkTile`, `Price`, `Rating`, `CheckList`, `Field`, `EmailForm`, `CopyButton`, `PlayFrame`, `ConsentCover`, `SiteDialog`, `Segmented`, `ChoiceChips`, `CountUp`, `DaysLeft`, `StatList`, `Sparkline`, `LiveData`, `AudioBar`, `SellButton`, `MessageComposer`, `AddToCalendar` |
-| Page        | `SitePage`, `SiteGrid`, `CreatorFooter`, `PolicyPage`, `MapCard`, `QrCode`, `TextStrip`                                                                                                                                                                                                                    |
-| Profile     | `CreatorHeader`, `SocialIcons`, `SocialCard`, `SaveContact`, `LocalTime`                                                                                                                                                                                                                                   |
-| Links       | `ActionCard`, `LinkList`, `FeaturedLink`, `LockedLink`, `LinkCard`, `LogoTile`, `LinkChip`, `AppBadges`                                                                                                                                                                                                    |
-| Selling     | `FeaturedPack`, `PackRow`, `PackGrid`, `BuyButton`, `PackCheckout`, `CourseCard`, `PricingTable`, `CreditPack`, `SlotPicker`, `TopPicks`                                                                                                                                                                   |
-| Offers      | `BookingCard`, `BookingEmbed`, `MembershipCard`, `LeadMagnet`, `TipJar`, `DiscountCode`, `Countdown`, `EventCard`                                                                                                                                                                                          |
-| Trust       | `Testimonials`, `FaqList`, `LogoStrip`, `StatsRow`, `Timeline`, `GoalTracker`, `ProgressList`                                                                                                                                                                                                              |
-| Text        | `SectionHeading`, `TextBlock`, `QuoteBlock`, `Spacer`, `RichText`                                                                                                                                                                                                                                          |
-| Media       | `YouTubeVideo`, `ReelGrid`, `ImageGrid`, `SiteImage`, `ImageCarousel`, `TileGallery`, `VideoTile`, `BeforeAfter`, `SpotifyEmbed`, `SoundCloudEmbed`, `AppleMusicEmbed`, `DeezerEmbed`, `TikTokVideo`, `InstagramPost`, `LinkEmbed`, `AudioPlayer`, `PodcastEpisodes`                                       |
-| Forms       | `NewsletterBand`, `ContactForm`, `MessageCard`                                                                                                                                                                                                                                                             |
-| Feeds       | `LatestVideos`, `LatestPosts`, `LiveStatus`, `EventList`, `ReviewSummary`, `NowPlaying`                                                                                                                                                                                                                    |
-| Developer   | `GitHubProfile`, `ContributionGraph`, `RepoCard`, `RepoList`, `PackageStats`, `TechStack`                                                                                                                                                                                                                  |
+| Group       | Blocks                                                                                                                                                                                                                                                                                                                             |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Theme, look | `CreatorTheme`, `siteThemeStyle`, `isSafeColor`, `isSafeFont`, `contrastIssues`, `fixContrast`, `Block`, `withBlockLook`, `BlockLook`                                                                                                                                                                                              |
+| Atoms       | `SiteButton`, `SiteLinkButton`, `SiteLink`, `SiteHeading`, `SiteText`, `Badge`, `Ribbon`, `Thumb`, `Avatar`, `SiteInput`, `Skeleton`, `ProgressBar`, icons                                                                                                                                                                         |
+| Molecules   | `SiteSection`, `ItemHead`, `LinkTile`, `Price`, `Rating`, `CheckList`, `Field`, `EmailForm`, `CopyButton`, `PlayFrame`, `ConsentCover`, `SiteDialog`, `Segmented`, `ChoiceChips`, `CountUp`, `DaysLeft`, `StatList`, `Sparkline`, `LiveData`, `AudioBar`, `SellButton`, `BuyLink`, `SaleSplit`, `MessageComposer`, `AddToCalendar` |
+| Page        | `SitePage`, `SiteGrid`, `CreatorFooter`, `PolicyPage`, `MapCard`, `QrCode`, `TextStrip`                                                                                                                                                                                                                                            |
+| Profile     | `CreatorHeader`, `SocialIcons`, `SocialCard`, `SaveContact`, `LocalTime`                                                                                                                                                                                                                                                           |
+| Links       | `ActionCard`, `LinkList`, `FeaturedLink`, `LockedLink`, `LinkCard`, `LogoTile`, `LinkChip`, `AppBadges`                                                                                                                                                                                                                            |
+| Selling     | `FeaturedPack`, `PackRow`, `PackGrid`, `BuyButton`, `PackCheckout`, `CourseCard`, `PricingTable`, `CreditPack`, `SlotPicker`, `TopPicks`, `BuySummary`, `OrderSummary`                                                                                                                                                             |
+| Offers      | `BookingCard`, `BookingEmbed`, `MembershipCard`, `LeadMagnet`, `TipJar`, `DiscountCode`, `Countdown`, `EventCard`                                                                                                                                                                                                                  |
+| Trust       | `Testimonials`, `FaqList`, `LogoStrip`, `StatsRow`, `Timeline`, `GoalTracker`, `ProgressList`                                                                                                                                                                                                                                      |
+| Text        | `SectionHeading`, `TextBlock`, `QuoteBlock`, `Spacer`, `RichText`                                                                                                                                                                                                                                                                  |
+| Media       | `YouTubeVideo`, `ReelGrid`, `ImageGrid`, `SiteImage`, `ImageCarousel`, `TileGallery`, `VideoTile`, `BeforeAfter`, `SpotifyEmbed`, `SoundCloudEmbed`, `AppleMusicEmbed`, `DeezerEmbed`, `TikTokVideo`, `InstagramPost`, `LinkEmbed`, `AudioPlayer`, `PodcastEpisodes`                                                               |
+| Forms       | `NewsletterBand`, `ContactForm`, `MessageCard`                                                                                                                                                                                                                                                                                     |
+| Feeds       | `LatestVideos`, `LatestPosts`, `LiveStatus`, `EventList`, `ReviewSummary`, `NowPlaying`                                                                                                                                                                                                                                            |
+| Developer   | `GitHubProfile`, `ContributionGraph`, `RepoCard`, `RepoList`, `PackageStats`, `TechStack`                                                                                                                                                                                                                                          |
 
 `BLOCKS` in the registry lists every block with its group, so this table
 is a summary; the registry is the full list.
