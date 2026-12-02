@@ -886,6 +886,35 @@ can't put a stranger's picture on a page). Only the origins passed count,
 and anything longer than `MAX_COMPONENT_LINK_LENGTH` is not a link.
 `e2e/component-link.spec.ts` covers it.
 
+### Example pages
+
+`EXAMPLES` are 200 whole example pages, 20 made-up brands in each of 10
+categories (`EXAMPLE_CATEGORIES`), each one of 8 layouts
+(`EXAMPLE_LAYOUTS`) in one of 20 brand themes (`EXAMPLE_THEMES`). They live
+in `src/system/examples/`, and levuche.com draws them at /examples. Every
+name, offer and quote is made up, links go to example.com, and pictures are
+named `/examples/<name>.jpg`, illustrations levuche.com serves
+(`examplePicturesFrom(blocks, origin)` points them elsewhere).
+
+A creator starts a page from one in the app:
+
+```tsx
+import { exampleBySlug, exampleStarter, exampleTheme } from '@levuche/ui';
+
+const example = exampleBySlug('food', 'crumb-theory')!;
+const theme = exampleTheme(example); // the SiteTheme to save
+const blocks = exampleStarter(example, { name: site.name });
+```
+
+`exampleStarter` keeps the sections, their order and their design (choices,
+toggles, numbers, colours) and takes out everything made up: lists are
+empty, required words blank, other words, links, pictures, dates, a verified
+tick and a map's place gone. So nothing made up goes live: the editor asks
+for what's missing, as on a new page. `exampleIssues(example)` lists any
+section that isn't in `BLOCKS` or has a setting its block doesn't take; the
+story Pages/Example pages runs it on all 200, checks every theme with
+`contrastIssues` and checks that starters keep none of the words.
+
 ## Size presets
 
 Blocks use named sizes, never fixed pixels, so one change in `tokens.css`
@@ -1297,6 +1326,10 @@ typecheck` says what's missing), and export it from `src/index.ts`.
    "What's in it" above, and add a CHANGELOG line under Unreleased.
 7. A press that matters for tracking names itself with `data-action` (on
    the form for a send, not its button), so `useBlockActions` reports it.
+8. When you change a block's settings (rename one, drop one, change a
+   choice's options), run the Pages/Example pages story: `exampleIssues`
+   names every example that sets the old one, and you fix its layout in
+   `src/system/examples/layouts.ts`.
 
 ## Branches and releases
 

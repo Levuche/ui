@@ -55,6 +55,16 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
   lacks, values that don't fit and every picture (even inside list items),
   so a pasted link never brings a stranger's picture. Keep the address
   shape stable: links people already copied must keep working.
+- Example pages (`src/system/examples/`): 200 made-up pages (`EXAMPLES`)
+  built from 8 layouts (`layouts.ts`) and 20 themes (`themes.ts`) with each
+  category's words (`content-a.ts`, `content-b.ts`). levuche.com draws them;
+  the app starts a page from one with `exampleTheme` and `exampleStarter`,
+  which keeps only design settings (choice, toggle, number, colour), empties
+  lists, blanks required words and drops `verified`, `lat` and `lng`. A
+  brand's slug is its address on levuche.com, so never rename a brand or
+  reorder a category's list. Changing a block's settings can break an
+  example: the Pages/Example pages story runs `exampleIssues` on all 200,
+  `contrastIssues` on every theme and checks starters keep no made-up words.
 
 ## The rules every block follows
 

@@ -6,6 +6,17 @@ change when it moves to that version.
 
 ## Unreleased
 
+### Added
+
+- Example pages: `EXAMPLES`, 200 made-up creator pages in 10 categories
+  (`EXAMPLE_CATEGORIES`), 8 layouts (`EXAMPLE_LAYOUTS`) and 20 brand themes
+  (`EXAMPLE_THEMES`), moved here from levuche.com so the app can start a
+  page from one. `exampleTheme(example)` is the SiteTheme to save and
+  `exampleStarter(example, { name })` the sections with everything made up
+  taken out. Also `exampleBySlug`, `examplesIn`, `exampleCategory`,
+  `mixedExamples`, `relatedExamples`, `exampleIssues`, `examplePicturesFrom`
+  and the theme helpers (`exampleSiteTheme`, `exampleThemeFacts`,
+  `exampleBackgroundWords`, `EXAMPLE_FONTS`, `EXAMPLE_FONT_NAMES`).
 Creator pages sell the creator's own items only, with a plain buy link, and
 the buyer's buy and order pages.
 
@@ -50,6 +61,7 @@ the buyer's buy and order pages.
   on sale. Code that read `data-sell` from the page, or passed a plan or
   credit pack as `sell`, must stop.
 - `BuyRender` now has `sell: ItemSell` and `href`.
+
 ### Added
 
 - Editor hints on any setting, for people's editors only: `panel` (the
