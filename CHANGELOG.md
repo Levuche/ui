@@ -50,6 +50,21 @@ the buyer's buy and order pages.
   on sale. Code that read `data-sell` from the page, or passed a plan or
   credit pack as `sell`, must stop.
 - `BuyRender` now has `sell: ItemSell` and `href`.
+### Added
+
+- Editor hints on any setting, for people's editors only: `panel` (the
+  tab it goes in: content, style or more), `when` (show it only when a
+  field beside it has one of some values, or is filled), `control` (a
+  drawing the editor may use) and `optionIcons` (an icon per option).
+  `SETTING_PANELS`, `SETTING_CONTROLS` and the types `SettingPanel`,
+  `SettingControl` and `SettingWhen` are exported, and `SETTING_ICONS`
+  gains `align-start`, `align-center`, `align-end`, `tablet` and
+  `desktop`. The look, link behaviour and the editor's sections carry
+  them. `settingsToJsonSchema` doesn't write them, so what an agent is
+  told a block takes is the same; `fitsSetting`, `settingDefaults` and
+  component links ignore them. Nothing to change in an app.
+- `npm run typecheck` fails on a `when` hint that names a field not
+  beside it, or a value that field can't take.
 
 ## 0.11.0 (2026-12-02)
 

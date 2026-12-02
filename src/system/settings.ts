@@ -38,6 +38,11 @@ import { SITE_HOVERS, isSafeColor, type SiteTheme } from './theme';
  * field names a real prop, each field's type fits the prop, and a choice's
  * options are exactly the values the prop takes. So a new prop, or a changed
  * one, fails `npm run typecheck` until its setting is written.
+ *
+ * A field may also carry hints for people's editors only (SettingBase:
+ * `panel`, `when`, `control`, `optionIcons`): which tab it goes in, when it
+ * shows, how it may be drawn. settingsToJsonSchema leaves them out, so an
+ * agent is told the same; settings-check checks each `when`.
  */
 
 /**
@@ -108,6 +113,11 @@ export const SETTING_ICONS = [
   'layout',
   'size',
   'eye',
+  'align-start',
+  'align-center',
+  'align-end',
+  'tablet',
+  'desktop',
 ] as const;
 export type SettingIcon = (typeof SETTING_ICONS)[number];
 
@@ -133,6 +143,49 @@ type SettingBase = {
    * load the block's data from, or a code it checks on its server.
    */
   forApp?: boolean;
+  /*
+   * Hints for people's editors only (Levuche/app#173). settingsToJsonSchema
+   * doesn't write them, so an agent is told the same; fitsSetting,
+   * settingDefaults and component links ignore them. Left out, the app
+   * decides from the field's type.
+   */
+  /** The tab of an editor's panel it goes in. */
+  panel?: SettingPanel;
+  /**
+   * Show it only when a field beside it (or `../name`, beside its group) is
+   * one of `is`, or, with `filled`, isn't blank. settings-check.ts checks
+   * the field and values are real.
+   */
+  when?: SettingWhen;
+  /** How an editor may draw it; a hint it may follow. */
+  control?: SettingControl;
+  /** An icon for each option of a choice, by `String(value)`. */
+  optionIcons?: Readonly<Record<string, SettingIcon>>;
+};
+
+/** The tabs of an editor's panel: what it says, how it looks, the rest. */
+export const SETTING_PANELS = ['content', 'style', 'more'] as const;
+export type SettingPanel = (typeof SETTING_PANELS)[number];
+
+/** Drawings an editor may use for a field (see SettingBase `control`). */
+export const SETTING_CONTROLS = [
+  'segments',
+  'swatches',
+  'tiles',
+  'menu',
+  'slider',
+  'chips',
+] as const;
+export type SettingControl = (typeof SETTING_CONTROLS)[number];
+
+/** When a field shows (see SettingBase `when`). */
+export type SettingWhen = {
+  /** The field it depends on, beside it, or `../name` beside its group. */
+  field: string;
+  /** Shown when that field is one of these. */
+  is?: readonly ChoiceValue[];
+  /** Shown when that field isn't blank. */
+  filled?: true;
 };
 
 export type TextSetting = SettingBase & {
@@ -432,6 +485,8 @@ export const LOOK_SETTINGS = [
     },
     default: 'surface',
     icon: 'colour',
+    panel: 'style',
+    control: 'swatches',
   },
   {
     name: 'size',
@@ -441,6 +496,8 @@ export const LOOK_SETTINGS = [
     optionLabels: { sm: 'Small', md: 'Medium', lg: 'Large' },
     default: 'md',
     icon: 'size',
+    panel: 'style',
+    control: 'segments',
   },
   {
     name: 'radius',
@@ -456,6 +513,8 @@ export const LOOK_SETTINGS = [
       full: 'Fully round',
     },
     default: 'theme',
+    panel: 'style',
+    control: 'tiles',
   },
   {
     name: 'align',
@@ -464,6 +523,13 @@ export const LOOK_SETTINGS = [
     options: BLOCK_ALIGNS,
     optionLabels: { start: 'Start', center: 'Centre', end: 'End' },
     icon: 'layout',
+    panel: 'style',
+    control: 'tiles',
+    optionIcons: {
+      start: 'align-start',
+      center: 'align-center',
+      end: 'align-end',
+    },
   },
   {
     name: 'shadow',
@@ -472,6 +538,8 @@ export const LOOK_SETTINGS = [
     options: BLOCK_SHADOWS,
     optionLabels: { none: 'None', sm: 'Small', md: 'Medium', lg: 'Large' },
     help: 'Left unset, the page’s card style decides.',
+    panel: 'style',
+    control: 'tiles',
   },
   {
     name: 'background',
@@ -479,6 +547,7 @@ export const LOOK_SETTINGS = [
     type: 'group',
     help: 'A gradient, pattern or picture in the page’s colours, behind the words.',
     icon: 'picture',
+    panel: 'style',
     fields: [
       {
         name: 'type',
@@ -491,6 +560,7 @@ export const LOOK_SETTINGS = [
           image: 'Picture',
         },
         required: true,
+        control: 'tiles',
       },
       {
         name: 'stops',
@@ -507,6 +577,8 @@ export const LOOK_SETTINGS = [
         },
         multiple: true,
         help: 'Two or three.',
+        when: { field: 'type', is: ['gradient'] },
+        control: 'chips',
       },
       {
         name: 'angle',
@@ -517,6 +589,7 @@ export const LOOK_SETTINGS = [
         step: 15,
         unit: '°',
         default: DEFAULT_ANGLE,
+        when: { field: 'type', is: ['gradient'] },
       },
       {
         name: 'move',
@@ -524,6 +597,7 @@ export const LOOK_SETTINGS = [
         type: 'toggle',
         default: false,
         help: 'A gradient drifts across once and stars twinkle, in under five seconds. Always still for visitors who ask for less motion.',
+        when: { field: 'type', is: ['gradient', 'pattern'] },
       },
       {
         name: 'strength',
@@ -534,6 +608,7 @@ export const LOOK_SETTINGS = [
         unit: '%',
         default: 100,
         help: 'Softer keeps the words readable on a strong colour.',
+        when: { field: 'type', is: ['gradient'] },
       },
       {
         name: 'pattern',
@@ -548,6 +623,8 @@ export const LOOK_SETTINGS = [
           waves: 'Waves',
           stars: 'Stars',
         },
+        when: { field: 'type', is: ['pattern'] },
+        control: 'tiles',
       },
       {
         name: 'color',
@@ -562,6 +639,7 @@ export const LOOK_SETTINGS = [
           border: 'Lines',
           link: 'Links',
         },
+        when: { field: 'type', is: ['pattern'] },
       },
       {
         name: 'opacity',
@@ -571,8 +649,14 @@ export const LOOK_SETTINGS = [
         max: MAX_PATTERN_OPACITY,
         unit: '%',
         default: DEFAULT_PATTERN_OPACITY,
+        when: { field: 'type', is: ['pattern'] },
       },
-      { name: 'src', label: 'Picture', type: 'picture' },
+      {
+        name: 'src',
+        label: 'Picture',
+        type: 'picture',
+        when: { field: 'type', is: ['image'] },
+      },
       {
         name: 'position',
         label: 'Keep in view',
@@ -586,6 +670,7 @@ export const LOOK_SETTINGS = [
           right: 'Right',
         },
         default: 'center',
+        when: { field: 'type', is: ['image'] },
       },
       {
         name: 'dim',
@@ -596,6 +681,7 @@ export const LOOK_SETTINGS = [
         unit: '%',
         default: DEFAULT_DIM,
         help: 'Keeps the words readable.',
+        when: { field: 'type', is: ['image'] },
       },
     ],
   },
@@ -612,6 +698,7 @@ export const LOOK_SETTINGS = [
     },
     default: 'none',
     help: 'Always still for visitors who ask for less motion.',
+    panel: 'style',
   },
   {
     name: 'effect',
@@ -628,6 +715,7 @@ export const LOOK_SETTINGS = [
     default: 'none',
     help: 'A short loop once the section is on the page. Always still for visitors who ask for less motion.',
     icon: 'eye',
+    panel: 'style',
   },
   {
     name: 'hover',
@@ -643,6 +731,7 @@ export const LOOK_SETTINGS = [
     },
     help: 'What its links do on hover and tap. Left unset, the page’s hover.',
     icon: 'eye',
+    panel: 'style',
   },
   {
     name: 'colors',
@@ -650,12 +739,14 @@ export const LOOK_SETTINGS = [
     type: 'group',
     fields: COLOUR_SETTINGS,
     help: 'Over the page’s colours, for this section only.',
+    panel: 'style',
   },
   {
     name: 'font',
     label: 'Own font',
     type: 'text',
     help: 'A font list, as "\'Sora\', sans-serif". Left empty, the page’s font.',
+    panel: 'style',
   },
   {
     name: 'hideOn',
@@ -665,6 +756,9 @@ export const LOOK_SETTINGS = [
     optionLabels: { phone: 'Phones', tablet: 'Tablets', desktop: 'Computers' },
     multiple: true,
     icon: 'eye',
+    panel: 'more',
+    control: 'chips',
+    optionIcons: { phone: 'phone', tablet: 'tablet', desktop: 'desktop' },
   },
 ] as const satisfies readonly SettingField[];
 
@@ -683,6 +777,7 @@ export const LINK_BEHAVIOR_SETTINGS = [
       false: 'Never',
     },
     default: 'auto',
+    panel: 'more',
   },
   {
     name: 'sponsored',
@@ -690,12 +785,14 @@ export const LINK_BEHAVIOR_SETTINGS = [
     type: 'toggle',
     help: 'Tells search engines the link is paid for.',
     default: false,
+    panel: 'more',
   },
   {
     name: 'nofollow',
     label: 'Ask search engines not to follow it',
     type: 'toggle',
     default: false,
+    panel: 'more',
   },
 ] as const satisfies readonly SettingField[];
 

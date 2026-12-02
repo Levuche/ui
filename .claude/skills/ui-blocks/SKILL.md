@@ -26,6 +26,17 @@ up"). Public API `src/index.ts`; `src/tokens.css`; gallery `gallery/` (e2e),
   choice, number, colour, dateTime, picture, list, group, words, product.
   Flags `required`, `slow`, `main` (≤1 link per block), `forApp`, `icon`.
   `LOOK_SETTINGS` are shared by every block.
+- Editor hints (ui#133, app#173), for people's editors only: `panel`
+  (content, style, more), `when` (`{ field, is }` or `{ field, filled:
+true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
+  menu, slider, chips) and `optionIcons`. `settingsToJsonSchema` never
+  writes them (`e2e/json-schema.spec.ts` compares every block's schema
+  with them stripped), and settings-check fails on a `when` naming a
+  missing sibling or a value it can't take. A `when` can't go in a list
+  that's spread into blocks with different field names (as
+  `LINK_BEHAVIOR_SETTINGS`): put it on the block. In a type check over a
+  union, `F[number]` in a conditional's true branch narrows to the member
+  being checked: pass the siblings as a separate type parameter.
 - `src/settings-check.ts` (runs in `npm run typecheck`) fails when a prop is
   missing from settings/appOnly, a field type doesn't fit, or choice options
   differ from the prop's union. Read the `never` message: it names
