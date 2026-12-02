@@ -4,7 +4,10 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
-## Unreleased
+## 0.12.0 (2026-12-02)
+
+Example pages an app can start a page from, a stars background that can
+twinkle, and a smaller profile badge.
 
 ### Added
 
@@ -17,6 +20,23 @@ change when it moves to that version.
   `mixedExamples`, `relatedExamples`, `exampleIssues`, `examplePicturesFrom`
   and the theme helpers (`exampleSiteTheme`, `exampleThemeFacts`,
   `exampleBackgroundWords`, `EXAMPLE_FONTS`, `EXAMPLE_FONT_NAMES`).
+- A `stars` background pattern: small stars joined by fainter lines, like
+  constellations. A pattern's `move` makes them twinkle a couple of times
+  as the page opens, in under five seconds, and never for visitors who ask
+  their device for less motion. The Background setting that was Drift
+  slowly is now Move gently and says so.
+
+### Changed
+
+- The profile header's badge is a small pill that wraps under the name,
+  not words at the name's size, so a longer badge no longer squeezes the
+  name onto several lines.
+
+### An app must change
+
+- `cleanBackground` and `cleanPageBackground` now always return a
+  pattern's `move` (`true` only for `stars` with `move` set). Code or tests
+  that compare a cleaned pattern field by field must expect it.
 
 ## 0.11.0 (2026-12-02)
 
