@@ -110,7 +110,7 @@ test('a pattern is a known shape in a theme colour, kept faint', () => {
     'data-background': 'pattern',
     'data-pattern': 'dots',
   });
-  for (const pattern of ['lines', 'rings', 'grid', 'waves'] as const) {
+  for (const pattern of ['lines', 'rings', 'grid', 'waves', 'stars'] as const) {
     expect(backgroundProps({ type: 'pattern', pattern })['data-pattern']).toBe(
       pattern
     );
@@ -131,6 +131,74 @@ test('a pattern is a known shape in a theme colour, kept faint', () => {
   expect(
     backgroundProps(loose({ type: 'pattern', pattern: 'stripes' }))
   ).toEqual({ style: {} });
+});
+
+test('stars can twinkle as the page opens; other patterns stay still (#3)', () => {
+  const twinkling = backgroundProps({
+    type: 'pattern',
+    pattern: 'stars',
+    move: true,
+  });
+  expect(twinkling['data-pattern']).toBe('stars');
+  expect(twinkling['data-background-move']).toBe('true');
+  expect(
+    backgroundProps({ type: 'pattern', pattern: 'stars' })[
+      'data-background-move'
+    ]
+  ).toBeUndefined();
+  // Move means nothing for other patterns, and only true turns it on.
+  expect(
+    cleanBackground({ type: 'pattern', pattern: 'dots', move: true })
+  ).toMatchObject({ move: false });
+  expect(
+    cleanBackground(loose({ type: 'pattern', pattern: 'stars', move: 'yes' }))
+  ).toMatchObject({ move: false });
+  const page = pageBackgroundProps({
+    type: 'pattern',
+    pattern: 'stars',
+    color: 'text',
+    move: true,
+  });
+  expect(page).toEqual({
+    style: {
+      '--page-ink': 'color-mix(in oklab, var(--site-text) 12%, transparent)',
+    },
+    'data-page-background': 'pattern',
+    'data-page-pattern': 'stars',
+    'data-page-background-move': 'true',
+  });
+});
+
+test('the stars are drawn only from the page’s own CSS, and twinkle in under five seconds', () => {
+  const css = readFileSync(
+    new URL('../src/tokens.css', import.meta.url),
+    'utf8'
+  );
+  const drawings = [
+    ...css.matchAll(/--stars: url\("data:image\/svg\+xml,([^"]+)"\)/g),
+  ].map((match) => decodeURIComponent(match[1]!));
+  expect(drawings).toHaveLength(2);
+  for (const svg of drawings) {
+    // A drawing only: nothing that runs or loads anything else.
+    expect(svg).not.toMatch(/<script|href|url\(|on[a-z]+=/i);
+  }
+  const twinkle = drawings.find((svg) => svg.includes('@keyframes'))!;
+  const [, length, times] = twinkle.match(
+    /animation:t ([\d.]+)s ease-in-out (\d+)/
+  )!;
+  const latest = Math.max(
+    ...[...twinkle.matchAll(/animation-delay:([\d.]+)s/g)].map((m) =>
+      Number(m[1])
+    )
+  );
+  expect(latest + Number(length) * Number(times)).toBeLessThan(5);
+  // Only when the visitor hasn't asked for less motion.
+  const twinkleAt = css.indexOf('%3Cstyle%3E');
+  const media = css
+    .slice(0, twinkleAt)
+    .match(/@media [^{]+/g)!
+    .at(-1);
+  expect(media).toBe('@media (prefers-reduced-motion: no-preference) ');
 });
 
 test('a picture’s address is checked and can’t end its url() early', () => {

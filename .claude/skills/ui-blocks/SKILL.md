@@ -165,6 +165,17 @@ mix the same way and suggest the strongest one that reads, so
 `fixBackground` / `fixPageBackground` soften a gradient through the accent
 rather than leave it unreadable.
 
+The `stars` pattern (#3) is a drawing (an SVG data URI in `--stars`), and a
+drawing can't take a theme colour, so it's a mask over a `::before` layer
+filled with the ink (`--block-ink` / `--page-ink`), at `z-index: -1` in an
+`isolation: isolate` box. Keep `::before` free on `[data-block]` (`data-lift`
+uses `::after`). Its `move` swaps in a drawing whose stars twinkle with CSS
+inside the SVG, only under `prefers-reduced-motion: no-preference`, and
+finishes in under five seconds (WCAG 2.2.2; a test adds up the delays).
+`move` is false for every other pattern. Encode `%` as `%25` in a data URI.
+Its computed `background-image` on the page stays `none`, so a story checks
+the `::before` mask instead.
+
 ## Editing in place
 
 - `PreviewMode`: links, submits, players, pop-ups do nothing; guards attach
