@@ -88,6 +88,39 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/**
+ * A part keeps its own shape in edit mode: a square picture stays square and
+ * a round one round, under the dashed line's soft corners.
+ */
+export const PartsKeepTheirShape: Story = {
+  render: () => (
+    <EditMode onEdit={() => {}} onPick={() => {}}>
+      <SitePage>
+        <CreatorHeader
+          data-edit-block="square"
+          name="Asha Menon"
+          avatarShape="square"
+        />
+        <CreatorHeader
+          data-edit-block="circle"
+          name="Asha Menon"
+          avatarShape="circle"
+        />
+      </SitePage>
+    </EditMode>
+  ),
+  play: async ({ canvasElement }) => {
+    const corner = (block: string) => {
+      const picture = canvasElement.querySelector<HTMLElement>(
+        `[data-edit-block="${block}"] [data-edit="avatar"]`
+      );
+      return picture ? getComputedStyle(picture).borderTopLeftRadius : null;
+    };
+    await expect(corner('square')).toBe('0px');
+    await expect(parseFloat(corner('circle') ?? '0')).toBeGreaterThan(20);
+  },
+};
+
 /** Typing a name in place, keeping it, and putting a change back. */
 export const TypeInPlace: Story = {
   play: async ({ canvas, canvasElement }) => {

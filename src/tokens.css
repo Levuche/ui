@@ -881,9 +881,19 @@
  */
 [data-edit-mode='on'] [data-edit] {
   cursor: text;
-  border-radius: 0.25em;
   /* Captions laid over a picture let clicks through live; here they're edited. */
   pointer-events: auto;
+}
+/*
+ * Soft corners for the dashed line, under every block's own: a part with a
+ * shape of its own (a round or square picture, a pill button) keeps it in
+ * the editor. Unlayered, this beat the picture's rounded-full and
+ * rounded-none, so the editor showed every picture shape alike.
+ */
+@layer base {
+  [data-edit-mode='on'] [data-edit] {
+    border-radius: 0.25em;
+  }
 }
 [data-edit-mode='on']
   [data-edit]:is(
