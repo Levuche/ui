@@ -176,6 +176,10 @@ kind)` (`text`, `longText` typed in place; `link`, `picture`, `setting`
   them sections. Code, ids and comments keep "block". Check with
   `grep -rnE "'[^']*\bblocks?\b[^']*'" src/system/registry.ts src/system/settings.ts src/system/block-frame.tsx`;
   ids and comments in what it finds are fine.
+- A short extra beside a heading's words (the profile's badge) is a small
+  pill (`text-xs`, `bg-site-surface-2`, `rounded-full`) in a `flex-wrap`
+  heading, never words at the heading's size: at that size a longer badge
+  squeezed the name onto several lines (gallery, 2 Dec 2026).
 
 ## Checking
 
