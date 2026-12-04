@@ -228,6 +228,33 @@ export function cleanHandle(value: unknown): string | null {
   return handle || null;
 }
 
+/**
+ * A username as a platform takes it, without its "@", or null when it isn't
+ * one. Where the profile's address is made from the name, it has to be one
+ * socialProfileHref can use (a plain name, or a domain on Bluesky). Where it
+ * isn't (a Discord server's name, a Spotify artist), any name of up to 100
+ * characters with no control characters, since it's only shown as words.
+ * With no platform, a plain name.
+ */
+export function cleanUsername(
+  platform: SocialPlatform | null,
+  value: unknown
+): string | null {
+  if (typeof value !== 'string') return null;
+  const typed = value.trim().replace(/^@+/, '').trim();
+  // eslint-disable-next-line no-control-regex -- these are what it refuses
+  const control = /[\u0000-\u001f\u007f]/;
+  if (!typed || Array.from(typed).length > 100 || control.test(typed)) {
+    return null;
+  }
+  if (platform && !SOCIAL_PLATFORM_INFO[platform]?.profile) return typed;
+  if (platform) return socialProfileHref(platform, typed) ? typed : null;
+  return /^[A-Za-z0-9](?:[A-Za-z0-9._-]{0,58}[A-Za-z0-9_])?$/.test(typed) &&
+    !typed.includes('..')
+    ? typed
+    : null;
+}
+
 /** The handle as the platform writes it, as "@asha.cooks" on Instagram. */
 export function socialHandleText(
   platform: SocialPlatform,

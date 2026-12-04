@@ -810,8 +810,20 @@ values with `of`), `group` (a few fields kept together), `words` (the words a
 visitor sees, with defaults from the export named in `from`, as
 `TIP_JAR_LABELS`) and `product` (something to sell from the creator's
 BuildBase store). Choices reuse the package's own lists (`BLOCK_TONES`,
-`EMBED_SERVICES`...). `fitsSetting(field, value)` checks a value a creator
-typed, and `settingDefaults(fields)` gives a new block's starting values.
+`EMBED_SERVICES`...). `fitsSetting(field, value, beside)` checks a value a
+creator typed, and `settingDefaults(fields)` gives a new block's starting
+values.
+
+Every `text` and `longText` field has a `maxLength` (most of them one of
+`TEXT_LIMITS`: label 40, name 80, title 120, short 300, long 2,000), and
+some a `kind`: `email`, `phone`, `username` (on the platform its `kindFrom`
+field names) or `messageTarget` (a number, username or email for the channel
+its `kindFrom` field names). `textProblem(field, value, beside)` says why
+words don't fit (`too-long`, `not-an-email`, `country-code`, `not-a-phone`,
+`not-a-username`...), so the editor can say it beside the field and the app
+can check the same before publishing; `beside` is the block's other values,
+where the platform or channel is read. The JSON schema carries the same
+limits, with `format: "email"` on email fields.
 
 `src/settings-check.ts` keeps the settings in step with the code: `npm run
 typecheck` fails, naming the block and prop, when a prop is in neither
