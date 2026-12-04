@@ -570,7 +570,12 @@ export {
   timeLeft,
   type CountdownLabels,
 } from './organisms/countdown';
-export { FaqList, Testimonials } from './organisms/trust';
+export {
+  FaqList,
+  Testimonials,
+  faqOpenAtFirst,
+  type FaqItem,
+} from './organisms/trust';
 export {
   QuoteBlock,
   SPACER_MAX_ROWS,

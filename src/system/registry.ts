@@ -1783,6 +1783,13 @@ export const BLOCKS = [
         fields: [
           { name: 'question', label: 'Question', type: 'text', required: true },
           { name: 'answer', label: 'Answer', type: 'longText', required: true },
+          {
+            name: 'open',
+            label: 'Start open',
+            type: 'toggle',
+            default: false,
+            help: 'With one open at a time, the first marked opens.',
+          },
         ],
       },
       {
@@ -1791,17 +1798,8 @@ export const BLOCKS = [
         type: 'toggle',
         default: false,
       },
-      {
-        name: 'defaultOpen',
-        label: 'Open at first',
-        type: 'number',
-        min: 0,
-        step: 1,
-        help: 'By position, from 0.',
-        panel: 'content',
-      },
     ],
-    appOnly: [],
+    appOnly: ['defaultOpen'],
     privacy: LOADS_NOTHING,
     accessibility: {
       keyboard:
