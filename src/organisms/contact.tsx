@@ -375,7 +375,7 @@ export function MessageCard({
             {filled(detail) ? (
               <p
                 {...editable('detail', 'longText')}
-                className="text-site-text-2 m-0 text-sm"
+                className="text-site-text-2 m-0 text-sm whitespace-pre-line"
               >
                 {detail}
               </p>
@@ -394,7 +394,12 @@ export function MessageCard({
           {filled(text) && !changeable ? (
             <p className="bg-site-surface-2 text-site-text rounded-block-inner m-0 max-w-[90%] self-start rounded-ss-sm px-3.5 py-2.5 text-start text-sm [overflow-wrap:anywhere] whitespace-pre-line">
               <span className="sr-only">{words.preview}: </span>
-              <span {...editable('message', 'longText')}>{text}</span>
+              <span
+                {...editable('message', 'longText')}
+                className="whitespace-pre-line"
+              >
+                {text}
+              </span>
             </p>
           ) : null}
           <MessageComposer

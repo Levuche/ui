@@ -6,6 +6,7 @@ import { cn } from '../system/cn';
 import { editPath, editable } from '../system/edit';
 import { Rating } from '../molecules/rating';
 import type { ImageSrc } from '../system/image';
+import { RichText } from '../molecules/rich-text';
 
 /** What buyers and fans say: a quote, who said it and an optional rating. */
 export function Testimonials({
@@ -57,7 +58,7 @@ export function Testimonials({
               ) : null}
               <blockquote
                 {...editable(editPath('items', i, 'quote'), 'longText')}
-                className="m-0 leading-relaxed"
+                className="m-0 leading-relaxed whitespace-pre-line"
               >
                 {item.quote}
               </blockquote>
@@ -134,12 +135,21 @@ export function FaqList({
               className="flex-none transition-transform group-open:rotate-180 motion-reduce:transition-none"
             />
           </summary>
-          <div
-            {...editable(editPath('items', i, 'answer'), 'longText')}
-            className="text-site-text-2 px-3 pb-3 text-sm leading-relaxed"
-          >
-            {item.answer}
-          </div>
+          {typeof item.answer === 'string' ? (
+            // Typed words: bold, links and lists as a text block draws them.
+            <RichText
+              text={item.answer}
+              marks={editable(editPath('items', i, 'answer'), 'longText')}
+              className="text-site-text-2 px-3 pb-3 text-sm"
+            />
+          ) : (
+            <div
+              {...editable(editPath('items', i, 'answer'), 'longText')}
+              className="text-site-text-2 px-3 pb-3 text-sm leading-relaxed whitespace-pre-line"
+            >
+              {item.answer}
+            </div>
+          )}
         </details>
       ))}
     </Block>

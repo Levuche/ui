@@ -1782,7 +1782,13 @@ export const BLOCKS = [
         itemLabel: 'Question',
         fields: [
           { name: 'question', label: 'Question', type: 'text', required: true },
-          { name: 'answer', label: 'Answer', type: 'longText', required: true },
+          {
+            name: 'answer',
+            label: 'Answer',
+            type: 'longText',
+            required: true,
+            help: '**bold**, *italic*, [words](https://…) for a link, and lines starting with - or 1. for a list. Leave an empty line between paragraphs.',
+          },
         ],
       },
       {
