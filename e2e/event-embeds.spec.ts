@@ -195,7 +195,7 @@ test('Eventbrite events open on Eventbrite, never in a frame', () => {
     )
   ).toEqual({
     service: 'eventbrite',
-    href: 'https://www.eventbrite.com/e/summer-workshop-tickets-123456789012',
+    href: 'https://www.eventbrite.com/e/summer-workshop-tickets-123456789012?aff=x',
   });
   expect(
     eventbriteTickets('https://www.eventbrite.co.uk/e/123456789012')?.href
@@ -209,6 +209,49 @@ test('Eventbrite events open on Eventbrite, never in a frame', () => {
     expect(eventbriteTickets(link), link).toBeNull();
   }
   expect(ticketsFor('https://example.com/tickets')).toBeNull();
+});
+
+test("a ticket link keeps the creator's discount code and affiliate tag", () => {
+  expect(
+    ticketsFor(
+      'https://www.eventbrite.com/e/summer-workshop-tickets-123456789012?discount=EARLYBIRD'
+    )?.href
+  ).toBe(
+    'https://www.eventbrite.com/e/summer-workshop-tickets-123456789012?discount=EARLYBIRD'
+  );
+  expect(
+    ticketsFor(
+      'https://www.eventbrite.com/e/summer-workshop-tickets-123456789012?discount=EARLY&aff=newsletter&utm_source=ig&fbclid=abc#tickets'
+    )?.href
+  ).toBe(
+    'https://www.eventbrite.com/e/summer-workshop-tickets-123456789012?discount=EARLY&aff=newsletter'
+  );
+  // Only share tracking: no query left.
+  expect(
+    ticketsFor(
+      'https://www.eventbrite.com/e/summer-workshop-tickets-123456789012?utm_campaign=x&gclid=y'
+    )?.href
+  ).toBe('https://www.eventbrite.com/e/summer-workshop-tickets-123456789012');
+  // Each part is re-encoded, so a value can't break out of the link.
+  const odd = ticketsFor(
+    'https://www.eventbrite.com/e/123456789012?discount=%22%3E%3Cb%3E'
+  )?.href;
+  expect(odd).toBe(
+    'https://www.eventbrite.com/e/123456789012?discount=%22%3E%3Cb%3E'
+  );
+  expect(odd).not.toMatch(/[<>"]/);
+});
+
+test('the button on a live page carries the discount code', () => {
+  const html = render(
+    createElement(TicketEmbed, {
+      src: 'https://www.eventbrite.com/e/summer-workshop-tickets-123456789012?discount=EARLYBIRD&utm_source=ig',
+      title: 'Summer workshop',
+    })
+  );
+  expect(html).toContain(
+    'href="https://www.eventbrite.com/e/summer-workshop-tickets-123456789012?discount=EARLYBIRD"'
+  );
 });
 
 test('every calendar and ticket host is a listed service', () => {

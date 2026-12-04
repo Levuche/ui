@@ -15,6 +15,10 @@ change when it moves to that version.
 - `fitsSetting` checks `link` and `picture` settings as addresses, so a
   component link read with `readComponentLink` drops a `javascript:` link
   or an unsafe picture. Empty still means none.
+- An Eventbrite ticket link keeps the creator's own query, such as
+  `?discount=EARLYBIRD` or an affiliate tag, so "Get tickets" opens the
+  discounted page. Share-tracking parts (`utm_*`, `fbclid`, `gclid` and the
+  like) are dropped, and each kept part is encoded again.
 
 ### An app must change
 

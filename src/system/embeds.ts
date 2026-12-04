@@ -567,8 +567,27 @@ export function eventbriteTickets(
     return null;
   return {
     service: 'eventbrite',
-    href: `https://${host}/e/${slug}`,
+    href: `https://${host}/e/${slug}${keptQuery(url)}`,
   };
+}
+
+/** Query parts that only say where a link was shared, never what it does. */
+const SHARE_TRACKING =
+  /^(utm_[a-z_]+|fbclid|gclid|gbraid|wbraid|dclid|msclkid|yclid|twclid|ttclid|igshid|li_fat_id|mc_cid|mc_eid|_hsenc|_hsmi|ref_src|ref_url)$/i;
+
+/**
+ * The creator's own query on an event page, such as a discount code or an
+ * affiliate tag, rebuilt so each part is safely encoded. Share-tracking
+ * parts and empty names are dropped.
+ */
+function keptQuery(url: URL): string {
+  const kept = new URLSearchParams();
+  for (const [name, value] of url.searchParams) {
+    if (!name || name.length > 64 || SHARE_TRACKING.test(name)) continue;
+    kept.append(name, value.slice(0, 200));
+  }
+  const query = kept.toString();
+  return query ? `?${query}` : '';
 }
 
 /** The tickets for a pasted link or id, or null for any other service. */
