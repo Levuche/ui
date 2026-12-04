@@ -15,11 +15,24 @@ change when it moves to that version.
 - `fitsSetting` checks `link` and `picture` settings as addresses, so a
   component link read with `readComponentLink` drops a `javascript:` link
   or an unsafe picture. Empty still means none.
+- A picture can be published as only decoration. The help said to leave
+  its description empty, but the description was required. The picture
+  block has an "Only decoration" toggle: when on, the picture is drawn with
+  `alt=""` and its description isn't asked for. A linked picture still names
+  its link, by its description, its caption or the site it goes to.
+
+### Added
+
+- `settingShown(field, beside, parent)`: whether a field shows by its
+  `when`. A required field that doesn't show isn't asked for.
 
 ### An app must change
 
 - Links a creator saved that the stricter check refuses now show no link.
   Check saved pages with `fitsSetting` before publishing.
+- Before publishing, ask for a required field only when `settingShown` says
+  it shows, so a picture marked only decoration publishes with no
+  description.
 
 ## 0.12.0 (2026-12-02)
 

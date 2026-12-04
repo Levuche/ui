@@ -328,6 +328,7 @@ export {
   productFields,
   settingDefaults,
   settingIcon,
+  settingShown,
   type ChoiceSetting,
   type ChoiceValue,
   type ColourSetting,

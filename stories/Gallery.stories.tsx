@@ -354,3 +354,34 @@ export const CarouselCounter: StoryObj<typeof ImageCarousel> = {
     await expect(counter).toHaveTextContent('2/3');
   },
 };
+
+/**
+ * Pictures marked only decoration: screen readers pass over them. A linked
+ * one still names its link, here by the site it goes to.
+ */
+export const OnlyDecoration: StoryObj<typeof SiteImage> = {
+  render: () => (
+    <div className="grid gap-4">
+      <SiteImage
+        src={picture('#9a3412', 'Swirl', 320, 120)}
+        decorative
+        ratio="wide"
+      />
+      <SiteImage
+        src={picture('#14532d', 'Menu', 320, 120)}
+        decorative
+        ratio="wide"
+        href="https://example.com/menu"
+      />
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    // Only the linked picture is in the accessibility tree.
+    await expect(canvas.queryAllByRole('img')).toHaveLength(0);
+    const images = canvasElement.querySelectorAll('img');
+    await expect(images).toHaveLength(2);
+    for (const image of images) await expect(image).toHaveAttribute('alt', '');
+    const link = canvas.getByRole('link', { name: 'example.com' });
+    await expectTapSize(link, 'picture link');
+  },
+};

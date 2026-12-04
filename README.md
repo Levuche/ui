@@ -811,7 +811,10 @@ visitor sees, with defaults from the export named in `from`, as
 `TIP_JAR_LABELS`) and `product` (something to sell from the creator's
 BuildBase store). Choices reuse the package's own lists (`BLOCK_TONES`,
 `EMBED_SERVICES`...). `fitsSetting(field, value)` checks a value a creator
-typed, and `settingDefaults(fields)` gives a new block's starting values.
+typed, and `settingDefaults(fields)` gives a new block's starting values. A
+required field its `when` hides isn't asked for: `settingShown(field,
+beside)` says whether it shows, as a picture's description once it's marked
+only decoration.
 
 `src/settings-check.ts` keeps the settings in step with the code: `npm run
 typecheck` fails, naming the block and prop, when a prop is in neither
