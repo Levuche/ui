@@ -15,6 +15,9 @@ change when it moves to that version.
 - `fitsSetting` checks `link` and `picture` settings as addresses, so a
   component link read with `readComponentLink` drops a `javascript:` link
   or an unsafe picture. Empty still means none.
+- The profile heading keeps a space between the name and the badge, so
+  screen readers and search results read "Ananya Rao RYT-500", not
+  "Ananya RaoRYT-500". Nothing moves on the page.
 
 ### An app must change
 
