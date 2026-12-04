@@ -16,10 +16,25 @@ change when it moves to that version.
   component link read with `readComponentLink` drops a `javascript:` link
   or an unsafe picture. Empty still means none.
 
+### Added
+
+- Each social platform's own mark, drawn in one colour from a 24 by 24 path:
+  `SocialPlatformIcon` and `SOCIAL_ICON_PATHS`. The social card shows it in
+  place of the platform's first letter, and social icons show it when a link
+  has no `icon`, read from the address with the new `socialPlatformFromHref`
+  (any other address gets a globe).
+- Bluesky, Mastodon, Snapchat, Telegram and WhatsApp as social platforms, with
+  their names, colours, button words and, where a name is enough, profile
+  links.
+
 ### An app must change
 
 - Links a creator saved that the stricter check refuses now show no link.
   Check saved pages with `fitsSetting` before publishing.
+- To show a platform's own mark in social icons, leave out `icon` instead of
+  passing a general one (a camera for Instagram, a globe for the rest). An
+  `icon` you pass still wins.
+- `SOCIAL_PLATFORMS` has five more names, so a list keyed by it needs them.
 
 ## 0.12.0 (2026-12-02)
 
