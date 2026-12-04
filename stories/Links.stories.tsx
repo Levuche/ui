@@ -142,6 +142,8 @@ const EVERY_ACCOUNT = SOCIAL_PLATFORMS.map((platform) => ({
   href:
     socialProfileHref(platform, 'desi.origins') ??
     {
+      // A Substack name can't hold a dot, so it has its own address.
+      substack: 'https://desiorigins.substack.com',
       discord: 'https://discord.gg/desiorigins',
       spotify: 'https://open.spotify.com/artist/desiorigins',
       mastodon: 'https://mastodon.social/@desiorigins',
