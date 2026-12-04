@@ -33,6 +33,14 @@ const BROWSER_ONLY: Record<string, string> = {
     'The Load notice waits for the page to run: Privacy.stories.tsx',
   'booking-embed.consentLabels':
     'The Load notice waits for the page to run: Privacy.stories.tsx',
+  'ticket-embed.display':
+    'Without script it is a plain link either way: LumaTickets and LumaTicketsInThePage in EventEmbeds.stories.tsx',
+  'ticket-embed.height':
+    'The checkout shows once the page runs: LumaTicketsInThePage in EventEmbeds.stories.tsx',
+  'booking-embed.display':
+    'Without script it is a plain link either way: Booking and BookingInline in Store.stories.tsx',
+  'booking-embed.height':
+    'The booking page shows once the page runs: BookingInline in Store.stories.tsx',
   'stats-row.animate':
     'Counts up on screen in the browser: EverySetting.stories.tsx',
 };

@@ -15,6 +15,11 @@ change when it moves to that version.
 - `fitsSetting` checks `link` and `picture` settings as addresses, so a
   component link read with `readComponentLink` drops a `javascript:` link
   or an unsafe picture. Empty still means none.
+- `BookingEmbed` and `TicketEmbed` are a plain link to the booking or
+  ticket page until the page runs script, for either `display`. On a page
+  that runs none, as creator pages don't, the pop-up button did nothing and
+  its link sat in a dialog that never opened. The editor's preview shows
+  the same link, so the creator sees what visitors see.
 
 ### An app must change
 

@@ -336,7 +336,10 @@ Calendar share, embed or iCal link or a published Outlook calendar, and a
 Luma event (its embed link or `evt-` id) or an Eventbrite event page. Check
 a pasted link with `calendarEmbed` or `ticketsFor` before saving it.
 Eventbrite's checkout needs its own script, which no block loads, so an
-Eventbrite event opens on Eventbrite.
+Eventbrite event opens on Eventbrite. `BookingEmbed` and `TicketEmbed` show
+the page in a frame or a pop-up only once the page runs script: in the
+server's HTML, and so on a page that runs none, the button is a plain link
+to the booking or ticket page.
 
 `pagePrivacy` adds up a page's blocks, for the cookie notice and the
 privacy page:
@@ -460,10 +463,11 @@ import { PreviewMode, SitePage } from '@levuche/ui';
   nothing from inside a preview, so the editor adds no clicks to a creator's
   numbers and never starts a checkout.
 - **Players stay still.** YouTube, Spotify and every other `PlayFrame`
-  player, the map, and a booking page show their picture or a placeholder,
-  marked `data-preview-placeholder`, and never load the other site, even
-  with `autoLoad`. Pop-ups (a booking page, a locked link) don't open, audio
-  doesn't play and the copy button copies nothing.
+  player and the map show their picture or a placeholder, marked
+  `data-preview-placeholder`, and never load the other site, even with
+  `autoLoad`. A booking page and tickets show the plain link a page without
+  script shows. Pop-ups (a locked link) don't open, audio doesn't play and
+  the copy button copies nothing.
 - **Every block stays in the tab order.** Nothing is removed, hidden,
   `inert` or given `tabindex="-1"`, so the editor can select blocks from the
   keyboard. Enter on a link doesn't follow it.

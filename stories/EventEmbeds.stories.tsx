@@ -92,12 +92,17 @@ export const LumaTicketsInThePage: Story = {
       src="https://luma.com/embed/event/evt-AbC123xyz/simple"
       title="Launch night"
       display="inline"
+      height={30}
       consent={false}
     />
   ),
   play: async ({ canvas, canvasElement }) => {
     await expect(canvasElement.querySelector('iframe')).toBeNull();
     await expect(canvas.getByText(/Luma/)).toBeVisible();
+    // `height` sets the checkout's height, and the notice keeps it.
+    await expect(
+      canvasElement.querySelector<HTMLElement>('[data-consent]')?.style.height
+    ).toBe('30rem');
     await expect(
       canvas.getByRole('link', { name: 'Open the ticket page' })
     ).toHaveAttribute('href', 'https://luma.com/event/evt-AbC123xyz');
@@ -124,7 +129,10 @@ export const EventbriteTickets: Story = {
   },
 };
 
-/** In the page editor, a still placeholder stands in for the checkout. */
+/**
+ * In the page editor the creator sees what a page without script shows: the
+ * plain link to the event, and no checkout.
+ */
 export const TicketsInPreview: Story = {
   render: () => (
     <PreviewMode enabled>
@@ -134,7 +142,7 @@ export const TicketsInPreview: Story = {
   play: async ({ canvas, canvasElement }) => {
     await expect(canvasElement.querySelector('iframe')).toBeNull();
     await expect(
-      canvas.getByRole('img', { name: 'Tickets: Launch night' })
-    ).toBeVisible();
+      canvas.getByRole('link', { name: /Get tickets/ })
+    ).toHaveAttribute('href', 'https://luma.com/event/evt-AbC123xyz');
   },
 };
