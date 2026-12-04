@@ -181,7 +181,7 @@ for (const block of BLOCKS) {
         })
       );
       // Rich text draws each line break as <br/>, which keeps it anywhere.
-      if (html.includes(LINES.replace('\n', '<br/>'))) continue;
+      if (html.includes(LINES.replaceAll('\n', '<br/>'))) continue;
       const at = html.indexOf(LINES);
       if (at < 0) {
         lost.push(`${key}: not drawn as typed`);
