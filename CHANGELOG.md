@@ -4,6 +4,20 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## Unreleased
+
+### Fixed
+
+- `CalendarEmbed` never shows a calendar's secret address: Google's
+  "Secret address in iCal format" and any other iCal address that isn't a
+  public Google calendar or a published Outlook one. It used to fall back
+  to a plain link, which gave every visitor every event's details.
+
+### Added
+
+- `isPrivateCalendarAddress`, for the editor to refuse a secret calendar
+  address when it's pasted and at publish.
+
 ## 0.12.0 (2026-12-02)
 
 Example pages an app can start a page from, creator pages that sell the
