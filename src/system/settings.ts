@@ -21,6 +21,8 @@ import {
   MIN_DIM,
   MIN_GRADIENT_STRENGTH,
 } from './background';
+import { isSafeHref } from './href';
+import { safeImageSource } from './image';
 import type { CreatorSellKind } from './sell';
 import { PAGE_LANGUAGES, type PageLanguage } from './language';
 import { SITE_HOVERS, isSafeColor, type SiteTheme } from './theme';
@@ -363,7 +365,8 @@ function fitsFields(fields: readonly SettingField[], value: object) {
 }
 
 /**
- * Whether a value fits a field: a string for words and links, a number in
+ * Whether a value fits a field: a string for words, a safe address (or
+ * nothing) for links and pictures, a number in
  * range, one of a choice's options, a safe colour, a date that can be read,
  * a list whose items fit. The editor can use it on what a creator typed; the
  * package's tests use it on every default.
@@ -372,9 +375,15 @@ export function fitsSetting(field: SettingField, value: unknown): boolean {
   switch (field.type) {
     case 'text':
     case 'longText':
-    case 'link':
-    case 'picture':
       return typeof value === 'string';
+    // Left empty means none; anything else has to be an address a page uses.
+    case 'link':
+      return typeof value === 'string' && (value === '' || isSafeHref(value));
+    case 'picture':
+      return (
+        typeof value === 'string' &&
+        (value === '' || safeImageSource(value) !== null)
+      );
     case 'toggle':
       return typeof value === 'boolean';
     case 'number':

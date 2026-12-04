@@ -108,3 +108,16 @@ test('anything else is not a component link', () => {
   ])
     expect(readComponentLink(text, ORIGINS), text).toBeNull();
 });
+
+test('a link that could run code or hide where it goes is left out', () => {
+  for (const href of [
+    'javascript:alert(1)',
+    'https://good.example@evil.example',
+  ]) {
+    const link = componentLink(ORIGIN, 'link-card', { href, title: 'Shop' });
+    expect(readComponentLink(link, ORIGINS), href).toEqual({
+      id: 'link-card',
+      settings: { title: 'Shop' },
+    });
+  }
+});
