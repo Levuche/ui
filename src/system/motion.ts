@@ -20,6 +20,21 @@ export function motionSeconds(value: unknown, fallback: number): number {
   return Math.max(MIN_MOTION_SECONDS, seconds);
 }
 
+/**
+ * Seconds of motion a page that runs no script may show. Nothing there can
+ * pause it, so it has to stop by itself in under five seconds (WCAG 2.2.2).
+ */
+export const NO_SCRIPT_MOTION_SECONDS = 4.5;
+
+/**
+ * Seconds for the one turn a ring of words makes on a page that runs no
+ * script: the ring's own speed, cut to NO_SCRIPT_MOTION_SECONDS. A whole
+ * turn ends where it began, so the ring stops on its first word.
+ */
+export function noScriptTurnSeconds(value: unknown, fallback: number): number {
+  return Math.min(NO_SCRIPT_MOTION_SECONDS, motionSeconds(value, fallback));
+}
+
 /** The most times a strip draws its words in each half. */
 export const MAX_STRIP_REPEATS = 20;
 

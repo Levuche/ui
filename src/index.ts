@@ -91,6 +91,8 @@ export {
   MAX_STRIP_REPEATS,
   MIN_MOTION_SECONDS,
   motionSeconds,
+  NO_SCRIPT_MOTION_SECONDS,
+  noScriptTurnSeconds,
   stripRepeats,
   wordRingShape,
   type WordRingShape,

@@ -15,11 +15,18 @@ change when it moves to that version.
 - `fitsSetting` checks `link` and `picture` settings as addresses, so a
   component link read with `readComponentLink` drops a `javascript:` link
   or an unsafe picture. Empty still means none.
+- The profile's turning words stop by themselves on a page that runs no
+  script, such as a published creator page: one turn in under five seconds,
+  ending on the first word (WCAG 2.2.2). The pause button is drawn only once
+  the page runs its script, where it works. New `NO_SCRIPT_MOTION_SECONDS`
+  and `noScriptTurnSeconds`.
 
 ### An app must change
 
 - Links a creator saved that the stricter check refuses now show no link.
   Check saved pages with `fitsSetting` before publishing.
+- The no-script test no longer needs to strip the word ring's pause button
+  (`motion_pause`): a server render doesn't draw it any more.
 
 ## 0.12.0 (2026-12-02)
 
