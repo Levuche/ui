@@ -275,5 +275,14 @@ test('fitsSetting refuses values that don’t fit', () => {
   expect(fitsSetting(list, [{}])).toBe(false);
   expect(fitsSetting(field({ type: 'list', of: 'number' }), [1, '2'])).toBe(
     false
-  );
+  ); // A link or picture is an address a page may use, or empty for none.
+  const link = field({ type: 'link' });
+  expect(fitsSetting(link, 'https://example.com')).toBe(true);
+  expect(fitsSetting(link, '')).toBe(true);
+  expect(fitsSetting(link, 'javascript:alert(1)')).toBe(false);
+  expect(fitsSetting(link, 'https://user:pass@evil.example')).toBe(false);
+  const picture = field({ type: 'picture' });
+  expect(fitsSetting(picture, 'https://example.com/me.jpg')).toBe(true);
+  expect(fitsSetting(picture, '')).toBe(true);
+  expect(fitsSetting(picture, 'javascript:alert(1)')).toBe(false);
 });

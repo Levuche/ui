@@ -8,6 +8,13 @@ change when it moves to that version.
 
 ### Fixed
 
+- `isSafeHref` reads the whole address, not only its start. A web address
+  needs a host, and no user name, password, space or hidden character
+  (`https://good.example@evil.example` showed one site and opened another).
+  `mailto:` needs an address, and `tel:` and `sms:` a number.
+- `fitsSetting` checks `link` and `picture` settings as addresses, so a
+  component link read with `readComponentLink` drops a `javascript:` link
+  or an unsafe picture. Empty still means none.
 - `CalendarEmbed` never shows a calendar's secret address: Google's
   "Secret address in iCal format" and any other iCal address that isn't a
   public Google calendar or a published Outlook one. It used to fall back
@@ -17,6 +24,11 @@ change when it moves to that version.
 
 - `isPrivateCalendarAddress`, for the editor to refuse a secret calendar
   address when it's pasted and at publish.
+
+### An app must change
+
+- Links a creator saved that the stricter check refuses now show no link.
+  Check saved pages with `fitsSetting` before publishing.
 
 ## 0.12.0 (2026-12-02)
 
