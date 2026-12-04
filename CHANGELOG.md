@@ -15,6 +15,12 @@ change when it moves to that version.
 - `fitsSetting` checks `link` and `picture` settings as addresses, so a
   component link read with `readComponentLink` drops a `javascript:` link
   or an unsafe picture. Empty still means none.
+- A YouTube section with a Shorts link is upright, typed or pasted, however
+  its "A Short" toggle was left. `isShortsLink` tells one apart.
+- Tickets take a Luma event's page with its id in it
+  (`luma.com/event/evt-…`), not only its embed link.
+- The YouTube and Tickets help no longer offers a bare id, which the link
+  check refuses; it names the links that work.
 
 ### An app must change
 

@@ -165,7 +165,7 @@ test('a published Outlook calendar is rebuilt from its parts', () => {
   }
 });
 
-test('Luma tickets come from the embed link or the event id', () => {
+test('Luma tickets come from the embed link, the event’s page or its id', () => {
   expect(lumaTickets('evt-AbC123xyz')).toEqual({
     service: 'luma',
     src: 'https://luma.com/embed/event/evt-AbC123xyz/simple',
@@ -176,8 +176,22 @@ test('Luma tickets come from the embed link or the event id', () => {
       'https://lu.ma/embed/event/evt-AbC123xyz/simple?tt=ttyp-Zz99yy88&utm_source=x'
     )?.src
   ).toBe('https://luma.com/embed/event/evt-AbC123xyz/simple?tt=ttyp-Zz99yy88');
+  // The event's page with its id in it (ui#142).
+  for (const page of [
+    'https://luma.com/event/evt-AbC123xyz',
+    'https://lu.ma/event/evt-AbC123xyz?utm_source=x',
+    'https://www.luma.com/event/evt-AbC123xyz/',
+  ]) {
+    expect(lumaTickets(page), page).toEqual(lumaTickets('evt-AbC123xyz'));
+  }
+  expect(
+    lumaTickets('https://luma.com/event/evt-AbC123xyz?tt=ttyp-Zz99yy88')?.src
+  ).toBe('https://luma.com/embed/event/evt-AbC123xyz/simple?tt=ttyp-Zz99yy88');
   for (const link of [
     'https://luma.com/my-launch', // the public page carries no id
+    'https://luma.com/event/evt-AbC123xyz/manage',
+    'https://luma.com/event/not-an-event',
+    'https://luma.com/user/evt-AbC123xyz',
     'https://luma.com.evil.test/embed/event/evt-AbC123xyz/simple',
     'https://luma.com/embed/event/evt-AbC123xyz/simple?tt=%22%3E',
     'https://luma.com/embed/calendar/cal-AbC123xyz/events',

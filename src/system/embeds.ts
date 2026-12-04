@@ -517,9 +517,10 @@ const LUMA_TICKET_TYPE = /^ttyp-[A-Za-z0-9]{6,40}$/;
 
 /**
  * A Luma event's registration, from its embed code's address
- * (luma.com/embed/event/evt-…/simple) or the event's id (evt-…) as the
- * event's More tab shows it. A ticket type (?tt=ttyp-…) is kept. The
- * public page's own short address carries no id, so it can't be framed.
+ * (luma.com/embed/event/evt-…/simple), its page's address with the id in it
+ * (luma.com/event/evt-…) or the event's id (evt-…) as the event's More tab
+ * shows it. A ticket type (?tt=ttyp-…) is kept. The public page's own short
+ * address (luma.com/chai-walk) carries no id, so it can't be framed.
  */
 export function lumaTickets(
   input: string
@@ -532,9 +533,12 @@ export function lumaTickets(
     const url = parse(text);
     if (!url || url.protocol !== 'https:') return null;
     if (!LUMA_HOSTS.has(hostOf(url))) return null;
-    const [embed, kind, evt] = parts(url);
-    if (embed !== 'embed' || kind !== 'event' || !evt || !LUMA_EVENT.test(evt))
-      return null;
+    const path = parts(url);
+    // luma.com/embed/event/evt-…/simple, or the page luma.com/event/evt-…
+    const embed = path[0] === 'embed';
+    const [kind, evt, ...rest] = embed ? path.slice(1) : path;
+    if (kind !== 'event' || !evt || !LUMA_EVENT.test(evt)) return null;
+    if (!embed && rest.length) return null;
     id = evt;
     ticketType = url.searchParams.get('tt');
     if (ticketType !== null && !LUMA_TICKET_TYPE.test(ticketType)) return null;
