@@ -10,7 +10,7 @@ import {
 } from '../molecules/link-tile';
 import { cn } from '../system/cn';
 import { editable, editPath } from '../system/edit';
-import type { LinkBehavior } from '../system/href';
+import { isSafeHref, type LinkBehavior } from '../system/href';
 import { cssImageUrl, type ImageSrc } from '../system/image';
 import { WORDS_EN } from '../system/words/en';
 import { usePageWords } from '../system/page-words';
@@ -229,6 +229,33 @@ export type AppBadgeLabels = {
 
 export const APP_BADGE_LABELS: AppBadgeLabels = WORDS_EN.appBadges;
 
+/** The host each store's app pages are on. */
+const STORE_HOSTS: Record<AppStoreName, string> = {
+  'app-store': 'apps.apple.com',
+  'google-play': 'play.google.com',
+};
+
+/**
+ * Whether `href` is an app's page in `store`: on apps.apple.com for the App
+ * Store, play.google.com for Google Play, over https. A badge that names
+ * one store and opens somewhere else misleads, so AppBadges leaves it out
+ * and an editor can say so with this.
+ */
+export function isAppStoreLink(store: AppStoreName, href: string): boolean {
+  if (!APP_STORES.includes(store) || typeof href !== 'string') return false;
+  if (!isSafeHref(href)) return false;
+  try {
+    const url = new URL(href.trim());
+    return (
+      url.protocol === 'https:' &&
+      url.hostname.toLowerCase() === STORE_HOSTS[store] &&
+      url.pathname.length > 1
+    );
+  } catch {
+    return false;
+  }
+}
+
 /** One app store link. */
 export type AppBadgeLink = LinkBehavior & {
   store: AppStoreName;
@@ -260,7 +287,8 @@ const STORE_WORDS: Record<
 /**
  * Badges that link to an app's pages in the App Store and Google Play, side
  * by side. Each is drawn in the page's text colour, or shows the store's own
- * badge picture when the app passes one.
+ * badge picture when the app passes one. A badge whose link isn't on its
+ * store (see isAppStoreLink) is left out.
  */
 export function AppBadges({
   apps,
@@ -282,7 +310,7 @@ export function AppBadges({
       <ul className="m-0 flex list-none flex-wrap gap-2.5 p-0">
         {apps.map(({ store, href, badge, ...link }, i) => {
           // Mapped before filtering, so `i` is the app's place in the setting.
-          if (!APP_STORES.includes(store)) return null;
+          if (!isAppStoreLink(store, href)) return null;
           const words = STORE_WORDS[store];
           const lead = labels[words.lead];
           const name = labels[words.name];

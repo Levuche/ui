@@ -19,6 +19,15 @@ const LATER = new Date(SAMPLE_NOW + 7 * 86_400_000).toISOString();
  */
 const BLOCK_SAMPLES: Record<string, Record<string, unknown>> = {
   'local-time': { from: '09:00', to: '17:00' },
+  'app-badges': {
+    apps: [
+      { store: 'app-store', href: 'https://apps.apple.com/app/id1' },
+      {
+        store: 'google-play',
+        href: 'https://play.google.com/store/apps/details?id=com.example',
+      },
+    ],
+  },
   'event-card': { soldOut: false },
   'message-card': { channel: 'email', to: 'hello@example.com' },
   'youtube-video': { video: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' },
