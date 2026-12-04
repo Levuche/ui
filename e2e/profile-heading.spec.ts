@@ -9,8 +9,13 @@ const heading = (props: Record<string, unknown>) => {
   const html = renderToStaticMarkup(
     createElement(CreatorHeader, { name: 'Ananya Rao', ...props })
   );
-  const inner = /<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1] ?? '';
-  return inner.replace(/<[^>]+>/g, '');
+  let text = /<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1] ?? '';
+  // Its words without tags, read until no tag is left.
+  for (let before = ''; before !== text;) {
+    before = text;
+    text = text.replace(/<[^>]*>/g, '');
+  }
+  return text;
 };
 
 test('the name and the badge are two words, not one', () => {
