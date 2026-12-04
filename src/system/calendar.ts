@@ -230,6 +230,15 @@ export function parseEventTime(
   return { wall, allDay: false, utc, offset: zone ? null : offset };
 }
 
+/**
+ * Whether a setting's date and time can be read: an ISO date, with a time
+ * and an offset if it has them, that exists on the calendar. "1" and
+ * "2026-02-30" can't.
+ */
+export function isEventTime(value: unknown): value is string {
+  return typeof value === 'string' && parseEventTime(value) !== null;
+}
+
 const addDays = (wall: WallTime, days: number) =>
   wallFromMs(wallMs(wall) + days * DAY);
 

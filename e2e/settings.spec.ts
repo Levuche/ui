@@ -258,6 +258,30 @@ test('fitsSetting refuses values that don’t fit', () => {
   expect(fitsSetting(field({ type: 'colour' }), 'url(x)')).toBe(false);
   expect(fitsSetting(field({ type: 'colour' }), '#ff0000')).toBe(true);
   expect(fitsSetting(field({ type: 'dateTime' }), 'soon')).toBe(false);
+  expect(fitsSetting(field({ type: 'colour' }), '#12345')).toBe(false);
+  expect(fitsSetting(field({ type: 'colour' }), 'rgba(0,0,0,-5)')).toBe(false);
+  // Date.parse reads these; a page can't.
+  for (const value of [
+    '1',
+    '2026',
+    '2026-02-30',
+    '2026-13-01',
+    '2026-12-01T24:00',
+    '2026-12-01T10:00+19:00',
+    'December 1, 2026',
+    '12/01/2026',
+  ]) {
+    expect(fitsSetting(field({ type: 'dateTime' }), value), value).toBe(false);
+  }
+  for (const value of [
+    '2026-12-01',
+    '2026-12-01T18:30',
+    '2026-12-01T18:30:00.000Z',
+    '2026-12-01T18:30+05:30',
+    '2028-02-29',
+  ]) {
+    expect(fitsSetting(field({ type: 'dateTime' }), value), value).toBe(true);
+  }
   expect(fitsSetting(field({ type: 'dateTime' }), '2026-12-01T10:00:00Z')).toBe(
     true
   );

@@ -21,6 +21,7 @@ import {
   MIN_DIM,
   MIN_GRADIENT_STRENGTH,
 } from './background';
+import { isEventTime } from './calendar';
 import { isSafeHref } from './href';
 import { safeImageSource } from './image';
 import type { CreatorSellKind } from './sell';
@@ -56,7 +57,8 @@ import { SITE_HOVERS, isSafeColor, type SiteTheme } from './theme';
  * - choice: one of `options`, or several with `multiple`
  * - number: a number, with an optional `min`, `max`, `step` and `unit`
  * - colour: a colour (checked with isSafeColor)
- * - dateTime: a date and time, as an ISO string
+ * - dateTime: a date, or a date and time, as ISO 8601 (2026-12-01T18:30, with
+ *   Z or an offset if it has one) on a day that exists
  * - picture: a picture's address
  * - list: a list of items, each made of `fields`, or plain values (`of`)
  * - group: a few fields kept together, such as an address card
@@ -396,7 +398,7 @@ export function fitsSetting(field: SettingField, value: unknown): boolean {
     case 'colour':
       return typeof value === 'string' && isSafeColor(value);
     case 'dateTime':
-      return typeof value === 'string' && !Number.isNaN(Date.parse(value));
+      return isEventTime(value);
     case 'choice':
       return field.multiple
         ? Array.isArray(value) &&

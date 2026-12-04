@@ -940,6 +940,7 @@ export {
   icsFileName,
   icsHref,
   icsText,
+  isEventTime,
   isTimeZone,
   parseEventTime,
   utcToZoned,
