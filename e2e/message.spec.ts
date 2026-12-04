@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { createElement } from 'react';
-import { renderToString } from 'react-dom/server';
+import { renderToStaticMarkup, renderToString } from 'react-dom/server';
 import {
   cleanEmail,
   cleanMessageTarget,
@@ -17,6 +17,7 @@ import {
   revealText,
   type MessageChannel,
 } from '../src';
+import { blockInfo } from '../src/system/registry';
 
 /*
  * Message links (MessageCard): each channel's link, with the message encoded,
@@ -265,7 +266,30 @@ test('message links open other apps safely', () => {
   ).toEqual({ href: 'mailto:hi@example.com' });
 });
 
-test('the number and address stay out of the server’s HTML', () => {
+test('with no script, the button links for every channel', () => {
+  for (const [channel, to, href] of [
+    ['whatsapp', '+91 98765 43210', 'https://wa.me/919876543210?text=Hi!'],
+    ['telegram', '@desiorigins', 'https://t.me/desiorigins?text=Hi!'],
+    // The HTML writes & as &amp;; "?&" opens the text on every phone.
+    ['sms', '+91 98765 43210', 'sms:+919876543210?&amp;body=Hi!'],
+    ['email', 'stay@example.com', 'mailto:stay@example.com?body=Hi!'],
+    ['messenger', 'desiorigins', 'https://m.me/desiorigins?text=Hi!'],
+  ] as const) {
+    // Creator pages are static HTML: what the server writes is all there is.
+    const html = renderToStaticMarkup(
+      createElement(MessageCard, {
+        channel,
+        name: 'Desi Origins',
+        to,
+        message: 'Hi!',
+      })
+    );
+    expect(html, channel).toMatch(/<a [^>]*data-action="contact"/);
+    expect(html, channel).toContain(`href="${href}"`);
+  }
+});
+
+test('asked to, the number and address stay out of the server’s HTML', () => {
   for (const [channel, to] of [
     ['whatsapp', '+91 98765 43210'],
     ['sms', '+91 98765 43210'],
@@ -277,6 +301,7 @@ test('the number and address stay out of the server’s HTML', () => {
         name: 'Desi Origins',
         to,
         message: 'Hi!',
+        hideFromSource: true,
       })
     );
     expect(html, channel).not.toContain('9876543210');
@@ -285,16 +310,23 @@ test('the number and address stay out of the server’s HTML', () => {
     expect(html, channel).not.toContain('href=');
     expect(html, channel).toContain('Hi!');
   }
-  // Asked to, it's in the HTML, and the link works without JavaScript.
+  // By default it's in the HTML, and the link works without JavaScript.
   const plain = renderToString(
     createElement(MessageCard, {
       channel: 'whatsapp',
       name: 'Desi Origins',
       to: '+91 98765 43210',
       message: 'Hi!',
-      hideFromSource: false,
     })
   );
   expect(plain).toContain('href="https://wa.me/919876543210?text=Hi!"');
   expect(plain).toContain('+919876543210');
+});
+
+test('creators aren’t offered a hidden number their page can’t show', () => {
+  const entry = blockInfo('message-card');
+  expect(entry?.settings.map((setting) => setting.name)).not.toContain(
+    'hideFromSource'
+  );
+  expect(entry?.appOnly).toContain('hideFromSource');
 });

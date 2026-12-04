@@ -287,10 +287,11 @@ const CHANNEL_ICONS: Record<MessageChannel, ReactNode> = {
  * phone number with its country code, a username or an email address; it's
  * checked for the channel, and with nothing valid the button has no link.
  *
- * By default the number or address stays out of the page's HTML, so
- * scrapers can't lift it: it's shown, and the button links, once the page
- * runs. `hideFromSource={false}` puts it in the HTML, so the link works
- * without JavaScript. `editable` lets the visitor change the message first.
+ * The number or address is in the page's HTML, so the button links on a
+ * page that runs no script, as creator pages don't. `hideFromSource` keeps
+ * it out of the HTML, from scrapers, for a page that does run script: it's
+ * shown, and the button links, only once the page runs, so without script
+ * the button does nothing. `editable` lets the visitor change the message first.
  * A press is reported to tracking as "contact", without the message.
  *
  * Half a row wide (1x1) it stacks; a full row (2x1) puts the message and the
@@ -306,7 +307,7 @@ export function MessageCard({
   subject,
   editable: changeable = false,
   showTarget = true,
-  hideFromSource = true,
+  hideFromSource = false,
   buttonLabel,
   buttonVariant,
   labels,
@@ -330,7 +331,7 @@ export function MessageCard({
   editable?: boolean;
   /** Show the number, handle or address under the name. */
   showTarget?: boolean;
-  /** Keep the number or address out of the page's HTML. */
+  /** Keep the number or address out of the page's HTML: only for a page that runs script. */
   hideFromSource?: boolean;
   /** The button's words; defaults to the channel's in `labels`. */
   buttonLabel?: string;
