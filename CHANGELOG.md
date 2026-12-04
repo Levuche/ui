@@ -15,9 +15,25 @@ change when it moves to that version.
 - `fitsSetting` checks `link` and `picture` settings as addresses, so a
   component link read with `readComponentLink` drops a `javascript:` link
   or an unsafe picture. Empty still means none.
+- A phone number needs its country code, after `+` or `00`. `cleanPhone`
+  took `9876543210` alone, and `wa.me/9876543210` reads as a number in
+  Iran, so visitors' messages went to someone else.
+- `cleanEmail` takes a domain in another script, as `name@exämple.com`,
+  and writes it in its ASCII form (`name@xn--exmple-cua.com`).
+- `SaveContact` puts the email and phone in the contact card only when
+  they're checked, so "call me maybe" no longer lands in a visitor's phone.
+
+### Added
+
+- `phoneProblem` and `contactCardIssues`, for the editor to say beside the
+  field, and before publishing, "Add your country code, like +91" or that an
+  email isn't an address.
 
 ### An app must change
 
+- A saved Message button or Save contact phone number without its country
+  code now gives no link and is left out of the card. Show
+  `phoneProblem` or `contactCardIssues` to the creator before publishing.
 - Links a creator saved that the stricter check refuses now show no link.
   Check saved pages with `fitsSetting` before publishing.
 

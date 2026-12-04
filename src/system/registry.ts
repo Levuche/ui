@@ -2711,7 +2711,7 @@ export const BLOCKS = [
         label: 'Number, username or email',
         type: 'text',
         required: true,
-        help: 'A phone number with its country code, a username or an email address.',
+        help: 'A phone number with its country code, like +91 98765 43210, a username or an email address.',
         icon: 'phone',
       },
       {
@@ -2805,7 +2805,13 @@ export const BLOCKS = [
           { name: 'org', label: 'Organisation', type: 'text' },
           { name: 'title', label: 'Job title', type: 'text' },
           { name: 'email', label: 'Email', type: 'text', icon: 'mail' },
-          { name: 'phone', label: 'Phone', type: 'text', icon: 'phone' },
+          {
+            name: 'phone',
+            label: 'Phone',
+            type: 'text',
+            help: 'With its country code, like +91 98765 43210.',
+            icon: 'phone',
+          },
           { name: 'url', label: 'Website', type: 'link' },
           {
             name: 'address',
