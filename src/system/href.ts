@@ -12,7 +12,30 @@ const SAFE_SCHEME = /^(https?:\/\/|mailto:|tel:|sms:)/i;
 // eslint-disable-next-line no-control-regex -- these are what it removes
 const HIDDEN = /[\u0000-\u0020\u007f-\u009f\u200b-\u200f\u2028\u2029\ufeff]/g;
 
-/** True for https, http, mailto, tel and sms addresses, and for links on the same site. */
+// A phone number for tel: and sms:, as people type it: digits with spaces,
+// dashes, dots, brackets and a leading plus. At least one digit.
+const PHONE = /^\+?[\d\s().-]*\d[\d\s().-]*$/;
+
+/** A web address that opens a real host, with no user name or password in it. */
+function isWebAddress(value: string) {
+  // Spaces and hidden characters belong encoded; raw, they hide where the
+  // link goes ("https://exa mple.com").
+  if (value !== value.replace(HIDDEN, '')) return false;
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return false;
+  }
+  // "https://good.example@evil.example" shows one site and opens another.
+  return Boolean(url.hostname) && !url.username && !url.password;
+}
+
+/**
+ * True for https, http, mailto, tel and sms addresses, and for links on the
+ * same site. A web address needs a host, and no user name, password or
+ * spaces; mailto: needs an address, and tel: and sms: a number.
+ */
 export function isSafeHref(href: string | null | undefined): href is string {
   if (typeof href !== 'string') return false;
   const value = href.trim();
@@ -23,7 +46,17 @@ export function isSafeHref(href: string | null | undefined): href is string {
   // Same site: /path, #anchor, ?query or ./path. Not //host or /\host:
   // browsers read a backslash as a slash, so both open another site.
   if (/^(\/(?![/\\])|#|\?|\.\/)/.test(value)) return true;
-  return SAFE_SCHEME.test(value.replace(HIDDEN, ''));
+  const clean = value.replace(HIDDEN, '');
+  if (!SAFE_SCHEME.test(clean)) return false;
+  if (/^https?:/i.test(clean)) return isWebAddress(value);
+  // What comes before any ?subject= or ?body=.
+  const [, target = ''] = /^[a-z]+:([^?]*)/i.exec(value) ?? [];
+  if (/^mailto:/i.test(clean)) {
+    return target
+      .split(',')
+      .every((address) => /^[^\s@]+@[^\s@]+$/.test(address.trim()));
+  }
+  return PHONE.test(target.split(';')[0]);
 }
 
 /** The address, if it's safe; otherwise undefined, so no link is made. */

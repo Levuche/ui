@@ -4,6 +4,23 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## Unreleased
+
+### Fixed
+
+- `isSafeHref` reads the whole address, not only its start. A web address
+  needs a host, and no user name, password, space or hidden character
+  (`https://good.example@evil.example` showed one site and opened another).
+  `mailto:` needs an address, and `tel:` and `sms:` a number.
+- `fitsSetting` checks `link` and `picture` settings as addresses, so a
+  component link read with `readComponentLink` drops a `javascript:` link
+  or an unsafe picture. Empty still means none.
+
+### An app must change
+
+- Links a creator saved that the stricter check refuses now show no link.
+  Check saved pages with `fitsSetting` before publishing.
+
 ## 0.12.0 (2026-12-02)
 
 Example pages an app can start a page from, creator pages that sell the
