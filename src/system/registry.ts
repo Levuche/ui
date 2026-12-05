@@ -2045,6 +2045,14 @@ export const BLOCKS = [
             type: 'longText',
             maxLength: TEXT_LIMITS.long,
             required: true,
+            help: '**bold**, *italic*, [words](https://…) for a link, and lines starting with - or 1. for a list. Leave an empty line between paragraphs.',
+          },
+          {
+            name: 'open',
+            label: 'Start open',
+            type: 'toggle',
+            default: false,
+            help: 'With one open at a time, the first marked opens.',
           },
         ],
       },
@@ -2054,17 +2062,8 @@ export const BLOCKS = [
         type: 'toggle',
         default: false,
       },
-      {
-        name: 'defaultOpen',
-        label: 'Open at first',
-        type: 'number',
-        min: 0,
-        step: 1,
-        help: 'By position, from 0.',
-        panel: 'content',
-      },
     ],
-    appOnly: [],
+    appOnly: ['defaultOpen'],
     privacy: LOADS_NOTHING,
     accessibility: {
       keyboard:
@@ -2089,7 +2088,7 @@ export const BLOCKS = [
         required: true,
         main: true,
         slow: true,
-        help: 'Its address or id.',
+        help: 'Its address, as a youtube.com, youtu.be or Shorts link.',
         icon: 'video',
       },
       {
@@ -2111,6 +2110,7 @@ export const BLOCKS = [
         label: 'A Short (9:16)',
         type: 'toggle',
         default: false,
+        help: 'A Shorts link is always upright.',
       },
       {
         name: 'start',
@@ -4473,7 +4473,7 @@ export const BLOCKS = [
         required: true,
         main: true,
         slow: true,
-        help: 'A Luma event’s embed link or evt- id, or an Eventbrite event page. Eventbrite tickets open on Eventbrite.',
+        help: 'A Luma event’s page or embed link with its evt- id in it, or an Eventbrite event page. Eventbrite tickets open on Eventbrite.',
         icon: 'link',
       },
       {

@@ -24,6 +24,16 @@ change when it moves to that version.
   "Secret address in iCal format" and any other iCal address that isn't a
   public Google calendar or a published Outlook one. It used to fall back
   to a plain link, which gave every visitor every event's details.
+- An Eventbrite ticket link keeps the creator's own query, such as
+  `?discount=EARLYBIRD` or an affiliate tag, so "Get tickets" opens the
+  discounted page. Share-tracking parts (`utm_*`, `fbclid`, `gclid` and the
+  like) are dropped, and each kept part is encoded again.
+- A YouTube section with a Shorts link is upright, typed or pasted, however
+  its "A Short" toggle was left. `isShortsLink` tells one apart.
+- Tickets take a Luma event's page with its id in it
+  (`luma.com/event/evt-…`), not only its embed link.
+- The YouTube and Tickets help no longer offers a bare id, which the link
+  check refuses; it names the links that work.
 - `BookingEmbed` and `TicketEmbed` are a plain link to the booking or
   ticket page until the page runs script, for either `display`. On a page
   that runs none, as creator pages don't, the pop-up button did nothing and
@@ -46,6 +56,25 @@ change when it moves to that version.
   missing, extra or out-of-range parts (`rgb(,,,)`, `rgba(0,0,0,-5)`).
 - `fitsSetting` reads a `dateTime` setting as strictly as a page does, with
   the new `isEventTime`: `"1"` and `"2026-02-30"` no longer pass.
+- An FAQ question can start open with its own "Start open" toggle. The
+  "Open at first" number counted from 0, so 1 opened the second question and
+  a one-question list opened none. The number stays for apps (`defaultOpen`,
+  from 0), and one past the last now opens the last. Example pages open
+  their first question.
+- The profile's turning words stop by themselves on a page that runs no
+  script, such as a published creator page: one turn in under five seconds,
+  ending on the first word (WCAG 2.2.2). The pause button is drawn only once
+  the page runs its script, where it works. New `NO_SCRIPT_MOTION_SECONDS`
+  and `noScriptTurnSeconds`.
+- Words typed on several lines keep their lines on the page in every long
+  text setting: profile tagline, FAQ answer, testimonial quote, map address,
+  ready message, the line under a title on cards, embeds and booking and
+  membership blocks, and the rest. A test now checks every long text
+  setting of every block.
+- A FAQ answer draws bold, italic, links and lists the way a text block
+  does, so `[the schedule](https://…)` is a link instead of raw brackets.
+  Unsafe links show their words only. An answer passed as a React element
+  is drawn as before.
 
 ### Added
 
@@ -98,6 +127,11 @@ change when it moves to that version.
   description.
 - Colours and dates a creator saved that the stricter checks refuse were
   already dropped on the page; `fitsSetting` now says so when saving.
+- An FAQ's `defaultOpen` is no longer a creator setting. Move a saved
+  `defaultOpen: n` to `open: true` on question `n` (from 0), or keep passing
+  it from the app.
+- The no-script test no longer needs to strip the word ring's pause button
+  (`motion_pause`): a server render doesn't draw it any more.
 
 ## 0.12.0 (2026-12-02)
 

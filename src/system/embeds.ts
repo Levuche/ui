@@ -545,9 +545,10 @@ const LUMA_TICKET_TYPE = /^ttyp-[A-Za-z0-9]{6,40}$/;
 
 /**
  * A Luma event's registration, from its embed code's address
- * (luma.com/embed/event/evt-…/simple) or the event's id (evt-…) as the
- * event's More tab shows it. A ticket type (?tt=ttyp-…) is kept. The
- * public page's own short address carries no id, so it can't be framed.
+ * (luma.com/embed/event/evt-…/simple), its page's address with the id in it
+ * (luma.com/event/evt-…) or the event's id (evt-…) as the event's More tab
+ * shows it. A ticket type (?tt=ttyp-…) is kept. The public page's own short
+ * address (luma.com/chai-walk) carries no id, so it can't be framed.
  */
 export function lumaTickets(
   input: string
@@ -560,9 +561,12 @@ export function lumaTickets(
     const url = parse(text);
     if (!url || url.protocol !== 'https:') return null;
     if (!LUMA_HOSTS.has(hostOf(url))) return null;
-    const [embed, kind, evt] = parts(url);
-    if (embed !== 'embed' || kind !== 'event' || !evt || !LUMA_EVENT.test(evt))
-      return null;
+    const path = parts(url);
+    // luma.com/embed/event/evt-…/simple, or the page luma.com/event/evt-…
+    const embed = path[0] === 'embed';
+    const [kind, evt, ...rest] = embed ? path.slice(1) : path;
+    if (kind !== 'event' || !evt || !LUMA_EVENT.test(evt)) return null;
+    if (!embed && rest.length) return null;
     id = evt;
     ticketType = url.searchParams.get('tt');
     if (ticketType !== null && !LUMA_TICKET_TYPE.test(ticketType)) return null;
@@ -595,8 +599,27 @@ export function eventbriteTickets(
     return null;
   return {
     service: 'eventbrite',
-    href: `https://${host}/e/${slug}`,
+    href: `https://${host}/e/${slug}${keptQuery(url)}`,
   };
+}
+
+/** Query parts that only say where a link was shared, never what it does. */
+const SHARE_TRACKING =
+  /^(utm_[a-z_]+|fbclid|gclid|gbraid|wbraid|dclid|msclkid|yclid|twclid|ttclid|igshid|li_fat_id|mc_cid|mc_eid|_hsenc|_hsmi|ref_src|ref_url)$/i;
+
+/**
+ * The creator's own query on an event page, such as a discount code or an
+ * affiliate tag, rebuilt so each part is safely encoded. Share-tracking
+ * parts and empty names are dropped.
+ */
+function keptQuery(url: URL): string {
+  const kept = new URLSearchParams();
+  for (const [name, value] of url.searchParams) {
+    if (!name || name.length > 64 || SHARE_TRACKING.test(name)) continue;
+    kept.append(name, value.slice(0, 200));
+  }
+  const query = kept.toString();
+  return query ? `?${query}` : '';
 }
 
 /** The tickets for a pasted link or id, or null for any other service. */

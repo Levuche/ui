@@ -119,7 +119,7 @@ export function TipJar({
         {filled(detail) ? (
           <p
             {...editable('detail', 'longText')}
-            className="text-site-text-2 m-0 text-sm"
+            className="text-site-text-2 m-0 text-sm whitespace-pre-line"
           >
             {detail}
           </p>
