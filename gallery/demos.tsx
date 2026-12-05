@@ -1,9 +1,13 @@
 import { useState } from 'react';
 import {
   LeadMagnet,
+  LinkCard,
   LockedLink,
   NewsletterBand,
   PackCheckout,
+  pageOverlays,
+  SiteOverlay,
+  TextBlock,
   TipJar,
 } from '../src';
 
@@ -90,5 +94,51 @@ export function LockedLinkDemo() {
           : null
       }
     />
+  );
+}
+
+/**
+ * A card that opens a sheet and a card button that opens a pop-up (C6),
+ * with what they hold, as a page draws them. `id` keeps each panel's
+ * dialogs apart.
+ */
+export function OverlayDemo({ id }: { id: string }) {
+  const guides = `#${id}-guides`;
+  const book = `#${id}-book`;
+  const card = {
+    href: guides,
+    title: 'Guides from $12',
+    detail: 'Thirteen short guides on where things began.',
+    opens: {
+      as: 'sheet' as const,
+      title: 'Pick your guide',
+      subtitle: 'Each one is a PDF you keep.',
+    },
+  };
+  const call = {
+    text: 'Book a free call.',
+    actions: [
+      { label: 'Book now', href: book, opens: { as: 'popup' as const } },
+    ],
+  };
+  const [sheet, popup] = pageOverlays([{ props: card }, { props: call }]);
+  return (
+    <>
+      <LinkCard {...card} />
+      <TextBlock {...call} />
+      <SiteOverlay overlay={sheet}>
+        <LinkCard
+          href="https://example.com/guides/tea"
+          title="How tea came to India"
+        />
+        <LinkCard
+          href="https://example.com/guides/spice"
+          title="The spice routes"
+        />
+      </SiteOverlay>
+      <SiteOverlay overlay={popup}>
+        <TextBlock text="Pick a time, and I’ll send a link the day before." />
+      </SiteOverlay>
+    </>
   );
 }

@@ -113,29 +113,32 @@ const dialogs = (root: HTMLElement) => [
   ...root.querySelectorAll<HTMLDialogElement>('dialog[data-overlay-kind]'),
 ];
 
-/** The card opens a sheet; Escape closes it and focus goes back to the card. */
+/**
+ * The card opens a sheet, a modal; closed, focus goes back to the card.
+ * Escape is a real key press, so it's tested in e2e/overlay-browser.spec.ts.
+ */
 export const SheetFromACard: Story = {
   play: async ({ canvasElement }) => {
     const [sheet, popup] = dialogs(canvasElement);
     await expect(sheet.dataset.overlayKind).toBe('sheet');
     await expect(popup.dataset.overlayKind).toBe('popup');
     await expect(sheet.open).toBe(false);
-    // Named by its heading, described by the line under it.
-    await expect(sheet).toHaveAccessibleName('Pick your guide');
-    await expect(sheet).toHaveAccessibleDescription(
-      'Each one is a PDF you keep.'
-    );
     const card = canvasElement.querySelector<HTMLButtonElement>(
       'button[data-opens="sheet"]'
     )!;
     await expect(card.textContent).toContain('Guides from $12');
     await userEvent.click(card);
     await waitFor(() => expect(sheet.open).toBe(true));
+    // Named by its heading, described by the line under it.
+    await expect(sheet).toHaveAccessibleName('Pick your guide');
+    await expect(sheet).toHaveAccessibleDescription(
+      'Each one is a PDF you keep.'
+    );
     // A modal: the page behind can't be reached, and focus is inside.
     await expect(sheet.matches(':modal')).toBe(true);
     await expect(sheet.contains(document.activeElement)).toBe(true);
     await expect(sheet.textContent).toContain('Naming your brand');
-    await userEvent.keyboard('{Escape}');
+    sheet.requestClose();
     await waitFor(() => expect(sheet.open).toBe(false));
     await expect(document.activeElement).toBe(card);
   },
@@ -150,10 +153,10 @@ export const PopupFromACardButton: Story = {
     )!;
     await expect(button.textContent).toBe('Book now');
     await expect(button.getAttribute('aria-haspopup')).toBe('dialog');
-    // No heading of its own: it takes the button's words.
-    await expect(popup).toHaveAccessibleName('Book now');
     await userEvent.click(button);
     await waitFor(() => expect(popup.open).toBe(true));
+    // No heading of its own: it takes the button's words.
+    await expect(popup).toHaveAccessibleName('Book now');
     await expect(popup.textContent).toContain('Pick a time');
     const close = popup.querySelector<HTMLButtonElement>(
       'button[data-action="overlay_close"]'
@@ -180,7 +183,7 @@ export const FocusStaysInside: Story = {
     card.focus();
     await expect(sheet.contains(document.activeElement)).toBe(true);
     await expect(card.matches(':focus')).toBe(false);
-    await userEvent.keyboard('{Escape}');
+    sheet.requestClose();
     await waitFor(() => expect(sheet.open).toBe(false));
   },
 };
