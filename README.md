@@ -336,7 +336,10 @@ Calendar share, embed or iCal link or a published Outlook calendar, and a
 Luma event (its embed link or `evt-` id) or an Eventbrite event page. Check
 a pasted link with `calendarEmbed` or `ticketsFor` before saving it. Refuse an address that `isPrivateCalendarAddress` flags: it's the calendar's secret one, which lets anyone read every event, so `CalendarEmbed` shows nothing for it.
 Eventbrite's checkout needs its own script, which no block loads, so an
-Eventbrite event opens on Eventbrite.
+Eventbrite event opens on Eventbrite. `BookingEmbed` and `TicketEmbed` show
+the page in a frame or a pop-up only once the page runs script: in the
+server's HTML, and so on a page that runs none, the button is a plain link
+to the booking or ticket page.
 
 `pagePrivacy` adds up a page's blocks, for the cookie notice and the
 privacy page:
@@ -460,10 +463,11 @@ import { PreviewMode, SitePage } from '@levuche/ui';
   nothing from inside a preview, so the editor adds no clicks to a creator's
   numbers and never starts a checkout.
 - **Players stay still.** YouTube, Spotify and every other `PlayFrame`
-  player, the map, and a booking page show their picture or a placeholder,
-  marked `data-preview-placeholder`, and never load the other site, even
-  with `autoLoad`. Pop-ups (a booking page, a locked link) don't open, audio
-  doesn't play and the copy button copies nothing.
+  player and the map show their picture or a placeholder, marked
+  `data-preview-placeholder`, and never load the other site, even with
+  `autoLoad`. A booking page and tickets show the plain link a page without
+  script shows. Pop-ups (a locked link) don't open, audio doesn't play and
+  the copy button copies nothing.
 - **Every block stays in the tab order.** Nothing is removed, hidden,
   `inert` or given `tabindex="-1"`, so the editor can select blocks from the
   keyboard. Enter on a link doesn't follow it.
@@ -810,8 +814,23 @@ values with `of`), `group` (a few fields kept together), `words` (the words a
 visitor sees, with defaults from the export named in `from`, as
 `TIP_JAR_LABELS`) and `product` (something to sell from the creator's
 BuildBase store). Choices reuse the package's own lists (`BLOCK_TONES`,
-`EMBED_SERVICES`...). `fitsSetting(field, value)` checks a value a creator
-typed, and `settingDefaults(fields)` gives a new block's starting values.
+`EMBED_SERVICES`...). `fitsSetting(field, value, beside)` checks a value a
+creator typed, and `settingDefaults(fields)` gives a new block's starting
+values. A required field its `when` hides isn't asked for:
+`settingShown(field, beside)` says whether it shows, as a picture's
+description once it's marked only decoration.
+
+Every `text` and `longText` field has a `maxLength` (most of them one of
+`TEXT_LIMITS`: label 40, name 80, title 120, short 300, long 2,000), and
+some a `kind`: `email`, `phone`, `username` (on the platform its `kindFrom`
+field names), `messageTarget` (a number, username or email for the channel
+its `kindFrom` field names) or `timeZone` (a zone's name, as `Asia/Kolkata`;
+`timeZoneNames()` lists them for a picker). `textProblem(field, value, beside)` says why
+words don't fit (`too-long`, `not-an-email`, `country-code`, `not-a-phone`,
+`not-a-username`, `not-a-time-zone`...), so the editor can say it beside the field and the app
+can check the same before publishing; `beside` is the block's other values,
+where the platform or channel is read. The JSON schema carries the same
+limits, with `format: "email"` on email fields.
 
 `src/settings-check.ts` keeps the settings in step with the code: `npm run
 typecheck` fails, naming the block and prop, when a prop is in neither
@@ -1193,9 +1212,10 @@ Messenger with a message ready to send (`channel`, `to`, `message`, and
 `subject` for email). `messageHref` builds the link on its own: phone
 numbers become digits only, usernames keep to each service's characters,
 an email address can't carry another address or header, and the message is
-URL-encoded. The number or address stays out of the page's HTML until the
-page runs (`hideFromSource={false}` to turn that off); `editable` lets the
-visitor change the message first.
+URL-encoded. The number or address is in the page's HTML, so the button
+works on a page that runs no script; `hideFromSource` keeps it out of the
+HTML until the page runs, for a page that runs script only. `editable`
+lets the visitor change the message first.
 
 `BookingCard` and `MembershipCard` link to the page that takes the booking
 or the payment, or sell through BuildBase with `sell` (see below). `LeadMagnet`, `TipJar` and `NewsletterBand` are forms: give

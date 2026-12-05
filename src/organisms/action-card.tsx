@@ -166,7 +166,7 @@ export function ActionCard({
           {filled(detail) ? (
             <p
               {...editable('detail', 'longText')}
-              className="text-site-text-2 m-0"
+              className="text-site-text-2 m-0 whitespace-pre-line"
             >
               {detail}
             </p>

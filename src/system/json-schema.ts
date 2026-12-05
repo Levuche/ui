@@ -1,4 +1,9 @@
-import type { ChoiceValue, SettingField, SettingType } from './settings';
+import type {
+  ChoiceValue,
+  SettingField,
+  SettingType,
+  TextKind,
+} from './settings';
 
 /*
  * A block's settings as JSON Schema, so a program that isn't the page editor
@@ -29,6 +34,10 @@ export type JsonSchema = {
   default?: unknown;
   minimum?: number;
   maximum?: number;
+  minLength?: number;
+  maxLength?: number;
+  /** "email" for an email address. */
+  format?: string;
   items?: JsonSchema;
   minItems?: number;
   maxItems?: number;
@@ -63,6 +72,18 @@ const TYPE_NOTES: Partial<Record<SettingType, string>> = {
   words:
     'The words a visitor sees, by key. Leave out a key to keep the page language’s words.',
   product: 'Something to sell from the creator’s store.',
+};
+
+/** What a text field's kind asks for, for the description. */
+const KIND_NOTES: Record<TextKind, (from?: string) => string> = {
+  email: () => 'An email address.',
+  phone: () =>
+    'A phone number with its country code after a "+", as +91 98765 43210.',
+  username: (from) =>
+    `A username on the platform ${from ? `"${from}" names` : 'it is for'}, without a link.`,
+  messageTarget: (from) =>
+    `Where the message goes on the channel ${from ? `"${from}" names` : 'it is for'}: a phone number with its country code after a "+", a username, or an email address for email.`,
+  timeZone: () => 'A time zone by its name, as Asia/Kolkata or Europe/London.',
 };
 
 const join = (...lines: (string | undefined)[]) => {
@@ -113,6 +134,18 @@ export function settingToJsonSchema(
   switch (field.type) {
     case 'text':
     case 'longText':
+      return clean({
+        ...base,
+        type: 'string',
+        description: describe(
+          note,
+          field.kind ? KIND_NOTES[field.kind](field.kindFrom) : undefined
+        ),
+        minLength: field.minLength,
+        maxLength: field.maxLength,
+        format: field.kind === 'email' ? 'email' : undefined,
+        default: field.default,
+      });
     case 'link':
     case 'colour':
     case 'dateTime':

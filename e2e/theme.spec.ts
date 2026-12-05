@@ -106,3 +106,64 @@ test('an auto theme writes each version’s colours for the device to pick', () 
   const light: SiteTheme = { scheme: 'light', colors: { bg: '#fff' } };
   expect(schemeTheme(light, 'dark')).toBe(light);
 });
+
+test("a colour is refused when it can't be used", () => {
+  for (const good of [
+    '#abc',
+    '#abcd',
+    '#a1b2c3',
+    '#a1b2c3d4',
+    ' #0F766E ',
+    'rgb(15, 118, 110)',
+    'rgba(0, 0, 0, 0)',
+    'rgba(255,0,0,1)',
+    'rgb(255 0 0 / 1)',
+    'rgb(255 255 255 / 0.16)',
+    'rgb(100% 0% 50% / 50%)',
+    'hsl(0, 100%, 50%)',
+    'hsl(0 100% 50%)',
+    'hsla(210deg, 40%, 30%, 0.5)',
+    'hsl(-30 50% 50%)',
+    'oklch(0.628 0.2577 29.23)',
+    'oklch(62.8% 0.25 29.23 / 0.9)',
+    'oklch(.5 .2 260deg)',
+  ]) {
+    expect(isSafeColor(good), good).toBe(true);
+  }
+  for (const bad of [
+    '#12345',
+    '#1234567',
+    '#ab',
+    '#abcdefgh',
+    '#',
+    'rgb(,,,)',
+    'rgb()',
+    'rgb(1, 2)',
+    'rgb(1, 2, 3, 4, 5)',
+    'rgb(1 2 3 4)',
+    'rgb(1, , 3)',
+    'rgb(256, 0, 0)',
+    'rgb(-1, 0, 0)',
+    'rgb(101%, 0%, 0%)',
+    'rgba(0,0,0,-5)',
+    'rgba(0, 0, 0, 2)',
+    'rgba(0, 0, 0, 150%)',
+    'rgb(1, 2, 3 / 0.5)',
+    'rgb(1 2 3 /)',
+    'rgb(1 2 3 / 0.5 / 0.5)',
+    'rgb(1deg 2 3)',
+    'rgb(1e999, 0, 0)',
+    'hsl(0, 120%, 50%)',
+    'hsl(10%, 50%, 50%)',
+    'oklch(2 0.1 180)',
+    'oklch(0.5 -0.1 180)',
+    'oklch(0.5 0.1 50%)',
+    'oklch(0.5 0.1)',
+    'rgb(1, 2, 3) red',
+    'rgb(calc(1), 2, 3)',
+    'red',
+    '',
+  ]) {
+    expect(isSafeColor(bad), bad).toBe(false);
+  }
+});

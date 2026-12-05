@@ -230,8 +230,10 @@ function faqs(ctx: Ctx, count = 3): ExampleBlock {
   return {
     type: 'faq-list',
     props: {
-      items: take(ctx, ctx.content.faqs, count),
-      defaultOpen: 1,
+      // The first question starts open.
+      items: take(ctx, ctx.content.faqs, count).map((item, i) =>
+        i === 0 ? { ...item, open: true } : item
+      ),
       exclusive: true,
     },
   };
