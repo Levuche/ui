@@ -1,5 +1,10 @@
 import { BLOCKS, type BlockInfo } from './registry';
-import { LOOK_SETTINGS, fitsSetting, type SettingField } from './settings';
+import {
+  LOOK_SETTINGS,
+  fitsSetting,
+  settingDefaults,
+  type SettingField,
+} from './settings';
 
 /*
  * Component links: one block and its settings as a web address, so a
@@ -83,7 +88,11 @@ export function componentLink(
 }
 
 /** A field's value with pictures left out, or undefined when it doesn't fit. */
-function keepValue(field: SettingField, value: unknown): unknown {
+function keepValue(
+  field: SettingField,
+  value: unknown,
+  beside?: Readonly<Record<string, unknown>>
+): unknown {
   if (value === undefined || value === null) return undefined;
   if (field.type === 'picture') return undefined;
   if (field.type === 'list' && field.fields) {
@@ -106,7 +115,7 @@ function keepValue(field: SettingField, value: unknown): unknown {
     if (!isRecord(value)) return undefined;
     return keepFields(field.fields, value);
   }
-  return fitsSetting(field, value) ? value : undefined;
+  return fitsSetting(field, value, beside) ? value : undefined;
 }
 
 /** The values of `value` for `fields`, each kept only when it fits. */
@@ -115,8 +124,10 @@ function keepFields(
   value: Record<string, unknown>
 ): Record<string, unknown> {
   const kept: Record<string, unknown> = {};
+  // A username's platform or a message's channel is read beside it.
+  const beside = { ...settingDefaults(fields), ...value };
   for (const field of fields) {
-    const read = keepValue(field, value[field.name]);
+    const read = keepValue(field, value[field.name], beside);
     if (read !== undefined) kept[field.name] = read;
   }
   return kept;
