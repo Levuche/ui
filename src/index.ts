@@ -406,6 +406,7 @@ export { Thumb, type ThumbRatio } from './atoms/thumb';
 export { Avatar, initials } from './atoms/avatar';
 export { ProgressBar, type ProgressBarSize } from './atoms/progress-bar';
 export * from './atoms/icons';
+export { SOCIAL_ICON_PATHS, SocialPlatformIcon } from './atoms/brand-icons';
 
 // Molecules
 export { SiteSection } from './molecules/section';
@@ -876,6 +877,7 @@ export {
   isSocialPlatform,
   shortCount,
   socialHandleText,
+  socialPlatformFromHref,
   socialProfileHref,
   socialTint,
   type SocialAction,

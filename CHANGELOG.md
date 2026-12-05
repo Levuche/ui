@@ -41,6 +41,14 @@ change when it moves to that version.
 
 - `isPrivateCalendarAddress`, for the editor to refuse a secret calendar
   address when it's pasted and at publish.
+- Each social platform's own mark, drawn in one colour from a 24 by 24 path:
+  `SocialPlatformIcon` and `SOCIAL_ICON_PATHS`. The social card shows it in
+  place of the platform's first letter, and social icons show it when a link
+  has no `icon`, read from the address with the new `socialPlatformFromHref`
+  (any other address gets a globe).
+- Bluesky, Mastodon, Snapchat, Telegram and WhatsApp as social platforms, with
+  their names, colours, button words and, where a name is enough, profile
+  links.
 - `phoneProblem` and `contactCardIssues`, for the editor to say beside the
   field, and before publishing, "Add your country code, like +91" or that an
   email isn't an address.
@@ -51,6 +59,10 @@ change when it moves to that version.
   Check saved pages with `fitsSetting` before publishing.
 - Drop a saved `hideFromSource: true` from Message button sections before
   publishing, or their button stays dead on the live page.
+- To show a platform's own mark in social icons, leave out `icon` instead of
+  passing a general one (a camera for Instagram, a globe for the rest). An
+  `icon` you pass still wins.
+- `SOCIAL_PLATFORMS` has five more names, so a list keyed by it needs them.
 - A saved Message button or Save contact phone number without its country
   code now gives no link and is left out of the card. Show
   `phoneProblem` or `contactCardIssues` to the creator before publishing.
