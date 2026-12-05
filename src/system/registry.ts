@@ -3653,6 +3653,7 @@ export const BLOCKS = [
         options: ['inline', 'popup'],
         optionLabels: { inline: 'In the page', popup: 'In a pop-up' },
         default: 'popup',
+        help: 'Both need a page that runs script. Without it, the button opens the page in a new tab.',
       },
       {
         name: 'height',
@@ -3806,6 +3807,7 @@ export const BLOCKS = [
         options: ['inline', 'popup'],
         optionLabels: { inline: 'In the page', popup: 'In a pop-up' },
         default: 'popup',
+        help: 'Both need a page that runs script. Without it, the button opens the page in a new tab.',
       },
       {
         name: 'height',
