@@ -7,6 +7,8 @@ import type { MotionToggleLabels } from '../molecules/motion-toggle';
 import type { HeadingTag } from '../molecules/item-head';
 import { Thumb, type ThumbRatio } from '../atoms/thumb';
 import { TileCaption, UNDER_CAPTION } from '../molecules/tile-caption';
+import { CardActions } from '../molecules/card-actions';
+import type { CardAction } from '../system/card-actions';
 import { isOverCaption, type CaptionStyle } from '../system/gallery';
 import { cn } from '../system/cn';
 import { editable, editPath } from '../system/edit';
@@ -30,6 +32,7 @@ export function SiteImage({
   href,
   ratio = 'auto',
   fit = 'cover',
+  actions,
   newTab,
   sponsored,
   nofollow,
@@ -50,6 +53,8 @@ export function SiteImage({
     href?: string;
     ratio?: ThumbRatio;
     fit?: 'cover' | 'contain';
+    /** Up to two buttons under the picture (see card-actions.ts). */
+    actions?: CardAction[];
   }) {
   // A caption over the picture shares its grid cell (see TileCaption).
   const over = Boolean(caption) && isOverCaption(captionStyle);
@@ -100,6 +105,8 @@ export function SiteImage({
           {caption}
         </TileCaption>
       ) : null}
+      {/* Under the picture and its caption, in a row of their own. */}
+      <CardActions actions={actions} />
     </Block>
   );
 }

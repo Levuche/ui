@@ -49,6 +49,15 @@ const TILE_STYLES: Record<LinkTileStyle, string> = {
   plain: 'text-site-text',
 };
 
+/**
+ * A row tile's colours, for a card that draws more than the link inside
+ * the tile's box (a link card's buttons): the box takes them and the link
+ * inside is drawn `plain`.
+ */
+export function linkTileColours(tileStyle: LinkTileStyle | undefined) {
+  return TILE_STYLES[tileStyle ?? 'filled'] ?? TILE_STYLES.filled;
+}
+
 /** A light wash of the brand colour (or the accent) over the card colour. */
 const TINTED =
   'text-site-text bg-[color-mix(in_oklab,var(--tile-tint,var(--site-accent))_14%,var(--site-surface))]';

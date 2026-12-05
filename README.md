@@ -232,6 +232,31 @@ creator's theme and dark mode; a creator never types CSS.
   one that says something belongs in a picture block, with `alt` text.
 - **Nothing moves** for visitors who ask their device for less motion.
 
+#### Buttons inside a card
+
+Link, featured, picture, video (uploaded or YouTube) and text cards take
+`actions`: up to two buttons under their words, each with `label`, `href`,
+an optional `style` (`solid`, `outline`, `soft`, `text`) and the usual
+`newTab`, `sponsored` and `nofollow`. Left unset, the first is filled and
+the second an outline. They're plain links, drawn beside the card's own
+link, never inside it, and they take the card's colours, so on a card with
+its own surface they turn inside out like any button. A button with no
+words or no link isn't drawn, and a card with none draws as before.
+
+```tsx
+<FeaturedLink
+  href="/festival"
+  title="Chai Festival, 14 March"
+  actions={[
+    { label: 'Watch trailer', href: 'https://example.com/trailer' },
+    { label: 'Buy ticket', href: '/tickets' },
+  ]}
+/>
+```
+
+The setting is one shared list, `CARD_ACTIONS_SETTINGS`, so every card
+offers it the same way, and `<CardActions>` draws it in a card of your own.
+
 Behaviour is set the same way. Links take `newTab` (`auto` opens other
 sites in a new tab), `sponsored` and `nofollow`, and an unsafe address
 (`javascript:` and the like) shows its words without a link. Words a block

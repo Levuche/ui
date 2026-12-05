@@ -4,6 +4,8 @@ import { SocialPlatformIcon } from '../atoms/brand-icons';
 import { GlobeIcon } from '../atoms/icons';
 import { SiteLink } from '../atoms/link';
 import { Thumb, type ThumbRatio } from '../atoms/thumb';
+import { CardActions } from '../molecules/card-actions';
+import { cardActions, type CardAction } from '../system/card-actions';
 import { cn } from '../system/cn';
 import { editable, editPath, editPaths } from '../system/edit';
 import type { LinkBehavior } from '../system/href';
@@ -141,6 +143,7 @@ export function FeaturedLink({
   image,
   imageAlt = '',
   ratio = 'video',
+  actions,
   newTab,
   sponsored,
   nofollow,
@@ -154,7 +157,12 @@ export function FeaturedLink({
     /** Leave empty when the picture only repeats the title. */
     imageAlt?: string;
     ratio?: ThumbRatio;
+    /** Up to two buttons under the title (see card-actions.ts). */
+    actions?: CardAction[];
   }) {
+  // The buttons sit beside the card's link, not in it (a link can't hold
+  // links), so the words above them lose their bottom padding.
+  const withActions = cardActions(actions).length > 0;
   return (
     <Block
       name="featured-link"
@@ -179,7 +187,9 @@ export function FeaturedLink({
           className="w-full rounded-none"
           marks={editable('image', 'picture')}
         />
-        <span className="p-block flex flex-col gap-0.5">
+        <span
+          className={cn('p-block flex flex-col gap-0.5', withActions && 'pb-0')}
+        >
           <span {...editable('title')} className="font-semibold">
             {title}
           </span>
@@ -193,6 +203,7 @@ export function FeaturedLink({
           ) : null}
         </span>
       </SiteLink>
+      <CardActions actions={actions} className="px-block pb-block" />
     </Block>
   );
 }

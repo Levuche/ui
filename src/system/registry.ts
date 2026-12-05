@@ -35,6 +35,7 @@ import {
   BUTTON_VARIANT_OPTIONS,
   CONSENT_LABELS_SETTING,
   FORM_APP_ONLY,
+  CARD_ACTIONS_SETTINGS,
   LINK_BEHAVIOR_SETTINGS,
   LIVE_APP_ONLY,
   LOOK_SETTINGS,
@@ -754,12 +755,15 @@ export const BLOCKS = [
         default: 'video',
       },
       ...LINK_BEHAVIOR_SETTINGS,
+      ...CARD_ACTIONS_SETTINGS,
     ],
     appOnly: [],
     privacy: SERVER_FETCHED,
     accessibility: {
-      keyboard: 'Tab reaches each link; Enter opens it.',
-      screenReader: 'One link, read by its title, with the picture’s alt text.',
+      keyboard:
+        'Tab reaches the link, then each of its buttons; Enter opens it.',
+      screenReader:
+        'One link, read by its title, with the picture’s alt text; its buttons are links read by their words.',
     },
   },
   {
@@ -850,13 +854,15 @@ export const BLOCKS = [
         panel: 'style',
       },
       ...LINK_BEHAVIOR_SETTINGS,
+      ...CARD_ACTIONS_SETTINGS,
     ],
     appOnly: [],
     privacy: SERVER_FETCHED,
     accessibility: {
-      keyboard: 'Tab reaches the card; Enter opens its link.',
+      keyboard:
+        'Tab reaches the card, then each of its buttons; Enter opens it.',
       screenReader:
-        'One link, read by its title and the line under it; its preview picture is read by its alt text or skipped.',
+        'One link, read by its title and the line under it; its preview picture is read by its alt text or skipped. Its buttons are links read by their words.',
     },
   },
   {
@@ -2131,6 +2137,7 @@ export const BLOCKS = [
         help: 'Left empty: "Play: {title}", in the page’s language.',
       },
       CONSENT_LABELS_SETTING,
+      ...CARD_ACTIONS_SETTINGS,
     ],
     appOnly: ['consent'],
     privacy: {
@@ -2141,7 +2148,7 @@ export const BLOCKS = [
     },
     accessibility: {
       keyboard:
-        'Tab reaches the play (or Load) button; Enter or Space loads the video and moves focus into it.',
+        'Tab reaches the play (or Load) button, then the card’s own buttons; Enter or Space loads the video and moves focus into it.',
       screenReader:
         'A button named by the video’s title; YouTube’s own player once it loads.',
     },
@@ -2469,12 +2476,14 @@ export const BLOCKS = [
         default: 'cover',
       },
       ...LINK_BEHAVIOR_SETTINGS,
+      ...CARD_ACTIONS_SETTINGS,
     ],
     appOnly: [],
     privacy: LOADS_NOTHING,
     accessibility: {
-      keyboard: 'Tab reaches the picture when it’s a link.',
-      screenReader: 'The picture’s alt text and its caption.',
+      keyboard: 'Tab reaches the picture when it’s a link, then each button.',
+      screenReader:
+        'The picture’s alt text and its caption; its buttons are links read by their words.',
     },
   },
   {
@@ -2761,6 +2770,7 @@ export const BLOCKS = [
         from: 'VIDEO_TILE_LABELS',
       },
       CONSENT_LABELS_SETTING,
+      ...CARD_ACTIONS_SETTINGS,
     ],
     appOnly: ['consent'],
     privacy: {
@@ -2771,7 +2781,7 @@ export const BLOCKS = [
     },
     accessibility: {
       keyboard:
-        'Tab reaches the play and pause buttons; Enter or Space presses them. A looping video stands still for visitors who ask for less motion.',
+        'Tab reaches the play and pause buttons, then the card’s own buttons; Enter or Space presses them. A looping video stands still for visitors who ask for less motion.',
       screenReader:
         'The video is named by its title; its buttons say what they do.',
     },
@@ -3538,11 +3548,12 @@ export const BLOCKS = [
         required: true,
         help: '**bold**, *italic*, [words](https://…) for a link, and lines starting with - or 1. for a list. Leave an empty line between paragraphs.',
       },
+      ...CARD_ACTIONS_SETTINGS,
     ],
     appOnly: [],
     privacy: LOADS_NOTHING,
     accessibility: {
-      keyboard: 'Nothing to press, besides any links.',
+      keyboard: 'Nothing to press, besides any links and buttons.',
       screenReader:
         'Paragraphs, and lists as lists with their item count; bold and italic words read as words, links by their text.',
     },

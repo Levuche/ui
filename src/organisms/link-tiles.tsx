@@ -3,11 +3,14 @@ import { Block, type BlockRootProps } from '../atoms/block';
 import { AppIcon, PlayIcon } from '../atoms/icons';
 import { SiteLink } from '../atoms/link';
 import { Thumb } from '../atoms/thumb';
+import { CardActions } from '../molecules/card-actions';
 import {
   LinkTile,
+  linkTileColours,
   type LinkTileLook,
   type LinkTileStyle,
 } from '../molecules/link-tile';
+import { cardActions, type CardAction } from '../system/card-actions';
 import { cn } from '../system/cn';
 import { editable, editPath } from '../system/edit';
 import { isSafeHref, type LinkBehavior } from '../system/href';
@@ -49,6 +52,7 @@ export function LinkCard({
   look = 'preview',
   tileStyle = 'filled',
   arrow = true,
+  actions,
   newTab,
   sponsored,
   nofollow,
@@ -69,31 +73,48 @@ export function LinkCard({
     tileStyle?: LinkTileStyle;
     /** A round arrow at the end that says the link goes somewhere. */
     arrow?: boolean;
+    /** Up to two buttons under the link, inside its tile (see card-actions.ts). */
+    actions?: CardAction[];
   }) {
+  // With buttons, the tile's box holds the link and the buttons beside it
+  // (a link can't hold links), and the link inside it is drawn plain.
+  const withActions = cardActions(actions).length > 0;
+  const tile = (
+    <LinkTile
+      href={href}
+      image={image}
+      imageAlt={imageAlt}
+      favicon={favicon}
+      look={look}
+      detail={
+        filled(detail) ? <span {...editable('detail')}>{detail}</span> : detail
+      }
+      trailing={arrow ? 'arrow' : undefined}
+      tileStyle={withActions ? 'plain' : tileStyle}
+      newTab={newTab}
+      sponsored={sponsored}
+      nofollow={nofollow}
+      edit={TILE_EDIT}
+    >
+      <span {...editable('title')}>{title}</span>
+    </LinkTile>
+  );
   return (
     <Block name="link-card" defaults={{ tone: 'plain' }} {...root}>
-      <LinkTile
-        href={href}
-        image={image}
-        imageAlt={imageAlt}
-        favicon={favicon}
-        look={look}
-        detail={
-          filled(detail) ? (
-            <span {...editable('detail')}>{detail}</span>
-          ) : (
-            detail
-          )
-        }
-        trailing={arrow ? 'arrow' : undefined}
-        tileStyle={tileStyle}
-        newTab={newTab}
-        sponsored={sponsored}
-        nofollow={nofollow}
-        edit={TILE_EDIT}
-      >
-        <span {...editable('title')}>{title}</span>
-      </LinkTile>
+      {withActions ? (
+        <div
+          data-tile-style={tileStyle}
+          className={cn(
+            'rounded-block flex flex-col pb-3',
+            linkTileColours(tileStyle)
+          )}
+        >
+          {tile}
+          <CardActions actions={actions} className="px-3" />
+        </div>
+      ) : (
+        tile
+      )}
     </Block>
   );
 }
