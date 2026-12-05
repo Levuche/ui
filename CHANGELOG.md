@@ -15,11 +15,20 @@ change when it moves to that version.
 - `fitsSetting` checks `link` and `picture` settings as addresses, so a
   component link read with `readComponentLink` drops a `javascript:` link
   or an unsafe picture. Empty still means none.
+- `CalendarEmbed` never shows a calendar's secret address: Google's
+  "Secret address in iCal format" and any other iCal address that isn't a
+  public Google calendar or a published Outlook one. It used to fall back
+  to a plain link, which gave every visitor every event's details.
 - An FAQ question can start open with its own "Start open" toggle. The
   "Open at first" number counted from 0, so 1 opened the second question and
   a one-question list opened none. The number stays for apps (`defaultOpen`,
   from 0), and one past the last now opens the last. Example pages open
   their first question.
+
+### Added
+
+- `isPrivateCalendarAddress`, for the editor to refuse a secret calendar
+  address when it's pasted and at publish.
 
 ### An app must change
 
