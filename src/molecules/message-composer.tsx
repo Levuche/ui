@@ -36,6 +36,8 @@ export function HiddenText({
  * checked target (see cleanMessageTarget), hidden with hideText when
  * `hidden`: the link then appears only once the page runs, so the number or
  * address is never in the HTML. It's checked again when it's read back.
+ * The box appears only once the page runs: without script, the link carries
+ * the ready message.
  */
 export function MessageComposer({
   channel,
@@ -82,18 +84,21 @@ export function MessageComposer({
     variant: buttonVariant,
     fullWidth: true,
   });
-  const field = changeable ? (
-    <Field
-      label={fieldLabel}
-      hint={hint}
-      name="message"
-      multiline
-      rows={3}
-      maxLength={MESSAGE_MAX_LENGTH}
-      value={text}
-      onChange={(event) => setText(event.target.value)}
-    />
-  ) : null;
+  // A page that runs no script can't carry typed words into the link, so
+  // until it runs the box isn't drawn and the link has the ready message.
+  const field =
+    changeable && hydrated ? (
+      <Field
+        label={fieldLabel}
+        hint={hint}
+        name="message"
+        multiline
+        rows={3}
+        maxLength={MESSAGE_MAX_LENGTH}
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+      />
+    ) : null;
   return (
     <>
       {field && edit.message ? (

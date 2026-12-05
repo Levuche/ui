@@ -37,6 +37,8 @@ const BROWSER_ONLY: Record<string, string> = {
     "The ring's pause button waits for the page to run: Profile.stories.tsx",
   'stats-row.animate':
     'Counts up on screen in the browser: EverySetting.stories.tsx',
+  'message-card.editable':
+    'The message box waits for the page to run: MessageCard.stories.tsx',
 };
 
 /**
