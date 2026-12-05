@@ -8,10 +8,14 @@ import { cn } from '../system/cn';
 import { editable } from '../system/edit';
 import type { ImageSrc } from '../system/image';
 import {
+  cleanEmail,
   cleanMessageTarget,
   cleanMessageText,
+  cleanPhone,
   hideText,
   messageTargetText,
+  phoneProblem,
+  type PhoneProblem,
   SUBJECT_MAX_LENGTH,
   type MessageChannel,
 } from '../system/message';
@@ -172,8 +176,38 @@ const escape = (value: string) =>
     .replace(/\n/g, '\\n')
     .replace(/([,;])/g, '\\$1');
 
-/** The contact as a vCard 3.0, which phones read as a new contact. */
+/** What's wrong with a contact card's email or phone, for the editor. */
+export type ContactCardIssue =
+  | { field: 'email'; problem: 'not-an-email' }
+  | { field: 'phone'; problem: PhoneProblem };
+
+/**
+ * The email and phone a creator typed that the card can't use, so the
+ * editor can say so beside the field and before publishing: an email that
+ * isn't an address, and a phone number without its country code ("Add your
+ * country code, like +91") or that isn't a number. Empty fields are fine.
+ * toVCard leaves out what's listed here.
+ */
+export function contactCardIssues(
+  card: Pick<ContactCard, 'email' | 'phone'>
+): ContactCardIssue[] {
+  const issues: ContactCardIssue[] = [];
+  if (filled(card.email) && !cleanEmail(card.email)) {
+    issues.push({ field: 'email', problem: 'not-an-email' });
+  }
+  const phone = phoneProblem(card.phone);
+  if (phone) issues.push({ field: 'phone', problem: phone });
+  return issues;
+}
+
+/**
+ * The contact as a vCard 3.0, which phones read as a new contact. The email
+ * and phone go in only when they're checked: a phone number with its
+ * country code, as "+919876543210", and an email address.
+ */
 export function toVCard(card: ContactCard) {
+  const email = cleanEmail(card.email);
+  const phone = cleanPhone(card.phone);
   const [first, ...rest] = card.name.trim().split(/\s+/);
   const lines = [
     'BEGIN:VCARD',
@@ -182,8 +216,8 @@ export function toVCard(card: ContactCard) {
     `N:${escape(rest.join(' '))};${escape(first ?? '')};;;`,
     card.org && `ORG:${escape(card.org)}`,
     card.title && `TITLE:${escape(card.title)}`,
-    card.email && `EMAIL;TYPE=INTERNET:${escape(card.email)}`,
-    card.phone && `TEL;TYPE=CELL:${escape(card.phone)}`,
+    email && `EMAIL;TYPE=INTERNET:${escape(email)}`,
+    phone && `TEL;TYPE=CELL:+${phone}`,
     card.url && /^https?:\/\//i.test(card.url) && `URL:${escape(card.url)}`,
     card.address && `ADR;TYPE=WORK:;;${escape(card.address)};;;;`,
     card.note && `NOTE:${escape(card.note)}`,

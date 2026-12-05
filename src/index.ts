@@ -658,8 +658,10 @@ export {
   MESSAGE_CARD_LABELS,
   MessageCard,
   SaveContact,
+  contactCardIssues,
   toVCard,
   type ContactCard,
+  type ContactCardIssue,
   type ContactFormLabels,
   type MessageCardLabels,
 } from './organisms/contact';
@@ -677,9 +679,11 @@ export {
   isMessageChannel,
   messageHref,
   messageTargetText,
+  phoneProblem,
   revealText,
   type MessageChannel,
   type MessageLinkInput,
+  type PhoneProblem,
 } from './system/message';
 export {
   MAP_CARD_LABELS,

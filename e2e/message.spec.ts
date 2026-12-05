@@ -6,6 +6,7 @@ import {
   cleanMessageTarget,
   cleanMessageText,
   cleanPhone,
+  contactCardIssues,
   hideText,
   isSafeHref,
   linkAttrs,
@@ -14,7 +15,10 @@ import {
   MESSAGE_MAX_LENGTH,
   messageHref,
   messageTargetText,
+  phoneProblem,
   revealText,
+  SaveContact,
+  toVCard,
   type MessageChannel,
 } from '../src';
 import { blockInfo } from '../src/system/registry';
@@ -44,8 +48,8 @@ test('each channel builds its own link with the message encoded', () => {
     'https://t.me/+447700900123'
   );
   expect(
-    messageHref({ channel: 'sms', to: '(555) 010-0199 0', message: 'Hi?' })
-  ).toBe('sms:+55501001990?&body=Hi%3F');
+    messageHref({ channel: 'sms', to: '+1 (555) 010-0199', message: 'Hi?' })
+  ).toBe('sms:+15550100199?&body=Hi%3F');
   expect(
     messageHref({
       channel: 'messenger',
@@ -132,8 +136,12 @@ test('phone numbers are digits only', () => {
     '+1 555 0100\u0000',
     '１２３４５６７８', // digits from another script
     '+91 98765+43210',
-    '12345', // too short
-    '1234567890123456', // longer than E.164 allows
+    '+12345', // too short
+    '+1234567890123456', // longer than E.164 allows
+    '9876543210', // no country code: wa.me would read 98 (Iran)
+    '07700 900123', // a UK number written for the UK
+    '919876543210', // digits alone could be any country
+    '+0 98765 43210', // no country code starts with 0
     'call me',
     '',
     null,
@@ -207,6 +215,28 @@ test('an email address can’t carry a second address, a header or a query', () 
   expect(cleanEmail('a@xn--80ak6aa92e.xn--p1ai')).toBe(
     'a@xn--80ak6aa92e.xn--p1ai'
   );
+  // A domain in another script is written as its ASCII form, as browsers do.
+  expect(cleanEmail('name@exämple.com')).toBe('name@xn--exmple-cua.com');
+  expect(cleanEmail('a@пример.рф')).toBe('a@xn--e1afmkfd.xn--p1ai');
+  expect(messageHref({ channel: 'email', to: 'name@Exämple.com' })).toBe(
+    'mailto:name@xn--exmple-cua.com'
+  );
+  for (const bad of ['a@exä mple.com', 'a@exämple.com/x', 'a@ex#ämple.com']) {
+    expect(cleanEmail(bad), bad).toBeNull();
+  }
+});
+
+test('a number without its country code says so', () => {
+  expect(phoneProblem('+91 98765 43210')).toBeNull();
+  expect(phoneProblem('0091 98765 43210')).toBeNull();
+  expect(phoneProblem('')).toBeNull();
+  expect(phoneProblem(undefined)).toBeNull();
+  for (const local of ['9876543210', '07700 900123', '(555) 010-0199']) {
+    expect(phoneProblem(local), local).toBe('country-code');
+  }
+  for (const bad of ['call me maybe', '+91 98765 4321x', 'javascript:1', 42]) {
+    expect(phoneProblem(bad), String(bad)).toBe('not-a-phone');
+  }
 });
 
 test('a message is cut to its length, never splitting an emoji', () => {
@@ -215,7 +245,7 @@ test('a message is cut to its length, never splitting an emoji', () => {
   // A lone half of an emoji would make encodeURIComponent throw.
   const href = messageHref({
     channel: 'whatsapp',
-    to: '919876543210',
+    to: '+919876543210',
     message: 'a\ud83db\udc4bc',
   });
   expect(new URL(href!).searchParams.get('text')).toBe('a�b�c');
@@ -227,13 +257,16 @@ test('an unknown channel gives no link', () => {
   expect(
     messageHref({
       channel: 'javascript' as MessageChannel,
-      to: '919876543210',
+      to: '+919876543210',
     })
   ).toBeNull();
 });
 
 test('the card shows the number or handle as people write it', () => {
-  expect(messageTargetText('whatsapp', '91 98765 43210')).toBe('+919876543210');
+  expect(messageTargetText('whatsapp', '+91 98765 43210')).toBe(
+    '+919876543210'
+  );
+  expect(messageTargetText('sms', '0044 7700 900123')).toBe('+447700900123');
   expect(messageTargetText('telegram', 'asha_menon')).toBe('@asha_menon');
   expect(messageTargetText('telegram', '+44 7700 900123')).toBe(
     '+447700900123'
@@ -255,7 +288,7 @@ test('a hidden number is not in the text, and comes back the same', () => {
 
 test('message links open other apps safely', () => {
   expect(
-    linkAttrs(messageHref({ channel: 'whatsapp', to: '919876543210' }))
+    linkAttrs(messageHref({ channel: 'whatsapp', to: '+919876543210' }))
   ).toEqual({
     href: 'https://wa.me/919876543210',
     target: '_blank',
@@ -321,6 +354,54 @@ test('asked to, the number and address stay out of the server’s HTML', () => {
   );
   expect(plain).toContain('href="https://wa.me/919876543210?text=Hi!"');
   expect(plain).toContain('+919876543210');
+});
+
+test('the contact card keeps only a real email and a full phone number', () => {
+  const card = toVCard({
+    name: 'Asha Menon',
+    email: 'Hello@Exämple.com',
+    phone: '+91 98765 43210',
+  });
+  expect(card).toContain('EMAIL;TYPE=INTERNET:Hello@xn--exmple-cua.com');
+  expect(card).toContain('TEL;TYPE=CELL:+919876543210');
+  const typed = toVCard({
+    name: 'Asha Menon',
+    email: 'not an email',
+    phone: 'call me maybe',
+  });
+  expect(typed).not.toContain('EMAIL');
+  expect(typed).not.toContain('TEL');
+  expect(typed).toContain('FN:Asha Menon');
+  // Without its country code a phone can't tell which country it's in.
+  expect(toVCard({ name: 'Asha', phone: '98765 43210' })).not.toContain('TEL');
+  expect(
+    contactCardIssues({ email: 'not an email', phone: '98765 43210' })
+  ).toEqual([
+    { field: 'email', problem: 'not-an-email' },
+    { field: 'phone', problem: 'country-code' },
+  ]);
+  expect(contactCardIssues({ phone: 'call me maybe' })).toEqual([
+    { field: 'phone', problem: 'not-a-phone' },
+  ]);
+  expect(
+    contactCardIssues({ email: 'hi@example.com', phone: '+44 7700 900123' })
+  ).toEqual([]);
+  expect(contactCardIssues({})).toEqual([]);
+});
+
+test('the save button’s card has only the checked email and phone', () => {
+  const html = renderToStaticMarkup(
+    createElement(SaveContact, {
+      contact: {
+        name: 'Asha',
+        email: 'not an email',
+        phone: '+91 98765 43210',
+      },
+    })
+  );
+  const href = decodeURIComponent(/href="([^"]+)"/.exec(html)![1]);
+  expect(href).toContain('TEL;TYPE=CELL:+919876543210');
+  expect(href).not.toContain('not an email');
 });
 
 test('creators aren’t offered a hidden number their page can’t show', () => {

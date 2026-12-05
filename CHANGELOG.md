@@ -24,6 +24,18 @@ change when it moves to that version.
   "Secret address in iCal format" and any other iCal address that isn't a
   public Google calendar or a published Outlook one. It used to fall back
   to a plain link, which gave every visitor every event's details.
+- `BookingEmbed` and `TicketEmbed` are a plain link to the booking or
+  ticket page until the page runs script, for either `display`. On a page
+  that runs none, as creator pages don't, the pop-up button did nothing and
+  its link sat in a dialog that never opened. The editor's preview shows
+  the same link, so the creator sees what visitors see.
+- A phone number needs its country code, after `+` or `00`. `cleanPhone`
+  took `9876543210` alone, and `wa.me/9876543210` reads as a number in
+  Iran, so visitors' messages went to someone else.
+- `cleanEmail` takes a domain in another script, as `name@exämple.com`,
+  and writes it in its ASCII form (`name@xn--exmple-cua.com`).
+- `SaveContact` puts the email and phone in the contact card only when
+  they're checked, so "call me maybe" no longer lands in a visitor's phone.
 
 ### Added
 
@@ -37,6 +49,9 @@ change when it moves to that version.
 - Bluesky, Mastodon, Snapchat, Telegram and WhatsApp as social platforms, with
   their names, colours, button words and, where a name is enough, profile
   links.
+- `phoneProblem` and `contactCardIssues`, for the editor to say beside the
+  field, and before publishing, "Add your country code, like +91" or that an
+  email isn't an address.
 
 ### An app must change
 
@@ -48,6 +63,9 @@ change when it moves to that version.
   passing a general one (a camera for Instagram, a globe for the rest). An
   `icon` you pass still wins.
 - `SOCIAL_PLATFORMS` has five more names, so a list keyed by it needs them.
+- A saved Message button or Save contact phone number without its country
+  code now gives no link and is left out of the card. Show
+  `phoneProblem` or `contactCardIssues` to the creator before publishing.
 
 ## 0.12.0 (2026-12-02)
 
