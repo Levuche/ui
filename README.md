@@ -179,6 +179,8 @@ creator can change one block without touching the others:
 | `colors`     | this block's own colours, the same keys as the theme                        |
 | `font`       | this block's own font                                                       |
 | `background` | a gradient, a faint pattern or a picture behind the words (see below)       |
+| `surface`    | the card's own fill, colour and shadow, its words kept readable             |
+| `tag`        | a badge: short words, colour, place, tilt, hide-after date (see Badges)     |
 | `hideOn`     | screens to hide it on: `phone`, `tablet`, `desktop`                         |
 | `hover`      | its links' hover: `lift`, `tint`, `zoom`, `glow`, `none`                    |
 
@@ -256,6 +258,38 @@ words or no link isn't drawn, and a card with none draws as before.
 
 The setting is one shared list, `CARD_ACTIONS_SETTINGS`, so every card
 offers it the same way, and `<CardActions>` draws it in a card of your own.
+
+#### Badges
+
+Every section takes a badge through its look, `tag`: short `text`, an
+optional `color` (the page's button colour if left out), a `style`
+(`solid`, `soft`, `outline`), a `place` (`above` the content, `inside` a
+corner or edge, or across the `edge`), a `corner` (`top-start`, `top`,
+`top-end`, `start`, `end`, `bottom-start`, `bottom`, `bottom-end`, mirrored
+in right-to-left text), a `tilt` from -10 to 10 degrees, and `until`, a date
+after which it hides itself (a date alone keeps it up all that day, UTC).
+
+```tsx
+<LinkCard
+  href="/guides"
+  title="All 13 guides"
+  surface={{ fill: 'gradient', color: '#dc6530' }}
+  tag={{
+    text: '★ Most popular',
+    color: '#16a34a',
+    place: 'edge',
+    corner: 'top-start',
+    tilt: -4,
+  }}
+/>
+```
+
+`<Block>` draws it, first inside the section so it's read first. A filled
+badge in its own colour has its words kept readable, and a badge whose
+date has passed is gone from the page but still shown, faded, in the
+editor. Pinning uses `placementProps` (`src/system/placement.ts`), which
+any part can use for something small on a corner or edge, `round` for a
+round picture.
 
 Behaviour is set the same way. Links take `newTab` (`auto` opens other
 sites in a new tab), `sponsored` and `nofollow`, and an unsafe address

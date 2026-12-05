@@ -28,6 +28,8 @@ import {
   SURFACE_SHADOWS,
 } from './surface';
 import { CARD_BUTTON_STYLES, MAX_CARD_ACTIONS } from './card-actions';
+import { BADGE_PLACES, BADGE_STYLES, MAX_BADGE_TILT } from './badge';
+import { PLACE_ANCHORS } from './placement';
 import { isEventTime, isTimeZone } from './calendar';
 import { isSafeHref } from './href';
 import {
@@ -962,6 +964,97 @@ export const LOOK_SETTINGS = [
         optionLabels: { none: 'None', sm: 'Small', md: 'Medium', lg: 'Large' },
         help: 'Left unset, the section’s own shadow.',
         control: 'tiles',
+      },
+    ],
+  },
+  {
+    name: 'tag',
+    label: 'Badge',
+    type: 'group',
+    help: 'A short label such as New, Most popular or Sold out.',
+    icon: 'tag',
+    panel: 'style',
+    fields: [
+      {
+        name: 'text',
+        label: 'Words',
+        type: 'text',
+        maxLength: TEXT_LIMITS.label,
+        required: true,
+        help: 'Keep it to a word or two.',
+      },
+      {
+        name: 'color',
+        label: 'Colour',
+        type: 'colour',
+        help: 'Left empty, the page’s button colour.',
+      },
+      {
+        name: 'style',
+        label: 'Style',
+        type: 'choice',
+        options: BADGE_STYLES,
+        optionLabels: {
+          solid: 'Filled',
+          soft: 'Soft tint',
+          outline: 'Outline',
+        },
+        default: 'solid',
+        help: 'A filled badge is made a little deeper or lighter if needed, so its words can be read.',
+        control: 'tiles',
+      },
+      {
+        name: 'place',
+        label: 'Where',
+        type: 'choice',
+        options: BADGE_PLACES,
+        optionLabels: {
+          above: 'Above the content',
+          inside: 'Inside a corner',
+          edge: 'On the edge',
+        },
+        default: 'above',
+        help: 'On the edge, it sits partly outside the section, like a sticker.',
+        control: 'segments',
+      },
+      {
+        name: 'corner',
+        label: 'Corner or edge',
+        type: 'choice',
+        options: PLACE_ANCHORS,
+        optionLabels: {
+          'top-start': 'Top, start corner',
+          top: 'Top, middle',
+          'top-end': 'Top, end corner',
+          start: 'Start side, middle',
+          end: 'End side, middle',
+          'bottom-start': 'Bottom, start corner',
+          bottom: 'Bottom, middle',
+          'bottom-end': 'Bottom, end corner',
+        },
+        default: 'top-end',
+        help: 'Start is the side the words begin on: the left in English.',
+        when: { field: 'place', is: ['inside', 'edge'] },
+        control: 'tiles',
+      },
+      {
+        name: 'tilt',
+        label: 'Tilt',
+        type: 'number',
+        min: -MAX_BADGE_TILT,
+        max: MAX_BADGE_TILT,
+        step: 1,
+        unit: '°',
+        default: 0,
+        help: 'A slight lean. Below 0 leans back, above 0 leans forward.',
+        control: 'slider',
+      },
+      {
+        name: 'until',
+        label: 'Hide after',
+        type: 'dateTime',
+        help: 'It hides itself after this. A date alone keeps it up all that day (UTC).',
+        icon: 'clock',
       },
     ],
   },

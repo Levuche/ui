@@ -156,6 +156,30 @@ export {
   type SurfaceShadow,
 } from './system/surface';
 export {
+  BADGE_PLACES,
+  BADGE_STYLES,
+  MAX_BADGE_TILT,
+  badgeEnded,
+  badgeEndsAt,
+  badgeProps,
+  cleanBadge,
+  type BadgePlace,
+  type BadgeProps,
+  type BadgeStyle,
+  type BlockBadge,
+  type CleanBadge,
+} from './system/badge';
+export {
+  DEFAULT_PLACE_ANCHOR,
+  PLACE_ANCHORS,
+  PLACE_OVERLAPS,
+  placementProps,
+  type PlaceAnchor,
+  type PlaceOverlap,
+  type Placement,
+  type PlacementProps,
+} from './system/placement';
+export {
   CARD_BUTTON_STYLES,
   MAX_CARD_ACTIONS,
   cardActions,
@@ -464,6 +488,7 @@ export {
 } from './molecules/link-tile';
 export { Price } from './molecules/price';
 export { CardActions } from './molecules/card-actions';
+export { SectionBadge } from './atoms/section-badge';
 export {
   percentSaving,
   priceSaving,

@@ -237,6 +237,28 @@ give another card buttons, spread the setting into its registry entry, add
 `actions?: CardAction[]` and draw `<CardActions>` outside any link, and add
 its id to `CARDS` in `e2e/card-actions.spec.ts`.
 
+Badges (`BlockLook.tag`, `src/system/badge.ts`, C3 of the clone test, 5
+Dec 2026): a look prop like the surface, but drawn as an element, so
+`<Block>` itself renders `<SectionBadge>` as its first child (read first);
+`withBlockLook` can't, so app blocks get none. The prop is `tag`, not
+`badge`: creator-header and the app badges already have a `badge` setting,
+and settings-check refuses a look field that clashes with a block's own.
+With no badge, Block passes `children` through untouched: wrapping them in
+a fragment beside a `null` moved every `useId` (contact form, locked link)
+and changed the HTML. `e2e/badge.spec.ts` checks every block renders the
+same with junk or no `tag`. Pinning is the shared `placementProps`
+(`src/system/placement.ts`: eight anchors with start/end, `inside` or
+`edge`, `round` for a dot on a round picture), drawn by `[data-place]` in
+tokens.css with `translate` from `--place-x`/`--place-y`, so a badge's
+`rotate` tilt adds to it. A pinned badge makes the block `relative` and
+writes `data-badge-place`; `edge` un-clips featured-link (and any
+`[data-lift]` or `overflow-hidden` root) and clips its parts instead,
+rounded at its corners. `until`: Block works out once whether it has
+passed (`Date.now()` in render, with an eslint reason) and the client
+`BadgeClock` rechecks in the browser, so cached pages hide it; the editor
+(`PreviewMode`) keeps an ended badge, faded (`data-badge-ended`). The
+badge parts live in atoms because Block (an atom) draws them.
+
 The `stars` pattern (#3) is a drawing (an SVG data URI in `--stars`), and a
 drawing can't take a theme colour, so it's a mask over a `::before` layer
 filled with the ink (`--block-ink` / `--page-ink`), at `z-index: -1` in an

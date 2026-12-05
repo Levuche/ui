@@ -5,6 +5,8 @@ import type {
   ElementType,
   Ref,
 } from 'react';
+import { SectionBadge } from './section-badge';
+import { cleanBadge } from '../system/badge';
 import { cn } from '../system/cn';
 import { lookProps, splitLook, type BlockLook } from '../system/look';
 
@@ -61,22 +63,49 @@ export function Block({
     defaults?: BlockLook;
     ref?: Ref<HTMLElement>;
   }) {
-  const [look, rest] = splitLook(props);
+  const [look, { children, ...rest }] = splitLook(props);
+  // The badge is drawn here, so every block takes it (see badge.ts); one
+  // pinned to a corner or an edge needs the block to be its frame.
+  const rawBadge = look.tag ?? defaults?.tag;
+  const badge = cleanBadge(rawBadge);
+  const pinned = badge && badge.place !== 'above' ? badge.place : undefined;
   const looks = lookProps(
     name,
     look,
     defaults,
-    cn('flex flex-col gap-block-gap text-block', className)
+    cn(
+      'flex flex-col gap-block-gap text-block',
+      pinned && 'relative',
+      className
+    )
   );
   const Tag = as as ElementType;
-  return <Tag {...rest} {...looks} style={{ ...looks.style, ...style }} />;
+  return (
+    <Tag
+      {...rest}
+      {...looks}
+      {...(pinned ? { 'data-badge-place': pinned } : {})}
+      style={{ ...looks.style, ...style }}
+    >
+      {/* With no badge the tree is the one it always was, ids included. */}
+      {badge ? (
+        <>
+          <SectionBadge badge={rawBadge} />
+          {children}
+        </>
+      ) : (
+        children
+      )}
+    </Tag>
+  );
 }
 
 /**
  * Gives any component the block look: the creator's tone, size, corners,
  * colours and motion, the same as the built-in blocks. For an app's own
  * blocks; the component must pass className, style and data-* props to its
- * outermost element.
+ * outermost element. It doesn't draw a badge (BlockLook.tag): a block
+ * built on <Block> does.
  *
  *   const MyQuote = withBlockLook(Quote, 'my-quote', { tone: 'muted' });
  *   <MyQuote tone="accent" size="lg" text="..." />
