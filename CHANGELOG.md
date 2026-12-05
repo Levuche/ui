@@ -29,11 +29,21 @@ change when it moves to that version.
   that runs none, as creator pages don't, the pop-up button did nothing and
   its link sat in a dialog that never opened. The editor's preview shows
   the same link, so the creator sees what visitors see.
+- A phone number needs its country code, after `+` or `00`. `cleanPhone`
+  took `9876543210` alone, and `wa.me/9876543210` reads as a number in
+  Iran, so visitors' messages went to someone else.
+- `cleanEmail` takes a domain in another script, as `name@exämple.com`,
+  and writes it in its ASCII form (`name@xn--exmple-cua.com`).
+- `SaveContact` puts the email and phone in the contact card only when
+  they're checked, so "call me maybe" no longer lands in a visitor's phone.
 
 ### Added
 
 - `isPrivateCalendarAddress`, for the editor to refuse a secret calendar
   address when it's pasted and at publish.
+- `phoneProblem` and `contactCardIssues`, for the editor to say beside the
+  field, and before publishing, "Add your country code, like +91" or that an
+  email isn't an address.
 
 ### An app must change
 
@@ -41,6 +51,9 @@ change when it moves to that version.
   Check saved pages with `fitsSetting` before publishing.
 - Drop a saved `hideFromSource: true` from Message button sections before
   publishing, or their button stays dead on the live page.
+- A saved Message button or Save contact phone number without its country
+  code now gives no link and is left out of the card. Show
+  `phoneProblem` or `contactCardIssues` to the creator before publishing.
 
 ## 0.12.0 (2026-12-02)
 
