@@ -27,6 +27,7 @@ import {
   SURFACE_INKS,
   SURFACE_SHADOWS,
 } from './surface';
+import { CARD_BUTTON_STYLES, MAX_CARD_ACTIONS } from './card-actions';
 import { isEventTime, isTimeZone } from './calendar';
 import { isSafeHref } from './href';
 import {
@@ -1073,6 +1074,47 @@ export const LINK_BEHAVIOR_SETTINGS = [
     type: 'toggle',
     default: false,
     panel: 'more',
+  },
+] as const satisfies readonly SettingField[];
+
+/**
+ * Up to two buttons inside a card, under its words (see card-actions.ts):
+ * shared by every card that takes them, so each one reads the same.
+ */
+export const CARD_ACTIONS_SETTINGS = [
+  {
+    name: 'actions',
+    label: 'Buttons',
+    type: 'list',
+    itemLabel: 'Button',
+    max: MAX_CARD_ACTIONS,
+    help: 'Up to two, under the words. The first is the main one.',
+    fields: [
+      {
+        name: 'label',
+        label: 'Words',
+        type: 'text',
+        maxLength: TEXT_LIMITS.label,
+        required: true,
+        help: 'As "Buy ticket".',
+      },
+      { name: 'href', label: 'Link', type: 'link', required: true },
+      {
+        name: 'style',
+        label: 'Style',
+        type: 'choice',
+        options: CARD_BUTTON_STYLES,
+        optionLabels: {
+          solid: 'Filled',
+          outline: 'Outline',
+          soft: 'Soft',
+          text: 'Text only',
+        },
+        help: 'Left unset, the first is filled and the second an outline.',
+        control: 'tiles',
+      },
+      ...LINK_BEHAVIOR_SETTINGS,
+    ],
   },
 ] as const satisfies readonly SettingField[];
 

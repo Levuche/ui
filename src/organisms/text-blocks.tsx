@@ -2,6 +2,8 @@ import { Avatar } from '../atoms/avatar';
 import { Block, type BlockRootProps } from '../atoms/block';
 import { SiteDivider, SiteHeading } from '../atoms/text';
 import { RichText } from '../molecules/rich-text';
+import { CardActions } from '../molecules/card-actions';
+import type { CardAction } from '../system/card-actions';
 import { cn } from '../system/cn';
 import { editable } from '../system/edit';
 import { GRID_GAP, GRID_ROW } from '../system/grid';
@@ -101,10 +103,13 @@ export function SectionHeading({
  */
 export function TextBlock({
   text,
+  actions,
   ...root
 }: BlockRootProps & {
   /** The words, in the format rich-text.ts describes. */
   text: string;
+  /** Up to two buttons under the words, as "Read more" (see card-actions.ts). */
+  actions?: CardAction[];
 }) {
   const align = root.align ?? 'start';
   return (
@@ -115,6 +120,7 @@ export function TextBlock({
         markers={align === 'start' ? 'outside' : 'inside'}
         className="self-stretch"
       />
+      <CardActions actions={actions} />
     </Block>
   );
 }

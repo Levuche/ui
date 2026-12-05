@@ -4,6 +4,20 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## Unreleased
+
+### Added
+
+- Buttons inside a card (C2): link, featured, picture, video, YouTube and
+  text cards take `actions`, up to two buttons under their words, each with
+  words, a link, a style (filled, outline, soft or text only) and the usual
+  new-tab, paid and no-follow choices. Left unset, the first is filled and
+  the second an outline. They sit beside the card's own link, never inside
+  it, and follow a card surface's colour. One shared setting,
+  `CARD_ACTIONS_SETTINGS` ("Buttons" in the panel), drawn by
+  `<CardActions>`; also `cardActions`, `CARD_BUTTON_STYLES`,
+  `MAX_CARD_ACTIONS`. A card with no buttons draws exactly as before.
+
 ## 0.15.0 (2026-12-05)
 
 Any section drawn as a card can take its own card style: a solid,

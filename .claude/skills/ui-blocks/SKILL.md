@@ -219,6 +219,24 @@ doesn't. A surface `shadow` sets `data-shadow` and replaces the block's
 Tailwind shadow class. Nothing matches without `data-surface`, so pages
 that don't set it are unchanged (`e2e/surface.spec.ts` checks every block).
 
+Card buttons (`actions`, `src/system/card-actions.ts`, C2 of the clone
+test, 5 Dec 2026): unlike the surface, a block setting, not a look prop,
+because a block must place them: one shared list `CARD_ACTIONS_SETTINGS`
+(max 2) spread into link-card, featured-link, site-image, video-tile,
+youtube-video and text-block, drawn by the `CardActions` molecule after the
+block's content. A card that is one big link can't hold them (a link in a
+link isn't allowed HTML): FeaturedLink draws them under its link, and
+LinkCard, with buttons, moves the tile's colours to a box around the link
+(`linkTileColours`) and draws the link `plain`, so without buttons its HTML
+is byte for byte as before. `cardActions` drops buttons with no words or
+link, keeps each one's list index for edit marks, and picks the default
+styles (first solid, second outline). The setting sits before
+`BUTTON_VARIANT_OPTIONS` in settings.ts, so it takes its options from
+card-actions.ts: a `const` used above its line is undefined at load. To
+give another card buttons, spread the setting into its registry entry, add
+`actions?: CardAction[]` and draw `<CardActions>` outside any link, and add
+its id to `CARDS` in `e2e/card-actions.spec.ts`.
+
 The `stars` pattern (#3) is a drawing (an SVG data URI in `--stars`), and a
 drawing can't take a theme colour, so it's a mask over a `::before` layer
 filled with the ink (`--block-ink` / `--page-ink`), at `z-index: -1` in an
