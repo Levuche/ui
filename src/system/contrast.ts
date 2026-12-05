@@ -640,6 +640,117 @@ export function nameColorIssue(
   };
 }
 
+/* ---------- A card's own surface ---------- */
+
+/**
+ * The light and dark words a card with its own colour can carry
+ * (BlockSurface `ink`): white, or a near-black with a little of the theme's
+ * violet so it doesn't look grey.
+ */
+export const SURFACE_INK_COLORS = {
+  light: '#ffffff',
+  dark: '#14121c',
+} as const;
+
+/** The colours a card with its own fill is drawn in, as #rrggbb. */
+export type SurfacePaint = {
+  /** The fill, or where a gradient starts. */
+  from: string;
+  /** Where a gradient ends; the same as `from` for one colour. */
+  to: string;
+  /** The words on it: one of SURFACE_INK_COLORS. */
+  ink: string;
+};
+
+/**
+ * The colours a card with its own `color` is drawn in, so its words reach
+ * 4.5:1 on every part of the fill. The words are light or dark: the one
+ * asked for, or with `auto` the one that reads better on the colours as
+ * chosen. A colour too close to them keeps its hue and is made darker
+ * (under light words) or lighter (under dark ones) only as far as it must.
+ * A gradient with no `color2` ends in a deeper shade of the colour, away
+ * from the words, so it never makes them harder to read. Null when `color`
+ * isn't a plain colour. A see-through colour is read as if over white.
+ */
+export function surfacePaint(
+  color: string,
+  options: {
+    gradient?: boolean;
+    color2?: string;
+    ink?: 'auto' | 'light' | 'dark';
+  } = {}
+): SurfacePaint | null {
+  const read = (value: string | undefined) =>
+    value && isSafeColor(value) ? parseColor(value) : null;
+  const first = read(color);
+  if (!first) return null;
+  const start = over(first, WHITE);
+  const second = read(options.color2);
+  const end = second ? over(second, WHITE) : null;
+  const inks = {
+    light: parseColor(SURFACE_INK_COLORS.light) as Rgba,
+    dark: parseColor(SURFACE_INK_COLORS.dark) as Rgba,
+  };
+  const chosen =
+    options.ink === 'light' || options.ink === 'dark'
+      ? options.ink
+      : (['light', 'dark'] as const).reduce(
+          (best, name) => {
+            const worst = (ink: Rgba) =>
+              Math.min(
+                contrast(ink, start),
+                end ? contrast(ink, end) : Infinity
+              );
+            return worst(inks[name]) > worst(inks[best]) ? name : best;
+          },
+          'light' as 'light' | 'dark'
+        );
+  const ink = inks[chosen];
+  // Light words need a darker fill: lightness towards 0; dark words, towards 1.
+  const away = chosen === 'light' ? 0 : 1;
+  const readable = (fill: Rgba) =>
+    contrast(ink, fill) >= TEXT_CONTRAST + 0.05
+      ? fill
+      : moveLightness(fill, away, (l) => {
+          const { C, h } = toOklch(fill);
+          return contrast(ink, gamut(l, C, h)) >= TEXT_CONTRAST + 0.05;
+        });
+  const from = readable(start);
+  const to = options.gradient
+    ? readable(end ?? shade(from, away, SURFACE_SHADE))
+    : from;
+  return { from: toHex(from), to: toHex(to), ink: SURFACE_INK_COLORS[chosen] };
+}
+
+/** How far a gradient's own second colour moves from the first, in OKLCH lightness. */
+const SURFACE_SHADE = 0.12;
+
+/** `color` with its OKLCH lightness moved `by` towards `end` (0 or 1). */
+function shade(color: Rgba, end: 0 | 1, by: number): Rgba {
+  const { L, C, h } = toOklch(color);
+  return gamut(end === 0 ? Math.max(0, L - by) : Math.min(1, L + by), C, h);
+}
+
+/**
+ * `color` with its lightness moved towards `end` (0 or 1) only as far as
+ * `passes` needs, same hue; `end` itself when nothing nearer passes.
+ */
+function moveLightness(
+  color: Rgba,
+  end: 0 | 1,
+  passes: (l: number) => boolean
+): Rgba {
+  const { L, C, h } = toOklch(color);
+  let near = L;
+  let far: number = end;
+  for (let step = 0; step < 30; step++) {
+    const mid = (near + far) / 2;
+    if (passes(mid)) far = mid;
+    else near = mid;
+  }
+  return gamut(far, C, h);
+}
+
 /* ---------- Colour maths ---------- */
 
 const WHITE: Rgba = { r: 1, g: 1, b: 1, a: 1 };
