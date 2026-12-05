@@ -103,6 +103,23 @@ export const HighlightInADisplayFont: Story = {
   },
 };
 
+/**
+ * A tagline with *italic* and **bold** marks: they're drawn, never shown as
+ * typed, and the highlight matches the words inside the marks.
+ */
+export const HighlightWithMarks: Story = {
+  args: {
+    tagline: 'I teach creators how to *get paid with AI.* **Free** guides',
+    highlight: 'get paid with AI.',
+  },
+  play: async ({ canvas, canvasElement }) => {
+    const words = canvas.getByText('get paid with AI.');
+    await expect(words.tagName).toBe('EM');
+    await expect(canvas.getByText('Free').tagName).toBe('STRONG');
+    await expect(canvasElement.textContent).not.toContain('*');
+  },
+};
+
 /** A colour as the browser resolves it inside `element`, as rgb(). */
 function resolved(element: Element, color: string) {
   const probe = document.createElement('span');

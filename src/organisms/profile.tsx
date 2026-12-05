@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Avatar } from '../atoms/avatar';
 import { Block, type BlockRootProps } from '../atoms/block';
 import { CheckIcon } from '../atoms/icons';
+import { HighlightedText } from '../molecules/highlighted-text';
 import { WordRing, type WordRingLabels } from '../molecules/word-ring';
 import { cn } from '../system/cn';
 import { editable } from '../system/edit';
@@ -20,22 +21,6 @@ const NAME_SIZES = {
   lg: 'text-3xl tracking-tight',
   xl: 'text-4xl tracking-tight',
 } as const;
-
-/** The tagline with `highlight` set apart in the theme's display font. */
-function withHighlight(tagline: ReactNode, highlight?: string) {
-  if (!highlight || typeof tagline !== 'string') return tagline;
-  const at = tagline.indexOf(highlight);
-  if (at < 0) return tagline;
-  return (
-    <>
-      {tagline.slice(0, at)}
-      <em className="text-site-text font-[family-name:var(--site-display-font,var(--site-font))] text-[1.15em] italic">
-        {highlight}
-      </em>
-      {tagline.slice(at + highlight.length)}
-    </>
-  );
-}
 
 /** The top of a creator's page: profile picture, name, tagline and more. */
 export function CreatorHeader({
@@ -96,7 +81,8 @@ export function CreatorHeader({
   nameWeight?: NameWeight;
   /**
    * Words of the tagline to set apart, in italics and the theme's display
-   * font. The tagline must be plain text that contains them.
+   * font. The tagline must be text that contains them; its **bold** and
+   * *italic* marks are drawn, and the words match with or without them.
    */
   highlight?: string;
   /** `stack` puts the picture above the name; `row` beside it. */
@@ -169,7 +155,11 @@ export function CreatorHeader({
           {...editable('tagline', 'longText')}
           className="text-site-text-2 m-0 text-sm whitespace-pre-line"
         >
-          {withHighlight(tagline, highlight)}
+          {typeof tagline === 'string' ? (
+            <HighlightedText text={tagline} highlight={highlight} />
+          ) : (
+            tagline
+          )}
         </p>
       ) : null}
     </>

@@ -82,6 +82,13 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
    `### `) are read only with `{ headings: true }`, which only `PolicyPage`
    uses, so `##` typed in a bio stays as typed. A policy's date is read in
    UTC (`policyDate`) so the server and the browser draw the same day.
+   Short text that takes "Words to set apart" (the profile tagline; later
+   headings and card titles) is drawn with `HighlightedText`
+   (`system/highlight.ts`): `**bold**` and `*italic*` are read, links are
+   not, and the words match the text's plain words, with or without marks.
+   Text with no marks draws as the plain string, so pages stay the same.
+   `plainWords` gives the same text without marks for anything that can't
+   draw them (a shared link's description).
 5. `'use client'` only for state or effects. Client blocks that load
    another site, open a pop-up or play check `usePreviewMode()` and don't.
 6. Titles are headings: `h3` by default, `headingAs` in `appOnly`; nested
@@ -126,7 +133,14 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
     settings beside a product get `fromProduct: '<product field>'` and the
     block passes `locked` to `Price`, so edit mode marks them as the
     product (`setting`), not text. No fee or price is worked out in ui:
-    `SaleSplit` shows kit's `feeSplit` output.
+    `SaleSplit` shows kit's `feeSplit` output. The one sum ui does is the
+    saving beside an old price: `src/system/saving.ts` (`savingLine`,
+    `priceSaving`, `percentSaving`). A block showing an old price passes
+    `saveLabel` to `Price` and never words the saving itself. The label is
+    a template (`{amount}`, `{percent}`); left out it's the page's
+    "Save {amount}", and words with neither show as written, so labels
+    already saved keep their look (B3, 5 Dec 2026: an agent read the old
+    help as "Save" being added and sent `$132`).
 15. Forms: `status` idle/sending/sent/error, disabled button with spinner
     while sending, result announced.
 16. Mark every creator-set visible part with `editable(path, kind)`.

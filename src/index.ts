@@ -201,6 +201,7 @@ export {
   EDIT_BLOCK_ATTR,
   EDIT_KINDS,
   EDIT_KIND_ATTR,
+  EDIT_START_ATTR,
   EDIT_MODE_ATTR,
   TYPED_KINDS,
   editPath,
@@ -434,7 +435,14 @@ export {
   type LinkTileStyle,
   type LinkTileVariant,
 } from './molecules/link-tile';
-export { Price, priceSaving, yearlySaving } from './molecules/price';
+export { Price } from './molecules/price';
+export {
+  percentSaving,
+  priceSaving,
+  SAVING_FILLS,
+  savingLine,
+  yearlySaving,
+} from './system/saving';
 export { Rating, starFills } from './molecules/rating';
 export { CheckList } from './molecules/check-list';
 export { FormNotice } from './molecules/form-notice';
@@ -475,6 +483,13 @@ export {
   type DaysLeftLabels,
 } from './molecules/days-left';
 export { RichText } from './molecules/rich-text';
+export { HIGHLIGHT_CLASS, HighlightedText } from './molecules/highlighted-text';
+export {
+  highlightRuns,
+  isPlainRuns,
+  plainWords,
+  type HighlightRun,
+} from './system/highlight';
 export { HiddenText, MessageComposer } from './molecules/message-composer';
 export {
   MotionToggle,
