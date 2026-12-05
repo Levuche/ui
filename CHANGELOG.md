@@ -8,7 +8,8 @@ change when it moves to that version.
 
 A profile tagline's `*italic*` and `**bold**` are drawn instead of shown
 as typed, and "Words to set apart" match through them, with a shared helper
-other text settings can use next.
+other text settings can use next. The saving line beside an old price says
+plainly that the amount is worked out, and takes `{percent}`.
 
 ### Fixed
 
