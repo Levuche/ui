@@ -15,6 +15,11 @@ change when it moves to that version.
 - `fitsSetting` checks `link` and `picture` settings as addresses, so a
   component link read with `readComponentLink` drops a `javascript:` link
   or an unsafe picture. Empty still means none.
+- `MessageCard`'s button links on a page that runs no script, as creator
+  pages don't. `hideFromSource` is now off by default and no longer a
+  creator setting: with it on, the button has no link until the page runs.
+  With `editable` on, the message box appears only once the page runs:
+  without script the card shows the ready message and the button sends it.
 - `CalendarEmbed` never shows a calendar's secret address: Google's
   "Secret address in iCal format" and any other iCal address that isn't a
   public Google calendar or a published Outlook one. It used to fall back
@@ -34,6 +39,8 @@ change when it moves to that version.
 
 - Links a creator saved that the stricter check refuses now show no link.
   Check saved pages with `fitsSetting` before publishing.
+- Drop a saved `hideFromSource: true` from Message button sections before
+  publishing, or their button stays dead on the live page.
 - Colours and dates a creator saved that the stricter checks refuse were
   already dropped on the page; `fitsSetting` now says so when saving.
 
