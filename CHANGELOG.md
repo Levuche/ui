@@ -4,7 +4,10 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
-## Unreleased
+## 0.16.0 (2026-12-05)
+
+Link, featured, picture, video and text cards can carry up to two buttons
+of their own under their words, each with its own words, link and style.
 
 ### Added
 
@@ -17,6 +20,12 @@ change when it moves to that version.
   `CARD_ACTIONS_SETTINGS` ("Buttons" in the panel), drawn by
   `<CardActions>`; also `cardActions`, `CARD_BUTTON_STYLES`,
   `MAX_CARD_ACTIONS`. A card with no buttons draws exactly as before.
+
+### An app must change
+
+- Nothing is required. The setting comes with each card's settings, so an
+  editor built from the registry and the JSON Schema an agent reads offer
+  it as soon as the app moves to this version.
 
 ## 0.15.0 (2026-12-05)
 
