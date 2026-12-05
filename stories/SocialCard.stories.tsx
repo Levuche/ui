@@ -320,3 +320,40 @@ export const EveryPlatformDark: Story = {
   ...EveryPlatform,
   globals: { theme: 'dark' },
 };
+
+/**
+ * A profile link pasted as the username: the card keeps just the name and
+ * links to the profile, and a LinkedIn company page links to that page.
+ */
+export const PastedProfileLink: Story = {
+  args: {
+    platform: 'x',
+    handle: 'https://x.com/levuche',
+    name: undefined,
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole('heading', { name: '@levuche' })
+    ).toBeVisible();
+    await expect(canvas.queryByText(/@https/)).toBeNull();
+    await expect(canvas.getByRole('link')).toHaveAttribute(
+      'href',
+      'https://x.com/levuche'
+    );
+  },
+};
+
+/** A LinkedIn company page, typed as "company/levuche". */
+export const LinkedInCompany: Story = {
+  args: {
+    platform: 'linkedin',
+    handle: 'company/levuche',
+    name: 'Levuche',
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('link')).toHaveAttribute(
+      'href',
+      'https://www.linkedin.com/company/levuche/'
+    );
+  },
+};

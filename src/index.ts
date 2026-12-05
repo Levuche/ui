@@ -900,6 +900,8 @@ export {
   isSocialPlatform,
   shortCount,
   cleanUsername,
+  socialCardHref,
+  socialCardNeedsLink,
   socialHandleText,
   socialPlatformFromHref,
   socialProfileHref,

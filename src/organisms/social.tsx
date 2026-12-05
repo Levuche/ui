@@ -19,7 +19,7 @@ import {
   shortCount,
   SOCIAL_PLATFORM_INFO,
   socialHandleText,
-  socialProfileHref,
+  socialCardHref,
   socialTint,
   type SocialAction,
   type SocialCount,
@@ -122,8 +122,10 @@ function PlatformMark({
  * `posts`, as for any live block; the card never calls the platform.
  *
  * `href` is the profile's address. Left out, it's made from the handle where
- * a handle is enough (not Discord or Spotify); with neither, there's no
- * button. A press is reported to tracking as "social_follow", and a post as
+ * a handle is enough (not Discord or Spotify), or is the profile link the
+ * creator pasted as the handle (socialCardHref); with none, there's no
+ * button, and the editor asks for one before publishing
+ * (socialCardNeedsLink). A press is reported to tracking as "social_follow", and a post as
  * "social_post", with the block's platform in data-platform.
  */
 export function SocialCard({
@@ -191,7 +193,7 @@ export function SocialCard({
   const shownLocale = usePageLocale(locale);
   const at = socialHandleText(platform, handle);
   const title = name?.trim() || at || info.name;
-  const link = href?.trim() || socialProfileHref(platform, handle);
+  const link = socialCardHref(platform, handle, href);
   const count = shortCount(followers, shownLocale);
   const wide = tile === '2x1' || tile === '2x2';
   const brand = tint ? socialTint(platform, color) : null;

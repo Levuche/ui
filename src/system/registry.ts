@@ -5763,7 +5763,7 @@ export const BLOCKS = [
         maxLength: TEXT_LIMITS.name,
         kind: 'username',
         kindFrom: 'platform',
-        help: 'With or without the "@".',
+        help: 'With or without the "@", or paste the profile’s link.',
         icon: 'person',
       },
       {
@@ -5771,7 +5771,7 @@ export const BLOCKS = [
         label: 'Profile address',
         type: 'link',
         main: true,
-        help: 'Left empty, it’s made from the username where it can be.',
+        help: 'Left empty, it’s made from the username where it can be. Discord, Spotify and WhatsApp need it.',
       },
       {
         name: 'name',
