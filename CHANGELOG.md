@@ -52,6 +52,12 @@ change when it moves to that version.
 - `phoneProblem` and `contactCardIssues`, for the editor to say beside the
   field, and before publishing, "Add your country code, like +91" or that an
   email isn't an address.
+- A most-characters limit (`maxLength`) on every text field, from the shared
+  `TEXT_LIMITS` (label 40, name 80, title 120, short 300, long 2,000), and a
+  `kind` on the email, phone, username and message fields. `textProblem`
+  says why words don't fit, `cleanUsername` checks a username for its
+  platform, and `fitsSetting` uses both. The JSON schema carries the limits
+  and `format: "email"`.
 
 ### An app must change
 
@@ -66,6 +72,11 @@ change when it moves to that version.
 - A saved Message button or Save contact phone number without its country
   code now gives no link and is left out of the card. Show
   `phoneProblem` or `contactCardIssues` to the creator before publishing.
+- `fitsSetting` now refuses words over their field's `maxLength`, and an
+  email, phone or username that isn't one. Pass the block's values as its
+  third argument so a username is checked for its platform and a message
+  for its channel. Show `textProblem` beside the field, and use the same
+  limits on the server.
 
 ## 0.12.0 (2026-12-02)
 

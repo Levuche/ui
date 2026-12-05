@@ -1,5 +1,10 @@
 import { blockInfo } from '../registry';
-import { LOOK_SETTINGS, fitsSetting, type SettingField } from '../settings';
+import {
+  LOOK_SETTINGS,
+  fitsSetting,
+  settingDefaults,
+  type SettingField,
+} from '../settings';
 import type { Example, ExampleBlock } from './types';
 
 /*
@@ -120,7 +125,12 @@ export function exampleIssues(example: Pick<Example, 'blocks'>): string[] {
             ? `${at}: ${name} is filled in by the app`
             : `${at}: ${name} is not a setting`
         );
-      } else if (!fitsSetting(field, value)) {
+      } else if (
+        !fitsSetting(field, value, {
+          ...settingDefaults(info.settings),
+          ...block.props,
+        })
+      ) {
         issues.push(`${at}: ${name} doesn't fit its setting`);
       }
     }
