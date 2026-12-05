@@ -72,3 +72,29 @@ export const AnswerWithLink: StoryObj<typeof FaqList> = {
     ).toHaveLength(2);
   },
 };
+
+/**
+ * A question marked to start open, with one open at a time: opening another
+ * closes it, with no script.
+ */
+export const StartOpen: StoryObj<typeof FaqList> = {
+  render: () => (
+    <FaqList
+      exclusive
+      items={[{ ...SAMPLE_FAQ[0], open: true }, SAMPLE_FAQ[1]]}
+    />
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const first = canvas.getByText(/100 prompts/);
+    const second = canvas.getByText(/for any work you make/);
+    await expect(first).toBeVisible();
+    await expect(second).not.toBeVisible();
+    await userEvent.click(
+      canvas
+        .getByText('Can I use the templates for clients?')
+        .closest('summary')!
+    );
+    await expect(second).toBeVisible();
+    await expect(first).not.toBeVisible();
+  },
+};

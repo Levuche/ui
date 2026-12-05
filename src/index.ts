@@ -91,6 +91,8 @@ export {
   MAX_STRIP_REPEATS,
   MIN_MOTION_SECONDS,
   motionSeconds,
+  NO_SCRIPT_MOTION_SECONDS,
+  noScriptTurnSeconds,
   stripRepeats,
   wordRingShape,
   type WordRingShape,
@@ -324,10 +326,18 @@ export {
   SETTING_ICONS,
   SETTING_PANELS,
   SETTING_TYPES,
+  EMAIL_MAX_LENGTH,
+  PHONE_MAX_LENGTH,
+  TEXT_KINDS,
+  TEXT_LIMITS,
   fitsSetting,
   productFields,
   settingDefaults,
   settingIcon,
+  settingShown,
+  textProblem,
+  type TextKind,
+  type TextProblem,
   type ChoiceSetting,
   type ChoiceValue,
   type ColourSetting,
@@ -406,6 +416,7 @@ export { Thumb, type ThumbRatio } from './atoms/thumb';
 export { Avatar, initials } from './atoms/avatar';
 export { ProgressBar, type ProgressBarSize } from './atoms/progress-bar';
 export * from './atoms/icons';
+export { SOCIAL_ICON_PATHS, SocialPlatformIcon } from './atoms/brand-icons';
 
 // Molecules
 export { SiteSection } from './molecules/section';
@@ -570,7 +581,12 @@ export {
   timeLeft,
   type CountdownLabels,
 } from './organisms/countdown';
-export { FaqList, Testimonials } from './organisms/trust';
+export {
+  FaqList,
+  Testimonials,
+  faqOpenAtFirst,
+  type FaqItem,
+} from './organisms/trust';
 export {
   QuoteBlock,
   SPACER_MAX_ROWS,
@@ -591,7 +607,12 @@ export {
   type RichLine,
   type RichTextOptions,
 } from './system/rich-text';
-export { ReelGrid, YouTubeVideo, youtubeId } from './organisms/media';
+export {
+  ReelGrid,
+  YouTubeVideo,
+  isShortsLink,
+  youtubeId,
+} from './organisms/media';
 export { ImageGrid } from './organisms/images';
 export {
   LOGO_STRIP_LABELS,
@@ -657,8 +678,10 @@ export {
   MESSAGE_CARD_LABELS,
   MessageCard,
   SaveContact,
+  contactCardIssues,
   toVCard,
   type ContactCard,
+  type ContactCardIssue,
   type ContactFormLabels,
   type MessageCardLabels,
 } from './organisms/contact';
@@ -676,9 +699,11 @@ export {
   isMessageChannel,
   messageHref,
   messageTargetText,
+  phoneProblem,
   revealText,
   type MessageChannel,
   type MessageLinkInput,
+  type PhoneProblem,
 } from './system/message';
 export {
   MAP_CARD_LABELS,
@@ -871,7 +896,9 @@ export {
   cleanHandle,
   isSocialPlatform,
   shortCount,
+  cleanUsername,
   socialHandleText,
+  socialPlatformFromHref,
   socialProfileHref,
   socialTint,
   type SocialAction,

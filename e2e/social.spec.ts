@@ -13,11 +13,20 @@ import {
   SOCIAL_PLATFORM_INFO,
   SOCIAL_PLATFORMS,
   socialHandleText,
+  socialPlatformFromHref,
   socialProfileHref,
   socialTint,
 } from '../src/system/social';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import {
+  SOCIAL_ICON_PATHS,
+  SocialPlatformIcon,
+} from '../src/atoms/brand-icons';
+import { GlobeIcon } from '../src/atoms/icons';
+import { SocialIcons } from '../src/organisms/links';
 import { isSafeColor } from '../src/system/theme';
-import { SOCIAL_CARD_LABELS } from '../src/organisms/social';
+import { SOCIAL_CARD_LABELS, SocialCard } from '../src/organisms/social';
 
 /* Plain checks of the social card's platforms and helpers. No browser. */
 
@@ -159,4 +168,157 @@ test('the social card is in the registry, free, in the profile group', () => {
     pack: 'core',
     client: false,
   });
+});
+
+test('every platform has its own mark, drawn in the text colour', () => {
+  expect(Object.keys(SOCIAL_ICON_PATHS).sort()).toEqual(
+    [...SOCIAL_PLATFORMS].sort()
+  );
+  for (const platform of SOCIAL_PLATFORMS) {
+    const d = SOCIAL_ICON_PATHS[platform];
+    // A real path in a 24 by 24 box, and nothing but path data.
+    expect(d.length, platform).toBeGreaterThan(40);
+    expect(d, platform).toMatch(/^[Mm][0-9MmLlHhVvCcSsQqTtAaZz .,-]+$/);
+    const html = renderToStaticMarkup(
+      createElement(SocialPlatformIcon, { platform })
+    );
+    expect(html, platform).toContain('viewBox="0 0 24 24"');
+    expect(html, platform).toContain('fill="currentColor"');
+    expect(html, platform).toContain(`data-platform="${platform}"`);
+    // Only decoration unless it's given a name.
+    expect(html, platform).toContain('aria-hidden="true"');
+  }
+  const named = renderToStaticMarkup(
+    createElement(SocialPlatformIcon, { platform: 'github', title: 'GitHub' })
+  );
+  expect(named).toContain('role="img"');
+  expect(named).toContain('aria-label="GitHub"');
+  expect(named).not.toContain('aria-hidden');
+});
+
+test('a link’s platform is read from its host and nothing else', () => {
+  const cases: [string, string | null][] = [
+    ['https://www.instagram.com/desi.origins/', 'instagram'],
+    ['https://instagr.am/p/abc', 'instagram'],
+    ['https://twitter.com/desiorigins', 'x'],
+    ['https://x.com/desiorigins', 'x'],
+    ['https://m.youtube.com/@desiorigins', 'youtube'],
+    ['https://youtu.be/M7lc1UVf-VE', 'youtube'],
+    ['https://www.threads.com/@desiorigins', 'threads'],
+    ['https://www.linkedin.com/in/asha-menon/', 'linkedin'],
+    ['https://desiorigins.substack.com/', 'substack'],
+    ['https://open.spotify.com/artist/1', 'spotify'],
+    ['https://in.pinterest.com/desiorigins', 'pinterest'],
+    ['https://www.pinterest.co.uk/desiorigins', 'pinterest'],
+    ['https://discord.gg/abc', 'discord'],
+    ['https://bsky.app/profile/asha.bsky.social', 'bluesky'],
+    ['https://mastodon.social/@asha', 'mastodon'],
+    ['https://mastodon.art/@asha', 'mastodon'],
+    ['https://www.snapchat.com/add/desiorigins', 'snapchat'],
+    ['https://t.me/desiorigins', 'telegram'],
+    ['https://wa.me/919876543210', 'whatsapp'],
+    ['HTTPS://WWW.GITHUB.COM/asha-builds', 'github'],
+    ['https://github.com./asha-builds', 'github'],
+    // Look-alikes and other places are no platform.
+    ['https://instagram.com.evil.test/x', null],
+    ['https://notinstagram.com/x', null],
+    ['https://evil.test/instagram.com', null],
+    ['https://evil.test/?u=https://x.com/a', null],
+    ['https://example.com', null],
+    ['javascript:alert("x.com")', null],
+    ['mailto:asha@x.com', null],
+    ['//x.com/a', null],
+    ['x.com/a', null],
+    ['', null],
+  ];
+  for (const [href, platform] of cases) {
+    expect(socialPlatformFromHref(href), href).toBe(platform);
+  }
+  expect(socialPlatformFromHref(undefined)).toBeNull();
+  expect(socialPlatformFromHref(42)).toBeNull();
+});
+
+test('the new platforms make only the profile links they can', () => {
+  expect(socialProfileHref('bluesky', 'asha.bsky.social')).toBe(
+    'https://bsky.app/profile/asha.bsky.social'
+  );
+  // A Bluesky handle is a domain name.
+  expect(socialProfileHref('bluesky', 'asha')).toBeNull();
+  expect(socialProfileHref('snapchat', 'desiorigins')).toBe(
+    'https://www.snapchat.com/add/desiorigins'
+  );
+  expect(socialProfileHref('telegram', '@desiorigins')).toBe(
+    'https://t.me/desiorigins'
+  );
+  // These need more than a name: a server, or a number.
+  expect(socialProfileHref('mastodon', 'asha')).toBeNull();
+  expect(socialProfileHref('whatsapp', '919876543210')).toBeNull();
+  for (const platform of SOCIAL_PLATFORMS) {
+    const href = socialProfileHref(platform, 'desi.origins');
+    if (href) expect(socialPlatformFromHref(href), platform).toBe(platform);
+  }
+});
+
+test('social icons left without an icon show the platform’s mark', () => {
+  const html = renderToStaticMarkup(
+    createElement(SocialIcons, {
+      links: [
+        { label: 'Instagram', href: 'https://www.instagram.com/desi' },
+        { label: 'Bluesky', href: 'https://bsky.app/profile/desi.bsky.social' },
+        { label: 'Website', href: 'https://example.com' },
+        {
+          label: 'YouTube',
+          href: 'https://www.youtube.com/@desi',
+          icon: createElement('b', { id: 'own' }),
+        },
+      ],
+    })
+  );
+  expect(html).toContain('data-platform="instagram"');
+  expect(html).toContain('data-platform="bluesky"');
+  // An address that's no platform gets the globe.
+  expect(html).toContain(
+    renderToStaticMarkup(createElement(GlobeIcon, { size: 20 }))
+  );
+  // An icon the app gives wins.
+  expect(html).toContain('<b id="own"></b>');
+  expect(html).not.toContain('data-platform="youtube"');
+  // Every link still has its name for screen readers.
+  for (const name of ['Instagram', 'Bluesky', 'Website', 'YouTube']) {
+    expect(html).toContain(`aria-label="${name}"`);
+  }
+});
+
+test('the social card shows the platform’s mark, not a letter', () => {
+  for (const platform of SOCIAL_PLATFORMS) {
+    const html = renderToStaticMarkup(
+      createElement(SocialCard, { platform, handle: 'desiorigins' })
+    );
+    // The card itself names its platform too, so look for the mark's own svg.
+    expect(html, platform).toMatch(
+      new RegExp(`<svg[^>]*data-platform="${platform}"`)
+    );
+  }
+  // An icon the app gives wins.
+  const own = renderToStaticMarkup(
+    createElement(SocialCard, {
+      platform: 'github',
+      handle: 'asha',
+      icon: createElement('b', { id: 'own' }),
+    })
+  );
+  expect(own).toContain('<b id="own"></b>');
+  expect(own).not.toContain('<svg');
+});
+
+test('the social card offers every platform by its name', () => {
+  const setting = blockInfo('social-card')!.settings.find(
+    (s) => s.name === 'platform'
+  );
+  if (setting?.type !== 'choice') throw new Error('no platform choice');
+  for (const platform of SOCIAL_PLATFORMS) {
+    expect(setting.optionLabels?.[platform], platform).toBe(
+      SOCIAL_PLATFORM_INFO[platform].name
+    );
+  }
 });
