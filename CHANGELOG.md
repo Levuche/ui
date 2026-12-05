@@ -4,7 +4,14 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
-## Unreleased
+## 0.13.0 (2026-12-05)
+
+Fixes and checks found in a review of every block: a social card takes a
+pasted profile link, links, colours, dates, time zones, phone numbers and
+words longer than their field are checked before they're saved, booking,
+ticket and message blocks work on a page that runs no script, a secret
+calendar address is never shown, social icons draw each platform's own
+mark, and FAQ questions can start open.
 
 ### Fixed
 
