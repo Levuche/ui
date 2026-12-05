@@ -788,6 +788,7 @@ export {
   eventbriteTickets,
   googleCalendarEmbed,
   googleCalendarIds,
+  isPrivateCalendarAddress,
   instagramEmbed,
   loomEmbed,
   lumaTickets,

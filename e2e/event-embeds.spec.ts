@@ -14,6 +14,7 @@ import {
   eventbriteTickets,
   googleCalendarEmbed,
   googleCalendarIds,
+  isPrivateCalendarAddress,
   lumaTickets,
   outlookCalendarEmbed,
   ticketsFor,
@@ -267,6 +268,35 @@ test('a calendar waits for the page to load, and for consent', () => {
       createElement(CalendarEmbed, { src: 'javascript:alert(1)', title: 'x' })
     )
   ).toBe('');
+});
+
+test('a secret calendar address is never shown, not even as a link', () => {
+  const secret = [
+    `https://calendar.google.com/calendar/ical/${encodeURIComponent(ID)}/private-0123456789abcdef/basic.ics`,
+    `https://www.google.com/calendar/ical/${ID}/private-abc/basic.ics`,
+    'https://example.com/feeds/3f9a1c7e5b2d4a6c8e0f/classes.ics',
+    'webcal://example.com/classes.ics',
+  ];
+  for (const src of secret) {
+    expect(isPrivateCalendarAddress(src), src).toBe(true);
+    expect(
+      render(createElement(CalendarEmbed, { src, title: 'Classes' })),
+      src
+    ).toBe('');
+  }
+  const open = [
+    `https://calendar.google.com/calendar/ical/${encodeURIComponent(ID)}/public/basic.ics`,
+    `https://calendar.google.com/calendar/embed?src=${encodeURIComponent(ID)}`,
+    'https://outlook.office365.com/owa/calendar/classes@studio.example/60273ad624a54608b36477c210b7237f13787421943746669401/calendar.ics',
+    'https://example.com/calendar',
+  ];
+  for (const src of open) {
+    expect(isPrivateCalendarAddress(src), src).toBe(false);
+    expect(
+      render(createElement(CalendarEmbed, { src, title: 'Classes' })),
+      src
+    ).toContain('href="https://');
+  }
 });
 
 test('Luma tickets wait for the page to run, Eventbrite tickets are a link', () => {

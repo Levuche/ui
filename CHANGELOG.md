@@ -15,11 +15,20 @@ change when it moves to that version.
 - `fitsSetting` checks `link` and `picture` settings as addresses, so a
   component link read with `readComponentLink` drops a `javascript:` link
   or an unsafe picture. Empty still means none.
+- `CalendarEmbed` never shows a calendar's secret address: Google's
+  "Secret address in iCal format" and any other iCal address that isn't a
+  public Google calendar or a published Outlook one. It used to fall back
+  to a plain link, which gave every visitor every event's details.
 - `isSafeColor` refuses colours a page can't use: hex with other than 3, 4,
   6 or 8 digits (`#12345`), and `rgb()`, `hsl()` or `oklch()` with empty,
   missing, extra or out-of-range parts (`rgb(,,,)`, `rgba(0,0,0,-5)`).
 - `fitsSetting` reads a `dateTime` setting as strictly as a page does, with
   the new `isEventTime`: `"1"` and `"2026-02-30"` no longer pass.
+
+### Added
+
+- `isPrivateCalendarAddress`, for the editor to refuse a secret calendar
+  address when it's pasted and at publish.
 
 ### An app must change
 
