@@ -4,7 +4,12 @@ import { useId, useRef, useState, type ReactNode } from 'react';
 import { cn } from '../system/cn';
 import { editable } from '../system/edit';
 import { useOnScreen } from '../system/effects';
-import { motionSeconds, wordRingShape } from '../system/motion';
+import {
+  motionSeconds,
+  noScriptTurnSeconds,
+  wordRingShape,
+} from '../system/motion';
+import { useHydrated } from '../system/locale';
 import { MotionToggle, type MotionToggleLabels } from './motion-toggle';
 import { WORDS_EN } from '../system/words/en';
 import { usePageWords } from '../system/page-words';
@@ -15,8 +20,11 @@ export const WORD_RING_LABELS: WordRingLabels = WORDS_EN.wordRing;
 
 /**
  * Words in a ring that turns slowly around a picture, as CreatorHeader's
- * `wordRing` draws them. It has a pause button, holds still while it's off
- * screen, and doesn't turn for visitors who ask for less motion. Screen
+ * `wordRing` draws them. Once the page runs its script, it turns on with a
+ * pause button and holds still while it's off screen. A page that runs no
+ * script, such as a published creator page, can't pause it, so there the
+ * ring turns once in under five seconds, stops on its first word and shows
+ * no button. It doesn't turn for visitors who ask for less motion. Screen
  * readers hear the words once, in order; the drawn ring is hidden from them.
  */
 export function WordRing({
@@ -49,6 +57,8 @@ export function WordRing({
   const box = useRef<HTMLDivElement>(null);
   const onScreen = useOnScreen(box);
   const [playing, setPlaying] = useState(true);
+  // Until the script runs, nothing can pause the ring, so it stops by itself.
+  const hydrated = useHydrated();
   const shape = wordRingShape(size, words, separator);
   return (
     <div
@@ -66,10 +76,18 @@ export function WordRing({
         viewBox={`0 0 ${shape.size} ${shape.size}`}
         width={shape.size}
         height={shape.size}
-        className="text-site-text absolute inset-0 motion-safe:animate-[levuche-turn_var(--ring-turn)_linear_infinite]"
+        data-turns={hydrated ? 'on' : 'once'}
+        className={cn(
+          'text-site-text absolute inset-0',
+          hydrated
+            ? 'motion-safe:animate-[levuche-turn_var(--ring-turn)_linear_infinite]'
+            : 'motion-safe:animate-[levuche-turn_var(--ring-once)_ease-in-out_1]'
+        )}
         style={{
           ['--ring-turn' as string]: `${motionSeconds(speed, 24)}s`,
-          animationPlayState: playing && onScreen ? undefined : 'paused',
+          ['--ring-once' as string]: `${noScriptTurnSeconds(speed, 24)}s`,
+          animationPlayState:
+            !hydrated || (playing && onScreen) ? undefined : 'paused',
         }}
       >
         <defs>
@@ -95,12 +113,14 @@ export function WordRing({
       <span {...editable(edit)} className="sr-only">
         {words}
       </span>
-      <MotionToggle
-        playing={playing}
-        onToggle={() => setPlaying(!playing)}
-        labels={text}
-        className="bg-site-surface absolute -end-1 -bottom-1 shadow-sm"
-      />
+      {hydrated ? (
+        <MotionToggle
+          playing={playing}
+          onToggle={() => setPlaying(!playing)}
+          labels={text}
+          className="bg-site-surface absolute -end-1 -bottom-1 shadow-sm"
+        />
+      ) : null}
     </div>
   );
 }

@@ -278,6 +278,40 @@ test('a block’s own values are read beside a field inside a group or list', ()
   expect(fitsSetting(words, ['far too long'])).toBe(false);
 });
 
+test('a time zone field takes only a time zone’s name', () => {
+  expect(fieldAt('event-card', 'timeZone')).toMatchObject({ kind: 'timeZone' });
+  expect(fieldAt('local-time', 'timeZone')).toMatchObject({
+    kind: 'timeZone',
+  });
+  const zone = text({ kind: 'timeZone' });
+  expect(textProblem(zone, 'Asia/Kolkata')).toBeNull();
+  expect(textProblem(zone, ' Europe/London ')).toBeNull();
+  expect(textProblem(zone, 'UTC')).toBeNull();
+  expect(textProblem(zone, '')).toBeNull();
+  expect(textProblem(zone, 'Asia/Kolkatta')).toBe('not-a-time-zone');
+  expect(textProblem(zone, 'India')).toBe('not-a-time-zone');
+  expect(textProblem(zone, '+05:30')).toBe('not-a-time-zone');
+  expect(fitsSetting(zone, 'Asia/Kolkatta')).toBe(false);
+  expect(fitsSetting(zone, 'Asia/Kolkata')).toBe(true);
+});
+
+test('every time zone field is marked, and offers names that fit', () => {
+  for (const block of REGISTRY) {
+    for (const [at, field] of walk(block.settings, block.id)) {
+      if (field.name === 'timeZone') {
+        expect(field, at).toMatchObject({ type: 'text', kind: 'timeZone' });
+      }
+    }
+  }
+  const names = ui.timeZoneNames();
+  expect(names).toContain('Asia/Kolkata');
+  expect(names).toContain('UTC');
+  expect([...names].sort()).toEqual([...names]);
+  const zone = text({ kind: 'timeZone' });
+  for (const name of names) expect(textProblem(zone, name), name).toBeNull();
+  expect(settingToJsonSchema(zone).description).toContain('Asia/Kolkata');
+});
+
 test('an agent is told the same limits and kinds', () => {
   const email = settingToJsonSchema(
     fieldAt('save-contact', 'contact', 'email')

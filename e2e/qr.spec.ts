@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { qrEncode, qrSvg } from '../src/organisms/qr-code';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { QrCode, qrEncode, qrLevelFor, qrSvg } from '../src/organisms/qr-code';
 
 /* QR codes: real codes from the block's encoder, checked by their shape. */
 
@@ -45,4 +47,33 @@ test('the SVG keeps a quiet border and escapes its title', () => {
   const svg = qrSvg(m, { title: 'a<b' });
   expect(svg).toContain(`viewBox="0 0 ${m.length + 8} ${m.length + 8}"`);
   expect(svg).toContain('<title>a&#60;b</title>');
+});
+
+test('a link too long for its level drops to one it fits at', () => {
+  const short = 'https://levuche.com/desi-origins';
+  expect(qrLevelFor(short, 'H')).toBe('H');
+  expect(qrLevelFor(short)).toBe('M');
+  // About 1,700 characters: too long for H and Q, fits at M.
+  const long = `https://example.com/?q=${'a'.repeat(1700)}`;
+  expect(qrEncode(long, 'H')).toEqual([]);
+  expect(qrLevelFor(long, 'H')).toBe('M');
+  // Never higher than asked for.
+  expect(qrLevelFor(long, 'L')).toBe('L');
+  // Fits nowhere, or nothing to draw.
+  expect(qrLevelFor('x'.repeat(3000), 'H')).toBeNull();
+  expect(qrLevelFor('', 'M')).toBeNull();
+  // An unknown level reads as M.
+  expect(qrLevelFor(short, 'X' as 'M')).toBe('M');
+});
+
+test('the block still draws a long link, at the level it fits', () => {
+  const long = `https://example.com/?q=${'a'.repeat(1700)}`;
+  const html = renderToStaticMarkup(
+    createElement(QrCode, { value: long, level: 'H' })
+  );
+  expect(html).toContain('src="data:image/svg+xml');
+  const none = renderToStaticMarkup(
+    createElement(QrCode, { value: 'x'.repeat(3000), level: 'H' })
+  );
+  expect(none).not.toContain('data:image/svg+xml');
 });

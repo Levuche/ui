@@ -314,7 +314,7 @@ export function LockedLink({
             {filled(message) ? (
               <div
                 {...editable('message', 'longText')}
-                className="text-site-text-2"
+                className="text-site-text-2 whitespace-pre-line"
               >
                 {message}
               </div>

@@ -84,7 +84,7 @@ export function SectionHeading({
       {filled(detail) ? (
         <p
           {...editable('detail', 'longText')}
-          className="text-site-text-2 m-0 leading-snug"
+          className="text-site-text-2 m-0 leading-snug whitespace-pre-line"
         >
           {detail}
         </p>

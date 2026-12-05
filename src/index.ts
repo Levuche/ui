@@ -91,6 +91,8 @@ export {
   MAX_STRIP_REPEATS,
   MIN_MOTION_SECONDS,
   motionSeconds,
+  NO_SCRIPT_MOTION_SECONDS,
+  noScriptTurnSeconds,
   stripRepeats,
   wordRingShape,
   type WordRingShape,
@@ -496,6 +498,7 @@ export {
 export {
   APP_BADGE_LABELS,
   APP_STORES,
+  isAppStoreLink,
   AppBadges,
   LinkCard,
   LinkChip,
@@ -579,7 +582,12 @@ export {
   timeLeft,
   type CountdownLabels,
 } from './organisms/countdown';
-export { FaqList, Testimonials } from './organisms/trust';
+export {
+  FaqList,
+  Testimonials,
+  faqOpenAtFirst,
+  type FaqItem,
+} from './organisms/trust';
 export {
   QuoteBlock,
   SPACER_MAX_ROWS,
@@ -600,7 +608,12 @@ export {
   type RichLine,
   type RichTextOptions,
 } from './system/rich-text';
-export { ReelGrid, YouTubeVideo, youtubeId } from './organisms/media';
+export {
+  ReelGrid,
+  YouTubeVideo,
+  isShortsLink,
+  youtubeId,
+} from './organisms/media';
 export { ImageGrid } from './organisms/images';
 export {
   LOGO_STRIP_LABELS,
@@ -719,8 +732,10 @@ export {
   type ProgressListLabels,
 } from './organisms/progress';
 export {
+  QR_LEVELS,
   QrCode,
   qrEncode,
+  qrLevelFor,
   qrSvg,
   type QrEncoder,
   type QrLevel,
@@ -958,8 +973,10 @@ export {
   icsFileName,
   icsHref,
   icsText,
+  isEventTime,
   isTimeZone,
   parseEventTime,
+  timeZoneNames,
   utcToZoned,
   zonedToUtc,
   type CalendarEvent,

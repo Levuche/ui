@@ -92,7 +92,20 @@ export function youtubeId(input: string): string | null {
           : null;
   }
   return id && ID.test(id) ? id : null;
-} /**
+}
+
+/** True for a YouTube Shorts address (youtube.com/shorts/…). */
+export function isShortsLink(input: string): boolean {
+  try {
+    const url = new URL(input.trim());
+    const host = url.hostname.replace(/^(www|m)\./, '');
+    return host === 'youtube.com' && url.pathname.split('/')[1] === 'shorts';
+  } catch {
+    return false;
+  }
+}
+
+/**
  * A YouTube video on the creator's page. It shows the video's picture and a
  * play button first, and loads YouTube (in its privacy-enhanced mode) only
  * when the visitor presses play, so the page stays fast and sets no YouTube
@@ -116,7 +129,7 @@ export function YouTubeVideo({
   title: string;
   /** A picture to show before play; defaults to YouTube's own. */
   poster?: ImageSrc | null;
-  /** True for a Short (9:16). */
+  /** True for a Short (9:16). A Shorts link is upright without it. */
   vertical?: boolean;
   /** Start this many seconds in. */
   start?: number;
@@ -132,9 +145,11 @@ export function YouTubeVideo({
 }) {
   const id = youtubeId(video);
   if (!id) return null;
+  // A Shorts link is upright however the toggle was left.
+  const upright = vertical || isShortsLink(video);
   const from = start && start > 0 ? `&start=${Math.floor(start)}` : '';
   // The video on YouTube itself, for a page that runs no script.
-  const watch = vertical
+  const watch = upright
     ? `https://www.youtube.com/shorts/${id}`
     : `https://www.youtube.com/watch?v=${id}${start && start > 0 ? `&t=${Math.floor(start)}` : ''}`;
   return (
@@ -150,7 +165,7 @@ export function YouTubeVideo({
               ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg`
               : poster
           }
-          ratio={vertical ? 'vertical' : 'video'}
+          ratio={upright ? 'vertical' : 'video'}
           href={watch}
           consent={consent}
           site={OUTSIDE_SERVICES.youtube.name}

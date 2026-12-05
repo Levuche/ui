@@ -182,7 +182,7 @@ export function Timeline({
             {item.detail ? (
               <p
                 {...editable(editPath('items', n, 'detail'), 'longText')}
-                className="text-site-text-2 m-0 mt-1"
+                className="text-site-text-2 m-0 mt-1 whitespace-pre-line"
               >
                 {item.detail}
               </p>
@@ -375,7 +375,12 @@ export function MapCard({
       {filled(address) ? (
         <address className="text-site-text-2 flex gap-2 not-italic">
           <MapPinIcon size={18} className="mt-0.5 flex-none" />
-          <span {...editable('address', 'longText')}>{address}</span>
+          <span
+            {...editable('address', 'longText')}
+            className="whitespace-pre-line"
+          >
+            {address}
+          </span>
         </address>
       ) : null}
       {hours?.length ? (

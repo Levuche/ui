@@ -86,7 +86,7 @@ export function PackRow({
         {filled(detail) ? (
           <span
             {...editable('detail', 'longText')}
-            className="text-site-text-2 text-sm"
+            className="text-site-text-2 text-sm whitespace-pre-line"
           >
             {detail}
           </span>
@@ -233,7 +233,12 @@ export function PackCheckout({
           required
           className="accent-site-button m-0 size-5.5 flex-none"
         />
-        <span {...editable('consent', 'longText')}>{consent}</span>
+        <span
+          {...editable('consent', 'longText')}
+          className="whitespace-pre-line"
+        >
+          {consent}
+        </span>
       </label>
       <BuyButton
         type="submit"
@@ -589,7 +594,7 @@ export function CreditPack({
       {filled(detail) ? (
         <p
           {...editable('detail', 'longText')}
-          className="text-site-text-2 m-0 text-sm"
+          className="text-site-text-2 m-0 text-sm whitespace-pre-line"
         >
           {detail}
         </p>

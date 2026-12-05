@@ -167,7 +167,7 @@ test('a published Outlook calendar is rebuilt from its parts', () => {
   }
 });
 
-test('Luma tickets come from the embed link or the event id', () => {
+test('Luma tickets come from the embed link, the event’s page or its id', () => {
   expect(lumaTickets('evt-AbC123xyz')).toEqual({
     service: 'luma',
     src: 'https://luma.com/embed/event/evt-AbC123xyz/simple',
@@ -178,8 +178,22 @@ test('Luma tickets come from the embed link or the event id', () => {
       'https://lu.ma/embed/event/evt-AbC123xyz/simple?tt=ttyp-Zz99yy88&utm_source=x'
     )?.src
   ).toBe('https://luma.com/embed/event/evt-AbC123xyz/simple?tt=ttyp-Zz99yy88');
+  // The event's page with its id in it (ui#142).
+  for (const page of [
+    'https://luma.com/event/evt-AbC123xyz',
+    'https://lu.ma/event/evt-AbC123xyz?utm_source=x',
+    'https://www.luma.com/event/evt-AbC123xyz/',
+  ]) {
+    expect(lumaTickets(page), page).toEqual(lumaTickets('evt-AbC123xyz'));
+  }
+  expect(
+    lumaTickets('https://luma.com/event/evt-AbC123xyz?tt=ttyp-Zz99yy88')?.src
+  ).toBe('https://luma.com/embed/event/evt-AbC123xyz/simple?tt=ttyp-Zz99yy88');
   for (const link of [
     'https://luma.com/my-launch', // the public page carries no id
+    'https://luma.com/event/evt-AbC123xyz/manage',
+    'https://luma.com/event/not-an-event',
+    'https://luma.com/user/evt-AbC123xyz',
     'https://luma.com.evil.test/embed/event/evt-AbC123xyz/simple',
     'https://luma.com/embed/event/evt-AbC123xyz/simple?tt=%22%3E',
     'https://luma.com/embed/calendar/cal-AbC123xyz/events',
@@ -197,7 +211,7 @@ test('Eventbrite events open on Eventbrite, never in a frame', () => {
     )
   ).toEqual({
     service: 'eventbrite',
-    href: 'https://www.eventbrite.com/e/summer-workshop-tickets-123456789012',
+    href: 'https://www.eventbrite.com/e/summer-workshop-tickets-123456789012?aff=x',
   });
   expect(
     eventbriteTickets('https://www.eventbrite.co.uk/e/123456789012')?.href
@@ -211,6 +225,49 @@ test('Eventbrite events open on Eventbrite, never in a frame', () => {
     expect(eventbriteTickets(link), link).toBeNull();
   }
   expect(ticketsFor('https://example.com/tickets')).toBeNull();
+});
+
+test("a ticket link keeps the creator's discount code and affiliate tag", () => {
+  expect(
+    ticketsFor(
+      'https://www.eventbrite.com/e/summer-workshop-tickets-123456789012?discount=EARLYBIRD'
+    )?.href
+  ).toBe(
+    'https://www.eventbrite.com/e/summer-workshop-tickets-123456789012?discount=EARLYBIRD'
+  );
+  expect(
+    ticketsFor(
+      'https://www.eventbrite.com/e/summer-workshop-tickets-123456789012?discount=EARLY&aff=newsletter&utm_source=ig&fbclid=abc#tickets'
+    )?.href
+  ).toBe(
+    'https://www.eventbrite.com/e/summer-workshop-tickets-123456789012?discount=EARLY&aff=newsletter'
+  );
+  // Only share tracking: no query left.
+  expect(
+    ticketsFor(
+      'https://www.eventbrite.com/e/summer-workshop-tickets-123456789012?utm_campaign=x&gclid=y'
+    )?.href
+  ).toBe('https://www.eventbrite.com/e/summer-workshop-tickets-123456789012');
+  // Each part is re-encoded, so a value can't break out of the link.
+  const odd = ticketsFor(
+    'https://www.eventbrite.com/e/123456789012?discount=%22%3E%3Cb%3E'
+  )?.href;
+  expect(odd).toBe(
+    'https://www.eventbrite.com/e/123456789012?discount=%22%3E%3Cb%3E'
+  );
+  expect(odd).not.toMatch(/[<>"]/);
+});
+
+test('the button on a live page carries the discount code', () => {
+  const html = render(
+    createElement(TicketEmbed, {
+      src: 'https://www.eventbrite.com/e/summer-workshop-tickets-123456789012?discount=EARLYBIRD&utm_source=ig',
+      title: 'Summer workshop',
+    })
+  );
+  expect(html).toContain(
+    'href="https://www.eventbrite.com/e/summer-workshop-tickets-123456789012?discount=EARLYBIRD"'
+  );
 });
 
 test('every calendar and ticket host is a listed service', () => {
