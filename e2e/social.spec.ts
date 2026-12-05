@@ -353,6 +353,12 @@ test('a profile link pasted as the handle keeps just the handle', () => {
   ).toBeNull();
   expect(socialHandleText('x', 'javascript://x.com/%0aalert(1)')).toBeNull();
   expect(cleanUsername('x', 'https://evil.example/levuche')).toBeNull();
+  // A long value is read at once, however it's made.
+  const long = '!.'.repeat(50_000);
+  const started = Date.now();
+  expect(socialHandleText('x', long)).toBe(`@${long.slice(0, 100)}`);
+  expect(cleanUsername('x', long)).toBeNull();
+  expect(Date.now() - started).toBeLessThan(500);
   const html = renderToStaticMarkup(
     createElement(SocialCard, {
       platform: 'x',

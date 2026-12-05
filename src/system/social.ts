@@ -495,9 +495,13 @@ const MASTODON_ACCOUNT =
 /** Starts like an address: a scheme and //, or a host and a path. */
 function looksLikeLink(value: string) {
   const text = value.trim();
-  return (
-    /^[a-z][a-z0-9+.-]*:\/\//i.test(text) || /^[^\s/@]+\.[^\s/]+\//.test(text)
-  );
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(text)) return true;
+  // A host before the first "/", as "x.com/levuche", read without a
+  // pattern that could take long on a long value.
+  const slash = text.indexOf('/');
+  if (slash <= 0) return false;
+  const host = text.slice(0, slash);
+  return host.indexOf('.') > 0 && !/[\s@]/.test(host);
 }
 
 /**
