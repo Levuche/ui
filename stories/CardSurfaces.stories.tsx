@@ -64,8 +64,8 @@ export const EveryFill: Story = {
     await expect(style('gradient', false).backgroundImage).toMatch(
       /linear-gradient/
     );
-    // Light words on a slightly deepened orange.
-    await expect(style('solid').color).toBe('rgb(255, 255, 255)');
+    // Left to choose, the words go dark: they read better on this orange.
+    await expect(style('solid').color).toBe('rgb(20, 18, 28)');
     await expect(style('solid').backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
     await expect(style('outline').borderTopWidth).toBe('2px');
     await expect(style('outline').backgroundColor).toBe('rgba(0, 0, 0, 0)');
