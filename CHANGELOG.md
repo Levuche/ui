@@ -4,7 +4,11 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
-## Unreleased
+## 0.15.0 (2026-12-05)
+
+Any section drawn as a card can take its own card style: a solid,
+gradient, soft, outline or glass fill in its own colour, with a shadow in
+that colour, and its words kept readable.
 
 ### Added
 
