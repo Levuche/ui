@@ -24,6 +24,12 @@ change when it moves to that version.
   "Secret address in iCal format" and any other iCal address that isn't a
   public Google calendar or a published Outlook one. It used to fall back
   to a plain link, which gave every visitor every event's details.
+- A YouTube section with a Shorts link is upright, typed or pasted, however
+  its "A Short" toggle was left. `isShortsLink` tells one apart.
+- Tickets take a Luma event's page with its id in it
+  (`luma.com/event/evt-…`), not only its embed link.
+- The YouTube and Tickets help no longer offers a bare id, which the link
+  check refuses; it names the links that work.
 - `BookingEmbed` and `TicketEmbed` are a plain link to the booking or
   ticket page until the page runs script, for either `display`. On a page
   that runs none, as creator pages don't, the pop-up button did nothing and

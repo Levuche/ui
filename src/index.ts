@@ -600,7 +600,12 @@ export {
   type RichLine,
   type RichTextOptions,
 } from './system/rich-text';
-export { ReelGrid, YouTubeVideo, youtubeId } from './organisms/media';
+export {
+  ReelGrid,
+  YouTubeVideo,
+  isShortsLink,
+  youtubeId,
+} from './organisms/media';
 export { ImageGrid } from './organisms/images';
 export {
   LOGO_STRIP_LABELS,

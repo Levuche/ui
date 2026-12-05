@@ -2088,7 +2088,7 @@ export const BLOCKS = [
         required: true,
         main: true,
         slow: true,
-        help: 'Its address or id.',
+        help: 'Its address, as a youtube.com, youtu.be or Shorts link.',
         icon: 'video',
       },
       {
@@ -2110,6 +2110,7 @@ export const BLOCKS = [
         label: 'A Short (9:16)',
         type: 'toggle',
         default: false,
+        help: 'A Shorts link is always upright.',
       },
       {
         name: 'start',
@@ -4470,7 +4471,7 @@ export const BLOCKS = [
         required: true,
         main: true,
         slow: true,
-        help: 'A Luma event’s embed link or evt- id, or an Eventbrite event page. Eventbrite tickets open on Eventbrite.',
+        help: 'A Luma event’s page or embed link with its evt- id in it, or an Eventbrite event page. Eventbrite tickets open on Eventbrite.',
         icon: 'link',
       },
       {
