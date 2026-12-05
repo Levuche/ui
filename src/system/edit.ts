@@ -24,6 +24,14 @@ export const EDIT_ATTR = 'data-edit';
 export const EDIT_KIND_ATTR = 'data-edit-kind';
 
 /**
+ * The words a text box starts with when the setting is unset and the page
+ * shows them filled in: the saving line shows "Save $132" but starts as
+ * "Save {amount}", so typing in place keeps the amount worked out. The
+ * editor's `readValue` comes first.
+ */
+export const EDIT_START_ATTR = 'data-edit-start';
+
+/**
  * Set by the app on each block's outermost element (every block passes
  * data-* props through), so an edit says which block it's for:
  *

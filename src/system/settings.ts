@@ -1036,13 +1036,18 @@ export function productFields(
   return found;
 }
 
-/** The "Save {amount}" line beside an old price. */
+/**
+ * The line beside an old price. Left out, the page's "Save {amount}"; a
+ * template otherwise (see savingLine in saving.ts). The help says plainly
+ * that the amount is worked out, after an agent sent "$132" here believing
+ * "Save" would be added (B3, 5 Dec 2026).
+ */
 export const SAVE_LABEL_SETTING = {
   name: 'saveLabel',
   label: 'Saving line',
   type: 'text',
   maxLength: TEXT_LIMITS.label,
-  help: 'Shown with the old price, as "Save {amount}".',
+  help: 'Beside the old price. Left empty, it shows "Save" and the amount worked out from the two prices. To word it yourself, put {amount} where the amount goes, or {percent} for the percent off ("{percent}% off"). Words without either show as written.',
 } as const satisfies SettingField;
 
 /** Picture shapes (ThumbRatio). */

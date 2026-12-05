@@ -126,7 +126,14 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
     settings beside a product get `fromProduct: '<product field>'` and the
     block passes `locked` to `Price`, so edit mode marks them as the
     product (`setting`), not text. No fee or price is worked out in ui:
-    `SaleSplit` shows kit's `feeSplit` output.
+    `SaleSplit` shows kit's `feeSplit` output. The one sum ui does is the
+    saving beside an old price: `src/system/saving.ts` (`savingLine`,
+    `priceSaving`, `percentSaving`). A block showing an old price passes
+    `saveLabel` to `Price` and never words the saving itself. The label is
+    a template (`{amount}`, `{percent}`); left out it's the page's
+    "Save {amount}", and words with neither show as written, so labels
+    already saved keep their look (B3, 5 Dec 2026: an agent read the old
+    help as "Save" being added and sent `$132`).
 15. Forms: `status` idle/sending/sent/error, disabled button with spinner
     while sending, result announced.
 16. Mark every creator-set visible part with `editable(path, kind)`.

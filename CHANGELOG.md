@@ -4,6 +4,28 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## Unreleased
+
+### Fixed
+
+- The saving line beside an old price (`saveLabel`) says plainly what it
+  takes. Left empty it shows "Save" and the amount worked out from the two
+  prices, as before; set, it's a template with `{amount}` where the amount
+  goes. An agent sent `$132` believing "Save" would be added, and the card
+  showed only "$132". Labels already set show exactly as they did.
+- Typing the saving line in place starts from its template ("Save
+  {amount}"), not the words shown ("Save $132"), so an edit keeps the
+  amount worked out. `EditMode` starts a box from a part's
+  `data-edit-start` (`EDIT_START_ATTR`) when `readValue` gives nothing.
+
+### Added
+
+- `{percent}` in a saving line, the whole percent off the old price, as
+  `{percent}% off`. Left out when it's under 1%.
+- `savingLine`, `percentSaving` and `SAVING_FILLS` (in
+  `src/system/saving.ts`, with `priceSaving` and `yearlySaving`), so any
+  block or app that shows an old price words its saving the same way.
+
 ## 0.13.0 (2026-12-05)
 
 Fixes and checks found in a review of every block: a social card takes a
