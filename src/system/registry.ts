@@ -1050,6 +1050,7 @@ export const BLOCKS = [
             label: 'The app in the store',
             type: 'link',
             required: true,
+            help: 'Its page on apps.apple.com for the App Store, or play.google.com for Google Play.',
           },
           {
             name: 'badge',

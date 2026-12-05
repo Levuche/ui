@@ -24,6 +24,13 @@ change when it moves to that version.
   "Secret address in iCal format" and any other iCal address that isn't a
   public Google calendar or a published Outlook one. It used to fall back
   to a plain link, which gave every visitor every event's details.
+- A QR code whose link is too long for its level is drawn at the highest
+  lower level it fits, instead of not at all. New `qrLevelFor` says which
+  level that is, or null when the link fits at none, for an editor's
+  "Needs a fix". `QR_LEVELS` lists the levels.
+- An app badge's link must be the app's page in its own store:
+  apps.apple.com for the App Store, play.google.com for Google Play. A badge
+  that would open anywhere else is left out. New `isAppStoreLink`.
 - The profile heading keeps a space between the name and the badge, so
   screen readers and search results read "Ananya Rao RYT-500", not
   "Ananya RaoRYT-500". Nothing moves on the page.
@@ -113,6 +120,8 @@ change when it moves to that version.
   Check saved pages with `fitsSetting` before publishing.
 - Drop a saved `hideFromSource: true` from Message button sections before
   publishing, or their button stays dead on the live page.
+- App badges whose link isn't on their store no longer show. Check them
+  with `isAppStoreLink` and show the creator what to fix.
 - To show a platform's own mark in social icons, leave out `icon` instead of
   passing a general one (a camera for Instagram, a globe for the rest). An
   `icon` you pass still wins.

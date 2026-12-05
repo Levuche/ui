@@ -4,6 +4,8 @@ import { renderToString } from 'react-dom/server';
 import {
   APP_BADGE_LABELS,
   AppBadges,
+  isAppStoreLink,
+  type AppStoreName,
   BLOCKS,
   BLOCK_SIZES,
   LinkCard,
@@ -120,7 +122,7 @@ test('a list of chips sits four to a row, square tiles two', () => {
   expect(list('row')).not.toContain('grid-cols-');
 });
 
-test('app badges name their store, and an unsafe link shows no link', () => {
+test('app badges name their store, and an unsafe link shows no badge', () => {
   const html = render(
     createElement(AppBadges, {
       apps: [
@@ -132,8 +134,9 @@ test('app badges name their store, and an unsafe link shows no link', () => {
   expect(html).toContain(`aria-label="${APP_BADGE_LABELS.list}"`);
   expect(html).toContain('Download on the');
   expect(html).toContain('href="https://apps.apple.com/app/id0"');
+  // An unsafe link isn't a store page, so its badge is left out.
   expect(html).not.toContain('javascript:');
-  expect(html).toContain('data-unsafe-link');
+  expect(html).not.toContain('data-store="google-play"');
   // The store's own badge picture is named for screen readers.
   const picture = render(
     createElement(AppBadges, {
@@ -148,4 +151,49 @@ test('app badges name their store, and an unsafe link shows no link', () => {
     })
   );
   expect(picture).toContain('alt="Holen bei Google Play"');
+});
+
+test('a store badge needs a link to that store', () => {
+  const good: [AppStoreName, string][] = [
+    ['app-store', 'https://apps.apple.com/us/app/example/id1234567890'],
+    ['app-store', 'https://apps.apple.com/app/id1'],
+    ['google-play', 'https://play.google.com/store/apps/details?id=com.x'],
+    ['google-play', ' https://PLAY.google.com/store/apps/details?id=com.x '],
+  ];
+  for (const [store, href] of good) {
+    expect(isAppStoreLink(store, href), `${store} ${href}`).toBe(true);
+  }
+  const bad: [AppStoreName, string][] = [
+    ['app-store', 'https://play.google.com/store/apps/details?id=com.x'],
+    ['google-play', 'https://apps.apple.com/app/id1'],
+    ['app-store', 'https://example.com/app'],
+    ['app-store', 'http://apps.apple.com/app/id1'],
+    ['app-store', 'https://apps.apple.com.evil.test/app/id1'],
+    ['app-store', 'https://evil.test/apps.apple.com'],
+    ['app-store', 'https://apps.apple.com/'],
+    ['google-play', 'https://user@play.google.com/store/apps'],
+    ['google-play', 'javascript:alert(1)'],
+    ['google-play', ''],
+    ['nope' as AppStoreName, 'https://apps.apple.com/app/id1'],
+  ];
+  for (const [store, href] of bad) {
+    expect(isAppStoreLink(store, href), `${store} ${href}`).toBe(false);
+  }
+  // On the page, a badge that would open elsewhere isn't drawn.
+  const html = render(
+    createElement(AppBadges, {
+      apps: [
+        {
+          store: 'app-store',
+          href: 'https://play.google.com/store/apps/details?id=x',
+        },
+        {
+          store: 'google-play',
+          href: 'https://play.google.com/store/apps/details?id=x',
+        },
+      ],
+    })
+  );
+  expect(html).not.toContain('data-store="app-store"');
+  expect(html).toContain('data-store="google-play"');
 });

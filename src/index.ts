@@ -498,6 +498,7 @@ export {
 export {
   APP_BADGE_LABELS,
   APP_STORES,
+  isAppStoreLink,
   AppBadges,
   LinkCard,
   LinkChip,
@@ -731,8 +732,10 @@ export {
   type ProgressListLabels,
 } from './organisms/progress';
 export {
+  QR_LEVELS,
   QrCode,
   qrEncode,
+  qrLevelFor,
   qrSvg,
   type QrEncoder,
   type QrLevel,
