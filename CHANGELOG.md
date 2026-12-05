@@ -4,6 +4,21 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## Unreleased
+
+### Fixed
+
+- A profile tagline's `*italic*` and `**bold**` marks are drawn, never shown
+  as typed, and "Words to set apart" match with or without those marks in
+  the tagline or in the words. A tagline with no marks draws exactly as
+  before. Addresses in a tagline stay words, as before.
+
+### Added
+
+- `HighlightedText`, `highlightRuns` and `plainWords`: short text with its
+  marks read and words set apart, for any setting that takes "Words to set
+  apart" (the tagline today; headings and card titles can use it next).
+
 ## 0.13.0 (2026-12-05)
 
 Fixes and checks found in a review of every block: a social card takes a

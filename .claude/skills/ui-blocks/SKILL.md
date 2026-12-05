@@ -82,6 +82,13 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
    `### `) are read only with `{ headings: true }`, which only `PolicyPage`
    uses, so `##` typed in a bio stays as typed. A policy's date is read in
    UTC (`policyDate`) so the server and the browser draw the same day.
+   Short text that takes "Words to set apart" (the profile tagline; later
+   headings and card titles) is drawn with `HighlightedText`
+   (`system/highlight.ts`): `**bold**` and `*italic*` are read, links are
+   not, and the words match the text's plain words, with or without marks.
+   Text with no marks draws as the plain string, so pages stay the same.
+   `plainWords` gives the same text without marks for anything that can't
+   draw them (a shared link's description).
 5. `'use client'` only for state or effects. Client blocks that load
    another site, open a pop-up or play check `usePreviewMode()` and don't.
 6. Titles are headings: `h3` by default, `headingAs` in `appOnly`; nested
