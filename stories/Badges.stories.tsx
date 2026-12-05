@@ -106,8 +106,11 @@ export const StylesAndColours: Story = {
     const solid = canvasElement.querySelector<HTMLElement>(
       '[data-badge="solid"][data-badge-own]'
     )!;
-    // White words on the green, deepened just enough to read.
-    await expect(getComputedStyle(solid).color).toBe('rgb(255, 255, 255)');
+    // Words in the ink worked out for this green, not the page's.
+    await expect(solid.style.getPropertyValue('--badge-ink')).not.toBe('');
+    await expect(getComputedStyle(solid).color).not.toBe(
+      getComputedStyle(solid).backgroundColor
+    );
     const outline = canvasElement.querySelector<HTMLElement>(
       '[data-badge="outline"]'
     )!;
@@ -182,7 +185,7 @@ export const RightToLeft: Story = {
   },
 };
 
-/** Past its date: gone from the page, faded in the editor. */
+/** Past its date: gone from the page, struck through in the editor. */
 export const PastItsDate: Story = {
   render: () => (
     <div className="flex flex-col gap-4">
@@ -200,8 +203,12 @@ export const PastItsDate: Story = {
     const live = canvasElement.querySelector('[data-testid="live"]')!;
     await expect(live.querySelector('[data-badge]')).toBeNull();
     const editor = canvasElement.querySelector('[data-testid="editor"]')!;
-    const faded = editor.querySelector<HTMLElement>('[data-badge-ended]')!;
-    await expect(faded).not.toBeNull();
-    await expect(Number(getComputedStyle(faded).opacity)).toBeLessThan(1);
+    const ended = editor.querySelector<HTMLElement>('[data-badge-ended]')!;
+    await expect(ended).not.toBeNull();
+    // Struck through, not faded, so it still reads.
+    await expect(getComputedStyle(ended).textDecorationLine).toBe(
+      'line-through'
+    );
+    await expect(getComputedStyle(ended).opacity).toBe('1');
   },
 };

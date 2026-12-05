@@ -28,7 +28,7 @@ change when it moves to that version.
   read it first; a filled badge in its own colour gets words that reach
   4.5:1, and a section that clips its picture stops clipping for a badge
   across its edge. A badge with a date also checks the visitor's clock, so
-  a cached page hides it on time; the editor still shows it, faded. Pinning
+  a cached page hides it on time; the editor still shows it, struck through. Pinning
   is a shared placement (`placementProps`, `PLACE_ANCHORS`,
   `PLACE_OVERLAPS`, with a `round` option for a dot on a round picture)
   that other parts can reuse. Also `SectionBadge`, `cleanBadge`,

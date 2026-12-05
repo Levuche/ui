@@ -609,10 +609,14 @@
 .p-0 > [data-badge]:not([data-place]) {
   margin: var(--block-pad) var(--block-pad) 0;
 }
-/* Its date has passed: hidden on the page, faded in the editor. */
+/*
+ * Its date has passed: hidden on the page, struck through in the editor.
+ * Not faded, so its words still read at 4.5:1.
+ */
 [data-badge-ended] {
-  opacity: 0.55;
   text-decoration: line-through;
+  outline: 2px dashed currentColor;
+  outline-offset: 2px;
 }
 /*
  * A section that clips what's inside it (a card with a full-width picture)

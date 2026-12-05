@@ -256,7 +256,8 @@ writes `data-badge-place`; `edge` un-clips featured-link (and any
 rounded at its corners. `until`: Block works out once whether it has
 passed (`Date.now()` in render, with an eslint reason) and the client
 `BadgeClock` rechecks in the browser, so cached pages hide it; the editor
-(`PreviewMode`) keeps an ended badge, faded (`data-badge-ended`). The
+(`PreviewMode`) keeps an ended badge, struck through but not faded so axe passes
+(`data-badge-ended`). The
 badge parts live in atoms because Block (an atom) draws them.
 
 The `stars` pattern (#3) is a drawing (an SVG data URI in `--stars`), and a

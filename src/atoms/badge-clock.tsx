@@ -13,7 +13,7 @@ const LONGEST_WAIT = 2 ** 31 - 1;
  * server and the first render in the browser agree on `ended`, worked out
  * where the page was drawn; the browser then checks its own clock, and
  * again at the moment the date passes. In the page editor an ended badge
- * still shows, faded, so the creator can see and change it.
+ * still shows, struck through, so the creator can see and change it.
  */
 export function BadgeClock({
   badge,

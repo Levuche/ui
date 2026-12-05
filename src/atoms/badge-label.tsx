@@ -10,7 +10,7 @@ export function BadgeLabel({
   ended,
 }: {
   badge: CleanBadge;
-  /** Its date has passed: only the editor still shows it, faded. */
+  /** Its date has passed: only the editor still shows it, struck through. */
   ended?: boolean;
 }) {
   const { style, ...attributes } = badgeProps(badge);

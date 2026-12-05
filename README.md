@@ -286,8 +286,8 @@ after which it hides itself (a date alone keeps it up all that day, UTC).
 
 `<Block>` draws it, first inside the section so it's read first. A filled
 badge in its own colour has its words kept readable, and a badge whose
-date has passed is gone from the page but still shown, faded, in the
-editor. Pinning uses `placementProps` (`src/system/placement.ts`), which
+date has passed is gone from the page but still shown, struck through, in
+the editor. Pinning uses `placementProps` (`src/system/placement.ts`), which
 any part can use for something small on a corner or edge, `round` for a
 round picture.
 

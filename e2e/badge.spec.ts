@@ -238,7 +238,7 @@ test('a badge hides itself after its date, but the editor still shows it', () =>
   expect(live(before)).toContain('Last 3 days');
   expect(live(before)).not.toContain('data-badge-ended');
   expect(live(after)).toBe('');
-  // In the editor's preview it stays, faded, so the creator can change it.
+  // In the editor's preview it stays, struck through, so the creator can change it.
   const editor = renderToString(
     createElement(
       PreviewContext,
