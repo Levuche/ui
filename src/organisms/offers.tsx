@@ -3,10 +3,12 @@ import { Block, type BlockRootProps } from '../atoms/block';
 import type { SiteButtonVariant } from '../atoms/button';
 import { ClockIcon } from '../atoms/icons';
 import { Badge, Ribbon } from '../atoms/text';
+import { cleanCardMedia, type CardMedia } from '../system/card-media';
 import { cn } from '../system/cn';
 import { editable, type EditPaths } from '../system/edit';
 import type { LinkBehavior } from '../system/href';
 import type { FormStatus } from '../system/state';
+import { MediaBeside } from '../molecules/card-media';
 import { CheckList } from '../molecules/check-list';
 import {
   EMAIL_FORM_LABELS,
@@ -49,6 +51,7 @@ export function BookingCard({
   buttonLabel: buttonLabelProp,
   buttonVariant = 'solid',
   image,
+  media,
   headingAs = 'h3',
   newTab,
   sponsored,
@@ -68,20 +71,29 @@ export function BookingCard({
     buttonLabel?: string;
     buttonVariant?: SiteButtonVariant;
     image?: ImageSrc | null;
+    /**
+     * A picture, icon, photo, stack or fan beside the title, in place of
+     * `image` (see card-media.ts).
+     */
+    media?: CardMedia;
     headingAs?: HeadingTag;
   }) {
   const own = usePageWords('props');
   const buttonLabel =
     buttonLabelProp === undefined ? own.bookCall : buttonLabelProp;
+  const shownMedia = cleanCardMedia(media);
+  const head = (
+    <ItemHead
+      title={title}
+      detail={detail}
+      image={shownMedia ? undefined : image}
+      headingAs={headingAs}
+      edit={{ title: 'title', detail: 'detail', image: 'image' }}
+    />
+  );
   return (
     <Block as="article" name="booking-card" {...root}>
-      <ItemHead
-        title={title}
-        detail={detail}
-        image={image}
-        headingAs={headingAs}
-        edit={{ title: 'title', detail: 'detail', image: 'image' }}
-      />
+      {shownMedia ? <MediaBeside media={shownMedia}>{head}</MediaBeside> : head}
       <p className="m-0 flex items-center justify-between gap-3 text-sm">
         <span className="text-site-text-2 inline-flex items-center gap-1.5">
           <ClockIcon size={16} />
@@ -134,6 +146,8 @@ type MembershipCardProps = BlockRootProps &
     featuredLabel?: string;
     /** A small tilted label over the top corner, such as "Best value". */
     ribbon?: ReactNode;
+    /** A picture, icon, photo, stack or fan beside the tier's name and price (see card-media.ts). */
+    media?: CardMedia;
     headingAs?: HeadingTag | SubHeadingTag;
   };
 
@@ -189,6 +203,7 @@ export function MembershipTier({
   featured = false,
   featuredLabel,
   ribbon,
+  media,
   headingAs: Heading = 'h3',
   newTab,
   sponsored,
@@ -201,20 +216,9 @@ export function MembershipTier({
   const period = periodProp === undefined ? own.month : periodProp;
   const buttonLabel =
     buttonLabelProp === undefined ? own.join : buttonLabelProp;
-  return (
-    <Block
-      as="article"
-      name="membership-card"
-      {...root}
-      className={cn(
-        'relative border-2',
-        featured ? 'border-site-button' : 'border-transparent',
-        root.className
-      )}
-    >
-      {filled(ribbon) ? (
-        <Ribbon {...editable(edit.ribbon)}>{ribbon}</Ribbon>
-      ) : null}
+  const shownMedia = cleanCardMedia(media);
+  const head = (
+    <>
       <div className="flex items-center justify-between gap-2">
         <Heading
           {...editable(edit.title)}
@@ -244,6 +248,32 @@ export function MembershipTier({
           }}
         />
       </p>
+    </>
+  );
+  return (
+    <Block
+      as="article"
+      name="membership-card"
+      {...root}
+      className={cn(
+        'relative border-2',
+        featured ? 'border-site-button' : 'border-transparent',
+        root.className
+      )}
+    >
+      {filled(ribbon) ? (
+        <Ribbon {...editable(edit.ribbon)}>{ribbon}</Ribbon>
+      ) : null}
+      {shownMedia ? (
+        <MediaBeside
+          media={shownMedia}
+          wordsClassName="gap-block-gap flex min-w-0 flex-1 flex-col"
+        >
+          {head}
+        </MediaBeside>
+      ) : (
+        head
+      )}
       <CheckList items={perks} path={edit.perks} />
       <SellButton
         edit={{ href: edit.href, sell: edit.sell }}

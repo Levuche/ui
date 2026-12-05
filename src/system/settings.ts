@@ -28,6 +28,12 @@ import {
   SURFACE_SHADOWS,
 } from './surface';
 import { CARD_BUTTON_STYLES, MAX_CARD_ACTIONS } from './card-actions';
+import {
+  CARD_MEDIA_PLACES,
+  CARD_MEDIA_SIZES,
+  CARD_MEDIA_TYPES,
+  MAX_CARD_MEDIA_PICTURES,
+} from './card-media';
 import { BADGE_PLACES, BADGE_STYLES, MAX_BADGE_TILT } from './badge';
 import { PLACE_ANCHORS } from './placement';
 import { isEventTime, isTimeZone } from './calendar';
@@ -1210,6 +1216,128 @@ export const CARD_ACTIONS_SETTINGS = [
     ],
   },
 ] as const satisfies readonly SettingField[];
+
+/**
+ * Something to look at beside a card's words (see card-media.ts): a
+ * thumbnail, an icon, a round photo, or up to three pictures stacked or
+ * fanned out, before the words, after them or on top. Shared by every card
+ * that takes it. It keeps the action card's own names and values, so action
+ * cards saved before read the same.
+ */
+export const CARD_MEDIA_SETTING = {
+  name: 'media',
+  label: 'Beside the words',
+  type: 'group',
+  icon: 'picture',
+  help: 'A picture, an icon, a photo, or up to three pictures stacked or fanned out.',
+  fields: [
+    {
+      name: 'type',
+      label: 'Show',
+      type: 'choice',
+      options: CARD_MEDIA_TYPES,
+      optionLabels: {
+        picture: 'A picture',
+        icon: 'An icon',
+        photo: 'A round photo',
+        stack: 'Pictures stacked',
+        covers: 'Pictures fanned out',
+      },
+      help: 'Left unset, a round photo.',
+      control: 'tiles',
+    },
+    {
+      name: 'src',
+      label: 'Picture',
+      type: 'picture',
+      help: 'For a picture or a photo, or a logo in place of an icon’s emoji.',
+    },
+    {
+      name: 'alt',
+      label: 'What the picture shows',
+      type: 'text',
+      maxLength: TEXT_LIMITS.short,
+      help: 'Leave empty when it only repeats the words beside it.',
+    },
+    {
+      name: 'icon',
+      label: 'Emoji',
+      type: 'text',
+      maxLength: TEXT_LIMITS.label,
+      help: 'As "📦". Shown in a tinted tile when there’s no logo picture.',
+      when: { field: 'type', is: ['icon'] },
+    },
+    {
+      name: 'covers',
+      label: 'Pictures',
+      type: 'list',
+      max: MAX_CARD_MEDIA_PICTURES,
+      itemLabel: 'Picture',
+      help: 'Up to three, for pictures stacked or fanned out.',
+      when: { field: 'type', is: ['stack', 'covers'] },
+      fields: [
+        {
+          name: 'src',
+          label: 'Picture',
+          type: 'picture',
+          required: true,
+        },
+        {
+          name: 'alt',
+          label: 'What it shows',
+          type: 'text',
+          maxLength: TEXT_LIMITS.short,
+        },
+      ],
+    },
+    {
+      name: 'name',
+      label: 'Name',
+      type: 'text',
+      maxLength: TEXT_LIMITS.name,
+      icon: 'person',
+      help: 'Its first letters show when there’s no photo.',
+      when: { field: 'type', is: ['photo'] },
+    },
+    {
+      name: 'live',
+      label: 'Live dot',
+      type: 'toggle',
+      help: 'A dot on the photo that says you’re live now.',
+      when: { field: 'type', is: ['photo'] },
+    },
+    {
+      name: 'liveLabel',
+      label: 'What screen readers say for the dot',
+      type: 'text',
+      maxLength: TEXT_LIMITS.label,
+      help: 'Left empty: "Live now", in the page’s language.',
+      when: { field: 'live', is: [true] },
+    },
+    {
+      name: 'place',
+      label: 'Where',
+      type: 'choice',
+      options: CARD_MEDIA_PLACES,
+      optionLabels: {
+        start: 'Before the words',
+        end: 'After the words',
+        top: 'On top',
+      },
+      help: 'Before is the left on an English page. Left unset, after the words on an action card and before them on other cards.',
+      control: 'segments',
+    },
+    {
+      name: 'size',
+      label: 'Size',
+      type: 'choice',
+      options: CARD_MEDIA_SIZES,
+      optionLabels: { sm: 'Small', md: 'Medium', lg: 'Large' },
+      help: 'Left unset, medium.',
+      control: 'segments',
+    },
+  ],
+} as const satisfies SettingField;
 
 /** What a selling block sells, and the words it shows when it can't. */
 export const SELL_SETTINGS = [

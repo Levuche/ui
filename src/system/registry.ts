@@ -36,6 +36,7 @@ import {
   CONSENT_LABELS_SETTING,
   FORM_APP_ONLY,
   CARD_ACTIONS_SETTINGS,
+  CARD_MEDIA_SETTING,
   LINK_BEHAVIOR_SETTINGS,
   LIVE_APP_ONLY,
   LOOK_SETTINGS,
@@ -625,66 +626,7 @@ export const BLOCKS = [
         main: true,
         help: 'Not needed with a product.',
       },
-      {
-        name: 'media',
-        label: 'Beside the title',
-        type: 'group',
-        fields: [
-          {
-            name: 'type',
-            label: 'Show',
-            type: 'choice',
-            options: ['picture', 'covers', 'photo'],
-            optionLabels: {
-              picture: 'A picture',
-              covers: 'Covers fanned out',
-              photo: 'Your photo',
-            },
-          },
-          { name: 'src', label: 'Picture', type: 'picture' },
-          {
-            name: 'alt',
-            label: 'What the picture shows',
-            type: 'text',
-            maxLength: TEXT_LIMITS.short,
-          },
-          {
-            name: 'covers',
-            label: 'Covers',
-            type: 'list',
-            max: 3,
-            itemLabel: 'Cover',
-            fields: [
-              {
-                name: 'src',
-                label: 'Picture',
-                type: 'picture',
-                required: true,
-              },
-              {
-                name: 'alt',
-                label: 'What it shows',
-                type: 'text',
-                maxLength: TEXT_LIMITS.short,
-              },
-            ],
-          },
-          {
-            name: 'name',
-            label: 'Your name',
-            type: 'text',
-            maxLength: TEXT_LIMITS.name,
-            icon: 'person',
-          },
-          { name: 'live', label: 'Live dot', type: 'toggle' },
-          {
-            name: 'liveLabel',
-            label: 'What screen readers say for the dot',
-            type: 'text',
-            maxLength: TEXT_LIMITS.label,
-          },
-        ],
-      },
+      CARD_MEDIA_SETTING,
       {
         name: 'ribbon',
         label: 'Ribbon',
@@ -702,7 +644,7 @@ export const BLOCKS = [
       keyboard:
         'Tab reaches the card’s link or button; Enter or Space presses it.',
       screenReader:
-        'The title, the details and the button’s words; a live badge is read as its label.',
+        'The title, the details and the button’s words; pictures beside the title are read by their alt text or skipped, and a live dot is read as its label.',
     },
   },
   {
@@ -754,6 +696,7 @@ export const BLOCKS = [
         optionLabels: RATIO_LABELS,
         default: 'video',
       },
+      CARD_MEDIA_SETTING,
       ...LINK_BEHAVIOR_SETTINGS,
       ...CARD_ACTIONS_SETTINGS,
     ],
@@ -763,7 +706,7 @@ export const BLOCKS = [
       keyboard:
         'Tab reaches the link, then each of its buttons; Enter opens it.',
       screenReader:
-        'One link, read by its title, with the picture’s alt text; its buttons are links read by their words.',
+        'One link, read by its title, with the alt text of its pictures; its buttons are links read by their words.',
     },
   },
   {
@@ -853,6 +796,7 @@ export const BLOCKS = [
         default: true,
         panel: 'style',
       },
+      CARD_MEDIA_SETTING,
       ...LINK_BEHAVIOR_SETTINGS,
       ...CARD_ACTIONS_SETTINGS,
     ],
@@ -862,7 +806,7 @@ export const BLOCKS = [
       keyboard:
         'Tab reaches the card, then each of its buttons; Enter opens it.',
       screenReader:
-        'One link, read by its title and the line under it; its preview picture is read by its alt text or skipped. Its buttons are links read by their words.',
+        'One link, read by its title and the line under it; its pictures are read by their alt text or skipped, and an icon’s emoji is skipped. Its buttons are links read by their words.',
     },
   },
   {
@@ -1619,6 +1563,7 @@ export const BLOCKS = [
         optionLabels: BUTTON_VARIANT_LABELS,
         default: 'solid',
       },
+      CARD_MEDIA_SETTING,
       ...SELL_SETTINGS,
       ...LINK_BEHAVIOR_SETTINGS,
     ],
@@ -1626,7 +1571,8 @@ export const BLOCKS = [
     privacy: LOADS_NOTHING,
     accessibility: {
       keyboard: 'Tab reaches the book button; Enter or Space presses it.',
-      screenReader: 'The session’s name, its length and price, and the button.',
+      screenReader:
+        'The session’s name, its length and price, and the button; a picture beside the name is read by its alt text or skipped.',
     },
   },
   {
@@ -1716,6 +1662,7 @@ export const BLOCKS = [
         maxLength: TEXT_LIMITS.label,
         icon: 'tag',
       },
+      CARD_MEDIA_SETTING,
       ...SELL_SETTINGS,
       ...LINK_BEHAVIOR_SETTINGS,
     ],
@@ -1724,7 +1671,7 @@ export const BLOCKS = [
     accessibility: {
       keyboard: 'Tab reaches the join button; Enter or Space presses it.',
       screenReader:
-        'The tier’s name, its price, what members get as a list, and the button.',
+        'The tier’s name, its price, what members get as a list, and the button; a picture beside the name is read by its alt text or skipped.',
     },
   },
   {
@@ -3548,6 +3495,7 @@ export const BLOCKS = [
         required: true,
         help: '**bold**, *italic*, [words](https://…) for a link, and lines starting with - or 1. for a list. Leave an empty line between paragraphs.',
       },
+      CARD_MEDIA_SETTING,
       ...CARD_ACTIONS_SETTINGS,
     ],
     appOnly: [],
@@ -3555,7 +3503,7 @@ export const BLOCKS = [
     accessibility: {
       keyboard: 'Nothing to press, besides any links and buttons.',
       screenReader:
-        'Paragraphs, and lists as lists with their item count; bold and italic words read as words, links by their text.',
+        'Paragraphs, and lists as lists with their item count; bold and italic words read as words, links by their text. A picture beside the words is read by its alt text or skipped.',
     },
   },
   {

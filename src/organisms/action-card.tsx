@@ -1,101 +1,23 @@
 import type { ReactNode } from 'react';
-import { Avatar } from '../atoms/avatar';
 import { Block, type BlockRootProps } from '../atoms/block';
 import { ArrowRightIcon } from '../atoms/icons';
 import { Ribbon } from '../atoms/text';
-import { Thumb } from '../atoms/thumb';
+import { MediaBeside } from '../molecules/card-media';
 import { SellButton, type SellProps } from '../molecules/sell-button';
 import type { HeadingTag } from '../molecules/item-head';
+import { cleanCardMedia, type CardMedia } from '../system/card-media';
 import { cn } from '../system/cn';
-import { editable, editPath } from '../system/edit';
+import { editable } from '../system/edit';
 import type { LinkBehavior } from '../system/href';
-import { usePageWords } from '../system/page-words';
 import { sellJson } from '../system/sell';
 import { filled } from '../system/filled';
 
 /**
- * What sits beside an action card's title:
- *
- * - picture: one picture, such as a cover
- * - covers: up to three covers fanned out, for a bundle
- * - photo: the creator's photo, with a dot when they're live
+ * What sits beside an action card's title: the shared card media (see
+ * card-media.ts), which grew out of this card's own picture, covers and
+ * photo. Kept under this name for code that already uses it.
  */
-export type ActionCardMedia =
-  | { type: 'picture'; src: string | null; alt?: string }
-  | { type: 'covers'; covers: { src: string | null; alt?: string }[] }
-  | {
-      type: 'photo';
-      name: string;
-      src?: string | null;
-      /** Shows a dot on the photo, named by `liveLabel`. */
-      live?: boolean;
-      liveLabel?: string;
-    };
-
-const FAN = [
-  'z-0 -rotate-8 rtl:rotate-8 start-0',
-  'z-10 start-5',
-  'z-20 rotate-8 rtl:-rotate-8 start-10',
-];
-
-function Media({ media }: { media: ActionCardMedia }) {
-  const live = usePageWords('liveStatus').live;
-  if (media.type === 'picture') {
-    return (
-      <Thumb
-        src={media.src}
-        alt={media.alt ?? ''}
-        ratio="square"
-        className="size-18 flex-none"
-        marks={editable('media.src', 'picture')}
-      />
-    );
-  }
-  if (media.type === 'covers') {
-    // Saved settings can leave the list out.
-    const covers = (Array.isArray(media.covers) ? media.covers : []).slice(
-      0,
-      3
-    );
-    if (covers.length === 0) return null;
-    return (
-      <span className="relative isolate block h-20 w-24 flex-none">
-        {covers.map((cover, i) => (
-          <Thumb
-            key={i}
-            src={cover.src}
-            alt={cover.alt ?? ''}
-            ratio="portrait"
-            className={cn(
-              'ring-site-surface absolute top-1 w-13 shadow-md ring-2',
-              FAN[covers.length === 1 ? 1 : i]
-            )}
-            marks={editable(editPath('media.covers', i, 'src'), 'picture')}
-          />
-        ))}
-      </span>
-    );
-  }
-  return (
-    <span className="relative block flex-none">
-      <Avatar
-        name={media.name}
-        src={media.src}
-        size={64}
-        marks={editable('media.src', 'picture')}
-      />
-      {media.live ? (
-        <span
-          role="img"
-          aria-label={media.liveLabel ?? live}
-          className="bg-site-button ring-site-surface absolute end-0.5 bottom-0.5 size-4 rounded-full ring-3"
-        >
-          <span className="bg-site-button absolute inset-0 rounded-full motion-safe:animate-[levuche-live-ping_1s_cubic-bezier(0,0,0.2,1)_4]" />
-        </span>
-      ) : null}
-    </span>
-  );
-}
+export type ActionCardMedia = CardMedia;
 
 /**
  * A bold card that leads the eye to one of the creator's main offers: a
@@ -144,6 +66,26 @@ export function ActionCard({
   const selling = Boolean(sellJson(sell));
   // SellButton passes no marks on, so the bar's inside carries them.
   const bar = selling ? editable('sell', 'setting') : editable('href', 'link');
+  // After the words unless the creator picks another side (see card-media.ts).
+  const shownMedia = cleanCardMedia(media);
+  const words = (
+    <>
+      <Heading
+        {...editable('title')}
+        className="text-block-title m-0 font-bold"
+      >
+        {title}
+      </Heading>
+      {filled(detail) ? (
+        <p
+          {...editable('detail', 'longText')}
+          className="text-site-text-2 m-0 whitespace-pre-line"
+        >
+          {detail}
+        </p>
+      ) : null}
+    </>
+  );
   return (
     <Block
       as="article"
@@ -155,25 +97,15 @@ export function ActionCard({
       {filled(ribbon) ? (
         <Ribbon {...editable('ribbon')}>{ribbon}</Ribbon>
       ) : null}
-      <div className="flex items-center gap-4">
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <Heading
-            {...editable('title')}
-            className="text-block-title m-0 font-bold"
-          >
-            {title}
-          </Heading>
-          {filled(detail) ? (
-            <p
-              {...editable('detail', 'longText')}
-              className="text-site-text-2 m-0 whitespace-pre-line"
-            >
-              {detail}
-            </p>
-          ) : null}
+      {shownMedia ? (
+        <MediaBeside media={shownMedia} usual="end">
+          {words}
+        </MediaBeside>
+      ) : (
+        <div className="flex items-center gap-4">
+          <div className="flex min-w-0 flex-1 flex-col gap-1">{words}</div>
         </div>
-        {media ? <Media media={media} /> : null}
-      </div>
+      )}
       <SellButton
         edit={{ href: 'href', sell: 'sell' }}
         href={href}

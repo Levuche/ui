@@ -260,6 +260,26 @@ passed (`Date.now()` in render, with an eslint reason) and the client
 (`data-badge-ended`). The
 badge parts live in atoms because Block (an atom) draws them.
 
+Card media (`media`, `src/system/card-media.ts`, C4 of the clone test, 5
+Dec 2026): a block setting like card buttons, since each card places it.
+One shared group `CARD_MEDIA_SETTING` in action-card, featured-link,
+link-card, booking-card, membership-card and text-block, drawn by
+`CardMediaView` and placed by `MediaBeside` (molecules/card-media.tsx). It
+is the action card's old `media` group grown: same names and values, a
+left-out `type` is a photo, medium is the old size, and `data-card-media`
+is written only when `place` is set, so old action cards are byte for byte
+the same. A card draws `MediaBeside` only when `cleanCardMedia` gives
+something, so a card without media keeps its HTML (`e2e/card-media.spec.ts`
+checks junk too). Everything is spans and imgs, so a link card and a
+featured link hold it inside their link (`as="span"`); LinkTile takes it as
+`beside`/`besidePlace` (its anchor props already have `media`) and drops
+the preview picture and mark for it. `cleanCardMedia` drops any picture
+`safeImageSource` refuses. `top` centres or ends with a `text-center` or
+`text-end` card (tokens.css). To give another card media, spread the
+setting into its registry entry, take `media?: CardMedia`, wrap its words
+in `MediaBeside` when `cleanCardMedia(media)` isn't null, and add its id to
+`CARDS` in the spec.
+
 The `stars` pattern (#3) is a drawing (an SVG data URI in `--stars`), and a
 drawing can't take a theme colour, so it's a mask over a `::before` layer
 filled with the ink (`--block-ink` / `--page-ink`), at `z-index: -1` in an

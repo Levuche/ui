@@ -5,7 +5,9 @@ import { GlobeIcon } from '../atoms/icons';
 import { SiteLink } from '../atoms/link';
 import { Thumb, type ThumbRatio } from '../atoms/thumb';
 import { CardActions } from '../molecules/card-actions';
+import { MediaBeside } from '../molecules/card-media';
 import { cardActions, type CardAction } from '../system/card-actions';
+import { cleanCardMedia, type CardMedia } from '../system/card-media';
 import { cn } from '../system/cn';
 import { editable, editPath, editPaths } from '../system/edit';
 import type { LinkBehavior } from '../system/href';
@@ -144,6 +146,7 @@ export function FeaturedLink({
   imageAlt = '',
   ratio = 'video',
   actions,
+  media,
   newTab,
   sponsored,
   nofollow,
@@ -159,10 +162,28 @@ export function FeaturedLink({
     ratio?: ThumbRatio;
     /** Up to two buttons under the title (see card-actions.ts). */
     actions?: CardAction[];
+    /** A picture, icon, photo, stack or fan beside the title (see card-media.ts). */
+    media?: CardMedia;
   }) {
   // The buttons sit beside the card's link, not in it (a link can't hold
   // links), so the words above them lose their bottom padding.
   const withActions = cardActions(actions).length > 0;
+  const shownMedia = cleanCardMedia(media);
+  const words = (
+    <>
+      <span {...editable('title')} className="font-semibold">
+        {title}
+      </span>
+      {filled(detail) ? (
+        <span
+          {...editable('detail', 'longText')}
+          className="text-site-text-2 text-sm whitespace-pre-line"
+        >
+          {detail}
+        </span>
+      ) : null}
+    </>
+  );
   return (
     <Block
       name="featured-link"
@@ -187,21 +208,25 @@ export function FeaturedLink({
           className="w-full rounded-none"
           marks={editable('image', 'picture')}
         />
-        <span
-          className={cn('p-block flex flex-col gap-0.5', withActions && 'pb-0')}
-        >
-          <span {...editable('title')} className="font-semibold">
-            {title}
+        {shownMedia ? (
+          <MediaBeside
+            media={shownMedia}
+            as="span"
+            className={cn('p-block', withActions && 'pb-0')}
+            wordsClassName="flex min-w-0 flex-1 flex-col gap-0.5"
+          >
+            {words}
+          </MediaBeside>
+        ) : (
+          <span
+            className={cn(
+              'p-block flex flex-col gap-0.5',
+              withActions && 'pb-0'
+            )}
+          >
+            {words}
           </span>
-          {filled(detail) ? (
-            <span
-              {...editable('detail', 'longText')}
-              className="text-site-text-2 text-sm whitespace-pre-line"
-            >
-              {detail}
-            </span>
-          ) : null}
-        </span>
+        )}
       </SiteLink>
       <CardActions actions={actions} className="px-block pb-block" />
     </Block>
