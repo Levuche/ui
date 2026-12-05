@@ -332,6 +332,7 @@ export {
   productFields,
   settingDefaults,
   settingIcon,
+  settingShown,
   textProblem,
   type TextKind,
   type TextProblem,

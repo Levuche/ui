@@ -140,7 +140,11 @@ type SettingBase = {
   label: string;
   /** A line under the field, when the label needs it. */
   help?: string;
-  /** The block needs it: the editor asks for it before the block shows. */
+  /**
+   * The block needs it: the editor asks for it before the block shows. A
+   * required field its `when` hides isn't asked for (see settingShown), as a
+   * picture's description once it's marked only decoration.
+   */
   required?: boolean;
   /**
    * Changing it makes a network call (a link that loads a preview, a name
@@ -159,7 +163,8 @@ type SettingBase = {
    * Hints for people's editors only (Levuche/app#173). settingsToJsonSchema
    * doesn't write them, so an agent is told the same; fitsSetting,
    * settingDefaults and component links ignore them. Left out, the app
-   * decides from the field's type.
+   * decides from the field's type. One counts beyond the panel: a required
+   * field its `when` hides isn't asked for (settingShown).
    */
   /** The tab of an editor's panel it goes in. */
   panel?: SettingPanel;
@@ -567,6 +572,32 @@ export function fitsSetting(
     case 'product':
       return isRecord(value);
   }
+}
+
+/** Blank: nothing, only spaces, or an empty list. */
+const isBlank = (value: unknown) =>
+  value === undefined ||
+  value === null ||
+  (typeof value === 'string' && value.trim() === '') ||
+  (Array.isArray(value) && value.length === 0);
+
+/**
+ * Whether a field shows, by its `when`: always without one. `beside` is the
+ * values of the fields beside it (with their defaults), and `parent` those
+ * beside its group or list, for a `when` that names `../name`. A required
+ * field that doesn't show isn't asked for.
+ */
+export function settingShown(
+  field: Pick<SettingField, 'when'>,
+  beside: Readonly<Record<string, unknown>>,
+  parent?: Readonly<Record<string, unknown>>
+): boolean {
+  const when = field.when;
+  if (!when) return true;
+  const up = when.field.startsWith('../');
+  const value = up ? parent?.[when.field.slice(3)] : beside[when.field];
+  if (when.filled) return !isBlank(value);
+  return (when.is ?? []).includes(value as ChoiceValue);
 }
 
 /** The fields' defaults by name, for a new block. Fields with none are left out. */
