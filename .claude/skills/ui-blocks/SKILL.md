@@ -200,6 +200,25 @@ mix the same way and suggest the strongest one that reads, so
 `fixBackground` / `fixPageBackground` soften a gradient through the accent
 rather than leave it unreadable.
 
+Card surface (`BlockLook.surface`, `src/system/surface.ts`, C1 of the Gui
+Paulino clone test, 5 Dec 2026): one shared group on every block, not a
+field per block: `fill` (solid, gradient, soft, outline, glass), `color`,
+`color2`, `angle`, `ink` (auto, light, dark) and `shadow` (in the card's
+colour). It's the slot later card-wide groups (buttons, badges, media)
+build on: its colour becomes `--site-accent`/`--site-button` inside the
+card, so anything drawn in the accent follows it. Colours never reach CSS
+as typed: `surfacePaint` (contrast.ts) works out `#rrggbb` fills whose
+words reach 4.5:1, moving only OKLCH lightness, away from the words, and a
+gradient's own second colour is a deeper shade in that same direction.
+With no own colour, tokens.css builds the same `--surface-*` variables
+from the accent and `--site-on-accent` (the shade uses relative colour
+syntax; a browser without it shows the accent flat). The rules carry
+`[data-tone]` to beat every tone (0,3,0 page rule included); card styles
+(outline, glass) and the inset tone's shadow skip `[data-surface]`, raised
+doesn't. A surface `shadow` sets `data-shadow` and replaces the block's
+Tailwind shadow class. Nothing matches without `data-surface`, so pages
+that don't set it are unchanged (`e2e/surface.spec.ts` checks every block).
+
 The `stars` pattern (#3) is a drawing (an SVG data URI in `--stars`), and a
 drawing can't take a theme colour, so it's a mask over a `::before` layer
 filled with the ink (`--block-ink` / `--page-ink`), at `z-index: -1` in an

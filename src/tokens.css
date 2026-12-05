@@ -280,7 +280,7 @@
  * The inset tone: pressed into the page, a shade off the page's colour with a
  * soft shadow inside its top edge. A block's own shadow replaces it.
  */
-[data-block][data-tone='inset']:not([data-shadow]) {
+[data-block][data-tone='inset']:not([data-shadow], [data-surface]) {
   box-shadow:
     inset 0 2px 6px color-mix(in oklab, var(--site-text) 14%, transparent),
     inset 0 0 0 1px color-mix(in oklab, var(--site-text) 6%, transparent);
@@ -374,6 +374,121 @@
     background-size: 200% 200%;
     animation: levuche-drift 4.8s ease-in-out both;
   }
+}
+/*
+ * A card's own surface (BlockLook.surface, src/system/surface.ts): its fill,
+ * its colour over the page's accent, and a shadow in that colour. surface.ts
+ * writes data-surface and, for a colour of the creator's own,
+ * data-surface-own with --surface-color, --surface-color-2 and --surface-ink,
+ * already worked out so the words can be read. With no colour of its own the
+ * card uses the page's accent and the words on it, and a gradient ends in a
+ * deeper shade of the accent, away from those words (a browser that can't
+ * work it out shows the accent alone).
+ *
+ * The rules carry [data-tone] so they win over every tone's colours, which
+ * they replace. Nothing here matches a block without data-surface, so pages
+ * that don't use it look as they did.
+ */
+[data-block][data-tone][data-surface]:not([data-surface-own]) {
+  --surface-color: var(--site-accent);
+  --surface-ink: var(--site-on-accent);
+  --surface-color-2: color-mix(
+    in oklab,
+    var(--site-accent) 76%,
+    oklch(from var(--site-on-accent) calc(1 - l) 0 0)
+  );
+}
+/* The card's own colour is the accent inside it: buttons, badges, rings. */
+[data-block][data-tone][data-surface-own] {
+  --site-accent: var(--surface-color);
+  --site-on-accent: var(--surface-ink);
+}
+/* Solid and gradient: the colour behind the words, like the accent tone. */
+[data-block][data-tone]:is([data-surface='solid'], [data-surface='gradient']) {
+  --site-surface: var(--surface-color);
+  --site-text: var(--surface-ink);
+  --site-text-2: var(--surface-ink);
+  --site-link: var(--surface-ink);
+  --site-border: color-mix(in oklab, var(--surface-ink) 35%, transparent);
+  --site-surface-2: color-mix(in oklab, var(--surface-ink) 16%, transparent);
+  --site-button: var(--surface-ink);
+  --site-on-button: var(--surface-color);
+  --block-fill: var(--surface-color);
+  background-color: var(--surface-color);
+}
+[data-block][data-surface='gradient']:not([data-background]) {
+  background-image: linear-gradient(
+    var(--surface-angle, 135deg),
+    var(--surface-color),
+    var(--surface-color-2, var(--surface-color))
+  );
+}
+/*
+ * Soft, outline and glass keep the page's own text, which the theme's
+ * checks cover; buttons take the card's colour.
+ */
+[data-block][data-tone]:is(
+    [data-surface='soft'],
+    [data-surface='outline'],
+    [data-surface='glass']
+  ) {
+  --site-text: var(--site-page-text);
+  --site-text-2: var(--site-page-text-2);
+  --site-link: var(--site-page-link);
+  --site-surface-2: color-mix(
+    in oklab,
+    var(--surface-color) 18%,
+    var(--site-page-surface)
+  );
+  --site-border: color-mix(in oklab, var(--surface-color) 45%, transparent);
+  --site-button: var(--surface-button, var(--surface-color));
+  --site-on-button: var(--surface-ink);
+}
+[data-block][data-tone][data-surface='soft'] {
+  --site-surface: color-mix(
+    in oklab,
+    var(--surface-color) 14%,
+    var(--site-page-surface)
+  );
+  --block-fill: var(--site-surface);
+  background-color: var(--site-surface);
+}
+[data-block][data-tone][data-surface='outline'] {
+  --site-surface: var(--site-page-surface);
+  --block-fill: var(--site-bg);
+  background-color: transparent;
+  border: 2px solid var(--surface-color);
+}
+[data-block][data-tone][data-surface='glass'] {
+  --site-surface: var(--site-page-surface);
+  --block-fill: var(--site-page-surface);
+  background-color: color-mix(
+    in oklab,
+    var(--surface-color) 14%,
+    color-mix(in oklab, var(--site-page-surface) 68%, transparent)
+  );
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  backdrop-filter: blur(12px) saturate(1.2);
+}
+[data-block][data-surface='glass']:not([data-surface-shadow]) {
+  box-shadow: inset 0 0 0 1px
+    color-mix(in oklab, var(--surface-color) 30%, transparent);
+}
+/* A shadow in the card's colour, softer than the colour itself. */
+[data-block][data-surface-shadow='sm'] {
+  box-shadow:
+    0 1px 2px color-mix(in oklab, var(--surface-color) 20%, transparent),
+    0 4px 10px -4px color-mix(in oklab, var(--surface-color) 35%, transparent);
+}
+[data-block][data-surface-shadow='md'] {
+  box-shadow:
+    0 2px 4px color-mix(in oklab, var(--surface-color) 18%, transparent),
+    0 12px 24px -8px color-mix(in oklab, var(--surface-color) 45%, transparent);
+}
+[data-block][data-surface-shadow='lg'] {
+  box-shadow:
+    0 4px 8px color-mix(in oklab, var(--surface-color) 18%, transparent),
+    0 22px 44px -12px color-mix(in oklab, var(--surface-color) 55%, transparent);
 }
 /*
  * The page's own background (SiteTheme.background, pageBackgroundProps), on
@@ -554,7 +669,8 @@
  */
 [data-site][data-cards='outline']
   [data-block]:is([data-tone='surface'], [data-tone='muted']):not(
-    [data-shadow]
+    [data-shadow],
+    [data-surface]
   ) {
   box-shadow: inset 0 0 0 1px var(--site-border);
 }
@@ -571,13 +687,16 @@
     0 10px 28px -10px color-mix(in oklab, var(--site-accent) 40%, transparent);
 }
 [data-site][data-cards='glass']
-  [data-block]:is([data-tone='surface'], [data-tone='muted']) {
+  [data-block]:is([data-tone='surface'], [data-tone='muted']):not(
+    [data-surface]
+  ) {
   background-color: color-mix(in oklab, var(--site-surface) 72%, transparent);
   backdrop-filter: blur(12px) saturate(1.2);
 }
 [data-site][data-cards='glass']
   [data-block]:is([data-tone='surface'], [data-tone='muted']):not(
-    [data-shadow]
+    [data-shadow],
+    [data-surface]
   ) {
   box-shadow: inset 0 0 0 1px
     color-mix(in oklab, var(--site-text) 12%, transparent);

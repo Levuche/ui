@@ -6,6 +6,7 @@ import {
   type BlockBackground,
 } from './background';
 import { cn } from './cn';
+import { surfaceProps, type BlockSurface, type SurfaceFill } from './surface';
 import {
   SITE_HOVERS,
   siteThemeStyle,
@@ -117,6 +118,12 @@ export type BlockLook = {
    * from the theme's colours (see background.ts). Over any tone.
    */
   background?: BlockBackground;
+  /**
+   * The card's own fill, colour and shadow (see surface.ts): solid, gradient,
+   * soft, outline or glass, in its own colour over the page's accent, with
+   * its words kept readable. Over the tone's colours.
+   */
+  surface?: BlockSurface;
   /** Hide the block on these screens. Grid pages place blocks per screen instead. */
   hideOn?: BlockScreen[];
   /**
@@ -137,6 +144,7 @@ const LOOK_KEYS = [
   'colors',
   'font',
   'background',
+  'surface',
   'hideOn',
   'hover',
 ] as const satisfies readonly (keyof BlockLook)[];
@@ -175,6 +183,12 @@ const TONE_CLASSES: Record<BlockTone, string> = {
   plain: 'text-site-text bg-transparent',
 };
 
+/**
+ * A block with its own surface is always a card, padded like one, whatever
+ * its tone; tokens.css draws the fill.
+ */
+const SURFACE_CLASSES = 'bg-site-surface text-site-text p-block';
+
 const ALIGN_CLASSES: Record<BlockAlign, string> = {
   start: 'items-stretch text-start',
   center: 'items-center text-center',
@@ -206,6 +220,10 @@ export type LookProps = {
   'data-effect'?: BlockEffect;
   /** Set when the block picks its own shadow, which wins over the card style. */
   'data-shadow'?: BlockShadow;
+  /** Set when the block has its own surface (see surface.ts). */
+  'data-surface'?: SurfaceFill;
+  'data-surface-own'?: 'true';
+  'data-surface-shadow'?: 'sm' | 'md' | 'lg';
   /** Set when the block has its own background (see background.ts). */
   'data-background'?: BackgroundType;
   'data-pattern'?: BackgroundPattern;
@@ -247,12 +265,20 @@ export function lookProps(
   const { style: backgroundStyle, ...background } = backgroundProps(
     look.background ?? defaults.background
   );
+  const { style: surfaceStyle, ...surface } = surfaceProps(
+    look.surface ?? defaults.surface
+  );
+  // A shadow in the card's colour takes the place of the block's own.
+  const ownShadow = surface['data-surface']
+    ? (oneOf(BLOCK_SHADOWS, (look.surface ?? defaults.surface)?.shadow) ??
+      shadow)
+    : shadow;
   return {
     className: cn(
       'rounded-block font-[family-name:var(--site-font)]',
-      TONE_CLASSES[tone],
+      surface['data-surface'] ? SURFACE_CLASSES : TONE_CLASSES[tone],
       align && ALIGN_CLASSES[align],
-      shadow && SHADOW_CLASSES[shadow],
+      shadow && ownShadow === shadow && SHADOW_CLASSES[shadow],
       hideOn.map((screen) => HIDE_CLASSES[screen]),
       className
     ),
@@ -262,6 +288,7 @@ export function lookProps(
         font: look.font ?? defaults.font,
       }),
       ...backgroundStyle,
+      ...surfaceStyle,
     } as CSSProperties,
     'data-block': name,
     'data-tone': tone,
@@ -269,7 +296,8 @@ export function lookProps(
     'data-radius': radius,
     ...(motion && motion !== 'none' ? { 'data-motion': motion } : {}),
     ...(effect && effect !== 'none' ? { 'data-effect': effect } : {}),
-    ...(shadow ? { 'data-shadow': shadow } : {}),
+    ...(ownShadow ? { 'data-shadow': ownShadow } : {}),
+    ...surface,
     ...background,
     ...(hover ? { 'data-hover': hover } : {}),
   };

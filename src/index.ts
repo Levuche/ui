@@ -40,6 +40,9 @@ export {
   fixPageBackground,
   nameColorIssue,
   pageBackgroundIssues,
+  surfacePaint,
+  SURFACE_INK_COLORS,
+  type SurfacePaint,
   type BackgroundIssue,
   type PageBackgroundIssue,
   type ContrastIssue,
@@ -137,6 +140,21 @@ export {
   type PageBackgroundType,
   type PatternBackground,
 } from './system/background';
+export {
+  DEFAULT_SURFACE_ANGLE,
+  SURFACE_FILLS,
+  SURFACE_INKS,
+  SURFACE_SHADOWS,
+  cleanSurface,
+  isStrongFill,
+  surfaceProps,
+  type BlockSurface,
+  type CleanSurface,
+  type SurfaceFill,
+  type SurfaceInk,
+  type SurfaceProps,
+  type SurfaceShadow,
+} from './system/surface';
 export {
   isExternalHref,
   isSafeHref,

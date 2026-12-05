@@ -21,6 +21,12 @@ import {
   MIN_DIM,
   MIN_GRADIENT_STRENGTH,
 } from './background';
+import {
+  DEFAULT_SURFACE_ANGLE,
+  SURFACE_FILLS,
+  SURFACE_INKS,
+  SURFACE_SHADOWS,
+} from './surface';
 import { isEventTime, isTimeZone } from './calendar';
 import { isSafeHref } from './href';
 import {
@@ -882,6 +888,79 @@ export const LOOK_SETTINGS = [
         default: DEFAULT_DIM,
         help: 'Keeps the words readable.',
         when: { field: 'type', is: ['image'] },
+      },
+    ],
+  },
+  {
+    name: 'surface',
+    label: 'Card style',
+    type: 'group',
+    help: 'Its own fill, colour and shadow, so it stands out. Words stay readable.',
+    icon: 'colour',
+    panel: 'style',
+    fields: [
+      {
+        name: 'fill',
+        label: 'Fill',
+        type: 'choice',
+        options: SURFACE_FILLS,
+        optionLabels: {
+          solid: 'Solid',
+          gradient: 'Gradient',
+          soft: 'Soft tint',
+          outline: 'Outline',
+          glass: 'Glass',
+        },
+        required: true,
+        control: 'tiles',
+      },
+      {
+        name: 'color',
+        label: 'Colour',
+        type: 'colour',
+        help: 'Takes the place of the page’s accent here. Left empty, the accent.',
+      },
+      {
+        name: 'color2',
+        label: 'Gradient end colour',
+        type: 'colour',
+        help: 'Needs a colour above. Left empty, a deeper shade of it.',
+        when: { field: 'fill', is: ['gradient'] },
+      },
+      {
+        name: 'angle',
+        label: 'Gradient angle',
+        type: 'number',
+        min: 0,
+        max: 360,
+        step: 15,
+        unit: '°',
+        default: DEFAULT_SURFACE_ANGLE,
+        when: { field: 'fill', is: ['gradient'] },
+      },
+      {
+        name: 'ink',
+        label: 'Words',
+        type: 'choice',
+        options: SURFACE_INKS,
+        optionLabels: {
+          auto: 'Whichever reads best',
+          light: 'Light',
+          dark: 'Dark',
+        },
+        default: 'auto',
+        help: 'The colour is made a little deeper or lighter if needed, so the words can be read.',
+        when: { field: 'fill', is: ['solid', 'gradient'] },
+        control: 'segments',
+      },
+      {
+        name: 'shadow',
+        label: 'Shadow in this colour',
+        type: 'choice',
+        options: SURFACE_SHADOWS,
+        optionLabels: { none: 'None', sm: 'Small', md: 'Medium', lg: 'Large' },
+        help: 'Left unset, the section’s own shadow.',
+        control: 'tiles',
       },
     ],
   },
