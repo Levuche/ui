@@ -302,6 +302,29 @@ setting into its registry entry, take `price?: CardPrice`, draw
 `<CardPriceView price={cleanCardPrice(price)} />` (spans, so it can sit in
 a link) and add its id to `CARDS` in the spec.
 
+Sheets and pop-ups (`opens` and `overlay`, `src/system/overlay.ts`, C6 of
+the clone test, 5 Dec 2026): two shared settings and no new block. `opens`
+is in `LINK_BEHAVIOR_SETTINGS`, so every link with `nofollow` has it
+(`e2e/overlay.spec.ts` checks that); `overlay` is in `LOOK_SETTINGS`, and
+Block writes it as `data-overlay`. A live page runs no script (its CSP
+has no script-src), so SiteLink draws a link whose `linkOverlay` isn't null
+as a `<button>` with `commandfor`/`command="show-modal"` (invoker commands:
+a modal, so focus trap, Escape, focus return and Android's back gesture)
+and `popovertarget` as the fallback for browsers without commands; the
+`<dialog>` in SiteOverlay has `popover="auto"` and `closedby="any"`.
+React writes `commandfor`, `command` and `closedby` as typed, which is why
+they're spread as plain objects (`overlayOpener`, `overlayCloser`). The
+desktop back button needs script and isn't handled. `#name` targets go
+through `anchorId`, as section heading anchors do; a `/path` target is
+accepted for later pages but the app has only its home page. Any component
+that takes link behaviour must pass `opens={x.opens}` to SiteLink beside
+`nofollow`, or the setting changes nothing (every-setting fails). The
+every-setting spec links its sample list items and one state to `#more`
+for this. The page, not the block, moves sections into their dialog:
+`pageOverlays` finds them, `withoutEmptyOverlays` drops `opens` whose
+pop-up is empty. Button resets and the sheet's and pop-up's place,
+backdrop and motion (reduced-motion guarded) are in tokens.css.
+
 The `stars` pattern (#3) is a drawing (an SVG data URI in `--stars`), and a
 drawing can't take a theme colour, so it's a mask over a `::before` layer
 filled with the ink (`--block-ink` / `--page-ink`), at `z-index: -1` in an

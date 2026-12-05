@@ -1,3 +1,5 @@
+import type { LinkOpens } from './overlay';
+
 /*
  * Links a creator types in. Only addresses that open a page, an email, a call
  * or a text are used; anything else (javascript:, data:, vbscript:, file:,
@@ -90,6 +92,11 @@ export type LinkBehavior = {
   sponsored?: boolean;
   /** Ask search engines not to follow it. */
   nofollow?: boolean;
+  /**
+   * Open over the page as a sheet or pop-up instead (see overlay.ts): the
+   * link's address names what it opens, as `#guides`.
+   */
+  opens?: LinkOpens;
 };
 
 /** The href, target and rel for a link, or null when the address isn't safe. */

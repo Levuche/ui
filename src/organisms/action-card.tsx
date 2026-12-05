@@ -48,6 +48,7 @@ export function ActionCard({
   newTab,
   sponsored,
   nofollow,
+  opens,
   ...root
 }: BlockRootProps &
   LinkBehavior &
@@ -129,6 +130,7 @@ export function ActionCard({
         newTab={newTab}
         sponsored={sponsored}
         nofollow={nofollow}
+        opens={opens}
         // The bar's ::after covers the card, so a press anywhere on the card
         // is a press on it. The buy link is a link too, so the same holds.
         className="after:absolute after:inset-0 after:content-['']"

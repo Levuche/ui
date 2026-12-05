@@ -35,6 +35,7 @@ import {
   MAX_CARD_MEDIA_PICTURES,
 } from './card-media';
 import { CARD_PRICE_SIZES } from './card-price';
+import { LINK_OPENS } from './overlay';
 import { BADGE_PLACES, BADGE_STYLES, MAX_BADGE_TILT } from './badge';
 import { PLACE_ANCHORS } from './placement';
 import { isEventTime, isTimeZone } from './calendar';
@@ -1130,6 +1131,15 @@ export const LOOK_SETTINGS = [
     panel: 'style',
   },
   {
+    name: 'overlay',
+    label: 'Show in a pop-up',
+    type: 'text',
+    maxLength: TEXT_LIMITS.name,
+    help: 'A name, as "guides": the section then shows only in the sheet or pop-up a link to #guides opens. Left empty, it shows on the page.',
+    icon: 'link',
+    panel: 'more',
+  },
+  {
     name: 'hideOn',
     label: 'Hide on',
     type: 'choice',
@@ -1174,6 +1184,44 @@ export const LINK_BEHAVIOR_SETTINGS = [
     type: 'toggle',
     default: false,
     panel: 'more',
+  },
+  {
+    name: 'opens',
+    label: 'Open over the page',
+    type: 'group',
+    icon: 'eye',
+    help: 'Link to #name to open the sections set to show in the pop-up of that name.',
+    panel: 'more',
+    fields: [
+      {
+        name: 'as',
+        label: 'Open as',
+        type: 'choice',
+        options: LINK_OPENS,
+        optionLabels: {
+          page: 'Go to the link',
+          sheet: 'Sheet from the bottom',
+          popup: 'Pop-up',
+        },
+        default: 'page',
+        control: 'segments',
+      },
+      {
+        name: 'title',
+        label: 'Heading',
+        type: 'text',
+        maxLength: TEXT_LIMITS.title,
+        help: 'As "Pick your guide". Left empty, the link’s words.',
+        when: { field: 'as', is: ['sheet', 'popup'] },
+      },
+      {
+        name: 'subtitle',
+        label: 'Line under the heading',
+        type: 'text',
+        maxLength: TEXT_LIMITS.short,
+        when: { field: 'as', is: ['sheet', 'popup'] },
+      },
+    ],
   },
 ] as const satisfies readonly SettingField[];
 

@@ -65,6 +65,7 @@ export function LinkCard({
   newTab,
   sponsored,
   nofollow,
+  opens,
   ...root
 }: BlockRootProps &
   LinkBehavior & {
@@ -115,6 +116,7 @@ export function LinkCard({
       newTab={newTab}
       sponsored={sponsored}
       nofollow={nofollow}
+      opens={opens}
       edit={TILE_EDIT}
       {...(shownPrice ? { below: <CardPriceView price={shownPrice} /> } : {})}
       {...(shownMedia
@@ -165,6 +167,7 @@ export function LogoTile({
   newTab,
   sponsored,
   nofollow,
+  opens,
   ...root
 }: BlockRootProps &
   LinkBehavior & {
@@ -199,6 +202,7 @@ export function LogoTile({
         newTab={newTab}
         sponsored={sponsored}
         nofollow={nofollow}
+        opens={opens}
         edit={TILE_EDIT}
       >
         <span {...editable('title')}>{title}</span>
@@ -223,6 +227,7 @@ export function LinkChip({
   newTab,
   sponsored,
   nofollow,
+  opens,
   ...root
 }: BlockRootProps &
   LinkBehavior & {
@@ -254,6 +259,7 @@ export function LinkChip({
         newTab={newTab}
         sponsored={sponsored}
         nofollow={nofollow}
+        opens={opens}
         edit={TILE_EDIT}
       >
         <span {...editable('title')}>{title}</span>

@@ -396,6 +396,10 @@ export const WORDS_ES: PageWords = {
     fallback: 'Abrir la página de entradas',
     close: 'Cerrar',
   },
+  overlay: {
+    close: 'Cerrar',
+    more: 'Más',
+  },
   props: {
     highlights: 'Destacados',
     qrFor: 'Código QR de {address}',

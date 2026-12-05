@@ -32,6 +32,7 @@ export function CardActions({
           newTab={action.newTab}
           sponsored={action.sponsored}
           nofollow={action.nofollow}
+          opens={action.opens}
           variant={action.style}
           size="sm"
           action={action === shown[0] ? 'card_button' : 'card_button_2'}
