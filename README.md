@@ -334,7 +334,7 @@ blocks show data your server fetched (see above).
 `CalendarEmbed` and `TicketEmbed` take only links they can check: a Google
 Calendar share, embed or iCal link or a published Outlook calendar, and a
 Luma event (its embed link or `evt-` id) or an Eventbrite event page. Check
-a pasted link with `calendarEmbed` or `ticketsFor` before saving it.
+a pasted link with `calendarEmbed` or `ticketsFor` before saving it. Refuse an address that `isPrivateCalendarAddress` flags: it's the calendar's secret one, which lets anyone read every event, so `CalendarEmbed` shows nothing for it.
 Eventbrite's checkout needs its own script, which no block loads, so an
 Eventbrite event opens on Eventbrite. `BookingEmbed` and `TicketEmbed` show
 the page in a frame or a pop-up only once the page runs script: in the
