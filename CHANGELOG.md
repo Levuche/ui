@@ -56,6 +56,11 @@ change when it moves to that version.
   a one-question list opened none. The number stays for apps (`defaultOpen`,
   from 0), and one past the last now opens the last. Example pages open
   their first question.
+- The profile's turning words stop by themselves on a page that runs no
+  script, such as a published creator page: one turn in under five seconds,
+  ending on the first word (WCAG 2.2.2). The pause button is drawn only once
+  the page runs its script, where it works. New `NO_SCRIPT_MOTION_SECONDS`
+  and `noScriptTurnSeconds`.
 
 ### Added
 
@@ -105,6 +110,8 @@ change when it moves to that version.
 - An FAQ's `defaultOpen` is no longer a creator setting. Move a saved
   `defaultOpen: n` to `open: true` on question `n` (from 0), or keep passing
   it from the app.
+- The no-script test no longer needs to strip the word ring's pause button
+  (`motion_pause`): a server render doesn't draw it any more.
 
 ## 0.12.0 (2026-12-02)
 

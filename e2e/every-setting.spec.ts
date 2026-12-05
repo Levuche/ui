@@ -33,6 +33,8 @@ const BROWSER_ONLY: Record<string, string> = {
     'The Load notice waits for the page to run: Privacy.stories.tsx',
   'booking-embed.consentLabels':
     'The Load notice waits for the page to run: Privacy.stories.tsx',
+  'creator-header.wordRingLabels':
+    "The ring's pause button waits for the page to run: Profile.stories.tsx",
   'ticket-embed.display':
     'Without script it is a plain link either way: LumaTickets and LumaTicketsInThePage in EventEmbeds.stories.tsx',
   'ticket-embed.height':
