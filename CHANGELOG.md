@@ -51,6 +51,11 @@ change when it moves to that version.
   block has an "Only decoration" toggle: when on, the picture is drawn with
   `alt=""` and its description isn't asked for. A linked picture still names
   its link, by its description, its caption or the site it goes to.
+- `isSafeColor` refuses colours a page can't use: hex with other than 3, 4,
+  6 or 8 digits (`#12345`), and `rgb()`, `hsl()` or `oklch()` with empty,
+  missing, extra or out-of-range parts (`rgb(,,,)`, `rgba(0,0,0,-5)`).
+- `fitsSetting` reads a `dateTime` setting as strictly as a page does, with
+  the new `isEventTime`: `"1"` and `"2026-02-30"` no longer pass.
 - An FAQ question can start open with its own "Start open" toggle. The
   "Open at first" number counted from 0, so 1 opened the second question and
   a one-question list opened none. The number stays for apps (`defaultOpen`,
@@ -73,6 +78,10 @@ change when it moves to that version.
 
 ### Added
 
+- A `timeZone` kind for text fields: every time zone setting takes only a
+  zone's name (`Asia/Kolkatta` is refused as `not-a-time-zone` before it's
+  saved, not dropped on the page), and `timeZoneNames()` lists the zones
+  for the app's picker.
 - `isPrivateCalendarAddress`, for the editor to refuse a secret calendar
   address when it's pasted and at publish.
 - Each social platform's own mark, drawn in one colour from a 24 by 24 path:
@@ -116,6 +125,8 @@ change when it moves to that version.
 - Before publishing, ask for a required field only when `settingShown` says
   it shows, so a picture marked only decoration publishes with no
   description.
+- Colours and dates a creator saved that the stricter checks refuse were
+  already dropped on the page; `fitsSetting` now says so when saving.
 - An FAQ's `defaultOpen` is no longer a creator setting. Move a saved
   `defaultOpen: n` to `open: true` on question `n` (from 0), or keep passing
   it from the app.

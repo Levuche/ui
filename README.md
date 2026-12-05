@@ -823,10 +823,11 @@ description once it's marked only decoration.
 Every `text` and `longText` field has a `maxLength` (most of them one of
 `TEXT_LIMITS`: label 40, name 80, title 120, short 300, long 2,000), and
 some a `kind`: `email`, `phone`, `username` (on the platform its `kindFrom`
-field names) or `messageTarget` (a number, username or email for the channel
-its `kindFrom` field names). `textProblem(field, value, beside)` says why
+field names), `messageTarget` (a number, username or email for the channel
+its `kindFrom` field names) or `timeZone` (a zone's name, as `Asia/Kolkata`;
+`timeZoneNames()` lists them for a picker). `textProblem(field, value, beside)` says why
 words don't fit (`too-long`, `not-an-email`, `country-code`, `not-a-phone`,
-`not-a-username`...), so the editor can say it beside the field and the app
+`not-a-username`, `not-a-time-zone`...), so the editor can say it beside the field and the app
 can check the same before publishing; `beside` is the block's other values,
 where the platform or channel is read. The JSON schema carries the same
 limits, with `format: "email"` on email fields.
