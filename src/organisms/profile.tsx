@@ -150,13 +150,18 @@ export function CreatorHeader({
         ) : null}
         {filled(badge) ? (
           // A small pill, not words at the name's size, so a longer badge
-          // goes under the name instead of squeezing it.
-          <span
-            {...editable('badge')}
-            className="bg-site-surface-2 text-site-text-2 rounded-full px-2 py-0.5 text-xs leading-normal font-semibold"
-          >
-            {badge}
-          </span>
+          // goes under the name instead of squeezing it. The space keeps the
+          // heading's words apart for screen readers and search results; in
+          // a flex row it takes no room.
+          <>
+            {' '}
+            <span
+              {...editable('badge')}
+              className="bg-site-surface-2 text-site-text-2 rounded-full px-2 py-0.5 text-xs leading-normal font-semibold"
+            >
+              {badge}
+            </span>
+          </>
         ) : null}
       </Heading>
       {filled(tagline) ? (

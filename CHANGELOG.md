@@ -24,6 +24,9 @@ change when it moves to that version.
   "Secret address in iCal format" and any other iCal address that isn't a
   public Google calendar or a published Outlook one. It used to fall back
   to a plain link, which gave every visitor every event's details.
+- The profile heading keeps a space between the name and the badge, so
+  screen readers and search results read "Ananya Rao RYT-500", not
+  "Ananya RaoRYT-500". Nothing moves on the page.
 - An Eventbrite ticket link keeps the creator's own query, such as
   `?discount=EARLYBIRD` or an affiliate tag, so "Get tickets" opens the
   discounted page. Share-tracking parts (`utm_*`, `fbclid`, `gclid` and the
