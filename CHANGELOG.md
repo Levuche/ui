@@ -15,6 +15,10 @@ change when it moves to that version.
 - `fitsSetting` checks `link` and `picture` settings as addresses, so a
   component link read with `readComponentLink` drops a `javascript:` link
   or an unsafe picture. Empty still means none.
+- `CalendarEmbed` never shows a calendar's secret address: Google's
+  "Secret address in iCal format" and any other iCal address that isn't a
+  public Google calendar or a published Outlook one. It used to fall back
+  to a plain link, which gave every visitor every event's details.
 - A phone number needs its country code, after `+` or `00`. `cleanPhone`
   took `9876543210` alone, and `wa.me/9876543210` reads as a number in
   Iran, so visitors' messages went to someone else.
@@ -25,6 +29,8 @@ change when it moves to that version.
 
 ### Added
 
+- `isPrivateCalendarAddress`, for the editor to refuse a secret calendar
+  address when it's pasted and at publish.
 - `phoneProblem` and `contactCardIssues`, for the editor to say beside the
   field, and before publishing, "Add your country code, like +91" or that an
   email isn't an address.
@@ -37,11 +43,11 @@ change when it moves to that version.
 
 ### An app must change
 
+- Links a creator saved that the stricter check refuses now show no link.
+  Check saved pages with `fitsSetting` before publishing.
 - A saved Message button or Save contact phone number without its country
   code now gives no link and is left out of the card. Show
   `phoneProblem` or `contactCardIssues` to the creator before publishing.
-- Links a creator saved that the stricter check refuses now show no link.
-  Check saved pages with `fitsSetting` before publishing.
 - `fitsSetting` now refuses words over their field's `maxLength`, and an
   email, phone or username that isn't one. Pass the block's values as its
   third argument so a username is checked for its platform and a message
