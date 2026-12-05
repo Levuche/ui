@@ -83,6 +83,7 @@ const KIND_NOTES: Record<TextKind, (from?: string) => string> = {
     `A username on the platform ${from ? `"${from}" names` : 'it is for'}, without a link.`,
   messageTarget: (from) =>
     `Where the message goes on the channel ${from ? `"${from}" names` : 'it is for'}: a phone number with its country code after a "+", a username, or an email address for email.`,
+  timeZone: () => 'A time zone by its name, as Asia/Kolkata or Europe/London.',
 };
 
 const join = (...lines: (string | undefined)[]) => {

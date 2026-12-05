@@ -128,6 +128,50 @@ export function isTimeZone(value: unknown): value is string {
   );
 }
 
+let zoneNames: readonly string[] | undefined;
+
+/**
+ * Every time zone's name the browser knows, sorted, for a time zone field's
+ * picker, with the names most creators use (Asia/Kolkata) even where the
+ * browser lists an older one. Each one passes isTimeZone.
+ */
+export function timeZoneNames(): readonly string[] {
+  if (!zoneNames) {
+    let names: string[] = [];
+    try {
+      const intl = Intl as typeof Intl & {
+        supportedValuesOf?: (key: 'timeZone') => string[];
+      };
+      names = intl.supportedValuesOf?.('timeZone') ?? [];
+    } catch {
+      names = [];
+    }
+    // Some browsers list older names (Asia/Calcutta), so the names most
+    // creators type are always offered too.
+    const all = new Set([...names, ...COMMON_ZONES]);
+    zoneNames = Object.freeze([...all].filter(isTimeZone).sort());
+  }
+  return zoneNames;
+}
+
+const COMMON_ZONES = [
+  'America/Chicago',
+  'America/Los_Angeles',
+  'America/New_York',
+  'America/Sao_Paulo',
+  'Asia/Dubai',
+  'Asia/Kathmandu',
+  'Asia/Kolkata',
+  'Asia/Singapore',
+  'Asia/Tokyo',
+  'Australia/Sydney',
+  'Europe/Berlin',
+  'Europe/Kyiv',
+  'Europe/London',
+  'Europe/Paris',
+  'UTC',
+] as const;
+
 /** The wall time in `timeZone` at a moment. */
 export function utcToZoned(ms: number, timeZone: string): WallTime {
   const format = zoneFormat(timeZone);

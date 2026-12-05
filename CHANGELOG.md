@@ -49,6 +49,10 @@ change when it moves to that version.
 
 ### Added
 
+- A `timeZone` kind for text fields: every time zone setting takes only a
+  zone's name (`Asia/Kolkatta` is refused as `not-a-time-zone` before it's
+  saved, not dropped on the page), and `timeZoneNames()` lists the zones
+  for the app's picker.
 - `isPrivateCalendarAddress`, for the editor to refuse a secret calendar
   address when it's pasted and at publish.
 - Each social platform's own mark, drawn in one colour from a 24 by 24 path:

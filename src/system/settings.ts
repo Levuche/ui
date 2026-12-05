@@ -21,7 +21,7 @@ import {
   MIN_DIM,
   MIN_GRADIENT_STRENGTH,
 } from './background';
-import { isEventTime } from './calendar';
+import { isEventTime, isTimeZone } from './calendar';
 import { isSafeHref } from './href';
 import {
   cleanEmail,
@@ -238,12 +238,15 @@ export const PHONE_MAX_LENGTH = 30;
  *   (cleanUsername)
  * - messageTarget: where a message goes on the channel its `kindFrom` field
  *   names: a phone number, a username or an email (cleanMessageTarget)
+ * - timeZone: a time zone by its name, as "Asia/Kolkata" (isTimeZone); the
+ *   app offers timeZoneNames() to pick from
  */
 export const TEXT_KINDS = [
   'email',
   'phone',
   'username',
   'messageTarget',
+  'timeZone',
 ] as const;
 export type TextKind = (typeof TEXT_KINDS)[number];
 
@@ -454,7 +457,8 @@ export type TextProblem =
   | 'not-an-email'
   | 'country-code'
   | 'not-a-phone'
-  | 'not-a-username';
+  | 'not-a-username'
+  | 'not-a-time-zone';
 
 /**
  * What's wrong with a text field's value, for the editor to say beside the
@@ -472,6 +476,7 @@ export type TextProblem =
  *   country code, like +91")
  * - not-a-phone: not a phone number at all
  * - not-a-username: not a username the platform or channel takes
+ * - not-a-time-zone: not a time zone's name ("Asia/Kolkatta")
  */
 export function textProblem(
   field: TextSetting,
@@ -511,6 +516,8 @@ export function textProblem(
       }
       return 'not-a-username';
     }
+    case 'timeZone':
+      return isTimeZone(text) ? null : 'not-a-time-zone';
     default:
       return null;
   }

@@ -959,6 +959,7 @@ export {
   isEventTime,
   isTimeZone,
   parseEventTime,
+  timeZoneNames,
   utcToZoned,
   zonedToUtc,
   type CalendarEvent,
