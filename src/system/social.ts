@@ -29,6 +29,11 @@ export const SOCIAL_PLATFORMS = [
   'medium',
   'github',
   'spotify',
+  'bluesky',
+  'mastodon',
+  'snapchat',
+  'telegram',
+  'whatsapp',
 ] as const;
 export type SocialPlatform = (typeof SOCIAL_PLATFORMS)[number];
 
@@ -209,7 +214,108 @@ export const SOCIAL_PLATFORM_INFO: Record<SocialPlatform, SocialPlatformInfo> =
       // Artists and podcasts are found by an id, not a name.
       profile: null,
     },
+    bluesky: {
+      name: 'Bluesky',
+      color: '#0085ff',
+      action: 'follow',
+      count: 'followers',
+      at: true,
+      // A handle is a domain, as "asha.bsky.social".
+      profile: (h) =>
+        /^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/.test(h)
+          ? `https://bsky.app/profile/${h.toLowerCase()}`
+          : null,
+    },
+    mastodon: {
+      name: 'Mastodon',
+      color: '#563acc',
+      action: 'follow',
+      count: 'followers',
+      at: true,
+      // An account lives on its own server, which a name alone doesn't say.
+      profile: null,
+    },
+    snapchat: {
+      name: 'Snapchat',
+      color: '#fffc00',
+      action: 'addFriend',
+      count: 'followers',
+      at: false,
+      profile: (h) => `https://www.snapchat.com/add/${h}`,
+    },
+    telegram: {
+      name: 'Telegram',
+      color: '#26a5e4',
+      action: 'join',
+      count: 'subscribers',
+      at: true,
+      profile: (h) => `https://t.me/${h}`,
+    },
+    whatsapp: {
+      name: 'WhatsApp',
+      color: '#25d366',
+      action: 'message',
+      count: 'followers',
+      at: false,
+      // A chat needs the number, so use the Message button for it.
+      profile: null,
+    },
   };
+
+/** Hosts whose links are a platform's, beside www. and m. versions of them. */
+const PLATFORM_HOSTS: Record<SocialPlatform, readonly string[]> = {
+  instagram: ['instagram.com', 'instagr.am'],
+  tiktok: ['tiktok.com'],
+  youtube: ['youtube.com', 'youtu.be'],
+  x: ['x.com', 'twitter.com'],
+  threads: ['threads.net', 'threads.com'],
+  linkedin: ['linkedin.com', 'lnkd.in'],
+  facebook: ['facebook.com', 'fb.com', 'fb.me'],
+  behance: ['behance.net'],
+  dribbble: ['dribbble.com'],
+  pinterest: ['pinterest.com', 'pin.it'],
+  twitch: ['twitch.tv'],
+  discord: ['discord.com', 'discord.gg', 'discordapp.com'],
+  substack: ['substack.com'],
+  medium: ['medium.com'],
+  github: ['github.com'],
+  spotify: ['spotify.com', 'spotify.link'],
+  bluesky: ['bsky.app'],
+  mastodon: ['mastodon.social', 'mastodon.online', 'mstdn.social'],
+  snapchat: ['snapchat.com'],
+  telegram: ['t.me', 'telegram.me'],
+  whatsapp: ['wa.me', 'whatsapp.com'],
+};
+
+/**
+ * The platform a link goes to, from its host, as "x" for a twitter.com or
+ * x.com profile, or null when it's none of SOCIAL_PLATFORMS. A host's
+ * subdomains count too (asha.substack.com, open.spotify.com, any country's
+ * pinterest), and so does a Mastodon server whose name says so
+ * (mastodon.art). Only an http or https link counts.
+ */
+export function socialPlatformFromHref(href: unknown): SocialPlatform | null {
+  if (typeof href !== 'string') return null;
+  let host: string;
+  try {
+    const url = new URL(href.trim());
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
+    host = url.hostname.toLowerCase().replace(/\.$/, '');
+  } catch {
+    return null;
+  }
+  for (const platform of SOCIAL_PLATFORMS) {
+    for (const base of PLATFORM_HOSTS[platform]) {
+      if (host === base || host.endsWith(`.${base}`)) return platform;
+    }
+  }
+  // Pinterest's own sites for each country, as pinterest.co.uk.
+  if (/^(?:[a-z]+\.)?pinterest\.(?:[a-z]{2,3}|com?\.[a-z]{2})$/.test(host)) {
+    return 'pinterest';
+  }
+  if (/^(?:mastodon|mstdn)\.[a-z0-9.-]+$/.test(host)) return 'mastodon';
+  return null;
+}
 
 /** True when `value` is one of SOCIAL_PLATFORMS. */
 export function isSocialPlatform(value: unknown): value is SocialPlatform {
@@ -226,6 +332,33 @@ export function cleanHandle(value: unknown): string | null {
     .slice(0, 100)
     .join('');
   return handle || null;
+}
+
+/**
+ * A username as a platform takes it, without its "@", or null when it isn't
+ * one. Where the profile's address is made from the name, it has to be one
+ * socialProfileHref can use (a plain name, or a domain on Bluesky). Where it
+ * isn't (a Discord server's name, a Spotify artist), any name of up to 100
+ * characters with no control characters, since it's only shown as words.
+ * With no platform, a plain name.
+ */
+export function cleanUsername(
+  platform: SocialPlatform | null,
+  value: unknown
+): string | null {
+  if (typeof value !== 'string') return null;
+  const typed = value.trim().replace(/^@+/, '').trim();
+  // eslint-disable-next-line no-control-regex -- these are what it refuses
+  const control = /[\u0000-\u001f\u007f]/;
+  if (!typed || Array.from(typed).length > 100 || control.test(typed)) {
+    return null;
+  }
+  if (platform && !SOCIAL_PLATFORM_INFO[platform]?.profile) return typed;
+  if (platform) return socialProfileHref(platform, typed) ? typed : null;
+  return /^[A-Za-z0-9](?:[A-Za-z0-9._-]{0,58}[A-Za-z0-9_])?$/.test(typed) &&
+    !typed.includes('..')
+    ? typed
+    : null;
 }
 
 /** The handle as the platform writes it, as "@asha.cooks" on Instagram. */
