@@ -117,7 +117,12 @@ export function Countdown({
       </p>
       {done ? (
         doneContent ? (
-          <div {...editable('doneContent', 'longText')}>{doneContent}</div>
+          <div
+            {...editable('doneContent', 'longText')}
+            className="whitespace-pre-line"
+          >
+            {doneContent}
+          </div>
         ) : null
       ) : (
         <p

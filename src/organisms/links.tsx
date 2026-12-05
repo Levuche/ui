@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { Block, type BlockRootProps } from '../atoms/block';
+import { SocialPlatformIcon } from '../atoms/brand-icons';
+import { GlobeIcon } from '../atoms/icons';
 import { SiteLink } from '../atoms/link';
 import { Thumb, type ThumbRatio } from '../atoms/thumb';
 import { cn } from '../system/cn';
@@ -13,6 +15,7 @@ import {
 } from '../molecules/link-tile';
 import type { ImageSrc } from '../system/image';
 import { usePageWords } from '../system/page-words';
+import { socialPlatformFromHref } from '../system/social';
 import { filled } from '../system/filled';
 
 /** One link in a list. */
@@ -183,7 +186,7 @@ export function FeaturedLink({
           {filled(detail) ? (
             <span
               {...editable('detail', 'longText')}
-              className="text-site-text-2 text-sm"
+              className="text-site-text-2 text-sm whitespace-pre-line"
             >
               {detail}
             </span>
@@ -194,6 +197,16 @@ export function FeaturedLink({
   );
 }
 
+/** The platform's mark for a social address, or a globe for any other. */
+function AccountIcon({ href }: { href: string }) {
+  const platform = socialPlatformFromHref(href);
+  return platform ? (
+    <SocialPlatformIcon platform={platform} />
+  ) : (
+    <GlobeIcon size={20} />
+  );
+}
+
 /** A row of icon links to the creator's social accounts. */
 export function SocialIcons({
   links,
@@ -201,8 +214,12 @@ export function SocialIcons({
   iconStyle = 'plain',
   ...root
 }: BlockRootProps & {
-  /** `label` names each link for screen readers, as "Instagram". */
-  links: (LinkBehavior & { label: string; href: string; icon: ReactNode })[];
+  /**
+   * `label` names each link for screen readers, as "Instagram". `icon` left
+   * out: the platform's own mark, read from the address, or a globe for an
+   * address that is no known platform.
+   */
+  links: (LinkBehavior & { label: string; href: string; icon?: ReactNode })[];
   label?: string;
   /**
    * `filled` puts each icon on a round tile, `outline` in a ring, and `chip`
@@ -242,7 +259,7 @@ export function SocialIcons({
                   'bg-site-surface border-site-border hover:bg-site-surface-2 border'
               )}
             >
-              {icon}
+              {icon ?? <AccountIcon href={href} />}
             </SiteLink>
           </li>
         ))}

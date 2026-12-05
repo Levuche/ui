@@ -218,10 +218,11 @@ test('the moving words and the social card follow the page language', () => {
   expect(html).toContain(WORDS_DE.textStrip.pause);
   expect(html).toContain(WORDS_DE.logoStrip.pause);
   expect(html).not.toContain(WORDS_EN.logoStrip.pause);
-  expect(html).toContain(WORDS_DE.wordRing.pause);
+  // The ring's button only comes once the page runs its script (see
+  // motion.spec.ts), and its words come from the page then too.
+  expect(html).not.toContain(WORDS_EN.wordRing.pause);
   expect(html).toContain(WORDS_DE.socialCard.follow);
   expect(html).not.toContain(WORDS_EN.textStrip.pause);
-  expect(html).not.toContain(WORDS_EN.wordRing.pause);
 });
 
 test('consent notices, stars, the QR code and counts follow the page language', () => {

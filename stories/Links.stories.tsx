@@ -1,11 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect } from 'storybook/test';
+import { expect, within } from 'storybook/test';
 import {
   CameraIcon,
   FeaturedLink,
   LinkList,
   LinkTile,
+  SOCIAL_PLATFORM_INFO,
+  SOCIAL_PLATFORMS,
   SocialIcons,
+  socialProfileHref,
 } from '../src';
 import { expectTapSize } from './expect-tap-size';
 import { SAMPLE_LINKS, SAMPLE_SOCIALS } from './sample-page';
@@ -131,4 +134,68 @@ export const SocialChips: StoryObj<typeof SocialIcons> = {
       await expect(getComputedStyle(link).borderTopWidth).toBe('1px');
     }
   },
+};
+
+/** An address for each platform, for the icon stories. */
+const EVERY_ACCOUNT = SOCIAL_PLATFORMS.map((platform) => ({
+  label: SOCIAL_PLATFORM_INFO[platform].name,
+  href:
+    socialProfileHref(platform, 'desi.origins') ??
+    {
+      // A Substack name can't hold a dot, so it has its own address.
+      substack: 'https://desiorigins.substack.com',
+      discord: 'https://discord.gg/desiorigins',
+      spotify: 'https://open.spotify.com/artist/desiorigins',
+      mastodon: 'https://mastodon.social/@desiorigins',
+      whatsapp: 'https://wa.me/919876543210',
+    }[platform as string] ??
+    'https://example.com',
+}));
+
+/**
+ * With no icon given, each link shows its platform's own mark, read from the
+ * address, in every icon style; any other address shows a globe.
+ */
+export const EveryPlatformIcon: StoryObj<typeof SocialIcons> = {
+  render: () => (
+    <div className="grid gap-4">
+      {(['plain', 'filled', 'outline', 'chip'] as const).map((iconStyle) => (
+        <SocialIcons
+          key={iconStyle}
+          label={`Social accounts, ${iconStyle}`}
+          iconStyle={iconStyle}
+          links={[
+            ...EVERY_ACCOUNT,
+            { label: 'Website', href: 'https://example.com' },
+          ]}
+        />
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    for (const iconStyle of ['plain', 'filled', 'outline', 'chip']) {
+      const nav = canvas.getByRole('navigation', {
+        name: `Social accounts, ${iconStyle}`,
+      });
+      for (const platform of SOCIAL_PLATFORMS) {
+        const name = SOCIAL_PLATFORM_INFO[platform].name;
+        const link = within(nav).getByRole('link', { name });
+        await expectTapSize(link, name);
+        const mark = link.querySelector(`svg[data-platform="${platform}"]`);
+        await expect(mark, `${iconStyle} ${platform}`).toBeVisible();
+        // In the text colour, so it reads in light and dark.
+        await expect(getComputedStyle(mark!).color).toBe(
+          getComputedStyle(link).color
+        );
+      }
+      const site = within(nav).getByRole('link', { name: 'Website' });
+      await expect(site.querySelector('svg[data-platform]')).toBeNull();
+      await expect(site.querySelector('svg')).toBeVisible();
+    }
+  },
+};
+
+export const EveryPlatformIconDark: StoryObj<typeof SocialIcons> = {
+  ...EveryPlatformIcon,
+  globals: { theme: 'dark' },
 };
