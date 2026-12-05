@@ -15,7 +15,11 @@ import { ItemHead, type HeadingTag } from '../molecules/item-head';
 import { isTimeZone } from '../system/calendar';
 import { editable } from '../system/edit';
 import { isSafeHref } from '../system/href';
-import { calendarEmbed, type CalendarView } from '../system/embeds';
+import {
+  calendarEmbed,
+  isPrivateCalendarAddress,
+  type CalendarView,
+} from '../system/embeds';
 import { usePageLocale, usePageWords } from '../system/page-words';
 import { usePreviewMode } from '../system/preview-mode';
 import {
@@ -47,7 +51,8 @@ const blockBackground = (el: Element | null) => {
  * as an agenda, a month or a week, in the page's language and on the
  * block's own background where its dark text stays readable; Outlook's
  * shows as Outlook lays it out. Any other https link shows only as a link
- * to the calendar (check it with calendarEmbed first).
+ * to the calendar (check it with calendarEmbed first). A secret address
+ * (isPrivateCalendarAddress) shows nothing at all.
  * It loads only once on screen, in a sandbox, with a plain link to the same
  * calendar under it. With `consent={false}` it says first which site it
  * loads from, and in preview mode (the page editor) it never loads.
@@ -113,6 +118,9 @@ export function CalendarEmbed({
     language,
   };
   const link = calendarEmbed(src, options);
+  // A secret calendar address is never shown, not even as a link: anyone
+  // who has it can read every event.
+  if (isPrivateCalendarAddress(src)) return null;
   if (!link && !(isSafeHref(src) && /^https:\/\//i.test(src))) return null;
   const page = link && (calendarEmbed(src, { ...options, background }) ?? link);
   const name = words.frame.replace('{title}', title);
