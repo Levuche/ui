@@ -31,6 +31,11 @@ change when it moves to that version.
   and writes it in its ASCII form (`name@xn--exmple-cua.com`).
 - `SaveContact` puts the email and phone in the contact card only when
   they're checked, so "call me maybe" no longer lands in a visitor's phone.
+- `BookingEmbed` and `TicketEmbed` are a plain link to the booking or
+  ticket page until the page runs script, for either `display`. On a page
+  that runs none, as creator pages don't, the pop-up button did nothing and
+  its link sat in a dialog that never opened. The editor's preview shows
+  the same link, so the creator sees what visitors see.
 
 ### Added
 
