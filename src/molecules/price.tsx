@@ -16,6 +16,7 @@ export function Price({
   value,
   period,
   was,
+  note,
   saveLabel: saveLabelProp,
   size = 'md',
   edit = {},
@@ -27,6 +28,8 @@ export function Price({
   period?: string;
   /** The price before a discount. */
   was?: string;
+  /** Words after the price and its period, as "one-time" or "bundle". */
+  note?: string;
   /**
    * With `was`, the line saying what the visitor saves. Left out, the page's
    * "Save {amount}". {amount} is the money saved and {percent} the whole
@@ -36,7 +39,7 @@ export function Price({
   saveLabel?: string | null;
   size?: 'sm' | 'md' | 'lg';
   /** Each part's setting path, for edit mode (see edit.ts). */
-  edit?: EditPaths<'value' | 'period' | 'was' | 'save'>;
+  edit?: EditPaths<'value' | 'period' | 'was' | 'save' | 'note'>;
   /**
    * The path of the product the price comes from, as "sell": the price and
    * the old price are marked as that setting, not as words to type.
@@ -75,6 +78,11 @@ export function Price({
       {period ? (
         <span className="text-site-text-2 text-sm">
           / <span {...editable(edit.period)}>{period}</span>
+        </span>
+      ) : null}
+      {filled(note) ? (
+        <span {...editable(edit.note)} className="text-site-text-2 text-sm">
+          {note}
         </span>
       ) : null}
       {saving ? (

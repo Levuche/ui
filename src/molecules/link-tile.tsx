@@ -148,6 +148,7 @@ export function LinkTile({
   edit = {},
   beside,
   besidePlace = 'start',
+  below,
   children,
   className,
   style,
@@ -198,6 +199,11 @@ export function LinkTile({
     beside?: ReactNode;
     /** Where `beside` sits: before the words, after them or on top. */
     besidePlace?: 'start' | 'end' | 'top';
+    /**
+     * Something under the words and `detail`, as a card's price (see
+     * card-price.ts). Rows only. Spans only, since it sits inside the link.
+     */
+    below?: ReactNode;
     ref?: Ref<HTMLAnchorElement>;
   }) {
   const shape: LinkTileVariant = LINK_TILE_VARIANTS.includes(variant)
@@ -247,6 +253,7 @@ export function LinkTile({
               {detail}
             </span>
           ) : null}
+          {below}
         </span>
         {besidePlace === 'end' ? beside : null}
         {trailing === 'arrow' ? (
@@ -421,6 +428,7 @@ export function LinkTile({
         {filled(detail) ? (
           <span className="text-site-text-2 text-sm font-normal">{detail}</span>
         ) : null}
+        {below}
       </span>
       {trailing === 'arrow' ? (
         <span

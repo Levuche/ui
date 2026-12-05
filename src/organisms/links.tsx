@@ -6,8 +6,10 @@ import { SiteLink } from '../atoms/link';
 import { Thumb, type ThumbRatio } from '../atoms/thumb';
 import { CardActions } from '../molecules/card-actions';
 import { MediaBeside } from '../molecules/card-media';
+import { CardPriceView } from '../molecules/card-price';
 import { cardActions, type CardAction } from '../system/card-actions';
 import { cleanCardMedia, type CardMedia } from '../system/card-media';
+import { cleanCardPrice, type CardPrice } from '../system/card-price';
 import { cn } from '../system/cn';
 import { editable, editPath, editPaths } from '../system/edit';
 import type { LinkBehavior } from '../system/href';
@@ -147,6 +149,7 @@ export function FeaturedLink({
   ratio = 'video',
   actions,
   media,
+  price,
   newTab,
   sponsored,
   nofollow,
@@ -164,11 +167,14 @@ export function FeaturedLink({
     actions?: CardAction[];
     /** A picture, icon, photo, stack or fan beside the title (see card-media.ts). */
     media?: CardMedia;
+    /** A price under the words, with the saving worked out (see card-price.ts). */
+    price?: CardPrice;
   }) {
   // The buttons sit beside the card's link, not in it (a link can't hold
   // links), so the words above them lose their bottom padding.
   const withActions = cardActions(actions).length > 0;
   const shownMedia = cleanCardMedia(media);
+  const shownPrice = cleanCardPrice(price);
   const words = (
     <>
       <span {...editable('title')} className="font-semibold">
@@ -181,6 +187,9 @@ export function FeaturedLink({
         >
           {detail}
         </span>
+      ) : null}
+      {shownPrice ? (
+        <CardPriceView price={shownPrice} className="mt-1" />
       ) : null}
     </>
   );

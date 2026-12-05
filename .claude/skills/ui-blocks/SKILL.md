@@ -280,6 +280,28 @@ setting into its registry entry, take `media?: CardMedia`, wrap its words
 in `MediaBeside` when `cleanCardMedia(media)` isn't null, and add its id to
 `CARDS` in the spec.
 
+Card prices (`price`, `src/system/card-price.ts`, C5 of the clone test, 5
+Dec 2026): a block setting like media. One shared group
+`CARD_PRICE_SETTING` (`value`, `was`, `saveLabel`, `period`, `note`,
+`size`) in action-card, featured-link, link-card and text-block, drawn by
+`CardPriceView` through the `Price` molecule, so the saving is the shared
+`savingLine` and never worded by the card. The price is `value`, not
+`amount`: `{amount}` already means the money saved in the saving line, and
+an agent reading both would mix them up. Nothing is filled in: no `period`
+means paid once (no "/ month", the B1 rule), so unlike membership-card the
+group has no `unsetShows` word. `cleanCardPrice` returns null without a
+`value`, and a card draws `CardPriceView` only then, so a card without it
+keeps its HTML (`e2e/card-price.spec.ts`). It's spans only: LinkTile takes
+it as `below` (under the words and detail, inside the link) and
+FeaturedLink puts it after its words. A card that sells (`sell`) shows no
+typed price: the product brings its own (selling rule 2). booking-card,
+membership-card and course-card keep their own `price`/`was` text
+settings, which saved pages and the app's product locking rely on; don't
+move them into the group. To give another card a price, spread the
+setting into its registry entry, take `price?: CardPrice`, draw
+`<CardPriceView price={cleanCardPrice(price)} />` (spans, so it can sit in
+a link) and add its id to `CARDS` in the spec.
+
 The `stars` pattern (#3) is a drawing (an SVG data URI in `--stars`), and a
 drawing can't take a theme colour, so it's a mask over a `::before` layer
 filled with the ink (`--block-ink` / `--page-ink`), at `z-index: -1` in an

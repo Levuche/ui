@@ -5,6 +5,7 @@ import { SiteLink } from '../atoms/link';
 import { Thumb } from '../atoms/thumb';
 import { CardActions } from '../molecules/card-actions';
 import { CardMediaView } from '../molecules/card-media';
+import { CardPriceView } from '../molecules/card-price';
 import {
   LinkTile,
   linkTileColours,
@@ -16,6 +17,7 @@ import {
   cleanCardMedia,
   type CardMedia as CardMediaSetting,
 } from '../system/card-media';
+import { cleanCardPrice, type CardPrice } from '../system/card-price';
 import { cn } from '../system/cn';
 import { editable, editPath } from '../system/edit';
 import { isSafeHref, type LinkBehavior } from '../system/href';
@@ -59,6 +61,7 @@ export function LinkCard({
   arrow = true,
   actions,
   media,
+  price,
   newTab,
   sponsored,
   nofollow,
@@ -86,11 +89,17 @@ export function LinkCard({
      * site's preview picture (see card-media.ts).
      */
     media?: CardMediaSetting;
+    /**
+     * A price under the words, with an old price struck through and the
+     * saving worked out (see card-price.ts).
+     */
+    price?: CardPrice;
   }) {
   // With buttons, the tile's box holds the link and the buttons beside it
   // (a link can't hold links), and the link inside it is drawn plain.
   const withActions = cardActions(actions).length > 0;
   const shownMedia = cleanCardMedia(media);
+  const shownPrice = cleanCardPrice(price);
   const tile = (
     <LinkTile
       href={href}
@@ -107,6 +116,7 @@ export function LinkCard({
       sponsored={sponsored}
       nofollow={nofollow}
       edit={TILE_EDIT}
+      {...(shownPrice ? { below: <CardPriceView price={shownPrice} /> } : {})}
       {...(shownMedia
         ? {
             beside: <CardMediaView media={shownMedia} />,
