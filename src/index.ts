@@ -201,6 +201,13 @@ export {
   type ShownCardMedia,
 } from './system/card-media';
 export {
+  CARD_PRICE_SIZES,
+  cleanCardPrice,
+  type CardPrice,
+  type CardPriceSize,
+  type ShownCardPrice,
+} from './system/card-price';
+export {
   isExternalHref,
   isSafeHref,
   isSafeMediaSrc,
@@ -377,6 +384,7 @@ export {
   FORM_APP_ONLY,
   CARD_ACTIONS_SETTINGS,
   CARD_MEDIA_SETTING,
+  CARD_PRICE_SETTING,
   LINK_BEHAVIOR_SETTINGS,
   LIST_VALUE_TYPES,
   LIVE_APP_ONLY,
@@ -503,6 +511,7 @@ export {
 export { Price } from './molecules/price';
 export { CardActions } from './molecules/card-actions';
 export { CardMediaView, MediaBeside } from './molecules/card-media';
+export { CardPriceView } from './molecules/card-price';
 export { SectionBadge } from './atoms/section-badge';
 export {
   percentSaving,

@@ -3,9 +3,11 @@ import { Block, type BlockRootProps } from '../atoms/block';
 import { ArrowRightIcon } from '../atoms/icons';
 import { Ribbon } from '../atoms/text';
 import { MediaBeside } from '../molecules/card-media';
+import { CardPriceView } from '../molecules/card-price';
 import { SellButton, type SellProps } from '../molecules/sell-button';
 import type { HeadingTag } from '../molecules/item-head';
 import { cleanCardMedia, type CardMedia } from '../system/card-media';
+import { cleanCardPrice, type CardPrice } from '../system/card-price';
 import { cn } from '../system/cn';
 import { editable } from '../system/edit';
 import type { LinkBehavior } from '../system/href';
@@ -34,6 +36,7 @@ export function ActionCard({
   buttonLabel,
   href,
   media,
+  price,
   ribbon,
   headingAs: Heading = 'h2',
   action,
@@ -56,6 +59,11 @@ export function ActionCard({
     /** Where the card goes. Not needed with `sell`. */
     href?: string | null;
     media?: ActionCardMedia;
+    /**
+     * A price under the words, with the saving worked out (see
+     * card-price.ts). Not shown with `sell`: a product brings its own price.
+     */
+    price?: CardPrice;
     /** A small tilted label over the top corner, such as "Most popular". */
     ribbon?: ReactNode;
     headingAs?: HeadingTag;
@@ -68,6 +76,8 @@ export function ActionCard({
   const bar = selling ? editable('sell', 'setting') : editable('href', 'link');
   // After the words unless the creator picks another side (see card-media.ts).
   const shownMedia = cleanCardMedia(media);
+  // A card that sells shows the product's price, never a typed one.
+  const shownPrice = selling ? null : cleanCardPrice(price);
   const words = (
     <>
       <Heading
@@ -84,6 +94,7 @@ export function ActionCard({
           {detail}
         </p>
       ) : null}
+      {shownPrice ? <CardPriceView price={shownPrice} /> : null}
     </>
   );
   return (

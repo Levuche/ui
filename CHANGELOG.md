@@ -48,6 +48,19 @@ change when it moves to that version.
   skipped when it's empty, and an address a page may not load is dropped.
   On a link card it takes the place of the preview picture. With no media
   set, every card draws exactly as before, byte for byte.
+- Prices on any card (C5): action, featured link, link and text cards take
+  `price`, a price with an optional old price struck through, the saving
+  worked out from the two (the shared saving line: "Save {amount}" unless
+  the creator words it, `{percent}` for the percent off, empty to hide it),
+  a period for a price that repeats ("/ month") and a few words after it
+  ("one-time", "bundle"), in three sizes. With no period the price reads as
+  paid once: nothing like "/ month" is filled in. One shared group,
+  `CARD_PRICE_SETTING` ("Price" in the panel), drawn by `<CardPriceView>`
+  through `<Price>`, which takes a new optional `note`; also
+  `cleanCardPrice`, `CARD_PRICE_SIZES`. It sits inside a link card's and a
+  featured link's link, under their words. An action card that sells a
+  product shows the product's price, never a typed one. With no price set,
+  every card draws exactly as before, byte for byte.
 
 ### An app must change
 

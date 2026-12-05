@@ -4,8 +4,10 @@ import { SiteDivider, SiteHeading } from '../atoms/text';
 import { RichText } from '../molecules/rich-text';
 import { CardActions } from '../molecules/card-actions';
 import { MediaBeside } from '../molecules/card-media';
+import { CardPriceView } from '../molecules/card-price';
 import type { CardAction } from '../system/card-actions';
 import { cleanCardMedia, type CardMedia } from '../system/card-media';
+import { cleanCardPrice, type CardPrice } from '../system/card-price';
 import { cn } from '../system/cn';
 import { editable } from '../system/edit';
 import { GRID_GAP, GRID_ROW } from '../system/grid';
@@ -107,6 +109,7 @@ export function TextBlock({
   text,
   actions,
   media,
+  price,
   ...root
 }: BlockRootProps & {
   /** The words, in the format rich-text.ts describes. */
@@ -115,9 +118,12 @@ export function TextBlock({
   actions?: CardAction[];
   /** A picture, icon, photo, stack or fan beside the words (see card-media.ts). */
   media?: CardMedia;
+  /** A price under the words, with the saving worked out (see card-price.ts). */
+  price?: CardPrice;
 }) {
   const align = root.align ?? 'start';
   const shownMedia = cleanCardMedia(media);
+  const shownPrice = cleanCardPrice(price);
   const words = (
     <RichText
       text={text}
@@ -135,6 +141,9 @@ export function TextBlock({
       ) : (
         words
       )}
+      {shownPrice ? (
+        <CardPriceView price={shownPrice} className="self-stretch" />
+      ) : null}
       <CardActions actions={actions} />
     </Block>
   );

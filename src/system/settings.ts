@@ -34,6 +34,7 @@ import {
   CARD_MEDIA_TYPES,
   MAX_CARD_MEDIA_PICTURES,
 } from './card-media';
+import { CARD_PRICE_SIZES } from './card-price';
 import { BADGE_PLACES, BADGE_STYLES, MAX_BADGE_TILT } from './badge';
 import { PLACE_ANCHORS } from './placement';
 import { isEventTime, isTimeZone } from './calendar';
@@ -1390,6 +1391,65 @@ export const SAVE_LABEL_SETTING = {
   type: 'text',
   maxLength: TEXT_LIMITS.label,
   help: 'Beside the old price. Left empty, it shows "Save" and the amount worked out from the two prices. To word it yourself, put {amount} where the amount goes, or {percent} for the percent off ("{percent}% off"). Words without either show as written.',
+} as const satisfies SettingField;
+
+/**
+ * A price on any card (C5 of the Gui Paulino clone test, 5 Dec 2026): one
+ * shared group, not a field per card, so a link card's price reads like a
+ * membership's. The saving comes from the shared saving line, and with no
+ * period the price is paid once (no "/ month", the B1 rule). See
+ * card-price.ts.
+ */
+export const CARD_PRICE_SETTING = {
+  name: 'price',
+  label: 'Price',
+  type: 'group',
+  icon: 'money',
+  help: 'A price, an old price struck through with the saving worked out, and whether it repeats or is paid once.',
+  fields: [
+    {
+      name: 'value',
+      label: 'Price',
+      type: 'text',
+      maxLength: TEXT_LIMITS.label,
+      required: true,
+      icon: 'money',
+      help: 'As "$49" or "Free".',
+    },
+    {
+      name: 'was',
+      label: 'Old price',
+      type: 'text',
+      maxLength: TEXT_LIMITS.label,
+      icon: 'money',
+      help: 'Shown struck through before the price, as "$181".',
+    },
+    { ...SAVE_LABEL_SETTING, when: { field: 'was', filled: true } },
+    {
+      name: 'period',
+      label: 'Per',
+      type: 'text',
+      maxLength: TEXT_LIMITS.label,
+      icon: 'clock',
+      help: 'For a price that repeats, as "month": shown as "/ month". Leave it empty for a one-time price.',
+    },
+    {
+      name: 'note',
+      label: 'Words after it',
+      type: 'text',
+      maxLength: TEXT_LIMITS.label,
+      help: 'As "one-time", "bundle" or "billed yearly".',
+    },
+    {
+      name: 'size',
+      label: 'Size',
+      type: 'choice',
+      options: CARD_PRICE_SIZES,
+      optionLabels: { sm: 'Small', md: 'Medium', lg: 'Large' },
+      help: 'Left unset, medium.',
+      control: 'segments',
+    },
+  ],
 } as const satisfies SettingField;
 
 /** Picture shapes (ThumbRatio). */

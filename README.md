@@ -293,6 +293,30 @@ is one shared group, `CARD_MEDIA_SETTING`, and `<MediaBeside>` places it
 beside the words in a card of your own (`cleanCardMedia` first, so a card
 with nothing to show keeps its HTML).
 
+#### Prices on any card
+
+Action, featured link, link and text cards take `price`: a price under
+their words. `value` is the price as written (`$49`, `Free`), `was` the old
+price, struck through, and `saveLabel` the line beside it, worked out from
+the two prices (left out, "Save {amount}"; `{percent}` gives the percent
+off; empty or `null` hides it). `period` is for a price that repeats
+(`month` shows "/ month"); left out, the price is paid once and no period
+is filled in. `note` is a few words after it, as `one-time` or `bundle`,
+and `size` is `sm`, `md` (left unset) or `lg`.
+
+```tsx
+<LinkCard
+  href="/guides"
+  title="All 13 guides"
+  price={{ value: '$49', was: '$181', note: 'bundle' }}
+/>
+```
+
+The setting is one shared group, `CARD_PRICE_SETTING`, and `<CardPriceView>`
+draws it in a card of your own (`cleanCardPrice` first, so a card with no
+price keeps its HTML). It's spans only, so it can sit inside a link. A card
+that sells a product shows the product's price instead.
+
 #### Badges
 
 Every section takes a badge through its look, `tag`: short `text`, an
