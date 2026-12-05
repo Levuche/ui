@@ -1,4 +1,5 @@
 import { contrastRatio } from './contrast';
+import { isSafeHref } from './href';
 import { SERVER_LOCALE } from './locale';
 import { isSafeColor } from './theme';
 
@@ -347,6 +348,18 @@ export function cleanUsername(
   value: unknown
 ): string | null {
   if (typeof value !== 'string') return null;
+  const pasted = platform ? profileLinkOf(platform, value) : null;
+  if (pasted) {
+    // A profile link pasted where the name goes: its name, or the link
+    // itself where a name isn't enough there (a Discord invite).
+    return (
+      pasted.handle ??
+      (pasted.link && !SOCIAL_PLATFORM_INFO[platform!].profile
+        ? pasted.link
+        : null)
+    );
+  }
+  if (looksLikeLink(value)) return null;
   const typed = value.trim().replace(/^@+/, '').trim();
   // eslint-disable-next-line no-control-regex -- these are what it refuses
   const control = /[\u0000-\u001f\u007f]/;
@@ -366,9 +379,14 @@ export function socialHandleText(
   platform: SocialPlatform,
   handle: unknown
 ): string | null {
-  const plain = cleanHandle(handle);
+  const plain = plainHandle(platform, handle);
   if (!plain) return null;
-  return SOCIAL_PLATFORM_INFO[platform]?.at ? `@${plain}` : plain;
+  // A LinkedIn company or school page is shown by its name.
+  const shown =
+    platform === 'linkedin' ? plain.replace(LINKEDIN_PAGE, '') : plain;
+  return SOCIAL_PLATFORM_INFO[platform]?.at && !YOUTUBE_CHANNEL.test(plain)
+    ? `@${shown}`
+    : shown;
 }
 
 /**
@@ -376,19 +394,199 @@ export function socialHandleText(
  * plain username (letters, digits, dots, underscores and hyphens, up to 60)
  * or the platform needs more than a name (Discord, Spotify). Nothing else
  * goes into the address, so a handle can't add a host, a path or a query.
+ *
+ * A few handles name another kind of page: a YouTube channel id (UC and 22
+ * more) links to /channel/, a LinkedIn "company/name" or "school/name" to
+ * that page, and a Mastodon "name@server" to the account on its server. A
+ * profile link pasted as the handle gives the same address as its name.
  */
 export function socialProfileHref(
   platform: SocialPlatform,
   handle: unknown
 ): string | null {
-  const plain = cleanHandle(handle);
+  const plain = plainHandle(platform, handle);
+  if (!plain) return null;
+  if (platform === 'youtube' && YOUTUBE_CHANNEL.test(plain)) {
+    return `https://www.youtube.com/channel/${plain}`;
+  }
+  if (platform === 'linkedin') {
+    const page = LINKEDIN_PAGE.exec(plain);
+    const name = plain.slice(page?.[0].length ?? 0);
+    if (!PLAIN_NAME.test(name) || name.includes('..')) return null;
+    return `https://www.linkedin.com/${page ? page[1] : 'in'}/${name}/`;
+  }
+  if (platform === 'mastodon') {
+    const account = MASTODON_ACCOUNT.exec(plain);
+    return account
+      ? `https://${account[2].toLowerCase()}/@${account[1]}`
+      : null;
+  }
   const profile = SOCIAL_PLATFORM_INFO[platform]?.profile;
-  if (!plain || !profile) return null;
-  if (!/^[A-Za-z0-9](?:[A-Za-z0-9._-]{0,58}[A-Za-z0-9_])?$/.test(plain)) {
+  if (!profile) return null;
+  if (!PLAIN_NAME.test(plain) || plain.includes('..')) return null;
+  return profile(plain);
+}
+
+/**
+ * The address a SocialCard links to: its own, else one made from the
+ * handle, else a profile link pasted as the handle. Null when it has none,
+ * and the editor asks for one before publishing (socialCardNeedsLink).
+ */
+export function socialCardHref(
+  platform: unknown,
+  handle: unknown,
+  href?: unknown
+): string | null {
+  if (typeof href === 'string' && href.trim() && isSafeHref(href.trim())) {
+    return href.trim();
+  }
+  if (!isSocialPlatform(platform)) return null;
+  return (
+    socialProfileHref(platform, handle) ??
+    (typeof handle === 'string'
+      ? profileLinkOf(platform, handle)?.link
+      : null) ??
+    null
+  );
+}
+
+/**
+ * True when a social card would publish with no button: its platform can't
+ * make a link from the handle (Discord, Spotify, WhatsApp, a Mastodon name
+ * without its server), or it has neither. The editor asks for the profile's
+ * address then.
+ */
+export function socialCardNeedsLink(
+  values: Readonly<Record<string, unknown>>
+): boolean {
+  return !socialCardHref(values.platform, values.handle, values.href);
+}
+
+/** A plain name, as in a profile's address. */
+const PLAIN_NAME = /^[A-Za-z0-9](?:[A-Za-z0-9._-]{0,58}[A-Za-z0-9_])?$/;
+/** The first part of a link that is a page, not a profile's name. */
+const NOT_A_PROFILE = new Set([
+  'p',
+  'reel',
+  'reels',
+  'stories',
+  'explore',
+  'home',
+  'i',
+  'intent',
+  'search',
+  'share',
+  'hashtag',
+  'watch',
+  'profile.php',
+  'pages',
+  'groups',
+  'events',
+  'pin',
+]);
+/** A YouTube channel's id. */
+const YOUTUBE_CHANNEL = /^UC[A-Za-z0-9_-]{22}$/;
+/** "company/" or "school/" before a LinkedIn page's name. */
+const LINKEDIN_PAGE = /^(company|school)\//;
+/** A Mastodon account, as "asha@mastodon.social". */
+const MASTODON_ACCOUNT =
+  /^([A-Za-z0-9_]{1,30})@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)$/;
+
+/** Starts like an address: a scheme and //, or a host and a path. */
+function looksLikeLink(value: string) {
+  const text = value.trim();
+  return (
+    /^[a-z][a-z0-9+.-]*:\/\//i.test(text) || /^[^\s/@]+\.[^\s/]+\//.test(text)
+  );
+}
+
+/**
+ * The handle as plain words: trimmed, without its "@", or the name in a
+ * profile link of the platform pasted as the handle. Null for a link that
+ * isn't one, so a card never shows "@https://…".
+ */
+function plainHandle(platform: SocialPlatform, handle: unknown): string | null {
+  if (typeof handle !== 'string') return null;
+  const pasted = profileLinkOf(platform, handle);
+  if (pasted) return pasted.handle;
+  if (looksLikeLink(handle)) return null;
+  return cleanHandle(handle);
+}
+
+/**
+ * A profile link of the platform pasted where the handle goes, with the
+ * name in it where it has one ("https://x.com/levuche" is "levuche"), or
+ * null when the value isn't that platform's link. A link with "https://"
+ * left off counts too (instagram.com/asha).
+ */
+function profileLinkOf(
+  platform: SocialPlatform,
+  value: string
+): { link: string | null; handle: string | null } | null {
+  const text = value.trim();
+  if (!looksLikeLink(text)) return null;
+  const full = /^https?:\/\//i.test(text) ? text : `https://${text}`;
+  if (socialPlatformFromHref(full) !== platform || !isSafeHref(full)) {
     return null;
   }
-  if (/\.\./.test(plain)) return null;
-  return profile(plain);
+  const url = new URL(full);
+  const host = url.hostname.toLowerCase().replace(/^(?:www|m)\./, '');
+  let parts: string[];
+  try {
+    parts = url.pathname.split('/').filter(Boolean).map(decodeURIComponent);
+  } catch {
+    return { link: url.href, handle: null };
+  }
+  const name = (found: string | undefined) => {
+    const plain = found?.replace(/^@/, '');
+    return plain && (PLAIN_NAME.test(plain) || MASTODON_ACCOUNT.test(plain))
+      ? plain
+      : null;
+  };
+  const [first, second] = parts;
+  let handle: string | null = null;
+  switch (platform) {
+    case 'youtube':
+      if (first === 'channel' && second && YOUTUBE_CHANNEL.test(second)) {
+        handle = second;
+      } else if (first?.startsWith('@')) handle = name(first);
+      break;
+    case 'linkedin':
+      if (first === 'in') handle = name(second);
+      else if ((first === 'company' || first === 'school') && name(second)) {
+        handle = `${first}/${second}`;
+      }
+      break;
+    case 'substack':
+      handle =
+        host === 'substack.com'
+          ? first?.startsWith('@')
+            ? name(first)
+            : null
+          : name(host.replace(/\.substack\.com$/, ''));
+      break;
+    case 'bluesky':
+      handle = first === 'profile' ? (second ?? null) : null;
+      break;
+    case 'snapchat':
+      handle = first === 'add' ? name(second) : null;
+      break;
+    case 'mastodon':
+      handle =
+        first?.startsWith('@') && name(first) ? `${name(first)}@${host}` : null;
+      break;
+    case 'discord':
+    case 'spotify':
+    case 'whatsapp':
+      handle = null;
+      break;
+    default:
+      // A post, a search or a share page has no profile's name in it.
+      handle =
+        first && !NOT_A_PROFILE.has(first.toLowerCase()) ? name(first) : null;
+  }
+  if (handle && !socialProfileHref(platform, handle)) handle = null;
+  return { link: url.href, handle };
 }
 
 /** Text on the brand colour: white, or near-black when that reads better. */

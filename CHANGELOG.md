@@ -8,6 +8,11 @@ change when it moves to that version.
 
 ### Fixed
 
+- A social card's Username takes a pasted profile link and keeps just the
+  name: `https://x.com/levuche` shows "@levuche", never "@https://…". A
+  YouTube channel id (`UC…`) links to its `/channel/` page, LinkedIn takes
+  `company/name` or `school/name` as well as a person, and a Mastodon
+  `name@server` links to the account on its server.
 - `isSafeHref` reads the whole address, not only its start. A web address
   needs a host, and no user name, password, space or hidden character
   (`https://good.example@evil.example` showed one site and opened another).
@@ -44,6 +49,8 @@ change when it moves to that version.
 
 ### Added
 
+- `socialCardHref` and `socialCardNeedsLink`: the address a social card
+  links to, and whether the editor has to ask for one before publishing.
 - `isPrivateCalendarAddress`, for the editor to refuse a secret calendar
   address when it's pasted and at publish.
 - Each social platform's own mark, drawn in one colour from a 24 by 24 path:
@@ -87,6 +94,9 @@ change when it moves to that version.
 - Before publishing, ask for a required field only when `settingShown` says
   it shows, so a picture marked only decoration publishes with no
   description.
+- Before publishing a social card, ask for its profile address when
+  `socialCardNeedsLink` says so (Discord, Spotify, WhatsApp, a Mastodon
+  name without its server, or no handle), or it publishes with no button.
 
 ## 0.12.0 (2026-12-02)
 
