@@ -18,6 +18,8 @@ change when it moves to that version.
 - `MessageCard`'s button links on a page that runs no script, as creator
   pages don't. `hideFromSource` is now off by default and no longer a
   creator setting: with it on, the button has no link until the page runs.
+  With `editable` on, the message box appears only once the page runs:
+  without script the card shows the ready message and the button sends it.
 
 ### An app must change
 

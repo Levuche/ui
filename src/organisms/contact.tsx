@@ -23,6 +23,7 @@ import { WORDS_EN } from '../system/words/en';
 import { usePageWords } from '../system/page-words';
 import { HiddenText, MessageComposer } from '../molecules/message-composer';
 import { filled } from '../system/filled';
+import { useHydrated } from '../system/locale';
 
 export type ContactFormLabels = {
   name: string;
@@ -291,7 +292,8 @@ const CHANNEL_ICONS: Record<MessageChannel, ReactNode> = {
  * page that runs no script, as creator pages don't. `hideFromSource` keeps
  * it out of the HTML, from scrapers, for a page that does run script: it's
  * shown, and the button links, only once the page runs, so without script
- * the button does nothing. `editable` lets the visitor change the message first.
+ * the button does nothing. `editable` lets the visitor change the message first,
+ * once the page runs; without script the button sends the ready message.
  * A press is reported to tracking as "contact", without the message.
  *
  * Half a row wide (1x1) it stacks; a full row (2x1) puts the message and the
@@ -340,6 +342,9 @@ export function MessageCard({
   headingAs?: HeadingTag;
 }) {
   const words = usePageWords('messageCard', labels);
+  // Without script the message box can't change the link, so the ready
+  // message shows as a bubble until the page runs.
+  const hydrated = useHydrated();
   const target = cleanMessageTarget(channel, to);
   const shown = messageTargetText(channel, to);
   const text = cleanMessageText(message);
@@ -392,7 +397,7 @@ export function MessageCard({
           </div>
         </div>
         <div className="gap-block-gap flex min-w-0 flex-col">
-          {filled(text) && !changeable ? (
+          {filled(text) && !(changeable && hydrated) ? (
             <p className="bg-site-surface-2 text-site-text rounded-block-inner m-0 max-w-[90%] self-start rounded-ss-sm px-3.5 py-2.5 text-start text-sm [overflow-wrap:anywhere] whitespace-pre-line">
               <span className="sr-only">{words.preview}: </span>
               <span {...editable('message', 'longText')}>{text}</span>

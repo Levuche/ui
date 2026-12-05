@@ -330,3 +330,22 @@ test('creators aren’t offered a hidden number their page can’t show', () => 
   );
   expect(entry?.appOnly).toContain('hideFromSource');
 });
+
+test('with no script, a message the visitor may change is sent as written', () => {
+  const html = renderToStaticMarkup(
+    createElement(MessageCard, {
+      channel: 'whatsapp',
+      name: 'Desi Origins',
+      to: '+91 98765 43210',
+      message: 'Hi! I’d like a quote.',
+      editable: true,
+    })
+  );
+  // No box whose words could never reach the link.
+  expect(html).not.toContain('<textarea');
+  // The ready message shows, and the link carries it.
+  expect(html).toContain('Hi! I’d like a quote.');
+  expect(html).toContain(
+    `href="${messageHref({ channel: 'whatsapp', to: '+91 98765 43210', message: 'Hi! I’d like a quote.' })}"`
+  );
+});
