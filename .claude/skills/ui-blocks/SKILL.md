@@ -206,6 +206,12 @@ kind)` (`text`, `longText` typed in place; `link`, `picture`, `setting`
   picked). Paths are setting names (`links.0.label`). Shared molecules take
   an `edit` prop. Hidden parts carry no marks. `edit.spec.ts` checks every
   visible part is marked (`NOT_IN_PLACE` lists the one exception).
+- Edit mode's own CSS (`[data-edit-mode='on'] [data-edit]` in
+  `tokens.css`) must never set a look a block sets too: put such a
+  property in `@layer base`, under Tailwind's utilities. Unlayered, its
+  `border-radius: 0.25em` beat the picture's `rounded-full` and
+  `rounded-none`, so the editor drew every Picture shape alike while the
+  live page was right (2 Dec 2026; the `PartsKeepTheirShape` story).
 - `BlockFrame`: one per block from the editor (select, move, drop,
   duplicate, settings, delete, add); a button shows only if its callback is
   given; uses kit `--lv-*` colours. Blocks never add their own editor

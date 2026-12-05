@@ -488,6 +488,34 @@ export function outlookCalendarEmbed(input: string): CalendarPage | null {
 }
 
 /**
+ * Whether a pasted calendar address is one its owner should keep secret:
+ * Google's "Secret address in iCal format" (…/calendar/ical/<id>/private-…/
+ * basic.ics), or any other iCal (.ics or webcal:) address that isn't a
+ * public Google calendar or a published Outlook one. Anyone who has such an
+ * address can read every event's details, so a page never shows it, as a
+ * calendar or as a link. The editor should refuse it with words like "This
+ * is your calendar's secret address. Use its public address instead."
+ */
+export function isPrivateCalendarAddress(input: string): boolean {
+  if (typeof input !== 'string') return false;
+  const value = input.trim();
+  if (/^webcals?:/i.test(value)) return true;
+  const url = parse(value);
+  if (!url) return false;
+  const path = parts(url);
+  const host = url.hostname.toLowerCase();
+  if (
+    (host === 'calendar.google.com' || host === 'www.google.com') &&
+    path[0] === 'calendar' &&
+    path[1] === 'ical'
+  ) {
+    return path[3] !== 'public';
+  }
+  if (!/\.ics$/i.test(path[path.length - 1] ?? '')) return false;
+  return !googleCalendarIds(value).length && !outlookCalendarEmbed(value);
+}
+
+/**
  * The calendar for a pasted link, Google's or Outlook's, or null when it's
  * neither (show it as a link instead). The options are Google's only.
  */
@@ -517,9 +545,10 @@ const LUMA_TICKET_TYPE = /^ttyp-[A-Za-z0-9]{6,40}$/;
 
 /**
  * A Luma event's registration, from its embed code's address
- * (luma.com/embed/event/evt-…/simple) or the event's id (evt-…) as the
- * event's More tab shows it. A ticket type (?tt=ttyp-…) is kept. The
- * public page's own short address carries no id, so it can't be framed.
+ * (luma.com/embed/event/evt-…/simple), its page's address with the id in it
+ * (luma.com/event/evt-…) or the event's id (evt-…) as the event's More tab
+ * shows it. A ticket type (?tt=ttyp-…) is kept. The public page's own short
+ * address (luma.com/chai-walk) carries no id, so it can't be framed.
  */
 export function lumaTickets(
   input: string
@@ -532,9 +561,12 @@ export function lumaTickets(
     const url = parse(text);
     if (!url || url.protocol !== 'https:') return null;
     if (!LUMA_HOSTS.has(hostOf(url))) return null;
-    const [embed, kind, evt] = parts(url);
-    if (embed !== 'embed' || kind !== 'event' || !evt || !LUMA_EVENT.test(evt))
-      return null;
+    const path = parts(url);
+    // luma.com/embed/event/evt-…/simple, or the page luma.com/event/evt-…
+    const embed = path[0] === 'embed';
+    const [kind, evt, ...rest] = embed ? path.slice(1) : path;
+    if (kind !== 'event' || !evt || !LUMA_EVENT.test(evt)) return null;
+    if (!embed && rest.length) return null;
     id = evt;
     ticketType = url.searchParams.get('tt');
     if (ticketType !== null && !LUMA_TICKET_TYPE.test(ticketType)) return null;
@@ -567,8 +599,27 @@ export function eventbriteTickets(
     return null;
   return {
     service: 'eventbrite',
-    href: `https://${host}/e/${slug}`,
+    href: `https://${host}/e/${slug}${keptQuery(url)}`,
   };
+}
+
+/** Query parts that only say where a link was shared, never what it does. */
+const SHARE_TRACKING =
+  /^(utm_[a-z_]+|fbclid|gclid|gbraid|wbraid|dclid|msclkid|yclid|twclid|ttclid|igshid|li_fat_id|mc_cid|mc_eid|_hsenc|_hsmi|ref_src|ref_url)$/i;
+
+/**
+ * The creator's own query on an event page, such as a discount code or an
+ * affiliate tag, rebuilt so each part is safely encoded. Share-tracking
+ * parts and empty names are dropped.
+ */
+function keptQuery(url: URL): string {
+  const kept = new URLSearchParams();
+  for (const [name, value] of url.searchParams) {
+    if (!name || name.length > 64 || SHARE_TRACKING.test(name)) continue;
+    kept.append(name, value.slice(0, 200));
+  }
+  const query = kept.toString();
+  return query ? `?${query}` : '';
 }
 
 /** The tickets for a pasted link or id, or null for any other service. */

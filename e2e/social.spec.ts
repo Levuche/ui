@@ -12,12 +12,24 @@ import {
   SOCIAL_ON_LIGHT,
   SOCIAL_PLATFORM_INFO,
   SOCIAL_PLATFORMS,
+  cleanUsername,
+  socialCardHref,
+  socialCardNeedsLink,
   socialHandleText,
+  socialPlatformFromHref,
   socialProfileHref,
   socialTint,
 } from '../src/system/social';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import {
+  SOCIAL_ICON_PATHS,
+  SocialPlatformIcon,
+} from '../src/atoms/brand-icons';
+import { GlobeIcon } from '../src/atoms/icons';
+import { SocialIcons } from '../src/organisms/links';
 import { isSafeColor } from '../src/system/theme';
-import { SOCIAL_CARD_LABELS } from '../src/organisms/social';
+import { SOCIAL_CARD_LABELS, SocialCard } from '../src/organisms/social';
 
 /* Plain checks of the social card's platforms and helpers. No browser. */
 
@@ -159,4 +171,303 @@ test('the social card is in the registry, free, in the profile group', () => {
     pack: 'core',
     client: false,
   });
+});
+
+test('every platform has its own mark, drawn in the text colour', () => {
+  expect(Object.keys(SOCIAL_ICON_PATHS).sort()).toEqual(
+    [...SOCIAL_PLATFORMS].sort()
+  );
+  for (const platform of SOCIAL_PLATFORMS) {
+    const d = SOCIAL_ICON_PATHS[platform];
+    // A real path in a 24 by 24 box, and nothing but path data.
+    expect(d.length, platform).toBeGreaterThan(40);
+    expect(d, platform).toMatch(/^[Mm][0-9MmLlHhVvCcSsQqTtAaZz .,-]+$/);
+    const html = renderToStaticMarkup(
+      createElement(SocialPlatformIcon, { platform })
+    );
+    expect(html, platform).toContain('viewBox="0 0 24 24"');
+    expect(html, platform).toContain('fill="currentColor"');
+    expect(html, platform).toContain(`data-platform="${platform}"`);
+    // Only decoration unless it's given a name.
+    expect(html, platform).toContain('aria-hidden="true"');
+  }
+  const named = renderToStaticMarkup(
+    createElement(SocialPlatformIcon, { platform: 'github', title: 'GitHub' })
+  );
+  expect(named).toContain('role="img"');
+  expect(named).toContain('aria-label="GitHub"');
+  expect(named).not.toContain('aria-hidden');
+});
+
+test('a link’s platform is read from its host and nothing else', () => {
+  const cases: [string, string | null][] = [
+    ['https://www.instagram.com/desi.origins/', 'instagram'],
+    ['https://instagr.am/p/abc', 'instagram'],
+    ['https://twitter.com/desiorigins', 'x'],
+    ['https://x.com/desiorigins', 'x'],
+    ['https://m.youtube.com/@desiorigins', 'youtube'],
+    ['https://youtu.be/M7lc1UVf-VE', 'youtube'],
+    ['https://www.threads.com/@desiorigins', 'threads'],
+    ['https://www.linkedin.com/in/asha-menon/', 'linkedin'],
+    ['https://desiorigins.substack.com/', 'substack'],
+    ['https://open.spotify.com/artist/1', 'spotify'],
+    ['https://in.pinterest.com/desiorigins', 'pinterest'],
+    ['https://www.pinterest.co.uk/desiorigins', 'pinterest'],
+    ['https://discord.gg/abc', 'discord'],
+    ['https://bsky.app/profile/asha.bsky.social', 'bluesky'],
+    ['https://mastodon.social/@asha', 'mastodon'],
+    ['https://mastodon.art/@asha', 'mastodon'],
+    ['https://www.snapchat.com/add/desiorigins', 'snapchat'],
+    ['https://t.me/desiorigins', 'telegram'],
+    ['https://wa.me/919876543210', 'whatsapp'],
+    ['HTTPS://WWW.GITHUB.COM/asha-builds', 'github'],
+    ['https://github.com./asha-builds', 'github'],
+    // Look-alikes and other places are no platform.
+    ['https://instagram.com.evil.test/x', null],
+    ['https://notinstagram.com/x', null],
+    ['https://evil.test/instagram.com', null],
+    ['https://evil.test/?u=https://x.com/a', null],
+    ['https://example.com', null],
+    ['javascript:alert("x.com")', null],
+    ['mailto:asha@x.com', null],
+    ['//x.com/a', null],
+    ['x.com/a', null],
+    ['', null],
+  ];
+  for (const [href, platform] of cases) {
+    expect(socialPlatformFromHref(href), href).toBe(platform);
+  }
+  expect(socialPlatformFromHref(undefined)).toBeNull();
+  expect(socialPlatformFromHref(42)).toBeNull();
+});
+
+test('the new platforms make only the profile links they can', () => {
+  expect(socialProfileHref('bluesky', 'asha.bsky.social')).toBe(
+    'https://bsky.app/profile/asha.bsky.social'
+  );
+  // A Bluesky handle is a domain name.
+  expect(socialProfileHref('bluesky', 'asha')).toBeNull();
+  expect(socialProfileHref('snapchat', 'desiorigins')).toBe(
+    'https://www.snapchat.com/add/desiorigins'
+  );
+  expect(socialProfileHref('telegram', '@desiorigins')).toBe(
+    'https://t.me/desiorigins'
+  );
+  // These need more than a name: a server, or a number.
+  expect(socialProfileHref('mastodon', 'asha')).toBeNull();
+  expect(socialProfileHref('whatsapp', '919876543210')).toBeNull();
+  for (const platform of SOCIAL_PLATFORMS) {
+    const href = socialProfileHref(platform, 'desi.origins');
+    if (href) expect(socialPlatformFromHref(href), platform).toBe(platform);
+  }
+});
+
+test('social icons left without an icon show the platform’s mark', () => {
+  const html = renderToStaticMarkup(
+    createElement(SocialIcons, {
+      links: [
+        { label: 'Instagram', href: 'https://www.instagram.com/desi' },
+        { label: 'Bluesky', href: 'https://bsky.app/profile/desi.bsky.social' },
+        { label: 'Website', href: 'https://example.com' },
+        {
+          label: 'YouTube',
+          href: 'https://www.youtube.com/@desi',
+          icon: createElement('b', { id: 'own' }),
+        },
+      ],
+    })
+  );
+  expect(html).toContain('data-platform="instagram"');
+  expect(html).toContain('data-platform="bluesky"');
+  // An address that's no platform gets the globe.
+  expect(html).toContain(
+    renderToStaticMarkup(createElement(GlobeIcon, { size: 20 }))
+  );
+  // An icon the app gives wins.
+  expect(html).toContain('<b id="own"></b>');
+  expect(html).not.toContain('data-platform="youtube"');
+  // Every link still has its name for screen readers.
+  for (const name of ['Instagram', 'Bluesky', 'Website', 'YouTube']) {
+    expect(html).toContain(`aria-label="${name}"`);
+  }
+});
+
+test('the social card shows the platform’s mark, not a letter', () => {
+  for (const platform of SOCIAL_PLATFORMS) {
+    const html = renderToStaticMarkup(
+      createElement(SocialCard, { platform, handle: 'desiorigins' })
+    );
+    // The card itself names its platform too, so look for the mark's own svg.
+    expect(html, platform).toMatch(
+      new RegExp(`<svg[^>]*data-platform="${platform}"`)
+    );
+  }
+  // An icon the app gives wins.
+  const own = renderToStaticMarkup(
+    createElement(SocialCard, {
+      platform: 'github',
+      handle: 'asha',
+      icon: createElement('b', { id: 'own' }),
+    })
+  );
+  expect(own).toContain('<b id="own"></b>');
+  expect(own).not.toContain('<svg');
+});
+
+test('the social card offers every platform by its name', () => {
+  const setting = blockInfo('social-card')!.settings.find(
+    (s) => s.name === 'platform'
+  );
+  if (setting?.type !== 'choice') throw new Error('no platform choice');
+  for (const platform of SOCIAL_PLATFORMS) {
+    expect(setting.optionLabels?.[platform], platform).toBe(
+      SOCIAL_PLATFORM_INFO[platform].name
+    );
+  }
+});
+
+test('a profile link pasted as the handle keeps just the handle', () => {
+  expect(socialHandleText('x', 'https://x.com/levuche')).toBe('@levuche');
+  expect(socialProfileHref('x', 'https://x.com/levuche')).toBe(
+    'https://x.com/levuche'
+  );
+  expect(socialHandleText('instagram', 'instagram.com/asha.cooks/')).toBe(
+    '@asha.cooks'
+  );
+  expect(socialHandleText('tiktok', 'https://www.tiktok.com/@asha')).toBe(
+    '@asha'
+  );
+  expect(
+    socialHandleText('substack', 'https://desiorigins.substack.com/')
+  ).toBe('@desiorigins');
+  expect(
+    socialHandleText('bluesky', 'https://bsky.app/profile/asha.bsky.social')
+  ).toBe('@asha.bsky.social');
+  expect(cleanUsername('x', 'https://twitter.com/levuche')).toBe('levuche');
+  // Another site's link, a post or a link with no name is never a handle,
+  // so the card never shows "@https://…".
+  expect(socialHandleText('x', 'https://evil.example/levuche')).toBeNull();
+  expect(socialHandleText('instagram', 'https://x.com/levuche')).toBeNull();
+  expect(
+    socialHandleText('instagram', 'https://instagram.com/p/C0d3')
+  ).toBeNull();
+  expect(socialHandleText('x', 'javascript://x.com/%0aalert(1)')).toBeNull();
+  expect(cleanUsername('x', 'https://evil.example/levuche')).toBeNull();
+  // A long value is read at once, however it's made.
+  const long = '!.'.repeat(50_000);
+  const started = Date.now();
+  expect(socialHandleText('x', long)).toBe(`@${long.slice(0, 100)}`);
+  expect(cleanUsername('x', long)).toBeNull();
+  expect(Date.now() - started).toBeLessThan(500);
+  const html = renderToStaticMarkup(
+    createElement(SocialCard, {
+      platform: 'x',
+      handle: 'https://x.com/levuche',
+    })
+  );
+  expect(html).toContain('@levuche');
+  expect(html).not.toContain('@https');
+  expect(html).toContain('href="https://x.com/levuche"');
+});
+
+test('a YouTube channel id links to its channel', () => {
+  const id = 'UC_x5XG1OV2P6uZZ5FSM9Ttw';
+  expect(socialProfileHref('youtube', id)).toBe(
+    `https://www.youtube.com/channel/${id}`
+  );
+  expect(socialHandleText('youtube', id)).toBe(id);
+  expect(
+    socialProfileHref('youtube', `https://www.youtube.com/channel/${id}`)
+  ).toBe(`https://www.youtube.com/channel/${id}`);
+  expect(socialProfileHref('youtube', 'https://youtube.com/@asha')).toBe(
+    'https://www.youtube.com/@asha'
+  );
+  // A name that only starts like one is still a handle.
+  expect(socialProfileHref('youtube', 'UCLA')).toBe(
+    'https://www.youtube.com/@UCLA'
+  );
+});
+
+test('LinkedIn takes a person or a company page', () => {
+  expect(socialProfileHref('linkedin', 'asha-menon')).toBe(
+    'https://www.linkedin.com/in/asha-menon/'
+  );
+  expect(socialProfileHref('linkedin', 'company/levuche')).toBe(
+    'https://www.linkedin.com/company/levuche/'
+  );
+  expect(
+    socialProfileHref(
+      'linkedin',
+      'https://www.linkedin.com/company/levuche/about/'
+    )
+  ).toBe('https://www.linkedin.com/company/levuche/');
+  expect(
+    socialProfileHref('linkedin', 'https://linkedin.com/in/asha-menon')
+  ).toBe('https://www.linkedin.com/in/asha-menon/');
+  expect(socialProfileHref('linkedin', 'school/iit-bombay')).toBe(
+    'https://www.linkedin.com/school/iit-bombay/'
+  );
+  expect(socialHandleText('linkedin', 'company/levuche')).toBe('levuche');
+  expect(cleanUsername('linkedin', 'company/levuche')).toBe('company/levuche');
+  for (const bad of [
+    'company/',
+    'company/../admin',
+    'jobs/levuche',
+    'company/a/b',
+  ]) {
+    expect(socialProfileHref('linkedin', bad), bad).toBeNull();
+  }
+});
+
+test('a card that can’t make its link asks for one before publishing', () => {
+  // A name alone can't make these.
+  expect(
+    socialCardNeedsLink({ platform: 'discord', handle: 'Desi Club' })
+  ).toBe(true);
+  expect(socialCardNeedsLink({ platform: 'spotify', handle: 'Asha' })).toBe(
+    true
+  );
+  expect(socialCardNeedsLink({ platform: 'mastodon', handle: 'asha' })).toBe(
+    true
+  );
+  expect(socialCardNeedsLink({ platform: 'x' })).toBe(true);
+  // With the address, or a handle that makes one, it can publish.
+  expect(
+    socialCardNeedsLink({
+      platform: 'discord',
+      handle: 'Desi Club',
+      href: 'https://discord.gg/desi',
+    })
+  ).toBe(false);
+  expect(socialCardNeedsLink({ platform: 'x', handle: 'levuche' })).toBe(false);
+  expect(
+    socialCardNeedsLink({
+      platform: 'mastodon',
+      handle: 'asha@mastodon.social',
+    })
+  ).toBe(false);
+  expect(socialCardHref('mastodon', '@asha@mastodon.social')).toBe(
+    'https://mastodon.social/@asha'
+  );
+  // A Discord invite pasted as the handle is the link.
+  expect(socialCardHref('discord', 'https://discord.gg/desi')).toBe(
+    'https://discord.gg/desi'
+  );
+  expect(cleanUsername('discord', 'https://discord.gg/desi')).toBe(
+    'https://discord.gg/desi'
+  );
+  // An unsafe address is never the link, and the card asks for a new one.
+  expect(socialCardHref('x', 'levuche', 'javascript:alert(1)')).toBeNull();
+  expect(
+    socialCardNeedsLink({
+      platform: 'x',
+      handle: 'levuche',
+      href: 'javascript:alert(1)',
+    })
+  ).toBe(true);
+  expect(socialCardHref('discord', 'Desi', 'javascript:alert(1)')).toBeNull();
+  for (const platform of SOCIAL_PLATFORMS) {
+    const link = socialCardHref(platform, 'desi.origins');
+    if (link) expect(isSafeHref(link), platform).toBe(true);
+  }
 });

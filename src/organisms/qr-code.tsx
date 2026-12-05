@@ -46,6 +46,28 @@ export const qrEncode: QrEncoder = (text, level = 'M') => {
   );
 };
 
+/** Levels from the least damage survived to the most. */
+export const QR_LEVELS: readonly QrLevel[] = ['L', 'M', 'Q', 'H'];
+
+/**
+ * The level a code for `text` is drawn at: `level` when the text fits, else
+ * the highest lower level it fits at. Null when it fits at none, as a link
+ * over about 2,900 bytes, or empty text. For an editor's "Needs a fix": a
+ * lower level than chosen means the code survives less damage.
+ */
+export function qrLevelFor(
+  text: string,
+  level: QrLevel = 'M',
+  encode: QrEncoder = qrEncode
+): QrLevel | null {
+  const top = QR_LEVELS.indexOf(level);
+  for (let at = top < 0 ? 1 : top; at >= 0; at--) {
+    const tried = QR_LEVELS[at]!;
+    if (encode(text, tried).length) return tried;
+  }
+  return null;
+}
+
 /** The QR code as an SVG file, with a quiet border of 4 squares. */
 export function qrSvg(
   modules: boolean[][],
@@ -97,7 +119,10 @@ export function QrCode({
   value: string;
   /** Draws the code. Defaults to `qrEncode`. */
   encode?: QrEncoder;
-  /** How much damage the code survives. Defaults to M. */
+  /**
+   * How much damage the code survives. Defaults to M. A link too long for it
+   * is drawn at the highest lower level it fits (see qrLevelFor).
+   */
   level?: QrLevel;
   /**
    * A picture of the code, instead of `encode`. An address a page may not
@@ -129,7 +154,10 @@ export function QrCode({
     value.replace(/^https?:\/\//, '')
   );
   const ownPicture = safeImageSource(src)?.src ?? null;
-  const modules = ownPicture ? null : encode(value, level);
+  // A link too long for the chosen level drops to one it fits at, so the
+  // code is still drawn; qrLevelFor tells an editor when that happens.
+  const fits = ownPicture ? null : qrLevelFor(value, level, encode);
+  const modules = fits ? encode(value, fits) : null;
   const svg = modules?.length
     ? qrSvg(modules, { dark: ink, light: paper, title: name })
     : null;
@@ -150,7 +178,7 @@ export function QrCode({
       ) : filled(detail) ? (
         <p
           {...editable('detail', 'longText')}
-          className="text-site-text-2 m-0 text-sm"
+          className="text-site-text-2 m-0 text-sm whitespace-pre-line"
         >
           {detail}
         </p>

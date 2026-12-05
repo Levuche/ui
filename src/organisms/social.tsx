@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { Avatar } from '../atoms/avatar';
 import { Block, type BlockRootProps } from '../atoms/block';
 import { SiteLinkButton } from '../atoms/button';
+import { SocialPlatformIcon } from '../atoms/brand-icons';
 import { CheckIcon, PlayIcon } from '../atoms/icons';
 import { SiteLink } from '../atoms/link';
 import { Skeleton } from '../atoms/skeleton';
@@ -14,10 +15,11 @@ import { isSafeHref } from '../system/href';
 import type { ImageSrc } from '../system/image';
 import type { LiveProps } from '../system/live';
 import {
+  isSocialPlatform,
   shortCount,
   SOCIAL_PLATFORM_INFO,
   socialHandleText,
-  socialProfileHref,
+  socialCardHref,
   socialTint,
   type SocialAction,
   type SocialCount,
@@ -81,12 +83,12 @@ function withCount(template: string, count: string) {
 /** The platform's icon on a tile in the button colour: the brand's, when tinted. */
 function PlatformMark({
   icon,
-  name,
+  platform,
   size,
   className,
 }: {
   icon?: ReactNode;
-  name: string;
+  platform: SocialPlatform;
   size: number;
   className?: string;
 }) {
@@ -99,7 +101,9 @@ function PlatformMark({
         className
       )}
     >
-      {icon ?? name.charAt(0)}
+      {icon ?? (
+        <SocialPlatformIcon platform={platform} size={Math.round(size * 0.6)} />
+      )}
     </span>
   );
 }
@@ -118,8 +122,10 @@ function PlatformMark({
  * `posts`, as for any live block; the card never calls the platform.
  *
  * `href` is the profile's address. Left out, it's made from the handle where
- * a handle is enough (not Discord or Spotify); with neither, there's no
- * button. A press is reported to tracking as "social_follow", and a post as
+ * a handle is enough (not Discord or Spotify), or is the profile link the
+ * creator pasted as the handle (socialCardHref); with none, there's no
+ * button, and the editor asks for one before publishing
+ * (socialCardNeedsLink). A press is reported to tracking as "social_follow", and a post as
  * "social_post", with the block's platform in data-platform.
  */
 export function SocialCard({
@@ -157,7 +163,7 @@ export function SocialCard({
   verified?: boolean;
   /** The profile's address; made from the handle when left out. */
   href?: string;
-  /** The platform's logo, from the app's own icons. Left out: its initial. */
+  /** The platform's logo, from the app's own icons. Left out: the platform's own mark. */
   icon?: ReactNode;
   /** Colour the button and the mark in the brand's colour. */
   tint?: boolean;
@@ -180,13 +186,14 @@ export function SocialCard({
   locale?: string;
   headingAs?: HeadingTag;
 }) {
-  const info = SOCIAL_PLATFORM_INFO[platform] ?? SOCIAL_PLATFORM_INFO.x;
+  const platformShown = isSocialPlatform(platform) ? platform : 'x';
+  const info = SOCIAL_PLATFORM_INFO[platformShown];
   const words = usePageWords('socialCard', labels);
   // The page's language when the block names none; both sides know it.
   const shownLocale = usePageLocale(locale);
   const at = socialHandleText(platform, handle);
   const title = name?.trim() || at || info.name;
-  const link = href?.trim() || socialProfileHref(platform, handle);
+  const link = socialCardHref(platform, handle, href);
   const count = shortCount(followers, shownLocale);
   const wide = tile === '2x1' || tile === '2x2';
   const brand = tint ? socialTint(platform, color) : null;
@@ -221,13 +228,13 @@ export function SocialCard({
           />
           <PlatformMark
             icon={icon}
-            name={info.name}
+            platform={platformShown}
             size={22}
             className="outline-site-surface absolute -end-1 -bottom-1 outline-2"
           />
         </span>
       ) : (
-        <PlatformMark icon={icon} name={info.name} size={44} />
+        <PlatformMark icon={icon} platform={platformShown} size={44} />
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <Heading className="text-block-title m-0 inline-flex min-w-0 items-center gap-1.5 leading-tight font-bold">

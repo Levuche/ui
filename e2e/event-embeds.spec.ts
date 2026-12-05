@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
+  BookingEmbed,
   CalendarEmbed,
   CreatorTheme,
   OUTSIDE_SERVICES,
@@ -14,6 +15,7 @@ import {
   eventbriteTickets,
   googleCalendarEmbed,
   googleCalendarIds,
+  isPrivateCalendarAddress,
   lumaTickets,
   outlookCalendarEmbed,
   ticketsFor,
@@ -165,7 +167,7 @@ test('a published Outlook calendar is rebuilt from its parts', () => {
   }
 });
 
-test('Luma tickets come from the embed link or the event id', () => {
+test('Luma tickets come from the embed link, the event’s page or its id', () => {
   expect(lumaTickets('evt-AbC123xyz')).toEqual({
     service: 'luma',
     src: 'https://luma.com/embed/event/evt-AbC123xyz/simple',
@@ -176,8 +178,22 @@ test('Luma tickets come from the embed link or the event id', () => {
       'https://lu.ma/embed/event/evt-AbC123xyz/simple?tt=ttyp-Zz99yy88&utm_source=x'
     )?.src
   ).toBe('https://luma.com/embed/event/evt-AbC123xyz/simple?tt=ttyp-Zz99yy88');
+  // The event's page with its id in it (ui#142).
+  for (const page of [
+    'https://luma.com/event/evt-AbC123xyz',
+    'https://lu.ma/event/evt-AbC123xyz?utm_source=x',
+    'https://www.luma.com/event/evt-AbC123xyz/',
+  ]) {
+    expect(lumaTickets(page), page).toEqual(lumaTickets('evt-AbC123xyz'));
+  }
+  expect(
+    lumaTickets('https://luma.com/event/evt-AbC123xyz?tt=ttyp-Zz99yy88')?.src
+  ).toBe('https://luma.com/embed/event/evt-AbC123xyz/simple?tt=ttyp-Zz99yy88');
   for (const link of [
     'https://luma.com/my-launch', // the public page carries no id
+    'https://luma.com/event/evt-AbC123xyz/manage',
+    'https://luma.com/event/not-an-event',
+    'https://luma.com/user/evt-AbC123xyz',
     'https://luma.com.evil.test/embed/event/evt-AbC123xyz/simple',
     'https://luma.com/embed/event/evt-AbC123xyz/simple?tt=%22%3E',
     'https://luma.com/embed/calendar/cal-AbC123xyz/events',
@@ -195,7 +211,7 @@ test('Eventbrite events open on Eventbrite, never in a frame', () => {
     )
   ).toEqual({
     service: 'eventbrite',
-    href: 'https://www.eventbrite.com/e/summer-workshop-tickets-123456789012',
+    href: 'https://www.eventbrite.com/e/summer-workshop-tickets-123456789012?aff=x',
   });
   expect(
     eventbriteTickets('https://www.eventbrite.co.uk/e/123456789012')?.href
@@ -209,6 +225,49 @@ test('Eventbrite events open on Eventbrite, never in a frame', () => {
     expect(eventbriteTickets(link), link).toBeNull();
   }
   expect(ticketsFor('https://example.com/tickets')).toBeNull();
+});
+
+test("a ticket link keeps the creator's discount code and affiliate tag", () => {
+  expect(
+    ticketsFor(
+      'https://www.eventbrite.com/e/summer-workshop-tickets-123456789012?discount=EARLYBIRD'
+    )?.href
+  ).toBe(
+    'https://www.eventbrite.com/e/summer-workshop-tickets-123456789012?discount=EARLYBIRD'
+  );
+  expect(
+    ticketsFor(
+      'https://www.eventbrite.com/e/summer-workshop-tickets-123456789012?discount=EARLY&aff=newsletter&utm_source=ig&fbclid=abc#tickets'
+    )?.href
+  ).toBe(
+    'https://www.eventbrite.com/e/summer-workshop-tickets-123456789012?discount=EARLY&aff=newsletter'
+  );
+  // Only share tracking: no query left.
+  expect(
+    ticketsFor(
+      'https://www.eventbrite.com/e/summer-workshop-tickets-123456789012?utm_campaign=x&gclid=y'
+    )?.href
+  ).toBe('https://www.eventbrite.com/e/summer-workshop-tickets-123456789012');
+  // Each part is re-encoded, so a value can't break out of the link.
+  const odd = ticketsFor(
+    'https://www.eventbrite.com/e/123456789012?discount=%22%3E%3Cb%3E'
+  )?.href;
+  expect(odd).toBe(
+    'https://www.eventbrite.com/e/123456789012?discount=%22%3E%3Cb%3E'
+  );
+  expect(odd).not.toMatch(/[<>"]/);
+});
+
+test('the button on a live page carries the discount code', () => {
+  const html = render(
+    createElement(TicketEmbed, {
+      src: 'https://www.eventbrite.com/e/summer-workshop-tickets-123456789012?discount=EARLYBIRD&utm_source=ig',
+      title: 'Summer workshop',
+    })
+  );
+  expect(html).toContain(
+    'href="https://www.eventbrite.com/e/summer-workshop-tickets-123456789012?discount=EARLYBIRD"'
+  );
 });
 
 test('every calendar and ticket host is a listed service', () => {
@@ -269,27 +328,56 @@ test('a calendar waits for the page to load, and for consent', () => {
   ).toBe('');
 });
 
-test('Luma tickets wait for the page to run, Eventbrite tickets are a link', () => {
-  // On the server, and on a live page that runs no script, the frame is a
-  // still picture with the plain link under it: such a page allows no frame.
-  const luma = render(
-    createElement(TicketEmbed, {
-      src: 'evt-AbC123xyz',
-      title: 'Launch night',
-      display: 'inline',
-    })
-  );
-  expect(luma).not.toContain('<iframe');
-  expect(luma).toContain('role="img"');
-  expect(luma).toContain('aria-label="Tickets: Launch night"');
-  expect(luma).not.toContain('data-preview-placeholder');
-  expect(luma).toContain('href="https://luma.com/event/evt-AbC123xyz"');
-  // In a pop-up, nothing loads until the button is pressed.
-  const popup = render(
-    createElement(TicketEmbed, { src: 'evt-AbC123xyz', title: 'Launch night' })
-  );
-  expect(popup).not.toContain('<iframe');
-  expect(popup).toContain('aria-haspopup="dialog"');
+test('a secret calendar address is never shown, not even as a link', () => {
+  const secret = [
+    `https://calendar.google.com/calendar/ical/${encodeURIComponent(ID)}/private-0123456789abcdef/basic.ics`,
+    `https://www.google.com/calendar/ical/${ID}/private-abc/basic.ics`,
+    'https://example.com/feeds/3f9a1c7e5b2d4a6c8e0f/classes.ics',
+    'webcal://example.com/classes.ics',
+  ];
+  for (const src of secret) {
+    expect(isPrivateCalendarAddress(src), src).toBe(true);
+    expect(
+      render(createElement(CalendarEmbed, { src, title: 'Classes' })),
+      src
+    ).toBe('');
+  }
+  const open = [
+    `https://calendar.google.com/calendar/ical/${encodeURIComponent(ID)}/public/basic.ics`,
+    `https://calendar.google.com/calendar/embed?src=${encodeURIComponent(ID)}`,
+    'https://outlook.office365.com/owa/calendar/classes@studio.example/60273ad624a54608b36477c210b7237f13787421943746669401/calendar.ics',
+    'https://example.com/calendar',
+  ];
+  for (const src of open) {
+    expect(isPrivateCalendarAddress(src), src).toBe(false);
+    expect(
+      render(createElement(CalendarEmbed, { src, title: 'Classes' })),
+      src
+    ).toContain('href="https://');
+  }
+});
+
+test('with no script, tickets are a plain link outside any pop-up', () => {
+  // On the server, and on a live page that runs no script, the button is a
+  // plain link to the event: such a page allows no frame and no pop-up.
+  for (const display of ['inline', 'popup'] as const) {
+    const luma = render(
+      createElement(TicketEmbed, {
+        src: 'evt-AbC123xyz',
+        title: 'Launch night',
+        display,
+      })
+    );
+    expect(luma, display).not.toContain('<iframe');
+    expect(luma, display).not.toContain('<dialog');
+    expect(luma, display).not.toContain('<button');
+    expect(luma, display).toContain('data-display="link"');
+    expect(luma, display).toMatch(
+      /<a [^>]*href="https:\/\/luma\.com\/event\/evt-AbC123xyz"[^>]*data-action="tickets_open"/
+    );
+    expect(luma, display).toContain('Get tickets');
+  }
+  // Load needs script too, so the notice waits for the page to run.
   const asking = render(
     createElement(TicketEmbed, {
       src: 'evt-AbC123xyz',
@@ -298,10 +386,8 @@ test('Luma tickets wait for the page to run, Eventbrite tickets are a link', () 
       consent: false,
     })
   );
-  // Load needs script, so the notice waits for the page to run too: until
-  // then it's the same still picture and link.
   expect(asking).not.toContain('<iframe');
-  expect(asking).toContain('role="img"');
+  expect(asking).not.toContain('data-consent');
   expect(asking).toContain('href="https://luma.com/event/evt-AbC123xyz"');
   const eventbrite = render(
     createElement(TicketEmbed, {
@@ -316,7 +402,7 @@ test('Luma tickets wait for the page to run, Eventbrite tickets are a link', () 
     'href="https://www.eventbrite.com/e/summer-workshop-tickets-123456789012"'
   );
   expect(eventbrite).toContain('Get tickets');
-  // In preview the checkout is a still placeholder.
+  // In preview the creator sees the same link, and nothing loads.
   const preview = render(
     createElement(
       PreviewMode,
@@ -329,7 +415,29 @@ test('Luma tickets wait for the page to run, Eventbrite tickets are a link', () 
     )
   );
   expect(preview).not.toContain('<iframe');
-  expect(preview).toContain('data-preview-placeholder');
+  expect(preview).toContain('href="https://luma.com/event/evt-AbC123xyz"');
+});
+
+test('with no script, a booking page is a plain link outside any pop-up', () => {
+  for (const display of ['inline', 'popup'] as const) {
+    const html = render(
+      createElement(BookingEmbed, {
+        src: 'https://cal.example.com/asha/30min',
+        title: 'A quick call',
+        duration: '30 min',
+        display,
+      })
+    );
+    expect(html, display).not.toContain('<iframe');
+    expect(html, display).not.toContain('<dialog');
+    expect(html, display).not.toContain('<button');
+    expect(html, display).toContain('data-display="link"');
+    expect(html, display).toMatch(
+      /<a [^>]*href="https:\/\/cal\.example\.com\/asha\/30min"[^>]*data-action="booking_open"/
+    );
+    expect(html, display).toContain('target="_blank"');
+    expect(html, display).toContain('30 min');
+  }
 });
 
 test('both speak the page’s language', () => {

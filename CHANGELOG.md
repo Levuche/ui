@@ -4,6 +4,164 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## 0.13.0 (2026-12-05)
+
+Fixes and checks found in a review of every block: a social card takes a
+pasted profile link, links, colours, dates, time zones, phone numbers and
+words longer than their field are checked before they're saved, booking,
+ticket and message blocks work on a page that runs no script, a secret
+calendar address is never shown, social icons draw each platform's own
+mark, and FAQ questions can start open.
+
+### Fixed
+
+- A social card's Username takes a pasted profile link and keeps just the
+  name: `https://x.com/levuche` shows "@levuche", never "@https://…". A
+  YouTube channel id (`UC…`) links to its `/channel/` page, LinkedIn takes
+  `company/name` or `school/name` as well as a person, and a Mastodon
+  `name@server` links to the account on its server.
+- `isSafeHref` reads the whole address, not only its start. A web address
+  needs a host, and no user name, password, space or hidden character
+  (`https://good.example@evil.example` showed one site and opened another).
+  `mailto:` needs an address, and `tel:` and `sms:` a number.
+- `fitsSetting` checks `link` and `picture` settings as addresses, so a
+  component link read with `readComponentLink` drops a `javascript:` link
+  or an unsafe picture. Empty still means none.
+- `MessageCard`'s button links on a page that runs no script, as creator
+  pages don't. `hideFromSource` is now off by default and no longer a
+  creator setting: with it on, the button has no link until the page runs.
+  With `editable` on, the message box appears only once the page runs:
+  without script the card shows the ready message and the button sends it.
+- `CalendarEmbed` never shows a calendar's secret address: Google's
+  "Secret address in iCal format" and any other iCal address that isn't a
+  public Google calendar or a published Outlook one. It used to fall back
+  to a plain link, which gave every visitor every event's details.
+- A QR code whose link is too long for its level is drawn at the highest
+  lower level it fits, instead of not at all. New `qrLevelFor` says which
+  level that is, or null when the link fits at none, for an editor's
+  "Needs a fix". `QR_LEVELS` lists the levels.
+- An app badge's link must be the app's page in its own store:
+  apps.apple.com for the App Store, play.google.com for Google Play. A badge
+  that would open anywhere else is left out. New `isAppStoreLink`.
+- The profile heading keeps a space between the name and the badge, so
+  screen readers and search results read "Ananya Rao RYT-500", not
+  "Ananya RaoRYT-500". Nothing moves on the page.
+- An Eventbrite ticket link keeps the creator's own query, such as
+  `?discount=EARLYBIRD` or an affiliate tag, so "Get tickets" opens the
+  discounted page. Share-tracking parts (`utm_*`, `fbclid`, `gclid` and the
+  like) are dropped, and each kept part is encoded again.
+- A YouTube section with a Shorts link is upright, typed or pasted, however
+  its "A Short" toggle was left. `isShortsLink` tells one apart.
+- Tickets take a Luma event's page with its id in it
+  (`luma.com/event/evt-…`), not only its embed link.
+- The YouTube and Tickets help no longer offers a bare id, which the link
+  check refuses; it names the links that work.
+- `BookingEmbed` and `TicketEmbed` are a plain link to the booking or
+  ticket page until the page runs script, for either `display`. On a page
+  that runs none, as creator pages don't, the pop-up button did nothing and
+  its link sat in a dialog that never opened. The editor's preview shows
+  the same link, so the creator sees what visitors see.
+- A phone number needs its country code, after `+` or `00`. `cleanPhone`
+  took `9876543210` alone, and `wa.me/9876543210` reads as a number in
+  Iran, so visitors' messages went to someone else.
+- `cleanEmail` takes a domain in another script, as `name@exämple.com`,
+  and writes it in its ASCII form (`name@xn--exmple-cua.com`).
+- `SaveContact` puts the email and phone in the contact card only when
+  they're checked, so "call me maybe" no longer lands in a visitor's phone.
+- A picture can be published as only decoration. The help said to leave
+  its description empty, but the description was required. The picture
+  block has an "Only decoration" toggle: when on, the picture is drawn with
+  `alt=""` and its description isn't asked for. A linked picture still names
+  its link, by its description, its caption or the site it goes to.
+- `isSafeColor` refuses colours a page can't use: hex with other than 3, 4,
+  6 or 8 digits (`#12345`), and `rgb()`, `hsl()` or `oklch()` with empty,
+  missing, extra or out-of-range parts (`rgb(,,,)`, `rgba(0,0,0,-5)`).
+- `fitsSetting` reads a `dateTime` setting as strictly as a page does, with
+  the new `isEventTime`: `"1"` and `"2026-02-30"` no longer pass.
+- An FAQ question can start open with its own "Start open" toggle. The
+  "Open at first" number counted from 0, so 1 opened the second question and
+  a one-question list opened none. The number stays for apps (`defaultOpen`,
+  from 0), and one past the last now opens the last. Example pages open
+  their first question.
+- The profile's turning words stop by themselves on a page that runs no
+  script, such as a published creator page: one turn in under five seconds,
+  ending on the first word (WCAG 2.2.2). The pause button is drawn only once
+  the page runs its script, where it works. New `NO_SCRIPT_MOTION_SECONDS`
+  and `noScriptTurnSeconds`.
+- Words typed on several lines keep their lines on the page in every long
+  text setting: profile tagline, FAQ answer, testimonial quote, map address,
+  ready message, the line under a title on cards, embeds and booking and
+  membership blocks, and the rest. A test now checks every long text
+  setting of every block.
+- A FAQ answer draws bold, italic, links and lists the way a text block
+  does, so `[the schedule](https://…)` is a link instead of raw brackets.
+  Unsafe links show their words only. An answer passed as a React element
+  is drawn as before.
+
+### Added
+
+- `socialCardHref` and `socialCardNeedsLink`: the address a social card
+  links to, and whether the editor has to ask for one before publishing.
+- A `timeZone` kind for text fields: every time zone setting takes only a
+  zone's name (`Asia/Kolkatta` is refused as `not-a-time-zone` before it's
+  saved, not dropped on the page), and `timeZoneNames()` lists the zones
+  for the app's picker.
+- `isPrivateCalendarAddress`, for the editor to refuse a secret calendar
+  address when it's pasted and at publish.
+- Each social platform's own mark, drawn in one colour from a 24 by 24 path:
+  `SocialPlatformIcon` and `SOCIAL_ICON_PATHS`. The social card shows it in
+  place of the platform's first letter, and social icons show it when a link
+  has no `icon`, read from the address with the new `socialPlatformFromHref`
+  (any other address gets a globe).
+- Bluesky, Mastodon, Snapchat, Telegram and WhatsApp as social platforms, with
+  their names, colours, button words and, where a name is enough, profile
+  links.
+- `phoneProblem` and `contactCardIssues`, for the editor to say beside the
+  field, and before publishing, "Add your country code, like +91" or that an
+  email isn't an address.
+- A most-characters limit (`maxLength`) on every text field, from the shared
+  `TEXT_LIMITS` (label 40, name 80, title 120, short 300, long 2,000), and a
+  `kind` on the email, phone, username and message fields. `textProblem`
+  says why words don't fit, `cleanUsername` checks a username for its
+  platform, and `fitsSetting` uses both. The JSON schema carries the limits
+  and `format: "email"`.
+- `settingShown(field, beside, parent)`: whether a field shows by its
+  `when`. A required field that doesn't show isn't asked for.
+
+### An app must change
+
+- Links a creator saved that the stricter check refuses now show no link.
+  Check saved pages with `fitsSetting` before publishing.
+- Drop a saved `hideFromSource: true` from Message button sections before
+  publishing, or their button stays dead on the live page.
+- App badges whose link isn't on their store no longer show. Check them
+  with `isAppStoreLink` and show the creator what to fix.
+- To show a platform's own mark in social icons, leave out `icon` instead of
+  passing a general one (a camera for Instagram, a globe for the rest). An
+  `icon` you pass still wins.
+- `SOCIAL_PLATFORMS` has five more names, so a list keyed by it needs them.
+- A saved Message button or Save contact phone number without its country
+  code now gives no link and is left out of the card. Show
+  `phoneProblem` or `contactCardIssues` to the creator before publishing.
+- `fitsSetting` now refuses words over their field's `maxLength`, and an
+  email, phone or username that isn't one. Pass the block's values as its
+  third argument so a username is checked for its platform and a message
+  for its channel. Show `textProblem` beside the field, and use the same
+  limits on the server.
+- Before publishing, ask for a required field only when `settingShown` says
+  it shows, so a picture marked only decoration publishes with no
+  description.
+- Before publishing a social card, ask for its profile address when
+  `socialCardNeedsLink` says so (Discord, Spotify, WhatsApp, a Mastodon
+  name without its server, or no handle), or it publishes with no button.
+- Colours and dates a creator saved that the stricter checks refuse were
+  already dropped on the page; `fitsSetting` now says so when saving.
+- An FAQ's `defaultOpen` is no longer a creator setting. Move a saved
+  `defaultOpen: n` to `open: true` on question `n` (from 0), or keep passing
+  it from the app.
+- The no-script test no longer needs to strip the word ring's pause button
+  (`motion_pause`): a server render doesn't draw it any more.
+
 ## 0.12.0 (2026-12-02)
 
 Example pages an app can start a page from, creator pages that sell the

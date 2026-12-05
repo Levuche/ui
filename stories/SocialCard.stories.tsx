@@ -302,6 +302,12 @@ export const EveryPlatform: Story = {
         'data-platform'
       ) as (typeof SOCIAL_PLATFORMS)[number];
       const info = SOCIAL_PLATFORM_INFO[platform];
+      // The platform's own mark, drawn in the words' colour on the tint.
+      const mark = card.querySelector(`svg[data-platform="${platform}"]`);
+      await expect(mark, platform).toBeVisible();
+      await expect(getComputedStyle(mark!).color).toBe(
+        getComputedStyle(mark!.parentElement!).color
+      );
       const button = within(card as HTMLElement).getByRole('link');
       await expect(button).toHaveTextContent(
         new RegExp(`^${SOCIAL_CARD_LABELS[info.action]}`)
@@ -313,4 +319,41 @@ export const EveryPlatform: Story = {
 export const EveryPlatformDark: Story = {
   ...EveryPlatform,
   globals: { theme: 'dark' },
+};
+
+/**
+ * A profile link pasted as the username: the card keeps just the name and
+ * links to the profile, and a LinkedIn company page links to that page.
+ */
+export const PastedProfileLink: Story = {
+  args: {
+    platform: 'x',
+    handle: 'https://x.com/levuche',
+    name: undefined,
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole('heading', { name: '@levuche' })
+    ).toBeVisible();
+    await expect(canvas.queryByText(/@https/)).toBeNull();
+    await expect(canvas.getByRole('link')).toHaveAttribute(
+      'href',
+      'https://x.com/levuche'
+    );
+  },
+};
+
+/** A LinkedIn company page, typed as "company/levuche". */
+export const LinkedInCompany: Story = {
+  args: {
+    platform: 'linkedin',
+    handle: 'company/levuche',
+    name: 'Levuche',
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('link')).toHaveAttribute(
+      'href',
+      'https://www.linkedin.com/company/levuche/'
+    );
+  },
 };

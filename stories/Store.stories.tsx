@@ -227,9 +227,10 @@ export const BookingInline: StoryObj<typeof BookingEmbed> = {
     />
   ),
   play: async ({ canvas }) => {
-    await expect(
-      canvas.getByTitle('Booking: A 30-minute recipe call')
-    ).toBeInTheDocument();
+    const frame = canvas.getByTitle('Booking: A 30-minute recipe call');
+    await expect(frame).toBeInTheDocument();
+    // `height` sets the booking page's height.
+    await expect(frame.style.height).toBe('30rem');
     await expect(
       canvas.getByRole('link', { name: /Open the booking page/ })
     ).toHaveAttribute('target', '_blank');
