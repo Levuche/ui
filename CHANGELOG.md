@@ -24,6 +24,10 @@ change when it moves to that version.
   "Secret address in iCal format" and any other iCal address that isn't a
   public Google calendar or a published Outlook one. It used to fall back
   to a plain link, which gave every visitor every event's details.
+- An Eventbrite ticket link keeps the creator's own query, such as
+  `?discount=EARLYBIRD` or an affiliate tag, so "Get tickets" opens the
+  discounted page. Share-tracking parts (`utm_*`, `fbclid`, `gclid` and the
+  like) are dropped, and each kept part is encoded again.
 - A YouTube section with a Shorts link is upright, typed or pasted, however
   its "A Short" toggle was left. `isShortsLink` tells one apart.
 - Tickets take a Luma event's page with its id in it
