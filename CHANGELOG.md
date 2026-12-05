@@ -15,6 +15,10 @@ change when it moves to that version.
 - `fitsSetting` checks `link` and `picture` settings as addresses, so a
   component link read with `readComponentLink` drops a `javascript:` link
   or an unsafe picture. Empty still means none.
+- `CalendarEmbed` never shows a calendar's secret address: Google's
+  "Secret address in iCal format" and any other iCal address that isn't a
+  public Google calendar or a published Outlook one. It used to fall back
+  to a plain link, which gave every visitor every event's details.
 - Words typed on several lines keep their lines on the page in every long
   text setting: profile tagline, FAQ answer, testimonial quote, map address,
   ready message, the line under a title on cards, embeds and booking and
@@ -24,6 +28,11 @@ change when it moves to that version.
   does, so `[the schedule](https://…)` is a link instead of raw brackets.
   Unsafe links show their words only. An answer passed as a React element
   is drawn as before.
+
+### Added
+
+- `isPrivateCalendarAddress`, for the editor to refuse a secret calendar
+  address when it's pasted and at publish.
 
 ### An app must change
 
