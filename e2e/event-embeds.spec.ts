@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
+  BookingEmbed,
   CalendarEmbed,
   CreatorTheme,
   OUTSIDE_SERVICES,
@@ -299,27 +300,27 @@ test('a secret calendar address is never shown, not even as a link', () => {
   }
 });
 
-test('Luma tickets wait for the page to run, Eventbrite tickets are a link', () => {
-  // On the server, and on a live page that runs no script, the frame is a
-  // still picture with the plain link under it: such a page allows no frame.
-  const luma = render(
-    createElement(TicketEmbed, {
-      src: 'evt-AbC123xyz',
-      title: 'Launch night',
-      display: 'inline',
-    })
-  );
-  expect(luma).not.toContain('<iframe');
-  expect(luma).toContain('role="img"');
-  expect(luma).toContain('aria-label="Tickets: Launch night"');
-  expect(luma).not.toContain('data-preview-placeholder');
-  expect(luma).toContain('href="https://luma.com/event/evt-AbC123xyz"');
-  // In a pop-up, nothing loads until the button is pressed.
-  const popup = render(
-    createElement(TicketEmbed, { src: 'evt-AbC123xyz', title: 'Launch night' })
-  );
-  expect(popup).not.toContain('<iframe');
-  expect(popup).toContain('aria-haspopup="dialog"');
+test('with no script, tickets are a plain link outside any pop-up', () => {
+  // On the server, and on a live page that runs no script, the button is a
+  // plain link to the event: such a page allows no frame and no pop-up.
+  for (const display of ['inline', 'popup'] as const) {
+    const luma = render(
+      createElement(TicketEmbed, {
+        src: 'evt-AbC123xyz',
+        title: 'Launch night',
+        display,
+      })
+    );
+    expect(luma, display).not.toContain('<iframe');
+    expect(luma, display).not.toContain('<dialog');
+    expect(luma, display).not.toContain('<button');
+    expect(luma, display).toContain('data-display="link"');
+    expect(luma, display).toMatch(
+      /<a [^>]*href="https:\/\/luma\.com\/event\/evt-AbC123xyz"[^>]*data-action="tickets_open"/
+    );
+    expect(luma, display).toContain('Get tickets');
+  }
+  // Load needs script too, so the notice waits for the page to run.
   const asking = render(
     createElement(TicketEmbed, {
       src: 'evt-AbC123xyz',
@@ -328,10 +329,8 @@ test('Luma tickets wait for the page to run, Eventbrite tickets are a link', () 
       consent: false,
     })
   );
-  // Load needs script, so the notice waits for the page to run too: until
-  // then it's the same still picture and link.
   expect(asking).not.toContain('<iframe');
-  expect(asking).toContain('role="img"');
+  expect(asking).not.toContain('data-consent');
   expect(asking).toContain('href="https://luma.com/event/evt-AbC123xyz"');
   const eventbrite = render(
     createElement(TicketEmbed, {
@@ -346,7 +345,7 @@ test('Luma tickets wait for the page to run, Eventbrite tickets are a link', () 
     'href="https://www.eventbrite.com/e/summer-workshop-tickets-123456789012"'
   );
   expect(eventbrite).toContain('Get tickets');
-  // In preview the checkout is a still placeholder.
+  // In preview the creator sees the same link, and nothing loads.
   const preview = render(
     createElement(
       PreviewMode,
@@ -359,7 +358,29 @@ test('Luma tickets wait for the page to run, Eventbrite tickets are a link', () 
     )
   );
   expect(preview).not.toContain('<iframe');
-  expect(preview).toContain('data-preview-placeholder');
+  expect(preview).toContain('href="https://luma.com/event/evt-AbC123xyz"');
+});
+
+test('with no script, a booking page is a plain link outside any pop-up', () => {
+  for (const display of ['inline', 'popup'] as const) {
+    const html = render(
+      createElement(BookingEmbed, {
+        src: 'https://cal.example.com/asha/30min',
+        title: 'A quick call',
+        duration: '30 min',
+        display,
+      })
+    );
+    expect(html, display).not.toContain('<iframe');
+    expect(html, display).not.toContain('<dialog');
+    expect(html, display).not.toContain('<button');
+    expect(html, display).toContain('data-display="link"');
+    expect(html, display).toMatch(
+      /<a [^>]*href="https:\/\/cal\.example\.com\/asha\/30min"[^>]*data-action="booking_open"/
+    );
+    expect(html, display).toContain('target="_blank"');
+    expect(html, display).toContain('30 min');
+  }
 });
 
 test('both speak the page’s language', () => {
