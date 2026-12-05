@@ -816,7 +816,9 @@ visitor sees, with defaults from the export named in `from`, as
 BuildBase store). Choices reuse the package's own lists (`BLOCK_TONES`,
 `EMBED_SERVICES`...). `fitsSetting(field, value, beside)` checks a value a
 creator typed, and `settingDefaults(fields)` gives a new block's starting
-values.
+values. A required field its `when` hides isn't asked for:
+`settingShown(field, beside)` says whether it shows, as a picture's
+description once it's marked only decoration.
 
 Every `text` and `longText` field has a `maxLength` (most of them one of
 `TEXT_LIMITS`: label 40, name 80, title 120, short 300, long 2,000), and

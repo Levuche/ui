@@ -2426,12 +2426,20 @@ export const BLOCKS = [
     settings: [
       { name: 'src', label: 'Picture', type: 'picture', required: true },
       {
+        name: 'decorative',
+        label: 'Only decoration',
+        type: 'toggle',
+        default: false,
+        help: 'Screen readers pass over it. Leave off for a picture that says something, or that links somewhere.',
+      },
+      {
         name: 'alt',
         label: 'What it shows',
         type: 'text',
         maxLength: TEXT_LIMITS.short,
         required: true,
-        help: 'Empty if it’s only decoration.',
+        help: 'Read out to people who can’t see it, and names its link.',
+        when: { field: 'decorative', is: [false] },
       },
       {
         name: 'caption',

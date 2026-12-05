@@ -36,6 +36,11 @@ change when it moves to that version.
   and writes it in its ASCII form (`name@xn--exmple-cua.com`).
 - `SaveContact` puts the email and phone in the contact card only when
   they're checked, so "call me maybe" no longer lands in a visitor's phone.
+- A picture can be published as only decoration. The help said to leave
+  its description empty, but the description was required. The picture
+  block has an "Only decoration" toggle: when on, the picture is drawn with
+  `alt=""` and its description isn't asked for. A linked picture still names
+  its link, by its description, its caption or the site it goes to.
 
 ### Added
 
@@ -58,6 +63,8 @@ change when it moves to that version.
   says why words don't fit, `cleanUsername` checks a username for its
   platform, and `fitsSetting` uses both. The JSON schema carries the limits
   and `format: "email"`.
+- `settingShown(field, beside, parent)`: whether a field shows by its
+  `when`. A required field that doesn't show isn't asked for.
 
 ### An app must change
 
@@ -77,6 +84,9 @@ change when it moves to that version.
   third argument so a username is checked for its platform and a message
   for its channel. Show `textProblem` beside the field, and use the same
   limits on the server.
+- Before publishing, ask for a required field only when `settingShown` says
+  it shows, so a picture marked only decoration publishes with no
+  description.
 
 ## 0.12.0 (2026-12-02)
 
