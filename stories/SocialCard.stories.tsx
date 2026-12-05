@@ -302,6 +302,12 @@ export const EveryPlatform: Story = {
         'data-platform'
       ) as (typeof SOCIAL_PLATFORMS)[number];
       const info = SOCIAL_PLATFORM_INFO[platform];
+      // The platform's own mark, drawn in the words' colour on the tint.
+      const mark = card.querySelector(`svg[data-platform="${platform}"]`);
+      await expect(mark, platform).toBeVisible();
+      await expect(getComputedStyle(mark!).color).toBe(
+        getComputedStyle(mark!.parentElement!).color
+      );
       const button = within(card as HTMLElement).getByRole('link');
       await expect(button).toHaveTextContent(
         new RegExp(`^${SOCIAL_CARD_LABELS[info.action]}`)
