@@ -2744,14 +2744,6 @@ export const BLOCKS = [
         type: 'toggle',
         default: true,
       },
-      {
-        name: 'hideFromSource',
-        label: 'Keep the number out of the page code',
-        type: 'toggle',
-        default: true,
-        help: 'Off: the link also works without JavaScript.',
-        panel: 'more',
-      },
       { name: 'buttonLabel', label: 'Words on the button', type: 'text' },
       {
         name: 'buttonVariant',
@@ -2767,7 +2759,9 @@ export const BLOCKS = [
         from: 'MESSAGE_CARD_LABELS',
       },
     ],
-    appOnly: ['headingAs'],
+    // Creator pages run no script, where a hidden number leaves the
+    // button with no link (see MessageCard).
+    appOnly: ['headingAs', 'hideFromSource'],
     privacy: {
       services: [],
       cookies: 'none',
