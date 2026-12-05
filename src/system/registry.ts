@@ -3731,7 +3731,7 @@ export const BLOCKS = [
         required: true,
         main: true,
         slow: true,
-        help: 'The share or embed link from Google Calendar, or the HTML link from publishing an Outlook calendar.',
+        help: 'The share or embed link from Google Calendar, or the HTML link from publishing an Outlook calendar. Never the secret address: anyone with it can read every event.',
         icon: 'calendar',
       },
       { name: 'title', label: 'Title', type: 'text', required: true },

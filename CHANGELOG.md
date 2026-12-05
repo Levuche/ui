@@ -15,6 +15,10 @@ change when it moves to that version.
 - `fitsSetting` checks `link` and `picture` settings as addresses, so a
   component link read with `readComponentLink` drops a `javascript:` link
   or an unsafe picture. Empty still means none.
+- `CalendarEmbed` never shows a calendar's secret address: Google's
+  "Secret address in iCal format" and any other iCal address that isn't a
+  public Google calendar or a published Outlook one. It used to fall back
+  to a plain link, which gave every visitor every event's details.
 - A QR code whose link is too long for its level is drawn at the highest
   lower level it fits, instead of not at all. New `qrLevelFor` says which
   level that is, or null when the link fits at none, for an editor's
@@ -22,6 +26,11 @@ change when it moves to that version.
 - An app badge's link must be the app's page in its own store:
   apps.apple.com for the App Store, play.google.com for Google Play. A badge
   that would open anywhere else is left out. New `isAppStoreLink`.
+
+### Added
+
+- `isPrivateCalendarAddress`, for the editor to refuse a secret calendar
+  address when it's pasted and at publish.
 
 ### An app must change
 
