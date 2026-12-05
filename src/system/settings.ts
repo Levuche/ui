@@ -23,6 +23,14 @@ import {
 } from './background';
 import { isEventTime } from './calendar';
 import { isSafeHref } from './href';
+import {
+  cleanEmail,
+  cleanMessageTarget,
+  isMessageChannel,
+  MESSAGE_CHANNELS,
+  phoneProblem,
+} from './message';
+import { cleanUsername, isSocialPlatform } from './social';
 import { safeImageSource } from './image';
 import type { CreatorSellKind } from './sell';
 import { PAGE_LANGUAGES, type PageLanguage } from './language';
@@ -192,8 +200,64 @@ export type SettingWhen = {
   filled?: true;
 };
 
+/**
+ * The most characters for words a creator types. Every text and longText
+ * field in BLOCKS has a `maxLength`, most of them one of these, so the
+ * editor, the app's server and an agent all hold to the same numbers.
+ */
+export const TEXT_LIMITS = {
+  /** A word or two: a button, a badge, a price, a time. */
+  label: 40,
+  /** A name: a person's, a place's, a time zone's. */
+  name: 80,
+  /** A title or a heading. */
+  title: 120,
+  /** A line or two: a caption, a picture's description, a short detail. */
+  short: 300,
+  /** Paragraphs. */
+  long: 2000,
+} as const;
+
+/** The longest email address (RFC 5321). */
+export const EMAIL_MAX_LENGTH = 254;
+/** The longest phone number as typed, with its spaces and brackets. */
+export const PHONE_MAX_LENGTH = 30;
+
+/**
+ * What a text field holds, when it's more than words, so the editor checks
+ * it as it's typed and before publishing:
+ *
+ * - email: an email address (cleanEmail)
+ * - phone: a phone number with its country code (cleanPhone, phoneProblem)
+ * - username: a username on the social platform its `kindFrom` field names
+ *   (cleanUsername)
+ * - messageTarget: where a message goes on the channel its `kindFrom` field
+ *   names: a phone number, a username or an email (cleanMessageTarget)
+ */
+export const TEXT_KINDS = [
+  'email',
+  'phone',
+  'username',
+  'messageTarget',
+] as const;
+export type TextKind = (typeof TEXT_KINDS)[number];
+
 export type TextSetting = SettingBase & {
   type: 'text' | 'longText';
+  /**
+   * The most characters, counting each emoji as one, after spaces at either
+   * end are trimmed. See TEXT_LIMITS.
+   */
+  maxLength?: number;
+  /** The fewest characters, when it isn't left empty. */
+  minLength?: number;
+  /** What it holds, when it's more than words; see TEXT_KINDS. */
+  kind?: TextKind;
+  /**
+   * For a username or messageTarget: the field beside it whose value names
+   * the platform or channel, as 'platform' or 'channel'.
+   */
+  kindFrom?: string;
   /**
    * Words a block writes itself when the prop is left out (a button's words,
    * a screen-reader name) have no default here: left empty, they follow the
@@ -280,6 +344,8 @@ export type ListSetting = SettingBase & {
   itemLabel?: string;
   min?: number;
   max?: number;
+  /** For a list of text: the most characters in each item. */
+  maxLength?: number;
   default?: readonly unknown[];
 };
 
@@ -351,6 +417,14 @@ const fitsList = (field: ListSetting, value: unknown) => {
   if (field.max !== undefined && value.length > field.max) return false;
   return value.every((item) => {
     if (field.of === 'number') return typeof item === 'number';
+    if (field.of === 'text' || field.of === 'longText') {
+      return (
+        textProblem(
+          { name: '', label: '', type: field.of, maxLength: field.maxLength },
+          item
+        ) === null
+      );
+    }
     if (field.of) return typeof item === 'string';
     return isRecord(item) && fitsFields(field.fields ?? [], item);
   });
@@ -359,25 +433,102 @@ const fitsList = (field: ListSetting, value: unknown) => {
 /** True when every field present in `value` fits, and every required one is there. */
 function fitsFields(fields: readonly SettingField[], value: object) {
   const record = value as Record<string, unknown>;
+  const beside = { ...settingDefaults(fields), ...record };
   return fields.every((field) =>
     record[field.name] === undefined
       ? !field.required
-      : fitsSetting(field, record[field.name])
+      : fitsSetting(field, record[field.name], beside)
   );
 }
 
+/** Why words a creator typed don't fit their field; see textProblem. */
+export type TextProblem =
+  | 'not-text'
+  | 'too-long'
+  | 'too-short'
+  | 'not-an-email'
+  | 'country-code'
+  | 'not-a-phone'
+  | 'not-a-username';
+
 /**
- * Whether a value fits a field: a string for words, a safe address (or
+ * What's wrong with a text field's value, for the editor to say beside the
+ * field and before publishing, or null when it fits. Left empty fits (a
+ * required field is asked for apart from this). `beside` is the block's
+ * other values (with their defaults), where a username's platform or a
+ * message's channel is read from the field `kindFrom` names; without it, a
+ * username has to be a plain one and a message target has to work on some
+ * channel.
+ *
+ * - too-long, too-short: more than `maxLength` or fewer than `minLength`
+ *   characters
+ * - not-an-email: not an email address
+ * - country-code: a phone number without its country code ("Add your
+ *   country code, like +91")
+ * - not-a-phone: not a phone number at all
+ * - not-a-username: not a username the platform or channel takes
+ */
+export function textProblem(
+  field: TextSetting,
+  value: unknown,
+  beside?: Readonly<Record<string, unknown>>
+): TextProblem | null {
+  if (typeof value !== 'string') return 'not-text';
+  const text = value.trim();
+  if (text === '') return null;
+  const length = Array.from(text).length;
+  if (field.maxLength !== undefined && length > field.maxLength) {
+    return 'too-long';
+  }
+  if (field.minLength !== undefined && length < field.minLength) {
+    return 'too-short';
+  }
+  const from = field.kindFrom ? beside?.[field.kindFrom] : undefined;
+  switch (field.kind) {
+    case 'email':
+      return cleanEmail(text) ? null : 'not-an-email';
+    case 'phone':
+      return phoneProblem(text);
+    case 'username':
+      return cleanUsername(isSocialPlatform(from) ? from : null, text)
+        ? null
+        : 'not-a-username';
+    case 'messageTarget': {
+      if (!isMessageChannel(from)) {
+        return MESSAGE_CHANNELS.some((one) => cleanMessageTarget(one, text))
+          ? null
+          : 'not-a-username';
+      }
+      if (cleanMessageTarget(from, text)) return null;
+      if (from === 'email') return 'not-an-email';
+      if (from === 'whatsapp' || from === 'sms' || text.startsWith('+')) {
+        return phoneProblem(text) ?? 'not-a-phone';
+      }
+      return 'not-a-username';
+    }
+    default:
+      return null;
+  }
+}
+
+/**
+ * Whether a value fits a field: words within the field's length that are
+ * what its `kind` says (see textProblem, which says why not), a safe address (or
  * nothing) for links and pictures, a number in
  * range, one of a choice's options, a safe colour, a date that can be read,
- * a list whose items fit. The editor can use it on what a creator typed; the
- * package's tests use it on every default.
+ * a list whose items fit. `beside` is the block's other values, for a field
+ * whose kind reads one of them. The editor can use it on what a creator
+ * typed; the package's tests use it on every default.
  */
-export function fitsSetting(field: SettingField, value: unknown): boolean {
+export function fitsSetting(
+  field: SettingField,
+  value: unknown,
+  beside?: Readonly<Record<string, unknown>>
+): boolean {
   switch (field.type) {
     case 'text':
     case 'longText':
-      return typeof value === 'string';
+      return textProblem(field, value, beside) === null;
     // Left empty means none; anything else has to be an address a page uses.
     case 'link':
       return typeof value === 'string' && (value === '' || isSafeHref(value));
@@ -756,6 +907,7 @@ export const LOOK_SETTINGS = [
     name: 'font',
     label: 'Own font',
     type: 'text',
+    maxLength: TEXT_LIMITS.title,
     help: 'A font list, as "\'Sora\', sans-serif". Left empty, the page’s font.',
     panel: 'style',
   },
@@ -851,6 +1003,7 @@ export const SAVE_LABEL_SETTING = {
   name: 'saveLabel',
   label: 'Saving line',
   type: 'text',
+  maxLength: TEXT_LIMITS.label,
   help: 'Shown with the old price, as "Save {amount}".',
 } as const satisfies SettingField;
 

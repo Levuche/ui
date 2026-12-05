@@ -43,8 +43,12 @@ export const TICKET_EMBED_LABELS: TicketEmbedLabels = WORDS_EN.ticketEmbed;
  * checkout in a page only through its own script, which no block loads, so
  * an Eventbrite event's button opens its ticket page in a new tab, as any
  * other https ticket link does (check it with ticketsFor first).
+ * On a page that runs no script the button is a plain link to the ticket
+ * page, outside any pop-up, for either `display`.
  * With `consent={false}` it says which site it loads from before the
- * visitor presses Load; in preview mode the checkout never loads.
+ * visitor presses Load. In preview mode (the page editor) it's that same
+ * plain link, which opens nothing, so the creator sees what visitors
+ * without script see.
  */
 export function TicketEmbed({
   src,
@@ -118,7 +122,11 @@ export function TicketEmbed({
     </SiteLinkButton>
   );
 
-  if (!tickets?.src) {
+  // A page that runs no script (a live levuche.page) never hydrates and
+  // allows no frames or pop-ups: there the button is a plain link to the
+  // ticket page, never a button that does nothing. The editor's preview
+  // shows the same, so the creator sees what visitors see.
+  if (!tickets?.src || !hydrated || preview) {
     return (
       <Block
         name="ticket-embed"
@@ -147,45 +155,32 @@ export function TicketEmbed({
   const name = words.frame.replace('{title}', title);
   const size = { height: `${Math.min(80, Math.max(24, height))}rem` };
   const shown = consent !== false || agreed;
-  // A page that runs no script (a live levuche.page) never hydrates and
-  // allows no frames: it keeps the still picture and the link under it.
-  const frame =
-    preview || !hydrated ? (
-      <div
-        role="img"
-        aria-label={name}
-        data-preview-placeholder={preview ? '' : undefined}
-        style={size}
-        className="bg-site-surface-2 text-site-text-2 rounded-block-inner flex w-full items-center justify-center"
-      >
-        <TicketIcon size={32} />
-      </div>
-    ) : shown ? (
-      <iframe
-        {...editable('src', 'link')}
-        ref={frameRef}
-        src={tickets.src}
-        title={name}
-        loading="lazy"
-        allow="payment"
-        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
-        style={size}
-        className="bg-site-surface-2 rounded-block-inner block w-full border-0"
-      />
-    ) : (
-      <ConsentCover
-        notice={consentNotice(
-          OUTSIDE_SERVICES[tickets.service].name,
-          consentWords
-        )}
-        load={consentWords.load}
-        title={name}
-        action="tickets_load"
-        onLoad={() => setAgreed(true)}
-        style={size}
-        edit={{ load: 'consentLabels.load' }}
-      />
-    );
+  const frame = shown ? (
+    <iframe
+      {...editable('src', 'link')}
+      ref={frameRef}
+      src={tickets.src}
+      title={name}
+      loading="lazy"
+      allow="payment"
+      sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+      style={size}
+      className="bg-site-surface-2 rounded-block-inner block w-full border-0"
+    />
+  ) : (
+    <ConsentCover
+      notice={consentNotice(
+        OUTSIDE_SERVICES[tickets.service].name,
+        consentWords
+      )}
+      load={consentWords.load}
+      title={name}
+      action="tickets_load"
+      onLoad={() => setAgreed(true)}
+      style={size}
+      edit={{ load: 'consentLabels.load' }}
+    />
+  );
 
   return (
     <Block

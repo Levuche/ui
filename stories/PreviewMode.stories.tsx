@@ -71,8 +71,11 @@ function Players() {
   );
 }
 
-/** How many still placeholders <Players> draws (the last two have none). */
-const PLAYER_PLACEHOLDERS = 8;
+/**
+ * How many still placeholders <Players> draws: the booking pages show the
+ * plain link a page without script shows, and the audio player none.
+ */
+const PLAYER_PLACEHOLDERS = 7;
 
 /** The page in the editor, with what the app's tracking heard. */
 function EditorPreview({ enabled = true }: { enabled?: boolean }) {
@@ -263,11 +266,11 @@ export const StillPlayers: Story = {
       await userEvent.keyboard('{Enter}');
     }
     await expect(players.querySelectorAll('iframe')).toHaveLength(0);
-    // The pop-up booking page doesn't open either.
-    await userEvent.click(
-      players.querySelector<HTMLElement>('[data-action="booking_open"]')!
-    );
-    await expect(players.querySelectorAll('dialog[open]')).toHaveLength(0);
+    // The booking pages are their plain link, and no pop-up opens.
+    await expect(
+      players.querySelectorAll('[data-block="booking-embed"] a[href]')
+    ).toHaveLength(2);
+    await expect(players.querySelectorAll('dialog')).toHaveLength(0);
   },
 };
 

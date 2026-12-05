@@ -33,18 +33,40 @@ export function isMessageChannel(value: unknown): value is MessageChannel {
 
 /**
  * A phone number as digits only, with its country code and no "+", as
- * "919876543210"; null when it isn't one. Spaces, dashes, dots and brackets
- * are dropped, and a "+" or "00" in front is read as the international
- * prefix. Anything else (letters, "?", "#", "/", "@", digits from another
- * script) means it isn't a phone number.
+ * "919876543210"; null when it isn't one. It has to start with its country
+ * code, after a "+" or "00": "9876543210" alone is refused, since a link
+ * would read its first digits as a country (98 is Iran). Spaces, dashes,
+ * dots and brackets are dropped. Anything else (letters, "?", "#", "/",
+ * "@", digits from another script) means it isn't a phone number.
  */
 export function cleanPhone(value: unknown): string | null {
   if (typeof value !== 'string') return null;
   const trimmed = value.trim();
-  if (!/^\+?[0-9 ().-]+$/.test(trimmed)) return null;
+  if (!/^(\+|00)[0-9 ().-]+$/.test(trimmed)) return null;
   const digits = trimmed.replace(/[^0-9]/g, '').replace(/^00/, '');
-  // E.164: at most 15 digits. Fewer than 7 is no full number anywhere.
-  return /^[0-9]{7,15}$/.test(digits) ? digits : null;
+  // E.164: at most 15 digits. Fewer than 7 is no full number anywhere, and
+  // no country code starts with 0.
+  return /^[1-9][0-9]{6,14}$/.test(digits) ? digits : null;
+}
+
+/** Why a phone number a creator typed can't be used. */
+export type PhoneProblem = 'country-code' | 'not-a-phone';
+
+/**
+ * What's wrong with a phone number, for the editor to say beside the field
+ * and before publishing: "country-code" when it's a number without its
+ * country code (say "Add your country code, like +91"), "not-a-phone" when
+ * it isn't a number at all, and null when it's fine or empty.
+ */
+export function phoneProblem(value: unknown): PhoneProblem | null {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== 'string') return 'not-a-phone';
+  const trimmed = value.trim();
+  if (trimmed === '' || cleanPhone(trimmed)) return null;
+  const digits = trimmed.replace(/[^0-9]/g, '');
+  return /^[0-9 ().-]+$/.test(trimmed) && /^[0-9]{6,15}$/.test(digits)
+    ? 'country-code'
+    : 'not-a-phone';
 }
 
 /**
@@ -80,11 +102,18 @@ export function cleanMessenger(value: unknown): string | null {
 /**
  * An email address, lower-cased in its domain, as "hello@example.com". Only
  * letters, digits and . _ + - before the "@" and a plain domain after it,
- * so it can't carry a second address, a header or a query.
+ * so it can't carry a second address, a header or a query. A domain in
+ * another script is written in its ASCII form, as "name@xn--exmple-cua.com"
+ * for "name@exämple.com".
  */
 export function cleanEmail(value: unknown): string | null {
   if (typeof value !== 'string') return null;
-  const address = value.trim();
+  const trimmed = value.trim();
+  const at = trimmed.lastIndexOf('@');
+  if (at < 1) return null;
+  const domain = asciiDomain(trimmed.slice(at + 1));
+  if (!domain) return null;
+  const address = `${trimmed.slice(0, at)}@${domain}`;
   if (address.length > 254) return null;
   const match =
     /^([A-Za-z0-9_+-]+(?:\.[A-Za-z0-9_+-]+)*)@((?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+(?:[A-Za-z]{2,63}|xn--[A-Za-z0-9-]{1,59}))$/.exec(
@@ -95,8 +124,26 @@ export function cleanEmail(value: unknown): string | null {
 }
 
 /**
- * Where a message goes on a channel, checked: digits for WhatsApp and texts,
- * a username (or a "+" phone number) for Telegram, a username for Messenger
+ * A domain in its ASCII form, as the browser writes it: "exämple.com" is
+ * "xn--exmple-cua.com". Null when it has anything a domain can't, so a
+ * "/", "?", "#", "@", ":" or space never gets through.
+ */
+function asciiDomain(domain: string): string | null {
+  if (domain === '' || /[\s/?#@:\\%[\]]/.test(domain)) return null;
+  // Plain ASCII needs no change, and the pattern after checks it.
+  // eslint-disable-next-line no-control-regex -- ASCII is what it checks for
+  if (/^[\x00-\x7f]*$/.test(domain)) return domain;
+  try {
+    const host = new URL(`http://${domain}/`).hostname;
+    return /^[a-z0-9.-]+$/.test(host) ? host : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Where a message goes on a channel, checked: a "+" phone number for
+ * WhatsApp and texts, a username (or a "+" phone number) for Telegram, a username for Messenger
  * and an address for email. Null when it isn't valid there.
  */
 export function cleanMessageTarget(
@@ -105,8 +152,10 @@ export function cleanMessageTarget(
 ): string | null {
   switch (channel) {
     case 'whatsapp':
-    case 'sms':
-      return cleanPhone(to);
+    case 'sms': {
+      const phone = cleanPhone(to);
+      return phone ? `+${phone}` : null;
+    }
     case 'telegram': {
       // Telegram opens a chat by phone number too, written with its "+".
       if (typeof to === 'string' && to.trim().startsWith('+')) {
@@ -179,13 +228,13 @@ export function messageHref({
   const text = cleanMessageText(message);
   switch (channel) {
     case 'whatsapp':
-      return `https://wa.me/${target}${text ? `?text=${encode(text)}` : ''}`;
+      return `https://wa.me/${target.slice(1)}${text ? `?text=${encode(text)}` : ''}`;
     case 'telegram':
       return `https://t.me/${target}${text ? `?text=${encode(text)}` : ''}`;
     case 'messenger':
       return `https://m.me/${target}${text ? `?text=${encode(text)}` : ''}`;
     case 'sms':
-      return `sms:+${target}${text ? `?&body=${encode(text)}` : ''}`;
+      return `sms:${target}${text ? `?&body=${encode(text)}` : ''}`;
     case 'email': {
       const title = cleanMessageText(subject, SUBJECT_MAX_LENGTH).replace(
         /\s+/g,
@@ -204,7 +253,6 @@ export function messageHref({
 export function messageTargetText(channel: MessageChannel, to: unknown) {
   const target = cleanMessageTarget(channel, to);
   if (!target) return null;
-  if (channel === 'whatsapp' || channel === 'sms') return `+${target}`;
   if (channel === 'telegram' && !target.startsWith('+')) return `@${target}`;
   return target;
 }
