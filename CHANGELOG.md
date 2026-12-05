@@ -47,6 +47,11 @@ change when it moves to that version.
   block has an "Only decoration" toggle: when on, the picture is drawn with
   `alt=""` and its description isn't asked for. A linked picture still names
   its link, by its description, its caption or the site it goes to.
+- An FAQ question can start open with its own "Start open" toggle. The
+  "Open at first" number counted from 0, so 1 opened the second question and
+  a one-question list opened none. The number stays for apps (`defaultOpen`,
+  from 0), and one past the last now opens the last. Example pages open
+  their first question.
 
 ### Added
 
@@ -93,6 +98,9 @@ change when it moves to that version.
 - Before publishing, ask for a required field only when `settingShown` says
   it shows, so a picture marked only decoration publishes with no
   description.
+- An FAQ's `defaultOpen` is no longer a creator setting. Move a saved
+  `defaultOpen: n` to `open: true` on question `n` (from 0), or keep passing
+  it from the app.
 
 ## 0.12.0 (2026-12-02)
 
