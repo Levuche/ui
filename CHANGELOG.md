@@ -20,6 +20,15 @@ change when it moves to that version.
   creator setting: with it on, the button has no link until the page runs.
   With `editable` on, the message box appears only once the page runs:
   without script the card shows the ready message and the button sends it.
+- `CalendarEmbed` never shows a calendar's secret address: Google's
+  "Secret address in iCal format" and any other iCal address that isn't a
+  public Google calendar or a published Outlook one. It used to fall back
+  to a plain link, which gave every visitor every event's details.
+
+### Added
+
+- `isPrivateCalendarAddress`, for the editor to refuse a secret calendar
+  address when it's pasted and at publish.
 
 ### An app must change
 
