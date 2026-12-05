@@ -456,10 +456,15 @@ test('a card that can’t make its link asks for one before publishing', () => {
   expect(cleanUsername('discord', 'https://discord.gg/desi')).toBe(
     'https://discord.gg/desi'
   );
-  // An unsafe address is never the link.
-  expect(socialCardHref('x', 'levuche', 'javascript:alert(1)')).toBe(
-    'https://x.com/levuche'
-  );
+  // An unsafe address is never the link, and the card asks for a new one.
+  expect(socialCardHref('x', 'levuche', 'javascript:alert(1)')).toBeNull();
+  expect(
+    socialCardNeedsLink({
+      platform: 'x',
+      handle: 'levuche',
+      href: 'javascript:alert(1)',
+    })
+  ).toBe(true);
   expect(socialCardHref('discord', 'Desi', 'javascript:alert(1)')).toBeNull();
   for (const platform of SOCIAL_PLATFORMS) {
     const link = socialCardHref(platform, 'desi.origins');

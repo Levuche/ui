@@ -428,8 +428,9 @@ export function socialProfileHref(
 }
 
 /**
- * The address a SocialCard links to: its own, else one made from the
- * handle, else a profile link pasted as the handle. Null when it has none,
+ * The address a SocialCard links to: its own when it's safe, else (with
+ * none given) one made from the handle, else a profile link pasted as the
+ * handle. An unsafe address of its own gives no link. Null when it has none,
  * and the editor asks for one before publishing (socialCardNeedsLink).
  */
 export function socialCardHref(
@@ -437,8 +438,8 @@ export function socialCardHref(
   handle: unknown,
   href?: unknown
 ): string | null {
-  if (typeof href === 'string' && href.trim() && isSafeHref(href.trim())) {
-    return href.trim();
+  if (typeof href === 'string' && href.trim()) {
+    return isSafeHref(href.trim()) ? href.trim() : null;
   }
   if (!isSocialPlatform(platform)) return null;
   return (
