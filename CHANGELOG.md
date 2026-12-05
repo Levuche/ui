@@ -15,11 +15,20 @@ change when it moves to that version.
 - `fitsSetting` checks `link` and `picture` settings as addresses, so a
   component link read with `readComponentLink` drops a `javascript:` link
   or an unsafe picture. Empty still means none.
+- `CalendarEmbed` never shows a calendar's secret address: Google's
+  "Secret address in iCal format" and any other iCal address that isn't a
+  public Google calendar or a published Outlook one. It used to fall back
+  to a plain link, which gave every visitor every event's details.
 - The profile's turning words stop by themselves on a page that runs no
   script, such as a published creator page: one turn in under five seconds,
   ending on the first word (WCAG 2.2.2). The pause button is drawn only once
   the page runs its script, where it works. New `NO_SCRIPT_MOTION_SECONDS`
   and `noScriptTurnSeconds`.
+
+### Added
+
+- `isPrivateCalendarAddress`, for the editor to refuse a secret calendar
+  address when it's pasted and at publish.
 
 ### An app must change
 
