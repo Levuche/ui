@@ -4,6 +4,33 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## 0.15.0 (2026-12-05)
+
+Any section drawn as a card can take its own card style: a solid,
+gradient, soft, outline or glass fill in its own colour, with a shadow in
+that colour, and its words kept readable.
+
+### Added
+
+- Card surfaces (C1): every section's shared look takes a `surface` group
+  (`BlockLook.surface`, "Card style" in the panel): a fill (solid,
+  gradient, soft tint, outline or glass), the card's own colour over the
+  page's accent, a gradient's end colour and angle, light or dark words, and
+  a shadow in the card's colour. Words stay readable on their own: a colour
+  too close to them is deepened or lightened just enough to reach 4.5:1
+  (`surfacePaint`), and a tint, outline or glass keep the page's text. The
+  colour is the accent inside the card, so its buttons follow it. With no
+  surface set, every page draws exactly as before. Also `surfaceProps`,
+  `cleanSurface`, `isStrongFill`, `SURFACE_FILLS`, `SURFACE_INKS`,
+  `SURFACE_SHADOWS`, `SURFACE_INK_COLORS`, `DEFAULT_SURFACE_ANGLE`.
+
+### An app must change
+
+- To offer card surfaces, add `surface` to the look fields an editor shows
+  and to any list of look keys an app passes on (Levuche app: `LOOK_NAMES`
+  in `src/lib/blocks.ts`, `LOOK_KEYS` in `src/components/page-blocks.tsx`).
+  Nothing changes until then.
+
 ## 0.14.0 (2026-12-05)
 
 A profile tagline's `*italic*` and `**bold**` are drawn instead of shown
