@@ -75,7 +75,8 @@ change when it moves to that version.
   each of `pageOverlays(blocks)`; also `linkOverlay`, `overlayTarget`,
   `overlayName`, `overlayOpener`, `overlayCloser`, `withoutEmptyOverlays`,
   `LINK_OPENS`, `OVERLAY_LABELS`, `CloseIcon` and the page words `overlay`
-  (Close, More) in all six languages. A desktop browser's back button
+  (Close, More) in all six languages. In the editor's preview a link
+  doesn't open its sheet, as a link doesn't open. A desktop browser's back button
   can't close it without script. With nothing set, every section draws
   exactly as before, byte for byte.
 

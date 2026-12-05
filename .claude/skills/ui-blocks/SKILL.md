@@ -322,7 +322,9 @@ that takes link behaviour must pass `opens={x.opens}` to SiteLink beside
 every-setting spec links its sample list items and one state to `#more`
 for this. The page, not the block, moves sections into their dialog:
 `pageOverlays` finds them, `withoutEmptyOverlays` drops `opens` whose
-pop-up is empty. Button resets and the sheet's and pop-up's place,
+pop-up is empty. In PreviewMode an opener is a
+`PREVIEW_FOLLOWS` (`button[commandfor]`, `button[popovertarget]`), so the
+editor selects the section instead of opening it. Button resets and the sheet's and pop-up's place,
 backdrop and motion (reduced-motion guarded) are in tokens.css.
 
 The `stars` pattern (#3) is a drawing (an SVG data URI in `--stars`), and a

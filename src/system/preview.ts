@@ -24,8 +24,10 @@ export const PREVIEW_PLACEHOLDER_ATTR = 'data-preview-placeholder';
 export const PREVIEW_EVENTS = ['click', 'auxclick', 'submit'] as const;
 
 /**
- * What follows or sends something when it's pressed: links, and the buttons
- * that submit or reset a form (a button with no type submits).
+ * What follows or sends something when it's pressed: links, the buttons
+ * that submit or reset a form (a button with no type submits), and the
+ * buttons that open a sheet or pop-up over the page (overlay.ts), so the
+ * editor selects the section instead of opening it.
  */
 export const PREVIEW_FOLLOWS = [
   'a[href]',
@@ -36,6 +38,8 @@ export const PREVIEW_FOLLOWS = [
   'input[type="submit" i]',
   'input[type="image" i]',
   'input[type="reset" i]',
+  'button[commandfor]',
+  'button[popovertarget]',
 ].join(', ');
 
 /** The part of an element preview mode reads: a DOM element is one. */

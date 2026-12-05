@@ -75,6 +75,9 @@ test('submit buttons count as following, with or without a type', () => {
     'button[type="submit" i]',
     'input[type="submit" i]',
     'input[type="image" i]',
+    // A link drawn as a button that opens a sheet or pop-up.
+    'button[commandfor]',
+    'button[popovertarget]',
   ]) {
     expect(PREVIEW_FOLLOWS.split(', ')).toContain(selector);
   }
