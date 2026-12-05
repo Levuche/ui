@@ -17,6 +17,30 @@ change when it moves to that version.
   `CARD_ACTIONS_SETTINGS` ("Buttons" in the panel), drawn by
   `<CardActions>`; also `cardActions`, `CARD_BUTTON_STYLES`,
   `MAX_CARD_ACTIONS`. A card with no buttons draws exactly as before.
+- Badges on any section (C3): every section's shared look takes a `tag`
+  group (`BlockLook.tag`, "Badge" in the panel; not `badge`, which a few
+  blocks already have): short words such as New, Most popular or Sold out,
+  a colour (the page's button colour if left empty), a style (filled, soft
+  tint or outline), where it sits (above the content, inside a corner or
+  edge, or across the edge like a sticker), which of eight corners and
+  edges, a tilt of up to 10° either way, and a date after which it hides
+  itself. `<Block>` draws it first inside the section, so screen readers
+  read it first; a filled badge in its own colour gets words that reach
+  4.5:1, and a section that clips its picture stops clipping for a badge
+  across its edge. A badge with a date also checks the visitor's clock, so
+  a cached page hides it on time; the editor still shows it, struck through. Pinning
+  is a shared placement (`placementProps`, `PLACE_ANCHORS`,
+  `PLACE_OVERLAPS`, with a `round` option for a dot on a round picture)
+  that other parts can reuse. Also `SectionBadge`, `cleanBadge`,
+  `badgeProps`, `badgeEndsAt`, `badgeEnded`, `BADGE_PLACES`,
+  `BADGE_STYLES`, `MAX_BADGE_TILT`. With no badge set, every section draws
+  exactly as before, byte for byte.
+
+### An app must change
+
+- To offer badges, add `tag` to the look fields an editor shows and to any
+  list of look keys an app passes on (Levuche app: `LOOK_NAMES` in
+  `src/lib/blocks.ts`, `LOOK_KEYS` in `src/components/page-blocks.tsx`).
 
 ## 0.15.0 (2026-12-05)
 

@@ -491,6 +491,158 @@
     0 22px 44px -12px color-mix(in oklab, var(--surface-color) 55%, transparent);
 }
 /*
+ * Pinning something small to a corner or an edge of its nearest positioned
+ * box (src/system/placement.ts): data-place is the anchor, written with
+ * start and end so a right-to-left page mirrors it, and data-place-overlap
+ * says whether it sits just inside or across the edge. data-place-round
+ * puts a corner on a circle drawn in its box (a status dot on a profile
+ * picture), centred on that point. --place-x and --place-y move it, so a
+ * rotate (a badge's tilt) adds to them without replacing them.
+ */
+[data-place] {
+  --place-flip: 1;
+  --place-gap: calc(var(--block-pad, 0.875rem) * 0.6);
+  --place-out: 0.5rem;
+  position: absolute;
+  z-index: 10;
+  margin: 0;
+  translate: var(--place-x, 0) var(--place-y, 0);
+}
+[data-place]:dir(rtl) {
+  --place-flip: -1;
+}
+[data-place-overlap='inside']:is([data-place^='top']) {
+  top: var(--place-gap);
+}
+[data-place-overlap='inside']:is([data-place^='bottom']) {
+  bottom: var(--place-gap);
+}
+[data-place-overlap='inside']:is([data-place$='-start'], [data-place='start']) {
+  inset-inline-start: var(--place-gap);
+}
+[data-place-overlap='inside']:is([data-place$='-end'], [data-place='end']) {
+  inset-inline-end: var(--place-gap);
+}
+[data-place-overlap='edge']:is([data-place^='top']) {
+  top: 0;
+  --place-y: -50%;
+}
+[data-place-overlap='edge']:is([data-place^='bottom']) {
+  bottom: 0;
+  --place-y: 50%;
+}
+[data-place-overlap='edge']:is([data-place$='-start']) {
+  inset-inline-start: calc(var(--place-out) * -1);
+}
+[data-place-overlap='edge']:is([data-place$='-end']) {
+  inset-inline-end: calc(var(--place-out) * -1);
+}
+[data-place-overlap='edge'][data-place='start'] {
+  inset-inline-start: 0;
+  --place-x: calc(-50% * var(--place-flip));
+}
+[data-place-overlap='edge'][data-place='end'] {
+  inset-inline-end: 0;
+  --place-x: calc(50% * var(--place-flip));
+}
+/* The middle of an edge: centred along it, whichever way the words run. */
+[data-place]:is([data-place='top'], [data-place='bottom']) {
+  left: 50%;
+  --place-x: -50%;
+}
+[data-place]:is([data-place='start'], [data-place='end']) {
+  top: 50%;
+  --place-y: -50%;
+}
+[data-place-round]:is([data-place^='top-']) {
+  top: 14.6%;
+  --place-y: -50%;
+}
+[data-place-round]:is([data-place^='bottom-']) {
+  bottom: 14.6%;
+  --place-y: 50%;
+}
+[data-place-round][data-place$='-start'] {
+  inset-inline-start: 14.6%;
+  --place-x: calc(-50% * var(--place-flip));
+}
+[data-place-round][data-place$='-end'] {
+  inset-inline-end: 14.6%;
+  --place-x: calc(50% * var(--place-flip));
+}
+/*
+ * A section's badge (BlockLook.tag, src/system/badge.ts). Filled in the
+ * page's button colours unless it has its own (--badge-color, with
+ * --badge-ink already worked out to be read on it); a tint and a line keep
+ * the section's words. Every style is opaque, so a badge across the edge
+ * reads over the page as well as over the card. It leans the other way in
+ * right-to-left text, so it always leans the same way off its corner.
+ */
+[data-badge] {
+  --place-flip: 1;
+  rotate: calc(var(--badge-tilt, 0deg) * var(--place-flip));
+}
+[data-badge]:dir(rtl) {
+  --place-flip: -1;
+}
+[data-badge='solid'] {
+  background-color: var(--badge-color, var(--site-button));
+  color: var(--badge-ink, var(--site-on-button));
+}
+[data-badge='soft'] {
+  background-color: color-mix(
+    in oklab,
+    var(--badge-color, var(--site-button)) 18%,
+    var(--site-surface)
+  );
+  color: var(--site-text);
+}
+[data-badge='outline'] {
+  background-color: var(--site-surface);
+  color: var(--site-text);
+  box-shadow: inset 0 0 0 1.5px var(--badge-color, var(--site-button));
+}
+[data-badge][data-place-overlap='edge'] {
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.18));
+}
+/* A badge above the content of a section with no padding keeps clear of its edges. */
+.p-0 > [data-badge]:not([data-place]) {
+  margin: var(--block-pad) var(--block-pad) 0;
+}
+/*
+ * Its date has passed: hidden on the page, struck through in the editor.
+ * Not faded, so its words still read at 4.5:1.
+ */
+[data-badge-ended] {
+  text-decoration: line-through;
+  outline: 2px dashed currentColor;
+  outline-offset: 2px;
+}
+/*
+ * A section that clips what's inside it (a card with a full-width picture)
+ * would cut off a badge across its edge. With one, the section itself stops
+ * clipping and its parts clip instead, rounded at its corners, so the
+ * picture still follows them.
+ */
+[data-badge-place='edge']:is([data-lift], .overflow-hidden) {
+  overflow: visible;
+}
+[data-badge-place='edge']:is([data-lift], .overflow-hidden)
+  > :not([data-badge]) {
+  overflow: clip;
+}
+[data-badge-place='edge']:is([data-lift], .overflow-hidden)
+  > :first-child:not([data-badge]),
+[data-badge-place='edge']:is([data-lift], .overflow-hidden) > [data-badge] + * {
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+}
+[data-badge-place='edge']:is([data-lift], .overflow-hidden)
+  > :last-child:not([data-badge]) {
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
+}
+/*
  * The page's own background (SiteTheme.background, pageBackgroundProps), on
  * the element with data-site, over the page's colour. Its variables are
  * --page-*, so a block's own background never picks them up. Plain blocks

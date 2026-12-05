@@ -5,6 +5,7 @@ import {
   type BackgroundType,
   type BlockBackground,
 } from './background';
+import type { BlockBadge } from './badge';
 import { cn } from './cn';
 import { surfaceProps, type BlockSurface, type SurfaceFill } from './surface';
 import {
@@ -124,6 +125,13 @@ export type BlockLook = {
    * its words kept readable. Over the tone's colours.
    */
   surface?: BlockSurface;
+  /**
+   * A short label such as "New" or "Most popular" (see badge.ts): above the
+   * content, pinned inside a corner or across an edge, with an optional
+   * tilt and a date after which it hides. Drawn by <Block>. Named `tag`
+   * because a few blocks already have a `badge` of their own.
+   */
+  tag?: BlockBadge;
   /** Hide the block on these screens. Grid pages place blocks per screen instead. */
   hideOn?: BlockScreen[];
   /**
@@ -145,6 +153,7 @@ const LOOK_KEYS = [
   'font',
   'background',
   'surface',
+  'tag',
   'hideOn',
   'hover',
 ] as const satisfies readonly (keyof BlockLook)[];
