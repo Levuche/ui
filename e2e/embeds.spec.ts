@@ -5,11 +5,14 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { SpotifyEmbed } from '../src/organisms/embeds';
 import { YouTubeVideo } from '../src/organisms/media';
 import { PreviewMode } from '../src/system/preview-mode';
-import { youtubeId } from '../src';
+import { isShortsLink, youtubeId } from '../src';
+import { blockInfo } from '../src/system/registry';
+import { fitsSetting } from '../src/system/settings';
 import { colorHex } from '../src/system/contrast';
 import {
   appleMusicEmbed,
   deezerEmbed,
+  lumaTickets,
   embedFor,
   instagramEmbed,
   loomEmbed,
@@ -252,6 +255,55 @@ test('a player’s button is a link to the song or video itself', () => {
     })
   );
   expect(short).toContain('href="https://www.youtube.com/shorts/dQw4w9WgXcQ"');
+  // A Shorts link typed in is upright though the toggle was left off (ui#142).
+  const typed = html(
+    createElement(YouTubeVideo, {
+      video: 'https://www.youtube.com/shorts/dQw4w9WgXcQ',
+      title: 'A short',
+      vertical: false,
+    })
+  );
+  expect(typed).toContain('href="https://www.youtube.com/shorts/dQw4w9WgXcQ"');
+  expect(typed).toBe(short);
+});
+
+test('a Shorts link is told from any other YouTube link', () => {
+  for (const link of [
+    'https://www.youtube.com/shorts/dQw4w9WgXcQ',
+    'https://youtube.com/shorts/dQw4w9WgXcQ?feature=share',
+    'https://m.youtube.com/shorts/dQw4w9WgXcQ',
+    ' https://www.youtube.com/shorts/dQw4w9WgXcQ ',
+  ]) {
+    expect(isShortsLink(link), link).toBe(true);
+  }
+  for (const link of [
+    'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    'https://youtu.be/dQw4w9WgXcQ',
+    'https://evil.test/shorts/dQw4w9WgXcQ',
+    'https://youtube.com.evil.test/shorts/dQw4w9WgXcQ',
+    'dQw4w9WgXcQ',
+    '',
+  ]) {
+    expect(isShortsLink(link), link).toBe(false);
+  }
+});
+
+test('the help offers only what the link check takes (ui#142)', () => {
+  const help = (block: string, name: string) =>
+    blockInfo(block)!.settings.find((field) => field.name === name)!.help ?? '';
+  expect(help('youtube-video', 'video')).not.toMatch(/\bid\b/);
+  expect(help('ticket-embed', 'src')).not.toMatch(/\bor evt- id\b/);
+  // Each link the help offers passes the link check and gives tickets.
+  const link = blockInfo('ticket-embed')!.settings.find(
+    (field) => field.name === 'src'
+  )!;
+  for (const page of [
+    'https://luma.com/event/evt-AbC123xyz',
+    'https://luma.com/embed/event/evt-AbC123xyz/simple',
+  ]) {
+    expect(fitsSetting(link, page), page).toBe(true);
+    expect(lumaTickets(page), page).not.toBeNull();
+  }
 });
 
 test('the editor’s preview keeps a still button, never a link', () => {

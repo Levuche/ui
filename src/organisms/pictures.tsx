@@ -24,6 +24,7 @@ import { filled } from '../system/filled';
 export function SiteImage({
   src,
   alt,
+  decorative = false,
   caption,
   captionStyle = 'below',
   href,
@@ -36,8 +37,13 @@ export function SiteImage({
 }: BlockRootProps &
   LinkBehavior & {
     src: ImageSrc | null | undefined;
-    /** What the picture shows; it also names the link. Empty if decorative. */
-    alt: string;
+    /** What the picture shows; it also names the link. */
+    alt?: string;
+    /**
+     * Only decoration: drawn with an empty description, so a screen reader
+     * passes over it. Not for a linked picture, which names its link.
+     */
+    decorative?: boolean;
     caption?: ReactNode;
     /** Where the caption sits: under the picture, or over it. */
     captionStyle?: CaptionStyle;
@@ -47,10 +53,18 @@ export function SiteImage({
   }) {
   // A caption over the picture shares its grid cell (see TileCaption).
   const over = Boolean(caption) && isOverCaption(captionStyle);
+  // A linked picture names its link, so it's never only decoration.
+  const description = decorative && !href ? '' : (alt?.trim() ?? '');
+  // A link whose picture has no description is named by its caption, or
+  // else by the site it goes to, so it's never read as nothing.
+  const linkName =
+    href && !description
+      ? (typeof caption === 'string' && caption.trim()) || hostOf(href)
+      : undefined;
   const picture = (
     <Thumb
       src={src}
-      alt={alt}
+      alt={description}
       ratio={ratio}
       fit={fit}
       className={cn('w-full', over && !href && UNDER_CAPTION)}
@@ -72,6 +86,7 @@ export function SiteImage({
           sponsored={sponsored}
           nofollow={nofollow}
           action="image_click"
+          aria-label={linkName || undefined}
           className={cn('block', over && UNDER_CAPTION)}
           {...editable('href', 'link')}
         >
@@ -87,6 +102,16 @@ export function SiteImage({
       ) : null}
     </Block>
   );
+}
+
+/** The site a link goes to, as "example.com", or the link itself. */
+function hostOf(href: string): string {
+  try {
+    return new URL(href).hostname.replace(/^www\./, '') || href;
+  } catch {
+    // A path on this site, as "/about".
+    return href;
+  }
 }
 
 /** A brand's logo, for LogoStrip. */

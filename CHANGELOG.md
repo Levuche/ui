@@ -24,6 +24,29 @@ change when it moves to that version.
   "Secret address in iCal format" and any other iCal address that isn't a
   public Google calendar or a published Outlook one. It used to fall back
   to a plain link, which gave every visitor every event's details.
+- A YouTube section with a Shorts link is upright, typed or pasted, however
+  its "A Short" toggle was left. `isShortsLink` tells one apart.
+- Tickets take a Luma event's page with its id in it
+  (`luma.com/event/evt-…`), not only its embed link.
+- The YouTube and Tickets help no longer offers a bare id, which the link
+  check refuses; it names the links that work.
+- `BookingEmbed` and `TicketEmbed` are a plain link to the booking or
+  ticket page until the page runs script, for either `display`. On a page
+  that runs none, as creator pages don't, the pop-up button did nothing and
+  its link sat in a dialog that never opened. The editor's preview shows
+  the same link, so the creator sees what visitors see.
+- A phone number needs its country code, after `+` or `00`. `cleanPhone`
+  took `9876543210` alone, and `wa.me/9876543210` reads as a number in
+  Iran, so visitors' messages went to someone else.
+- `cleanEmail` takes a domain in another script, as `name@exämple.com`,
+  and writes it in its ASCII form (`name@xn--exmple-cua.com`).
+- `SaveContact` puts the email and phone in the contact card only when
+  they're checked, so "call me maybe" no longer lands in a visitor's phone.
+- A picture can be published as only decoration. The help said to leave
+  its description empty, but the description was required. The picture
+  block has an "Only decoration" toggle: when on, the picture is drawn with
+  `alt=""` and its description isn't asked for. A linked picture still names
+  its link, by its description, its caption or the site it goes to.
 - An FAQ question can start open with its own "Start open" toggle. The
   "Open at first" number counted from 0, so 1 opened the second question and
   a one-question list opened none. The number stays for apps (`defaultOpen`,
@@ -34,6 +57,25 @@ change when it moves to that version.
 
 - `isPrivateCalendarAddress`, for the editor to refuse a secret calendar
   address when it's pasted and at publish.
+- Each social platform's own mark, drawn in one colour from a 24 by 24 path:
+  `SocialPlatformIcon` and `SOCIAL_ICON_PATHS`. The social card shows it in
+  place of the platform's first letter, and social icons show it when a link
+  has no `icon`, read from the address with the new `socialPlatformFromHref`
+  (any other address gets a globe).
+- Bluesky, Mastodon, Snapchat, Telegram and WhatsApp as social platforms, with
+  their names, colours, button words and, where a name is enough, profile
+  links.
+- `phoneProblem` and `contactCardIssues`, for the editor to say beside the
+  field, and before publishing, "Add your country code, like +91" or that an
+  email isn't an address.
+- A most-characters limit (`maxLength`) on every text field, from the shared
+  `TEXT_LIMITS` (label 40, name 80, title 120, short 300, long 2,000), and a
+  `kind` on the email, phone, username and message fields. `textProblem`
+  says why words don't fit, `cleanUsername` checks a username for its
+  platform, and `fitsSetting` uses both. The JSON schema carries the limits
+  and `format: "email"`.
+- `settingShown(field, beside, parent)`: whether a field shows by its
+  `when`. A required field that doesn't show isn't asked for.
 
 ### An app must change
 
@@ -41,6 +83,21 @@ change when it moves to that version.
   Check saved pages with `fitsSetting` before publishing.
 - Drop a saved `hideFromSource: true` from Message button sections before
   publishing, or their button stays dead on the live page.
+- To show a platform's own mark in social icons, leave out `icon` instead of
+  passing a general one (a camera for Instagram, a globe for the rest). An
+  `icon` you pass still wins.
+- `SOCIAL_PLATFORMS` has five more names, so a list keyed by it needs them.
+- A saved Message button or Save contact phone number without its country
+  code now gives no link and is left out of the card. Show
+  `phoneProblem` or `contactCardIssues` to the creator before publishing.
+- `fitsSetting` now refuses words over their field's `maxLength`, and an
+  email, phone or username that isn't one. Pass the block's values as its
+  third argument so a username is checked for its platform and a message
+  for its channel. Show `textProblem` beside the field, and use the same
+  limits on the server.
+- Before publishing, ask for a required field only when `settingShown` says
+  it shows, so a picture marked only decoration publishes with no
+  description.
 - An FAQ's `defaultOpen` is no longer a creator setting. Move a saved
   `defaultOpen: n` to `open: true` on question `n` (from 0), or keep passing
   it from the app.
