@@ -5,6 +5,7 @@ import { cn } from './cn';
 import {
   EDITING_ATTR,
   EDIT_ATTR,
+  EDIT_START_ATTR,
   EDIT_MODE_ATTR,
   TYPED_KINDS,
   editTargetOf,
@@ -58,7 +59,8 @@ const FOCUSABLE =
  *
  * Every editable part can be reached with Tab. `readValue` gives the text
  * a box starts with, when the page shows it otherwise (formatted, say, or
- * cut short); without it the box starts with the words as shown.
+ * cut short); without it the box starts with the part's EDIT_START_ATTR,
+ * or else the words as shown.
  * `describe` names the box for screen readers, as "Title".
  *
  *   <EditMode onEdit={save} onPick={openPanel}>
@@ -115,7 +117,10 @@ export function EditMode({
      */
     const type = (part: HTMLElement, target: EditTarget) => {
       close?.(true);
-      const start = calls.current.readValue?.(target);
+      const start =
+        calls.current.readValue?.(target) ??
+        part.getAttribute(EDIT_START_ATTR) ??
+        undefined;
       const box = part.cloneNode(true) as HTMLElement;
       box.removeAttribute(EDIT_ATTR);
       box.removeAttribute(TAB_ATTR);
