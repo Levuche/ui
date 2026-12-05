@@ -1388,3 +1388,14 @@
     transition: none;
   }
 }
+
+/*
+ * A card's media on top of its words (src/system/card-media.ts) follows the
+ * card's alignment, as its words do.
+ */
+.text-center [data-card-media='top'] {
+  align-items: center;
+}
+.text-end [data-card-media='top'] {
+  align-items: flex-end;
+}

@@ -259,6 +259,40 @@ words or no link isn't drawn, and a card with none draws as before.
 The setting is one shared list, `CARD_ACTIONS_SETTINGS`, so every card
 offers it the same way, and `<CardActions>` draws it in a card of your own.
 
+#### Media beside a card's words
+
+Action, featured link, link, booking, membership and text cards take
+`media`: something to look at beside their words. `type` is `picture` (a
+thumbnail or cover), `icon` (an emoji in `icon`, or a small logo in `src`,
+on a tinted tile), `photo` (a round photo, the `name`'s initials when
+there's none, with an optional `live` dot), `stack` or `covers` (up to three
+pictures in `covers`, overlapping or fanned out). `place` is `start`
+(before the words, the left in English), `end` or `top`, and `size` is
+`sm`, `md` or `lg`. Left unset, it's medium, before the words, and after
+them on an action card, as that card always drew it.
+
+```tsx
+<LinkCard
+  href="/guides"
+  title="All 13 guides"
+  media={{
+    type: 'covers',
+    covers: [
+      { src: '/covers/brand.jpg', alt: 'Brand guide' },
+      { src: '/covers/ads.jpg' },
+      { src: '/covers/ai.jpg' },
+    ],
+    place: 'top',
+  }}
+/>
+```
+
+Give each picture `alt` words, or leave them empty when it only repeats
+the card's words; an emoji icon is skipped by screen readers. The setting
+is one shared group, `CARD_MEDIA_SETTING`, and `<MediaBeside>` places it
+beside the words in a card of your own (`cleanCardMedia` first, so a card
+with nothing to show keeps its HTML).
+
 #### Badges
 
 Every section takes a badge through its look, `tag`: short `text`, an

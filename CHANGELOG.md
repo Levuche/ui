@@ -35,6 +35,19 @@ change when it moves to that version.
   `badgeProps`, `badgeEndsAt`, `badgeEnded`, `BADGE_PLACES`,
   `BADGE_STYLES`, `MAX_BADGE_TILT`. With no badge set, every section draws
   exactly as before, byte for byte.
+- Media beside a card's words (C4): action, featured link, link, booking,
+  membership and text cards take `media`, a picture, an icon (an emoji or a
+  small logo in a tinted tile), a round photo, or up to three pictures
+  stacked or fanned out, placed before the words, after them or on top, in
+  three sizes. One shared group, `CARD_MEDIA_SETTING` ("Beside the words"
+  in the panel), drawn by `<CardMediaView>` and placed by `<MediaBeside>`;
+  also `cleanCardMedia`, `CARD_MEDIA_TYPES`, `CARD_MEDIA_PLACES`,
+  `CARD_MEDIA_SIZES`, `MAX_CARD_MEDIA_PICTURES`. It grew out of the action
+  card's own `media` group and keeps its names and values, so action cards
+  saved before look the same. Pictures are read by their alt text or
+  skipped when it's empty, and an address a page may not load is dropped.
+  On a link card it takes the place of the preview picture. With no media
+  set, every card draws exactly as before, byte for byte.
 
 ### An app must change
 

@@ -68,6 +68,8 @@ const STATES: Props[] = [
   { status: 'sent' },
   { status: 'error' },
   { preview: true },
+  // A card's media takes the place of a link card's preview picture.
+  { media: undefined },
 ];
 
 /** The states of a sale the app can give, beside idle. */

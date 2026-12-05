@@ -188,6 +188,19 @@ export {
   type ShownCardAction,
 } from './system/card-actions';
 export {
+  CARD_MEDIA_PLACES,
+  CARD_MEDIA_SIZES,
+  CARD_MEDIA_TYPES,
+  MAX_CARD_MEDIA_PICTURES,
+  cleanCardMedia,
+  type CardMedia,
+  type CardMediaPicture,
+  type CardMediaPlace,
+  type CardMediaSize,
+  type CardMediaType,
+  type ShownCardMedia,
+} from './system/card-media';
+export {
   isExternalHref,
   isSafeHref,
   isSafeMediaSrc,
@@ -363,6 +376,7 @@ export {
   CONSENT_LABELS_SETTING,
   FORM_APP_ONLY,
   CARD_ACTIONS_SETTINGS,
+  CARD_MEDIA_SETTING,
   LINK_BEHAVIOR_SETTINGS,
   LIST_VALUE_TYPES,
   LIVE_APP_ONLY,
@@ -488,6 +502,7 @@ export {
 } from './molecules/link-tile';
 export { Price } from './molecules/price';
 export { CardActions } from './molecules/card-actions';
+export { CardMediaView, MediaBeside } from './molecules/card-media';
 export { SectionBadge } from './atoms/section-badge';
 export {
   percentSaving,

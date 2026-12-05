@@ -146,6 +146,8 @@ export function LinkTile({
   tint,
   action = 'link_click',
   edit = {},
+  beside,
+  besidePlace = 'start',
   children,
   className,
   style,
@@ -188,6 +190,14 @@ export function LinkTile({
      * edit.ts). Mark the words and `detail` where they're passed in.
      */
     edit?: EditPaths<'href' | 'image' | 'favicon'>;
+    /**
+     * Something drawn beside the words in place of the picture or icon, as
+     * a card's media (see card-media.ts). Rows only. Spans and pictures
+     * only, since it sits inside the link.
+     */
+    beside?: ReactNode;
+    /** Where `beside` sits: before the words, after them or on top. */
+    besidePlace?: 'start' | 'end' | 'top';
     ref?: Ref<HTMLAnchorElement>;
   }) {
   const shape: LinkTileVariant = LINK_TILE_VARIANTS.includes(variant)
@@ -210,6 +220,48 @@ export function LinkTile({
   const colours = tinted
     ? TINTED
     : (TILE_STYLES[tileStyle] ?? TILE_STYLES.filled);
+
+  /** A row with the card's own media before, after or above the words. */
+  function besideRow() {
+    const top = besidePlace === 'top';
+    return (
+      <SiteLink
+        {...link}
+        className={cn(
+          'rounded-block flex min-h-14 items-center gap-3 p-3 font-semibold no-underline hover:opacity-90',
+          colours,
+          className
+        )}
+      >
+        {besidePlace === 'start' ? beside : null}
+        <span
+          className={cn(
+            'flex min-w-0 flex-1 flex-col gap-0.5',
+            align === 'center' && 'items-center text-center'
+          )}
+        >
+          {top ? <span className="mb-1.5 flex">{beside}</span> : null}
+          {children}
+          {filled(detail) ? (
+            <span className="text-site-text-2 text-sm font-normal">
+              {detail}
+            </span>
+          ) : null}
+        </span>
+        {besidePlace === 'end' ? beside : null}
+        {trailing === 'arrow' ? (
+          <span
+            aria-hidden
+            className="bg-site-surface-2 flex size-8 flex-none items-center justify-center rounded-full"
+          >
+            <ArrowRightIcon size={16} className="rtl:-scale-x-100" />
+          </span>
+        ) : trailing ? (
+          <span className="flex-none">{trailing}</span>
+        ) : null}
+      </SiteLink>
+    );
+  }
 
   if (shape === 'chip') {
     return (
@@ -316,7 +368,9 @@ export function LinkTile({
     );
   }
 
-  // A row. A preview picture is wider than the small square one.
+  // A row. A preview picture is wider than the small square one. A card's
+  // own media takes the place of the picture or icon.
+  if (beside) return besideRow();
   const wide = shows === 'preview' && mark?.type === 'picture';
   const markSize =
     mark?.type === 'picture' ? (wide ? 'w-24' : 'size-12') : 'size-10';

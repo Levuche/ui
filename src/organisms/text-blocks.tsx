@@ -3,7 +3,9 @@ import { Block, type BlockRootProps } from '../atoms/block';
 import { SiteDivider, SiteHeading } from '../atoms/text';
 import { RichText } from '../molecules/rich-text';
 import { CardActions } from '../molecules/card-actions';
+import { MediaBeside } from '../molecules/card-media';
 import type { CardAction } from '../system/card-actions';
+import { cleanCardMedia, type CardMedia } from '../system/card-media';
 import { cn } from '../system/cn';
 import { editable } from '../system/edit';
 import { GRID_GAP, GRID_ROW } from '../system/grid';
@@ -104,22 +106,35 @@ export function SectionHeading({
 export function TextBlock({
   text,
   actions,
+  media,
   ...root
 }: BlockRootProps & {
   /** The words, in the format rich-text.ts describes. */
   text: string;
   /** Up to two buttons under the words, as "Read more" (see card-actions.ts). */
   actions?: CardAction[];
+  /** A picture, icon, photo, stack or fan beside the words (see card-media.ts). */
+  media?: CardMedia;
 }) {
   const align = root.align ?? 'start';
+  const shownMedia = cleanCardMedia(media);
+  const words = (
+    <RichText
+      text={text}
+      marks={editable('text', 'longText')}
+      markers={align === 'start' ? 'outside' : 'inside'}
+      className="self-stretch"
+    />
+  );
   return (
     <Block name="text-block" {...root}>
-      <RichText
-        text={text}
-        marks={editable('text', 'longText')}
-        markers={align === 'start' ? 'outside' : 'inside'}
-        className="self-stretch"
-      />
+      {shownMedia ? (
+        <MediaBeside media={shownMedia} className="self-stretch">
+          {words}
+        </MediaBeside>
+      ) : (
+        words
+      )}
       <CardActions actions={actions} />
     </Block>
   );

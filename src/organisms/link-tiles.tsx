@@ -4,6 +4,7 @@ import { AppIcon, PlayIcon } from '../atoms/icons';
 import { SiteLink } from '../atoms/link';
 import { Thumb } from '../atoms/thumb';
 import { CardActions } from '../molecules/card-actions';
+import { CardMediaView } from '../molecules/card-media';
 import {
   LinkTile,
   linkTileColours,
@@ -11,6 +12,10 @@ import {
   type LinkTileStyle,
 } from '../molecules/link-tile';
 import { cardActions, type CardAction } from '../system/card-actions';
+import {
+  cleanCardMedia,
+  type CardMedia as CardMediaSetting,
+} from '../system/card-media';
 import { cn } from '../system/cn';
 import { editable, editPath } from '../system/edit';
 import { isSafeHref, type LinkBehavior } from '../system/href';
@@ -53,6 +58,7 @@ export function LinkCard({
   tileStyle = 'filled',
   arrow = true,
   actions,
+  media,
   newTab,
   sponsored,
   nofollow,
@@ -75,10 +81,16 @@ export function LinkCard({
     arrow?: boolean;
     /** Up to two buttons under the link, inside its tile (see card-actions.ts). */
     actions?: CardAction[];
+    /**
+     * A picture, icon, photo, stack or fan beside the words, in place of the
+     * site's preview picture (see card-media.ts).
+     */
+    media?: CardMediaSetting;
   }) {
   // With buttons, the tile's box holds the link and the buttons beside it
   // (a link can't hold links), and the link inside it is drawn plain.
   const withActions = cardActions(actions).length > 0;
+  const shownMedia = cleanCardMedia(media);
   const tile = (
     <LinkTile
       href={href}
@@ -95,6 +107,12 @@ export function LinkCard({
       sponsored={sponsored}
       nofollow={nofollow}
       edit={TILE_EDIT}
+      {...(shownMedia
+        ? {
+            beside: <CardMediaView media={shownMedia} />,
+            besidePlace: shownMedia.place ?? 'start',
+          }
+        : {})}
     >
       <span {...editable('title')}>{title}</span>
     </LinkTile>
