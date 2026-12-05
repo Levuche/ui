@@ -299,7 +299,7 @@ Action, featured link, link and text cards take `price`: a price under
 their words. `value` is the price as written (`$49`, `Free`), `was` the old
 price, struck through, and `saveLabel` the line beside it, worked out from
 the two prices (left out, "Save {amount}"; `{percent}` gives the percent
-off; empty or `null` hides it). `period` is for a price that repeats
+off; words with neither show as written). `period` is for a price that repeats
 (`month` shows "/ month"); left out, the price is paid once and no period
 is filled in. `note` is a few words after it, as `one-time` or `bundle`,
 and `size` is `sm`, `md` (left unset) or `lg`.

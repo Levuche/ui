@@ -51,7 +51,7 @@ change when it moves to that version.
 - Prices on any card (C5): action, featured link, link and text cards take
   `price`, a price with an optional old price struck through, the saving
   worked out from the two (the shared saving line: "Save {amount}" unless
-  the creator words it, `{percent}` for the percent off, empty to hide it),
+  the creator words it, `{percent}` for the percent off),
   a period for a price that repeats ("/ month") and a few words after it
   ("one-time", "bundle"), in three sizes. With no period the price reads as
   paid once: nothing like "/ month" is filled in. One shared group,
