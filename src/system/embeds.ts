@@ -488,6 +488,34 @@ export function outlookCalendarEmbed(input: string): CalendarPage | null {
 }
 
 /**
+ * Whether a pasted calendar address is one its owner should keep secret:
+ * Google's "Secret address in iCal format" (…/calendar/ical/<id>/private-…/
+ * basic.ics), or any other iCal (.ics or webcal:) address that isn't a
+ * public Google calendar or a published Outlook one. Anyone who has such an
+ * address can read every event's details, so a page never shows it, as a
+ * calendar or as a link. The editor should refuse it with words like "This
+ * is your calendar's secret address. Use its public address instead."
+ */
+export function isPrivateCalendarAddress(input: string): boolean {
+  if (typeof input !== 'string') return false;
+  const value = input.trim();
+  if (/^webcals?:/i.test(value)) return true;
+  const url = parse(value);
+  if (!url) return false;
+  const path = parts(url);
+  const host = url.hostname.toLowerCase();
+  if (
+    (host === 'calendar.google.com' || host === 'www.google.com') &&
+    path[0] === 'calendar' &&
+    path[1] === 'ical'
+  ) {
+    return path[3] !== 'public';
+  }
+  if (!/\.ics$/i.test(path[path.length - 1] ?? '')) return false;
+  return !googleCalendarIds(value).length && !outlookCalendarEmbed(value);
+}
+
+/**
  * The calendar for a pasted link, Google's or Outlook's, or null when it's
  * neither (show it as a link instead). The options are Google's only.
  */

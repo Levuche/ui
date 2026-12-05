@@ -15,10 +15,19 @@ change when it moves to that version.
 - `fitsSetting` checks `link` and `picture` settings as addresses, so a
   component link read with `readComponentLink` drops a `javascript:` link
   or an unsafe picture. Empty still means none.
+- `CalendarEmbed` never shows a calendar's secret address: Google's
+  "Secret address in iCal format" and any other iCal address that isn't a
+  public Google calendar or a published Outlook one. It used to fall back
+  to a plain link, which gave every visitor every event's details.
 - An Eventbrite ticket link keeps the creator's own query, such as
   `?discount=EARLYBIRD` or an affiliate tag, so "Get tickets" opens the
   discounted page. Share-tracking parts (`utm_*`, `fbclid`, `gclid` and the
   like) are dropped, and each kept part is encoded again.
+
+### Added
+
+- `isPrivateCalendarAddress`, for the editor to refuse a secret calendar
+  address when it's pasted and at publish.
 
 ### An app must change
 
