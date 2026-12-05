@@ -1,0 +1,117 @@
+/*
+ * Short text with words set apart: a tagline today, and later any heading,
+ * card title or text that takes "Words to set apart". The text may carry
+ * the inline marks of rich-text.ts (**bold**, *italic*, _italic_); they're
+ * read, never shown as typed. Links aren't read here, so an address in a
+ * tagline stays words, as it always has. The words to set apart are found
+ * in the text's plain words, so they match with or without marks around
+ * them, on either side. Plain functions only, so this runs anywhere.
+ */
+import { parseInline, type RichInline } from './rich-text';
+
+/** A run of text with the marks it's drawn with. */
+export type HighlightRun = {
+  text: string;
+  /** Written in **bold**. */
+  strong?: boolean;
+  /** Written in *italics*. */
+  em?: boolean;
+  /** Part of the words set apart. */
+  highlight?: boolean;
+};
+
+type Marks = Omit<HighlightRun, 'text'>;
+
+const sameMarks = (a: Marks, b: Marks) =>
+  Boolean(a.strong) === Boolean(b.strong) &&
+  Boolean(a.em) === Boolean(b.em) &&
+  Boolean(a.highlight) === Boolean(b.highlight);
+
+/** Adds a run, joined to the one before when their marks are the same. */
+function pushRun(runs: HighlightRun[], run: HighlightRun) {
+  if (!run.text) return;
+  const last = runs[runs.length - 1];
+  if (last && sameMarks(last, run)) last.text += run.text;
+  else runs.push({ ...run });
+}
+
+function flatten(nodes: RichInline[], marks: Marks, runs: HighlightRun[]) {
+  for (const node of nodes) {
+    if (node.type === 'text') pushRun(runs, { ...marks, text: node.text });
+    else if (node.type === 'strong')
+      flatten(node.children, { ...marks, strong: true }, runs);
+    else if (node.type === 'em')
+      flatten(node.children, { ...marks, em: true }, runs);
+    // Links aren't read here (parseInline is called as inside a link).
+    else flatten(node.children, marks, runs);
+  }
+}
+
+/** The text read into runs, line by line, with no words set apart yet. */
+function readRuns(text: string): HighlightRun[] {
+  const runs: HighlightRun[] = [];
+  text.split('\n').forEach((line, i) => {
+    if (i > 0) pushRun(runs, { text: '\n' });
+    // As if inside a link: marks are read, links and addresses are not.
+    flatten(parseInline(line, true), {}, runs);
+  });
+  return runs;
+}
+
+/**
+ * The plain words of short text, without its marks: "how to *get paid*"
+ * gives "how to get paid". Line breaks stay. For a search result, a shared
+ * link's description or anywhere the marks can't be drawn.
+ */
+export function plainWords(text: string | null | undefined): string {
+  if (typeof text !== 'string') return '';
+  return readRuns(text)
+    .map((run) => run.text)
+    .join('');
+}
+
+/**
+ * Short text as runs to draw, with `highlight` set apart where its plain
+ * words first appear in the text's plain words. Marks in either one are
+ * read, so `*get paid*` in the text and `get paid` as the words match, and
+ * so do the other way round or both. Words that aren't in the text set
+ * nothing apart, as before.
+ */
+export function highlightRuns(
+  text: string | null | undefined,
+  highlight?: string | null
+): HighlightRun[] {
+  if (typeof text !== 'string') return [];
+  const runs = readRuns(text);
+  const words = plainWords(highlight).trim();
+  if (!words) return runs;
+  const plain = runs.map((run) => run.text).join('');
+  const start = plain.indexOf(words);
+  if (start < 0) return runs;
+  const end = start + words.length;
+  const out: HighlightRun[] = [];
+  let at = 0;
+  for (const run of runs) {
+    const from = at;
+    const to = at + run.text.length;
+    at = to;
+    // The run's parts before, inside and after the words set apart.
+    const cuts = [from, Math.max(from, Math.min(start, to))];
+    cuts.push(Math.max(cuts[1]!, Math.min(end, to)), to);
+    for (let i = 0; i < 3; i++) {
+      const part = run.text.slice(cuts[i]! - from, cuts[i + 1]! - from);
+      pushRun(out, { ...run, text: part, highlight: i === 1 });
+    }
+  }
+  return out.map(({ strong, em, highlight: lit, text: words }) => ({
+    text: words,
+    ...(strong ? { strong } : {}),
+    ...(em ? { em } : {}),
+    ...(lit ? { highlight: lit } : {}),
+  }));
+}
+
+/** Whether the runs are just the text as typed, with nothing to draw. */
+export function isPlainRuns(runs: HighlightRun[]): boolean {
+  return runs.every((run) => !run.strong && !run.em && !run.highlight);
+}

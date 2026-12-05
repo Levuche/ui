@@ -483,6 +483,13 @@ export {
   type DaysLeftLabels,
 } from './molecules/days-left';
 export { RichText } from './molecules/rich-text';
+export { HIGHLIGHT_CLASS, HighlightedText } from './molecules/highlighted-text';
+export {
+  highlightRuns,
+  isPlainRuns,
+  plainWords,
+  type HighlightRun,
+} from './system/highlight';
 export { HiddenText, MessageComposer } from './molecules/message-composer';
 export {
   MotionToggle,

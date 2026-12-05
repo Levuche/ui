@@ -8,6 +8,10 @@ change when it moves to that version.
 
 ### Fixed
 
+- A profile tagline's `*italic*` and `**bold**` marks are drawn, never shown
+  as typed, and "Words to set apart" match with or without those marks in
+  the tagline or in the words. A tagline with no marks draws exactly as
+  before. Addresses in a tagline stay words, as before.
 - The saving line beside an old price (`saveLabel`) says plainly what it
   takes. Left empty it shows "Save" and the amount worked out from the two
   prices, as before; set, it's a template with `{amount}` where the amount
@@ -20,6 +24,9 @@ change when it moves to that version.
 
 ### Added
 
+- `HighlightedText`, `highlightRuns` and `plainWords`: short text with its
+  marks read and words set apart, for any setting that takes "Words to set
+  apart" (the tagline today; headings and card titles can use it next).
 - `{percent}` in a saving line, the whole percent off the old price, as
   `{percent}% off`. Left out when it's under 1%.
 - `savingLine`, `percentSaving` and `SAVING_FILLS` (in
