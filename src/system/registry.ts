@@ -2044,6 +2044,7 @@ export const BLOCKS = [
             type: 'longText',
             maxLength: TEXT_LIMITS.long,
             required: true,
+            help: '**bold**, *italic*, [words](https://…) for a link, and lines starting with - or 1. for a list. Leave an empty line between paragraphs.',
           },
           {
             name: 'open',

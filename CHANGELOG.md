@@ -61,6 +61,15 @@ change when it moves to that version.
   ending on the first word (WCAG 2.2.2). The pause button is drawn only once
   the page runs its script, where it works. New `NO_SCRIPT_MOTION_SECONDS`
   and `noScriptTurnSeconds`.
+- Words typed on several lines keep their lines on the page in every long
+  text setting: profile tagline, FAQ answer, testimonial quote, map address,
+  ready message, the line under a title on cards, embeds and booking and
+  membership blocks, and the rest. A test now checks every long text
+  setting of every block.
+- A FAQ answer draws bold, italic, links and lists the way a text block
+  does, so `[the schedule](https://…)` is a link instead of raw brackets.
+  Unsafe links show their words only. An answer passed as a React element
+  is drawn as before.
 
 ### Added
 
