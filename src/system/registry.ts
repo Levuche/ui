@@ -240,13 +240,14 @@ export const BLOCKS = [
         label: 'Tagline',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
+        help: '**bold** and *italic* work here.',
       },
       {
         name: 'highlight',
         label: 'Words to set apart',
         type: 'text',
         maxLength: TEXT_LIMITS.title,
-        help: 'Words from the tagline, shown in italics in the display font.',
+        help: 'Words from the tagline, shown in italics in the display font, with or without their * marks.',
       },
       { name: 'avatar', label: 'Profile picture', type: 'picture' },
       {
