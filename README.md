@@ -1205,9 +1205,10 @@ Messenger with a message ready to send (`channel`, `to`, `message`, and
 `subject` for email). `messageHref` builds the link on its own: phone
 numbers become digits only, usernames keep to each service's characters,
 an email address can't carry another address or header, and the message is
-URL-encoded. The number or address stays out of the page's HTML until the
-page runs (`hideFromSource={false}` to turn that off); `editable` lets the
-visitor change the message first.
+URL-encoded. The number or address is in the page's HTML, so the button
+works on a page that runs no script; `hideFromSource` keeps it out of the
+HTML until the page runs, for a page that runs script only. `editable`
+lets the visitor change the message first.
 
 `BookingCard` and `MembershipCard` link to the page that takes the booking
 or the payment, or sell through BuildBase with `sell` (see below). `LeadMagnet`, `TipJar` and `NewsletterBand` are forms: give

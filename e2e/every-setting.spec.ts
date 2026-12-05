@@ -35,6 +35,8 @@ const BROWSER_ONLY: Record<string, string> = {
     'The Load notice waits for the page to run: Privacy.stories.tsx',
   'stats-row.animate':
     'Counts up on screen in the browser: EverySetting.stories.tsx',
+  'message-card.editable':
+    'The message box waits for the page to run: MessageCard.stories.tsx',
 };
 
 /**
