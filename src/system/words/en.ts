@@ -122,6 +122,17 @@ export const WORDS_EN = {
     sent: 'Thanks! I’ll get back to you soon.',
     error: 'That didn’t go through. Please try again.',
   },
+  formSection: {
+    button: 'Send',
+    sent: 'Thanks, your answers are in.',
+    error: 'That didn’t go through. Please try again.',
+    required: 'Required',
+    missing: 'Answer this question.',
+    email: 'Enter an email address, like name@example.com.',
+    phone: 'Enter a phone number, like +44 7700 900123.',
+    choice: 'Pick from the options shown.',
+    tooLong: 'That’s too long. Please make it shorter.',
+  },
   messageCard: {
     whatsapp: 'Message on WhatsApp',
     telegram: 'Message on Telegram',

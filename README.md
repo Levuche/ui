@@ -537,7 +537,12 @@ import { useBlockActions } from '@levuche/ui';
 import { useTracking } from '@buildbase/sdk/tracking';
 
 // Form blocks whose submit is a sign-up.
-const SIGN_UPS = new Set(['newsletter-band', 'lead-magnet', 'contact-form']);
+const SIGN_UPS = new Set([
+  'newsletter-band',
+  'lead-magnet',
+  'contact-form',
+  'form-section',
+]);
 
 export function BlockTracking({ children }: { children: React.ReactNode }) {
   const { track } = useTracking();
@@ -727,7 +732,7 @@ the block itself needs no `data-edit-block`:
 
 ### Sending forms to BuildBase Forms
 
-`NewsletterBand`, `LeadMagnet`, `ContactForm`, `PackCheckout` and `TipJar`
+`NewsletterBand`, `LeadMagnet`, `ContactForm`, `FormSection`, `PackCheckout` and `TipJar`
 take `onSubmit` (or `action`) and a `status`: `idle`, `sending`, `sent` or
 `error`. While sending, the button is disabled and says so; once sent, a
 thank-you shows; on error, the reason shows under the form. Each change is
@@ -1313,7 +1318,7 @@ through `SiteLink`, and one that isn't safe shows as plain words.
 | Trust       | `Testimonials`, `FaqList`, `LogoStrip`, `StatsRow`, `Timeline`, `GoalTracker`, `ProgressList`                                                                                                                                                                                                                                      |
 | Text        | `SectionHeading`, `TextBlock`, `QuoteBlock`, `Spacer`, `RichText`                                                                                                                                                                                                                                                                  |
 | Media       | `YouTubeVideo`, `ReelGrid`, `ImageGrid`, `SiteImage`, `ImageCarousel`, `TileGallery`, `VideoTile`, `BeforeAfter`, `SpotifyEmbed`, `SoundCloudEmbed`, `AppleMusicEmbed`, `DeezerEmbed`, `TikTokVideo`, `InstagramPost`, `LinkEmbed`, `AudioPlayer`, `PodcastEpisodes`                                                               |
-| Forms       | `NewsletterBand`, `ContactForm`, `MessageCard`                                                                                                                                                                                                                                                                                     |
+| Forms       | `NewsletterBand`, `ContactForm`, `FormSection`, `MessageCard`                                                                                                                                                                                                                                                                      |
 | Feeds       | `LatestVideos`, `LatestPosts`, `LiveStatus`, `EventList`, `ReviewSummary`, `NowPlaying`                                                                                                                                                                                                                                            |
 | Developer   | `GitHubProfile`, `ContributionGraph`, `RepoCard`, `RepoList`, `PackageStats`, `TechStack`                                                                                                                                                                                                                                          |
 

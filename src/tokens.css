@@ -1475,3 +1475,16 @@ html:has(dialog[data-overlay-kind]:popover-open) {
     animation: overlay-popup-in 0.2s ease-out;
   }
 }
+
+/*
+ * A form section (C7): the browser outlines a question left empty or
+ * answered wrongly once the visitor has tried to send (:user-invalid, no
+ * script), and the server's problems (aria-invalid, data-invalid) the same
+ * way. Only form sections match, so no other block changes.
+ */
+[data-block='form-section'] :is(input, textarea):user-invalid,
+[data-block='form-section'] :is(input, textarea)[aria-invalid='true'],
+[data-block='form-section'] [data-option]:has(:user-invalid),
+[data-block='form-section'] fieldset[data-invalid] [data-option] {
+  border-color: var(--site-danger);
+}

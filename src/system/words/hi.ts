@@ -115,6 +115,17 @@ export const WORDS_HI: PageWords = {
     sent: 'धन्यवाद! आपको जल्द ही जवाब मिलेगा।',
     error: 'यह नहीं हो सका। कृपया फिर से कोशिश करें।',
   },
+  formSection: {
+    button: 'भेजें',
+    sent: 'धन्यवाद, आपके जवाब मिल गए।',
+    error: 'यह नहीं हो सका। कृपया फिर से कोशिश करें।',
+    required: 'ज़रूरी',
+    missing: 'इस सवाल का जवाब दें।',
+    email: 'ईमेल पता लिखें, जैसे name@example.com।',
+    phone: 'फ़ोन नंबर लिखें, जैसे +91 98765 43210।',
+    choice: 'दिए गए विकल्पों में से चुनें।',
+    tooLong: 'यह बहुत लंबा है। कृपया छोटा करें।',
+  },
   messageCard: {
     whatsapp: 'WhatsApp पर मैसेज करें',
     telegram: 'Telegram पर मैसेज करें',

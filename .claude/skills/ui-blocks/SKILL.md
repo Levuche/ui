@@ -327,6 +327,24 @@ pop-up is empty. In PreviewMode an opener is a
 editor selects the section instead of opening it. Button resets and the sheet's and pop-up's place,
 backdrop and motion (reduced-motion guarded) are in tokens.css.
 
+Forms (`form-section`, `src/system/form.ts`, C7 of the clone test, 6 Dec
+2026): a new block, since questions aren't a setting a card can share. A
+live page runs no script, so the form is plain HTML that posts to the
+app's `action`: the browser checks required questions, emails and lengths
+and outlines what's wrong (`:user-invalid` in tokens.css, scoped to the
+block), and the app's server checks again with `checkFormAnswers`, the
+same rules, then draws the form with `values` and `problems`. Fields post
+as `q<n>` by place in the list, so `key` (the name an answer is passed on
+by) can repeat or be blank. A pick-any question can't be required by the
+browser (tick boxes have no group `required`), so only the server checks
+it. `sendTo`, `next` and `passAnswers` are settings the app reads and the
+block never draws (a webhook address in the HTML would show it to every
+visitor): every-setting.spec's `SERVER_ONLY` checks they change nothing,
+and the block destructures them so they don't reach the `<form>` as
+attributes. They aren't `forApp`, because the creator and agents set
+them. `formNextHref` adds keyed answers to an http(s) `next` only, and
+`formCollects` says a page collects data, for the privacy reminder.
+
 The `stars` pattern (#3) is a drawing (an SVG data URI in `--stars`), and a
 drawing can't take a theme colour, so it's a mask over a `::before` layer
 filled with the ink (`--block-ink` / `--page-ink`), at `z-index: -1` in an
@@ -413,7 +431,9 @@ PR; `storybook.levuche.com` follows `dev`.
   `EditMode` and `BlockFrame`, which the app took from `#dev`; it repins to
   `#v0.6.0` (see `levuche-release`).
 - Check the registry for an existing block before adding one: `QuoteBlock`
-  (`quote-block`) and `Testimonials` already show quotes.
+  (`quote-block`) and `Testimonials` already show quotes; `ContactForm`
+  is a fixed name, email and message, `FormSection` the creator's own
+  questions.
 - The shared look already has `align` (start, centre, end). Check it covers
   the need before adding a block's own alignment (`tileAlign` on links is
   the one example), or the panel shows two alignment settings.

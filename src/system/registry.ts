@@ -52,6 +52,12 @@ import {
   type LinkSetting,
   type SettingField,
 } from './settings';
+import {
+  FORM_FIELD_TYPES,
+  FORM_KEY_MAX,
+  MAX_FORM_FIELDS,
+  MAX_FORM_OPTIONS,
+} from './form';
 
 /*
  * Every block in the package, once. The id is the block's data-block name,
@@ -3053,6 +3059,174 @@ export const BLOCKS = [
         'Tab moves through name, email, message and the send button; Enter in the name or email box sends, and in the message box starts a new line.',
       screenReader:
         'Each box by its label, which ones are required, and the result read out.',
+    },
+  },
+  {
+    id: 'form-section',
+    component: 'FormSection',
+    kind: 'card',
+    group: 'forms',
+    client: false,
+    pack: 'core',
+    summary: 'Your own questions, with answers sent to you',
+    settings: [
+      {
+        name: 'title',
+        label: 'Title',
+        type: 'text',
+        maxLength: TEXT_LIMITS.title,
+      },
+      {
+        name: 'detail',
+        label: 'Line under the title',
+        type: 'longText',
+        maxLength: TEXT_LIMITS.long,
+      },
+      {
+        name: 'fields',
+        label: 'Questions',
+        type: 'list',
+        itemLabel: 'Question',
+        min: 1,
+        max: MAX_FORM_FIELDS,
+        required: true,
+        help: 'Up to 12, in order.',
+        fields: [
+          {
+            name: 'label',
+            label: 'Question',
+            type: 'text',
+            maxLength: TEXT_LIMITS.title,
+            required: true,
+            help: 'As "What’s your name?".',
+          },
+          {
+            name: 'type',
+            label: 'Answer',
+            type: 'choice',
+            options: FORM_FIELD_TYPES,
+            optionLabels: {
+              text: 'Short answer',
+              email: 'Email',
+              phone: 'Phone number',
+              choice: 'Pick one',
+              choices: 'Pick any',
+              longText: 'Long answer',
+            },
+            default: 'text',
+            control: 'menu',
+          },
+          {
+            name: 'required',
+            label: 'Must be answered',
+            type: 'toggle',
+            default: false,
+          },
+          {
+            name: 'help',
+            label: 'Line under the question',
+            type: 'text',
+            maxLength: TEXT_LIMITS.short,
+          },
+          {
+            name: 'options',
+            label: 'Options',
+            type: 'list',
+            itemLabel: 'Option',
+            max: MAX_FORM_OPTIONS,
+            help: 'For pick one or pick any. Options with the same group show together under its name.',
+            when: { field: 'type', is: ['choice', 'choices'] },
+            fields: [
+              {
+                name: 'label',
+                label: 'Option',
+                type: 'text',
+                maxLength: TEXT_LIMITS.name,
+                required: true,
+              },
+              {
+                name: 'group',
+                label: 'Group',
+                type: 'text',
+                maxLength: TEXT_LIMITS.name,
+                help: 'As "Mornings". Leave empty for none.',
+              },
+            ],
+          },
+          {
+            name: 'key',
+            label: 'Name when passed on',
+            type: 'text',
+            maxLength: FORM_KEY_MAX,
+            help: 'Letters, digits, _ and - only, as "name", "email" or "a1". Used when answers are passed on to the next link.',
+            panel: 'more',
+          },
+        ],
+      },
+      {
+        name: 'next',
+        label: 'Then open',
+        type: 'link',
+        main: true,
+        help: 'A link, booking page or download to open once the answers are in.',
+      },
+      {
+        name: 'passAnswers',
+        label: 'Pass the answers on',
+        type: 'toggle',
+        default: false,
+        help: 'Adds each answer whose question has a name to the next link, as booking pages fill in their own form.',
+        when: { field: 'next', filled: true },
+      },
+      {
+        name: 'sendTo',
+        label: 'Where answers go',
+        type: 'group',
+        icon: 'mail',
+        help: 'Answers are always kept in your Levuche inbox.',
+        panel: 'more',
+        fields: [
+          {
+            name: 'email',
+            label: 'Email me each answer',
+            type: 'toggle',
+            default: true,
+          },
+          {
+            name: 'webhook',
+            label: 'Also post to',
+            type: 'link',
+            help: 'An https address that gets each answer as JSON. Kept on the server, never shown on the page.',
+          },
+        ],
+      },
+      {
+        name: 'hideWhenSent',
+        label: 'Only the thank-you once sent',
+        type: 'toggle',
+        default: true,
+      },
+      {
+        name: 'buttonVariant',
+        label: 'Button style',
+        type: 'choice',
+        options: BUTTON_VARIANT_OPTIONS,
+        optionLabels: BUTTON_VARIANT_LABELS,
+      },
+      {
+        name: 'labels',
+        label: 'Words',
+        type: 'words',
+        from: 'FORM_SECTION_LABELS',
+      },
+    ],
+    appOnly: [...FORM_APP_ONLY, 'values', 'problems', 'headingAs'],
+    privacy: SENDS_ON_SUBMIT,
+    accessibility: {
+      keyboard:
+        'Tab moves through the questions and the send button; the arrow keys move between options in a pick-one question, and Space ticks an option. Enter in a short answer sends.',
+      screenReader:
+        'Each question by its words, with “Required” where it must be answered; pick questions as groups named by the question, with options in named groups; what’s wrong with an answer is read with it, and the result is read out.',
     },
   },
   {
