@@ -149,6 +149,15 @@ Every block reads only `--site-*` CSS variables. `<CreatorTheme>` sets them:
   always use their whole width. A number out of range is brought to the
   nearest end (`cleanSizing`), anything else is dropped.
   `PAGE_SIZING_SETTINGS` describes them for an editor.
+- `customCss` (C19): the creator's own CSS for the whole site, for what no
+  setting covers. `<CreatorTheme>` checks it and puts every rule under the
+  page (`body`, `html`, `:root` or `&` at the start of a selector mean the
+  page itself); a section's own `customCss` goes under that section, and
+  `<CreatorTheme sectionCss={blocks.map((b) => b.props.customCss)}>` draws
+  those rules too. Never scripts or files: `url()`, `@import`, `@font-face`,
+  `position: fixed` and more are refused (`customStyleIssues` says what and
+  where), and the editor's frame is always left out. See
+  `src/system/custom-style.ts`.
 - `font`: a CSS font-family list (the app loads the font). Every word on
   the page uses it, and headings too unless `headingFont` is set.
 - `headingFont`: the font for headings (`h1` to `h6`) and the creator's

@@ -50,6 +50,11 @@ import {
   MIN_PAGE_WIDTH,
 } from './sizing';
 import { STATE_NAME_MAX, STATE_SHOWS } from './page-state';
+import {
+  customStyleIssues,
+  MAX_SECTION_CSS,
+  MAX_SITE_CSS,
+} from './custom-style';
 import { BADGE_PLACES, BADGE_STYLES, MAX_BADGE_TILT } from './badge';
 import { PLACE_ANCHORS, PLACE_OVERLAPS } from './placement';
 import { LOCAL_TIME_DAYS } from './local-time';
@@ -299,6 +304,8 @@ export const TEXT_KINDS = [
   'username',
   'messageTarget',
   'timeZone',
+  'sectionCss',
+  'siteCss',
 ] as const;
 export type TextKind = (typeof TEXT_KINDS)[number];
 
@@ -510,7 +517,8 @@ export type TextProblem =
   | 'country-code'
   | 'not-a-phone'
   | 'not-a-username'
-  | 'not-a-time-zone';
+  | 'not-a-time-zone'
+  | 'not-safe-css';
 
 /**
  * What's wrong with a text field's value, for the editor to say beside the
@@ -529,6 +537,8 @@ export type TextProblem =
  * - not-a-phone: not a phone number at all
  * - not-a-username: not a username the platform or channel takes
  * - not-a-time-zone: not a time zone's name ("Asia/Kolkatta")
+ * - not-safe-css: custom style that isn't drawn as written (customStyleIssues
+ *   in custom-style.ts says what and on which line)
  */
 export function textProblem(
   field: TextSetting,
@@ -570,6 +580,14 @@ export function textProblem(
     }
     case 'timeZone':
       return isTimeZone(text) ? null : 'not-a-time-zone';
+    case 'sectionCss':
+    case 'siteCss':
+      return customStyleIssues(
+        text,
+        field.kind === 'siteCss' ? 'site' : 'section'
+      ).length
+        ? 'not-safe-css'
+        : null;
     default:
       return null;
   }
@@ -800,6 +818,21 @@ export const PAGE_SIZING_SETTINGS = [
     help: 'Exactly how round buttons are, 0 for square. Replaces the button shape; for fully round ends, pick the pill shape instead.',
   },
 ] as const satisfies readonly (SettingField & { name: keyof SiteTheme })[];
+
+/**
+ * The site's own CSS (C19, SiteTheme.customCss, see custom-style.ts), for
+ * the last details no setting covers. Scoped to the page, checked, and
+ * never scripts or files.
+ */
+export const PAGE_CUSTOM_STYLE_SETTING = {
+  name: 'customCss',
+  label: 'Custom style (advanced)',
+  type: 'longText',
+  kind: 'siteCss',
+  maxLength: MAX_SITE_CSS,
+  icon: 'code',
+  help: 'CSS for the whole site, for what no setting covers, as h2 { letter-spacing: -0.02em }. body or & means the page itself. It reaches only your page, never the editor. Never scripts or files: url(), @import, @font-face and position: fixed are refused. A section’s own custom style wins over this.',
+} as const satisfies SettingField & { name: keyof SiteTheme };
 
 /**
  * A footer's own words and links (C13, FooterContent in footer.ts): small
@@ -1761,6 +1794,16 @@ export const LOOK_SETTINGS = [
     panel: 'more',
     control: 'chips',
     optionIcons: { phone: 'phone', tablet: 'tablet', desktop: 'desktop' },
+  },
+  {
+    name: 'customCss',
+    label: 'Custom style (advanced)',
+    type: 'longText',
+    kind: 'sectionCss',
+    maxLength: MAX_SECTION_CSS,
+    icon: 'code',
+    panel: 'more',
+    help: 'CSS for this section only, for what no setting covers. Write declarations on their own for the section itself (box-shadow: 0 8px 24px #0002;), or rules for what is inside it (h2 { letter-spacing: -0.02em }). Never scripts or files: url(), @import and position: fixed are refused.',
   },
 ] as const satisfies readonly SettingField[];
 

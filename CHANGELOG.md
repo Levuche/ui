@@ -8,6 +8,24 @@ change when it moves to that version.
 
 ### Added
 
+- Custom style (C19): a creator's own CSS for the whole site
+  (`SiteTheme.customCss`, up to 10,000 characters) or one section
+  (`customCss` on every block's look, up to 2,000), for the last details no
+  setting covers. It's read and written out again by `custom-style.ts`, so
+  only what it understands reaches the page: every selector is put under
+  the page's or the section's own element (`data-site-style` /
+  `data-section-style`, keyed by the CSS), the editor's frame and buttons
+  are always left out, and `url()`, `image-set()`, `@import`, `@font-face`,
+  `expression()`, `behavior`, `position: fixed`, nested rules, a backslash
+  outside quotes and a `<` are refused, so it can't load files, run
+  anything or reach past its place. `@media`, `@supports`, `@container` and
+  `@keyframes` (renamed per style) work. `<CreatorTheme sectionCss>` draws
+  the sections' rules with the site's. Also `customStyleIssues` (what's
+  wrong, by line, for an editor or agent to refuse), `scopedCustomStyle`,
+  `customStyleSheet`, `customStyleAttributes`, `customStyleKey`, the limits,
+  text kinds `sectionCss` and `siteCss` (problem `not-safe-css`) and
+  `PAGE_CUSTOM_STYLE_SETTING`. BlockFrame's bar and add button carry
+  `data-edit-ui`. Left unset, every page draws as before.
 - Sizing and spacing (C18): the theme takes `width` (how wide the page's
   content grows, 320 to 1440 px), `sectionGap` (the space between
   sections, 0 to 96 px) and `radius` and `buttonRadius` (exactly how round

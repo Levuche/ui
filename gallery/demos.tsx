@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  BlockFrame,
   CreatorTheme,
   LeadMagnet,
   LinkCard,
@@ -273,5 +274,56 @@ export function SizingDemo({ theme }: { theme: SiteTheme }) {
         />
       </CreatorTheme>
     </>
+  );
+}
+
+/**
+ * Custom style (C19) for the tests: a site style that spaces out headings
+ * and tries to hide every button, and a section style that rounds and
+ * shadows its own card. The editor's frame around the section keeps its
+ * buttons; a second, plain section is untouched.
+ */
+export function CustomStyleDemo({ theme }: { theme: SiteTheme }) {
+  return (
+    <CreatorTheme
+      data-testid="custom-style-page"
+      theme={{
+        ...theme,
+        customCss:
+          'h2 { letter-spacing: 3px }\nbutton { visibility: hidden }\nbody { outline: 2px solid rgb(1, 2, 3) }',
+      }}
+      sectionCss={[
+        'border-radius: 22px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.2)',
+      ]}
+    >
+      <SitePage>
+        <BlockFrame
+          id="styled"
+          label="Styled card"
+          selected
+          onSettings={() => {}}
+        >
+          <LinkCard
+            data-testid="custom-style-card"
+            href="https://example.com"
+            title="Styled card"
+            customCss="border-radius: 22px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.2)"
+          />
+        </BlockFrame>
+        <div>
+          <SectionHeading
+            data-testid="custom-style-heading"
+            title="Plain heading"
+          />
+        </div>
+        <div>
+          <LinkCard
+            data-testid="custom-style-plain"
+            href="https://example.com"
+            title="Plain card"
+          />
+        </div>
+      </SitePage>
+    </CreatorTheme>
   );
 }

@@ -95,6 +95,8 @@ const NAMED: Record<string, unknown> = {
   lang: 'en',
   font: "'Sora', sans-serif",
   headingFont: "'Inter Tight', sans-serif",
+  // Custom style (C19): a rule that is drawn, so the block is put under it.
+  customCss: 'h2 { letter-spacing: -0.02em }',
 };
 
 const AT = new Date(SAMPLE_NOW - 86_400_000).toISOString();
