@@ -345,6 +345,21 @@ attributes. They aren't `forApp`, because the creator and agents set
 them. `formNextHref` adds keyed answers to an http(s) `next` only, and
 `formCollects` says a page collects data, for the privacy reminder.
 
+Collections (`collection`, `src/system/collection.ts`, C8 of the clone
+test, 6 Dec 2026): many items as a list, a grid or a row to scroll, with
+an optional closing row (`end`, a bundle). An item is a card built only
+from the shared groups (C1 to C6): `SURFACE_SETTING` and `TAG_SETTING`
+are the look's card style and badge on their own, so an item takes them
+too; tokens.css draws the card style on `[data-item-card]` as on a block,
+and `SectionBadge`/`BadgeLabel` take an `edit` path (default `tag`) so an
+item's badge edits as `items.<i>.tag.text`. An item with `sell` shows a
+`SellButton` and no typed price; an item with buttons isn't a link itself
+(its title is), so there's never a link inside a link. The row to scroll
+is a CSS scroll-snap list in a focusable, named region (WCAG 2.1.1),
+never auto-plays, and scrolls smoothly only under `motion-safe`. In
+badge.spec and surface.spec, "a page that sets none draws none" takes the
+items' own badge and card style off the samples.
+
 The `stars` pattern (#3) is a drawing (an SVG data URI in `--stars`), and a
 drawing can't take a theme colour, so it's a mask over a `::before` layer
 filled with the ink (`--block-ink` / `--page-ink`), at `z-index: -1` in an
@@ -433,7 +448,8 @@ PR; `storybook.levuche.com` follows `dev`.
 - Check the registry for an existing block before adding one: `QuoteBlock`
   (`quote-block`) and `Testimonials` already show quotes; `ContactForm`
   is a fixed name, email and message, `FormSection` the creator's own
-  questions.
+  questions; `PackGrid` and `PackRow` show packs,
+  `Collection` any items, typed or tied to a product.
 - The shared look already has `align` (start, centre, end). Check it covers
   the need before adding a block's own alignment (`tileAlign` on links is
   the one example), or the panel shows two alignment settings.

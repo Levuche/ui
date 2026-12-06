@@ -235,6 +235,20 @@ export {
   type ShownFormOption,
 } from './system/form';
 export {
+  COLLECTION_COLUMNS,
+  COLLECTION_LAYOUTS,
+  MAX_COLLECTION_ITEMS,
+  collectionColumns,
+  collectionEnd,
+  collectionItems,
+  collectionLayout,
+  type CollectionColumns,
+  type CollectionEnd,
+  type CollectionItem,
+  type CollectionLayout,
+  type ShownCollectionItem,
+} from './system/collection';
+export {
   LINK_OPENS,
   linkOverlay,
   overlayCloser,
@@ -438,6 +452,8 @@ export {
   SELL_APP_ONLY,
   SELL_SETTINGS,
   SETTING_CONTROLS,
+  SURFACE_SETTING,
+  TAG_SETTING,
   SETTING_ICONS,
   SETTING_PANELS,
   SETTING_TYPES,
@@ -829,6 +845,11 @@ export {
   FormSection,
   type FormSectionLabels,
 } from './organisms/form';
+export {
+  COLLECTION_LABELS,
+  Collection,
+  type CollectionLabels,
+} from './organisms/collection';
 export {
   MESSAGE_CHANNELS,
   MESSAGE_MAX_LENGTH,

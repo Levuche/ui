@@ -76,6 +76,7 @@ test('each block’s English labels are the English word set', () => {
     ['beforeAfter', ui.BEFORE_AFTER_LABELS],
     ['contactForm', ui.CONTACT_FORM_LABELS],
     ['formSection', ui.FORM_SECTION_LABELS],
+    ['collection', ui.COLLECTION_LABELS],
     ['messageCard', ui.MESSAGE_CARD_LABELS],
     ['mapCard', ui.MAP_CARD_LABELS],
     ['lockedLink', ui.LOCKED_LINK_LABELS],

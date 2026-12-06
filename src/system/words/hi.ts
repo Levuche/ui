@@ -126,6 +126,9 @@ export const WORDS_HI: PageWords = {
     choice: 'दिए गए विकल्पों में से चुनें।',
     tooLong: 'यह बहुत लंबा है। कृपया छोटा करें।',
   },
+  collection: {
+    name: 'संग्रह',
+  },
   messageCard: {
     whatsapp: 'WhatsApp पर मैसेज करें',
     telegram: 'Telegram पर मैसेज करें',
