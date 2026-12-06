@@ -58,13 +58,15 @@ export const EveryState: Story = {
       '[data-status="busy"][data-status-style="pill"]'
     )!;
     await expect(pill.textContent).toContain('Busy');
-    // Not by colour alone: away is a hollow ring, not a filled dot.
-    const away = canvasElement.querySelector<HTMLElement>(
-      '[data-status="away"][data-status-style="dot"] [data-status-dot]'
-    )!;
-    await expect(getComputedStyle(away).backgroundColor).toBe(
-      'rgba(0, 0, 0, 0)'
-    );
+    // Not by colour alone: away is a hollow ring, online a filled dot.
+    const shape = (state: string) =>
+      getComputedStyle(
+        canvasElement.querySelector<HTMLElement>(
+          `[data-status="${state}"][data-status-style="dot"] [data-status-dot]`
+        )!
+      );
+    await expect(shape('away').boxShadow).toMatch(/inset/);
+    await expect(shape('online').boxShadow).not.toMatch(/inset/);
   },
 };
 
