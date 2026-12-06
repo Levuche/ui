@@ -332,7 +332,9 @@ test.describe('in a browser', () => {
       'letter-spacing',
       '3px'
     );
-    // "button { visibility: hidden }" leaves the frame's Settings button.
+    // "button { visibility: hidden }" leaves the frame's buttons, which
+    // show while the frame is hovered.
+    await root.locator('[data-block-frame]').first().hover();
     const settings = root.locator('[data-block-frame-bar] button').first();
     await expect(settings).toHaveCSS('visibility', 'visible');
   });
