@@ -133,6 +133,10 @@ export const WORDS_EN = {
     choice: 'Pick from the options shown.',
     tooLong: 'That’s too long. Please make it shorter.',
   },
+  collection: {
+    /** What screen readers call a collection with no title. */
+    name: 'Collection',
+  },
   messageCard: {
     whatsapp: 'Message on WhatsApp',
     telegram: 'Message on Telegram',

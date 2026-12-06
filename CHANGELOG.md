@@ -97,6 +97,24 @@ change when it moves to that version.
   `formCollects` (for a privacy policy reminder), `FORM_SECTION_LABELS`
   in six languages. Nothing else changes: the form's outlines in
   tokens.css match only `[data-block='form-section']`.
+- Collections (C8): a new section, `collection` (`Collection`), with up
+  to 24 items as a list, a grid (2, 3 or 4 to a row from a tablet up) or a
+  row to scroll. Each item is a small card with a title, a line under it,
+  a picture, a price and a link, and takes the shared card groups: its own
+  card style (`surface`), up to two buttons (`actions`), a badge (`tag`),
+  something beside its words (`media`), a price with an old price and the
+  saving (`price`) and a link that opens a sheet or pop-up (`opens`). An
+  item can sell one of the creator's products (`sell`): it then shows a
+  buy button and no typed price. An optional closing row (`end`) shows a
+  bundle, such as "Or get all 13 for $49", as a link or with its own buy
+  button. The row to scroll runs no script and never moves by itself: Tab
+  reaches it, the arrow keys move it, items snap into place, and it only
+  scrolls smoothly for visitors who haven't asked for less motion. Also
+  `collectionItems`, `collectionEnd`, `COLLECTION_LABELS` in six
+  languages, and `SURFACE_SETTING` and `TAG_SETTING`, the card style and
+  badge groups on their own, for a block's items to share. Nothing else
+  changes: the card style in tokens.css also matches `[data-item-card]`,
+  and a section's badge still edits as `tag.text`.
 
 ### An app must change
 
@@ -116,6 +134,11 @@ change when it moves to that version.
   `sendTo`, `next` and `passAnswers` from the saved settings on the server
   only. A form collects data, so count it for the privacy policy reminder
   (`formCollects`).
+
+- To offer the collection section, add `collection` to the editor's
+  blocks. To sell from it, give each item and the closing row that has a
+  `sell` its `buyHref` (or `sellState`), as for any selling block, and
+  count a page whose items link to a product as selling.
 
 ## 0.15.0 (2026-12-05)
 

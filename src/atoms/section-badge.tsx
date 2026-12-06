@@ -12,14 +12,18 @@ import { BadgeLabel } from './badge-label';
 export function SectionBadge({
   badge,
   now,
+  edit,
 }: {
   badge: unknown;
+  /** The setting's path, for edit mode: `tag`, or an item's own badge. */
+  edit?: string;
   /** Freeze the clock at this time (ms), for previews and tests. */
   now?: number;
 }) {
   const clean = cleanBadge(badge);
   if (!clean) return null;
-  if (clean.endsAt === undefined) return <BadgeLabel badge={clean} />;
+  if (clean.endsAt === undefined)
+    return <BadgeLabel badge={clean} edit={edit} />;
   return (
     <BadgeClock
       badge={clean}
@@ -29,6 +33,7 @@ export function SectionBadge({
       // eslint-disable-next-line react-hooks/purity -- see above
       ended={badgeEnded(clean, now ?? Date.now())}
       frozen={now !== undefined}
+      edit={edit}
     />
   );
 }

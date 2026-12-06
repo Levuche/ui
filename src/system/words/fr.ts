@@ -127,6 +127,9 @@ export const WORDS_FR: PageWords = {
     choice: 'Choisissez parmi les options proposées.',
     tooLong: 'C’est trop long. Veuillez raccourcir.',
   },
+  collection: {
+    name: 'Collection',
+  },
   messageCard: {
     whatsapp: 'Écrire sur WhatsApp',
     telegram: 'Écrire sur Telegram',

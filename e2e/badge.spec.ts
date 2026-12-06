@@ -30,6 +30,19 @@ import {
 /** Anything a saved page could hold, typed or not. */
 const loose = (value: unknown) => value as BlockBadge;
 
+/** A collection's items with one of their own settings taken off. */
+const withoutItem = (block: (typeof BLOCKS)[number], key: string) => {
+  const items = sampleProps(block.settings, block.id).items;
+  return block.id === 'collection' && Array.isArray(items)
+    ? {
+        items: items.map((item: Record<string, unknown>) => ({
+          ...item,
+          [key]: undefined,
+        })),
+      }
+    : {};
+};
+
 const blockHtml = (
   block: (typeof BLOCKS)[number],
   extra: Record<string, unknown> = {}
@@ -50,7 +63,9 @@ test('a page that sets no badge draws exactly as before', () => {
     lookProps('link-card', look)
   );
   for (const block of BLOCKS) {
-    const before = blockHtml(block);
+    // A collection's items carry their own badge: take those off too.
+    const own = withoutItem(block, 'tag');
+    const before = blockHtml(block, own);
     expect(before, block.id).not.toContain('data-badge');
     expect(before, block.id).not.toContain('data-place');
     // Unset, empty or not a badge at all: the same HTML, byte for byte.
@@ -63,7 +78,9 @@ test('a page that sets no badge draws exactly as before', () => {
       { text: '   ' },
       42,
     ]) {
-      expect(blockHtml(block, { tag: loose(unknown) }), block.id).toBe(before);
+      expect(blockHtml(block, { ...own, tag: loose(unknown) }), block.id).toBe(
+        before
+      );
     }
   }
 });

@@ -46,10 +46,16 @@ test('a page that sets no surface draws exactly as before', () => {
   // And every section renders with no trace of one.
   for (const block of BLOCKS) {
     const Component = BLOCK_COMPONENT(block);
-    const props = {
+    const props: Record<string, unknown> = {
       ...appProps(block),
       ...withBuyLinks(block, sampleProps(block.settings, block.id)),
     };
+    // A collection's items carry their own card style: take those off too.
+    if (block.id === 'collection' && Array.isArray(props.items))
+      props.items = props.items.map((item: Record<string, unknown>) => ({
+        ...item,
+        surface: undefined,
+      }));
     const html = renderToString(createElement(Component, props));
     expect(html, block.id).not.toContain('data-surface');
     expect(html, block.id).not.toContain('--surface-');

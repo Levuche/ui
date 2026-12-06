@@ -19,11 +19,14 @@ export function BadgeClock({
   badge,
   ended,
   frozen = false,
+  edit,
 }: {
   badge: CleanBadge;
   ended: boolean;
   /** The clock is frozen (a preview or a test): don't read the real one. */
   frozen?: boolean;
+  /** The setting's path, for edit mode. */
+  edit?: string;
 }) {
   const preview = usePreviewMode();
   const [over, setOver] = useState(ended);
@@ -38,5 +41,5 @@ export function BadgeClock({
     return () => clearTimeout(timer);
   }, [frozen, over, endsAt]);
   if (over && !preview) return null;
-  return <BadgeLabel badge={badge} ended={over} />;
+  return <BadgeLabel badge={badge} ended={over} edit={edit} />;
 }
