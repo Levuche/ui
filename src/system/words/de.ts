@@ -423,6 +423,9 @@ export const WORDS_DE: PageWords = {
     close: 'Schließen',
     more: 'Mehr',
   },
+  linkMarker: {
+    otherSite: '(andere Website)',
+  },
   props: {
     highlights: 'Highlights',
     qrFor: 'QR-Code für {address}',

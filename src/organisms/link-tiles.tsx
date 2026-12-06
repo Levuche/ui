@@ -20,6 +20,7 @@ import {
 } from '../system/card-media';
 import { cleanCardPrice, type CardPrice } from '../system/card-price';
 import { cn } from '../system/cn';
+import { linkMarker, type LinkMarker } from '../system/link-marker';
 import { editable, editPath } from '../system/edit';
 import { isSafeHref, type LinkBehavior } from '../system/href';
 import { cssImageUrl, type ImageSrc } from '../system/image';
@@ -61,6 +62,7 @@ export function LinkCard({
   look = 'preview',
   tileStyle = 'filled',
   arrow = true,
+  marker,
   actions,
   media,
   price,
@@ -87,6 +89,12 @@ export function LinkCard({
     tileStyle?: LinkTileStyle;
     /** A round arrow at the end that says the link goes somewhere. */
     arrow?: boolean;
+    /**
+     * What the end shows, over `arrow`: a round arrow, ↗ for another site,
+     * `auto` for one or the other by the address, or none (see
+     * link-marker.ts).
+     */
+    marker?: LinkMarker;
     /** Up to two buttons under the link, inside its tile (see card-actions.ts). */
     actions?: CardAction[];
     /**
@@ -115,7 +123,7 @@ export function LinkCard({
       detail={
         filled(detail) ? <span {...editable('detail')}>{detail}</span> : detail
       }
-      trailing={arrow ? 'arrow' : undefined}
+      trailing={linkMarker(marker, href, arrow ? 'arrow' : null) ?? undefined}
       tileStyle={withActions ? 'plain' : tileStyle}
       newTab={newTab}
       sponsored={sponsored}

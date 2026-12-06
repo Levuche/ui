@@ -768,6 +768,10 @@ export type SurfacePaint = {
  * A gradient with no `color2` ends in a deeper shade of the colour, away
  * from the words, so it never makes them harder to read. Null when `color`
  * isn't a plain colour. A see-through colour is read as if over white.
+ *
+ * `needed` is the ratio to reach, 4.5:1 for words. A mark that holds no
+ * words, such as an icon tile or the verified tick, asks for 3:1
+ * (CONTROL_CONTRAST), so a brand colour is kept as it is more often.
  */
 export function surfacePaint(
   color: string,
@@ -775,6 +779,7 @@ export function surfacePaint(
     gradient?: boolean;
     color2?: string;
     ink?: 'auto' | 'light' | 'dark';
+    needed?: number;
   } = {}
 ): SurfacePaint | null {
   const read = (value: string | undefined) =>
@@ -805,12 +810,13 @@ export function surfacePaint(
   const ink = inks[chosen];
   // Light words need a darker fill: lightness towards 0; dark words, towards 1.
   const away = chosen === 'light' ? 0 : 1;
+  const needed = (options.needed ?? TEXT_CONTRAST) + 0.05;
   const readable = (fill: Rgba) =>
-    contrast(ink, fill) >= TEXT_CONTRAST + 0.05
+    contrast(ink, fill) >= needed
       ? fill
       : moveLightness(fill, away, (l) => {
           const { C, h } = toOklch(fill);
-          return contrast(ink, gamut(l, C, h)) >= TEXT_CONTRAST + 0.05;
+          return contrast(ink, gamut(l, C, h)) >= needed;
         });
   const from = readable(start);
   const to = options.gradient

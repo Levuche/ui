@@ -29,6 +29,9 @@ const BLOCK_SAMPLES: Record<string, Record<string, unknown>> = {
     ],
   },
   'event-card': { soldOut: false },
+  // Rows with each link's site icon in its tile, where the list's marker
+  // and icon tile colour show (square tiles and pictures have neither).
+  'link-list': { variant: 'row', look: 'favicon' },
   // Words of each block's own sample text, so they're set apart.
   'creator-header': { highlight: 'tagline' },
   'text-block': { highlight: 'second sentence' },

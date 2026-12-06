@@ -432,6 +432,10 @@ export const WORDS_EN = {
     close: 'Close',
     more: 'More',
   },
+  /** A link's ↗ marker (link-marker.ts): read after its words. */
+  linkMarker: {
+    otherSite: '(another site)',
+  },
   props: {
     /** TextStrip `label`. */
     highlights: 'Highlights',

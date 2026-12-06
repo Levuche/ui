@@ -268,6 +268,14 @@ export {
   type ShownCardMedia,
 } from './system/card-media';
 export {
+  LINK_MARKERS,
+  iconTileStyle,
+  linkMarker,
+  verifiedTickStyle,
+  type LinkMarker,
+  type ShownLinkMarker,
+} from './system/link-marker';
+export {
   CARD_PRICE_SIZES,
   cleanCardPrice,
   type CardPrice,
@@ -535,6 +543,8 @@ export {
   HIGHLIGHT_SETTING,
   TEXT_HIGHLIGHT_SETTING,
   LINK_BEHAVIOR_SETTINGS,
+  LINK_MARKER_SETTING,
+  ICON_COLOUR_SETTING,
   LIST_VALUE_TYPES,
   LIVE_APP_ONLY,
   LOOK_SETTINGS,
@@ -720,6 +730,7 @@ export {
   type DaysLeftLabels,
 } from './molecules/days-left';
 export { RichText } from './molecules/rich-text';
+export { LinkMarkerView } from './molecules/link-marker';
 export {
   HIGHLIGHT_CLASS,
   HighlightedText,

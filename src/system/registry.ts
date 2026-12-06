@@ -57,6 +57,8 @@ import {
   TEXT_LIMITS,
   type LinkSetting,
   type SettingField,
+  LINK_MARKER_SETTING,
+  ICON_COLOUR_SETTING,
 } from './settings';
 import {
   FORM_FIELD_TYPES,
@@ -375,6 +377,14 @@ export const BLOCKS = [
         when: { field: 'verified', is: [true] },
       },
       {
+        name: 'verifiedColor',
+        label: 'Tick colour',
+        type: 'colour',
+        help: 'As a blue tick. Left empty, the button colour. The tick stays readable on it.',
+        panel: 'style',
+        when: { field: 'verified', is: [true] },
+      },
+      {
         name: 'badge',
         label: 'Badge',
         type: 'text',
@@ -525,11 +535,22 @@ export const BLOCKS = [
             panel: 'style',
           },
           {
+            name: 'emoji',
+            label: 'Icon',
+            type: 'text',
+            maxLength: TEXT_LIMITS.label,
+            help: 'An emoji, as "📘", in a small tile before the words when there’s no picture.',
+          },
+          {
+            ...ICON_COLOUR_SETTING,
+            help: 'The small tile behind its icon, over the list’s own.',
+          },
+          {
             name: 'trailing',
             label: 'At the end',
             type: 'text',
             maxLength: TEXT_LIMITS.label,
-            help: 'A price, or "arrow" for a round arrow.',
+            help: 'A price, "arrow" for a round arrow or "external" for ↗. Left empty, the list’s own.',
           },
           ...LINK_BEHAVIOR_SETTINGS,
         ],
@@ -582,6 +603,14 @@ export const BLOCKS = [
         options: ['start', 'center'],
         optionLabels: { start: 'Start', center: 'Centre' },
         default: 'start',
+      },
+      {
+        ...LINK_MARKER_SETTING,
+        help: 'On every row with nothing of its own at the end. ↗ is read out as "another site". Left unset, nothing.',
+      },
+      {
+        ...ICON_COLOUR_SETTING,
+        help: 'The small tile behind each row’s icon or emoji, as a brand colour. The icon stays readable on it.',
       },
       {
         name: 'columns',
@@ -717,6 +746,10 @@ export const BLOCKS = [
         optionLabels: RATIO_LABELS,
         default: 'video',
       },
+      {
+        ...LINK_MARKER_SETTING,
+        help: 'Beside the words. ↗ is read out as "another site". Left unset, nothing.',
+      },
       CARD_MEDIA_SETTING,
       CARD_PRICE_SETTING,
       ...LINK_BEHAVIOR_SETTINGS,
@@ -818,6 +851,10 @@ export const BLOCKS = [
         type: 'toggle',
         default: true,
         panel: 'style',
+      },
+      {
+        ...LINK_MARKER_SETTING,
+        help: 'Over the round arrow setting: ↗ for another site, or nothing. ↗ is read out as "another site".',
       },
       CARD_MEDIA_SETTING,
       CARD_PRICE_SETTING,

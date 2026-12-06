@@ -108,6 +108,12 @@ export const ArrowRightIcon = (p: IconProps) => (
     <path d="M5 12h14M13 6l6 6-6 6" />
   </Svg>
 );
+/** ↗: the link goes to another site. */
+export const ExternalIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M7 17L17 7M8 7h9v9" />
+  </Svg>
+);
 export const ChevronDownIcon = (p: IconProps) => (
   <Svg {...p}>
     <path d="M7 10l5 5 5-5" />

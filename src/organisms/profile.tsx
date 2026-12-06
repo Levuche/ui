@@ -6,6 +6,7 @@ import { SectionStatus } from '../atoms/section-status';
 import { HighlightedText } from '../molecules/highlighted-text';
 import { WordRing, type WordRingLabels } from '../molecules/word-ring';
 import { cn } from '../system/cn';
+import { verifiedTickStyle } from '../system/link-marker';
 import { editable } from '../system/edit';
 import { toImageSource, type ImageSrc } from '../system/image';
 import {
@@ -36,6 +37,7 @@ export function CreatorHeader({
   badge,
   verified = false,
   verifiedLabel: verifiedLabelProp,
+  verifiedColor,
   nameSize = 'md',
   nameColor,
   nameTint,
@@ -67,6 +69,11 @@ export function CreatorHeader({
   verified?: boolean;
   /** What a screen reader says for the tick. */
   verifiedLabel?: string;
+  /**
+   * The tick's own colour, as "#1d9bf0" for a blue tick. Left out, the
+   * button colour. Its check stays readable (see verifiedTickStyle).
+   */
+  verifiedColor?: string;
   /** `lg` and `xl` make the name bigger, for a page that leads with it. */
   nameSize?: 'md' | 'lg' | 'xl';
   /** The name's colour from the theme: text (as the rest), accent or links. */
@@ -132,6 +139,7 @@ export function CreatorHeader({
             role="img"
             aria-label={verifiedLabel}
             className="bg-site-button text-site-on-button inline-flex size-5 flex-none items-center justify-center rounded-full"
+            style={verifiedTickStyle(verifiedColor)}
           >
             <CheckIcon size={13} strokeWidth={3} />
           </span>

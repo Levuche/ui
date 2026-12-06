@@ -5,6 +5,8 @@ import type {
   Ref,
 } from 'react';
 import { ArrowRightIcon } from '../atoms/icons';
+import { LinkMarkerView } from './link-marker';
+import { iconTileStyle, type ShownLinkMarker } from '../system/link-marker';
 import { SiteLink } from '../atoms/link';
 import { Thumb } from '../atoms/thumb';
 import { cn } from '../system/cn';
@@ -122,6 +124,14 @@ function ArrowBadge() {
   );
 }
 
+/** What a row shows at its far end: a marker, or the creator's own words. */
+function Trailing({ trailing }: { trailing: ReactNode }) {
+  if (trailing === 'arrow' || trailing === 'external') {
+    return <LinkMarkerView marker={trailing as ShownLinkMarker} />;
+  }
+  return trailing ? <span className="flex-none">{trailing}</span> : null;
+}
+
 /**
  * One link on a creator's page, such as their YouTube channel or an app,
  * with an optional icon and a second line. The link is checked first, and
@@ -139,6 +149,7 @@ export function LinkTile({
   favicon,
   detail,
   trailing,
+  markColor,
   tileStyle = 'filled',
   align = 'start',
   variant = 'row',
@@ -171,9 +182,15 @@ export function LinkTile({
     detail?: ReactNode;
     /**
      * Something at the far end, such as a price. `arrow` is a round arrow
-     * that says the link goes somewhere. Rows only.
+     * that says the link goes somewhere, `external` a ↗ that says it goes to
+     * another site (see link-marker.ts). Rows only.
      */
-    trailing?: ReactNode | 'arrow';
+    trailing?: ReactNode | 'arrow' | 'external';
+    /**
+     * The colour of the small tile a row's icon or site icon sits in, as
+     * "#ffd9c2" (see iconTileStyle). Left out, the tile's usual colour.
+     */
+    markColor?: string;
     /** Rows and square tiles; a chip is tinted instead. */
     tileStyle?: LinkTileStyle;
     /** `center` centres the words, as on many link pages. Rows only. */
@@ -256,16 +273,7 @@ export function LinkTile({
           {below}
         </span>
         {besidePlace === 'end' ? beside : null}
-        {trailing === 'arrow' ? (
-          <span
-            aria-hidden
-            className="bg-site-surface-2 flex size-8 flex-none items-center justify-center rounded-full"
-          >
-            <ArrowRightIcon size={16} className="rtl:-scale-x-100" />
-          </span>
-        ) : trailing ? (
-          <span className="flex-none">{trailing}</span>
-        ) : null}
+        <Trailing trailing={trailing} />
       </SiteLink>
     );
   }
@@ -379,6 +387,7 @@ export function LinkTile({
   // own media takes the place of the picture or icon.
   if (beside) return besideRow();
   const wide = shows === 'preview' && mark?.type === 'picture';
+  const iconTile = iconTileStyle(markColor);
   const markSize =
     mark?.type === 'picture' ? (wide ? 'w-24' : 'size-12') : 'size-10';
   return (
@@ -403,6 +412,7 @@ export function LinkTile({
         <span
           aria-hidden
           className="bg-site-surface-2 rounded-block-inner flex size-10 flex-none items-center justify-center"
+          {...(iconTile ? { 'data-icon-tile': '', style: iconTile } : {})}
         >
           {mark.type === 'favicon' ? (
             <Thumb
@@ -430,16 +440,7 @@ export function LinkTile({
         ) : null}
         {below}
       </span>
-      {trailing === 'arrow' ? (
-        <span
-          aria-hidden
-          className="bg-site-surface-2 flex size-8 flex-none items-center justify-center rounded-full"
-        >
-          <ArrowRightIcon size={16} className="rtl:-scale-x-100" />
-        </span>
-      ) : trailing ? (
-        <span className="flex-none">{trailing}</span>
-      ) : null}
+      <Trailing trailing={trailing} />
       {/* Keeps centred words centred when there's an icon on one side. */}
       {align === 'center' && mark && !trailing ? (
         <span aria-hidden className={cn('flex-none', markSize)} />

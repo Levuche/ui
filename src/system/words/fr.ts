@@ -422,6 +422,9 @@ export const WORDS_FR: PageWords = {
     close: 'Fermer',
     more: 'Plus',
   },
+  linkMarker: {
+    otherSite: '(autre site)',
+  },
   props: {
     highlights: 'Temps forts',
     qrFor: 'Code QR pour {address}',
