@@ -100,6 +100,8 @@ export function SiteGrid({
         {blocks.map((block) => (
           <div
             key={block.id}
+            // Read by the app's sites Worker to count link presses per
+            // block (app#457): don't rename without the app (ui#233).
             data-grid-block={block.id}
             className={cn(
               PLACE,

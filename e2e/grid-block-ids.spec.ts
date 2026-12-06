@@ -1,0 +1,91 @@
+import { expect, test } from '@playwright/test';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import type { PageLayouts } from '../src/system/grid';
+import { SiteGrid, type SiteGridBlock } from '../src/templates/site-grid';
+
+/*
+ * The sites Worker in Levuche/app reads `data-grid-block` to tell which
+ * section a pressed link is in (link clicks, app#457). It's a contract with
+ * the app: renaming the attribute or dropping a block's wrapper silently
+ * stops click counting (ui#233). Plain checks, no browser.
+ */
+
+const link = (href: string, label: string) =>
+  createElement('a', { href }, label);
+
+const BLOCKS: SiteGridBlock[] = [
+  {
+    id: 'profile',
+    kind: 'profile',
+    children: createElement('h1', null, 'Maya'),
+  },
+  {
+    id: 'b_7Kq2',
+    kind: 'links',
+    children: createElement(
+      'nav',
+      null,
+      link('https://shop.example/hat', 'Shop'),
+      link('https://blog.example/', 'Blog')
+    ),
+  },
+  {
+    id: 'b_side',
+    kind: 'card',
+    side: true,
+    children: link('/shop', 'Shop page'),
+  },
+  {
+    id: 'b_sticky',
+    kind: 'link',
+    sticky: true,
+    children: link('mailto:hi@example.com', 'Email'),
+  },
+];
+
+function drawn(blocks: SiteGridBlock[], layouts?: PageLayouts) {
+  const html = renderToStaticMarkup(
+    createElement(SiteGrid, { blocks, layouts })
+  );
+  return [...html.matchAll(/data-grid-block="([^"]*)"/g)].map((m) => m[1]);
+}
+
+test('each block gets exactly one wrapper carrying its id, in reading order', () => {
+  expect(drawn(BLOCKS)).toEqual(['profile', 'b_7Kq2', 'b_side', 'b_sticky']);
+});
+
+test('a block left out of a screen’s saved layout still has its wrapper', () => {
+  // A saved desktop layout that only places the profile: the others are
+  // added by fitLayout, and every block keeps its data-grid-block.
+  const layouts: PageLayouts = {
+    desktop: [{ i: 'profile', x: 0, y: 0, w: 4, h: 4 }],
+    phone: [],
+  };
+  expect(drawn(BLOCKS, layouts)).toEqual([
+    'profile',
+    'b_7Kq2',
+    'b_side',
+    'b_sticky',
+  ]);
+});
+
+test('a block id is written as given, escaped, never changed', () => {
+  const ids = drawn([
+    { id: 'b_a-1.x', kind: 'link', children: link('/', 'Home') },
+    { id: 'say "hi"', kind: 'link', children: link('/', 'Hi') },
+  ]);
+  expect(ids).toEqual(['b_a-1.x', 'say &quot;hi&quot;']);
+});
+
+test('a block’s links sit inside its own wrapper, so the app can number them', () => {
+  const html = renderToStaticMarkup(
+    createElement(SiteGrid, { blocks: BLOCKS })
+  );
+  const wrapper =
+    html.match(/data-grid-block="b_7Kq2"[^>]*>(.*?)<\/nav>/)?.[1] ?? '';
+  expect([...wrapper.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1])).toEqual([
+    'https://shop.example/hat',
+    'https://blog.example/',
+  ]);
+});
