@@ -207,7 +207,8 @@ test('the gallery’s footer shows its small links in the middle, with dots betw
   page,
 }) => {
   await page.goto('/');
-  const footer = page.locator('[data-gallery-footer]');
+  // The gallery draws its page once per look; the first is enough.
+  const footer = page.locator('[data-gallery-footer]').first();
   await footer.scrollIntoViewIfNeeded();
   const menu = footer.getByRole('navigation', { name: 'Site links' });
   await expect(menu.getByRole('link')).toHaveText([
