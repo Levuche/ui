@@ -199,6 +199,7 @@ export function FeaturedLink({
       name="featured-link"
       defaults={{ tone: 'surface' }}
       data-lift=""
+      presenceOnPicture={shownMedia !== null}
       {...root}
       className={cn('overflow-hidden p-0', root.className)}
     >
@@ -222,6 +223,7 @@ export function FeaturedLink({
         {shownMedia ? (
           <MediaBeside
             media={shownMedia}
+            presence={root.presence}
             as="span"
             className={cn('p-block', withActions && 'pb-0')}
             wordsClassName="flex min-w-0 flex-1 flex-col gap-0.5"

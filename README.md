@@ -181,6 +181,7 @@ creator can change one block without touching the others:
 | `background` | a gradient, a faint pattern or a picture behind the words (see below)       |
 | `surface`    | the card's own fill, colour and shadow, its words kept readable             |
 | `tag`        | a badge: short words, colour, place, tilt, hide-after date (see Badges)     |
+| `presence`   | a live status on the picture or card, by hand or hours (see Live status)    |
 | `hideOn`     | screens to hide it on: `phone`, `tablet`, `desktop`                         |
 | `hover`      | its links' hover: `lift`, `tint`, `zoom`, `glow`, `none`                    |
 
@@ -372,6 +373,43 @@ date has passed is gone from the page but still shown, struck through, in
 the editor. Pinning uses `placementProps` (`src/system/placement.ts`), which
 any part can use for something small on a corner or edge, `round` for a
 round picture.
+
+#### Live status
+
+Every section takes a live status through its look, `presence` (forms
+already have a `status`): a `state` (`online`, `open`, `busy`, `live`,
+`away`, `closed`), with optional own words (`label`) and `color`. Set by
+hand, it stays; with `source: 'hours'` it follows `hours`, a list of
+stretches (`from` and `to` as "09:00", 24-hour, an earlier `to` running
+past midnight, and the `days` each starts on, Monday to Friday if left out)
+in `zone`, an IANA time zone (UTC if left out), and shows `offState`,
+`offLabel` and `offColor` outside them (`closed` if left out, `none` for
+nothing). `style` is a `dot`, whose words screen readers read and a pointer
+shows, or a `pill` with the words shown; `on` is the section's `picture`
+(the profile photo or the photo beside a card's words) or the `card`, with
+the same `corner` and `overlap` as a badge.
+
+```tsx
+<BookingCard
+  title="Book a free call"
+  media={{ type: 'photo', src: '/me.jpg' }}
+  presence={{
+    source: 'hours',
+    state: 'online',
+    label: 'Available for calls',
+    zone: 'Europe/Lisbon',
+    hours: [{ from: '09:00', to: '18:00' }],
+    offState: 'away',
+    offLabel: 'Back tomorrow',
+  }}
+/>
+```
+
+Every state has its own shape as well as its own colour, so it never rests
+on colour alone. One that follows hours is worked out where the page is
+drawn, then checked again in the visitor's browser when the hours open or
+close. The maths (`statusIsOn`, `nextStatusChange`, `zoneMoment`) takes the
+time as an argument, never the clock, so it can be tested anywhere.
 
 Behaviour is set the same way. Links take `newTab` (`auto` opens other
 sites in a new tab), `sponsored` and `nofollow`, and an unsafe address

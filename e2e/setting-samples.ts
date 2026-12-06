@@ -54,6 +54,28 @@ const BLOCK_SAMPLES: Record<string, Record<string, unknown>> = {
   },
 };
 
+/**
+ * Groups whose fields only work together, by the group's name: a live
+ * status's opening hours need times written as "09:00".
+ */
+const GROUP_SAMPLES: Record<string, Record<string, unknown>> = {
+  presence: {
+    source: 'hours',
+    state: 'open',
+    label: 'Available for calls',
+    color: '#336699',
+    hours: [{ from: '09:00', to: '17:00', days: ['mon', 'tue'] }],
+    zone: 'Asia/Kolkata',
+    offState: 'online',
+    offLabel: 'Back soon',
+    offColor: '#336699',
+    style: 'pill',
+    on: 'card',
+    corner: 'top',
+    overlap: 'edge',
+  },
+};
+
 /** Text settings that take a code, not words. */
 const NAMED: Record<string, unknown> = {
   timeZone: 'Asia/Kolkata',
@@ -257,7 +279,7 @@ export function sampleValue(
       });
     }
     case 'group':
-      return sampleProps(field.fields, blockId, n);
+      return GROUP_SAMPLES[field.name] ?? sampleProps(field.fields, blockId, n);
     case 'words':
       return words(field.from);
     case 'product':

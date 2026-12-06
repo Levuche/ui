@@ -93,8 +93,19 @@ export function BookingCard({
     />
   );
   return (
-    <Block as="article" name="booking-card" {...root}>
-      {shownMedia ? <MediaBeside media={shownMedia}>{head}</MediaBeside> : head}
+    <Block
+      as="article"
+      name="booking-card"
+      presenceOnPicture={shownMedia !== null}
+      {...root}
+    >
+      {shownMedia ? (
+        <MediaBeside media={shownMedia} presence={root.presence}>
+          {head}
+        </MediaBeside>
+      ) : (
+        head
+      )}
       <p className="m-0 flex items-center justify-between gap-3 text-sm">
         <span className="text-site-text-2 inline-flex items-center gap-1.5">
           <ClockIcon size={16} />
@@ -257,6 +268,7 @@ export function MembershipTier({
     <Block
       as="article"
       name="membership-card"
+      presenceOnPicture={shownMedia !== null}
       {...root}
       className={cn(
         'relative border-2',
@@ -270,6 +282,7 @@ export function MembershipTier({
       {shownMedia ? (
         <MediaBeside
           media={shownMedia}
+          presence={root.presence}
           wordsClassName="gap-block-gap flex min-w-0 flex-1 flex-col"
         >
           {head}

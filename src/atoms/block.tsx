@@ -6,9 +6,11 @@ import type {
   Ref,
 } from 'react';
 import { SectionBadge } from './section-badge';
+import { SectionStatus } from './section-status';
 import { cleanBadge } from '../system/badge';
 import { cn } from '../system/cn';
 import { lookProps, splitLook, type BlockLook } from '../system/look';
+import { cleanStatus } from '../system/status';
 
 /** The elements a block can be. */
 export type BlockTag =
@@ -51,6 +53,7 @@ export function Block({
   as = 'div',
   name,
   defaults,
+  presenceOnPicture = false,
   className,
   style,
   ...props
@@ -61,6 +64,11 @@ export function Block({
     name: string;
     /** The block's own look where the creator set none. */
     defaults?: BlockLook;
+    /**
+     * The block draws a status set to go on its picture there itself (a
+     * profile photo, a card's photo), so Block leaves it off the card.
+     */
+    presenceOnPicture?: boolean;
     ref?: Ref<HTMLElement>;
   }) {
   const [look, { children, ...rest }] = splitLook(props);
@@ -69,13 +77,21 @@ export function Block({
   const rawBadge = look.tag ?? defaults?.tag;
   const badge = cleanBadge(rawBadge);
   const pinned = badge && badge.place !== 'above' ? badge.place : undefined;
+  // A status goes in a corner of the card, unless it's set to go on a
+  // picture and the block has one (see status.ts).
+  const rawStatus = look.presence ?? defaults?.presence;
+  const cleanedStatus = cleanStatus(rawStatus);
+  const status =
+    cleanedStatus && !(cleanedStatus.target === 'picture' && presenceOnPicture)
+      ? cleanedStatus
+      : undefined;
   const looks = lookProps(
     name,
     look,
     defaults,
     cn(
       'flex flex-col gap-block-gap text-block',
-      pinned && 'relative',
+      (pinned || status) && 'relative',
       className
     )
   );
@@ -85,10 +101,20 @@ export function Block({
       {...rest}
       {...looks}
       {...(pinned ? { 'data-badge-place': pinned } : {})}
+      {...(status ? { 'data-status-place': status.overlap } : {})}
       style={{ ...looks.style, ...style }}
     >
-      {/* With no badge the tree is the one it always was, ids included. */}
-      {badge ? (
+      {/*
+       * With no badge and no status the tree is the one it always was, ids
+       * included; with a badge alone, the one it was before statuses.
+       */}
+      {status ? (
+        <>
+          {badge ? <SectionBadge badge={rawBadge} /> : null}
+          <SectionStatus status={rawStatus} />
+          {children}
+        </>
+      ) : badge ? (
         <>
           <SectionBadge badge={rawBadge} />
           {children}
@@ -104,8 +130,8 @@ export function Block({
  * Gives any component the block look: the creator's tone, size, corners,
  * colours and motion, the same as the built-in blocks. For an app's own
  * blocks; the component must pass className, style and data-* props to its
- * outermost element. It doesn't draw a badge (BlockLook.tag): a block
- * built on <Block> does.
+ * outermost element. It doesn't draw a badge (BlockLook.tag) or a status
+ * (BlockLook.presence): a block built on <Block> does.
  *
  *   const MyQuote = withBlockLook(Quote, 'my-quote', { tone: 'muted' });
  *   <MyQuote tone="accent" size="lg" text="..." />

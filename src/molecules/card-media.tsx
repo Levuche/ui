@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Avatar } from '../atoms/avatar';
+import { SectionStatus } from '../atoms/section-status';
 import { Thumb } from '../atoms/thumb';
 import type {
   CardMediaPlace,
@@ -9,6 +10,7 @@ import type {
 import { cn } from '../system/cn';
 import { editable, editPath } from '../system/edit';
 import { usePageWords } from '../system/page-words';
+import { cleanStatus } from '../system/status';
 
 /*
  * What a card shows beside its words (see card-media.ts), and the box that
@@ -84,12 +86,31 @@ const STACK: Record<CardMediaSize, { size: string; tuck: string; px: number }> =
 export function CardMediaView({
   media,
   edit = 'media',
+  presence,
 }: {
   media: ShownCardMedia;
   /** The setting's path, for edit mode. */
   edit?: string;
+  /**
+   * The card's live status (BlockLook.presence, see status.ts). One set to
+   * go on the picture is drawn here, in its corner, in place of the live
+   * dot; the card then tells <Block> not to draw it (presenceOnPicture).
+   */
+  presence?: unknown;
 }) {
   const live = usePageWords('liveStatus').live;
+  if (cleanStatus(presence)?.target === 'picture') {
+    return (
+      <span className="relative inline-flex flex-none">
+        <CardMediaView media={{ ...media, live: false }} edit={edit} />
+        <SectionStatus
+          status={presence}
+          round={media.type === 'photo'}
+          onPicture
+        />
+      </span>
+    );
+  }
   const { size } = media;
   if (media.type === 'picture') {
     return (
@@ -219,6 +240,7 @@ export function MediaBeside({
   media,
   usual = 'start',
   edit = 'media',
+  presence,
   as: Tag = 'div',
   className,
   wordsClassName = 'flex min-w-0 flex-1 flex-col gap-1',
@@ -228,6 +250,8 @@ export function MediaBeside({
   usual?: CardMediaPlace;
   /** The setting's path, for edit mode. */
   edit?: string;
+  /** The card's live status, drawn on the media when set to (see CardMediaView). */
+  presence?: unknown;
   as?: 'div' | 'span';
   className?: string;
   /** The box the words go in, beside the media. */
@@ -235,7 +259,7 @@ export function MediaBeside({
   children: ReactNode;
 }) {
   const place = media.place ?? usual;
-  const art = <CardMediaView media={media} edit={edit} />;
+  const art = <CardMediaView media={media} edit={edit} presence={presence} />;
   return (
     <Tag
       // Written only when the creator picked a side, so an action card

@@ -115,6 +115,30 @@ change when it moves to that version.
   badge groups on their own, for a block's items to share. Nothing else
   changes: the card style in tokens.css also matches `[data-item-card]`,
   and a section's badge still edits as `tag.text`.
+- Live status (C9): every section's shared look takes a `presence` group
+  (`BlockLook.presence`, "Live status" in the panel; not `status`, which
+  forms already have): Online, Open now, Busy, Live now, Away or Closed,
+  set by hand or worked out from a week of opening hours (up to 14
+  stretches, each with its days, overnight ones counting for the day they
+  start) in an IANA time zone, with its own words and colour, and what to
+  show outside the hours (another state with its own words, such as "Back
+  Monday", or nothing). It's a dot, whose words screen readers read and a
+  pointer shows, or a pill with the dot and its words, and every state has
+  its own shape as well as its colour (a filled dot, a dot with a bar, a
+  ringed dot that pulses a few times, a hollow ring), so it never rests on
+  colour alone. It goes on the section's picture (the profile photo, or the
+  photo beside a card's words, in place of its live dot) or in any corner
+  of the card, using the badges' shared placement; a section with no
+  picture shows it on the card. One that follows hours is worked out where
+  the page is drawn, then rechecked in the visitor's browser at the moment
+  the hours open or close, so a cached page stays right. The schedule
+  maths is pure and tested across time zones, midnight and clock changes:
+  `cleanStatus`, `statusIsOn`, `statusAt`, `nextStatusChange`,
+  `zoneMoment`, `statusCorner`, `statusLabel`. Also `SectionStatus`,
+  `StatusMark`, `STATUS_SETTING`, `STATUS_STATES`, `STATUS_OFF_STATES`,
+  `STATUS_SOURCES`, `STATUS_STYLES`, `STATUS_TARGETS`, `MAX_STATUS_HOURS`,
+  and `STATUS_WORDS` in six languages (page words `status`). With no
+  status set, every section draws exactly as before, byte for byte.
 
 ### An app must change
 
@@ -139,6 +163,12 @@ change when it moves to that version.
   blocks. To sell from it, give each item and the closing row that has a
   `sell` its `buyHref` (or `sellState`), as for any selling block, and
   count a page whose items link to a product as selling.
+
+- To offer live statuses, add `presence` to the look fields an editor
+  shows and to any list of look keys an app passes on (Levuche app:
+  `LOOK_NAMES` in `src/lib/blocks.ts`, `LOOK_KEYS` in
+  `src/components/page-blocks.tsx`). Its `zone` is a time zone field
+  (`kind: 'timeZone'`), and its `hours` a list inside the group.
 
 ## 0.15.0 (2026-12-05)
 

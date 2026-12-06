@@ -103,6 +103,7 @@ export function ActionCard({
       as="article"
       name="action-card"
       defaults={{ tone: 'accent' }}
+      presenceOnPicture={shownMedia !== null}
       {...root}
       className={cn('relative', root.className)}
     >
@@ -110,7 +111,7 @@ export function ActionCard({
         <Ribbon {...editable('ribbon')}>{ribbon}</Ribbon>
       ) : null}
       {shownMedia ? (
-        <MediaBeside media={shownMedia} usual="end">
+        <MediaBeside media={shownMedia} usual="end" presence={root.presence}>
           {words}
         </MediaBeside>
       ) : (

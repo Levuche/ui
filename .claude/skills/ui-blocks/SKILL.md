@@ -260,6 +260,29 @@ passed (`Date.now()` in render, with an eslint reason) and the client
 (`data-badge-ended`). The
 badge parts live in atoms because Block (an atom) draws them.
 
+Live status (`BlockLook.presence`, `src/system/status.ts`, C9 of the clone
+test, 6 Dec 2026): a look group like the badge. The prop is `presence`,
+not `status`: forms, contact, selling and tip jar have their own `status`,
+and naming it `status` broke their prop types. It goes on the section's
+picture by default (`on: 'picture'`), else the card. Block draws it on the
+card unless the block passes `presenceOnPicture` (creator-header always;
+cards that call `cleanCardMedia` when they have media), and those blocks
+pass `root.presence` to `MediaBeside`/`CardMediaView`, which wrap the media
+in a `relative` span with `<SectionStatus round onPicture>` (round for a
+photo; it replaces the media's own live dot). Block keeps the old tree when
+there's no status, and the badge-only tree when there's a badge alone, so
+`useId`s don't move. The schedule maths is pure (time passed in): hours
+reuse `isOpenAt` per stretch; `nextStatusChange` collects each from/to in
+the zone for 8 days (`zoneMoment`), takes the first where the state flips
+and narrows by minutes (a DST jump can open hours early). `StatusClock`
+(client) rechecks at that moment and at least hourly. Each state has its
+own shape in tokens.css (filled, bar, ping ring, hollow), never colour
+alone; a dot keeps its words in `sr-only` and `title`. The look test
+(`every look setting changes every block`) needs a readable sample, so
+`GROUP_SAMPLES.presence` in `e2e/setting-samples.ts` gives it real hours.
+`e2e/status.spec.ts` covers unchanged pages, pictures, zones, midnight and
+clock changes.
+
 Card media (`media`, `src/system/card-media.ts`, C4 of the clone test, 5
 Dec 2026): a block setting like card buttons, since each card places it.
 One shared group `CARD_MEDIA_SETTING` in action-card, featured-link,

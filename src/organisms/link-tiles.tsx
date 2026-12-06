@@ -121,7 +121,9 @@ export function LinkCard({
       {...(shownPrice ? { below: <CardPriceView price={shownPrice} /> } : {})}
       {...(shownMedia
         ? {
-            beside: <CardMediaView media={shownMedia} />,
+            beside: (
+              <CardMediaView media={shownMedia} presence={root.presence} />
+            ),
             besidePlace: shownMedia.place ?? 'start',
           }
         : {})}
@@ -130,7 +132,12 @@ export function LinkCard({
     </LinkTile>
   );
   return (
-    <Block name="link-card" defaults={{ tone: 'plain' }} {...root}>
+    <Block
+      name="link-card"
+      defaults={{ tone: 'plain' }}
+      presenceOnPicture={shownMedia !== null}
+      {...root}
+    >
       {withActions ? (
         <div
           data-tile-style={tileStyle}

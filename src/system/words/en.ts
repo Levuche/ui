@@ -233,6 +233,15 @@ export const WORDS_EN = {
     watch: 'Watch on the channel',
     play: 'Watch {channel} live',
   },
+  /** A live status on a picture or card, by state (see status.ts). */
+  status: {
+    online: 'Online',
+    open: 'Open now',
+    busy: 'Busy',
+    live: 'Live now',
+    away: 'Away',
+    closed: 'Closed',
+  },
   eventList: {
     addToCalendar: 'Add to calendar',
     google: 'Google Calendar',
