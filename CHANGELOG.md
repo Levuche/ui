@@ -139,6 +139,26 @@ change when it moves to that version.
   `STATUS_SOURCES`, `STATUS_STYLES`, `STATUS_TARGETS`, `MAX_STATUS_HOURS`,
   and `STATUS_WORDS` in six languages (page words `status`). With no
   status set, every section draws exactly as before, byte for byte.
+- Layered backgrounds (C10): a background, the page's or any section's,
+  can be `{ type: 'layers', layers: [...] }`, up to six layers drawn front
+  first: glows, a pattern, a gradient and a picture together, such as faint
+  dots over a peach glow from one corner. A glow takes a theme colour or a
+  colour of the creator's own (`ownColor`, checked like every colour), a
+  place in any of the eight corners and edges or the centre (the badges'
+  placement names, so start and end follow a right-to-left page), a size
+  and a strength of up to 40%. A pattern can take an own colour too. At
+  most one picture, which keeps its dim layer and stays put on a page like
+  a picture alone, and one pattern of stars; a gradient in a layer stays
+  still. Every value is a theme colour, a checked colour, a number or a
+  checked address, never typed CSS. `backgroundIssues` and
+  `pageBackgroundIssues` check words against every colour the layers can
+  make, counting overlapping glows together, and `fixBackground` /
+  `fixPageBackground` offer every layer made gentler by the same share.
+  The section setting is `background`'s new Layers kind
+  (`BACKGROUND_LAYERS_SETTING`, a list inside the group). Also
+  `GLOW_PLACES`, `LAYER_TYPES`, `MAX_LAYERS`, `DEFAULT_GLOW_SIZE`,
+  `MIN_GLOW_SIZE`, `MAX_GLOW_SIZE`. The old kinds draw exactly as before,
+  byte for byte.
 
 ### An app must change
 
@@ -169,6 +189,11 @@ change when it moves to that version.
   `LOOK_NAMES` in `src/lib/blocks.ts`, `LOOK_KEYS` in
   `src/components/page-blocks.tsx`). Its `zone` is a time zone field
   (`kind: 'timeZone'`), and its `hours` a list inside the group.
+
+- To offer layered backgrounds, let the page's background take
+  `type: 'layers'` (`PAGE_BACKGROUND_TYPES` now lists it), for example
+  with `BACKGROUND_LAYERS_SETTING`'s fields, and keep it when a saved
+  theme is read. A section's background setting offers it already.
 
 ## 0.15.0 (2026-12-05)
 

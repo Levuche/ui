@@ -222,9 +222,38 @@ creator's theme and dark mode; a creator never types CSS.
 <BookingCard background={{ type: 'image', src: heroPicture, position: 'top', dim: 85 }} />
 ```
 
+Several at once go in `layers`, the first at the front: up to six, with at
+most one picture and one pattern of stars. A glow fades out from any corner,
+edge or the centre (`top-start`, `top`, `top-end`, `start`, `end`,
+`bottom-start`, `bottom`, `bottom-end`, `center`; start and end follow the
+page's direction), in a theme colour or `ownColor`, with a `size` (90% of
+the width if left out, 20 to 200) and a `strength` (24%, at most 40%). The
+page's own background (`SiteTheme.background`) takes the same list.
+
+```tsx
+// Faint dots over a peach glow from the top end corner.
+<BookingCard
+  background={{
+    type: 'layers',
+    layers: [
+      { type: 'pattern', pattern: 'dots', color: 'text', opacity: 10 },
+      {
+        type: 'glow',
+        ownColor: '#f4a582',
+        corner: 'top-end',
+        size: 120,
+        strength: 30,
+      },
+    ],
+  }}
+/>
+```
+
 - **Words stay readable.** `backgroundIssues(look, theme)` checks the
   block's text against every gradient colour, the pattern's lines and the
-  worst picture there could be, as `contrastIssues` does for a theme.
+  worst picture there could be, as `contrastIssues` does for a theme. For
+  layers it checks every colour they can make, with glows that meet
+  counted together, and suggests every layer made gentler by one share.
   `fixBackground(look, theme)` returns the background with the smallest
   change that passes (a stronger layer, or fainter lines). The defaults pass
   in the sample theme, light and dark, for the quieter tones; on `accent` or

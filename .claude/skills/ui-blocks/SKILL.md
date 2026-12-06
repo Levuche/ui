@@ -200,6 +200,25 @@ mix the same way and suggest the strongest one that reads, so
 `fixBackground` / `fixPageBackground` soften a gradient through the accent
 rather than leave it unreadable.
 
+Layered backgrounds (C10, 6 Dec 2026): `{ type: 'layers', layers }` is one
+more kind of `BlockBackground`, so the page (`SiteTheme.background`) and any
+section take it. `layersCss` in background.ts builds whole CSS lists
+(`--block-layers`, `-size`, `-position`, `-repeat`; the page adds
+`-attachment`) from theme vars, isSafeColor colours, numbers and
+`cssImageUrl`; tokens.css only reads them on `[data-background='layers']` /
+`[data-page-background='layers']`. Stars can't be a background layer (they
+need a mask), so a stars layer sets `data-pattern='stars'` /
+`data-page-pattern='stars'` and the stars rules draw it in `::before`, over
+the other layers: keep at most one. A glow's start or end corner is
+`var(--layer-start|end)`, swapped under `:dir(rtl)`. A page picture layer's
+attachment is `var(--page-picture-attach)`, fixed except on touch. Setting
+field names are shared across layer kinds (one `strength` for glow and
+gradient, help says each range; one `color` for glow and pattern) because a
+list item's names must be unique. The contrast check walks layers back to
+front keeping every colour they can make (each glow or pattern doubles the
+set), and the fix scales every layer by the same twentieth step. Story
+`System/Layered backgrounds`, tests e2e/layers.spec.ts.
+
 Card surface (`BlockLook.surface`, `src/system/surface.ts`, C1 of the Gui
 Paulino clone test, 5 Dec 2026): one shared group on every block, not a
 field per block: `fill` (solid, gradient, soft, outline, glass), `color`,
