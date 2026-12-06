@@ -454,6 +454,7 @@ export const WORDS_ES: PageWords = {
     allEpisodes: 'Todos los episodios',
     policies: 'Políticas del sitio',
     madeWith: 'Hecho con Levuche',
+    siteLinks: 'Enlaces del sitio',
     was: 'Antes',
   },
 };

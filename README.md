@@ -1377,6 +1377,31 @@ In Storybook, **Pages/Grid page** shows the sample page on each screen, and a
 creator's own desktop arrangement. Each story checks where the blocks landed,
 that no block covers another and that the page never scrolls sideways.
 
+### The footer
+
+`CreatorFooter` draws the policy links and "Made with Levuche" in one row.
+Give it a creator's own `menu` (small links: other pages, a handle, an
+email), `copyright` (`{year}` becomes this year) or `credits` ("Photos by
+Ana") and it becomes a column: the small links with dots between, the
+policy row, then the copyright and credits, laid out by the block's
+`align` look.
+
+```tsx
+<CreatorFooter
+  align="center"
+  links={policyLinks}
+  menu={[
+    { label: 'All guides', href: '/guides' },
+    { label: 'Prefer email?', href: 'mailto:hi@example.com' },
+  ]}
+  copyright="© {year} Ana Silva"
+/>
+```
+
+`FOOTER_SETTINGS` describes the three for an editor, and
+`FOOTER_LAYOUT_SETTING` the layout of a footer kept for the whole site;
+`cleanFooter` reads a saved one, keeping only safe links.
+
 ### Headings, text and quotes
 
 `SectionHeading` starts a part of the page ("My works"), with a line of

@@ -48,3 +48,30 @@ export const NoLinks: Story = {
     await expect(canvas.getByText('Made with Levuche')).toBeVisible();
   },
 };
+
+/** The creator's own footer (C13): small links, copyright and credits. */
+export const OwnFooter: Story = {
+  args: {
+    align: 'center',
+    menu: [
+      { label: 'All guides', href: '/guides' },
+      { label: 'Portfolio', href: '/work' },
+      { label: 'Prefer email?', href: 'mailto:hi@example.com' },
+    ],
+    copyright: '© {year} Ana Silva',
+    credits: 'Photos by Ana',
+    year: 2026,
+  },
+  play: async ({ canvas }) => {
+    const menu = canvas.getByRole('navigation', { name: 'Site links' });
+    await expect(menu).toBeVisible();
+    await expect(
+      canvas.getByRole('link', { name: 'All guides' })
+    ).toHaveAttribute('href', '/guides');
+    await expect(canvas.getByText('© 2026 Ana Silva')).toBeVisible();
+    await expect(canvas.getByText('Photos by Ana')).toBeVisible();
+    await expect(
+      canvas.getByRole('navigation', { name: 'Site policies' })
+    ).toBeVisible();
+  },
+};

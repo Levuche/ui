@@ -556,6 +556,23 @@ export function Panel({
           ]}
         />
         <SiteDivider />
+        {/* A footer of the creator's own (C13): small links, copyright and
+            credits, in the middle. */}
+        <CreatorFooter
+          data-gallery-footer=""
+          align="center"
+          links={[{ label: 'Privacy', href: '#top' }]}
+          menu={[
+            { label: 'All guides', href: '#top' },
+            { label: 'Portfolio', href: '#top' },
+            { label: '@chaico', href: '#top' },
+            { label: 'Prefer email?', href: 'mailto:hello@example.com' },
+          ]}
+          copyright="© {year} Chai Co."
+          credits="Photos by Ana"
+          year={2026}
+        />
+        <SiteDivider />
         <PolicyPage
           title="Refund policy"
           description="When you can get your money back for a print."

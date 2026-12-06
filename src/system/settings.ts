@@ -56,6 +56,13 @@ import {
 import { isEventTime, isTimeZone } from './calendar';
 import { isSafeHref } from './href';
 import {
+  FOOTER_LAYOUTS,
+  FOOTER_LINK_LIMIT,
+  FOOTER_TEXT_LIMIT,
+  MAX_FOOTER_LINKS,
+  type FooterContent,
+} from './footer';
+import {
   cleanEmail,
   cleanMessageTarget,
   isMessageChannel,
@@ -737,6 +744,65 @@ export const PAGE_MOTION_SETTINGS = [
     help: 'What links and linked cards do on hover and tap. A section can pick its own.',
   },
 ] as const satisfies readonly (SettingField & { name: keyof SiteTheme })[];
+
+/**
+ * A footer's own words and links (C13, FooterContent in footer.ts): small
+ * links, a copyright line and the creator's credits. CreatorFooter takes
+ * the same names as props; the app keeps one for the whole site and shows
+ * it at the foot of every page, with FOOTER_LAYOUT_SETTING. Each is
+ * optional, and a footer with none of them looks as it always has.
+ */
+export const FOOTER_SETTINGS = [
+  {
+    name: 'menu',
+    label: 'Small links',
+    type: 'list',
+    itemLabel: 'Link',
+    max: MAX_FOOTER_LINKS,
+    help: 'Other pages of your site, a handle or an email, in a row at the foot of every page. Up to eight.',
+    fields: [
+      {
+        name: 'label',
+        label: 'Words',
+        type: 'text',
+        maxLength: FOOTER_LINK_LIMIT,
+        required: true,
+      },
+      { name: 'href', label: 'Address', type: 'link', required: true },
+    ],
+  },
+  {
+    name: 'copyright',
+    label: 'Copyright line',
+    type: 'text',
+    maxLength: FOOTER_TEXT_LIMIT,
+    help: 'Write {year} for this year, as in © {year} Ana Silva. It stays current on its own.',
+  },
+  {
+    name: 'credits',
+    label: 'Credits',
+    type: 'text',
+    maxLength: FOOTER_TEXT_LIMIT,
+    help: 'Thanks or credits of your own, such as Photos by Ana. “Made with Levuche” stays beside them.',
+  },
+] as const satisfies readonly (SettingField & { name: keyof FooterContent })[];
+
+/**
+ * How the site's footer is laid out (FooterLayout), for the app's footer
+ * settings beside FOOTER_SETTINGS. A footer placed as a section uses its
+ * look's alignment instead.
+ */
+export const FOOTER_LAYOUT_SETTING = {
+  name: 'layout',
+  label: 'Layout',
+  type: 'choice',
+  options: FOOTER_LAYOUTS,
+  optionLabels: {
+    spread: 'Spread across',
+    center: 'In the middle',
+  },
+  default: 'spread',
+} as const satisfies SettingField & { name: keyof FooterContent };
 
 /**
  * Several backgrounds in layers (C10, LayeredBackground in background.ts):

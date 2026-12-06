@@ -505,6 +505,8 @@ export {
   COLOUR_SETTINGS,
   CONSENT_LABELS_SETTING,
   FORM_APP_ONLY,
+  FOOTER_LAYOUT_SETTING,
+  FOOTER_SETTINGS,
   CARD_ACTIONS_SETTINGS,
   CARD_MEDIA_SETTING,
   CARD_PRICE_SETTING,
@@ -889,6 +891,18 @@ export {
   type NewsletterTileLabels,
 } from './organisms/newsletter';
 export { CreatorFooter } from './organisms/footer';
+export {
+  FOOTER_LAYOUTS,
+  FOOTER_LINK_LIMIT,
+  FOOTER_TEXT_LIMIT,
+  MAX_FOOTER_LINKS,
+  cleanFooter,
+  footerCopyright,
+  hasFooterContent,
+  type FooterLayout,
+  type FooterContent,
+  type FooterLink,
+} from './system/footer';
 export {
   POLICY_LABELS,
   PolicyPage,
