@@ -169,6 +169,15 @@ Every block reads only `--site-*` CSS variables. `<CreatorTheme>` sets them:
   own linked card joins in with a `data-lift` attribute, and the page editor
   can show a hover without the pointer with `data-hover-preview` (`press` for
   the tap) on the card or anything around it.
+- `entrance`: how the page's sections appear as it opens. `none` (the
+  default) draws them as they are; `fade` fades every section in; `rise`
+  fades them in as they rise a little; `stagger` brings them in one after
+  another, top to bottom, the tenth and later together. The sections are the
+  children of `<SitePage>` (give it one child per section) and the blocks of
+  `<SiteGrid>`. It's CSS only, plays once in under a second and a half,
+  leaves nothing moved once it ends and never plays for visitors who ask for
+  less motion. A section whose block picks its own `motion` keeps that
+  one. `PAGE_MOTION_SETTINGS` describes `entrance` and `hover` for an editor.
 - `language`: the page's language, as a tag such as `hi`, `es` or `pt-BR`.
   See "The page's language" below.
 
@@ -187,7 +196,7 @@ creator can change one block without touching the others:
 | `radius`      | `theme` (the page's corners), `none`, `sm`, `md`, `lg`, `full`              |
 | `align`       | `start`, `center`, `end`                                                    |
 | `shadow`      | `none`, `sm`, `md`, `lg`                                                    |
-| `motion`      | `none`, `fade`, `rise`, `scale` (off for visitors who ask for less)         |
+| `motion`      | `none` (as the page), `fade`, `rise`, `scale`; off for less motion          |
 | `effect`      | `none`, `float`, `pulse`, `shimmer`, `tilt` (a small loop)                  |
 | `colors`      | this block's own colours, the same keys as the theme                        |
 | `font`        | this block's own font, for its headings too unless `headingFont` is set     |

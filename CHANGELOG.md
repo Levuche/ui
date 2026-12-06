@@ -179,6 +179,21 @@ change when it moves to that version.
   `firstFontFamily`, `siteFont`, `FONT_FALLBACKS`, `FONT_FORMATS`,
   `SITE_FONT_KINDS`, `SITE_TEXT_SIZES`. A theme without them draws exactly
   as before, byte for byte.
+- Page motion (C12): the theme takes `entrance`, how the page's sections
+  appear as it opens: `none` (the default), `fade`, `rise`, or `stagger`,
+  which brings them in one after another, top to bottom. The sections are
+  the children of `<SitePage>`, which now marks itself `data-site-page`,
+  and the blocks of `<SiteGrid>`. It is CSS only, so it needs no script,
+  plays once in under a second and a half (the tenth section and later
+  come in together), leaves nothing moved or see-through once it ends, and
+  is always off for visitors who ask for less motion. A section whose
+  block picks its own entrance (`motion`) keeps that one; the `motion`
+  look's `none` now reads "As the page". `PAGE_MOTION_SETTINGS` offers the
+  page's `entrance` and `hover` (what links and linked cards do under the
+  pointer, which the theme already took) with plain labels, for an editor
+  and an agent's schema. Also `SITE_ENTRANCES`, `SiteEntrance`. A theme
+  without an entrance draws exactly as before; SitePage only gains its
+  `data-site-page` attribute.
 
 ### An app must change
 
@@ -222,6 +237,11 @@ change when it moves to that version.
   allow them in its `font-src`, and a file on another origin needs
   `Access-Control-Allow-Origin`. Preload `fontPreloads(theme.fonts,
 [theme.font, theme.headingFont])` with `crossorigin` for the first paint.
+
+- To offer page motion, keep `entrance` (and `hover`) when a saved theme
+  is read, and offer them where the page's design is set, for example from
+  `PAGE_MOTION_SETTINGS`. Draw the page's sections as the children of
+  `<SitePage>`, one child per section, or as `<SiteGrid>` blocks.
 
 ## 0.15.0 (2026-12-05)
 
