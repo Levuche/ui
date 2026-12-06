@@ -1,3 +1,4 @@
+import { TitleWords } from '../molecules/highlighted-text';
 import type { ReactNode } from 'react';
 import { Block, type BlockRootProps } from '../atoms/block';
 import { SocialPlatformIcon } from '../atoms/brand-icons';
@@ -143,6 +144,7 @@ export function LinkList({
 export function FeaturedLink({
   href,
   title,
+  highlight,
   detail,
   image,
   imageAlt = '',
@@ -159,6 +161,8 @@ export function FeaturedLink({
   LinkBehavior & {
     href: string;
     title: string;
+    /** Words of the title to set apart (see HIGHLIGHT_SETTING). */
+    highlight?: string;
     detail?: ReactNode;
     image?: ImageSrc | null;
     /** Leave empty when the picture only repeats the title. */
@@ -179,7 +183,7 @@ export function FeaturedLink({
   const words = (
     <>
       <span {...editable('title')} className="font-semibold">
-        {title}
+        <TitleWords text={title} highlight={highlight} />
       </span>
       {filled(detail) ? (
         <span

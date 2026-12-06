@@ -1,3 +1,4 @@
+import { TitleWords } from '../molecules/highlighted-text';
 import type { ReactNode } from 'react';
 import { Block, type BlockRootProps } from '../atoms/block';
 import { SiteLink } from '../atoms/link';
@@ -316,6 +317,7 @@ function EndRow({
  */
 export function Collection({
   title,
+  highlight,
   detail,
   items,
   layout: layoutProp,
@@ -331,6 +333,8 @@ export function Collection({
 }: BlockRootProps &
   Pick<SellProps, 'sellLabels' | 'renderBuy'> & {
     title?: string;
+    /** Words of the title to set apart (see HIGHLIGHT_SETTING). */
+    highlight?: string;
     detail?: ReactNode;
     items: CollectionItem[];
     /** One under another (the default), in a grid, or in a row to scroll. */
@@ -385,7 +389,7 @@ export function Collection({
           {...editable('title')}
           className="text-block-title m-0 font-bold"
         >
-          {title}
+          <TitleWords text={title} highlight={highlight} />
         </Heading>
       ) : null}
       {filled(detail) ? (

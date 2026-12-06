@@ -47,6 +47,17 @@ type Props = Record<string, unknown>;
 const NOT_IN_PLACE: Record<string, string> = {
   'creator-header.highlight':
     'Words of the tagline: they’re typed with the tagline, and set apart in the panel.',
+  // Words of the title or text (C15), typed with it and set apart in the panel.
+  ...Object.fromEntries(
+    BLOCKS.filter(
+      (block) =>
+        block.id !== 'creator-header' &&
+        block.settings.some((field) => field.name === 'highlight')
+    ).map((block) => [
+      `${block.id}.highlight`,
+      'Words of the title or text: typed with it, and set apart in the panel.',
+    ])
+  ),
 };
 
 /* A small reader for the HTML React writes, enough to walk its elements. */

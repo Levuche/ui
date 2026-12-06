@@ -1,6 +1,7 @@
 import { Avatar } from '../atoms/avatar';
 import { Block, type BlockRootProps } from '../atoms/block';
 import { SiteDivider, SiteHeading } from '../atoms/text';
+import { TitleWords } from '../molecules/highlighted-text';
 import { RichText } from '../molecules/rich-text';
 import { CardActions } from '../molecules/card-actions';
 import { MediaBeside } from '../molecules/card-media';
@@ -35,6 +36,7 @@ import { filled } from '../system/filled';
  */
 export function SectionHeading({
   title,
+  highlight,
   detail,
   headingAs = 'h2',
   id,
@@ -45,6 +47,8 @@ export function SectionHeading({
   ...root
 }: BlockRootProps & {
   title: string;
+  /** Words of the title to set apart (see HIGHLIGHT_SETTING). */
+  highlight?: string;
   detail?: string;
   /** The heading's colour from the theme: text (as the rest), accent or links. */
   titleColor?: NameColor;
@@ -85,7 +89,7 @@ export function SectionHeading({
         )}
         style={titleStyle.style}
       >
-        {title}
+        <TitleWords text={title} highlight={highlight} />
       </SiteHeading>
       {filled(detail) ? (
         <p
@@ -107,6 +111,7 @@ export function SectionHeading({
  */
 export function TextBlock({
   text,
+  highlight,
   actions,
   media,
   price,
@@ -114,6 +119,8 @@ export function TextBlock({
 }: BlockRootProps & {
   /** The words, in the format rich-text.ts describes. */
   text: string;
+  /** Words of the text to set apart (see TEXT_HIGHLIGHT_SETTING). */
+  highlight?: string;
   /** Up to two buttons under the words, as "Read more" (see card-actions.ts). */
   actions?: CardAction[];
   /** A picture, icon, photo, stack or fan beside the words (see card-media.ts). */
@@ -127,6 +134,7 @@ export function TextBlock({
   const words = (
     <RichText
       text={text}
+      highlight={highlight}
       marks={editable('text', 'longText')}
       markers={align === 'start' ? 'outside' : 'inside'}
       className="self-stretch"

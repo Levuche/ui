@@ -1,3 +1,4 @@
+import { TitleWords } from '../molecules/highlighted-text';
 import type { FormEventHandler, ReactNode } from 'react';
 import { Block, type BlockRootProps } from '../atoms/block';
 import { SiteButton, type SiteButtonVariant } from '../atoms/button';
@@ -48,6 +49,7 @@ export const CONTACT_FORM_LABELS: ContactFormLabels = WORDS_EN.contactForm;
  */
 export function ContactForm({
   title,
+  highlight,
   detail,
   labels,
   askName = true,
@@ -62,6 +64,8 @@ export function ContactForm({
   ...root
 }: BlockRootProps & {
   title?: ReactNode;
+  /** Words of the title to set apart (see HIGHLIGHT_SETTING). */
+  highlight?: string;
   detail?: ReactNode;
   labels?: Partial<ContactFormLabels>;
   askName?: boolean;
@@ -93,7 +97,7 @@ export function ContactForm({
     >
       {filled(title) ? (
         <ItemHead
-          title={title}
+          title={<TitleWords text={title} highlight={highlight} />}
           detail={detail}
           headingAs={headingAs}
           edit={{ title: 'title', detail: 'detail' }}

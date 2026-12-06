@@ -1,3 +1,4 @@
+import { TitleWords } from '../molecules/highlighted-text';
 import { useId, type FormEventHandler, type ReactNode } from 'react';
 import { Block, type BlockRootProps } from '../atoms/block';
 import { SiteButton, type SiteButtonVariant } from '../atoms/button';
@@ -77,6 +78,7 @@ function autoCompleteFor(field: ShownFormField) {
  */
 export function FormSection({
   title,
+  highlight,
   detail,
   fields,
   labels,
@@ -97,6 +99,8 @@ export function FormSection({
   ...root
 }: BlockRootProps & {
   title?: ReactNode;
+  /** Words of the title to set apart (see HIGHLIGHT_SETTING). */
+  highlight?: string;
   detail?: ReactNode;
   /** The questions, in order. */
   fields: FormField[];
@@ -164,7 +168,7 @@ export function FormSection({
     >
       {filled(title) ? (
         <ItemHead
-          title={title}
+          title={<TitleWords text={title} highlight={highlight} />}
           detail={detail}
           headingAs={headingAs}
           edit={{ title: 'title', detail: 'detail' }}

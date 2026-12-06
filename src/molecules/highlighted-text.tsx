@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
 import { cn } from '../system/cn';
+import { filled } from '../system/filled';
 import {
   highlightRuns,
   isPlainRuns,
@@ -66,4 +67,31 @@ export function HighlightedText({
     i = j - 1;
   }
   return <>{out}</>;
+}
+
+/**
+ * A section's heading or a card's title with its words set apart (C15):
+ * with no `highlight` it's the title as typed, so a title's HTML is the
+ * same as before and its marks aren't read; with one, it's HighlightedText.
+ * The words set apart keep the title's own colour, so a card's light words
+ * on its fill stay light. Put it inside the element that holds the title
+ * and its edit marks.
+ */
+export function TitleWords({
+  text,
+  highlight,
+}: {
+  /** The title. Anything but words is drawn as it is. */
+  text: ReactNode;
+  /** Words of the title to set apart (see HIGHLIGHT_SETTING). */
+  highlight?: string | null;
+}) {
+  if (typeof text !== 'string' || !filled(highlight)) return <>{text}</>;
+  return (
+    <HighlightedText
+      text={text}
+      highlight={highlight}
+      highlightClassName="text-inherit"
+    />
+  );
 }
