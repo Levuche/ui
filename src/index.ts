@@ -51,6 +51,19 @@ export {
   type SiteTextSize,
 } from './system/typography';
 export {
+  cleanSizing,
+  MAX_CORNER_RADIUS,
+  MAX_PAGE_WIDTH,
+  MAX_SECTION_GAP,
+  MIN_PAGE_WIDTH,
+  pxToRem,
+  SITE_WIDTH_PRESETS,
+  sizingAttributes,
+  sizingStyle,
+  type SiteSizing,
+  type SiteWidthPreset,
+} from './system/sizing';
+export {
   CONTROL_CONTRAST,
   SCHEME_COLORS,
   TEXT_CONTRAST,
@@ -551,6 +564,7 @@ export {
   PAGE_LANGUAGE_LABELS,
   PAGE_MOTION_SETTINGS,
   PAGE_SETTINGS,
+  PAGE_SIZING_SETTINGS,
   RATIO_LABELS,
   RATIO_OPTIONS,
   SAVE_LABEL_SETTING,

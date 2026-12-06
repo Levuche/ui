@@ -8,6 +8,18 @@ change when it moves to that version.
 
 ### Added
 
+- Sizing and spacing (C18): the theme takes `width` (how wide the page's
+  content grows, 320 to 1440 px), `sectionGap` (the space between
+  sections, 0 to 96 px) and `radius` and `buttonRadius` (exactly how round
+  cards and buttons are, 0 to 48 px, over `corners` and `buttonShape`), so
+  a page can be a narrow 488 px link column with 22 px corners or a wide
+  portfolio. Width and gap are written in rem and follow the visitor's text
+  size. They apply to `<SitePage>` (over its `width` and `gap`) and
+  `<SiteGrid>` (its 72rem width and 16 px gaps). Also `cleanSizing`,
+  `sizingStyle`, `sizingAttributes`, `pxToRem`, `SITE_WIDTH_PRESETS`, the
+  limits and `PAGE_SIZING_SETTINGS`. Left unset, every page draws as
+  before. An app that puts its own parts beside a grid page (a footer)
+  should give them `max-w-[var(--site-page-width,72rem)]` to line up.
 - Icons and markers (C16): a choice of what a link shows at its far end
   (`marker`: a round arrow, ↗ for another site, ↗ or the arrow by the
   address, or nothing) on link-list, link-card and featured-link, with ↗

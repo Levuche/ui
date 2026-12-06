@@ -139,6 +139,16 @@ Every block reads only `--site-*` CSS variables. `<CreatorTheme>` sets them:
   creators type these in.
 - `corners`: `square`, `soft` or `round` for cards and tiles.
 - `buttonShape`: `square`, `rounded` or `pill`.
+- `width`, `sectionGap`, `radius` and `buttonRadius` (C18, each in px):
+  how wide the page's content grows (320 to 1440; left out, 576 for a
+  column and 1152 for `<SiteGrid>`), the space between sections (0 to 96;
+  it replaces `<SitePage>`'s `gap` and `<SiteGrid>`'s 16 px), and exactly how
+  round cards and buttons are (0 to 48), in place of `corners` and
+  `buttonShape`. Width and gap are written in rem, so they are the pixels
+  chosen at the usual text size and grow with the visitor's own; phones
+  always use their whole width. A number out of range is brought to the
+  nearest end (`cleanSizing`), anything else is dropped.
+  `PAGE_SIZING_SETTINGS` describes them for an editor.
 - `font`: a CSS font-family list (the app loads the font). Every word on
   the page uses it, and headings too unless `headingFont` is set.
 - `headingFont`: the font for headings (`h1` to `h6`) and the creator's

@@ -43,6 +43,12 @@ import {
 import { CARD_PRICE_SIZES } from './card-price';
 import { LINK_OPENS } from './overlay';
 import { LINK_MARKERS } from './link-marker';
+import {
+  MAX_CORNER_RADIUS,
+  MAX_PAGE_WIDTH,
+  MAX_SECTION_GAP,
+  MIN_PAGE_WIDTH,
+} from './sizing';
 import { STATE_NAME_MAX, STATE_SHOWS } from './page-state';
 import { BADGE_PLACES, BADGE_STYLES, MAX_BADGE_TILT } from './badge';
 import { PLACE_ANCHORS, PLACE_OVERLAPS } from './placement';
@@ -744,6 +750,54 @@ export const PAGE_MOTION_SETTINGS = [
     },
     default: 'lift',
     help: 'What links and linked cards do on hover and tap. A section can pick its own.',
+  },
+] as const satisfies readonly (SettingField & { name: keyof SiteTheme })[];
+
+/**
+ * The page's sizing (C18, SiteSizing in sizing.ts), for an app's design
+ * panel and its agent tools: content width, space between sections, and an
+ * exact roundness for cards and buttons, each in px. None has a default:
+ * blank keeps the page as it is (its usual column, its gaps, and the corner
+ * and button shapes).
+ */
+export const PAGE_SIZING_SETTINGS = [
+  {
+    name: 'width',
+    label: 'Content width',
+    type: 'number',
+    min: MIN_PAGE_WIDTH,
+    max: MAX_PAGE_WIDTH,
+    step: 4,
+    unit: 'px',
+    help: 'How wide the page grows on a big screen: about 480 for a narrow link column, 1152 or more for a wide portfolio. Phones always use their whole width. Blank keeps the usual 576, or 1152 beside a profile.',
+  },
+  {
+    name: 'sectionGap',
+    label: 'Space between sections',
+    type: 'number',
+    min: 0,
+    max: MAX_SECTION_GAP,
+    step: 2,
+    unit: 'px',
+    help: 'Small for a tight page, large for an airy one. Blank keeps the usual 24, or 16 beside a profile.',
+  },
+  {
+    name: 'radius',
+    label: 'Card corners',
+    type: 'number',
+    min: 0,
+    max: MAX_CORNER_RADIUS,
+    unit: 'px',
+    help: 'Exactly how round cards and tiles are, 0 for square. Replaces the corner shape. A section with its own corners keeps them.',
+  },
+  {
+    name: 'buttonRadius',
+    label: 'Button corners',
+    type: 'number',
+    min: 0,
+    max: MAX_CORNER_RADIUS,
+    unit: 'px',
+    help: 'Exactly how round buttons are, 0 for square. Replaces the button shape; for fully round ends, pick the pill shape instead.',
   },
 ] as const satisfies readonly (SettingField & { name: keyof SiteTheme })[];
 
