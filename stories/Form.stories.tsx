@@ -152,8 +152,10 @@ export const OwnWords: Story = {
     ],
   },
   play: async ({ canvasElement }) => {
-    const box =
-      canvasElement.querySelector<HTMLInputElement>('input[type="text"]');
+    // The first text box is the one only bots fill in, so find it by label.
+    const box = [
+      ...canvasElement.querySelectorAll<HTMLInputElement>('input'),
+    ].find((one) => one.labels?.[0]?.textContent?.includes('Your brand'));
     await expect(box?.placeholder).toBe('e.g. Chai Corner · @chaicorner');
     await expect(canvasElement.textContent).toContain(
       'I run an agency or freelance'

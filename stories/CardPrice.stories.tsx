@@ -17,7 +17,7 @@ const meta = {
     href: 'https://example.com/guides',
     title: 'All 13 guides',
     detail: 'Every guide I’ve written, in one bundle.',
-    price: { value: '$49', was: '$90', note: 'bundle' },
+    price: { value: '$49', was: '$181', note: 'bundle' },
   },
 } satisfies Meta<typeof LinkCard>;
 
@@ -34,7 +34,7 @@ export const OnSale: Story = {
   play: async ({ canvasElement }) => {
     const [line] = prices(canvasElement);
     await expect(line).toBeTruthy();
-    await expect(line.querySelector('s')?.textContent).toBe('Was $90');
+    await expect(line.querySelector('s')?.textContent).toBe('Was $181');
     await expect(line.textContent).toContain('$49');
     await expect(line.textContent).toContain('bundle');
     await expect(line.textContent).toContain('Save $132');
