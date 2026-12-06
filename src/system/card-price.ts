@@ -1,4 +1,5 @@
 import { filled } from './filled';
+import { cleanPeriod } from './period';
 
 /*
  * A price on any card (C5 of the Gui Paulino clone test, 5 Dec 2026): the
@@ -55,7 +56,7 @@ const words = (value: unknown) =>
  * The price a card draws, or null when there's none: no setting, or no
  * price in it. Anything a saved page could hold that isn't a price setting
  * shows nothing. An empty or blank period is no period, so the price reads
- * as paid once.
+ * as paid once, and a typed leading slash is dropped (see period.ts).
  */
 export function cleanCardPrice(price: unknown): ShownCardPrice | null {
   if (!price || typeof price !== 'object' || Array.isArray(price)) return null;
@@ -63,7 +64,7 @@ export function cleanCardPrice(price: unknown): ShownCardPrice | null {
   const value = words(set.value);
   if (!value) return null;
   const was = words(set.was);
-  const period = words(set.period);
+  const period = cleanPeriod(set.period);
   const note = words(set.note);
   const shown: ShownCardPrice = {
     value,

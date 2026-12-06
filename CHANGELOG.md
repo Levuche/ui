@@ -234,7 +234,19 @@ states)`; also `stateChange`, `changedStates`, `stateLink`, `stateName`,
   `FOOTER_LAYOUTS`, `FOOTER_LINK_LIMIT`, `FooterContent`, `FooterLink`,
   `FooterLayout`. A footer with none of them draws exactly as before.
 
+### Fixed
+
+- A membership card with no period no longer shows "/ month" (ui#164): an
+  empty "Per" arrives as nothing, and the card filled in "month", so a
+  one-time price read as monthly. Left out or empty, the price is paid
+  once, as on any card's price. A period typed with its own slash
+  ("/month") shows once ("/ month"), on every block with a price. The
+  unused `props.month` page word is gone from every language.
+
 ### An app must change
+
+- Membership cards saved with "Per" left empty showed "/ month" and now
+  show no period. A creator whose tier repeats types "month" in "Per".
 
 - To offer badges, add `tag` to the look fields an editor shows and to any
   list of look keys an app passes on (Levuche app: `LOOK_NAMES` in

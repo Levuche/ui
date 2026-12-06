@@ -44,6 +44,7 @@ export const Membership: StoryObj<typeof MembershipCard> = {
     <MembershipCard
       title="Insiders"
       price="$5"
+      period="month"
       perks={[
         'A bonus story every week',
         'Early access to new packs',
@@ -60,6 +61,37 @@ export const Membership: StoryObj<typeof MembershipCard> = {
       'href',
       'https://example.com/join'
     );
+  },
+};
+
+/**
+ * Paid once (ui#164): with no period, nothing like "/ month" is filled in,
+ * and a period typed with its own slash ("/month") isn't doubled.
+ */
+export const MembershipPaidOnce: StoryObj<typeof MembershipCard> = {
+  render: () => (
+    <div className="grid gap-4">
+      <MembershipCard
+        title="The full course"
+        price="297 €"
+        perks={['Twelve lessons', 'Yours to keep']}
+        href="https://example.com/join"
+      />
+      <MembershipCard
+        title="Monthly calls"
+        price="$40"
+        period="/month"
+        perks={['Two calls a month']}
+        href="https://example.com/calls"
+      />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const [course, calls] = canvas.getAllByRole('article');
+    await expect(course!.textContent).toContain('297 €');
+    await expect(course!.textContent).not.toContain('/');
+    await expect(calls!.textContent).toContain('/ month');
+    await expect(calls!.textContent).not.toContain('/ /');
   },
 };
 

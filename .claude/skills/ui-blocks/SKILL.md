@@ -399,8 +399,8 @@ Dec 2026): a block setting like media. One shared group
 `savingLine` and never worded by the card. The price is `value`, not
 `amount`: `{amount}` already means the money saved in the saving line, and
 an agent reading both would mix them up. Nothing is filled in: no `period`
-means paid once (no "/ month", the B1 rule), so unlike membership-card the
-group has no `unsetShows` word. `cleanCardPrice` returns null without a
+means paid once (no "/ month", the B1 rule), on membership-card too since
+ui#164. `cleanCardPrice` returns null without a
 `value`, and a card draws `CardPriceView` only then, so a card without it
 keeps its HTML (`e2e/card-price.spec.ts`). It's spans only: LinkTile takes
 it as `below` (under the words and detail, inside the link) and
@@ -518,8 +518,12 @@ kind)` (`text`, `longText` typed in place; `link`, `picture`, `setting`
 
 `npm run check && npm run build`, `npm run test:e2e`,
 `npm run test:stories`. Storybook's `small` screen is 320 px, the
-narrowest a page is made for. Quick loop without a browser:
-`npx playwright test --project=desktop`. Every setting must visibly change
+narrowest a page is made for. Quick loop:
+`npx playwright test --project=desktop`. Specs that render to a string
+need no browser; where Playwright can't download Chromium (some cloud
+containers), the browser specs and `npm run test:stories` fail at launch
+("Executable doesn't exist"), so run the string specs by name and leave the
+rest to CI. Every setting must visibly change
 the HTML (or go in `BROWSER_ONLY` with a story test). Storybook preview per
 PR; `storybook.levuche.com` follows `dev`.
 
@@ -578,6 +582,13 @@ PR; `storybook.levuche.com` follows `dev`.
 - React puts `<!-- -->` between text pieces in `renderToString`, so
   "Sold by {seller}" isn't one string in the HTML: strip the marks before
   `toContain`, and look for attributes case-blind (`autoComplete`).
+- Never give an optional text setting a word for when it's left out (as
+  membership-card's `period` once showed "month"): the app drops empty
+  text, so an emptied field arrives as `undefined` and the creator can't
+  clear it (ui#164: a one-time course read "297 € / month"). A period goes
+  through `cleanPeriod` (`src/system/period.ts`) in `Price`, which drops a
+  typed leading slash ("/month" showed "/ /month") and treats blank as
+  none, for every block that shows one.
 - `system/` can't import from `organisms/`, so a block's choice options are
   written inline in the registry; `settings-check` keeps them in step with
   the prop's union.

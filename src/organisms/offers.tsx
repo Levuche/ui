@@ -153,7 +153,10 @@ type MembershipCardProps = BlockRootProps &
     price: string;
     /** The price before a discount. */
     was?: string;
-    /** Shown as "/ month". */
+    /**
+     * For a price that repeats, as "month": shown as "/ month". Left out or
+     * empty, the price is paid once and no period shows.
+     */
     period?: string;
     perks: ReactNode[];
     /** Where members join. Not needed with `sell`. */
@@ -211,7 +214,7 @@ export function MembershipTier({
   highlight,
   price,
   was,
-  period: periodProp,
+  period,
   perks,
   href,
   sell,
@@ -234,7 +237,6 @@ export function MembershipTier({
   ...root
 }: MembershipCardProps & { edit?: MembershipEditPaths }) {
   const own = usePageWords('props');
-  const period = periodProp === undefined ? own.month : periodProp;
   const buttonLabel =
     buttonLabelProp === undefined ? own.join : buttonLabelProp;
   const shownMedia = cleanCardMedia(media);

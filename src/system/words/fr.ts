@@ -439,7 +439,6 @@ export const WORDS_FR: PageWords = {
     save: 'Économisez {amount}',
     bookCall: 'Réserver un appel',
     join: 'Rejoindre',
-    month: 'mois',
     free: 'Gratuit',
     sendIt: 'Envoyez-le-moi',
     sentCheckInbox: 'Envoyé ! Consultez votre boîte de réception.',

@@ -116,6 +116,15 @@ test('with no period the price is paid once, and a period repeats it', () => {
     expect(monthly, id).toMatch(
       /\/ <span data-edit="price.period"[^>]*>month<\/span>/
     );
+    // A typed slash isn't doubled (ui#164), and a lone slash is no period.
+    for (const typed of ['/month', ' / month']) {
+      expect(plain(render(id, { value: '$12', period: typed })), id).toBe(
+        monthly
+      );
+    }
+    expect(render(id, { value: '$12', period: '/' }), id).toBe(
+      render(id, { value: '$12' })
+    );
     const note = plain(render(id, { value: '$29', note: 'one-time' }));
     expect(note, id).toMatch(
       /<span data-edit="price.note"[^>]*>one-time<\/span>/

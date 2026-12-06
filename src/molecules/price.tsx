@@ -2,13 +2,14 @@ import { cn } from '../system/cn';
 import { EDIT_START_ATTR, editable, type EditPaths } from '../system/edit';
 import { usePageWords } from '../system/page-words';
 import { filled } from '../system/filled';
+import { cleanPeriod } from '../system/period';
 import { savingLine } from '../system/saving';
 
 export { priceSaving, percentSaving, yearlySaving } from '../system/saving';
 
 /**
  * A price as the creator wrote it ("$40", "Free", "₹499"), with an optional
- * period ("/ month") and an old price struck through. With `locked` (the
+ * period ("/ month", none when it's empty) and an old price struck through. With `locked` (the
  * block sells a product) the price and the old price come from the product:
  * they aren't typed in place, and a click in edit mode opens the product.
  */
@@ -24,7 +25,10 @@ export function Price({
   className,
 }: {
   value: string;
-  /** Shown as "/ month". */
+  /**
+   * For a price that repeats, as "month": shown as "/ month". A typed
+   * leading slash isn't doubled, and left out or empty, no period shows.
+   */
   period?: string;
   /** The price before a discount. */
   was?: string;
@@ -51,6 +55,7 @@ export function Price({
   const saveLabel = saveLabelProp === undefined ? own.save : saveLabelProp;
   const sizes = { sm: 'text-sm', md: 'text-base', lg: 'text-2xl' };
   const saving = savingLine({ label: saveLabel, value, was });
+  const shownPeriod = cleanPeriod(period);
   const valuePath = locked ? undefined : edit.value;
   const wasPath = locked ? undefined : edit.was;
   return (
@@ -75,9 +80,9 @@ export function Price({
       >
         <span {...editable(valuePath)}>{value}</span>
       </span>
-      {period ? (
+      {shownPeriod ? (
         <span className="text-site-text-2 text-sm">
-          / <span {...editable(edit.period)}>{period}</span>
+          / <span {...editable(edit.period)}>{shownPeriod}</span>
         </span>
       ) : null}
       {filled(note) ? (

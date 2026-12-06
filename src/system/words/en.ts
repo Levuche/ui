@@ -464,8 +464,6 @@ export const WORDS_EN = {
     bookCall: 'Book a call',
     /** MembershipCard `buttonLabel`. */
     join: 'Join',
-    /** MembershipCard `period`. */
-    month: 'month',
     /** LeadMagnet's eyebrow (`labels.free`). */
     free: 'Free',
     /** LeadMagnet `buttonLabel`. */

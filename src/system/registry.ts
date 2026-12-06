@@ -1823,7 +1823,7 @@ export const BLOCKS = [
         label: 'Per',
         type: 'text',
         maxLength: TEXT_LIMITS.label,
-        help: 'Shown as "/ month".',
+        help: 'For a price that repeats, as "month": shown as "/ month". Leave it empty for a one-time price.',
         icon: 'clock',
       },
       {
