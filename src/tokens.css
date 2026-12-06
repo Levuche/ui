@@ -365,6 +365,26 @@
     12px 12px;
 }
 /*
+ * Several backgrounds in layers (C10, LayeredBackground in background.ts):
+ * background.ts writes each layer's image, size, position and repeat as
+ * lists, front first, built only from theme colours, checked colours,
+ * numbers and checked addresses. Stars need a mask, so the stars rules below
+ * draw them. A glow at a start or end corner follows the page's direction.
+ */
+[data-block][data-background='layers'] {
+  background-image: var(--block-layers);
+  background-size: var(--block-layers-size);
+  background-position: var(--block-layers-position);
+  background-repeat: var(--block-layers-repeat);
+}
+:is(
+  [data-block][data-background='layers'],
+  [data-site][data-page-background='layers']
+):dir(rtl) {
+  --layer-start: 100%;
+  --layer-end: 0%;
+}
+/*
  * A gradient that drifts across once, in under five seconds, so it needs no
  * pause button (WCAG 2.2.2); never for visitors who ask for less motion.
  */
@@ -763,9 +783,24 @@
   background-repeat: no-repeat;
   background-attachment: fixed;
 }
+/*
+ * Layers on the page, as on a block (see the layers rule above). A picture
+ * among them stays put like a picture alone; the other layers scroll.
+ */
+[data-site][data-page-background='layers'] {
+  --page-picture-attach: fixed;
+  background-image: var(--page-layers);
+  background-size: var(--page-layers-size);
+  background-position: var(--page-layers-position);
+  background-repeat: var(--page-layers-repeat);
+  background-attachment: var(--page-layers-attachment);
+}
 @media (pointer: coarse) {
   [data-site][data-page-background='image'] {
     background-attachment: scroll;
+  }
+  [data-site][data-page-background='layers'] {
+    --page-picture-attach: scroll;
   }
 }
 [data-site][data-page-pattern='lines'] {

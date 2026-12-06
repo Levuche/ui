@@ -5,6 +5,8 @@ import {
   type BackgroundFill,
   type BackgroundInk,
   type BlockBackground,
+  type CleanLayer,
+  type CleanLayeredBackground,
   type PageBackground,
 } from './background';
 import type { BlockLook } from './look';
@@ -402,6 +404,99 @@ function patternRatio(
 }
 
 /**
+ * The worst contrast for `text` anywhere on a layered background: every
+ * colour the layers can make, worked out from the back layer to the front.
+ * A glow or pattern may lie over any colour behind it, at its full
+ * strength, so overlapping glows are counted; a gradient covers what's
+ * behind it; a picture could be any colour under its dim layer. A layer in
+ * a colour of the creator's own that can't be measured is left out.
+ */
+function layersRatio(text: Rgba, block: BlockPalette, layers: CleanLayer[]) {
+  let colors: Rgba[] = [block.fill];
+  for (const layer of [...layers].reverse()) {
+    if (layer.type === 'gradient') {
+      colors = layer.stops.map((stop) =>
+        layer.strength < 100
+          ? mix(block.color(stop), layer.strength / 100, block.fill)
+          : block.color(stop)
+      );
+    } else if (layer.type === 'image') {
+      const dark = mix(block.fill, layer.dim / 100, { r: 0, g: 0, b: 0, a: 1 });
+      const light = mix(block.fill, layer.dim / 100, WHITE);
+      const lum = luminance(text);
+      if (lum >= luminance(dark) && lum <= luminance(light)) return 1;
+      colors = [dark, light];
+    } else {
+      const ink = layer.ownColor
+        ? parseColor(layer.ownColor)
+        : block.color(layer.color);
+      if (!ink) continue;
+      const share =
+        (layer.type === 'glow' ? layer.strength : layer.opacity) / 100;
+      colors = [...colors, ...colors.map((color) => mix(ink, share, color))];
+    }
+  }
+  return Math.min(...colors.map((color) => contrast(text, color)));
+}
+
+/** Layers made `step` twentieths gentler: fainter glows, patterns, gradients; a stronger dim. */
+function gentlerLayers(
+  clean: CleanLayeredBackground,
+  step: number
+): CleanLayeredBackground {
+  const less = (value: number, low: number) =>
+    Math.max(low, Math.round(value * (1 - step / 20)));
+  return {
+    type: 'layers',
+    layers: clean.layers.map((layer): CleanLayer => {
+      if (layer.type === 'glow')
+        return { ...layer, strength: less(layer.strength, 1) };
+      if (layer.type === 'pattern')
+        return { ...layer, opacity: less(layer.opacity, 1) };
+      if (layer.type === 'gradient')
+        return {
+          ...layer,
+          strength: less(layer.strength, MIN_GRADIENT_STRENGTH),
+        };
+      return {
+        ...layer,
+        dim: Math.round(layer.dim + ((100 - layer.dim) * step) / 20),
+      };
+    }),
+  };
+}
+
+/**
+ * The issues for a layered background: each text that can't be read
+ * somewhere on it, with the least gentle version of every layer that can
+ * be read, as the suggestion.
+ */
+function layersIssues(
+  clean: CleanLayeredBackground,
+  block: BlockPalette
+): BackgroundIssue[] {
+  const passes = (layers: CleanLayeredBackground) =>
+    block.texts.every(
+      ([, text]) => layersRatio(text, block, layers.layers) >= TEXT_CONTRAST
+    );
+  const step = Array.from({ length: 20 }, (_, i) => i + 1).find((i) =>
+    passes(gentlerLayers(clean, i))
+  );
+  const issues: BackgroundIssue[] = [];
+  for (const [label, text] of block.texts) {
+    const ratio = layersRatio(text, block, clean.layers);
+    if (ratio >= TEXT_CONTRAST) continue;
+    issues.push({
+      label: `${label} on the layered background`,
+      ratio: Math.floor(ratio * 100) / 100,
+      needed: TEXT_CONTRAST,
+      ...(step === undefined ? {} : { suggestion: gentlerLayers(clean, step) }),
+    });
+  }
+  return issues;
+}
+
+/**
  * Whether the words in a block can be read on its background, by WCAG 2.2 AA,
  * in the page's theme: every gradient colour, the lines of a pattern, and
  * any picture under its dim layer. Empty when everything can be read, or the
@@ -424,6 +519,8 @@ function oneBackgroundIssues(
   const block = blockPalette(theme, look);
   const round = (ratio: number) => Math.floor(ratio * 100) / 100;
   const issues: BackgroundIssue[] = [];
+
+  if (clean.type === 'layers') return layersIssues(clean, block);
 
   if (clean.type === 'gradient') {
     // Each colour as drawn: mixed into the fill when the gradient is softer.
