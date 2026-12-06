@@ -1453,7 +1453,10 @@ italics in the theme's display font, in the title's own colour, and match
 with or without the `*` marks around them.
 
 ```tsx
-<SectionHeading title="Want me to set this up *for you?*" highlight="for you?" />
+<SectionHeading
+  title="Want me to set this up *for you?*"
+  highlight="for you?"
+/>
 ```
 
 Left empty, a title draws exactly as typed.
