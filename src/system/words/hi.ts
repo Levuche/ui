@@ -437,7 +437,6 @@ export const WORDS_HI: PageWords = {
     save: '{amount} बचाएँ',
     bookCall: 'कॉल बुक करें',
     join: 'जुड़ें',
-    month: 'महीना',
     free: 'मुफ़्त',
     sendIt: 'मुझे भेजें',
     sentCheckInbox: 'भेज दिया! अपना इनबॉक्स देखें।',

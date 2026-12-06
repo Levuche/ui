@@ -121,6 +121,7 @@ export const SAMPLE_GRID_BLOCKS: SiteGridBlock[] = [
       <MembershipCard
         title="Insiders"
         price="$5"
+        period="month"
         perks={['A bonus story every week', 'Early access to new packs']}
         href="https://example.com/join"
         headingAs="h2"

@@ -1,9 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { MembershipCard } from '../src';
-import { percentSaving, priceSaving } from '../src/molecules/price';
+import { MembershipCard, PricingTable } from '../src';
+import { Price, percentSaving, priceSaving } from '../src/molecules/price';
 import { settingToJsonSchema } from '../src/system/json-schema';
+import { cleanPeriod } from '../src/system/period';
 import { blockInfo } from '../src/system/registry';
 import { savingLine } from '../src/system/saving';
 
@@ -114,4 +115,79 @@ test('typing the saving line in place starts from its template', () => {
     /data-edit-start="([^"]*)"/.exec(savingShown(settings).html)?.[1];
   expect(start({})).toBe('Save {amount}');
   expect(start({ saveLabel: '{percent}% off' })).toBe('{percent}% off');
+});
+
+/*
+ * The period after a price (ui#164): a coach's one-time course showed
+ * "297 € / month" because an empty "Per" arrives as undefined and the card
+ * filled in "month", and "/month" showed as "/ /month". Now nothing is
+ * filled in, and a typed slash isn't doubled.
+ */
+
+/** A membership card's HTML without React's marks between text pieces. */
+function membership(settings: Record<string, unknown>) {
+  return renderToStaticMarkup(
+    createElement(MembershipCard, {
+      title: 'Course',
+      price: '297 €',
+      perks: [],
+      href: 'https://example.com/join',
+      ...settings,
+    })
+  ).replaceAll('<!-- -->', '');
+}
+
+const MONTHLY = /\/ <span data-edit="period"[^>]*>month<\/span>/;
+
+test('a membership period shows once, however it was typed', () => {
+  for (const period of ['month', '/month', '/ month', ' / month ', '//month']) {
+    const html = membership({ period });
+    expect(html, period).toMatch(MONTHLY);
+    expect(html, period).not.toContain('/ /');
+    expect(html, period).not.toContain('>/month');
+  }
+});
+
+test('a membership card with no period is paid once', () => {
+  const once = membership({});
+  expect(once).not.toContain('data-edit="period"');
+  expect(once).not.toContain('/ ');
+  expect(once).not.toContain('month');
+  // Empty, blank or only a slash is no period, exactly as left out.
+  for (const period of ['', '   ', '/', ' / ']) {
+    expect(membership({ period }), JSON.stringify(period)).toBe(once);
+  }
+});
+
+test('the price molecule treats a period the same for every block', () => {
+  const price = (period?: string) =>
+    renderToStaticMarkup(
+      createElement(Price, { value: '$5', period, edit: { period: 'p' } })
+    ).replaceAll('<!-- -->', '');
+  expect(price('/year')).toMatch(/\/ <span data-edit="p"[^>]*>year<\/span>/);
+  expect(price('year')).toBe(price('/year'));
+  expect(price(undefined)).not.toContain('/ ');
+  expect(price('')).toBe(price(undefined));
+});
+
+test('cleanPeriod drops a typed leading slash and blank periods', () => {
+  expect(cleanPeriod('month')).toBe('month');
+  expect(cleanPeriod('/month')).toBe('month');
+  expect(cleanPeriod(' / 3 months ')).toBe('3 months');
+  expect(cleanPeriod('month/year')).toBe('month/year');
+  for (const none of [undefined, null, '', '  ', '/', ' // ', 4]) {
+    expect(cleanPeriod(none), JSON.stringify(none)).toBeUndefined();
+  }
+});
+
+test('a pricing table still shows its monthly and yearly periods', () => {
+  const plans = [
+    { name: 'Fan', price: '$5', yearlyPrice: '$50', perks: [], href: '/a' },
+  ];
+  const html = (period: 'monthly' | 'yearly') =>
+    renderToStaticMarkup(
+      createElement(PricingTable, { plans, period })
+    ).replaceAll('<!-- -->', '');
+  expect(html('monthly')).toMatch(/\/ <span[^>]*>month<\/span>/);
+  expect(html('yearly')).toMatch(/\/ <span[^>]*>year<\/span>/);
 });

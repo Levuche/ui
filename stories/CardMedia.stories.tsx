@@ -98,6 +98,7 @@ export const EveryKind: Story = {
       <MembershipCard
         title="Insiders"
         price="$5"
+        period="month"
         perks={['A bonus story every week', 'Early access to new packs']}
         href="https://example.com/join"
         media={{
