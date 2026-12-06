@@ -1479,8 +1479,10 @@ export function scopedCustomStyle(
       issues: [{ line: lineOf(error.at), message: error.message }],
     };
   }
-  // Belt and braces: what's written out can never close the <style> it's in.
-  if (/<\/|<!--|-->/i.test(out)) {
+  // Belt and braces: what's written out can never close the <style> it's
+  // in, open or close a comment, or start any other markup: no `</`, no
+  // `<!` and no `-->` or `--!>`. The only `<` kept is a range query's.
+  if (out.includes('</') || out.includes('<!') || /--!?>/.test(out)) {
     return {
       css: '',
       key,

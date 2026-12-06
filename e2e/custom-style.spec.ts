@@ -131,7 +131,10 @@ test('anything that could hide what it says refuses the whole style', () => {
 test('what’s written out can never close its <style>', () => {
   // A `<` outside quotes is only kept in a range query, with a space after.
   const out = scoped('@media (width </style>) { h2 { color: red } }');
-  expect(out.css).not.toMatch(/<\/|<!--|-->/);
+  expect(out.css).not.toContain('</');
+  expect(out.css).not.toContain('<!');
+  expect(out.css).not.toMatch(/--!?>/);
+  expect(scoped('h2 { content: "--!>" }').css).not.toMatch(/--!?>/);
   const range = scoped('@media (400px <= width < 600px) { h2 { color: red } }');
   expect(range.issues).toEqual([]);
   expect(range.css).toContain('@media (400px <= width < 600px){');
