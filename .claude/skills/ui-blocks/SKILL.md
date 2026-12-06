@@ -175,6 +175,26 @@ setting after its title, take `highlight?: string`, draw the title with
 `TitleWords` and add its id to the list in `e2e/highlight.spec.ts`. Story
 `System/Highlighted words`.
 
+Icons and markers (C16, 6 Dec 2026, `src/system/link-marker.ts`): a link's
+far end is `LINK_MARKER_SETTING` (`marker`: arrow, external ↗, auto = ↗ for
+an http(s) address else the arrow, none), resolved by `linkMarker(marker,
+href, fallback)` where `fallback` is what the block drew before (link card:
+its `arrow` toggle; list rows and featured link: nothing). Rows pass the
+result as LinkTile `trailing` (`'arrow' | 'external'`), drawn by
+`LinkMarkerView`: the arrow keeps its old markup byte for byte; ↗ carries
+`data-link-marker="external"` and sr-only words from the `linkMarker` words
+group ("(another site)"), so it isn't told by its look alone. A list row's
+own `trailing` (a price, "arrow", "external") wins over the list's
+`marker`. Icon tiles: `ICON_COLOUR_SETTING` (`iconColor`) on link-list and
+its items, the card media group's `color` (icon type), and creator-header
+`verifiedColor`, all painted by `iconTileStyle` / `verifiedTickStyle`
+(`surfacePaint` with `needed: CONTROL_CONTRAST`, since an icon holds no
+words; the tick stays white from 2.5:1). An unsafe or blank colour gives no
+style, so the tile draws as before. List items also take `emoji`, drawn in
+the row's icon tile over the app's `icon` (the app gives every row one from
+its address) when there's no picture.
+Story `System/Link markers`; tests `e2e/link-marker.spec.ts`.
+
 Page states (C14, 6 Dec 2026, `src/system/page-state.ts`): a look setting
 `showWhen` `{ state, show: after|before }`, like `overlay`: the block only
 writes `data-show-when` and the page drawer leaves it out

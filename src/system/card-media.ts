@@ -63,6 +63,8 @@ export type CardMedia = {
   alt?: string;
   /** An emoji or mark, as "📦", for an icon with no logo picture. */
   icon?: string;
+  /** The icon's tile in its own colour, as "#ffd9c2" (see iconTileStyle). */
+  color?: string;
   /** Up to three pictures, for a stack or fan. */
   covers?: CardMediaPicture[];
   /** Whose photo: their initials show when there's no picture. */
@@ -83,6 +85,8 @@ export type ShownCardMedia = {
   src: ImageSrc | null;
   alt: string;
   icon: string;
+  /** The icon tile's own colour, when one is set. */
+  color?: string;
   /** At most three, each with its place in the creator's list. */
   covers: (CardMediaPicture & { index: number })[];
   name: string;
@@ -142,6 +146,9 @@ export function cleanCardMedia(media: unknown): ShownCardMedia | null {
     src: picture(set.src),
     alt: text(set.alt),
     icon: text(set.icon).trim(),
+    ...(typeof set.color === 'string' && filled(set.color)
+      ? { color: set.color }
+      : {}),
     covers,
     name: text(set.name),
     live: set.live === true,

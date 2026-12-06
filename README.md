@@ -492,7 +492,13 @@ time as an argument, never the clock, so it can be tested anywhere.
 
 Behaviour is set the same way. Links take `newTab` (`auto` opens other
 sites in a new tab), `sponsored` and `nofollow`, and an unsafe address
-(`javascript:` and the like) shows its words without a link. Words a block
+(`javascript:` and the like) shows its words without a link. A link list,
+link card or featured link takes `marker` for its far end: a round arrow,
+↗ for another site (read out as "(another site)"), `auto` for one or the
+other by the address, or `none`. Icon tiles take their own colour
+(`iconColor` on a link list and its links, `color` in a card's icon media),
+and the profile's tick takes `verifiedColor`; the icon and tick stay
+readable on it. Words a block
 shows take a `labels` prop, over the page's language (see "The page's
 language"). Forms take
 `status` (`idle`, `sending`, `sent`, `error`) from the app: the button spins

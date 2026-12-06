@@ -8,6 +8,7 @@ import type {
   ShownCardMedia,
 } from '../system/card-media';
 import { cn } from '../system/cn';
+import { iconTileStyle } from '../system/link-marker';
 import { editable, editPath } from '../system/edit';
 import { usePageWords } from '../system/page-words';
 import { cleanStatus } from '../system/status';
@@ -128,6 +129,7 @@ export function CardMediaView({
     return (
       <span
         data-card-media-icon=""
+        style={iconTileStyle(media.color)}
         className={cn(
           'rounded-block-inner flex flex-none items-center justify-center leading-none',
           'bg-[color-mix(in_oklab,var(--site-accent)_16%,var(--site-surface))]',

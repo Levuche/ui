@@ -42,6 +42,7 @@ import {
 } from './card-media';
 import { CARD_PRICE_SIZES } from './card-price';
 import { LINK_OPENS } from './overlay';
+import { LINK_MARKERS } from './link-marker';
 import { STATE_NAME_MAX, STATE_SHOWS } from './page-state';
 import { BADGE_PLACES, BADGE_STYLES, MAX_BADGE_TILT } from './badge';
 import { PLACE_ANCHORS, PLACE_OVERLAPS } from './placement';
@@ -1873,6 +1874,13 @@ export const CARD_MEDIA_SETTING = {
       when: { field: 'type', is: ['icon'] },
     },
     {
+      name: 'color',
+      label: 'Tile colour',
+      type: 'colour',
+      help: 'The icon’s tile in its own colour, as a brand colour. Left empty, a tint of the accent.',
+      when: { field: 'type', is: ['icon'] },
+    },
+    {
       name: 'covers',
       label: 'Pictures',
       type: 'list',
@@ -1942,6 +1950,38 @@ export const CARD_MEDIA_SETTING = {
       control: 'segments',
     },
   ],
+} as const satisfies SettingField;
+
+/**
+ * What a link shows at its far end (C16, see link-marker.ts): a round arrow,
+ * ↗ for another site, either by its address, or nothing. Left unset, the
+ * block's usual end.
+ */
+export const LINK_MARKER_SETTING = {
+  name: 'marker',
+  label: 'At the end',
+  type: 'choice',
+  options: LINK_MARKERS,
+  optionLabels: {
+    arrow: 'A round arrow',
+    external: '↗ Another site',
+    auto: '↗ for other sites, else an arrow',
+    none: 'Nothing',
+  },
+  help: '↗ is read out as "another site", so it isn’t told by its look alone.',
+  icon: 'link',
+} as const satisfies SettingField;
+
+/**
+ * The colour of the small tile a link's icon sits in (C16, see
+ * iconTileStyle in link-marker.ts). Left empty, the tile's usual colour.
+ */
+export const ICON_COLOUR_SETTING = {
+  name: 'iconColor',
+  label: 'Icon tile colour',
+  type: 'colour',
+  help: 'The small tile behind an icon or emoji, as a brand colour. The icon stays readable on it.',
+  panel: 'style',
 } as const satisfies SettingField;
 
 /** What a selling block sells, and the words it shows when it can't. */

@@ -8,6 +8,17 @@ change when it moves to that version.
 
 ### Added
 
+- Icons and markers (C16): a choice of what a link shows at its far end
+  (`marker`: a round arrow, ↗ for another site, ↗ or the arrow by the
+  address, or nothing) on link-list, link-card and featured-link, with ↗
+  read out as "(another site)" in the page's language; an icon tile colour
+  (`iconColor`) on link-list and each of its links, with an emoji per link
+  (`emoji`); a tile colour (`color`) in the card media group's icon; and a
+  verified tick colour (`verifiedColor`) on creator-header. Icons and the
+  tick stay readable at 3:1 on their colour. Shared settings
+  `LINK_MARKER_SETTING` and `ICON_COLOUR_SETTING`, helpers `linkMarker`,
+  `iconTileStyle` and `verifiedTickStyle`, molecule `LinkMarkerView`,
+  icon `ExternalIcon`. Left unset, every section draws as before.
 - Words set apart anywhere (C15): the profile tagline's "Words to set
   apart" (`highlight`) on section headings, card titles and text sections:
   section-heading, action, featured link, link, booking, membership,
