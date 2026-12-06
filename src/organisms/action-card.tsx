@@ -1,3 +1,4 @@
+import { TitleWords } from '../molecules/highlighted-text';
 import type { ReactNode } from 'react';
 import { Block, type BlockRootProps } from '../atoms/block';
 import { ArrowRightIcon } from '../atoms/icons';
@@ -32,6 +33,7 @@ export type ActionCardMedia = CardMedia;
  */
 export function ActionCard({
   title,
+  highlight,
   detail,
   buttonLabel,
   href,
@@ -54,6 +56,8 @@ export function ActionCard({
   LinkBehavior &
   SellProps & {
     title: string;
+    /** Words of the title to set apart (see HIGHLIGHT_SETTING). */
+    highlight?: string;
     detail?: ReactNode;
     /** The words on the bar, such as "Book a call". */
     buttonLabel: ReactNode;
@@ -85,7 +89,7 @@ export function ActionCard({
         {...editable('title')}
         className="text-block-title m-0 font-bold"
       >
-        {title}
+        <TitleWords text={title} highlight={highlight} />
       </Heading>
       {filled(detail) ? (
         <p

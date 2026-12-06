@@ -8,6 +8,17 @@ change when it moves to that version.
 
 ### Added
 
+- Words set apart anywhere (C15): the profile tagline's "Words to set
+  apart" (`highlight`) on section headings, card titles and text sections:
+  section-heading, action, featured link, link, booking, membership,
+  course, event, lead magnet, newsletter, collection, form and contact form
+  cards (their title), and text-block (its text). The words show in
+  italics in the display font, in the title's own colour, and match with or
+  without their `*` marks; `**bold**` and `*italic*` in a title are read
+  once words are set. One shared setting, `HIGHLIGHT_SETTING`
+  (`TEXT_HIGHLIGHT_SETTING` for text), drawn by `<TitleWords>` and
+  `RichText`'s new `highlight`; also `markRichBlocks`, `inlineWords` and the
+  `Marked*` types. Left empty, every section draws exactly as before.
 - Page states (C14): every section's look takes `showWhen` ("Show after a
   visitor action"): a state's name and whether the section shows only once
   it's on or only until it is, as a thank-you after a form. A same-site

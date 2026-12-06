@@ -2108,3 +2108,23 @@ export const CONSENT_LABELS_SETTING = {
   from: 'CONSENT_LABELS',
   help: 'Shown to visitors who haven’t agreed to the other site yet.',
 } as const satisfies SettingField;
+
+/**
+ * Words to set apart in a section's heading or a card's title (C15 of the
+ * Gui Paulino clone test, 6 Dec 2026): the same setting as the profile
+ * tagline's, shared by every section that takes it, drawn by `TitleWords`
+ * (see highlight.ts). Left empty, the title draws exactly as before.
+ */
+export const HIGHLIGHT_SETTING = {
+  name: 'highlight',
+  label: 'Words to set apart',
+  type: 'text',
+  maxLength: TEXT_LIMITS.title,
+  help: 'Words from the title, shown in italics in the display font, with or without their * marks. **bold** and *italic* in the title then work too.',
+} as const satisfies SettingField;
+
+/** Words to set apart in a text section's words (see HIGHLIGHT_SETTING). */
+export const TEXT_HIGHLIGHT_SETTING = {
+  ...HIGHLIGHT_SETTING,
+  help: 'Words from the text, shown in italics in the display font, with or without their * marks. The first place they appear on one line is set apart.',
+} as const satisfies SettingField;

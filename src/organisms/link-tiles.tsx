@@ -1,3 +1,4 @@
+import { TitleWords } from '../molecules/highlighted-text';
 import type { ReactNode } from 'react';
 import { Block, type BlockRootProps } from '../atoms/block';
 import { AppIcon, PlayIcon } from '../atoms/icons';
@@ -52,6 +53,7 @@ const TILE_EDIT = {
 export function LinkCard({
   href,
   title,
+  highlight,
   detail,
   image,
   imageAlt = '',
@@ -71,6 +73,8 @@ export function LinkCard({
   LinkBehavior & {
     href: string;
     title: string;
+    /** Words of the title to set apart (see HIGHLIGHT_SETTING). */
+    highlight?: string;
     /** A second line, such as the site's own description. */
     detail?: ReactNode;
     /** The site's preview picture. */
@@ -128,7 +132,9 @@ export function LinkCard({
           }
         : {})}
     >
-      <span {...editable('title')}>{title}</span>
+      <span {...editable('title')}>
+        <TitleWords text={title} highlight={highlight} />
+      </span>
     </LinkTile>
   );
   return (

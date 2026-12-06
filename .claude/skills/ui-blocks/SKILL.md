@@ -82,11 +82,13 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
    `### `) are read only with `{ headings: true }`, which only `PolicyPage`
    uses, so `##` typed in a bio stays as typed. A policy's date is read in
    UTC (`policyDate`) so the server and the browser draw the same day.
-   Short text that takes "Words to set apart" (the profile tagline; later
-   headings and card titles) is drawn with `HighlightedText`
-   (`system/highlight.ts`): `**bold**` and `*italic*` are read, links are
-   not, and the words match the text's plain words, with or without marks.
-   Text with no marks draws as the plain string, so pages stay the same.
+   Short text that takes "Words to set apart" (the profile tagline) is
+   drawn with `HighlightedText` (`system/highlight.ts`): `**bold**` and
+   `*italic*` are read, links are not, and the words match the text's plain
+   words, with or without marks. Text with no marks draws as the plain
+   string, so pages stay the same. Headings and card titles (C15) use
+   `TitleWords` instead, which reads marks only once `highlight` is set
+   (see "Highlighted words" below).
    `plainWords` gives the same text without marks for anything that can't
    draw them (a shared link's description).
 5. `'use client'` only for state or effects. Client blocks that load
@@ -150,6 +152,28 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
     `stories/<Block>.stories.tsx` with a play function and the sample page,
     `e2e/blocks.spec.ts`, its labels group in `e2e/words.spec.ts`, README
     "What's in it", CHANGELOG under Unreleased.
+
+Highlighted words (C15, 6 Dec 2026): the tagline's `highlight` ("Words to
+set apart") as one shared block setting, `HIGHLIGHT_SETTING`, spread after
+`title` in section-heading and the cards (action, featured link, link,
+booking, membership, course, event, lead magnet, newsletter, collection,
+form and contact form), and `TEXT_HIGHLIGHT_SETTING` after text-block's
+`text`. A title is drawn with `<TitleWords text={title} highlight={highlight} />`
+inside its edit-marked element: with no `highlight` it's the string as
+typed (marks not read, so a title with `*` keeps its HTML byte for byte);
+with one it's `HighlightedText` with `text-inherit`, so the words keep the
+title's colour (light ink on an accent card, a heading's `titleColor`). A
+text block passes `highlight` to `RichText`, which runs
+`markRichBlocks`: the first line (paragraph line, list item, heading) whose
+plain words hold them gets a `mark` node, wholly-inside siblings grouped in
+one mark, a partly-inside bold or link opened rather than cut. Words split
+over two lines set nothing apart. Samples: `NAMED.highlight` is `Sample`
+(in every "Sample title 1"); creator-header and text-block have their own in
+`BLOCK_SAMPLES`. edit.spec's `NOT_IN_PLACE` lists every block's
+`highlight`, typed with its title. To give another section it, spread the
+setting after its title, take `highlight?: string`, draw the title with
+`TitleWords` and add its id to the list in `e2e/highlight.spec.ts`. Story
+`System/Highlighted words`.
 
 Page states (C14, 6 Dec 2026, `src/system/page-state.ts`): a look setting
 `showWhen` `{ state, show: after|before }`, like `overlay`: the block only

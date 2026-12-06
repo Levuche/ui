@@ -1,3 +1,4 @@
+import { TitleWords } from '../molecules/highlighted-text';
 import type { FormEventHandler, ReactNode } from 'react';
 import { Block, type BlockRootProps } from '../atoms/block';
 import type { SiteButtonVariant } from '../atoms/button';
@@ -39,6 +40,7 @@ import { filled } from '../system/filled';
  */
 export function BookingCard({
   title,
+  highlight,
   detail,
   duration,
   price,
@@ -62,6 +64,8 @@ export function BookingCard({
   LinkBehavior &
   SellProps & {
     title: string;
+    /** Words of the title to set apart (see HIGHLIGHT_SETTING). */
+    highlight?: string;
     detail?: ReactNode;
     /** As "30 min". */
     duration: string;
@@ -85,7 +89,7 @@ export function BookingCard({
   const shownMedia = cleanCardMedia(media);
   const head = (
     <ItemHead
-      title={title}
+      title={<TitleWords text={title} highlight={highlight} />}
       detail={detail}
       image={shownMedia ? undefined : image}
       headingAs={headingAs}
@@ -144,6 +148,8 @@ type MembershipCardProps = BlockRootProps &
     /** With `was`, what the visitor saves ("Save {amount}"); null hides it. */
     saveLabel?: string | null;
     title: string;
+    /** Words of the title to set apart (see HIGHLIGHT_SETTING). */
+    highlight?: string;
     price: string;
     /** The price before a discount. */
     was?: string;
@@ -202,6 +208,7 @@ export function MembershipCard(props: MembershipCardProps) {
  */
 export function MembershipTier({
   title,
+  highlight,
   price,
   was,
   period: periodProp,
@@ -238,7 +245,7 @@ export function MembershipTier({
           {...editable(edit.title)}
           className="text-block-title m-0 font-bold"
         >
-          {title}
+          <TitleWords text={title} highlight={highlight} />
         </Heading>
         {featured && featuredLabel ? (
           <Badge {...editable(edit.featuredLabel)} tone="solid">
@@ -330,6 +337,7 @@ export const LEAD_MAGNET_LABELS: LeadMagnetLabels = {
  */
 export function LeadMagnet({
   title,
+  highlight,
   detail,
   image,
   buttonLabel: buttonLabelProp,
@@ -343,6 +351,8 @@ export function LeadMagnet({
   ...root
 }: BlockRootProps & {
   title: string;
+  /** Words of the title to set apart (see HIGHLIGHT_SETTING). */
+  highlight?: string;
   detail?: ReactNode;
   image?: ImageSrc | null;
   /** A free item to claim with the address. */
@@ -362,7 +372,7 @@ export function LeadMagnet({
   return (
     <Block as="article" name="lead-magnet" {...root}>
       <ItemHead
-        title={title}
+        title={<TitleWords text={title} highlight={highlight} />}
         detail={detail}
         eyebrow={free}
         image={image}

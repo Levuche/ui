@@ -29,6 +29,9 @@ const BLOCK_SAMPLES: Record<string, Record<string, unknown>> = {
     ],
   },
   'event-card': { soldOut: false },
+  // Words of each block's own sample text, so they're set apart.
+  'creator-header': { highlight: 'tagline' },
+  'text-block': { highlight: 'second sentence' },
   'message-card': { channel: 'email', to: 'hello@example.com' },
   'youtube-video': { video: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' },
   'spotify-embed': {
@@ -81,8 +84,8 @@ const NAMED: Record<string, unknown> = {
   timeZone: 'Asia/Kolkata',
   visitorTimeZone: 'America/New_York',
   currency: 'EUR',
-  // A word of the sample tagline, "Sample tagline 1".
-  highlight: 'tagline',
+  // A word of every sample title, as "Sample title 1".
+  highlight: 'Sample',
   price: '$10',
   was: '$20',
   yearlyPrice: '$100',

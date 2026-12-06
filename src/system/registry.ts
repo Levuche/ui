@@ -40,6 +40,8 @@ import {
   CARD_ACTIONS_SETTINGS,
   CARD_MEDIA_SETTING,
   CARD_PRICE_SETTING,
+  HIGHLIGHT_SETTING,
+  TEXT_HIGHLIGHT_SETTING,
   LINK_BEHAVIOR_SETTINGS,
   LIVE_APP_ONLY,
   LOOK_SETTINGS,
@@ -621,6 +623,7 @@ export const BLOCKS = [
         maxLength: TEXT_LIMITS.title,
         required: true,
       },
+      HIGHLIGHT_SETTING,
       {
         name: 'detail',
         label: 'Line under the title',
@@ -689,6 +692,7 @@ export const BLOCKS = [
         maxLength: TEXT_LIMITS.title,
         required: true,
       },
+      HIGHLIGHT_SETTING,
       {
         name: 'detail',
         label: 'Line under the title',
@@ -753,6 +757,7 @@ export const BLOCKS = [
         maxLength: TEXT_LIMITS.title,
         required: true,
       },
+      HIGHLIGHT_SETTING,
       {
         name: 'detail',
         label: 'Line under the title',
@@ -1312,6 +1317,7 @@ export const BLOCKS = [
         type: 'text',
         maxLength: TEXT_LIMITS.title,
       },
+      HIGHLIGHT_SETTING,
       {
         name: 'detail',
         label: 'Line under the title',
@@ -1726,6 +1732,7 @@ export const BLOCKS = [
         maxLength: TEXT_LIMITS.title,
         required: true,
       },
+      HIGHLIGHT_SETTING,
       {
         name: 'detail',
         label: 'Line under the title',
@@ -1801,6 +1808,7 @@ export const BLOCKS = [
         maxLength: TEXT_LIMITS.title,
         required: true,
       },
+      HIGHLIGHT_SETTING,
       {
         name: 'price',
         label: 'Price',
@@ -1900,6 +1908,7 @@ export const BLOCKS = [
         maxLength: TEXT_LIMITS.title,
         required: true,
       },
+      HIGHLIGHT_SETTING,
       {
         name: 'detail',
         label: 'Line under the title',
@@ -2421,6 +2430,7 @@ export const BLOCKS = [
         maxLength: TEXT_LIMITS.title,
         required: true,
       },
+      HIGHLIGHT_SETTING,
       {
         name: 'detail',
         label: 'Line under the title',
@@ -3217,6 +3227,7 @@ export const BLOCKS = [
         type: 'text',
         maxLength: TEXT_LIMITS.title,
       },
+      HIGHLIGHT_SETTING,
       {
         name: 'detail',
         label: 'Line under the title',
@@ -3284,6 +3295,7 @@ export const BLOCKS = [
         type: 'text',
         maxLength: TEXT_LIMITS.title,
       },
+      HIGHLIGHT_SETTING,
       {
         name: 'detail',
         label: 'Line under the title',
@@ -3812,6 +3824,7 @@ export const BLOCKS = [
         maxLength: TEXT_LIMITS.title,
         required: true,
       },
+      HIGHLIGHT_SETTING,
       {
         name: 'detail',
         label: 'Line under the heading',
@@ -3888,6 +3901,7 @@ export const BLOCKS = [
         required: true,
         help: '**bold**, *italic*, [words](https://…) for a link, and lines starting with - or 1. for a list. Leave an empty line between paragraphs.',
       },
+      TEXT_HIGHLIGHT_SETTING,
       CARD_MEDIA_SETTING,
       CARD_PRICE_SETTING,
       ...CARD_ACTIONS_SETTINGS,
@@ -4307,6 +4321,7 @@ export const BLOCKS = [
         maxLength: TEXT_LIMITS.title,
         required: true,
       },
+      HIGHLIGHT_SETTING,
       {
         name: 'detail',
         label: 'Line under the title',
@@ -6469,6 +6484,7 @@ export const BLOCKS = [
         type: 'text',
         maxLength: TEXT_LIMITS.title,
       },
+      HIGHLIGHT_SETTING,
       { name: 'start', label: 'Starts', type: 'dateTime' },
       {
         name: 'end',

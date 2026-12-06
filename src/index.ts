@@ -532,6 +532,8 @@ export {
   CARD_ACTIONS_SETTINGS,
   CARD_MEDIA_SETTING,
   CARD_PRICE_SETTING,
+  HIGHLIGHT_SETTING,
+  TEXT_HIGHLIGHT_SETTING,
   LINK_BEHAVIOR_SETTINGS,
   LIST_VALUE_TYPES,
   LIVE_APP_ONLY,
@@ -718,12 +720,21 @@ export {
   type DaysLeftLabels,
 } from './molecules/days-left';
 export { RichText } from './molecules/rich-text';
-export { HIGHLIGHT_CLASS, HighlightedText } from './molecules/highlighted-text';
+export {
+  HIGHLIGHT_CLASS,
+  HighlightedText,
+  TitleWords,
+} from './molecules/highlighted-text';
 export {
   highlightRuns,
+  inlineWords,
   isPlainRuns,
+  markRichBlocks,
   plainWords,
   type HighlightRun,
+  type MarkedBlock,
+  type MarkedInline,
+  type MarkedLine,
 } from './system/highlight';
 export { HiddenText, MessageComposer } from './molecules/message-composer';
 export {

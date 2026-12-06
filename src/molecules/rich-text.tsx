@@ -3,27 +3,41 @@ import { SiteLink } from '../atoms/link';
 import { SiteHeading } from '../atoms/text';
 import { cn } from '../system/cn';
 import type { EditMarks } from '../system/edit';
-import { isSafeHref } from '../system/href';
 import {
-  anchorId,
-  parseRichText,
-  type RichInline,
-  type RichLine,
-} from '../system/rich-text';
+  inlineWords,
+  markRichBlocks,
+  type MarkedInline,
+  type MarkedLine,
+} from '../system/highlight';
+import { isSafeHref } from '../system/href';
+import { anchorId, parseRichText } from '../system/rich-text';
+import { HIGHLIGHT_CLASS } from './highlighted-text';
 
-function inline(nodes: RichInline[]): ReactNode[] {
+function inline(nodes: MarkedInline[], inMark = false): ReactNode[] {
   return nodes.map((node, i) => {
     switch (node.type) {
       case 'text':
         return <Fragment key={i}>{node.text}</Fragment>;
       case 'strong':
-        return <strong key={i}>{inline(node.children)}</strong>;
+        return <strong key={i}>{inline(node.children, inMark)}</strong>;
       case 'em':
-        return <em key={i}>{inline(node.children)}</em>;
+        // Words set apart are in italics already.
+        return inMark ? (
+          <Fragment key={i}>{inline(node.children, inMark)}</Fragment>
+        ) : (
+          <em key={i}>{inline(node.children)}</em>
+        );
+      case 'mark':
+        // The words set apart (C15), as the tagline's but in the text's colour.
+        return (
+          <em key={i} className={cn(HIGHLIGHT_CLASS, 'text-inherit')}>
+            {inline(node.children, true)}
+          </em>
+        );
       case 'link':
         // An address that isn't safe shows its words, not a link.
         if (!isSafeHref(node.href)) {
-          return <Fragment key={i}>{inline(node.children)}</Fragment>;
+          return <Fragment key={i}>{inline(node.children, inMark)}</Fragment>;
         }
         return (
           <SiteLink
@@ -31,7 +45,7 @@ function inline(nodes: RichInline[]): ReactNode[] {
             href={node.href}
             className="text-site-link font-semibold underline underline-offset-2"
           >
-            {inline(node.children)}
+            {inline(node.children, inMark)}
           </SiteLink>
         );
     }
@@ -39,15 +53,9 @@ function inline(nodes: RichInline[]): ReactNode[] {
 }
 
 /** A line's plain words, for a heading's id. */
-function lineWords(nodes: RichInline[]): string {
-  return nodes
-    .map((node) =>
-      node.type === 'text' ? node.text : lineWords(node.children)
-    )
-    .join('');
-}
+const lineWords = inlineWords;
 
-function lines(rows: RichLine[]): ReactNode[] {
+function lines(rows: MarkedLine[]): ReactNode[] {
   return rows.map((row, i) => (
     <Fragment key={i}>
       {i > 0 ? <br /> : null}
@@ -68,6 +76,7 @@ export function RichText({
   marks,
   headings = false,
   maxLength,
+  highlight,
 }: {
   text: string | null | undefined;
   /** `inside` keeps bullets with centred or end-aligned text. */
@@ -82,11 +91,19 @@ export function RichText({
   headings?: boolean;
   /** The most text read (see parseRichText). */
   maxLength?: number;
+  /**
+   * Words to set apart where they first appear on one line (C15, see
+   * markRichBlocks). Left out, the text draws exactly as before.
+   */
+  highlight?: string | null;
 }) {
-  const blocks = parseRichText(text, { headings, maxLength });
+  const blocks = markRichBlocks(
+    parseRichText(text, { headings, maxLength }),
+    highlight
+  );
   // Two headings with the same words get -2, -3… so each id stays unique.
   const ids = new Map<string, number>();
-  const headingId = (line: RichLine) => {
+  const headingId = (line: MarkedLine) => {
     const base = anchorId(lineWords(line));
     if (!base) return undefined;
     const seen = (ids.get(base) ?? 0) + 1;
