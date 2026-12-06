@@ -4,6 +4,7 @@ import { cn } from './cn';
 import { safeLanguage, type PageWordsInput } from './language';
 import { PageProvider, type PageSettings } from './page-context';
 import { rememberPage } from './page-words';
+import { sizingAttributes, sizingStyle, type SiteSizing } from './sizing';
 import {
   fontFaceCss,
   isSafeFont,
@@ -94,8 +95,12 @@ export type SiteScheme = (typeof SITE_SCHEMES)[number];
  * A creator's theme, as chosen in the page editor: light, dark or the
  * visitor's device, their own colours, corner and button shapes, and font.
  * Saved with the page and passed to <CreatorTheme>.
+ *
+ * It also takes the page's sizing (C18, SiteSizing in sizing.ts): `width`,
+ * `sectionGap`, and `radius` and `buttonRadius`, which replace `corners` and
+ * `buttonShape` with an exact roundness when set.
  */
-export type SiteTheme = {
+export type SiteTheme = SiteSizing & {
   scheme?: SiteScheme;
   /**
    * The page's colours. With scheme `auto`, these are the light version's,
@@ -318,6 +323,8 @@ export function siteThemeStyle(theme: SiteTheme = {}): CSSProperties {
   if (theme.buttonShape && BUTTON_SHAPES[theme.buttonShape]) {
     style['--site-button-radius'] = BUTTON_SHAPES[theme.buttonShape];
   }
+  // Width, gap, and an exact roundness that wins over the shapes above.
+  Object.assign(style, sizingStyle(theme));
   if (theme.font && isSafeFont(theme.font)) {
     style['--site-font'] = theme.font;
   }
@@ -332,9 +339,9 @@ export function siteThemeStyle(theme: SiteTheme = {}): CSSProperties {
 }
 
 /**
- * The data attributes for a theme's card style, hover, entrance and page
- * background,
- * which tokens.css turns into styles. Unknown values are dropped, so the
+ * The data attributes for a theme's card style, hover, entrance, page
+ * background, content width and section gap, which tokens.css turns into
+ * styles. Unknown values are dropped, so the
  * defaults apply.
  */
 export function siteThemeAttributes(theme: SiteTheme = {}) {
@@ -350,6 +357,7 @@ export function siteThemeAttributes(theme: SiteTheme = {}) {
       : {}),
     ...(hover && hover !== 'lift' ? { 'data-hover': hover } : {}),
     ...(entrance && entrance !== 'none' ? { 'data-entrance': entrance } : {}),
+    ...sizingAttributes(theme),
     'data-page-background': page['data-page-background'],
     'data-page-pattern': page['data-page-pattern'],
     'data-page-background-move': page['data-page-background-move'],
@@ -358,7 +366,7 @@ export function siteThemeAttributes(theme: SiteTheme = {}) {
 
 /**
  * Applies a creator's theme to everything inside: the scheme (light, dark,
- * or the visitor's device for `auto`) and any colours, shapes, card style, hover, entrance, font and page background they
+ * or the visitor's device for `auto`) and any colours, shapes, card style, hover, entrance, font, sizing and page background they
  * chose. Every page
  * block reads only these --site-* variables and data attributes.
  *

@@ -224,3 +224,54 @@ export function EntranceDemo({ theme }: { theme: SiteTheme }) {
     </>
   );
 }
+
+/**
+ * Sizing (C18) for the tests: the reference page's narrow column (488 px,
+ * 12 px between sections, 22 px corners, 10 px buttons), the same sections
+ * with no sizing, and a grid page 640 px wide with 32 px between its blocks.
+ */
+export function SizingDemo({ theme }: { theme: SiteTheme }) {
+  const sections = ['See my portfolio', 'Book a free call'];
+  const column = (sized: boolean) => (
+    <CreatorTheme
+      data-testid={sized ? 'sizing-column' : 'sizing-plain'}
+      theme={
+        sized
+          ? {
+              ...theme,
+              width: 488,
+              sectionGap: 12,
+              radius: 22,
+              buttonRadius: 10,
+            }
+          : theme
+      }
+    >
+      <SitePage>
+        {sections.map((title) => (
+          <div key={title}>
+            <LinkCard href="https://example.com" title={title} tone="accent" />
+          </div>
+        ))}
+      </SitePage>
+    </CreatorTheme>
+  );
+  return (
+    <>
+      {column(true)}
+      {column(false)}
+      <CreatorTheme
+        data-testid="sizing-grid"
+        theme={{ ...theme, width: 640, sectionGap: 32 }}
+      >
+        <SiteGrid
+          blocks={['One', 'Two', 'Three'].map((word) => ({
+            id: `sizing-${word}`,
+            kind: 'card' as const,
+            children: <TextBlock text={`${word}: 32 px apart.`} />,
+          }))}
+        />
+      </CreatorTheme>
+    </>
+  );
+}

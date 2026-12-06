@@ -308,6 +308,24 @@ serves the files and sets `font-src`. `SITE_FONTS` are device font stacks
 them in step. Story `System/Typography`, tests e2e/typography.spec.ts and
 the gallery's "type" group.
 
+Sizing (C18, 6 Dec 2026, `src/system/sizing.ts`): `SiteTheme` takes
+`width`, `sectionGap`, `radius` and `buttonRadius`, each a number of px
+(`SiteSizing`), cleaned by `cleanSizing` (out of range brought to the
+nearest end, non-numbers dropped). `radius`/`buttonRadius` write
+`--site-radius`/`--site-button-radius` after the shapes, so they win; a
+block's own `radius` look still wins over both. Width and gap are written
+in rem (`pxToRem`, 16 px to the rem) as `--site-page-width` /
+`--site-section-gap`, and only turned on by `data-page-width` /
+`data-section-gap` on the theme root, so a theme without them writes no new
+byte. tokens.css then sets `--levuche-site` and `--levuche-site-wide` to the
+width (Tailwind's `max-w-site` reads the variable, not a value), and
+replaces `SitePage`'s gap and `SiteGrid`'s `gap-x-4` / `mb-4` / `-mb-4`
+(the inner grid is `data-site-grid`) unlayered, so they beat the gap
+classes. `SiteGrid`'s width is `max-w-[var(--site-page-width,72rem)]`, the
+same 72rem when unset. A narrow width puts a grid in its phone layout,
+since its screens come from its own width. Story `System/Sizing`, tests
+e2e/sizing.spec.ts and the gallery's "sizing" group.
+
 Card surface (`BlockLook.surface`, `src/system/surface.ts`, C1 of the Gui
 Paulino clone test, 5 Dec 2026): one shared group on every block, not a
 field per block: `fill` (solid, gradient, soft, outline, glass), `color`,

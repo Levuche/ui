@@ -7,6 +7,9 @@ import { cn } from '../system/cn';
  * read comfortably without stretching across a big screen. `wide` (768 px)
  * suits a page of grids. `gap` is the space between blocks.
  *
+ * A theme's own width and section gap (SiteTheme.width and sectionGap, C18)
+ * win over `width` and `gap`, so a creator's sizing holds on every page.
+ *
  * Each child is one of the page's sections, which the theme's entrance
  * (SiteTheme.entrance) brings in, so give it one child per section.
  */

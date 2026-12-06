@@ -56,6 +56,30 @@
   --text-4xl: 2.625rem;
   --text-5xl: 3.25rem;
 }
+/*
+ * Sizing (C18, SiteTheme.width and sectionGap, see sizing.ts). The theme
+ * writes --site-page-width and --site-section-gap in rem and turns each on
+ * with a data attribute, so a theme without them changes nothing. The width
+ * replaces both page columns (max-w-site and max-w-site-wide) and the grid's
+ * own; the gap replaces the space SitePage and SiteGrid put between sections.
+ * Unlayered, so they win over the gap and width classes a page was given.
+ * Corners need nothing here: the theme writes --site-radius and
+ * --site-button-radius itself.
+ */
+[data-site][data-page-width] {
+  --levuche-site: var(--site-page-width);
+  --levuche-site-wide: var(--site-page-width);
+}
+[data-site][data-section-gap] [data-site-page] {
+  gap: var(--site-section-gap);
+}
+[data-site][data-section-gap] [data-site-grid] {
+  column-gap: var(--site-section-gap);
+  margin-bottom: calc(-1 * var(--site-section-gap));
+}
+[data-site][data-section-gap] [data-grid-block] {
+  margin-bottom: var(--site-section-gap);
+}
 [data-site='light'] {
   --site-bg: #ffffff;
   --site-surface: #fff4ec;
