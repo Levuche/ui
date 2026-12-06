@@ -138,6 +138,21 @@ export type SiteTheme = SiteSizing & {
    * the header's tagline. Left out, they use `font`.
    */
   displayFont?: string;
+  /**
+   * The font for words set apart (the tagline's and any title's or text's
+   * `highlight`) on its own, apart from headings (gap 4 of the Gui Paulino
+   * rebuild, 6 Dec 2026), as a CSS font-family list. Left out, they use
+   * `displayFont`, then `font`, as before.
+   */
+  highlightFont?: string;
+  /**
+   * The colour of words set apart, as a plain colour (isSafeColor), on the
+   * page and in plain sections (gap 5). Cards with their own fill or a
+   * coloured tone keep their own words' colour unless the section sets its
+   * own (BlockLook `highlightColor`). highlightColorIssue checks it reads.
+   * Left out, words set apart are in the text's colour, as before.
+   */
+  highlightColor?: string;
   /** How cards look; see SiteCardStyle. */
   cards?: SiteCardStyle;
   /** What links do under the pointer; see SiteHover. */
@@ -340,6 +355,12 @@ export function siteThemeStyle(theme: SiteTheme = {}): CSSProperties {
   }
   if (theme.displayFont && isSafeFont(theme.displayFont)) {
     style['--site-display-font'] = theme.displayFont;
+  }
+  if (theme.highlightFont && isSafeFont(theme.highlightFont)) {
+    style['--site-highlight-font'] = theme.highlightFont;
+  }
+  if (theme.highlightColor && isSafeColor(theme.highlightColor)) {
+    style['--site-highlight-color'] = theme.highlightColor;
   }
   Object.assign(style, pageBackgroundProps(theme.background).style);
   return style as CSSProperties;

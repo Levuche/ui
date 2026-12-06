@@ -11,7 +11,7 @@ import {
 } from '../system/highlight';
 import { isSafeHref } from '../system/href';
 import { anchorId, parseRichText } from '../system/rich-text';
-import { HIGHLIGHT_CLASS } from './highlighted-text';
+import { HIGHLIGHT_CLASS, HIGHLIGHT_IN_TEXT_CLASS } from './highlighted-text';
 
 function inline(nodes: MarkedInline[], inMark = false): ReactNode[] {
   return nodes.map((node, i) => {
@@ -27,10 +27,12 @@ function inline(nodes: MarkedInline[], inMark = false): ReactNode[] {
         ) : (
           <em key={i}>{inline(node.children)}</em>
         );
+      case 'del':
+        return <s key={i}>{inline(node.children, inMark)}</s>;
       case 'mark':
         // The words set apart (C15), as the tagline's but in the text's colour.
         return (
-          <em key={i} className={cn(HIGHLIGHT_CLASS, 'text-inherit')}>
+          <em key={i} className={cn(HIGHLIGHT_CLASS, HIGHLIGHT_IN_TEXT_CLASS)}>
             {inline(node.children, true)}
           </em>
         );

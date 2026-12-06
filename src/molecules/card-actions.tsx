@@ -35,6 +35,8 @@ export function CardActions({
           opens={action.opens}
           variant={action.style}
           size="sm"
+          fullWidth={action.width === 'full'}
+          arrow={action.arrow === true}
           action={action === shown[0] ? 'card_button' : 'card_button_2'}
           data-card-action={action === shown[0] ? 'main' : 'second'}
           {...editable(editPath(edit, action.index, 'href'), 'link')}

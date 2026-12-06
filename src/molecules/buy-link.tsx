@@ -39,6 +39,7 @@ export function BuyLink({
   variant,
   size,
   fullWidth = true,
+  arrow = false,
   waiting = false,
   className,
   edit = {},
@@ -53,6 +54,8 @@ export function BuyLink({
   variant?: SiteButtonVariant;
   size?: SiteButtonSize;
   fullWidth?: boolean;
+  /** Ends the live link with an arrow (see ButtonLook). */
+  arrow?: boolean;
   /** The visitor has to choose first: the words show as a hint. */
   waiting?: boolean;
   className?: string;
@@ -116,6 +119,7 @@ export function BuyLink({
       variant={variant}
       size={size}
       fullWidth={fullWidth}
+      arrow={arrow}
       action={action}
       className={className}
     >

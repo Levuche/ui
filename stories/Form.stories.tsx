@@ -123,3 +123,48 @@ export const Sent: Story = {
     await expect(canvas.queryByRole('button', { name: 'Send' })).toBeNull();
   },
 };
+
+/**
+ * The rebuild's own form: questions in small capitals, an example in a
+ * box, a second line on an option, its own button words with an arrow and
+ * a line under the button.
+ */
+export const OwnWords: Story = {
+  args: {
+    questionStyle: 'caps',
+    buttonLabel: 'Pick a time',
+    buttonArrow: true,
+    buttonNote: 'Your answers go into the booking.',
+    fields: [
+      {
+        label: '1. Your brand',
+        placeholder: 'e.g. Chai Corner · @chaicorner',
+        key: 'brand',
+      },
+      {
+        label: '2. Who is this for?',
+        type: 'choice',
+        options: [
+          { label: 'My clients', hint: 'I run an agency or freelance' },
+          { label: 'My own brand' },
+        ],
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    // The first text box is the one only bots fill in, so find it by label.
+    const box = [
+      ...canvasElement.querySelectorAll<HTMLInputElement>('input'),
+    ].find((one) => one.labels?.[0]?.textContent?.includes('Your brand'));
+    await expect(box?.placeholder).toBe('e.g. Chai Corner · @chaicorner');
+    await expect(canvasElement.textContent).toContain(
+      'I run an agency or freelance'
+    );
+    const button = canvasElement.querySelector('button[type="submit"]')!;
+    await expect(button.textContent).toContain('Pick a time');
+    await expect(button.querySelector('[data-button-arrow]')).not.toBeNull();
+    await expect(canvasElement.textContent).toContain(
+      'Your answers go into the booking.'
+    );
+  },
+};

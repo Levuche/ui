@@ -14,6 +14,13 @@ import type { LinkBehavior } from './href';
 export const CARD_BUTTON_STYLES = ['solid', 'outline', 'soft', 'text'] as const;
 export type CardButtonStyle = (typeof CARD_BUTTON_STYLES)[number];
 
+/**
+ * How wide a card's button is: as wide as its words, or across the card
+ * (gap 1 of the Gui Paulino rebuild, 6 Dec 2026). Left out, as its words.
+ */
+export const CARD_BUTTON_WIDTHS = ['fit', 'full'] as const;
+export type CardButtonWidth = (typeof CARD_BUTTON_WIDTHS)[number];
+
 /** The most buttons a card takes: a main one and a second. */
 export const MAX_CARD_ACTIONS = 2;
 
@@ -25,6 +32,13 @@ export type CardAction = LinkBehavior & {
   href: string;
   /** Left out, the first button is filled and the second an outline. */
   style?: CardButtonStyle;
+  /** Left out, as wide as its words. */
+  width?: CardButtonWidth;
+  /**
+   * Ends the button with an arrow; across the card, the words go to the
+   * start and the arrow to the far end.
+   */
+  arrow?: boolean;
 };
 
 /** A button ready to draw, with its place in the list kept for edit marks. */

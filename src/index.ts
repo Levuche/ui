@@ -88,6 +88,7 @@ export {
   fixContrast,
   fixPageBackground,
   nameColorIssue,
+  highlightColorIssue,
   pageBackgroundIssues,
   surfacePaint,
   SURFACE_INK_COLORS,
@@ -274,10 +275,12 @@ export {
 } from './system/placement';
 export {
   CARD_BUTTON_STYLES,
+  CARD_BUTTON_WIDTHS,
   MAX_CARD_ACTIONS,
   cardActions,
   type CardAction,
   type CardButtonStyle,
+  type CardButtonWidth,
   type ShownCardAction,
 } from './system/card-actions';
 export {
@@ -310,6 +313,8 @@ export {
 } from './system/card-price';
 export {
   FORM_FIELD_TYPES,
+  FORM_QUESTION_STYLES,
+  type FormQuestionStyle,
   FORM_KEY_MAX,
   FORM_LONG_MAX,
   FORM_PICK_TYPES,
@@ -556,6 +561,7 @@ export {
 } from './system/privacy';
 export {
   BACKGROUND_LAYERS_SETTING,
+  BUTTON_ARROW_SETTING,
   BUTTON_VARIANT_LABELS,
   BUTTON_VARIANT_OPTIONS,
   COLOUR_SETTINGS,
@@ -660,6 +666,7 @@ export {
   type DataAttributes,
 } from './atoms/block';
 export {
+  ButtonArrow,
   SiteButton,
   SiteLinkButton,
   siteButtonClasses,
@@ -760,7 +767,9 @@ export {
 export { RichText } from './molecules/rich-text';
 export { LinkMarkerView } from './molecules/link-marker';
 export {
+  DetailWords,
   HIGHLIGHT_CLASS,
+  HIGHLIGHT_IN_TEXT_CLASS,
   HighlightedText,
   TitleWords,
 } from './molecules/highlighted-text';

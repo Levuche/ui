@@ -7,14 +7,27 @@ import {
   type HighlightRun,
 } from '../system/highlight';
 
-/** How words set apart look: italics in the theme's display font. */
+/**
+ * How words set apart look: italics in the theme's font for them (its
+ * `highlightFont`, else its display font) and its colour for them (its
+ * `highlightColor`, else the text's).
+ */
 export const HIGHLIGHT_CLASS =
-  'text-site-text font-[family-name:var(--site-display-font,var(--site-font))] text-[1.15em] italic';
+  'text-[color:var(--site-highlight-color,var(--site-text))] font-[family-name:var(--site-highlight-font,var(--site-display-font,var(--site-font)))] text-[1.15em] italic';
+
+/**
+ * Words set apart inside a title or text: the page's or section's colour for
+ * them, else the colour of the words around them (a card's light words on
+ * its fill stay light).
+ */
+export const HIGHLIGHT_IN_TEXT_CLASS =
+  'text-[color:var(--site-highlight-color,currentColor)]';
 
 function marked(run: HighlightRun, key: number, inHighlight: boolean) {
   let node: ReactNode = run.text;
   // Words set apart are in italics already.
   if (run.em && !inHighlight) node = <em>{node}</em>;
+  if (run.del) node = <s>{node}</s>;
   if (run.strong) node = <strong>{node}</strong>;
   return <Fragment key={key}>{node}</Fragment>;
 }
@@ -91,7 +104,20 @@ export function TitleWords({
     <HighlightedText
       text={text}
       highlight={highlight}
-      highlightClassName="text-inherit"
+      highlightClassName={HIGHLIGHT_IN_TEXT_CLASS}
     />
   );
+}
+
+/**
+ * A card's detail line with its marks drawn (gap 2 of the Gui Paulino
+ * rebuild, 6 Dec 2026): **bold**, *italic* and ~~struck through~~, as "instead
+ * of ~~$181~~". Links aren't read, so a line inside a card's link never
+ * holds a second link. A line with no marks is the string as typed, so its
+ * HTML stays the same. Put it inside the element that holds the line and
+ * its edit marks.
+ */
+export function DetailWords({ text }: { text: ReactNode }) {
+  if (typeof text !== 'string') return <>{text}</>;
+  return <HighlightedText text={text} />;
 }

@@ -1,9 +1,9 @@
 /*
  * Short text with words set apart: a tagline today, and later any heading,
  * card title or text that takes "Words to set apart". The text may carry
- * the inline marks of rich-text.ts (**bold**, *italic*, _italic_); they're
- * read, never shown as typed. Links aren't read here, so an address in a
- * tagline stays words, as it always has. The words to set apart are found
+ * the inline marks of rich-text.ts (**bold**, *italic*, _italic_,
+ * ~~struck through~~); they're read, never shown as typed. Links aren't
+ * read here, so an address in a tagline stays words, as it always has. The words to set apart are found
  * in the text's plain words, so they match with or without marks around
  * them, on either side. Plain functions only, so this runs anywhere.
  */
@@ -21,6 +21,8 @@ export type HighlightRun = {
   strong?: boolean;
   /** Written in *italics*. */
   em?: boolean;
+  /** Struck through: ~~words~~. */
+  del?: boolean;
   /** Part of the words set apart. */
   highlight?: boolean;
 };
@@ -30,6 +32,7 @@ type Marks = Omit<HighlightRun, 'text'>;
 const sameMarks = (a: Marks, b: Marks) =>
   Boolean(a.strong) === Boolean(b.strong) &&
   Boolean(a.em) === Boolean(b.em) &&
+  Boolean(a.del) === Boolean(b.del) &&
   Boolean(a.highlight) === Boolean(b.highlight);
 
 /** Adds a run, joined to the one before when their marks are the same. */
@@ -47,6 +50,8 @@ function flatten(nodes: RichInline[], marks: Marks, runs: HighlightRun[]) {
       flatten(node.children, { ...marks, strong: true }, runs);
     else if (node.type === 'em')
       flatten(node.children, { ...marks, em: true }, runs);
+    else if (node.type === 'del')
+      flatten(node.children, { ...marks, del: true }, runs);
     // Links aren't read here (parseInline is called as inside a link).
     else flatten(node.children, marks, runs);
   }
@@ -118,7 +123,9 @@ export function highlightRuns(
 
 /** Whether the runs are just the text as typed, with nothing to draw. */
 export function isPlainRuns(runs: HighlightRun[]): boolean {
-  return runs.every((run) => !run.strong && !run.em && !run.highlight);
+  return runs.every(
+    (run) => !run.strong && !run.em && !run.del && !run.highlight
+  );
 }
 
 /**
@@ -127,7 +134,7 @@ export function isPlainRuns(runs: HighlightRun[]): boolean {
  */
 export type MarkedInline =
   | { type: 'text'; text: string }
-  | { type: 'strong' | 'em' | 'mark'; children: MarkedInline[] }
+  | { type: 'strong' | 'em' | 'del' | 'mark'; children: MarkedInline[] }
   | { type: 'link'; href: string; children: MarkedInline[] };
 
 /** A line of rich text that may hold words set apart. */

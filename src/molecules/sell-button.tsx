@@ -70,6 +70,7 @@ export function SellButton({
   variant,
   size,
   fullWidth = true,
+  arrow = false,
   className,
   disabled = false,
   edit = {},
@@ -85,6 +86,8 @@ export function SellButton({
     variant?: SiteButtonVariant;
     size?: SiteButtonSize;
     fullWidth?: boolean;
+    /** Ends the button with an arrow (see ButtonLook). */
+    arrow?: boolean;
     className?: string;
     /** Off until the visitor has chosen, such as a time. */
     disabled?: boolean;
@@ -120,6 +123,7 @@ export function SellButton({
         variant={variant}
         size={size}
         fullWidth={fullWidth}
+        arrow={arrow}
         waiting={disabled}
         className={className}
         edit={{ sell: edit.sell, labels: 'sellLabels' }}
@@ -136,6 +140,7 @@ export function SellButton({
       variant={variant}
       size={size}
       fullWidth={fullWidth}
+      arrow={arrow}
       action={action}
       newTab={newTab}
       sponsored={sponsored}

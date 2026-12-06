@@ -6,7 +6,7 @@ import type {
 } from 'react';
 import { cn } from '../system/cn';
 import type { LinkBehavior } from '../system/href';
-import { Spinner } from './icons';
+import { ArrowRightIcon, Spinner } from './icons';
 import { SiteLink } from './link';
 
 export type SiteButtonVariant = 'solid' | 'outline' | 'soft' | 'text';
@@ -34,7 +34,24 @@ export type ButtonLook = {
   icon?: ReactNode;
   /** An icon after the words, such as an arrow. */
   iconEnd?: ReactNode;
+  /**
+   * Ends the button with an arrow (gap 1 of the Gui Paulino rebuild, 6 Dec
+   * 2026). On a full-width button the words go to the start and the arrow
+   * to the far end, as a bar across a card; it turns in right-to-left text.
+   */
+  arrow?: boolean;
 };
+
+/** The arrow at a button's end (ButtonLook `arrow`): only for looks, hidden. */
+export function ButtonArrow() {
+  return (
+    <ArrowRightIcon
+      size={18}
+      data-button-arrow=""
+      className="shrink-0 rtl:-scale-x-100"
+    />
+  );
+}
 
 /**
  * The classes for a button or a link that looks like one, in the creator's
@@ -46,11 +63,14 @@ export function siteButtonClasses({
   variant = 'solid',
   size = 'md',
   fullWidth = false,
+  arrow = false,
   className,
 }: {
   variant?: SiteButtonVariant;
   size?: SiteButtonSize;
   fullWidth?: boolean;
+  /** Words at the start and an arrow at the end, on a full-width button. */
+  arrow?: boolean;
   className?: string;
 } = {}) {
   return cn(
@@ -58,6 +78,7 @@ export function siteButtonClasses({
     variants[variant] ?? variants.solid,
     sizes[size] ?? sizes.md,
     fullWidth && 'w-full',
+    fullWidth && arrow && 'justify-between text-start',
     className
   );
 }
@@ -72,6 +93,7 @@ export function SiteButton({
   fullWidth,
   icon,
   iconEnd,
+  arrow,
   loading = false,
   action,
   className,
@@ -92,12 +114,19 @@ export function SiteButton({
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       {...(action ? { 'data-action': action } : {})}
-      className={siteButtonClasses({ variant, size, fullWidth, className })}
+      className={siteButtonClasses({
+        variant,
+        size,
+        fullWidth,
+        arrow,
+        className,
+      })}
       {...props}
     >
       {loading ? <Spinner size={18} /> : icon}
       {children}
       {iconEnd}
+      {arrow ? <ButtonArrow /> : null}
     </button>
   );
 }
@@ -113,6 +142,7 @@ export function SiteLinkButton({
   fullWidth,
   icon,
   iconEnd,
+  arrow,
   className,
   children,
   ...props
@@ -125,12 +155,19 @@ export function SiteLinkButton({
   }) {
   return (
     <SiteLink
-      className={siteButtonClasses({ variant, size, fullWidth, className })}
+      className={siteButtonClasses({
+        variant,
+        size,
+        fullWidth,
+        arrow,
+        className,
+      })}
       {...props}
     >
       {icon}
       {children}
       {iconEnd}
+      {arrow ? <ButtonArrow /> : null}
     </SiteLink>
   );
 }

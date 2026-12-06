@@ -473,6 +473,22 @@
   }
 }
 /*
+ * Words set apart in the page's colour for them (SiteTheme highlightColor,
+ * gap 5 of the Gui Paulino rebuild) would sit on a card's own fill or a
+ * coloured tone they were never checked against, so there they keep the
+ * card's words' colour. A section's own colour for them (BlockLook
+ * highlightColor) is written on the block itself, inline, so it still wins.
+ */
+:is(
+  [data-surface],
+  [data-tone='accent'],
+  [data-tone='band'],
+  [data-tone='notice']
+) {
+  --site-highlight-color: initial;
+}
+
+/*
  * A card's own surface (BlockLook.surface, src/system/surface.ts): its fill,
  * its colour over the page's accent, and a shadow in that colour. surface.ts
  * writes data-surface and, for a colour of the creator's own,

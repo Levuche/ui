@@ -149,3 +149,34 @@ export const NoButtons: Story = {
     await expect(canvasElement.querySelector('[data-card-actions]')).toBeNull();
   },
 };
+
+/**
+ * A button across the card ending in an arrow (from the Gui Paulino
+ * rebuild): the words at the start, the arrow at the end, and a price
+ * struck through in the detail line.
+ */
+export const AcrossWithArrow: Story = {
+  args: {
+    href: 'https://example.com/bundle',
+    title: 'Every guide, one payment',
+    detail: 'instead of ~~$90~~ · save $30',
+    actions: [
+      {
+        label: 'Get the bundle',
+        href: 'https://example.com/bundle',
+        width: 'full',
+        arrow: true,
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const [main] = await checkButtons(canvasElement, 1);
+    await expect(main.querySelector('[data-button-arrow]')).not.toBeNull();
+    const card = main.closest('[data-block]')!;
+    // Across the card: as wide as the card's own content.
+    await expect(main.getBoundingClientRect().width).toBeGreaterThan(
+      card.getBoundingClientRect().width * 0.6
+    );
+    await expect(canvasElement.querySelector('s')?.textContent).toBe('$90');
+  },
+};

@@ -33,7 +33,11 @@ import {
   SURFACE_INKS,
   SURFACE_SHADOWS,
 } from './surface';
-import { CARD_BUTTON_STYLES, MAX_CARD_ACTIONS } from './card-actions';
+import {
+  CARD_BUTTON_STYLES,
+  CARD_BUTTON_WIDTHS,
+  MAX_CARD_ACTIONS,
+} from './card-actions';
 import {
   CARD_MEDIA_PLACES,
   CARD_MEDIA_SIZES,
@@ -1745,6 +1749,13 @@ export const LOOK_SETTINGS = [
     panel: 'style',
   },
   {
+    name: 'highlightColor',
+    label: 'Colour of words set apart',
+    type: 'colour',
+    help: 'For the words set apart in this section’s title or text, as #DC6530. Left empty, the page’s colour for them, or the words’ own on a card with its own fill.',
+    panel: 'style',
+  },
+  {
     name: 'overlay',
     label: 'Show in a pop-up',
     type: 'text',
@@ -1880,6 +1891,25 @@ export const LINK_BEHAVIOR_SETTINGS = [
 ] as const satisfies readonly SettingField[];
 
 /**
+ * An arrow at the end of a button (gap 1 of the Gui Paulino rebuild, 6 Dec
+ * 2026): on a button across a card, the words go to the start and the arrow
+ * to the far end. A card's own buttons take it as `arrow`; a card's one
+ * button (booking, form) as `buttonArrow` (BUTTON_ARROW_SETTING).
+ */
+const BUTTON_ARROW_FIELD = {
+  name: 'arrow',
+  label: 'Arrow at the end',
+  type: 'toggle',
+  default: false,
+} as const satisfies SettingField;
+
+/** A card's one button ending in an arrow; see BUTTON_ARROW_FIELD. */
+export const BUTTON_ARROW_SETTING = {
+  ...BUTTON_ARROW_FIELD,
+  name: 'buttonArrow',
+} as const satisfies SettingField;
+
+/**
  * Up to two buttons inside a card, under its words (see card-actions.ts):
  * shared by every card that takes them, so each one reads the same.
  */
@@ -1915,6 +1945,16 @@ export const CARD_ACTIONS_SETTINGS = [
         help: 'Left unset, the first is filled and the second an outline.',
         control: 'tiles',
       },
+      {
+        name: 'width',
+        label: 'Width',
+        type: 'choice',
+        options: CARD_BUTTON_WIDTHS,
+        optionLabels: { fit: 'As wide as the words', full: 'Across the card' },
+        default: 'fit',
+        control: 'segments',
+      },
+      BUTTON_ARROW_FIELD,
       ...LINK_BEHAVIOR_SETTINGS,
     ],
   },

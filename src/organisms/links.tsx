@@ -1,4 +1,4 @@
-import { TitleWords } from '../molecules/highlighted-text';
+import { DetailWords, TitleWords } from '../molecules/highlighted-text';
 import type { ReactNode } from 'react';
 import { Block, type BlockRootProps } from '../atoms/block';
 import { SocialPlatformIcon } from '../atoms/brand-icons';
@@ -162,7 +162,7 @@ export function LinkList({
                   detail={
                     detail ? (
                       <span {...editable(editPath('links', i, 'detail'))}>
-                        {detail}
+                        <DetailWords text={detail} />
                       </span>
                     ) : (
                       detail
@@ -259,7 +259,7 @@ export function FeaturedLink({
           {...editable('detail', 'longText')}
           className="text-site-text-2 text-sm whitespace-pre-line"
         >
-          {detail}
+          <DetailWords text={detail} />
         </span>
       ) : null}
       {shownPrice ? (

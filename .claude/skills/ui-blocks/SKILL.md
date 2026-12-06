@@ -666,6 +666,22 @@ PR; `storybook.levuche.com` follows `dev`.
   written inline in the registry; `settings-check` keeps them in step with
   the prop's union.
 
+- A setting of `type: 'words'` (form `labels`) is never offered by the
+  app's panel or agents. When a creator needs to change one of those words
+  on one page, add a plain text setting that wins over it (form
+  `buttonLabel` over `labels.button`).
+- A detail line is a plain string. To read marks in one (`~~was~~`), draw
+  it with `<DetailWords>`, which leaves a string with no marks as typed;
+  don't parse it as rich text, which would wrap it in a paragraph.
+- Words set apart read `--site-highlight-font` and `--site-highlight-color`
+  with fallbacks to what they drew before. `tokens.css` resets the colour
+  on cards and strong tones, so a page's colour never lands on a card it
+  can't be checked against; a section's own `highlightColor` is written on
+  its element and wins there. Its check is body-text contrast
+  (`highlightColorIssue`), because marks can sit in a paragraph.
+- A form's question in capitals (`questionStyle: 'caps'`) is the creator's
+  pick, so it's allowed beside the sentence-case rule for small labels.
+
 ## When you learn something
 
 Add it here in the same PR (see `levuche-skills`).
