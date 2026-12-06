@@ -64,6 +64,19 @@ export {
   type SiteWidthPreset,
 } from './system/sizing';
 export {
+  CUSTOM_STYLE_ATTRIBUTES,
+  EDIT_UI_EXCLUDED,
+  MAX_SECTION_CSS,
+  MAX_SITE_CSS,
+  customStyleAttributes,
+  customStyleIssues,
+  customStyleKey,
+  customStyleSheet,
+  scopedCustomStyle,
+  type CustomStyleIssue,
+  type CustomStyleScope,
+} from './system/custom-style';
+export {
   CONTROL_CONTRAST,
   SCHEME_COLORS,
   TEXT_CONTRAST,
@@ -565,6 +578,7 @@ export {
   PAGE_MOTION_SETTINGS,
   PAGE_SETTINGS,
   PAGE_SIZING_SETTINGS,
+  PAGE_CUSTOM_STYLE_SETTING,
   RATIO_LABELS,
   RATIO_OPTIONS,
   SAVE_LABEL_SETTING,

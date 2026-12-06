@@ -1,6 +1,7 @@
 import type { CSSProperties, HTMLAttributes } from 'react';
 import { pageBackgroundProps, type PageBackground } from './background';
 import { cn } from './cn';
+import { customStyleAttributes, customStyleSheet } from './custom-style';
 import { safeLanguage, type PageWordsInput } from './language';
 import { PageProvider, type PageSettings } from './page-context';
 import { rememberPage } from './page-words';
@@ -156,6 +157,12 @@ export type SiteTheme = SiteSizing & {
    * words blocks write themselves come from <CreatorTheme words>.
    */
   language?: string;
+  /**
+   * The creator's own CSS for the whole site (C19, custom-style.ts), for the
+   * last details no setting covers. It's checked and scoped to the page by
+   * <CreatorTheme>: never scripts, never files, never past the page.
+   */
+  customCss?: string;
 };
 
 const COLOR_VARS: Record<keyof SiteColors, string> = {
@@ -379,6 +386,7 @@ export function CreatorTheme({
   theme,
   scheme,
   words,
+  sectionCss,
   className,
   style,
   children,
@@ -395,6 +403,12 @@ export function CreatorTheme({
    * or only some of them. A block's own `labels` win over these.
    */
   words?: PageWordsInput;
+  /**
+   * Each section's own custom style (BlockLook.customCss), as the page's
+   * blocks have them, so their scoped rules are drawn with the page's. A
+   * section's element is put under its rules by lookProps.
+   */
+  sectionCss?: readonly unknown[];
 }) {
   const wanted = scheme ?? theme?.scheme ?? 'light';
   // A version of an auto theme, or the theme as it is.
@@ -404,6 +418,7 @@ export function CreatorTheme({
     language || words ? { language, words } : null;
   if (page) rememberPage(page);
   const faces = fontFaceCss(theme?.fonts);
+  const custom = customStyleSheet(theme?.customCss, sectionCss);
   return (
     <div
       data-site={SITE_SCHEMES.includes(wanted) ? wanted : 'light'}
@@ -411,10 +426,18 @@ export function CreatorTheme({
       style={{ ...siteThemeStyle(drawn), ...style }}
       lang={language}
       {...siteThemeAttributes(drawn)}
+      {...customStyleAttributes(theme?.customCss, 'site')}
       {...props}
     >
       {faces ? (
         <style data-site-fonts="" dangerouslySetInnerHTML={{ __html: faces }} />
+      ) : null}
+      {custom ? (
+        // Checked and re-written by custom-style.ts: it can't hold a `<`.
+        <style
+          data-site-custom=""
+          dangerouslySetInnerHTML={{ __html: custom }}
+        />
       ) : null}
       {page ? <PageProvider value={page}>{children}</PageProvider> : children}
     </div>

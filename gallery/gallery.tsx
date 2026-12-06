@@ -60,6 +60,7 @@ import {
   TipJarDemo,
   EntranceDemo,
   SizingDemo,
+  CustomStyleDemo,
 } from './demos';
 
 /** A fixed clock for the countdown and local time, so the gallery never changes. */
@@ -407,6 +408,10 @@ export function Panel({
 
         <Group id={id} name="sizing" title="Width, spacing and corners">
           <SizingDemo theme={theme} />
+        </Group>
+
+        <Group id={id} name="custom-style" title="Custom style">
+          <CustomStyleDemo theme={theme} />
         </Group>
 
         <Group id={id} name="promo" title="Countdown, code and event">

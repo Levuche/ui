@@ -326,6 +326,41 @@ same 72rem when unset. A narrow width puts a grid in its phone layout,
 since its screens come from its own width. Story `System/Sizing`, tests
 e2e/sizing.spec.ts and the gallery's "sizing" group.
 
+Custom style (C19, 6 Dec 2026, `src/system/custom-style.ts`): creator CSS
+for the site (`SiteTheme.customCss`, `MAX_SITE_CSS` 10,000) or one section
+(`BlockLook.customCss` in LOOK_KEYS, `MAX_SECTION_CSS` 2,000, the most a
+text field may hold, TEXT_LIMITS.long). Never echoed: its own tokenizer and
+parser read it, and only what passes is written out again. Allowlists, not
+blocklists: at-rules media, supports, container, keyframes; value functions
+`VALUE_FUNCTIONS` (no url, image-set, attr, paint, element, expression);
+listed pseudo-classes and pseudo-elements. A backslash outside quotes, a
+`<` in quotes, `javascript:`/`data:` in quotes, a control character, an
+unclosed comment or bracket, or too many characters refuse the whole style
+(escapes could hide `url(`); anything else refused drops only its rule or
+declaration, with an issue `{ line, message }`. `<` outside quotes is kept
+only in media/container range queries, always followed by a space, and the
+output is checked never to hold `</`, `<!--` or `-->`, since it goes in a
+`<style>` with dangerouslySetInnerHTML. Scope: key = FNV-1a of the trimmed
+CSS (`customStyleKey`); rules go under `[data-site-style="k…"]` (theme root,
+written by CreatorTheme) or `[data-section-style="k…"]` (block element,
+written by lookProps), so pages side by side (the app's dashboard) never
+mix. `&`/`:scope` (and for the site `html`, `body`, `:root`) only at the
+start mean the scope itself; `& + x`, `& ~ x` or a leading `+`/`~` are
+refused (they'd reach a neighbour). The subject compound gets
+`EDIT_UI_EXCLUDED` before any pseudo-element, so the editor's BlockFrame
+(the frame itself, and its bar and add button marked `data-edit-ui`) is
+never styled; add `data-edit-ui` to any new editor control drawn inside a
+page. `position: fixed` is refused, and tokens.css makes both scopes
+`position: relative; isolation: isolate` (layer base), so nothing climbs
+over the editor. Keyframes are renamed `k…-name` and `animation(-name)`
+values rewritten. CreatorTheme draws one `<style data-site-custom>` from
+`customStyleSheet(theme.customCss, sectionCss)`, site first then each
+section once. The live page's CSP (`style-src 'unsafe-inline'`, no
+font-src) already allows it and blocks any fetch. Text kinds `sectionCss` /
+`siteCss` make `textProblem` say `not-safe-css`. Story
+`System/Custom style`, tests e2e/custom-style.spec.ts and the gallery's
+"custom-style" group.
+
 Card surface (`BlockLook.surface`, `src/system/surface.ts`, C1 of the Gui
 Paulino clone test, 5 Dec 2026): one shared group on every block, not a
 field per block: `fill` (solid, gradient, soft, outline, glass), `color`,

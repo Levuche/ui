@@ -8,6 +8,7 @@ import {
 import type { BlockBadge } from './badge';
 import type { BlockStatus } from './status';
 import { cn } from './cn';
+import { customStyleAttributes } from './custom-style';
 import { overlayName } from './overlay';
 import { showWhenMark, type BlockShowWhen } from './page-state';
 import { surfaceProps, type BlockSurface, type SurfaceFill } from './surface';
@@ -170,6 +171,13 @@ export type BlockLook = {
    * page theme's `hover` (see SiteHover).
    */
   hover?: SiteHover;
+  /**
+   * This section's own CSS (C19, see custom-style.ts), for the last details
+   * no setting covers. Checked and scoped to the section: it can't reach the
+   * rest of the page, load files or run anything. The page draws the rules
+   * (CreatorTheme sectionCss); the block only writes data-section-style.
+   */
+  customCss?: string;
 };
 
 const LOOK_KEYS = [
@@ -191,6 +199,7 @@ const LOOK_KEYS = [
   'showWhen',
   'hideOn',
   'hover',
+  'customCss',
 ] as const satisfies readonly (keyof BlockLook)[];
 
 /**
@@ -278,6 +287,8 @@ export type LookProps = {
   'data-overlay'?: string;
   /** When the block shows, as "after answered" (see page-state.ts). */
   'data-show-when'?: string;
+  /** The key of the block's own custom style (see custom-style.ts). */
+  'data-section-style'?: string;
 };
 
 /**
@@ -359,5 +370,6 @@ export function lookProps(
     ...(hover ? { 'data-hover': hover } : {}),
     ...(overlay ? { 'data-overlay': overlay } : {}),
     ...(showWhen ? { 'data-show-when': showWhen } : {}),
+    ...customStyleAttributes(look.customCss ?? defaults.customCss, 'section'),
   };
 }

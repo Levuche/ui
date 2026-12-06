@@ -80,6 +80,19 @@
 [data-site][data-section-gap] [data-grid-block] {
   margin-bottom: var(--site-section-gap);
 }
+/*
+ * Custom style (C19, custom-style.ts). A page or a section with its own CSS
+ * is a stacking context and holds what it places absolutely, so its rules
+ * can't lift anything over the editor or the page around it. In the base
+ * layer, so a block's own position classes still win.
+ */
+@layer base {
+  [data-site-style],
+  [data-section-style] {
+    position: relative;
+    isolation: isolate;
+  }
+}
 [data-site='light'] {
   --site-bg: #ffffff;
   --site-surface: #fff4ec;

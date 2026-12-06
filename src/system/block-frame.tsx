@@ -187,7 +187,12 @@ export function BlockFrame({
         if (from && from !== id) onDrop(from, placeOf(event));
       }}
     >
-      <div data-block-frame-bar="" role="toolbar" aria-label={label}>
+      <div
+        data-block-frame-bar=""
+        data-edit-ui=""
+        role="toolbar"
+        aria-label={label}
+      >
         <span data-block-frame-name="">{label}</span>
         <span data-block-frame-buttons="">
           {onDrop ? (
@@ -238,6 +243,7 @@ export function BlockFrame({
         <button
           type="button"
           data-block-frame-add=""
+          data-edit-ui=""
           aria-label={text.add}
           title={text.add}
           onClick={onAdd}
