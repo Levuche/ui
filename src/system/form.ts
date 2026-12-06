@@ -31,6 +31,14 @@ export type FormFieldType = (typeof FORM_FIELD_TYPES)[number];
 /** The kinds of question a visitor answers by picking. */
 export const FORM_PICK_TYPES = ['choice', 'choices'] as const;
 
+/**
+ * How a form's questions look (gap 8 of the Gui Paulino rebuild, 6 Dec
+ * 2026): as typed, or in small capitals spaced apart, as "1. WHO IS THIS
+ * FOR?". Left out, as typed.
+ */
+export const FORM_QUESTION_STYLES = ['plain', 'caps'] as const;
+export type FormQuestionStyle = (typeof FORM_QUESTION_STYLES)[number];
+
 /** The most questions in one form. */
 export const MAX_FORM_FIELDS = 12;
 /** The most options in one question. */
@@ -53,6 +61,8 @@ export type FormOption = {
   label?: string;
   /** Options with the same group are shown together under its name. */
   group?: string;
+  /** A smaller line under the option, as "I run an agency". */
+  hint?: string;
 };
 
 /** One question, as the creator sets it. */
@@ -63,6 +73,12 @@ export type FormField = {
   required?: boolean;
   /** A line under the question. */
   help?: string;
+  /**
+   * Example words in an empty answer box, as "e.g. Brasa · @brasadrinks":
+   * for short and long answers, emails and phone numbers. Never the
+   * question itself, which a screen reader reads from the label.
+   */
+  placeholder?: string;
   /** For `choice` and `choices`. */
   options?: FormOption[];
   /**
@@ -81,7 +97,7 @@ export type FormSendTo = {
 };
 
 /** An option as a form draws it. */
-export type ShownFormOption = { label: string; value: string };
+export type ShownFormOption = { label: string; value: string; hint?: string };
 
 /** Options under one group name, or with none (`group` undefined). */
 export type ShownFormGroup = {
@@ -100,6 +116,8 @@ export type ShownFormField = {
   type: FormFieldType;
   required: boolean;
   help?: string;
+  /** Example words in the answer box; never on a pick question. */
+  placeholder?: string;
   /** For pick questions: the options, in groups in the order they first show. */
   groups: ShownFormGroup[];
   key?: string;
@@ -166,10 +184,12 @@ export function cleanFormFields(fields: unknown): ShownFormField[] {
           place = { group, options: [] };
           groups.push(place);
         }
+        const hint = words(option.hint);
         place.options.push({
           label: optionLabel,
           value: optionLabel,
           index: optionIndex,
+          ...(hint ? { hint } : {}),
         });
       });
       if (!groups.length) return;
@@ -184,6 +204,9 @@ export function cleanFormFields(fields: unknown): ShownFormField[] {
     };
     const help = words(field.help);
     if (help) item.help = help;
+    const placeholder = words(field.placeholder);
+    if (placeholder && type !== 'choice' && type !== 'choices')
+      item.placeholder = placeholder;
     const key = cleanFormKey(field.key);
     if (key) item.key = key;
     shown.push(item);

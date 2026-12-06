@@ -737,6 +737,32 @@ export function nameColorIssue(
   };
 }
 
+/* ---------- Words set apart in their own colour ---------- */
+
+/**
+ * Whether words set apart in their own colour (SiteTheme or BlockLook
+ * `highlightColor`, gap 5 of the Gui Paulino rebuild) can be read, by WCAG
+ * 2.2 AA (4.5:1, as any text). Null when they can, or when the colour isn't
+ * one isSafeColor lets through. With no `look`, it's the page's colour,
+ * checked where it shows: on the page and on a plain card (cards with
+ * their own fill or a coloured tone keep their words' colour, tokens.css).
+ */
+export function highlightColorIssue(
+  color: unknown,
+  theme: SiteTheme = {},
+  look?: Pick<BlockLook, 'tone' | 'colors'>
+): NameColorIssue | null {
+  if (typeof color !== 'string' || !isSafeColor(color)) return null;
+  const where: Pick<BlockLook, 'tone' | 'colors'>[] = look
+    ? [look]
+    : [{ tone: 'plain' }, { tone: 'surface' }, { tone: 'muted' }];
+  for (const one of where) {
+    const issue = nameColorIssue({ tint: color }, one, theme);
+    if (issue) return issue;
+  }
+  return null;
+}
+
 /* ---------- A card's own surface ---------- */
 
 /**

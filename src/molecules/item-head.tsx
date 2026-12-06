@@ -5,6 +5,7 @@ import { cn } from '../system/cn';
 import { editable, type EditPaths } from '../system/edit';
 import type { ImageSrc } from '../system/image';
 import { filled } from '../system/filled';
+import { DetailWords } from './highlighted-text';
 
 export type HeadingTag = 'h2' | 'h3' | 'h4' | 'p';
 
@@ -80,7 +81,7 @@ export function ItemHead({
           {...editable(edit.detail, 'longText')}
           className="text-site-text-2 m-0 text-sm whitespace-pre-line"
         >
-          {detail}
+          <DetailWords text={detail} />
         </p>
       ) : null}
     </div>

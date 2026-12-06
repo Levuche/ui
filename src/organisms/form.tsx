@@ -11,6 +11,7 @@ import {
   FORM_TRAP,
   type FormAnswerProblem,
   type FormField,
+  type FormQuestionStyle,
   type FormSendTo,
   type ShownFormField,
 } from '../system/form';
@@ -83,6 +84,10 @@ export function FormSection({
   fields,
   labels,
   buttonVariant,
+  buttonLabel,
+  buttonArrow = false,
+  buttonNote,
+  questionStyle = 'plain',
   hideWhenSent = true,
   /* eslint-disable @typescript-eslint/no-unused-vars -- read by the app's server, never drawn: kept off the form's element */
   sendTo,
@@ -106,6 +111,17 @@ export function FormSection({
   fields: FormField[];
   labels?: Partial<FormSectionLabels>;
   buttonVariant?: SiteButtonVariant;
+  /**
+   * The button's words, as "Pick a time" (gap 6 of the Gui Paulino
+   * rebuild). Left out or blank, the page's "Send" (`labels.button`).
+   */
+  buttonLabel?: string;
+  /** Ends the button with an arrow (see BUTTON_ARROW_SETTING). */
+  buttonArrow?: boolean;
+  /** A small line under the button, as what happens to the answers. */
+  buttonNote?: string;
+  /** Questions as typed, or in small capitals spaced apart. */
+  questionStyle?: FormQuestionStyle;
   /** Show only the thank-you once sent. */
   hideWhenSent?: boolean;
   /** Read by the app: where the answers go. */
@@ -145,9 +161,18 @@ export function FormSection({
         ? [value]
         : [];
   };
+  const caps = questionStyle === 'caps';
   const label = (field: ShownFormField) => (
     <>
-      <span {...editable(`fields.${field.index}.label`)}>{field.label}</span>
+      <span
+        {...editable(`fields.${field.index}.label`)}
+        // Small capitals only where the creator picks them (gap 8).
+        className={
+          caps ? 'text-xs font-bold tracking-[0.08em] uppercase' : undefined
+        }
+      >
+        {field.label}
+      </span>
       {field.required ? (
         <span className="text-site-text-2 ms-2 text-xs font-normal">
           <span {...editable('labels.required')}>{words.required}</span>
@@ -216,6 +241,7 @@ export function FormSection({
                   field.type === 'longText' ? FORM_LONG_MAX : FORM_SHORT_MAX
                 }
                 autoComplete={autoCompleteFor(field)}
+                placeholder={field.placeholder}
                 required={field.required}
                 defaultValue={given(field)[0]}
                 readOnly={busy}
@@ -237,9 +263,22 @@ export function FormSection({
             loading={busy}
             action="form"
             fullWidth
+            arrow={buttonArrow}
           >
-            <span {...editable('labels.button')}>{words.button}</span>
+            {filled(buttonLabel) ? (
+              <span {...editable('buttonLabel')}>{buttonLabel}</span>
+            ) : (
+              <span {...editable('labels.button')}>{words.button}</span>
+            )}
           </SiteButton>
+          {filled(buttonNote) ? (
+            <p
+              {...editable('buttonNote')}
+              className="text-site-text-2 m-0 text-center text-xs"
+            >
+              {buttonNote}
+            </p>
+          ) : null}
         </>
       )}
       <FormNotice
@@ -293,12 +332,30 @@ function PickQuestion({
         disabled={busy || undefined}
         className="accent-site-button size-5 shrink-0"
       />
-      <span
-        {...editable(`fields.${field.index}.options.${item.index}.label`)}
-        className="[overflow-wrap:anywhere]"
-      >
-        {item.label}
-      </span>
+      {item.hint ? (
+        // A second, smaller line (gap 7), read with the option.
+        <span className="flex min-w-0 flex-col">
+          <span
+            {...editable(`fields.${field.index}.options.${item.index}.label`)}
+            className="[overflow-wrap:anywhere]"
+          >
+            {item.label}
+          </span>
+          <span
+            {...editable(`fields.${field.index}.options.${item.index}.hint`)}
+            className="text-site-text-2 text-xs [overflow-wrap:anywhere]"
+          >
+            {item.hint}
+          </span>
+        </span>
+      ) : (
+        <span
+          {...editable(`fields.${field.index}.options.${item.index}.label`)}
+          className="[overflow-wrap:anywhere]"
+        >
+          {item.label}
+        </span>
+      )}
     </label>
   );
   return (

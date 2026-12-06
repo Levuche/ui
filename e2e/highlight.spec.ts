@@ -2,7 +2,11 @@ import { createElement, Fragment } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from '@playwright/test';
 import { CreatorHeader } from '../src/organisms/profile';
-import { HIGHLIGHT_CLASS } from '../src/molecules/highlighted-text';
+import {
+  HIGHLIGHT_CLASS,
+  HIGHLIGHT_IN_TEXT_CLASS,
+} from '../src/molecules/highlighted-text';
+import { cn } from '../src/system/cn';
 import { SectionHeading, TextBlock } from '../src/organisms/text-blocks';
 import {
   highlightRuns,
@@ -143,7 +147,7 @@ const part = (html: string, field: string) => {
   return html.slice(start, html.indexOf(`</${tag}>`, start));
 };
 
-const TITLE_CLASS = `${HIGHLIGHT_CLASS.replace('text-site-text ', '')} text-inherit`;
+const TITLE_CLASS = cn(HIGHLIGHT_CLASS, HIGHLIGHT_IN_TEXT_CLASS);
 
 test('headings, card titles and text blocks take words to set apart', () => {
   expect(TITLED.map((block) => block.id).sort()).toEqual(

@@ -126,6 +126,12 @@ export type BlockLook = {
   /** This block's own font for its headings, as a CSS font-family list. */
   headingFont?: string;
   /**
+   * The colour of this section's words set apart (its title's or text's
+   * `highlight`), over the page's (SiteTheme `highlightColor`). A plain
+   * colour only (isSafeColor); highlightColorIssue checks it reads.
+   */
+  highlightColor?: string;
+  /**
    * A gradient, a faint pattern or a picture behind the block's words, drawn
    * from the theme's colours (see background.ts). Over any tone.
    */
@@ -191,6 +197,7 @@ const LOOK_KEYS = [
   'colors',
   'font',
   'headingFont',
+  'highlightColor',
   'background',
   'surface',
   'tag',
@@ -354,6 +361,7 @@ export function lookProps(
           defaults.headingFont ??
           look.font ??
           defaults.font,
+        highlightColor: look.highlightColor ?? defaults.highlightColor,
       }),
       ...backgroundStyle,
       ...surfaceStyle,

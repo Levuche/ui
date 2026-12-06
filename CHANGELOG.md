@@ -8,6 +8,35 @@ change when it moves to that version.
 
 ### Added
 
+- What the Gui Paulino rebuild found missing (6 Dec 2026), each a shared
+  setting, and every page draws as before until it's set:
+  - A card button can go across the card (`width: 'full'` on an action,
+    `CARD_BUTTON_WIDTHS`) and end in an arrow (`arrow`). The booking card
+    and the form take the arrow too (`buttonArrow`,
+    `BUTTON_ARROW_SETTING`); `<SiteButton arrow>`, `<SiteLinkButton arrow>`
+    and `<ButtonArrow>` draw it, turned in right-to-left text. A button
+    across its card with an arrow puts the words at the start and the arrow
+    at the end.
+  - `~~words~~` are struck through (a `del` node, drawn as `<s>`) in rich
+    text and in a card's detail line (`<DetailWords>`, which a list link,
+    a featured link and a link card now use), so a bundle can show
+    "instead of ~~$90~~".
+  - A booking card's `duration` and `price` are no longer required; left
+    empty, neither takes space, so a free call needn't say "Free".
+  - Words set apart take a font (`SiteTheme.highlightFont`,
+    `--site-highlight-font`) and a colour (`SiteTheme.highlightColor`, or
+    `highlightColor` on a section's look, `--site-highlight-color`) of
+    their own. Without them they keep the display font and the text's
+    colour. Cards inside a section keep their words' colour.
+    `highlightColorIssue` says when the colour wouldn't read (body-text
+    contrast, since marks can sit in body text); `HIGHLIGHT_IN_TEXT_CLASS`
+    is the class titles use.
+  - The form takes its own button words (`buttonLabel`, a plain text
+    setting an app and agent can reach, over `labels.button`), a line under
+    the button (`buttonNote`), an example in a text box (`placeholder` on a
+    question), a smaller second line on an option (`hint`, not part of the
+    answer sent) and small spaced capitals for its questions
+    (`questionStyle: 'caps'`, `FORM_QUESTION_STYLES`).
 - Custom style (C19): a creator's own CSS for the whole site
   (`SiteTheme.customCss`, up to 10,000 characters) or one section
   (`customCss` on every block's look, up to 2,000), for the last details no

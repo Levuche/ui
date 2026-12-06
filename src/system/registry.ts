@@ -37,6 +37,7 @@ import {
   CONSENT_LABELS_SETTING,
   FORM_APP_ONLY,
   FOOTER_SETTINGS,
+  BUTTON_ARROW_SETTING,
   CARD_ACTIONS_SETTINGS,
   CARD_MEDIA_SETTING,
   CARD_PRICE_SETTING,
@@ -62,6 +63,7 @@ import {
 } from './settings';
 import {
   FORM_FIELD_TYPES,
+  FORM_QUESTION_STYLES,
   FORM_KEY_MAX,
   MAX_FORM_FIELDS,
   MAX_FORM_OPTIONS,
@@ -1781,8 +1783,7 @@ export const BLOCKS = [
         label: 'How long',
         type: 'text',
         maxLength: TEXT_LIMITS.label,
-        required: true,
-        help: 'As "30 min".',
+        help: 'As "30 min". Leave empty to show no length.',
         icon: 'clock',
       },
       {
@@ -1791,8 +1792,7 @@ export const BLOCKS = [
         type: 'text',
         maxLength: TEXT_LIMITS.label,
         fromProduct: 'sell',
-        required: true,
-        help: 'As "$40" or "Free".',
+        help: 'As "$40" or "Free". Leave empty to show no price.',
         icon: 'money',
       },
       { name: 'image', label: 'Picture', type: 'picture' },
@@ -1817,6 +1817,7 @@ export const BLOCKS = [
         optionLabels: BUTTON_VARIANT_LABELS,
         default: 'solid',
       },
+      BUTTON_ARROW_SETTING,
       CARD_MEDIA_SETTING,
       ...SELL_SETTINGS,
       ...LINK_BEHAVIOR_SETTINGS,
@@ -1826,7 +1827,7 @@ export const BLOCKS = [
     accessibility: {
       keyboard: 'Tab reaches the book button; Enter or Space presses it.',
       screenReader:
-        'The session’s name, its length and price, and the button; a picture beside the name is read by its alt text or skipped.',
+        'The session’s name, its length and price where they’re set, and the button; a picture beside the name is read by its alt text or skipped.',
     },
   },
   {
@@ -3386,6 +3387,17 @@ export const BLOCKS = [
             maxLength: TEXT_LIMITS.short,
           },
           {
+            name: 'placeholder',
+            label: 'Example in the box',
+            type: 'text',
+            maxLength: TEXT_LIMITS.short,
+            help: 'Shown faintly in the empty box, as "e.g. Brasa · @brasadrinks". Never the question itself.',
+            when: {
+              field: 'type',
+              is: ['text', 'email', 'phone', 'longText'],
+            },
+          },
+          {
             name: 'options',
             label: 'Options',
             type: 'list',
@@ -3407,6 +3419,13 @@ export const BLOCKS = [
                 type: 'text',
                 maxLength: TEXT_LIMITS.name,
                 help: 'As "Mornings". Leave empty for none.',
+              },
+              {
+                name: 'hint',
+                label: 'Smaller line under it',
+                type: 'text',
+                maxLength: TEXT_LIMITS.short,
+                help: 'As "I run an agency or freelance".',
               },
             ],
           },
@@ -3476,6 +3495,30 @@ export const BLOCKS = [
         type: 'choice',
         options: BUTTON_VARIANT_OPTIONS,
         optionLabels: BUTTON_VARIANT_LABELS,
+      },
+      {
+        name: 'buttonLabel',
+        label: 'Words on the button',
+        type: 'text',
+        maxLength: TEXT_LIMITS.label,
+        help: 'As "Pick a time". Left empty, "Send" in the page’s language.',
+      },
+      BUTTON_ARROW_SETTING,
+      {
+        name: 'buttonNote',
+        label: 'Line under the button',
+        type: 'text',
+        maxLength: TEXT_LIMITS.short,
+        help: 'As "Your answers go into the booking, so the call starts on what matters."',
+      },
+      {
+        name: 'questionStyle',
+        label: 'Questions',
+        type: 'choice',
+        options: FORM_QUESTION_STYLES,
+        optionLabels: { plain: 'As typed', caps: 'Small capitals' },
+        default: 'plain',
+        control: 'segments',
       },
       {
         name: 'labels',

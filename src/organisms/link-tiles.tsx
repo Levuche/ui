@@ -1,4 +1,4 @@
-import { TitleWords } from '../molecules/highlighted-text';
+import { DetailWords, TitleWords } from '../molecules/highlighted-text';
 import type { ReactNode } from 'react';
 import { Block, type BlockRootProps } from '../atoms/block';
 import { AppIcon, PlayIcon } from '../atoms/icons';
@@ -121,7 +121,13 @@ export function LinkCard({
       favicon={favicon}
       look={look}
       detail={
-        filled(detail) ? <span {...editable('detail')}>{detail}</span> : detail
+        filled(detail) ? (
+          <span {...editable('detail')}>
+            <DetailWords text={detail} />
+          </span>
+        ) : (
+          detail
+        )
       }
       trailing={linkMarker(marker, href, arrow ? 'arrow' : null) ?? undefined}
       tileStyle={withActions ? 'plain' : tileStyle}

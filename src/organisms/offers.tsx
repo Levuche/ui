@@ -52,6 +52,7 @@ export function BookingCard({
   renderBuy,
   buttonLabel: buttonLabelProp,
   buttonVariant = 'solid',
+  buttonArrow = false,
   image,
   media,
   headingAs = 'h3',
@@ -67,14 +68,19 @@ export function BookingCard({
     /** Words of the title to set apart (see HIGHLIGHT_SETTING). */
     highlight?: string;
     detail?: ReactNode;
-    /** As "30 min". */
-    duration: string;
-    /** As "$40" or "Free". */
-    price: string;
+    /** As "30 min". Left out or blank, no length shows. */
+    duration?: string;
+    /**
+     * As "$40" or "Free". Left out or blank, no price shows (a product
+     * brings its own).
+     */
+    price?: string;
     /** The booking page. Not needed with `sell`. */
     href?: string;
     buttonLabel?: string;
     buttonVariant?: SiteButtonVariant;
+    /** Ends the button with an arrow (see BUTTON_ARROW_SETTING). */
+    buttonArrow?: boolean;
     image?: ImageSrc | null;
     /**
      * A picture, icon, photo, stack or fan beside the title, in place of
@@ -110,17 +116,25 @@ export function BookingCard({
       ) : (
         head
       )}
-      <p className="m-0 flex items-center justify-between gap-3 text-sm">
-        <span className="text-site-text-2 inline-flex items-center gap-1.5">
-          <ClockIcon size={16} />
-          <span {...editable('duration')}>{duration}</span>
-        </span>
-        <Price
-          value={price}
-          locked={sellJson(sell) ? 'sell' : undefined}
-          edit={{ value: 'price' }}
-        />
-      </p>
+      {/* Either one may be left out (gap 3 of the Gui Paulino rebuild). */}
+      {filled(duration) || filled(price) ? (
+        <p className="m-0 flex items-center justify-between gap-3 text-sm">
+          {filled(duration) ? (
+            <span className="text-site-text-2 inline-flex items-center gap-1.5">
+              <ClockIcon size={16} />
+              <span {...editable('duration')}>{duration}</span>
+            </span>
+          ) : null}
+          {filled(price) ? (
+            <Price
+              value={price}
+              locked={sellJson(sell) ? 'sell' : undefined}
+              edit={{ value: 'price' }}
+              className={filled(duration) ? undefined : 'ms-auto'}
+            />
+          ) : null}
+        </p>
+      ) : null}
       <SellButton
         edit={{ href: 'href', sell: 'sell' }}
         href={href}
@@ -130,6 +144,7 @@ export function BookingCard({
         buyHref={buyHref}
         renderBuy={renderBuy}
         variant={buttonVariant}
+        arrow={buttonArrow}
         newTab={newTab}
         sponsored={sponsored}
         nofollow={nofollow}
