@@ -56,6 +56,7 @@ import {
   LockedLinkDemo,
   NewsletterDemo,
   OverlayDemo,
+  TypographyDemo,
   TipJarDemo,
 } from './demos';
 
@@ -391,6 +392,10 @@ export function Panel({
 
         <Group id={id} name="overlays" title="Sheets and pop-ups">
           <OverlayDemo id={id} />
+        </Group>
+
+        <Group id={id} name="type" title="Heading font and text size">
+          <TypographyDemo theme={theme} />
         </Group>
 
         <Group id={id} name="promo" title="Countdown, code and event">

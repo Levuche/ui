@@ -219,6 +219,27 @@ front keeping every colour they can make (each glow or pattern doubles the
 set), and the fix scales every layer by the same twentieth step. Story
 `System/Layered backgrounds`, tests e2e/layers.spec.ts.
 
+Typography (C11, 6 Dec 2026, `src/system/typography.ts`): `SiteTheme`
+takes `headingFont`, `textSize` and `fonts`; `BlockLook` takes
+`headingFont`. Headings get `font-family: var(--site-heading-font,
+inherit)` on `[data-site] :is(h1…h6)` in `@layer base`, so a theme without
+it inherits as before and a font class on a heading still wins. Only real
+headings: a link card's title is a `span` and keeps the page font. A block
+with only its own `font` writes `--site-heading-font` with that font too,
+or the page's heading font would beat it. Text size is `data-text-size` on
+the theme root: it sets `--site-title-scale` / `--site-text-scale` (the
+`--block-title` / `--block-text` presets multiply by them, `1` by default)
+and Tailwind's `--text-*` variables, which its `text-sm` and the rest read;
+an arbitrary `text-[13px]` doesn't scale. Compact leaves `xs` and `sm`
+alone. Uploaded fonts are `@font-face` rules `<CreatorTheme>` writes in a
+`<style data-site-fonts="">` (only when there are faces), built only from
+`cleanFontFaces` output: family `isSafeFontFamily`, src a plain https
+address or `/path` with a font ending (or a `format`), no query. The app
+serves the files and sets `font-src`. `SITE_FONTS` are device font stacks
+(modernfontstacks.com); its first five match the looks' strings, so keep
+them in step. Story `System/Typography`, tests e2e/typography.spec.ts and
+the gallery's "type" group.
+
 Card surface (`BlockLook.surface`, `src/system/surface.ts`, C1 of the Gui
 Paulino clone test, 5 Dec 2026): one shared group on every block, not a
 field per block: `fill` (solid, gradient, soft, outline, glass), `color`,

@@ -159,6 +159,26 @@ change when it moves to that version.
   `GLOW_PLACES`, `LAYER_TYPES`, `MAX_LAYERS`, `DEFAULT_GLOW_SIZE`,
   `MIN_GLOW_SIZE`, `MAX_GLOW_SIZE`. The old kinds draw exactly as before,
   byte for byte.
+- Typography (C11): the theme takes `headingFont`, a font for headings
+  and the creator's name apart from `font`, which every other word keeps;
+  `textSize` (`compact`, `normal` or `large`) for the whole page; and
+  `fonts`, the creator's own uploaded fonts, drawn by `<CreatorTheme>` as
+  `@font-face` rules with `font-display: swap`. A face is used only with a
+  checked family name, an https address or a path on the site ending in a
+  font file kind (woff2, woff, ttf, otf), a weight or a variable font's
+  range, and a style; at most eight (`MAX_FONT_FACES`). A browser loads a
+  face only when words on the page use it, and `fontPreloads` names the
+  one or two worth preloading. `SITE_FONTS` is a wider list of sixteen
+  fonts devices already have, the looks' five among them, so picking one
+  loads nothing; `siteFontStack` puts an uploaded family in front of a
+  fallback of its kind. Sizes stay in rem, so they follow the visitor's
+  own text size and zoom; compact leaves the two smallest sizes as they
+  are. A section can take its own heading font (`headingFont`, "Own
+  heading font"); a section with only its own font keeps it for its
+  headings too. Also `cleanFontFaces`, `fontFaceCss`, `isSafeFontFamily`,
+  `firstFontFamily`, `siteFont`, `FONT_FALLBACKS`, `FONT_FORMATS`,
+  `SITE_FONT_KINDS`, `SITE_TEXT_SIZES`. A theme without them draws exactly
+  as before, byte for byte.
 
 ### An app must change
 
@@ -194,6 +214,14 @@ change when it moves to that version.
   `type: 'layers'` (`PAGE_BACKGROUND_TYPES` now lists it), for example
   with `BACKGROUND_LAYERS_SETTING`'s fields, and keep it when a saved
   theme is read. A section's background setting offers it already.
+
+- To offer typography, keep `headingFont`, `textSize` and `fonts` when a
+  saved theme is read, add `headingFont` to the look fields an editor shows
+  and to any list of look keys an app passes on (Levuche app: `LOOK_NAMES`,
+  `LOOK_KEYS`), and serve uploaded font files yourself: a creator page must
+  allow them in its `font-src`, and a file on another origin needs
+  `Access-Control-Allow-Origin`. Preload `fontPreloads(theme.fonts,
+[theme.font, theme.headingFont])` with `crossorigin` for the first paint.
 
 ## 0.15.0 (2026-12-05)
 

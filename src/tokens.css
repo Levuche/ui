@@ -16,6 +16,46 @@
   --site-font: inherit;
   font-family: var(--site-font);
 }
+/*
+ * Headings take the theme's heading font (SiteTheme.headingFont, a block's
+ * own headingFont or font), and otherwise inherit as they always have. In
+ * the base layer, so a block's own font class on a heading still wins.
+ */
+@layer base {
+  [data-site] :is(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--site-heading-font, inherit);
+  }
+}
+/*
+ * The page's text size (SiteTheme.textSize, data-text-size). Every size is
+ * still in rem, so it follows the visitor's own text size and zoom. Compact
+ * leaves the two smallest sizes as they are, so small print stays readable;
+ * large makes every size bigger. Normal sets nothing.
+ */
+[data-site][data-text-size='compact'] {
+  --site-text-scale: 0.9375;
+  --site-title-scale: 0.875;
+  --text-base: 0.9375rem;
+  --text-lg: 1.0625rem;
+  --text-xl: 1.125rem;
+  --text-2xl: 1.375rem;
+  --text-3xl: 1.625rem;
+  --text-4xl: 2rem;
+  --text-5xl: 2.5rem;
+}
+[data-site][data-text-size='large'] {
+  --site-text-scale: 1.125;
+  --site-title-scale: 1.2;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.125rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.125rem;
+  --text-4xl: 2.625rem;
+  --text-5xl: 3.25rem;
+}
 [data-site='light'] {
   --site-bg: #ffffff;
   --site-surface: #fff4ec;
@@ -209,21 +249,21 @@
 [data-block] {
   --block-pad: 0.875rem;
   --block-gap: 0.75rem;
-  --block-title: 1.125rem;
-  --block-text: 1rem;
+  --block-title: calc(1.125rem * var(--site-title-scale, 1));
+  --block-text: calc(1rem * var(--site-text-scale, 1));
   --block-radius: var(--site-radius);
 }
 [data-block-size='sm'] {
   --block-pad: 0.625rem;
   --block-gap: 0.5rem;
-  --block-title: 1rem;
-  --block-text: 0.875rem;
+  --block-title: calc(1rem * var(--site-title-scale, 1));
+  --block-text: calc(0.875rem * var(--site-text-scale, 1));
 }
 [data-block-size='lg'] {
   --block-pad: 1.25rem;
   --block-gap: 1rem;
-  --block-title: 1.375rem;
-  --block-text: 1.125rem;
+  --block-title: calc(1.375rem * var(--site-title-scale, 1));
+  --block-text: calc(1.125rem * var(--site-text-scale, 1));
 }
 [data-radius='none'] {
   --block-radius: 0px;

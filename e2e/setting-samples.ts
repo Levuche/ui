@@ -88,6 +88,7 @@ const NAMED: Record<string, unknown> = {
   yearlyPrice: '$100',
   lang: 'en',
   font: "'Sora', sans-serif",
+  headingFont: "'Inter Tight', sans-serif",
 };
 
 const AT = new Date(SAMPLE_NOW - 86_400_000).toISOString();
