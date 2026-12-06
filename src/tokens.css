@@ -982,8 +982,9 @@
  * entrance (data-motion) keeps that one, and so does a block with a loop
  * (data-effect) placed straight in SitePage, whose loop is its animation.
  * Filled backwards only, so nothing stays moved or see-through once it
- * ends, and a sticky or fixed part inside isn't held by it. Stagger brings them in one after another, the tenth and
- * later all together, so the last starts within 0.6s and ends by 1.2s.
+ * ends, and a sticky or fixed part inside isn't held by it. Stagger brings
+ * them in one after another, the tenth and later all together, so the last
+ * starts within 0.6s and ends by 1.2s.
  * Never for visitors who ask for less motion.
  */
 @media (prefers-reduced-motion: no-preference) {
@@ -994,7 +995,10 @@
       :has([data-motion])
     ) {
     --entrance-step: 0.065s;
-    animation: 0.6s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+    /* Longhands: a minifier turns a shorthand with no name into none. */
+    animation-duration: 0.6s;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+    animation-fill-mode: backwards;
   }
   [data-site][data-entrance='fade']
     :is([data-site-page] > *, [data-grid-block]):not(

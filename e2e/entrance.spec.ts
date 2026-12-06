@@ -77,6 +77,7 @@ const animation = (section: Locator) =>
       name: style.animationName,
       delay: parseFloat(style.animationDelay),
       fill: style.animationFillMode,
+      duration: parseFloat(style.animationDuration),
     };
   });
 
@@ -123,6 +124,9 @@ test.describe('in a browser', () => {
       const run = await animation(blocks.nth(i));
       expect(run.name).toBe('levuche-page-fade');
       expect(run.delay).toBe(0);
+      // Built through the minifier, it still takes time and fills backwards.
+      expect(run.duration).toBe(0.6);
+      expect(run.fill).toBe('backwards');
     }
   });
 
