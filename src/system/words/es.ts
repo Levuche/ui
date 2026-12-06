@@ -225,6 +225,14 @@ export const WORDS_ES: PageWords = {
     watch: 'Ver en el canal',
     play: 'Ver a {channel} en directo',
   },
+  status: {
+    online: 'En línea',
+    open: 'Abierto ahora',
+    busy: 'Ocupado',
+    live: 'En directo',
+    away: 'Ausente',
+    closed: 'Cerrado',
+  },
   eventList: {
     addToCalendar: 'Añadir al calendario',
     google: 'Google Calendar',

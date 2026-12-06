@@ -223,6 +223,14 @@ export const WORDS_HI: PageWords = {
     watch: 'चैनल पर देखें',
     play: '{channel} को लाइव देखें',
   },
+  status: {
+    online: 'ऑनलाइन',
+    open: 'अभी खुला है',
+    busy: 'व्यस्त',
+    live: 'अभी लाइव',
+    away: 'दूर',
+    closed: 'बंद',
+  },
   eventList: {
     addToCalendar: 'कैलेंडर में जोड़ें',
     google: 'Google Calendar',

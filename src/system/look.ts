@@ -6,6 +6,7 @@ import {
   type BlockBackground,
 } from './background';
 import type { BlockBadge } from './badge';
+import type { BlockStatus } from './status';
 import { cn } from './cn';
 import { overlayName } from './overlay';
 import { surfaceProps, type BlockSurface, type SurfaceFill } from './surface';
@@ -134,6 +135,14 @@ export type BlockLook = {
    */
   tag?: BlockBadge;
   /**
+   * A live status such as "Online" or "Open now" (see status.ts): set by
+   * hand or from a week of opening hours, as a dot or a pill, on the
+   * section's picture or in a corner of the card. Drawn by <Block>, or by
+   * a block on its own picture. Named `presence` because forms and a few
+   * other blocks already have a `status` of their own.
+   */
+  presence?: BlockStatus;
+  /**
    * The name of the sheet or pop-up this block shows in (see overlay.ts), as
    * "guides": it then leaves the page and shows only there, opened by a link
    * to #guides. The page that draws the blocks moves it; the block itself
@@ -162,6 +171,7 @@ const LOOK_KEYS = [
   'background',
   'surface',
   'tag',
+  'presence',
   'overlay',
   'hideOn',
   'hover',

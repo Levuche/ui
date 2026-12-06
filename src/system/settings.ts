@@ -37,7 +37,16 @@ import {
 import { CARD_PRICE_SIZES } from './card-price';
 import { LINK_OPENS } from './overlay';
 import { BADGE_PLACES, BADGE_STYLES, MAX_BADGE_TILT } from './badge';
-import { PLACE_ANCHORS } from './placement';
+import { PLACE_ANCHORS, PLACE_OVERLAPS } from './placement';
+import { LOCAL_TIME_DAYS } from './local-time';
+import {
+  MAX_STATUS_HOURS,
+  STATUS_OFF_STATES,
+  STATUS_SOURCES,
+  STATUS_STATES,
+  STATUS_STYLES,
+  STATUS_TARGETS,
+} from './status';
 import { isEventTime, isTimeZone } from './calendar';
 import { isSafeHref } from './href';
 import {
@@ -853,6 +862,192 @@ export const TAG_SETTING = {
   ],
 } as const satisfies SettingField;
 
+const STATUS_STATE_LABELS = {
+  online: 'Online',
+  open: 'Open now',
+  busy: 'Busy',
+  live: 'Live now',
+  away: 'Away',
+  closed: 'Closed',
+} as const;
+
+/**
+ * A live status such as Online or Open now (C9, see status.ts), set by hand
+ * or from a week of opening hours. Part of the look every section shares
+ * (as `presence`): on the section's picture, or in a corner of the card.
+ */
+export const STATUS_SETTING = {
+  name: 'presence',
+  label: 'Live status',
+  type: 'group',
+  help: 'A dot or a short label such as Online, Busy, Live now or Open now.',
+  icon: 'clock',
+  panel: 'style',
+  fields: [
+    {
+      name: 'source',
+      label: 'Set by',
+      type: 'choice',
+      options: STATUS_SOURCES,
+      optionLabels: { manual: 'Hand', hours: 'Opening hours' },
+      default: 'manual',
+      help: 'With opening hours, it changes by itself when they open and close.',
+      control: 'segments',
+    },
+    {
+      name: 'state',
+      label: 'Status',
+      type: 'choice',
+      options: STATUS_STATES,
+      optionLabels: STATUS_STATE_LABELS,
+      default: 'online',
+      required: true,
+      help: 'With opening hours, the status while they’re open. Each one has its own shape and colour.',
+      control: 'tiles',
+    },
+    {
+      name: 'label',
+      label: 'Words',
+      type: 'text',
+      maxLength: TEXT_LIMITS.label,
+      help: 'As "Available for calls". Left empty, the status’s own words, in the page’s language.',
+    },
+    {
+      name: 'color',
+      label: 'Colour',
+      type: 'colour',
+      help: 'Left empty, the status’s own colour.',
+    },
+    {
+      name: 'hours',
+      label: 'Opening hours',
+      type: 'list',
+      max: MAX_STATUS_HOURS,
+      itemLabel: 'Hours',
+      icon: 'clock',
+      help: 'Add a line for each set of days with different hours.',
+      when: { field: 'source', is: ['hours'] },
+      fields: [
+        {
+          name: 'from',
+          label: 'From',
+          type: 'text',
+          maxLength: TEXT_LIMITS.label,
+          required: true,
+          help: '24-hour, as "09:00".',
+        },
+        {
+          name: 'to',
+          label: 'Until',
+          type: 'text',
+          maxLength: TEXT_LIMITS.label,
+          required: true,
+          help: '24-hour, as "17:30". Earlier than From runs past midnight.',
+        },
+        {
+          name: 'days',
+          label: 'Days',
+          type: 'choice',
+          options: LOCAL_TIME_DAYS,
+          optionLabels: {
+            mon: 'Monday',
+            tue: 'Tuesday',
+            wed: 'Wednesday',
+            thu: 'Thursday',
+            fri: 'Friday',
+            sat: 'Saturday',
+            sun: 'Sunday',
+          },
+          multiple: true,
+          default: ['mon', 'tue', 'wed', 'thu', 'fri'],
+          help: 'The days these hours start on.',
+        },
+      ],
+    },
+    {
+      name: 'zone',
+      label: 'Time zone',
+      type: 'text',
+      maxLength: TEXT_LIMITS.name,
+      kind: 'timeZone',
+      help: 'The time zone the hours are in, as "Europe/London". Left empty, UTC.',
+      when: { field: 'source', is: ['hours'] },
+    },
+    {
+      name: 'offState',
+      label: 'Outside the hours',
+      type: 'choice',
+      options: STATUS_OFF_STATES,
+      optionLabels: { ...STATUS_STATE_LABELS, none: 'Show nothing' },
+      default: 'closed',
+      when: { field: 'source', is: ['hours'] },
+      control: 'tiles',
+    },
+    {
+      name: 'offLabel',
+      label: 'Words outside the hours',
+      type: 'text',
+      maxLength: TEXT_LIMITS.label,
+      help: 'As "Back Monday". Left empty, the status’s own words.',
+      when: { field: 'source', is: ['hours'] },
+    },
+    {
+      name: 'offColor',
+      label: 'Colour outside the hours',
+      type: 'colour',
+      help: 'Left empty, the status’s own colour.',
+      when: { field: 'source', is: ['hours'] },
+    },
+    {
+      name: 'style',
+      label: 'Style',
+      type: 'choice',
+      options: STATUS_STYLES,
+      optionLabels: { dot: 'Dot', pill: 'Dot and words' },
+      default: 'dot',
+      help: 'A dot’s words are read out by screen readers and shown on hover.',
+      control: 'segments',
+    },
+    {
+      name: 'on',
+      label: 'On',
+      type: 'choice',
+      options: STATUS_TARGETS,
+      optionLabels: { picture: 'The picture', card: 'The card' },
+      default: 'picture',
+      help: 'The profile photo or the photo beside the words. A section with no picture shows it on the card.',
+      control: 'segments',
+    },
+    {
+      name: 'corner',
+      label: 'Corner or edge',
+      type: 'choice',
+      options: PLACE_ANCHORS,
+      optionLabels: {
+        'top-start': 'Top, start corner',
+        top: 'Top, middle',
+        'top-end': 'Top, end corner',
+        start: 'Start side, middle',
+        end: 'End side, middle',
+        'bottom-start': 'Bottom, start corner',
+        bottom: 'Bottom, middle',
+        'bottom-end': 'Bottom, end corner',
+      },
+      help: 'Left unset, the bottom end corner of a picture or the top end corner of a card. Start is the left in English.',
+      control: 'tiles',
+    },
+    {
+      name: 'overlap',
+      label: 'How it sits',
+      type: 'choice',
+      options: PLACE_OVERLAPS,
+      optionLabels: { inside: 'Inside the edge', edge: 'Across the edge' },
+      default: 'inside',
+      control: 'segments',
+    },
+  ],
+} as const satisfies SettingField;
+
 /**
  * The look every block shares (BlockLook), described once. Every block's
  * panel gets these after its own settings. Defaults are the look's own; a
@@ -1078,6 +1273,7 @@ export const LOOK_SETTINGS = [
   },
   SURFACE_SETTING,
   TAG_SETTING,
+  STATUS_SETTING,
   {
     name: 'motion',
     label: 'When it appears',

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Avatar } from '../atoms/avatar';
 import { Block, type BlockRootProps } from '../atoms/block';
 import { CheckIcon } from '../atoms/icons';
+import { SectionStatus } from '../atoms/section-status';
 import { HighlightedText } from '../molecules/highlighted-text';
 import { WordRing, type WordRingLabels } from '../molecules/word-ring';
 import { cn } from '../system/cn';
@@ -15,6 +16,7 @@ import {
 } from '../system/name-style';
 import { usePageWords } from '../system/page-words';
 import { filled } from '../system/filled';
+import { cleanStatus } from '../system/status';
 
 const NAME_SIZES = {
   md: 'text-block-title',
@@ -175,6 +177,21 @@ export function CreatorHeader({
       marks={editable('avatar', 'picture')}
     />
   );
+  // A live status set to go on the picture sits on the profile photo.
+  const presence = root.presence;
+  const onPhoto = cleanStatus(presence)?.target === 'picture';
+  const framed = onPhoto ? (
+    <span className="relative inline-flex flex-none">
+      {avatarImage}
+      <SectionStatus
+        status={presence}
+        round={avatarShape === 'circle'}
+        onPicture
+      />
+    </span>
+  ) : (
+    avatarImage
+  );
   const photo = wordRing?.trim() ? (
     <WordRing
       words={wordRing}
@@ -183,16 +200,17 @@ export function CreatorHeader({
       labels={wordRingLabels}
       edit="wordRing"
     >
-      {avatarImage}
+      {framed}
     </WordRing>
   ) : (
-    avatarImage
+    framed
   );
   return (
     <Block
       as="header"
       name="creator-header"
       defaults={{ tone: 'plain', align: 'center' }}
+      presenceOnPicture
       {...root}
     >
       {layout === 'row' ? (

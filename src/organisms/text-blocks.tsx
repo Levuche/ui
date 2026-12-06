@@ -133,9 +133,13 @@ export function TextBlock({
     />
   );
   return (
-    <Block name="text-block" {...root}>
+    <Block name="text-block" presenceOnPicture={shownMedia !== null} {...root}>
       {shownMedia ? (
-        <MediaBeside media={shownMedia} className="self-stretch">
+        <MediaBeside
+          media={shownMedia}
+          presence={root.presence}
+          className="self-stretch"
+        >
           {words}
         </MediaBeside>
       ) : (
