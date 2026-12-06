@@ -54,6 +54,7 @@ export function CourseCard({
   newTab,
   sponsored,
   nofollow,
+  opens,
   saveLabel,
   ...root
 }: BlockRootProps &
@@ -144,6 +145,7 @@ export function CourseCard({
         newTab={newTab}
         sponsored={sponsored}
         nofollow={nofollow}
+        opens={opens}
         action="buy_course"
       >
         <span {...editable('labels.button')}>{words.button}</span>

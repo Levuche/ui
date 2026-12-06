@@ -70,6 +70,8 @@ const STATES: Props[] = [
   { preview: true },
   // A card's media takes the place of a link card's preview picture.
   { media: undefined },
+  // A link to a sheet or pop-up on the page, which `opens` opens over it.
+  { href: '#more' },
 ];
 
 /** The states of a sale the app can give, beside idle. */
@@ -194,6 +196,17 @@ for (const block of BLOCKS) {
         [other.name]: (items as Props[]).map((item) => ({
           ...item,
           sellState: 'sold_out',
+        })),
+      });
+      // Each item a link to a sheet or pop-up, for a block-wide `opens`.
+      contexts.push({
+        ...full,
+        [other.name]: (items as Props[]).map((item) => ({
+          ...item,
+          href: '#more',
+          yearlyHref: '#more',
+          sell: undefined,
+          yearlySell: undefined,
         })),
       });
       contexts.push({

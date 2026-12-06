@@ -61,12 +61,36 @@ change when it moves to that version.
   featured link's link, under their words. An action card that sells a
   product shows the product's price, never a typed one. With no price set,
   every card draws exactly as before, byte for byte.
+- Sheets and pop-ups from any link (C6): every link and button, a card's
+  own buttons included, takes `opens` ("Open over the page"): go to the
+  link as usual, or open as a sheet from the bottom or a pop-up, with an
+  optional heading and a line under it (left empty, the heading is the
+  link's words). A link to `#name` opens the sections whose new look
+  setting `overlay` ("Show in a pop-up") is that name: they leave the page
+  and show only there. It's the browser's own dialog, opened with no
+  script, so it works on a live page: focus stays inside, Escape, the close
+  button, a press outside and a phone's back gesture close it, focus goes
+  back to the link, and it's named by its heading. It stays still for
+  visitors who ask for less motion. The page draws one `<SiteOverlay>` for
+  each of `pageOverlays(blocks)`; also `linkOverlay`, `overlayTarget`,
+  `overlayName`, `overlayOpener`, `overlayCloser`, `withoutEmptyOverlays`,
+  `LINK_OPENS`, `OVERLAY_LABELS`, `CloseIcon` and the page words `overlay`
+  (Close, More) in all six languages. In the editor's preview a link
+  doesn't open its sheet, as a link doesn't open. A desktop browser's back button
+  can't close it without script. With nothing set, every section draws
+  exactly as before, byte for byte.
 
 ### An app must change
 
 - To offer badges, add `tag` to the look fields an editor shows and to any
   list of look keys an app passes on (Levuche app: `LOOK_NAMES` in
   `src/lib/blocks.ts`, `LOOK_KEYS` in `src/components/page-blocks.tsx`).
+- To offer sheets and pop-ups, add `overlay` to the same two lists, and
+  draw the page's overlays: leave sections with an `overlay` name out of the
+  page, draw a `<SiteOverlay>` for each of `pageOverlays(blocks)` holding
+  the sections of that name, inside the page's theme, and pass each
+  section's props through `withoutEmptyOverlays` so a link to an empty
+  pop-up goes to its address as before.
 
 ## 0.15.0 (2026-12-05)
 

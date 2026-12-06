@@ -167,6 +167,7 @@ export function Timeline({
                   newTab={item.newTab}
                   sponsored={item.sponsored}
                   nofollow={item.nofollow}
+                  opens={item.opens}
                   action="timeline_click"
                 >
                   <span {...editable(editPath('items', n, 'title'))}>

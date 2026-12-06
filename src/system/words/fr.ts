@@ -396,6 +396,10 @@ export const WORDS_FR: PageWords = {
     fallback: 'Ouvrir la page des billets',
     close: 'Fermer',
   },
+  overlay: {
+    close: 'Fermer',
+    more: 'Plus',
+  },
   props: {
     highlights: 'Temps forts',
     qrFor: 'Code QR pour {address}',

@@ -135,6 +135,7 @@ export function EventCard({
   newTab,
   sponsored,
   nofollow,
+  opens,
   details,
   now: fixedNow,
   labels,
@@ -299,6 +300,7 @@ export function EventCard({
         newTab={newTab}
         sponsored={sponsored}
         nofollow={nofollow}
+        opens={opens}
         size="sm"
         action="event_tickets"
       >

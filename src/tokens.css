@@ -1399,3 +1399,79 @@
 .text-end [data-card-media='top'] {
   align-items: flex-end;
 }
+
+/*
+ * Sheets and pop-ups over the page (SiteOverlay, src/system/overlay.ts). The
+ * browser's own <dialog>, opened by a button with no script: as a modal
+ * where the browser has invoker commands, else as a popover. A sheet sits at
+ * the bottom and a pop-up in the middle, each scrolling inside itself, and
+ * the page behind holds still. They come in only for visitors who don't ask
+ * for less motion.
+ */
+@layer base {
+  /* A link that opens one is a button: it keeps the link's look. */
+  button[data-opens] {
+    font: inherit;
+    color: inherit;
+    text-align: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+}
+dialog[data-overlay-kind] {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  max-width: none;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+dialog[data-overlay-kind]:popover-open {
+  display: block;
+}
+dialog[data-overlay-kind='popup'] {
+  margin: auto;
+  width: min(100% - 2rem, 32rem);
+  height: fit-content;
+  max-height: calc(100dvh - 2rem);
+  border-radius: var(--site-radius);
+}
+dialog[data-overlay-kind='sheet'] {
+  margin: auto auto 0;
+  width: min(100%, 36rem);
+  height: fit-content;
+  max-height: 85dvh;
+  border-bottom: 0;
+  border-radius: var(--site-radius) var(--site-radius) 0 0;
+}
+dialog[data-overlay-kind]::backdrop {
+  background: rgb(0 0 0 / 0.45);
+  background: color-mix(in oklab, var(--site-text, #000) 45%, transparent);
+}
+html:has(dialog[data-overlay-kind][open]) {
+  overflow: hidden;
+}
+html:has(dialog[data-overlay-kind]:popover-open) {
+  overflow: hidden;
+}
+@keyframes overlay-sheet-in {
+  from {
+    translate: 0 100%;
+  }
+}
+@keyframes overlay-popup-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog[data-overlay-kind='sheet']:is([open], :popover-open) {
+    animation: overlay-sheet-in 0.25s ease-out;
+  }
+  dialog[data-overlay-kind='popup']:is([open], :popover-open) {
+    animation: overlay-popup-in 0.2s ease-out;
+  }
+}

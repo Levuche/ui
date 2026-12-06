@@ -56,6 +56,7 @@ export function BookingCard({
   newTab,
   sponsored,
   nofollow,
+  opens,
   ...root
 }: BlockRootProps &
   LinkBehavior &
@@ -117,6 +118,7 @@ export function BookingCard({
         newTab={newTab}
         sponsored={sponsored}
         nofollow={nofollow}
+        opens={opens}
         action="book"
       >
         <span {...editable('buttonLabel')}>{buttonLabel}</span>
@@ -208,6 +210,7 @@ export function MembershipTier({
   newTab,
   sponsored,
   nofollow,
+  opens,
   saveLabel,
   edit = {},
   ...root
@@ -287,6 +290,7 @@ export function MembershipTier({
         newTab={newTab}
         sponsored={sponsored}
         nofollow={nofollow}
+        opens={opens}
         action="join"
       >
         <span {...editable(edit.buttonLabel)}>{buttonLabel}</span>

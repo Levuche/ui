@@ -153,6 +153,7 @@ export function FeaturedLink({
   newTab,
   sponsored,
   nofollow,
+  opens,
   ...root
 }: BlockRootProps &
   LinkBehavior & {
@@ -206,6 +207,7 @@ export function FeaturedLink({
         newTab={newTab}
         sponsored={sponsored}
         nofollow={nofollow}
+        opens={opens}
         action="link_click"
         {...editable('href', 'link')}
         className="text-site-text flex flex-col no-underline"

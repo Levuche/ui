@@ -277,6 +277,7 @@ export function ImageCarousel({
                   newTab={slide.button.newTab}
                   sponsored={slide.button.sponsored}
                   nofollow={slide.button.nofollow}
+                  opens={slide.button.opens}
                   action="slide_button"
                   size="sm"
                   className="self-start"

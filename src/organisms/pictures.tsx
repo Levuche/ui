@@ -36,6 +36,7 @@ export function SiteImage({
   newTab,
   sponsored,
   nofollow,
+  opens,
   ...root
 }: BlockRootProps &
   LinkBehavior & {
@@ -90,6 +91,7 @@ export function SiteImage({
           newTab={newTab}
           sponsored={sponsored}
           nofollow={nofollow}
+          opens={opens}
           action="image_click"
           aria-label={linkName || undefined}
           className={cn('block', over && UNDER_CAPTION)}
@@ -210,6 +212,7 @@ export function LogoStrip({
             newTab={logo.newTab}
             sponsored={logo.sponsored}
             nofollow={logo.nofollow}
+            opens={logo.opens}
             action="logo_click"
             className="flex items-center"
             {...editable(editPath(path, 'href'), 'link')}

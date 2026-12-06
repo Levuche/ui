@@ -55,6 +55,7 @@ import {
   LeadMagnetDemo,
   LockedLinkDemo,
   NewsletterDemo,
+  OverlayDemo,
   TipJarDemo,
 } from './demos';
 
@@ -386,6 +387,10 @@ export function Panel({
 
         <Group id={id} name="locked" title="Locked link">
           <LockedLinkDemo />
+        </Group>
+
+        <Group id={id} name="overlays" title="Sheets and pop-ups">
+          <OverlayDemo id={id} />
         </Group>
 
         <Group id={id} name="promo" title="Countdown, code and event">

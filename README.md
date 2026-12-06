@@ -317,6 +317,30 @@ draws it in a card of your own (`cleanCardPrice` first, so a card with no
 price keeps its HTML). It's spans only, so it can sit inside a link. A card
 that sells a product shows the product's price instead.
 
+#### Sheets and pop-ups
+
+Any link or button can open over the page instead of going to its address.
+Its `opens` says how: `as` is `page` (left out, go to the link), `sheet`
+(slides up from the bottom) or `popup` (in the middle), with an optional
+`title` (left out, the link's words) and `subtitle`. The link's address says
+what it opens: `#guides` opens the sections whose look `overlay` is
+`guides`, and those sections show only there, not on the page.
+
+```tsx
+<LinkCard
+  href="#guides"
+  title="Guides from $12"
+  opens={{ as: 'sheet', title: 'Pick your guide' }}
+/>
+<LinkCard href="/guides/naming" title="Naming your brand" overlay="guides" />
+```
+
+The page draws a `<SiteOverlay>` for each of `pageOverlays(blocks)`, holding
+the sections of that name. It's the browser's own dialog, with no script:
+focus stays inside, Escape, its close button and a press outside close it,
+and focus goes back to the link. A desktop browser's back button needs
+script, so it doesn't close it.
+
 #### Badges
 
 Every section takes a badge through its look, `tag`: short `text`, an

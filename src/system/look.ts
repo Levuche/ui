@@ -7,6 +7,7 @@ import {
 } from './background';
 import type { BlockBadge } from './badge';
 import { cn } from './cn';
+import { overlayName } from './overlay';
 import { surfaceProps, type BlockSurface, type SurfaceFill } from './surface';
 import {
   SITE_HOVERS,
@@ -132,6 +133,13 @@ export type BlockLook = {
    * because a few blocks already have a `badge` of their own.
    */
   tag?: BlockBadge;
+  /**
+   * The name of the sheet or pop-up this block shows in (see overlay.ts), as
+   * "guides": it then leaves the page and shows only there, opened by a link
+   * to #guides. The page that draws the blocks moves it; the block itself
+   * only writes `data-overlay`.
+   */
+  overlay?: string;
   /** Hide the block on these screens. Grid pages place blocks per screen instead. */
   hideOn?: BlockScreen[];
   /**
@@ -154,6 +162,7 @@ const LOOK_KEYS = [
   'background',
   'surface',
   'tag',
+  'overlay',
   'hideOn',
   'hover',
 ] as const satisfies readonly (keyof BlockLook)[];
@@ -239,6 +248,8 @@ export type LookProps = {
   'data-background-move'?: 'true';
   /** Set when the block picks its own hover, which wins over the theme's. */
   'data-hover'?: SiteHover;
+  /** The sheet or pop-up the block shows in (see overlay.ts). */
+  'data-overlay'?: string;
 };
 
 /**
@@ -268,6 +279,7 @@ export function lookProps(
   const motion = oneOf(BLOCK_MOTIONS, look.motion) ?? defaults.motion;
   const effect = oneOf(BLOCK_EFFECTS, look.effect) ?? defaults.effect;
   const hover = oneOf(SITE_HOVERS, look.hover) ?? defaults.hover;
+  const overlay = overlayName(look.overlay ?? defaults.overlay);
   const hideOn = (look.hideOn ?? defaults.hideOn ?? []).filter((screen) =>
     BLOCK_SCREENS.includes(screen)
   );
@@ -309,5 +321,6 @@ export function lookProps(
     ...surface,
     ...background,
     ...(hover ? { 'data-hover': hover } : {}),
+    ...(overlay ? { 'data-overlay': overlay } : {}),
   };
 }

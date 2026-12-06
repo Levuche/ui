@@ -208,6 +208,20 @@ export {
   type ShownCardPrice,
 } from './system/card-price';
 export {
+  LINK_OPENS,
+  linkOverlay,
+  overlayCloser,
+  overlayName,
+  overlayOpener,
+  overlayTarget,
+  pageOverlays,
+  withoutEmptyOverlays,
+  type LinkOpens,
+  type LinkOpensAs,
+  type LinkOverlay,
+  type OverlayKind,
+} from './system/overlay';
+export {
   isExternalHref,
   isSafeHref,
   isSafeMediaSrc,
@@ -551,6 +565,11 @@ export {
   type AudioBarLabels,
 } from './molecules/audio-bar';
 export { SiteDialog } from './molecules/dialog';
+export {
+  OVERLAY_LABELS,
+  SiteOverlay,
+  type OverlayLabels,
+} from './molecules/overlay';
 export { DialogButton } from './molecules/dialog-button';
 export { Segmented, type SegmentOption } from './molecules/segmented';
 export { CountUp, type NumberStyle } from './molecules/count-up';

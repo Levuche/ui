@@ -394,6 +394,10 @@ export const WORDS_HI: PageWords = {
     fallback: 'टिकट वाला पेज खोलें',
     close: 'बंद करें',
   },
+  overlay: {
+    close: 'बंद करें',
+    more: 'और',
+  },
   props: {
     highlights: 'मुख्य बातें',
     qrFor: '{address} के लिए QR कोड',

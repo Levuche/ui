@@ -395,6 +395,10 @@ export const WORDS_PT: PageWords = {
     fallback: 'Abrir a página de ingressos',
     close: 'Fechar',
   },
+  overlay: {
+    close: 'Fechar',
+    more: 'Mais',
+  },
   props: {
     highlights: 'Destaques',
     qrFor: 'Código QR de {address}',

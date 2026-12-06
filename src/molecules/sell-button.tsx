@@ -77,6 +77,7 @@ export function SellButton({
   newTab,
   sponsored,
   nofollow,
+  opens,
 }: SellProps &
   LinkBehavior & {
     href?: string | null;
@@ -139,6 +140,7 @@ export function SellButton({
       newTab={newTab}
       sponsored={sponsored}
       nofollow={nofollow}
+      opens={opens}
       className={className}
     >
       {children}

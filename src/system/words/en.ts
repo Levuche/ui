@@ -404,6 +404,10 @@ export const WORDS_EN = {
     fallback: 'Open the ticket page',
     close: 'Close',
   },
+  overlay: {
+    close: 'Close',
+    more: 'More',
+  },
   props: {
     /** TextStrip `label`. */
     highlights: 'Highlights',
