@@ -194,6 +194,23 @@ change when it moves to that version.
   and an agent's schema. Also `SITE_ENTRANCES`, `SiteEntrance`. A theme
   without an entrance draws exactly as before; SitePage only gains its
   `data-site-page` attribute.
+- A footer of the creator's own (C13): `CreatorFooter` takes `menu`, a row
+  of small links (other pages of the site, a handle, an email) with a dot
+  between each two, `copyright`, a line where `{year}` becomes this year
+  (or the `year` prop), and `credits`, the creator's own thanks such as
+  "Photos by Ana", beside the policy links and "Made with Levuche". With
+  any of them, the footer becomes a column (small links, the policy row,
+  then copyright and credits), laid out by the block's `align` look (centre
+  for many link-in-bio pages). The small links are a navigation named
+  "Site links" (`menuLabel`, and the new `siteLinks` page word in every
+  language), and each is at least 24 px tall. `FOOTER_SETTINGS` describes
+  `menu`, `copyright` and `credits`, and the footer section's panel offers
+  them; `FOOTER_LAYOUT_SETTING` (spread or in the middle) is for an app
+  that keeps one footer for the whole site. `cleanFooter` keeps only links
+  `isSafeHref` passes, up to `MAX_FOOTER_LINKS` (8), and words up to
+  `FOOTER_TEXT_LIMIT`; also `footerCopyright`, `hasFooterContent`,
+  `FOOTER_LAYOUTS`, `FOOTER_LINK_LIMIT`, `FooterContent`, `FooterLink`,
+  `FooterLayout`. A footer with none of them draws exactly as before.
 
 ### An app must change
 
@@ -242,6 +259,12 @@ change when it moves to that version.
   is read, and offer them where the page's design is set, for example from
   `PAGE_MOTION_SETTINGS`. Draw the page's sections as the children of
   `<SitePage>`, one child per section, or as `<SiteGrid>` blocks.
+
+- To offer a site-wide footer, keep one `FooterContent` for the site, read
+  it with `cleanFooter`, offer `FOOTER_SETTINGS` and `FOOTER_LAYOUT_SETTING`
+  where the site is set up, and pass `menu`, `copyright` and `credits` to
+  the `CreatorFooter` on every page, with `align="center"` for the
+  `center` layout.
 
 ## 0.15.0 (2026-12-05)
 

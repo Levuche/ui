@@ -35,6 +35,7 @@ import {
   BUTTON_VARIANT_OPTIONS,
   CONSENT_LABELS_SETTING,
   FORM_APP_ONLY,
+  FOOTER_SETTINGS,
   CARD_ACTIONS_SETTINGS,
   CARD_MEDIA_SETTING,
   CARD_PRICE_SETTING,
@@ -2487,7 +2488,8 @@ export const BLOCKS = [
     group: 'page',
     client: false,
     pack: 'core',
-    summary: 'Policy links and the credit line',
+    summary:
+      'Small links, policy links, copyright and credits at the foot of the page',
     settings: [
       {
         name: 'links',
@@ -2519,8 +2521,15 @@ export const BLOCKS = [
         type: 'text',
         maxLength: TEXT_LIMITS.title,
       },
+      ...FOOTER_SETTINGS,
+      {
+        name: 'menuLabel',
+        label: 'Small links’ name for screen readers',
+        type: 'text',
+        maxLength: TEXT_LIMITS.title,
+      },
     ],
-    appOnly: [],
+    appOnly: ['year'],
     privacy: LOADS_NOTHING,
     accessibility: {
       keyboard: 'Tab reaches each link; Enter opens it.',

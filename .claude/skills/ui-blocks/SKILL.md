@@ -162,6 +162,13 @@ children of `SitePage` (`data-site-page`) and `SiteGrid`'s
 would hold fixed and sticky parts and make a stacking context), skipping a
 section that has its own `data-motion` or is a `data-effect` block itself.
 Stagger is `:nth-child` delays up to the ninth; keep the whole under 1.5s.
+`CreatorFooter` (C13) keeps its old one-row markup byte for byte unless it
+has `menu`, `copyright` or `credits` (`hasFooterContent` after
+`cleanFooter`); only then is it a column laid out by the look's `align`. It
+has no `align` prop of its own: BlockLook already owns `align`, and a prop of
+the same name narrows it to nothing (settings-check fails). The site-wide
+layout is `FooterContent.layout` (`FOOTER_LAYOUT_SETTING`), which the app
+turns into `align="center"`.
 Controls `min-h-control` 44/48, `-md` 48/52, `-lg` 52/56 (same names as
 kit; change both). `src/system/cn.ts` must know every custom utility.
 Theme: `SiteTheme`, `isSafeColor`, `contrastIssues`, `fixContrast`; looks

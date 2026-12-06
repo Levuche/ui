@@ -454,6 +454,7 @@ export const WORDS_FR: PageWords = {
     allEpisodes: 'Tous les épisodes',
     policies: 'Mentions légales',
     madeWith: 'Créé avec Levuche',
+    siteLinks: 'Liens du site',
     was: 'Avant',
   },
 };

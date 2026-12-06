@@ -494,6 +494,8 @@ export const WORDS_EN = {
     policies: 'Site policies',
     /** CreatorFooter `credit`. */
     madeWith: 'Made with Levuche',
+    /** CreatorFooter `menuLabel`, the small links' name. */
+    siteLinks: 'Site links',
     /** Read out before a price struck through. */
     was: 'Was',
   },

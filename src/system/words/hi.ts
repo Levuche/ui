@@ -452,6 +452,7 @@ export const WORDS_HI: PageWords = {
     allEpisodes: 'सभी एपिसोड',
     policies: 'साइट नीतियाँ',
     madeWith: 'Levuche से बनाया गया',
+    siteLinks: 'साइट के लिंक',
     was: 'पहले',
   },
 };
