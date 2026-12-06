@@ -1,14 +1,17 @@
 import { useState } from 'react';
 import {
+  CreatorTheme,
   LeadMagnet,
   LinkCard,
   LockedLink,
   NewsletterBand,
   PackCheckout,
   pageOverlays,
+  SectionHeading,
   SiteOverlay,
   TextBlock,
   TipJar,
+  type SiteTheme,
 } from '../src';
 
 /** Checkout that says when it would start, for the tests. */
@@ -139,6 +142,43 @@ export function OverlayDemo({ id }: { id: string }) {
       <SiteOverlay overlay={popup}>
         <TextBlock text="Pick a time, and I’ll send a link the day before." />
       </SiteOverlay>
+    </>
+  );
+}
+
+/**
+ * The page's heading font, text size and an uploaded font's rule (C11), each
+ * in a theme of its own inside the panel's, for the tests.
+ */
+export function TypographyDemo({ theme }: { theme: SiteTheme }) {
+  const sizes = ['compact', 'normal', 'large'] as const;
+  return (
+    <>
+      {sizes.map((textSize) => (
+        <CreatorTheme
+          key={textSize}
+          data-testid={`type-${textSize}`}
+          theme={{
+            ...theme,
+            headingFont: "Georgia, 'Times New Roman', serif",
+            textSize,
+            fonts: [
+              {
+                family: 'Demo Sans',
+                src: '/fonts/demo-sans.woff2',
+                weight: 100,
+                weightTo: 900,
+              },
+            ],
+          }}
+        >
+          <SectionHeading
+            title={`Guides in a ${textSize} page`}
+            detail={`Sizes: ${textSize}. Small print stays readable.`}
+            headingAs="h3"
+          />
+        </CreatorTheme>
+      ))}
     </>
   );
 }

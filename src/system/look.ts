@@ -114,8 +114,13 @@ export type BlockLook = {
   effect?: BlockEffect;
   /** This block's own colours, over the page theme's. Same keys as a theme. */
   colors?: SiteColors;
-  /** This block's own font, as a CSS font-family list. */
+  /**
+   * This block's own font, as a CSS font-family list. Its headings take it
+   * too, unless `headingFont` is set.
+   */
   font?: string;
+  /** This block's own font for its headings, as a CSS font-family list. */
+  headingFont?: string;
   /**
    * A gradient, a faint pattern or a picture behind the block's words, drawn
    * from the theme's colours (see background.ts). Over any tone.
@@ -168,6 +173,7 @@ const LOOK_KEYS = [
   'effect',
   'colors',
   'font',
+  'headingFont',
   'background',
   'surface',
   'tag',
@@ -317,6 +323,13 @@ export function lookProps(
       ...siteThemeStyle({
         colors: look.colors ?? defaults.colors,
         font: look.font ?? defaults.font,
+        // Headings in a block with its own font keep following it, as they
+        // did before pages had a heading font.
+        headingFont:
+          look.headingFont ??
+          defaults.headingFont ??
+          look.font ??
+          defaults.font,
       }),
       ...backgroundStyle,
       ...surfaceStyle,

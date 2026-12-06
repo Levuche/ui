@@ -139,7 +139,20 @@ Every block reads only `--site-*` CSS variables. `<CreatorTheme>` sets them:
   creators type these in.
 - `corners`: `square`, `soft` or `round` for cards and tiles.
 - `buttonShape`: `square`, `rounded` or `pill`.
-- `font`: a CSS font-family list (the app loads the font).
+- `font`: a CSS font-family list (the app loads the font). Every word on
+  the page uses it, and headings too unless `headingFont` is set.
+- `headingFont`: the font for headings (`h1` to `h6`) and the creator's
+  name. Left out, headings keep `font`, as they always have.
+- `fonts`: the creator's own uploaded fonts, each a family name, an https
+  address or a path on the site, its weight (or a variable font's range)
+  and style. `<CreatorTheme>` writes them as `@font-face` rules with
+  `font-display: swap`; anything that isn't a plain address to a font file
+  is dropped. Name them in `font` or `headingFont`, as
+  `siteFontStack('Inter Tight')` does. `SITE_FONTS` lists sixteen fonts
+  devices already have, which load nothing.
+- `textSize`: `compact`, `normal` (the default) or `large`. Every size
+  stays in rem, so it follows the visitor's own text size and zoom; compact
+  leaves small print as it is.
 - `displayFont`: a second font for a few words set apart, such as the
   header's `highlight`; it falls back to `font`.
 - `cards`: `flat` (the default), `outline` (a thin line), `raised` (a soft
@@ -167,23 +180,24 @@ Buttons also take `variant` (`solid`, `outline`, `soft`, `text`) and `size`
 Every block also takes the same look props, on top of the page theme, so a
 creator can change one block without touching the others:
 
-| Prop         | Values                                                                      |
-| ------------ | --------------------------------------------------------------------------- |
-| `tone`       | `surface`, `muted`, `inset`, `accent`, `band`, `notice`, `outline`, `plain` |
-| `size`       | `sm`, `md`, `lg`: padding, gaps and type together                           |
-| `radius`     | `theme` (the page's corners), `none`, `sm`, `md`, `lg`, `full`              |
-| `align`      | `start`, `center`, `end`                                                    |
-| `shadow`     | `none`, `sm`, `md`, `lg`                                                    |
-| `motion`     | `none`, `fade`, `rise`, `scale` (off for visitors who ask for less)         |
-| `effect`     | `none`, `float`, `pulse`, `shimmer`, `tilt` (a small loop)                  |
-| `colors`     | this block's own colours, the same keys as the theme                        |
-| `font`       | this block's own font                                                       |
-| `background` | a gradient, a faint pattern or a picture behind the words (see below)       |
-| `surface`    | the card's own fill, colour and shadow, its words kept readable             |
-| `tag`        | a badge: short words, colour, place, tilt, hide-after date (see Badges)     |
-| `presence`   | a live status on the picture or card, by hand or hours (see Live status)    |
-| `hideOn`     | screens to hide it on: `phone`, `tablet`, `desktop`                         |
-| `hover`      | its links' hover: `lift`, `tint`, `zoom`, `glow`, `none`                    |
+| Prop          | Values                                                                      |
+| ------------- | --------------------------------------------------------------------------- |
+| `tone`        | `surface`, `muted`, `inset`, `accent`, `band`, `notice`, `outline`, `plain` |
+| `size`        | `sm`, `md`, `lg`: padding, gaps and type together                           |
+| `radius`      | `theme` (the page's corners), `none`, `sm`, `md`, `lg`, `full`              |
+| `align`       | `start`, `center`, `end`                                                    |
+| `shadow`      | `none`, `sm`, `md`, `lg`                                                    |
+| `motion`      | `none`, `fade`, `rise`, `scale` (off for visitors who ask for less)         |
+| `effect`      | `none`, `float`, `pulse`, `shimmer`, `tilt` (a small loop)                  |
+| `colors`      | this block's own colours, the same keys as the theme                        |
+| `font`        | this block's own font, for its headings too unless `headingFont` is set     |
+| `headingFont` | this block's own font for its headings                                      |
+| `background`  | a gradient, a faint pattern or a picture behind the words (see below)       |
+| `surface`     | the card's own fill, colour and shadow, its words kept readable             |
+| `tag`         | a badge: short words, colour, place, tilt, hide-after date (see Badges)     |
+| `presence`    | a live status on the picture or card, by hand or hours (see Live status)    |
+| `hideOn`      | screens to hide it on: `phone`, `tablet`, `desktop`                         |
+| `hover`       | its links' hover: `lift`, `tint`, `zoom`, `glow`, `none`                    |
 
 `effect` keeps a block moving a little once it's on the page: `float`,
 `pulse` and `shimmer` each play for under five seconds, so they need no pause
@@ -1374,7 +1388,7 @@ through `SiteLink`, and one that isn't safe shows as plain words.
 
 | Group       | Blocks                                                                                                                                                                                                                                                                                                                             |
 | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Theme, look | `CreatorTheme`, `siteThemeStyle`, `isSafeColor`, `isSafeFont`, `contrastIssues`, `fixContrast`, `Block`, `withBlockLook`, `BlockLook`                                                                                                                                                                                              |
+| Theme, look | `CreatorTheme`, `siteThemeStyle`, `isSafeColor`, `isSafeFont`, `SITE_FONTS`, `siteFontStack`, `fontFaceCss`, `contrastIssues`, `fixContrast`, `Block`, `withBlockLook`, `BlockLook`                                                                                                                                                |
 | Atoms       | `SiteButton`, `SiteLinkButton`, `SiteLink`, `SiteHeading`, `SiteText`, `Badge`, `Ribbon`, `Thumb`, `Avatar`, `SiteInput`, `Skeleton`, `ProgressBar`, icons                                                                                                                                                                         |
 | Molecules   | `SiteSection`, `ItemHead`, `LinkTile`, `Price`, `Rating`, `CheckList`, `Field`, `EmailForm`, `CopyButton`, `PlayFrame`, `ConsentCover`, `SiteDialog`, `Segmented`, `ChoiceChips`, `CountUp`, `DaysLeft`, `StatList`, `Sparkline`, `LiveData`, `AudioBar`, `SellButton`, `BuyLink`, `SaleSplit`, `MessageComposer`, `AddToCalendar` |
 | Page        | `SitePage`, `SiteGrid`, `CreatorFooter`, `PolicyPage`, `MapCard`, `QrCode`, `TextStrip`                                                                                                                                                                                                                                            |

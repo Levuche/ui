@@ -1538,6 +1538,14 @@ export const LOOK_SETTINGS = [
     panel: 'style',
   },
   {
+    name: 'headingFont',
+    label: 'Own heading font',
+    type: 'text',
+    maxLength: TEXT_LIMITS.title,
+    help: 'A font list for this section’s headings, as "\'Inter Tight\', sans-serif". Left empty, its own font or the page’s heading font.',
+    panel: 'style',
+  },
+  {
     name: 'overlay',
     label: 'Show in a pop-up',
     type: 'text',

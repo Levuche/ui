@@ -4,6 +4,15 @@ import { cn } from './cn';
 import { safeLanguage, type PageWordsInput } from './language';
 import { PageProvider, type PageSettings } from './page-context';
 import { rememberPage } from './page-words';
+import {
+  fontFaceCss,
+  isSafeFont,
+  SITE_TEXT_SIZES,
+  type SiteFontFace,
+  type SiteTextSize,
+} from './typography';
+
+export { isSafeFont };
 
 /** The colours a creator can set. Each is optional; the scheme fills gaps. */
 export type SiteColors = Partial<{
@@ -84,8 +93,23 @@ export type SiteTheme = {
   darkColors?: SiteColors;
   corners?: SiteCorners;
   buttonShape?: SiteButtonShape;
-  /** A CSS font-family list, such as "'Sora', sans-serif". */
+  /**
+   * The page's font, for everything but headings unless headingFont is set:
+   * a CSS font-family list, such as "'Sora', sans-serif".
+   */
   font?: string;
+  /**
+   * The font for headings and the creator's name, as a CSS font-family
+   * list. Left out, headings use `font`, as they always have.
+   */
+  headingFont?: string;
+  /**
+   * The creator's own uploaded fonts (see typography.ts), drawn as
+   * @font-face rules. `font` and `headingFont` name them by family.
+   */
+  fonts?: SiteFontFace[];
+  /** The page's text size; see SiteTextSize. Left out, `normal`. */
+  textSize?: SiteTextSize;
   /**
    * A second font for a few words set apart, such as the highlighted words of
    * the header's tagline. Left out, they use `font`.
@@ -223,11 +247,6 @@ export function isSafeColor(value: string) {
   );
 }
 
-/** Only font names made of letters, digits, spaces, quotes, commas and hyphens. */
-export function isSafeFont(value: string) {
-  return /^[\w\s"',-]{1,200}$/.test(value);
-}
-
 /**
  * One version of a theme: for scheme `auto`, the light or the dark one, with
  * that version's colours as `colors`. A light or dark theme has only one
@@ -283,6 +302,9 @@ export function siteThemeStyle(theme: SiteTheme = {}): CSSProperties {
   if (theme.font && isSafeFont(theme.font)) {
     style['--site-font'] = theme.font;
   }
+  if (theme.headingFont && isSafeFont(theme.headingFont)) {
+    style['--site-heading-font'] = theme.headingFont;
+  }
   if (theme.displayFont && isSafeFont(theme.displayFont)) {
     style['--site-display-font'] = theme.displayFont;
   }
@@ -299,8 +321,12 @@ export function siteThemeAttributes(theme: SiteTheme = {}) {
   const cards = SITE_CARD_STYLES.find((value) => value === theme.cards);
   const hover = SITE_HOVERS.find((value) => value === theme.hover);
   const page = pageBackgroundProps(theme.background);
+  const textSize = SITE_TEXT_SIZES.find((value) => value === theme.textSize);
   return {
     ...(cards && cards !== 'flat' ? { 'data-cards': cards } : {}),
+    ...(textSize && textSize !== 'normal'
+      ? { 'data-text-size': textSize }
+      : {}),
     ...(hover && hover !== 'lift' ? { 'data-hover': hover } : {}),
     'data-page-background': page['data-page-background'],
     'data-page-pattern': page['data-page-pattern'],
@@ -347,6 +373,7 @@ export function CreatorTheme({
   const page: PageSettings | null =
     language || words ? { language, words } : null;
   if (page) rememberPage(page);
+  const faces = fontFaceCss(theme?.fonts);
   return (
     <div
       data-site={SITE_SCHEMES.includes(wanted) ? wanted : 'light'}
@@ -356,6 +383,9 @@ export function CreatorTheme({
       {...siteThemeAttributes(drawn)}
       {...props}
     >
+      {faces ? (
+        <style data-site-fonts="" dangerouslySetInnerHTML={{ __html: faces }} />
+      ) : null}
       {page ? <PageProvider value={page}>{children}</PageProvider> : children}
     </div>
   );
