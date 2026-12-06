@@ -333,8 +333,7 @@ test.describe('in a browser', () => {
       '3px'
     );
     // "button { visibility: hidden }" leaves the frame's buttons, which
-    // show while the frame is hovered.
-    await root.locator('[data-block-frame]').first().hover();
+    // show while the frame is selected, as the demo's is.
     const settings = root.locator('[data-block-frame-bar] button').first();
     await expect(settings).toHaveCSS('visibility', 'visible');
   });

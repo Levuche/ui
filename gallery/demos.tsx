@@ -297,7 +297,12 @@ export function CustomStyleDemo({ theme }: { theme: SiteTheme }) {
       ]}
     >
       <SitePage>
-        <BlockFrame id="styled" label="Styled card" onSettings={() => {}}>
+        <BlockFrame
+          id="styled"
+          label="Styled card"
+          selected
+          onSettings={() => {}}
+        >
           <LinkCard
             data-testid="custom-style-card"
             href="https://example.com"
