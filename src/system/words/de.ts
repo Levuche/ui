@@ -116,6 +116,17 @@ export const WORDS_DE: PageWords = {
     sent: 'Danke! Ich melde mich bald.',
     error: 'Das hat nicht geklappt. Bitte versuch es noch einmal.',
   },
+  formSection: {
+    button: 'Senden',
+    sent: 'Danke, deine Antworten sind angekommen.',
+    error: 'Das hat nicht geklappt. Bitte versuch es noch einmal.',
+    required: 'Pflichtfeld',
+    missing: 'Bitte beantworte diese Frage.',
+    email: 'Gib eine E-Mail-Adresse ein, etwa name@example.com.',
+    phone: 'Gib eine Telefonnummer ein, etwa +49 151 23456789.',
+    choice: 'Wähle eine der angezeigten Optionen.',
+    tooLong: 'Das ist zu lang. Bitte kürze es.',
+  },
   messageCard: {
     whatsapp: 'Auf WhatsApp schreiben',
     telegram: 'Auf Telegram schreiben',

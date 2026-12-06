@@ -50,6 +50,20 @@ const BROWSER_ONLY: Record<string, string> = {
 };
 
 /**
+ * Settings the app's server reads and the page never draws, and where
+ * they're tested: where a form's answers go, and what opens once it's sent.
+ * They must change nothing on the page (a webhook address in the HTML
+ * would show it to every visitor).
+ */
+const SERVER_ONLY: Record<string, string> = {
+  'form-section.sendTo': 'Read by the app when answers come in: form.spec.ts',
+  'form-section.next':
+    'Where the app sends the visitor once sent: form.spec.ts',
+  'form-section.passAnswers':
+    'Whether the app adds answers to the next link: form.spec.ts',
+};
+
+/**
  * Blocks that draw nothing at all when they have nothing to show, so they
  * leave no empty strip or card on the page (empty-fields.spec.ts).
  */
@@ -237,6 +251,10 @@ for (const block of BLOCKS) {
         )
       );
       const key = `${block.id}.${field.name}`;
+      if (SERVER_ONLY[key]) {
+        expect(changes, `${key} must not reach the page`).toBe(false);
+        continue;
+      }
       if (!changes && !BROWSER_ONLY[key]) still.push(key);
       // A setting listed as browser-only that shows on the server belongs
       // in this test instead.

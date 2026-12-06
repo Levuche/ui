@@ -115,6 +115,17 @@ export const WORDS_PT: PageWords = {
     sent: 'Obrigado! Respondo em breve.',
     error: 'Não deu certo. Tente de novo.',
   },
+  formSection: {
+    button: 'Enviar',
+    sent: 'Obrigado, suas respostas chegaram.',
+    error: 'Não deu certo. Tente de novo.',
+    required: 'Obrigatório',
+    missing: 'Responda a esta pergunta.',
+    email: 'Digite um e-mail, como nome@example.com.',
+    phone: 'Digite um telefone, como +55 11 91234 5678.',
+    choice: 'Escolha entre as opções mostradas.',
+    tooLong: 'Está longo demais. Encurte, por favor.',
+  },
   messageCard: {
     whatsapp: 'Mandar mensagem no WhatsApp',
     telegram: 'Mandar mensagem no Telegram',

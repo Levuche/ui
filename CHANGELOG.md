@@ -79,6 +79,24 @@ change when it moves to that version.
   doesn't open its sheet, as a link doesn't open. A desktop browser's back button
   can't close it without script. With nothing set, every section draws
   exactly as before, byte for byte.
+- Forms (C7): a new section, `form-section` (`FormSection`), with the
+  creator's own questions, up to 12: a short or long answer, an email, a
+  phone number, pick one and pick any, with options shown together under
+  a group name. Questions can be required; "Required" shows beside them,
+  and the browser outlines one left empty or answered wrongly when the
+  visitor tries to send, with no script. Answers post to the app as
+  `q<n>` by place, with the usual box only bots fill in. `next` opens a
+  link, booking page or download once the answers are in, and
+  `passAnswers` adds answers whose question has a `key` to its address
+  (as "name", "email" or "a1"), so a booking page can fill in its own
+  form. `sendTo` (email on by default, and an https webhook) is read by
+  the app and never drawn: the page's HTML has no webhook or next link.
+  The server checks with the same rules as the browser: `checkFormAnswers`
+  (required, email, phone, picks among the options, lengths, the bots'
+  box), `formNextHref`, `cleanFormSendTo`, `cleanFormFields`,
+  `formCollects` (for a privacy policy reminder), `FORM_SECTION_LABELS`
+  in six languages. Nothing else changes: the form's outlines in
+  tokens.css match only `[data-block='form-section']`.
 
 ### An app must change
 
@@ -91,6 +109,13 @@ change when it moves to that version.
   the sections of that name, inside the page's theme, and pass each
   section's props through `withoutEmptyOverlays` so a link to an empty
   pop-up goes to its address as before.
+
+- To offer the form section, render `FormSection` with `action` (a
+  same-site address the app answers) and, after a send, `status`, and on
+  a problem `values` and `problems` from `checkFormAnswers`. Read
+  `sendTo`, `next` and `passAnswers` from the saved settings on the server
+  only. A form collects data, so count it for the privacy policy reminder
+  (`formCollects`).
 
 ## 0.15.0 (2026-12-05)
 
