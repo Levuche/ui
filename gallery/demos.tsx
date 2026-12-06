@@ -8,7 +8,9 @@ import {
   PackCheckout,
   pageOverlays,
   SectionHeading,
+  SiteGrid,
   SiteOverlay,
+  SitePage,
   TextBlock,
   TipJar,
   type SiteTheme,
@@ -179,6 +181,46 @@ export function TypographyDemo({ theme }: { theme: SiteTheme }) {
           />
         </CreatorTheme>
       ))}
+    </>
+  );
+}
+
+/**
+ * A page whose sections rise in one after another (C12), as a column
+ * (SitePage) and as a grid (SiteGrid), for the tests. The last section's
+ * block has its own entrance, which it keeps.
+ */
+export function EntranceDemo({ theme }: { theme: SiteTheme }) {
+  const words = ['One', 'Two', 'Three'];
+  return (
+    <>
+      <CreatorTheme
+        data-testid="entrance-column"
+        theme={{ ...theme, entrance: 'stagger' }}
+      >
+        <SitePage gap="sm">
+          {words.map((word) => (
+            <div key={word}>
+              <TextBlock text={`${word}: rises in after the one above.`} />
+            </div>
+          ))}
+          <div>
+            <TextBlock text="Grows in on its own." motion="scale" />
+          </div>
+        </SitePage>
+      </CreatorTheme>
+      <CreatorTheme
+        data-testid="entrance-grid"
+        theme={{ ...theme, entrance: 'fade' }}
+      >
+        <SiteGrid
+          blocks={words.map((word) => ({
+            id: `entrance-${word}`,
+            kind: 'card' as const,
+            children: <TextBlock text={`${word}: fades in.`} />,
+          }))}
+        />
+      </CreatorTheme>
     </>
   );
 }

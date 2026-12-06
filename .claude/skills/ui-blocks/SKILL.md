@@ -155,7 +155,13 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
 
 Look props write data attributes: `data-block-size` sm/md/lg (pad, gap,
 title, text), `data-radius`, `data-tone` (surface, muted, inset, accent,
-band, notice, outline, plain), `data-hover`, `data-cards` on the page.
+band, notice, outline, plain), `data-hover`, `data-cards`, `data-entrance`
+on the page. The page entrance (C12, `SiteTheme.entrance`) animates the
+children of `SitePage` (`data-site-page`) and `SiteGrid`'s
+`[data-grid-block]`, fill `backwards` only (a fill that stays on `translate`
+would hold fixed and sticky parts and make a stacking context), skipping a
+section that has its own `data-motion` or is a `data-effect` block itself.
+Stagger is `:nth-child` delays up to the ninth; keep the whole under 1.5s.
 Controls `min-h-control` 44/48, `-md` 48/52, `-lg` 52/56 (same names as
 kit; change both). `src/system/cn.ts` must know every custom utility.
 Theme: `SiteTheme`, `isSafeColor`, `contrastIssues`, `fixContrast`; looks

@@ -58,6 +58,7 @@ import {
   OverlayDemo,
   TypographyDemo,
   TipJarDemo,
+  EntranceDemo,
 } from './demos';
 
 /** A fixed clock for the countdown and local time, so the gallery never changes. */
@@ -396,6 +397,10 @@ export function Panel({
 
         <Group id={id} name="type" title="Heading font and text size">
           <TypographyDemo theme={theme} />
+        </Group>
+
+        <Group id={id} name="entrance" title="How sections appear">
+          <EntranceDemo theme={theme} />
         </Group>
 
         <Group id={id} name="promo" title="Countdown, code and event">

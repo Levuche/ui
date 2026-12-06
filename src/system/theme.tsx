@@ -67,6 +67,23 @@ export const SITE_HOVERS = ['lift', 'tint', 'zoom', 'glow', 'none'] as const;
 export type SiteHover = (typeof SITE_HOVERS)[number];
 
 /**
+ * How the page's sections appear when it opens (C12):
+ *
+ * - none: they are simply there (the default)
+ * - fade: every section fades in
+ * - rise: every section fades in and rises a little
+ * - stagger: they rise one after another, top to bottom
+ *
+ * The page's sections are the children of <SitePage> and the blocks of
+ * <SiteGrid>. A section whose block picks its own entrance
+ * (BlockLook.motion) keeps that one instead. CSS only, so it needs no
+ * script, ends in under a second and a half, and is always off for visitors
+ * who ask their device for less motion.
+ */
+export const SITE_ENTRANCES = ['none', 'fade', 'rise', 'stagger'] as const;
+export type SiteEntrance = (typeof SITE_ENTRANCES)[number];
+
+/**
  * Light, dark, or `auto`: whichever the visitor's device is set to, with a
  * version of the page for each (SiteTheme.darkColors).
  */
@@ -119,6 +136,8 @@ export type SiteTheme = {
   cards?: SiteCardStyle;
   /** What links do under the pointer; see SiteHover. */
   hover?: SiteHover;
+  /** How the page's sections appear when it opens; see SiteEntrance. */
+  entrance?: SiteEntrance;
   /**
    * The page's own background behind every block: a glow of the accent from
    * a corner, a gradient, a faint pattern or a dimmed picture, over the
@@ -313,13 +332,15 @@ export function siteThemeStyle(theme: SiteTheme = {}): CSSProperties {
 }
 
 /**
- * The data attributes for a theme's card style, hover and page background,
+ * The data attributes for a theme's card style, hover, entrance and page
+ * background,
  * which tokens.css turns into styles. Unknown values are dropped, so the
  * defaults apply.
  */
 export function siteThemeAttributes(theme: SiteTheme = {}) {
   const cards = SITE_CARD_STYLES.find((value) => value === theme.cards);
   const hover = SITE_HOVERS.find((value) => value === theme.hover);
+  const entrance = SITE_ENTRANCES.find((value) => value === theme.entrance);
   const page = pageBackgroundProps(theme.background);
   const textSize = SITE_TEXT_SIZES.find((value) => value === theme.textSize);
   return {
@@ -328,6 +349,7 @@ export function siteThemeAttributes(theme: SiteTheme = {}) {
       ? { 'data-text-size': textSize }
       : {}),
     ...(hover && hover !== 'lift' ? { 'data-hover': hover } : {}),
+    ...(entrance && entrance !== 'none' ? { 'data-entrance': entrance } : {}),
     'data-page-background': page['data-page-background'],
     'data-page-pattern': page['data-page-pattern'],
     'data-page-background-move': page['data-page-background-move'],
@@ -336,7 +358,7 @@ export function siteThemeAttributes(theme: SiteTheme = {}) {
 
 /**
  * Applies a creator's theme to everything inside: the scheme (light, dark,
- * or the visitor's device for `auto`) and any colours, shapes, card style, hover, font and page background they
+ * or the visitor's device for `auto`) and any colours, shapes, card style, hover, entrance, font and page background they
  * chose. Every page
  * block reads only these --site-* variables and data attributes.
  *

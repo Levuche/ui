@@ -70,8 +70,10 @@ export const BLOCK_SHADOWS = ['none', 'sm', 'md', 'lg'] as const;
 export type BlockShadow = (typeof BLOCK_SHADOWS)[number];
 
 /**
- * How the block appears when the page loads. Always off for visitors who ask
- * their device for less motion.
+ * How the block appears when the page loads. `none` leaves it to the page's
+ * entrance (SiteTheme.entrance), which is still unless the page picks one;
+ * any other choice replaces the page's for this block. Always off for
+ * visitors who ask their device for less motion.
  */
 export const BLOCK_MOTIONS = ['none', 'fade', 'rise', 'scale'] as const;
 export type BlockMotion = (typeof BLOCK_MOTIONS)[number];

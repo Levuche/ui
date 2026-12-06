@@ -976,6 +976,107 @@
   }
 }
 /*
+ * How the page's sections appear (SiteTheme.entrance, data-entrance on the
+ * page). The sections are the children of SitePage (data-site-page) and the
+ * blocks of SiteGrid (data-grid-block). A section whose block picks its own
+ * entrance (data-motion) keeps that one, and so does a block with a loop
+ * (data-effect) placed straight in SitePage, whose loop is its animation.
+ * Filled backwards only, so nothing stays moved or see-through once it
+ * ends, and a sticky or fixed part inside isn't held by it. Stagger brings them in one after another, the tenth and
+ * later all together, so the last starts within 0.6s and ends by 1.2s.
+ * Never for visitors who ask for less motion.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-site][data-entrance]
+    :is([data-site-page] > *, [data-grid-block]):not(
+      [data-motion],
+      [data-effect],
+      :has([data-motion])
+    ) {
+    --entrance-step: 0.065s;
+    animation: 0.6s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+  }
+  [data-site][data-entrance='fade']
+    :is([data-site-page] > *, [data-grid-block]):not(
+      [data-motion],
+      [data-effect],
+      :has([data-motion])
+    ) {
+    animation-name: levuche-page-fade;
+  }
+  [data-site][data-entrance='rise']
+    :is([data-site-page] > *, [data-grid-block]):not(
+      [data-motion],
+      [data-effect],
+      :has([data-motion])
+    ) {
+    animation-name: levuche-page-rise;
+  }
+  [data-site][data-entrance='stagger']
+    :is([data-site-page] > *, [data-grid-block]):not(
+      [data-motion],
+      [data-effect],
+      :has([data-motion])
+    ) {
+    animation-name: levuche-page-stagger;
+    animation-delay: calc(var(--entrance-step) * 9);
+  }
+  [data-site][data-entrance='stagger']
+    :is([data-site-page] > *, [data-grid-block]):nth-child(1) {
+    animation-delay: 0s;
+  }
+  [data-site][data-entrance='stagger']
+    :is([data-site-page] > *, [data-grid-block]):nth-child(2) {
+    animation-delay: var(--entrance-step);
+  }
+  [data-site][data-entrance='stagger']
+    :is([data-site-page] > *, [data-grid-block]):nth-child(3) {
+    animation-delay: calc(var(--entrance-step) * 2);
+  }
+  [data-site][data-entrance='stagger']
+    :is([data-site-page] > *, [data-grid-block]):nth-child(4) {
+    animation-delay: calc(var(--entrance-step) * 3);
+  }
+  [data-site][data-entrance='stagger']
+    :is([data-site-page] > *, [data-grid-block]):nth-child(5) {
+    animation-delay: calc(var(--entrance-step) * 4);
+  }
+  [data-site][data-entrance='stagger']
+    :is([data-site-page] > *, [data-grid-block]):nth-child(6) {
+    animation-delay: calc(var(--entrance-step) * 5);
+  }
+  [data-site][data-entrance='stagger']
+    :is([data-site-page] > *, [data-grid-block]):nth-child(7) {
+    animation-delay: calc(var(--entrance-step) * 6);
+  }
+  [data-site][data-entrance='stagger']
+    :is([data-site-page] > *, [data-grid-block]):nth-child(8) {
+    animation-delay: calc(var(--entrance-step) * 7);
+  }
+  [data-site][data-entrance='stagger']
+    :is([data-site-page] > *, [data-grid-block]):nth-child(9) {
+    animation-delay: calc(var(--entrance-step) * 8);
+  }
+}
+@keyframes levuche-page-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes levuche-page-rise {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+}
+/* The same as rise, under its own name, so a switch between them replays. */
+@keyframes levuche-page-stagger {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+}
+/*
  * Card styles (SiteTheme.cards, written as data-cards by CreatorTheme). They
  * restyle the page's cards (blocks in the surface and muted tones) and the
  * shadow on filled blocks. A block that picks its own shadow (data-shadow)

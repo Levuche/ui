@@ -66,7 +66,12 @@ import { cleanUsername, isSocialPlatform } from './social';
 import { safeImageSource } from './image';
 import type { CreatorSellKind } from './sell';
 import { PAGE_LANGUAGES, type PageLanguage } from './language';
-import { SITE_HOVERS, isSafeColor, type SiteTheme } from './theme';
+import {
+  SITE_ENTRANCES,
+  SITE_HOVERS,
+  isSafeColor,
+  type SiteTheme,
+} from './theme';
 
 /*
  * What a creator can set on each block, described as plain data, so the page
@@ -691,6 +696,45 @@ export const PAGE_SETTINGS = [
     optionLabels: PAGE_LANGUAGE_LABELS,
     default: 'en',
     help: 'The words sections write themselves, and their numbers and dates, follow it.',
+  },
+] as const satisfies readonly (SettingField & { name: keyof SiteTheme })[];
+
+/**
+ * How the whole page moves (C12), in SiteTheme: how its sections appear when
+ * it opens (SiteEntrance) and what links and linked cards do under the
+ * pointer (SiteHover). A section can pick its own of each in its look
+ * (`motion`, `hover`). Both are always still for visitors who ask for less
+ * motion. Each name is a key of SiteTheme.
+ */
+export const PAGE_MOTION_SETTINGS = [
+  {
+    name: 'entrance',
+    label: 'How sections appear',
+    type: 'choice',
+    options: SITE_ENTRANCES,
+    optionLabels: {
+      none: 'Already there',
+      fade: 'Fade in',
+      rise: 'Rise',
+      stagger: 'One after another',
+    },
+    default: 'none',
+    help: 'As the page opens, in under a second and a half. A section with its own entrance keeps it. Always still for visitors who ask for less motion.',
+  },
+  {
+    name: 'hover',
+    label: 'Under the pointer',
+    type: 'choice',
+    options: SITE_HOVERS,
+    optionLabels: {
+      lift: 'Lift',
+      tint: 'Deepen the colour',
+      zoom: 'Zoom the picture',
+      glow: 'Glow',
+      none: 'Stay still',
+    },
+    default: 'lift',
+    help: 'What links and linked cards do on hover and tap. A section can pick its own.',
   },
 ] as const satisfies readonly (SettingField & { name: keyof SiteTheme })[];
 
@@ -1479,13 +1523,13 @@ export const LOOK_SETTINGS = [
     type: 'choice',
     options: BLOCK_MOTIONS,
     optionLabels: {
-      none: 'Still',
+      none: 'As the page',
       fade: 'Fade in',
       rise: 'Rise',
       scale: 'Grow',
     },
     default: 'none',
-    help: 'Always still for visitors who ask for less motion.',
+    help: 'Left as the page, the section appears as the page’s sections do. Always still for visitors who ask for less motion.',
     panel: 'style',
   },
   {
