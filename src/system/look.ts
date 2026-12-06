@@ -9,6 +9,7 @@ import type { BlockBadge } from './badge';
 import type { BlockStatus } from './status';
 import { cn } from './cn';
 import { overlayName } from './overlay';
+import { showWhenMark, type BlockShowWhen } from './page-state';
 import { surfaceProps, type BlockSurface, type SurfaceFill } from './surface';
 import {
   SITE_HOVERS,
@@ -156,6 +157,12 @@ export type BlockLook = {
    * only writes `data-overlay`.
    */
   overlay?: string;
+  /**
+   * Show the block only after a page state is on, or only before (see
+   * page-state.ts), as a thank-you once a form is sent. The page that draws
+   * the blocks leaves it out; the block itself only writes `data-show-when`.
+   */
+  showWhen?: BlockShowWhen;
   /** Hide the block on these screens. Grid pages place blocks per screen instead. */
   hideOn?: BlockScreen[];
   /**
@@ -181,6 +188,7 @@ const LOOK_KEYS = [
   'tag',
   'presence',
   'overlay',
+  'showWhen',
   'hideOn',
   'hover',
 ] as const satisfies readonly (keyof BlockLook)[];
@@ -268,6 +276,8 @@ export type LookProps = {
   'data-hover'?: SiteHover;
   /** The sheet or pop-up the block shows in (see overlay.ts). */
   'data-overlay'?: string;
+  /** When the block shows, as "after answered" (see page-state.ts). */
+  'data-show-when'?: string;
 };
 
 /**
@@ -298,6 +308,7 @@ export function lookProps(
   const effect = oneOf(BLOCK_EFFECTS, look.effect) ?? defaults.effect;
   const hover = oneOf(SITE_HOVERS, look.hover) ?? defaults.hover;
   const overlay = overlayName(look.overlay ?? defaults.overlay);
+  const showWhen = showWhenMark(look.showWhen ?? defaults.showWhen);
   const hideOn = (look.hideOn ?? defaults.hideOn ?? []).filter((screen) =>
     BLOCK_SCREENS.includes(screen)
   );
@@ -347,5 +358,6 @@ export function lookProps(
     ...background,
     ...(hover ? { 'data-hover': hover } : {}),
     ...(overlay ? { 'data-overlay': overlay } : {}),
+    ...(showWhen ? { 'data-show-when': showWhen } : {}),
   };
 }

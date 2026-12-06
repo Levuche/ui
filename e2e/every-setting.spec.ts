@@ -61,6 +61,8 @@ const SERVER_ONLY: Record<string, string> = {
     'Where the app sends the visitor once sent: form.spec.ts',
   'form-section.passAnswers':
     'Whether the app adds answers to the next link: form.spec.ts',
+  'form-section.setsState':
+    'The page state the app turns on once sent: page-state.spec.ts',
 };
 
 /**

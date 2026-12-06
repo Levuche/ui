@@ -151,6 +151,17 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
     `e2e/blocks.spec.ts`, its labels group in `e2e/words.spec.ts`, README
     "What's in it", CHANGELOG under Unreleased.
 
+Page states (C14, 6 Dec 2026, `src/system/page-state.ts`): a look setting
+`showWhen` `{ state, show: after|before }`, like `overlay`: the block only
+writes `data-show-when` and the page drawer leaves it out
+(`shownBlocks(blocks, states)`). Triggers are plain same-site links
+(`?state=name` on, `?state=-name` off, `stateLink`), so no new link setting,
+and a form's `setsState` (SERVER_ONLY in every-setting.spec.ts, as `next`).
+State names are ASCII only (`stateName`), because the app keeps them in a
+cookie (`STATE_COOKIE`, dot-joined, `MAX_PAGE_STATES`) and in its cache key;
+`pageStates(blocks)` lists the ones a page uses so the app ignores the rest.
+Tests: e2e/page-state.spec.ts; story System/Page states.
+
 ## Look and size
 
 Look props write data attributes: `data-block-size` sm/md/lg (pad, gap,

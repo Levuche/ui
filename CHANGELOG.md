@@ -8,6 +8,17 @@ change when it moves to that version.
 
 ### Added
 
+- Page states (C14): every section's look takes `showWhen` ("Show after a
+  visitor action"): a state's name and whether the section shows only once
+  it's on or only until it is, as a thank-you after a form. A same-site
+  link to `?state=name` turns a state on and `?state=-name` turns it off,
+  the way back; a form section's new `setsState` turns one on once sent
+  (read by the app, never drawn). The page draws `shownBlocks(blocks,
+states)`; also `stateChange`, `changedStates`, `stateLink`, `stateName`,
+  `cleanShowWhen`, `blockShows`, `pageStates`, `readStateCookie`,
+  `stateCookieValue`, `STATE_QUERY`, `STATE_COOKIE`, `MAX_PAGE_STATES`. A
+  block with a state writes `data-show-when`; without one it draws exactly
+  as before.
 - Buttons inside a card (C2): link, featured, picture, video, YouTube and
   text cards take `actions`, up to two buttons under their words, each with
   words, a link, a style (filled, outline, soft or text only) and the usual

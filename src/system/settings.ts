@@ -42,6 +42,7 @@ import {
 } from './card-media';
 import { CARD_PRICE_SIZES } from './card-price';
 import { LINK_OPENS } from './overlay';
+import { STATE_NAME_MAX, STATE_SHOWS } from './page-state';
 import { BADGE_PLACES, BADGE_STYLES, MAX_BADGE_TILT } from './badge';
 import { PLACE_ANCHORS, PLACE_OVERLAPS } from './placement';
 import { LOCAL_TIME_DAYS } from './local-time';
@@ -1663,6 +1664,36 @@ export const LOOK_SETTINGS = [
     help: 'A name, as "guides": the section then shows only in the sheet or pop-up a link to #guides opens. Left empty, it shows on the page.',
     icon: 'link',
     panel: 'more',
+  },
+  {
+    name: 'showWhen',
+    label: 'Show after a visitor action',
+    type: 'group',
+    icon: 'eye',
+    help: 'Name a state, as "answered": a form set to turn it on, or a link to ?state=answered, does. A link to ?state=-answered turns it off again, as "Change my answers". Remembered for that visitor.',
+    panel: 'more',
+    fields: [
+      {
+        name: 'state',
+        label: 'State',
+        type: 'text',
+        maxLength: STATE_NAME_MAX,
+        help: 'Letters, digits and dashes, as "answered". Left empty, the section always shows.',
+      },
+      {
+        name: 'show',
+        label: 'Show',
+        type: 'choice',
+        options: STATE_SHOWS,
+        optionLabels: {
+          after: 'Only once it’s on',
+          before: 'Only until it’s on',
+        },
+        default: 'after',
+        control: 'segments',
+        when: { field: 'state', filled: true },
+      },
+    ],
   },
   {
     name: 'hideOn',

@@ -330,6 +330,28 @@ export {
   type OverlayKind,
 } from './system/overlay';
 export {
+  MAX_PAGE_STATES,
+  STATE_COOKIE,
+  STATE_COOKIE_DAYS,
+  STATE_NAME_MAX,
+  STATE_QUERY,
+  STATE_SHOWS,
+  blockShows,
+  changedStates,
+  cleanShowWhen,
+  pageStates,
+  readStateCookie,
+  showWhenMark,
+  shownBlocks,
+  stateChange,
+  stateCookieValue,
+  stateLink,
+  stateName,
+  type BlockShowWhen,
+  type StateChange,
+  type StateShows,
+} from './system/page-state';
+export {
   isExternalHref,
   isSafeHref,
   isSafeMediaSrc,

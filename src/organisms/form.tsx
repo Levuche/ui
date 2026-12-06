@@ -71,8 +71,9 @@ function autoCompleteFor(field: ShownFormField) {
  * something's wrong, draws the form with `values` and `problems`. It
  * posts to `action` (a URL or a server action) or hands the send to
  * `onSubmit`, with each answer as `q<n>` by the question's place and
- * `website`, a box only bots fill in. Where the answers go (`sendTo`) and
- * what opens after (`next`, `passAnswers`) are read by the app, not drawn.
+ * `website`, a box only bots fill in. Where the answers go (`sendTo`), what
+ * opens after (`next`, `passAnswers`) and the page state it turns on
+ * (`setsState`) are read by the app, not drawn.
  */
 export function FormSection({
   title,
@@ -85,6 +86,7 @@ export function FormSection({
   sendTo,
   next,
   passAnswers,
+  setsState,
   /* eslint-enable @typescript-eslint/no-unused-vars */
   status = 'idle',
   values,
@@ -108,6 +110,8 @@ export function FormSection({
   next?: string;
   /** Read by the app: add answers with a key to `next`'s address. */
   passAnswers?: boolean;
+  /** Read by the app: the page state turned on once sent (see page-state.ts). */
+  setsState?: string;
   status?: FormStatus;
   /** What the visitor sent, by question name, to show again after a problem. */
   values?: Record<string, string | string[]>;
