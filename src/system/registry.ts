@@ -19,6 +19,7 @@ import {
 } from './progress';
 import { CAPTION_STYLES, GALLERY_SPANS, VIDEO_RATIOS } from './gallery';
 import { MIN_MOTION_SECONDS } from './motion';
+import { STATE_NAME_MAX } from './page-state';
 import { NAME_CASES, NAME_COLORS, NAME_WEIGHTS } from './name-style';
 import { SOCIAL_ACTIONS, SOCIAL_PLATFORMS } from './social';
 import {
@@ -3384,6 +3385,13 @@ export const BLOCKS = [
         default: false,
         help: 'Adds each answer whose question has a name to the next link, as booking pages fill in their own form.',
         when: { field: 'next', filled: true },
+      },
+      {
+        name: 'setsState',
+        label: 'Then turn on a state',
+        type: 'text',
+        maxLength: STATE_NAME_MAX,
+        help: 'As "answered": sections set to show after it appear, and those set to show until it hide, for this visitor. A link to ?state=-answered brings the form back.',
       },
       {
         name: 'sendTo',

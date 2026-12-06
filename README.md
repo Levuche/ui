@@ -394,6 +394,33 @@ focus stays inside, Escape, its close button and a press outside close it,
 and focus goes back to the link. A desktop browser's back button needs
 script, so it doesn't close it.
 
+#### Page states
+
+Sections can show or hide once a visitor has done something: a thank-you
+after a signup, resources unlocked by an email, next steps after a booking,
+with a way back. A state is a name, as `answered`. A section's look
+`showWhen` says when it shows: `{ state: 'answered' }` only once it's on,
+`{ state: 'answered', show: 'before' }` only until it is. A link to
+`?state=answered` (or `/path?state=answered`) turns it on and a link to
+`?state=-answered` turns it off again; a form section's `setsState` turns
+it on once its answers are in.
+
+```tsx
+<FormSection fields={questions} setsState="answered"
+  showWhen={{ state: 'answered', show: 'before' }} />
+<TextBlock text="Thanks, I'll be in touch." showWhen={{ state: 'answered' }} />
+<LinkCard href={stateLink('answered', { off: true })} title="← Change my answers"
+  showWhen={{ state: 'answered' }} />
+```
+
+The page that draws the blocks keeps a visitor's states and draws
+`shownBlocks(blocks, states)`; a block only writes `data-show-when`. On a
+live page with no script, the app's server reads `stateChange(url)` when a
+link comes in, keeps the states in the `STATE_COOKIE` cookie
+(`stateCookieValue`, `readStateCookie`, at most `MAX_PAGE_STATES`) and sends
+the visitor on without the `state` part. `pageStates(blocks)` lists the
+states a page uses, so a page with none draws the same for everyone.
+
 #### Badges
 
 Every section takes a badge through its look, `tag`: short `text`, an
