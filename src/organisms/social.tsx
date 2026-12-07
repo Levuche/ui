@@ -134,7 +134,7 @@ function PlatformMark({
  * and near-black reads better; without it they follow the theme.
  *
  * `tile` is how much of the grid it takes: `1x1` stacks, `2x1` puts the
- * button beside the name from 28rem wide, and `2x2` also shows the latest
+ * button beside the name from 28rem wide (24rem with pictures), and `2x2` also shows the latest
  * posts with their views. The app fetches the posts and passes them in
  * `posts`, as for any live block; the card never calls the platform.
  * With no posts, a `2x1` or `2x2` card shows up to four `pictures` the
@@ -320,7 +320,7 @@ export function SocialCard({
         {...editable('href', 'link')}
         fullWidth={!wide}
         className={
-          wide ? (beside ? 'w-full @md:w-fit' : 'w-full @md:w-auto') : undefined
+          wide ? (beside ? 'w-full @sm:w-fit' : 'w-full @md:w-auto') : undefined
         }
       >
         <span {...editable(wordPath)}>{word}</span>
@@ -339,8 +339,8 @@ export function SocialCard({
       style={{ ...tintStyle, ...root.style }}
     >
       {beside ? (
-        // The pictures take the side from 28rem wide, and sit under below.
-        <div className="gap-block-gap grid grid-cols-1 @md:grid-cols-[minmax(0,1fr)_auto] @md:items-center">
+        // The pictures take the side from 24rem wide, and sit under below.
+        <div className="gap-block-gap grid grid-cols-1 @sm:grid-cols-[minmax(0,1fr)_auto] @sm:items-center">
           <div className="flex min-w-0 flex-col gap-2">
             {identity}
             {countLine}
@@ -350,7 +350,7 @@ export function SocialCard({
             items={own}
             label={words.pictures}
             ratio={postRatio}
-            className="grid-cols-4 @md:w-36 @md:grid-cols-2"
+            className="grid-cols-4 @sm:w-36 @sm:grid-cols-2"
           />
         </div>
       ) : wide ? (
@@ -376,6 +376,7 @@ export function SocialCard({
           className={
             own.length === 4 ? 'grid-cols-2 @sm:grid-cols-4' : 'grid-cols-3'
           }
+          fills={own.length === 4}
         />
       ) : null}
       {tile === '2x2' && posts ? (
@@ -451,17 +452,34 @@ function OwnPictures({
   label,
   ratio,
   className,
+  fills = false,
 }: {
   items: SocialPicture[];
   label: string;
   ratio: ThumbRatio;
   className: string;
+  /**
+   * On a grid with even rows (SiteGrid rows="even") the card is as tall as
+   * its tile, so four pictures go two by two and share the room left under
+   * the name, each cropped to its share. Anywhere else they keep their shape.
+   */
+  fills?: boolean;
 }) {
+  const even = (classes: string) => (fills ? classes : undefined);
+  const cover = even(
+    'in-data-[rows=even]:absolute in-data-[rows=even]:inset-0 in-data-[rows=even]:size-full in-data-[rows=even]:aspect-auto'
+  );
   return (
     <ul
       aria-label={label}
       data-social-pictures=""
-      className={cn('m-0 grid list-none gap-2 p-0', className)}
+      className={cn(
+        'm-0 grid list-none gap-2 p-0',
+        className,
+        even(
+          'in-data-[rows=even]:min-h-24 in-data-[rows=even]:flex-auto in-data-[rows=even]:grid-cols-2 in-data-[rows=even]:grid-rows-2 in-data-[rows=even]:@sm:grid-cols-2'
+        )
+      )}
     >
       {items.map((item, i) => {
         const picture = (
@@ -470,12 +488,18 @@ function OwnPictures({
             alt={item.alt?.trim() ?? ''}
             ratio={ratio}
             sizes="(min-width: 768px) 144px, 30vw"
-            className="w-full"
+            className={cn('w-full', cover)}
             marks={editable(`pictures.${i}.src`, 'picture')}
           />
         );
         return (
-          <li key={i} className="m-0 min-w-0">
+          <li
+            key={i}
+            className={cn(
+              'm-0 min-w-0',
+              even('in-data-[rows=even]:relative in-data-[rows=even]:min-h-0')
+            )}
+          >
             {item.href && isSafeHref(item.href) ? (
               <SiteLink
                 href={item.href}
@@ -483,7 +507,10 @@ function OwnPictures({
                 action="social_post"
                 data-lift=""
                 aria-label={item.alt?.trim() ? undefined : hostOf(item.href)}
-                className="rounded-block-inner block overflow-hidden no-underline"
+                className={cn(
+                  'rounded-block-inner block overflow-hidden no-underline',
+                  cover
+                )}
               >
                 {picture}
               </SiteLink>

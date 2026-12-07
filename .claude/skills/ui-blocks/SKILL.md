@@ -283,6 +283,16 @@ To line a wide or tall tile up with square ones, count the gap (1rem,
 (`LogoTile shape`, whose root is the `@container`). A 2:1 ratio is half a
 gap too tall and the row no longer ends level. A registry `grid` can also
 lift a kind's `maxWidth`/`maxHeight` (logo-tile: 40rem).
+Even rows (ui#251): `SiteGrid rows="even"` sets
+`grid-auto-rows: minmax(U * (100cqw + 1rem) / 30, auto)`, U being a small
+tile's columns (2 on a computer, 5 below), so 3 rows less the block's 1rem
+bottom margin are exactly a small tile's width. It is `minmax(..., auto)`
+on purpose: a row grows before anything is cut. A block that should fill
+an even tile differently can read the grid with Tailwind's
+`in-data-[rows=even]:` (the social card's pictures do); write every such
+class out in full, Tailwind can't see a built string. Story `Pages/Grid
+page/A page of tiles` measures every shape: run it after touching the grid
+or any tile.
 A section that is only small in one form (ui#253, MapCard `form: 'tile'`)
 says so with `gridWhen` in the registry, not `grid`, or its full card could
 be squeezed to 2 columns; `blockGridSize(id, settings)` reads it. Don't

@@ -6,6 +6,26 @@ change when it moves to that version.
 
 ## Unreleased
 
+### Added (even rows, ui#251, and a whole page of tiles, ui#255)
+
+- `SiteGrid` takes `rows`: `auto` (as before, the default) or `even`. Even
+  rows are a fixed share of the page's width, so a 2 by 3 tile on a
+  computer (5 by 3 on a phone or tablet) is a square, 4 by 3 a wide tile, 2
+  by 6 a tall one and 4 by 6 a big square. A row still grows when what's in
+  it needs more room. `GRID_ROWS` and `GridRows` are exported, and the grid
+  carries `data-rows="even"`. **An app offers it as a page setting** and
+  passes it on.
+- On even rows, the four pictures of a large (`2x2`) social card go two by
+  two and fill the room left under the name.
+- Story `Pages/Grid page/A page of tiles`: social cards, pictures, text
+  cards and link tiles of every size on one page, on a computer and a
+  phone, with even rows and without.
+
+### Changed (ui#251)
+
+- A wide (`2x1`) social card puts the creator's pictures beside the name
+  from 24rem wide (it was 28rem), so it fits a wide tile on a computer.
+
 ### Added (small tiles on the grid, ui#248)
 
 - A section can say its own smallest size on the grid: `grid` on a

@@ -1505,6 +1505,16 @@ import { SiteGrid, type PageLayouts } from '@levuche/ui';
   grows to fill a taller cell. With `look="preview"` the picture fills the
   tile under its name and arrow badge. Its registry `grid` lets it be up to
   40rem wide and tall (a square tile stopped at 18rem).
+- **Even rows, for a page of tiles:** `<SiteGrid rows="even">` makes a row
+  a fixed share of the page's width, so `w` by `h` is a tile's real shape.
+  Three rows are as tall as a small tile is wide (2 columns on a computer, 5
+  on a phone or tablet): 2 by 3 is a square, 4 by 3 a wide tile, 2 by 6 a
+  tall one, 4 by 6 a big square (5 and 10 columns on a phone). A row still
+  grows when what's in it needs more, so nothing is cut off. Without `rows`
+  a page draws as before. On even rows a large social card's four pictures
+  go two by two and share the room under the name. Story `Pages/Grid page/A
+page of tiles` is the whole thing: open it after any change to the grid
+  or a tile.
 - **A map tile:** `<MapCard form="tile">` (the Map section's "Show as:
   Tile") is one link to directions: the creator's picture of the map or
   the place fills it, or a map drawn in the page's colours, with the place
