@@ -28,6 +28,25 @@ change when it moves to that version.
   a grid, it draws as before. Story `Pages/Grid page/Pictures that fill
 their tile`.
 
+### Added (picture link tiles at any size, ui#254)
+
+- `LogoTile` takes `shape` (setting "Shape": Square, Wide, Tall; square by
+  default). Wide is two squares side by side and tall is one over the
+  other, sized with the grid's gap so they line up with the square tiles
+  beside them. `LinkTile` takes the same `shape` for its `icon` variant;
+  `LINK_TILE_SHAPES` and `LinkTileShape` are exported.
+- A logo tile's registry `grid` is `{ maxWidth: 40, maxHeight: 40 }`, so it
+  can be wide, tall or a big square on the grid (it stopped at 18rem).
+  Pass `blockGridSize('logo-tile')` as the block's `size`.
+- Story `Pages/Grid page/Picture link tiles`.
+
+### Changed (ui#254)
+
+- A logo tile in a grid cell taller than its shape grows to fill the cell
+  (it left a gap under itself). Its root is a container (`@container`). A
+  logo is at most 10rem wide and a site icon 6rem, so a big tile doesn't
+  blow them up.
+
 ### Added (a creator's own pictures on a social card, ui#252)
 
 - `SocialCard` takes `pictures` (setting "Your pictures", up to four, each

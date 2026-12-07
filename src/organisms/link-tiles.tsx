@@ -11,6 +11,7 @@ import {
   LinkTile,
   linkTileColours,
   type LinkTileLook,
+  type LinkTileShape,
   type LinkTileStyle,
 } from '../molecules/link-tile';
 import { cardActions, type CardAction } from '../system/card-actions';
@@ -180,6 +181,11 @@ export function LinkCard({
  * One link as a square tile: a big logo or picture, the link's name under
  * it, and a small arrow badge in the corner. Two sit side by side on the
  * grid. `look` preview lets the picture fill the tile.
+ *
+ * `shape` makes it wide (two squares side by side) or tall (one over the
+ * other), sized so it lines up with the square tiles beside it on a grid;
+ * a bigger square is the same tile across more columns. In a cell taller
+ * than its shape (a taller section shares its row) it grows to fill it.
  */
 export function LogoTile({
   href,
@@ -189,6 +195,7 @@ export function LogoTile({
   favicon,
   icon,
   look,
+  shape = 'square',
   tileStyle = 'filled',
   tint,
   newTab,
@@ -200,6 +207,8 @@ export function LogoTile({
   LinkBehavior & {
     href: string;
     title: string;
+    /** Square, wide or tall (see above). */
+    shape?: LinkTileShape;
     /** The logo, or with `look` preview a picture that fills the tile. */
     image?: ImageSrc | null;
     /** Leave empty when the picture only repeats the title. */
@@ -215,9 +224,16 @@ export function LogoTile({
     tint?: string;
   }) {
   return (
-    <Block name="logo-tile" defaults={{ tone: 'plain' }} {...root}>
+    <Block
+      name="logo-tile"
+      defaults={{ tone: 'plain' }}
+      {...root}
+      // The wide and tall shapes read this width.
+      className={cn('@container', root.className)}
+    >
       <LinkTile
         variant="icon"
+        shape={shape}
         href={href}
         image={image}
         imageAlt={imageAlt}

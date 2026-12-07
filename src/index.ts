@@ -705,9 +705,11 @@ export {
 } from './molecules/item-head';
 export {
   LINK_TILE_LOOKS,
+  LINK_TILE_SHAPES,
   LINK_TILE_VARIANTS,
   LinkTile,
   type LinkTileLook,
+  type LinkTileShape,
   type LinkTileStyle,
   type LinkTileVariant,
 } from './molecules/link-tile';
