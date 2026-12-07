@@ -55,7 +55,7 @@ Install a released version straight from GitHub (no npm account or token
 needed):
 
 ```bash
-npm install github:Levuche/ui#v0.7.1
+npm install github:Levuche/ui#v0.16.0
 ```
 
 The package ships TypeScript source. In a Next.js app:
@@ -130,14 +130,48 @@ contrastIssues({ colors: { accent: '#fbbf24', onAccent: '#ffffff' } });
 
 Every block reads only `--site-*` CSS variables. `<CreatorTheme>` sets them:
 
-- `scheme`: `light` or `dark`, the sample creator's base colours.
+- `scheme`: `light` or `dark`, the sample creator's base colours, or
+  `auto` for whichever the visitor's device is set to, with `colors` as the
+  light version and `darkColors` as the dark one.
 - `colors`: any of `bg`, `surface`, `surface2`, `border`, `text`, `text2`,
   `link`, `accent`, `onAccent`, `band`, `onBand`. Only plain colour values
   (hex, `rgb()`, `hsl()`, `oklch()`) are used; anything else is dropped, since
   creators type these in.
 - `corners`: `square`, `soft` or `round` for cards and tiles.
 - `buttonShape`: `square`, `rounded` or `pill`.
-- `font`: a CSS font-family list (the app loads the font).
+- `width`, `sectionGap`, `radius` and `buttonRadius` (C18, each in px):
+  how wide the page's content grows (320 to 1440; left out, 576 for a
+  column and 1152 for `<SiteGrid>`), the space between sections (0 to 96;
+  it replaces `<SitePage>`'s `gap` and `<SiteGrid>`'s 16 px), and exactly how
+  round cards and buttons are (0 to 48), in place of `corners` and
+  `buttonShape`. Width and gap are written in rem, so they are the pixels
+  chosen at the usual text size and grow with the visitor's own; phones
+  always use their whole width. A number out of range is brought to the
+  nearest end (`cleanSizing`), anything else is dropped.
+  `PAGE_SIZING_SETTINGS` describes them for an editor.
+- `customCss` (C19): the creator's own CSS for the whole site, for what no
+  setting covers. `<CreatorTheme>` checks it and puts every rule under the
+  page (`body`, `html`, `:root` or `&` at the start of a selector mean the
+  page itself); a section's own `customCss` goes under that section, and
+  `<CreatorTheme sectionCss={blocks.map((b) => b.props.customCss)}>` draws
+  those rules too. Never scripts or files: `url()`, `@import`, `@font-face`,
+  `position: fixed` and more are refused (`customStyleIssues` says what and
+  where), and the editor's frame is always left out. See
+  `src/system/custom-style.ts`.
+- `font`: a CSS font-family list (the app loads the font). Every word on
+  the page uses it, and headings too unless `headingFont` is set.
+- `headingFont`: the font for headings (`h1` to `h6`) and the creator's
+  name. Left out, headings keep `font`, as they always have.
+- `fonts`: the creator's own uploaded fonts, each a family name, an https
+  address or a path on the site, its weight (or a variable font's range)
+  and style. `<CreatorTheme>` writes them as `@font-face` rules with
+  `font-display: swap`; anything that isn't a plain address to a font file
+  is dropped. Name them in `font` or `headingFont`, as
+  `siteFontStack('Inter Tight')` does. `SITE_FONTS` lists sixteen fonts
+  devices already have, which load nothing.
+- `textSize`: `compact`, `normal` (the default) or `large`. Every size
+  stays in rem, so it follows the visitor's own text size and zoom; compact
+  leaves small print as it is.
 - `displayFont`: a second font for a few words set apart, such as the
   header's `highlight`; it falls back to `font`.
 - `cards`: `flat` (the default), `outline` (a thin line), `raised` (a soft
@@ -154,6 +188,15 @@ Every block reads only `--site-*` CSS variables. `<CreatorTheme>` sets them:
   own linked card joins in with a `data-lift` attribute, and the page editor
   can show a hover without the pointer with `data-hover-preview` (`press` for
   the tap) on the card or anything around it.
+- `entrance`: how the page's sections appear as it opens. `none` (the
+  default) draws them as they are; `fade` fades every section in; `rise`
+  fades them in as they rise a little; `stagger` brings them in one after
+  another, top to bottom, the tenth and later together. The sections are the
+  children of `<SitePage>` (give it one child per section) and the blocks of
+  `<SiteGrid>`. It's CSS only, plays once in under a second and a half,
+  leaves nothing moved once it ends and never plays for visitors who ask for
+  less motion. A section whose block picks its own `motion` keeps that
+  one. `PAGE_MOTION_SETTINGS` describes `entrance` and `hover` for an editor.
 - `language`: the page's language, as a tag such as `hi`, `es` or `pt-BR`.
   See "The page's language" below.
 
@@ -165,20 +208,24 @@ Buttons also take `variant` (`solid`, `outline`, `soft`, `text`) and `size`
 Every block also takes the same look props, on top of the page theme, so a
 creator can change one block without touching the others:
 
-| Prop         | Values                                                                      |
-| ------------ | --------------------------------------------------------------------------- |
-| `tone`       | `surface`, `muted`, `inset`, `accent`, `band`, `notice`, `outline`, `plain` |
-| `size`       | `sm`, `md`, `lg`: padding, gaps and type together                           |
-| `radius`     | `theme` (the page's corners), `none`, `sm`, `md`, `lg`, `full`              |
-| `align`      | `start`, `center`, `end`                                                    |
-| `shadow`     | `none`, `sm`, `md`, `lg`                                                    |
-| `motion`     | `none`, `fade`, `rise`, `scale` (off for visitors who ask for less)         |
-| `effect`     | `none`, `float`, `pulse`, `shimmer`, `tilt` (a small loop)                  |
-| `colors`     | this block's own colours, the same keys as the theme                        |
-| `font`       | this block's own font                                                       |
-| `background` | a gradient, a faint pattern or a picture behind the words (see below)       |
-| `hideOn`     | screens to hide it on: `phone`, `tablet`, `desktop`                         |
-| `hover`      | its links' hover: `lift`, `tint`, `zoom`, `glow`, `none`                    |
+| Prop          | Values                                                                      |
+| ------------- | --------------------------------------------------------------------------- |
+| `tone`        | `surface`, `muted`, `inset`, `accent`, `band`, `notice`, `outline`, `plain` |
+| `size`        | `sm`, `md`, `lg`: padding, gaps and type together                           |
+| `radius`      | `theme` (the page's corners), `none`, `sm`, `md`, `lg`, `full`              |
+| `align`       | `start`, `center`, `end`                                                    |
+| `shadow`      | `none`, `sm`, `md`, `lg`                                                    |
+| `motion`      | `none` (as the page), `fade`, `rise`, `scale`; off for less motion          |
+| `effect`      | `none`, `float`, `pulse`, `shimmer`, `tilt` (a small loop)                  |
+| `colors`      | this block's own colours, the same keys as the theme                        |
+| `font`        | this block's own font, for its headings too unless `headingFont` is set     |
+| `headingFont` | this block's own font for its headings                                      |
+| `background`  | a gradient, a faint pattern or a picture behind the words (see below)       |
+| `surface`     | the card's own fill, colour and shadow, its words kept readable             |
+| `tag`         | a badge: short words, colour, place, tilt, hide-after date (see Badges)     |
+| `presence`    | a live status on the picture or card, by hand or hours (see Live status)    |
+| `hideOn`      | screens to hide it on: `phone`, `tablet`, `desktop`                         |
+| `hover`       | its links' hover: `lift`, `tint`, `zoom`, `glow`, `none`                    |
 
 `effect` keeps a block moving a little once it's on the page: `float`,
 `pulse` and `shimmer` each play for under five seconds, so they need no pause
@@ -206,17 +253,49 @@ creator's theme and dark mode; a creator never types CSS.
 // Two or three theme colours, at any angle. `move` drifts it across once.
 <BookingCard background={{ type: 'gradient', stops: ['accent', 'band'], angle: 135 }} />
 
-// lines, rings, dots, grid or waves, in a theme colour, 12% strong (30% at most).
+// lines, rings, dots, grid, waves or stars, in a theme colour, 12% strong (30% at most).
 <BookingCard background={{ type: 'pattern', pattern: 'rings', color: 'accent' }} />
+
+// Stars joined by fainter lines; `move` makes them twinkle twice as the page opens.
+<BookingCard background={{ type: 'pattern', pattern: 'stars', move: true }} />
 
 // A picture, cropped to fill, under a layer of the block's own colour:
 // `dim` is that layer's strength, 80% if left out and never under 50%.
 <BookingCard background={{ type: 'image', src: heroPicture, position: 'top', dim: 85 }} />
 ```
 
+Several at once go in `layers`, the first at the front: up to six, with at
+most one picture and one pattern of stars. A glow fades out from any corner,
+edge or the centre (`top-start`, `top`, `top-end`, `start`, `end`,
+`bottom-start`, `bottom`, `bottom-end`, `center`; start and end follow the
+page's direction), in a theme colour or `ownColor`, with a `size` (90% of
+the width if left out, 20 to 200) and a `strength` (24%, at most 40%). The
+page's own background (`SiteTheme.background`) takes the same list.
+
+```tsx
+// Faint dots over a peach glow from the top end corner.
+<BookingCard
+  background={{
+    type: 'layers',
+    layers: [
+      { type: 'pattern', pattern: 'dots', color: 'text', opacity: 10 },
+      {
+        type: 'glow',
+        ownColor: '#f4a582',
+        corner: 'top-end',
+        size: 120,
+        strength: 30,
+      },
+    ],
+  }}
+/>
+```
+
 - **Words stay readable.** `backgroundIssues(look, theme)` checks the
   block's text against every gradient colour, the pattern's lines and the
-  worst picture there could be, as `contrastIssues` does for a theme.
+  worst picture there could be, as `contrastIssues` does for a theme. For
+  layers it checks every colour they can make, with glows that meet
+  counted together, and suggests every layer made gentler by one share.
   `fixBackground(look, theme)` returns the background with the smallest
   change that passes (a stronger layer, or fainter lines). The defaults pass
   in the sample theme, light and dark, for the quieter tones; on `accent` or
@@ -227,9 +306,224 @@ creator's theme and dark mode; a creator never types CSS.
   one that says something belongs in a picture block, with `alt` text.
 - **Nothing moves** for visitors who ask their device for less motion.
 
+#### Buttons inside a card
+
+Link, featured, picture, video (uploaded or YouTube) and text cards take
+`actions`: up to two buttons under their words, each with `label`, `href`,
+an optional `style` (`solid`, `outline`, `soft`, `text`) and the usual
+`newTab`, `sponsored` and `nofollow`. Left unset, the first is filled and
+the second an outline. They're plain links, drawn beside the card's own
+link, never inside it, and they take the card's colours, so on a card with
+its own surface they turn inside out like any button. A button with no
+words or no link isn't drawn, and a card with none draws as before.
+
+```tsx
+<FeaturedLink
+  href="/festival"
+  title="Chai Festival, 14 March"
+  actions={[
+    { label: 'Watch trailer', href: 'https://example.com/trailer' },
+    { label: 'Buy ticket', href: '/tickets' },
+  ]}
+/>
+```
+
+The setting is one shared list, `CARD_ACTIONS_SETTINGS`, so every card
+offers it the same way, and `<CardActions>` draws it in a card of your own.
+
+#### Media beside a card's words
+
+Action, featured link, link, booking, membership and text cards take
+`media`: something to look at beside their words. `type` is `picture` (a
+thumbnail or cover), `icon` (an emoji in `icon`, or a small logo in `src`,
+on a tinted tile), `photo` (a round photo, the `name`'s initials when
+there's none, with an optional `live` dot), `stack` or `covers` (up to three
+pictures in `covers`, overlapping or fanned out). `place` is `start`
+(before the words, the left in English), `end` or `top`, and `size` is
+`sm`, `md` or `lg`. Left unset, it's medium, before the words, and after
+them on an action card, as that card always drew it.
+
+```tsx
+<LinkCard
+  href="/guides"
+  title="All 13 guides"
+  media={{
+    type: 'covers',
+    covers: [
+      { src: '/covers/brand.jpg', alt: 'Brand guide' },
+      { src: '/covers/ads.jpg' },
+      { src: '/covers/ai.jpg' },
+    ],
+    place: 'top',
+  }}
+/>
+```
+
+Give each picture `alt` words, or leave them empty when it only repeats
+the card's words; an emoji icon is skipped by screen readers. The setting
+is one shared group, `CARD_MEDIA_SETTING`, and `<MediaBeside>` places it
+beside the words in a card of your own (`cleanCardMedia` first, so a card
+with nothing to show keeps its HTML).
+
+#### Prices on any card
+
+Action, featured link, link and text cards take `price`: a price under
+their words. `value` is the price as written (`$49`, `Free`), `was` the old
+price, struck through, and `saveLabel` the line beside it, worked out from
+the two prices (left out, "Save {amount}"; `{percent}` gives the percent
+off; words with neither show as written). `period` is for a price that repeats
+(`month` shows "/ month"); left out, the price is paid once and no period
+is filled in. `note` is a few words after it, as `one-time` or `bundle`,
+and `size` is `sm`, `md` (left unset) or `lg`.
+
+```tsx
+<LinkCard
+  href="/guides"
+  title="All 13 guides"
+  price={{ value: '$49', was: '$181', note: 'bundle' }}
+/>
+```
+
+The setting is one shared group, `CARD_PRICE_SETTING`, and `<CardPriceView>`
+draws it in a card of your own (`cleanCardPrice` first, so a card with no
+price keeps its HTML). It's spans only, so it can sit inside a link. A card
+that sells a product shows the product's price instead.
+
+#### Sheets and pop-ups
+
+Any link or button can open over the page instead of going to its address.
+Its `opens` says how: `as` is `page` (left out, go to the link), `sheet`
+(slides up from the bottom) or `popup` (in the middle), with an optional
+`title` (left out, the link's words) and `subtitle`. The link's address says
+what it opens: `#guides` opens the sections whose look `overlay` is
+`guides`, and those sections show only there, not on the page.
+
+```tsx
+<LinkCard
+  href="#guides"
+  title="Guides from $12"
+  opens={{ as: 'sheet', title: 'Pick your guide' }}
+/>
+<LinkCard href="/guides/naming" title="Naming your brand" overlay="guides" />
+```
+
+The page draws a `<SiteOverlay>` for each of `pageOverlays(blocks)`, holding
+the sections of that name. It's the browser's own dialog, with no script:
+focus stays inside, Escape, its close button and a press outside close it,
+and focus goes back to the link. A desktop browser's back button needs
+script, so it doesn't close it.
+
+#### Page states
+
+Sections can show or hide once a visitor has done something: a thank-you
+after a signup, resources unlocked by an email, next steps after a booking,
+with a way back. A state is a name, as `answered`. A section's look
+`showWhen` says when it shows: `{ state: 'answered' }` only once it's on,
+`{ state: 'answered', show: 'before' }` only until it is. A link to
+`?state=answered` (or `/path?state=answered`) turns it on and a link to
+`?state=-answered` turns it off again; a form section's `setsState` turns
+it on once its answers are in.
+
+```tsx
+<FormSection fields={questions} setsState="answered"
+  showWhen={{ state: 'answered', show: 'before' }} />
+<TextBlock text="Thanks, I'll be in touch." showWhen={{ state: 'answered' }} />
+<LinkCard href={stateLink('answered', { off: true })} title="← Change my answers"
+  showWhen={{ state: 'answered' }} />
+```
+
+The page that draws the blocks keeps a visitor's states and draws
+`shownBlocks(blocks, states)`; a block only writes `data-show-when`. On a
+live page with no script, the app's server reads `stateChange(url)` when a
+link comes in, keeps the states in the `STATE_COOKIE` cookie
+(`stateCookieValue`, `readStateCookie`, at most `MAX_PAGE_STATES`) and sends
+the visitor on without the `state` part. `pageStates(blocks)` lists the
+states a page uses, so a page with none draws the same for everyone.
+
+#### Badges
+
+Every section takes a badge through its look, `tag`: short `text`, an
+optional `color` (the page's button colour if left out), a `style`
+(`solid`, `soft`, `outline`), a `place` (`above` the content, `inside` a
+corner or edge, or across the `edge`), a `corner` (`top-start`, `top`,
+`top-end`, `start`, `end`, `bottom-start`, `bottom`, `bottom-end`, mirrored
+in right-to-left text), a `tilt` from -10 to 10 degrees, and `until`, a date
+after which it hides itself (a date alone keeps it up all that day, UTC).
+
+```tsx
+<LinkCard
+  href="/guides"
+  title="All 13 guides"
+  surface={{ fill: 'gradient', color: '#dc6530' }}
+  tag={{
+    text: '★ Most popular',
+    color: '#16a34a',
+    place: 'edge',
+    corner: 'top-start',
+    tilt: -4,
+  }}
+/>
+```
+
+`<Block>` draws it, first inside the section so it's read first. A filled
+badge in its own colour has its words kept readable, and a badge whose
+date has passed is gone from the page but still shown, struck through, in
+the editor. Pinning uses `placementProps` (`src/system/placement.ts`), which
+any part can use for something small on a corner or edge, `round` for a
+round picture.
+
+#### Live status
+
+Every section takes a live status through its look, `presence` (forms
+already have a `status`): a `state` (`online`, `open`, `busy`, `live`,
+`away`, `closed`), with optional own words (`label`) and `color`. Set by
+hand, it stays; with `source: 'hours'` it follows `hours`, a list of
+stretches (`from` and `to` as "09:00", 24-hour, an earlier `to` running
+past midnight, and the `days` each starts on, Monday to Friday if left out)
+in `zone`, an IANA time zone (UTC if left out), and shows `offState`,
+`offLabel` and `offColor` outside them (`closed` if left out, `none` for
+nothing). `style` is a `dot`, whose words screen readers read and a pointer
+shows, or a `pill` with the words shown; `on` is the section's `picture`
+(the profile photo or the photo beside a card's words) or the `card`, with
+the same `corner` and `overlap` as a badge.
+
+```tsx
+<BookingCard
+  title="Book a free call"
+  media={{ type: 'photo', src: '/me.jpg' }}
+  presence={{
+    source: 'hours',
+    state: 'online',
+    label: 'Available for calls',
+    zone: 'Europe/Lisbon',
+    hours: [{ from: '09:00', to: '18:00' }],
+    offState: 'away',
+    offLabel: 'Back tomorrow',
+  }}
+/>
+```
+
+Every state has its own shape as well as its own colour, so it never rests
+on colour alone. One that follows hours is worked out where the page is
+drawn, then checked again in the visitor's browser when the hours open or
+close. The maths (`statusIsOn`, `nextStatusChange`, `zoneMoment`) takes the
+time as an argument, never the clock, so it can be tested anywhere.
+
 Behaviour is set the same way. Links take `newTab` (`auto` opens other
 sites in a new tab), `sponsored` and `nofollow`, and an unsafe address
-(`javascript:` and the like) shows its words without a link. Words a block
+(`javascript:` and the like) shows its words without a link. A paid or
+affiliate link (`sponsored`) is sent with `rel="sponsored"` and shows
+visitors a small label after its words, as advertising rules ask: `true`
+shows "Ad", `'affiliate'` shows "Affiliate", both in the page's language
+(the `paidLink` words), and `'hidden'` shows none, for a creator who
+already says so beside the link. `SiteLink` draws it, so every section
+that takes the setting shows it; `paidLinkLabel(sponsored)` says which. A link list,
+link card or featured link takes `marker` for its far end: a round arrow,
+↗ for another site (read out as "(another site)"), `auto` for one or the
+other by the address, or `none`. Icon tiles take their own colour
+(`iconColor` on a link list and its links, `color` in a card's icon media),
+and the profile's tick takes `verifiedColor`; the icon and tick stay
+readable on it. Words a block
 shows take a `labels` prop, over the page's language (see "The page's
 language"). Forms take
 `status` (`idle`, `sending`, `sent`, `error`) from the app: the button spins
@@ -329,9 +623,12 @@ blocks show data your server fetched (see above).
 `CalendarEmbed` and `TicketEmbed` take only links they can check: a Google
 Calendar share, embed or iCal link or a published Outlook calendar, and a
 Luma event (its embed link or `evt-` id) or an Eventbrite event page. Check
-a pasted link with `calendarEmbed` or `ticketsFor` before saving it.
+a pasted link with `calendarEmbed` or `ticketsFor` before saving it. Refuse an address that `isPrivateCalendarAddress` flags: it's the calendar's secret one, which lets anyone read every event, so `CalendarEmbed` shows nothing for it.
 Eventbrite's checkout needs its own script, which no block loads, so an
-Eventbrite event opens on Eventbrite.
+Eventbrite event opens on Eventbrite. `BookingEmbed` and `TicketEmbed` show
+the page in a frame or a pop-up only once the page runs script: in the
+server's HTML, and so on a page that runs none, the button is a plain link
+to the booking or ticket page.
 
 `pagePrivacy` adds up a page's blocks, for the cookie notice and the
 privacy page:
@@ -388,7 +685,12 @@ import { useBlockActions } from '@levuche/ui';
 import { useTracking } from '@buildbase/sdk/tracking';
 
 // Form blocks whose submit is a sign-up.
-const SIGN_UPS = new Set(['newsletter-band', 'lead-magnet', 'contact-form']);
+const SIGN_UPS = new Set([
+  'newsletter-band',
+  'lead-magnet',
+  'contact-form',
+  'form-section',
+]);
 
 export function BlockTracking({ children }: { children: React.ReactNode }) {
   const { track } = useTracking();
@@ -455,10 +757,11 @@ import { PreviewMode, SitePage } from '@levuche/ui';
   nothing from inside a preview, so the editor adds no clicks to a creator's
   numbers and never starts a checkout.
 - **Players stay still.** YouTube, Spotify and every other `PlayFrame`
-  player, the map, and a booking page show their picture or a placeholder,
-  marked `data-preview-placeholder`, and never load the other site, even
-  with `autoLoad`. Pop-ups (a booking page, a locked link) don't open, audio
-  doesn't play and the copy button copies nothing.
+  player and the map show their picture or a placeholder, marked
+  `data-preview-placeholder`, and never load the other site, even with
+  `autoLoad`. A booking page and tickets show the plain link a page without
+  script shows. Pop-ups (a locked link) don't open, audio doesn't play and
+  the copy button copies nothing.
 - **Every block stays in the tab order.** Nothing is removed, hidden,
   `inert` or given `tabindex="-1"`, so the editor can select blocks from the
   keyboard. Enter on a link doesn't follow it.
@@ -577,7 +880,7 @@ the block itself needs no `data-edit-block`:
 
 ### Sending forms to BuildBase Forms
 
-`NewsletterBand`, `LeadMagnet`, `ContactForm`, `PackCheckout` and `TipJar`
+`NewsletterBand`, `LeadMagnet`, `ContactForm`, `FormSection`, `PackCheckout` and `TipJar`
 take `onSubmit` (or `action`) and a `status`: `idle`, `sending`, `sent` or
 `error`. While sending, the button is disabled and says so; once sent, a
 thank-you shows; on error, the reason shows under the form. Each change is
@@ -657,60 +960,82 @@ captchas, spam rules and the `form.submitted` workflow trigger.
 
 ### Selling through BuildBase
 
-Every block that sells takes `sell`: plain data naming what BuildBase
-selling checks out. The block shows the offer and reports the press; your
-app starts the checkout with the BuildBase SDK. ui has no SDK, no Stripe and
-no keys, and the blocks stay Server Components.
+A creator's page sells the creator's own items, nothing else. Every block
+that sells takes `sell`, one of the page's products:
 
-| What is sold                                     | `sell`                                                        |
-| ------------------------------------------------ | ------------------------------------------------------------- |
-| An item, one-time or a subscription price        | `{ itemId, variantId, priceId, quantity?, recurring? }`       |
-| Pay what you want, or free                       | the same, with `amount` (minor units) or `free: true`         |
-| A booking (`BookingCard`, `SlotPicker`)          | the same; `SlotPicker` adds the chosen `slotStart`            |
-| A plan of the app (`PricingTable`, `yearlySell`) | `{ planVersionId, billingInterval? }`                         |
-| Credits (`CreditPack`)                           | `{ creditPackageId }`                                         |
-| A coupon                                         | `couponCode` on an item, `promotionCode` on a plan or credits |
+| What is sold                              | `sell`                                                  |
+| ----------------------------------------- | ------------------------------------------------------- |
+| An item, one-time or a subscription price | `{ itemId, variantId, priceId, quantity?, recurring? }` |
+| Pay what you want, or free                | the same, with `amount` (minor units) or `free: true`   |
+| A booking (`BookingCard`, `SlotPicker`)   | the same                                                |
+| A coupon                                  | `couponCode`                                            |
 
-Blocks with a button (`ActionCard`, `PackRow`, `FeaturedPack`, `PackGrid`, `CourseCard`,
-`BookingCard`, `MembershipCard`, `PricingTable`, `CreditPack`,
-`SlotPicker`) write it on the button; form blocks (`PackCheckout`,
-`TipJar`, `LeadMagnet`) send it as a hidden `sell` field. Any action with
-`sell` is a sale, whatever its name (`buy`, `book`, `join`, …):
+Plans and credit packs (`PlanSell`, `CreditSell`) are Levuche's own
+catalog and never on a creator's page: `readSell`, `sellJson` and every
+block refuse them (`cleanItemSell`), and each product setting says
+`sells: ['item']` (`CREATOR_SELLS`). `cleanSellRef` and `sellKind` still
+read all three, for a server check that has to say which kind it refused.
 
-```tsx
-'use client';
-import { useBlockActions } from '@levuche/ui';
-import { useCheckout } from '@buildbase/sdk/react';
+A creator's page runs no script, so the press is a plain link. The app
+gives each block `buyHref`, the item's buy page on the creator's own
+address (`/buy/<section>`), and `BuyLink` draws it in the site's button
+look. It only ever links to a path on the same site (`sameSitePath`). With
+no `buyHref`, or one on another site, it says "Not on sale right now"
+instead, so a page never shows a press that goes nowhere. Nothing on the
+page says what it sells: no `data-sell`, no item ids.
 
-export function Checkout({ children }: { children: React.ReactNode }) {
-  const { checkout } = useCheckout();
-  useBlockActions(async ({ sell }) => {
-    if (!sell || !('itemId' in sell)) return;
-    // free and recurring are for the SDK's <BuyButton>; checkout reads the price.
-    const { itemId, free: _free, recurring: _recurring, ...input } = sell;
-    const start = await checkout(itemId, input);
-    if (start.url) window.location.assign(start.url);
-  });
-  return children;
-}
-```
-
-In a server action, `readSell(formData)` reads a form's sale back, checked.
-Check the price on the server as BuildBase does: a visitor can change a
-page.
-
-- `sellState` (`idle`, `sending`, `sold_out`, `unavailable`, `error`)
-  shows where the sale stands; the words are in `sellLabels`.
-- `renderBuy` draws your own buy button (such as the SDK's `<BuyButton>`)
-  in the block's place.
+- `sellState` is where the sale stood when the page was published:
+  `idle` (the link), `sold_out`, `unavailable` and `not_taking_orders`,
+  which show words in `sellLabels`, not a link. The buy page decides again
+  on every visit.
+- `SlotPicker` puts the chosen start on the link as `?slot=<ISO time>`;
+  until a time is picked the link is a hint, not a press.
+- `PricingTable` plans take `buyHref` and `yearlyBuyHref`, for `sell` and
+  `yearlySell`.
+- Prices come from the product. A price setting marked `fromProduct`
+  (`price`, `was`, `yearlyPrice`) is filled in by the app while the
+  product is set, and in edit mode it is marked as the product, not as text
+  to type (`productFields(settings)` lists them).
+- `renderBuy` draws your own control in the block's place; it gets the
+  `href` too.
+- Form blocks (`PackCheckout`, `TipJar`, `LeadMagnet`) send the item as a
+  hidden `sell` field; `readSell(formData)` reads it back, checked. Check
+  the price on the server: a visitor can change a page.
 - Affiliates: BuildBase keeps the visitor's referral token itself.
   `referralHref(href, code)` puts a creator's own code on a link as `?ref=`.
+  A code is 3 to 32 letters, digits, `-` or `_` (`REFERRAL_CODE`), the same
+  rule `@levuche/kit` checks it with where the link lands; any other code
+  leaves the link as it was.
 - `BookingEmbed` stays for booking pages outside BuildBase; `SlotPicker`
   is the BuildBase way.
 - A product sold on another site: give `FeaturedPack` (or `PackRow`) an
-  `href` to that checkout instead of `sell`. `BookingEmbed` can show
-  `duration` and the next free time (`nextFree`, with `timeZone`), which
-  the app reads from the booking service.
+  `href` to that checkout instead of `sell`.
+
+The buyer's pages, on the creator's own address in the creator's theme,
+are drawn by the app with two organisms. Neither runs a script or writes
+`data-block`; both show what the app gives them and decide nothing:
+
+- `BuySummary`, the body of `/buy/<section>`: the product, its price as
+  charged, "Sold by {seller}", "By buying, you agree to {seller}'s Terms and
+  Refund policy", the item's refund text, the Privacy link, name and email,
+  the EU box when `euConsent` is given (required when shown), the small
+  print and Continue to payment. It is a plain `<form method="post">` to a
+  path on the site (`action`), with `name`, `email` and `euConsent=yes`.
+  `values` and `invalid` draw it again after the app's check. `state`
+  (`sold-out`, `not-on-sale`, `not-taking-orders`, `busy`) shows why it
+  can't be bought, with Back to the page, and Try again when busy.
+- `OrderSummary`, the body of `/order/<order>`: thanks (or "Confirming your
+  payment", while the app's page refreshes itself), the product, "Sold by",
+  a download link per file once `paid`, the receipt line and the consent
+  line.
+
+Their words are the page words `buySummary` and `orderSummary`, in every
+page language.
+
+`SaleSplit` shows a creator what a sale splits into (Buyer pays, Levuche
+fee, Stripe's card fee about, You get about), or "Free. No fee.". It works
+nothing out: give it kit's `feeSplit` output and, if you like, your own
+`labels` and `format`.
 
 ### Free and paid blocks
 
@@ -731,6 +1056,71 @@ doesn't unlock a pack in Levuche.
 Each registry entry has a `pack`. `blocksInPack('media')` lists a pack's
 blocks and `isPaidPack(pack)` says whether the editor should ask for the
 unlock. Blocks that take payments stay in `core`, so every creator can sell.
+
+### Links a section loads data from
+
+Feed and developer sections take a link the app turns into live data: a
+GitHub profile or repository, an npm package, a YouTube or Twitch channel,
+a blog's or podcast's feed. Each of those link settings names what it must
+be in the registry (`source`), and `system/sources.ts` holds a parser for
+each kind. Like the players in `embeds.ts`, a parser checks the host
+exactly and keeps only an id, so a pasted link can't send the app's server
+anywhere else.
+
+```ts
+import { sourceId, githubRepo, channelOf, feedAddress } from '@levuche/ui';
+
+sourceId(field.source, value); // the id to fetch by, or null
+githubRepo('https://github.com/Levuche/ui/issues/147'); // 'levuche/ui'
+channelOf('https://www.youtube.com/@LevuChe/videos')?.key; // 'youtube:@levuche'
+feedAddress('https://127.0.0.1/feed'); // null: not a public address
+```
+
+| `source`      | Parser        | Answers                                              |
+| ------------- | ------------- | ---------------------------------------------------- |
+| `github-user` | `githubUser`  | the name, lower case                                 |
+| `github-repo` | `githubRepo`  | `owner/repo`, lower case                             |
+| `npm-package` | `npmPackage`  | the name, with its scope                             |
+| `channel`     | `channelOf`   | `{ service, id, key, href }`; `sourceId` gives `key` |
+| `feed`        | `feedAddress` | the https address in one spelling                    |
+
+An app checks the value in the editor and again at publish, and its data
+fetcher stores what it fetched under the same id. A YouTube `/c/name` or
+`/user/name` link isn't taken, since only YouTube can say which channel it
+is. `feedAddress` says an address is safe to ask (https, a public host
+name, no port, no number for a host); whether a feed is there the app
+learns when it fetches, and it must still refuse a redirect to a private
+address. `review-summary`'s page has no parser yet: which review sites are
+read is the app's choice.
+
+### Pages that run no script
+
+A live creator page on levuche.page runs no script, so a section there is
+only its HTML. Most read and work the same: links are links, a countdown
+shows the date and time it ends (`countdownDate`), a discount code is the
+code to select while its Copy button stays `hidden` until a page runs. A
+section whose controls need a script draws another form of itself until
+the page runs one (`useHydrated`): a video or a track is the browser's own
+player, a carousel is a row to scroll, before and after stand side by
+side, a moving strip's pause is a tick box CSS reads (`data-css-switch`), a
+pop-up's contents open under its button in a `<details>`, a clock shows its
+place. A form posts to a string `action` on the page's own site, and a
+locked link posts its code to `unlockAction`; the app takes both. A
+section that can't do its job that way says so in the registry:
+`needsScript` holds the reason. Today those are only the five that sell.
+An app keeps them off live pages until they're fixed here.
+
+`noScriptProblems(html)` reads a block drawn with `renderToStaticMarkup`
+and lists what a visitor could press that would do nothing: a `<button>`,
+`<dialog>`, `<iframe>`, a form that doesn't post to the same site, a link
+with no real address, a button's look on something that isn't a link, a `<video>` or `<audio>`
+with no `controls`. A `<summary>` and a tick box marked `data-css-switch`
+pass.
+`e2e/no-script.spec.ts` runs it on every block and fails when one holds a
+dead control without `needsScript`, or keeps `needsScript` once it has
+none. A new block must pass with no flag, or carry one with its reason.
+The story `Pages/With no script` shows what a visitor sees and lists the
+sections still waiting.
 
 ### Each block's settings
 
@@ -763,6 +1153,22 @@ optional `help` line, a `type` and a `default`, and may be:
 - `icon`: one of `SETTING_ICONS`, when the type's own (`settingIcon(field)`)
   says less, as `person` for a name or `mail` for an email address
 
+Four optional hints are for people's editors only. `settingsToJsonSchema`
+doesn't write them, so what an agent is told stays the same, and
+`fitsSetting`, `settingDefaults` and component links ignore them. Left out,
+the editor decides from the field's type.
+
+- `panel`: the tab it goes in, one of `SETTING_PANELS` (`content`,
+  `style`, `more`)
+- `when`: show it only when a field beside it is one of `is`, or, with
+  `filled: true`, isn't blank, as
+  `{ field: 'verified', is: [true] }`. `../name` names a field beside its
+  group.
+- `control`: a drawing the editor may use, one of `SETTING_CONTROLS`
+  (`segments`, `swatches`, `tiles`, `menu`, `slider`, `chips`)
+- `optionIcons`: an icon from `SETTING_ICONS` for each option of a choice,
+  by `String(value)`, as `align-start` for Start
+
 The types are `text`, `longText`, `link`, `toggle`, `choice` (`options`, with
 `multiple` for a list of them), `number` (`min`, `max`, `step`, `unit`),
 `colour`, `dateTime`, `picture`, `list` (items made of `fields`, or plain
@@ -770,17 +1176,125 @@ values with `of`), `group` (a few fields kept together), `words` (the words a
 visitor sees, with defaults from the export named in `from`, as
 `TIP_JAR_LABELS`) and `product` (something to sell from the creator's
 BuildBase store). Choices reuse the package's own lists (`BLOCK_TONES`,
-`EMBED_SERVICES`...). `fitsSetting(field, value)` checks a value a creator
-typed, and `settingDefaults(fields)` gives a new block's starting values.
+`EMBED_SERVICES`...). `fitsSetting(field, value, beside)` checks a value a
+creator typed, and `settingDefaults(fields)` gives a new block's starting
+values. A required field its `when` hides isn't asked for:
+`settingShown(field, beside)` says whether it shows, as a picture's
+description once it's marked only decoration.
+
+Every `text` and `longText` field has a `maxLength` (most of them one of
+`TEXT_LIMITS`: label 40, name 80, title 120, short 300, long 2,000), and
+some a `kind`: `email`, `phone`, `username` (on the platform its `kindFrom`
+field names), `messageTarget` (a number, username or email for the channel
+its `kindFrom` field names) or `timeZone` (a zone's name, as `Asia/Kolkata`;
+`timeZoneNames()` lists them for a picker). `textProblem(field, value, beside)` says why
+words don't fit (`too-long`, `not-an-email`, `country-code`, `not-a-phone`,
+`not-a-username`, `not-a-time-zone`...), so the editor can say it beside the field and the app
+can check the same before publishing; `beside` is the block's other values,
+where the platform or channel is read. The JSON schema carries the same
+limits, with `format: "email"` on email fields.
 
 `src/settings-check.ts` keeps the settings in step with the code: `npm run
 typecheck` fails, naming the block and prop, when a prop is in neither
 `settings` nor `appOnly`, a setting names a prop the block doesn't take, a
 field's type doesn't fit its prop, a choice's options aren't exactly the
-values the prop takes, or a prop the block needs isn't a required setting.
+values the prop takes, a prop the block needs isn't a required setting, or
+a `when` hint names a field that isn't beside it or a value that field
+can't take.
 `e2e/settings.spec.ts` checks the rest: unique names, options, defaults, at
 most one main link. `Editor/Settings panel` in Storybook previews any
 block's panel.
+
+### Settings as JSON Schema
+
+`settingsToJsonSchema(fields)` turns settings into a JSON Schema object that
+an AI agent, a script or a form builder reads: each field's label is its
+`title`, its help, unit, options' words and what it holds its
+`description`, `required` fields are required and nothing else is
+accepted. Fields marked `forApp` are left out. `notes` adds a line of the
+app's own to every field of a type, and `words` names a `words` field's
+keys from its set, so strict tool modes, which refuse an object of free
+keys, accept it:
+
+```tsx
+import {
+  EMBED_LABELS,
+  LOOK_SETTINGS,
+  blockInfo,
+  settingsToJsonSchema,
+} from '@levuche/ui';
+
+const block = blockInfo('spotify-embed');
+const schema = block
+  ? settingsToJsonSchema([...block.settings, ...LOOK_SETTINGS], {
+      notes: { picture: 'An address this site already holds.' },
+      words: { EMBED_LABELS },
+    })
+  : undefined;
+```
+
+It uses plain keywords only (no `$ref`, `oneOf` or `patternProperties`).
+AI apps differ in what they enforce, so the limits in it are hints: what's
+saved is still checked (`isSafeHref`, `isSafeColor`, the app's own rules for
+pictures and length). `e2e/json-schema.spec.ts` checks every block's sample
+settings fit it.
+
+### Component links
+
+A component link is one block and its settings as an address, so a
+component in Levuche's public gallery (levuche.com/components) can be
+copied and pasted into the page editor, which adds that block as shown.
+`componentLink` writes one, `readComponentLink` reads one back:
+
+```tsx
+import { componentLink, readComponentLink } from '@levuche/ui';
+
+const link = componentLink('https://levuche.com', 'creator-header', {
+  name: 'Asha Rao',
+  layout: 'row',
+});
+// https://levuche.com/components/creator-header?settings=eyJuYW1lIjoi…
+
+readComponentLink(link, ['https://levuche.com']);
+// { id: 'creator-header', settings: { name: 'Asha Rao', layout: 'row' } }
+```
+
+The settings are base64url JSON in `?settings=`, and the address still
+opens the block's gallery page in a browser. Reading keeps only the
+block's own settings and `LOOK_SETTINGS` whose values pass `fitsSetting`,
+and leaves every picture out (a creator adds their own, and a pasted link
+can't put a stranger's picture on a page). Only the origins passed count,
+and anything longer than `MAX_COMPONENT_LINK_LENGTH` is not a link.
+`e2e/component-link.spec.ts` covers it.
+
+### Example pages
+
+`EXAMPLES` are 200 whole example pages, 20 made-up brands in each of 10
+categories (`EXAMPLE_CATEGORIES`), each one of 8 layouts
+(`EXAMPLE_LAYOUTS`) in one of 20 brand themes (`EXAMPLE_THEMES`). They live
+in `src/system/examples/`, and levuche.com draws them at /examples. Every
+name, offer and quote is made up, links go to example.com, and pictures are
+named `/examples/<name>.jpg`, illustrations levuche.com serves
+(`examplePicturesFrom(blocks, origin)` points them elsewhere).
+
+A creator starts a page from one in the app:
+
+```tsx
+import { exampleBySlug, exampleStarter, exampleTheme } from '@levuche/ui';
+
+const example = exampleBySlug('food', 'crumb-theory')!;
+const theme = exampleTheme(example); // the SiteTheme to save
+const blocks = exampleStarter(example, { name: site.name });
+```
+
+`exampleStarter` keeps the sections, their order and their design (choices,
+toggles, numbers, colours) and takes out everything made up: lists are
+empty, required words blank, other words, links, pictures, dates, a verified
+tick and a map's place gone. So nothing made up goes live: the editor asks
+for what's missing, as on a new page. `exampleIssues(example)` lists any
+section that isn't in `BLOCKS` or has a setting its block doesn't take; the
+story Pages/Example pages runs it on all 200, checks every theme with
+`contrastIssues` and checks that starters keep none of the words.
 
 ## Size presets
 
@@ -984,10 +1498,44 @@ import { SiteGrid, type PageLayouts } from '@levuche/ui';
   under it down.
 - **Reading order:** screen readers and the Tab key follow the order of
   `blocks`, whatever the arrangement, so put the profile first.
+- **Block ids are a contract with the app:** each block's wrapper carries
+  `data-grid-block="<block id>"`, one per block on every screen. The
+  levuche.page Worker in Levuche/app reads it to tell which section a pressed
+  link is in, and numbers that section's links in order to count each press
+  (app#457). Don't rename the attribute, drop a block's wrapper or move a
+  block's links outside it without changing the app in step;
+  `e2e/grid-block-ids.spec.ts` checks it. The same counting needs every
+  press on a live page to stay a plain link with a real address (no
+  script runs there, app#254).
 
 In Storybook, **Pages/Grid page** shows the sample page on each screen, and a
 creator's own desktop arrangement. Each story checks where the blocks landed,
 that no block covers another and that the page never scrolls sideways.
+
+### The footer
+
+`CreatorFooter` draws the policy links and "Made with Levuche" in one row.
+Give it a creator's own `menu` (small links: other pages, a handle, an
+email), `copyright` (`{year}` becomes this year) or `credits` ("Photos by
+Ana") and it becomes a column: the small links with dots between, the
+policy row, then the copyright and credits, laid out by the block's
+`align` look.
+
+```tsx
+<CreatorFooter
+  align="center"
+  links={policyLinks}
+  menu={[
+    { label: 'All guides', href: '/guides' },
+    { label: 'Prefer email?', href: 'mailto:hi@example.com' },
+  ]}
+  copyright="© {year} Ana Silva"
+/>
+```
+
+`FOOTER_SETTINGS` describes the three for an editor, and
+`FOOTER_LAYOUT_SETTING` the layout of a footer kept for the whole site;
+`cleanFooter` reads a saved one, keeping only safe links.
 
 ### Headings, text and quotes
 
@@ -1005,24 +1553,40 @@ What a creator types is read into plain data (`parseRichText`) and drawn as
 React elements, never as HTML, so it can't add tags or run code; links go
 through `SiteLink`, and one that isn't safe shows as plain words.
 
+Words to set apart (`highlight`), as on the profile's tagline, also work on
+a section heading, a text section and the title of the cards that take it
+(action, featured link, link, booking, membership, course, event, lead
+magnet, newsletter, collection, form and contact form): the words show in
+italics in the theme's display font, in the title's own colour, and match
+with or without the `*` marks around them.
+
+```tsx
+<SectionHeading
+  title="Want me to set this up *for you?*"
+  highlight="for you?"
+/>
+```
+
+Left empty, a title draws exactly as typed.
+
 ## What's in it
 
-| Group       | Blocks                                                                                                                                                                                                                                                                                                     |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Theme, look | `CreatorTheme`, `siteThemeStyle`, `isSafeColor`, `isSafeFont`, `contrastIssues`, `fixContrast`, `Block`, `withBlockLook`, `BlockLook`                                                                                                                                                                      |
-| Atoms       | `SiteButton`, `SiteLinkButton`, `SiteLink`, `SiteHeading`, `SiteText`, `Badge`, `Ribbon`, `Thumb`, `Avatar`, `SiteInput`, `Skeleton`, `ProgressBar`, icons                                                                                                                                                 |
-| Molecules   | `SiteSection`, `ItemHead`, `LinkTile`, `Price`, `Rating`, `CheckList`, `Field`, `EmailForm`, `CopyButton`, `PlayFrame`, `ConsentCover`, `SiteDialog`, `Segmented`, `ChoiceChips`, `CountUp`, `DaysLeft`, `StatList`, `Sparkline`, `LiveData`, `AudioBar`, `SellButton`, `MessageComposer`, `AddToCalendar` |
-| Page        | `SitePage`, `SiteGrid`, `CreatorFooter`, `PolicyPage`, `MapCard`, `QrCode`, `TextStrip`                                                                                                                                                                                                                    |
-| Profile     | `CreatorHeader`, `SocialIcons`, `SocialCard`, `SaveContact`, `LocalTime`                                                                                                                                                                                                                                   |
-| Links       | `ActionCard`, `LinkList`, `FeaturedLink`, `LockedLink`, `LinkCard`, `LogoTile`, `LinkChip`, `AppBadges`                                                                                                                                                                                                    |
-| Selling     | `FeaturedPack`, `PackRow`, `PackGrid`, `BuyButton`, `PackCheckout`, `CourseCard`, `PricingTable`, `CreditPack`, `SlotPicker`, `TopPicks`                                                                                                                                                                   |
-| Offers      | `BookingCard`, `BookingEmbed`, `MembershipCard`, `LeadMagnet`, `TipJar`, `DiscountCode`, `Countdown`, `EventCard`                                                                                                                                                                                          |
-| Trust       | `Testimonials`, `FaqList`, `LogoStrip`, `StatsRow`, `Timeline`, `GoalTracker`, `ProgressList`                                                                                                                                                                                                              |
-| Text        | `SectionHeading`, `TextBlock`, `QuoteBlock`, `Spacer`, `RichText`                                                                                                                                                                                                                                          |
-| Media       | `YouTubeVideo`, `ReelGrid`, `ImageGrid`, `SiteImage`, `ImageCarousel`, `TileGallery`, `VideoTile`, `BeforeAfter`, `SpotifyEmbed`, `SoundCloudEmbed`, `AppleMusicEmbed`, `DeezerEmbed`, `TikTokVideo`, `InstagramPost`, `LinkEmbed`, `AudioPlayer`, `PodcastEpisodes`                                       |
-| Forms       | `NewsletterBand`, `ContactForm`, `MessageCard`                                                                                                                                                                                                                                                             |
-| Feeds       | `LatestVideos`, `LatestPosts`, `LiveStatus`, `EventList`, `ReviewSummary`, `NowPlaying`                                                                                                                                                                                                                    |
-| Developer   | `GitHubProfile`, `ContributionGraph`, `RepoCard`, `RepoList`, `PackageStats`, `TechStack`                                                                                                                                                                                                                  |
+| Group       | Blocks                                                                                                                                                                                                                                                                                                                             |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Theme, look | `CreatorTheme`, `siteThemeStyle`, `isSafeColor`, `isSafeFont`, `SITE_FONTS`, `siteFontStack`, `fontFaceCss`, `contrastIssues`, `fixContrast`, `Block`, `withBlockLook`, `BlockLook`                                                                                                                                                |
+| Atoms       | `SiteButton`, `SiteLinkButton`, `SiteLink`, `SiteHeading`, `SiteText`, `Badge`, `Ribbon`, `Thumb`, `Avatar`, `SiteInput`, `Skeleton`, `ProgressBar`, icons                                                                                                                                                                         |
+| Molecules   | `SiteSection`, `ItemHead`, `LinkTile`, `Price`, `Rating`, `CheckList`, `Field`, `EmailForm`, `CopyButton`, `PlayFrame`, `ConsentCover`, `SiteDialog`, `Segmented`, `ChoiceChips`, `CountUp`, `DaysLeft`, `StatList`, `Sparkline`, `LiveData`, `AudioBar`, `SellButton`, `BuyLink`, `SaleSplit`, `MessageComposer`, `AddToCalendar` |
+| Page        | `SitePage`, `SiteGrid`, `CreatorFooter`, `PolicyPage`, `MapCard`, `QrCode`, `TextStrip`                                                                                                                                                                                                                                            |
+| Profile     | `CreatorHeader`, `SocialIcons`, `SocialCard`, `SaveContact`, `LocalTime`                                                                                                                                                                                                                                                           |
+| Links       | `ActionCard`, `LinkList`, `FeaturedLink`, `LockedLink`, `LinkCard`, `LogoTile`, `LinkChip`, `AppBadges`                                                                                                                                                                                                                            |
+| Selling     | `FeaturedPack`, `PackRow`, `PackGrid`, `BuyButton`, `PackCheckout`, `CourseCard`, `PricingTable`, `CreditPack`, `SlotPicker`, `TopPicks`, `BuySummary`, `OrderSummary`                                                                                                                                                             |
+| Offers      | `BookingCard`, `BookingEmbed`, `MembershipCard`, `LeadMagnet`, `TipJar`, `DiscountCode`, `Countdown`, `EventCard`, `Collection`                                                                                                                                                                                                    |
+| Trust       | `Testimonials`, `FaqList`, `LogoStrip`, `MediaKit`, `StatsRow`, `Timeline`, `GoalTracker`, `ProgressList`                                                                                                                                                                                                                          |
+| Text        | `SectionHeading`, `TextBlock`, `QuoteBlock`, `Spacer`, `RichText`                                                                                                                                                                                                                                                                  |
+| Media       | `YouTubeVideo`, `ReelGrid`, `ImageGrid`, `SiteImage`, `ImageCarousel`, `TileGallery`, `VideoTile`, `BeforeAfter`, `SpotifyEmbed`, `SoundCloudEmbed`, `AppleMusicEmbed`, `DeezerEmbed`, `TikTokVideo`, `InstagramPost`, `LinkEmbed`, `AudioPlayer`, `PodcastEpisodes`                                                               |
+| Forms       | `NewsletterBand`, `ContactForm`, `FormSection`, `MessageCard`                                                                                                                                                                                                                                                                      |
+| Feeds       | `LatestVideos`, `LatestPosts`, `LiveStatus`, `EventList`, `ReviewSummary`, `NowPlaying`                                                                                                                                                                                                                                            |
+| Developer   | `GitHubProfile`, `ContributionGraph`, `RepoCard`, `RepoList`, `PackageStats`, `TechStack`                                                                                                                                                                                                                                          |
 
 `BLOCKS` in the registry lists every block with its group, so this table
 is a summary; the registry is the full list.
@@ -1060,9 +1624,10 @@ Messenger with a message ready to send (`channel`, `to`, `message`, and
 `subject` for email). `messageHref` builds the link on its own: phone
 numbers become digits only, usernames keep to each service's characters,
 an email address can't carry another address or header, and the message is
-URL-encoded. The number or address stays out of the page's HTML until the
-page runs (`hideFromSource={false}` to turn that off); `editable` lets the
-visitor change the message first.
+URL-encoded. The number or address is in the page's HTML, so the button
+works on a page that runs no script; `hideFromSource` keeps it out of the
+HTML until the page runs, for a page that runs script only. `editable`
+lets the visitor change the message first.
 
 `BookingCard` and `MembershipCard` link to the page that takes the booking
 or the payment, or sell through BuildBase with `sell` (see below). `LeadMagnet`, `TipJar` and `NewsletterBand` are forms: give
@@ -1218,6 +1783,18 @@ typecheck` says what's missing), and export it from `src/index.ts`.
    "What's in it" above, and add a CHANGELOG line under Unreleased.
 7. A press that matters for tracking names itself with `data-action` (on
    the form for a send, not its button), so `useBlockActions` reports it.
+8. When you change a block's settings (rename one, drop one, change a
+   choice's options), run the Pages/Example pages story: `exampleIssues`
+   names every example that sets the old one, and you fix its layout in
+   `src/system/examples/layouts.ts`.
+9. A block isn't done here. Before a creator can use it, the app offers
+   it in its editor, tells AI agents about it and explains it in a help
+   guide, and levuche.com shows it in its gallery with its own help page
+   and share picture. The shared skill `levuche-new-section` (in
+   `Levuche/design`) lists every step in order; say in your pull request
+   which of them are left, with an issue for each.
+   `e2e/block-checklist.spec.ts` fails for a block with no story or no
+   mention in this README.
 
 ## Branches and releases
 

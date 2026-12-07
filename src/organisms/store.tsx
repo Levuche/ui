@@ -1,3 +1,4 @@
+import { TitleWords } from '../molecules/highlighted-text';
 import type { ReactNode } from 'react';
 import { Block, type BlockRootProps } from '../atoms/block';
 import type { SiteButtonVariant } from '../atoms/button';
@@ -8,6 +9,7 @@ import { Thumb } from '../atoms/thumb';
 import { ItemHead, type HeadingTag } from '../molecules/item-head';
 import { Price } from '../molecules/price';
 import { SellButton, type SellProps } from '../molecules/sell-button';
+import { sellJson } from '../system/sell';
 import { cn } from '../system/cn';
 import { editable, editPath } from '../system/edit';
 import type { LinkBehavior } from '../system/href';
@@ -33,6 +35,7 @@ export const COURSE_CARD_LABELS: CourseCardLabels = WORDS_EN.courseCard;
  */
 export function CourseCard({
   title,
+  highlight,
   detail,
   image,
   imageAlt,
@@ -45,6 +48,7 @@ export function CourseCard({
   sell,
   sellState,
   sellLabels,
+  buyHref,
   renderBuy,
   labels,
   buttonVariant = 'solid',
@@ -52,6 +56,7 @@ export function CourseCard({
   newTab,
   sponsored,
   nofollow,
+  opens,
   saveLabel,
   ...root
 }: BlockRootProps &
@@ -60,6 +65,8 @@ export function CourseCard({
     /** With `was`, what the visitor saves ("Save {amount}"); null hides it. */
     saveLabel?: string | null;
     title: ReactNode;
+    /** Words of the title to set apart (see HIGHLIGHT_SETTING). */
+    highlight?: string;
     detail?: ReactNode;
     image?: ImageSrc | null;
     imageAlt?: string;
@@ -81,7 +88,7 @@ export function CourseCard({
   return (
     <Block as="article" name="course-card" {...root}>
       <ItemHead
-        title={title}
+        title={<TitleWords text={title} highlight={highlight} />}
         detail={detail}
         eyebrow={level}
         image={image}
@@ -126,6 +133,7 @@ export function CourseCard({
           saveLabel={saveLabel}
           value={price}
           was={was}
+          locked={sellJson(sell) ? 'sell' : undefined}
           edit={{ save: 'saveLabel', value: 'price', was: 'was' }}
         />
       </div>
@@ -135,11 +143,13 @@ export function CourseCard({
         sell={sell}
         sellState={sellState}
         sellLabels={sellLabels}
+        buyHref={buyHref}
         renderBuy={renderBuy}
         variant={buttonVariant}
         newTab={newTab}
         sponsored={sponsored}
         nofollow={nofollow}
+        opens={opens}
         action="buy_course"
       >
         <span {...editable('labels.button')}>{words.button}</span>
@@ -222,7 +232,8 @@ export function TopPicks({
               {...editable(editPath('picks', n, 'href'), 'link')}
               href={pick.href}
               newTab={newTab}
-              sponsored={pick.affiliate}
+              // The card draws its own Affiliate mark, so the link adds none.
+              sponsored={pick.affiliate ? 'hidden' : false}
               action="pick_click"
               className="bg-site-surface-2 rounded-block-inner flex items-center gap-3 p-2 no-underline transition-opacity hover:opacity-90 motion-reduce:transition-none"
             >

@@ -4,6 +4,8 @@ import { Thumb } from '../atoms/thumb';
 import { cn } from '../system/cn';
 import { editable, editPath } from '../system/edit';
 import { PlayFrame } from '../molecules/play-frame';
+import { CardActions } from '../molecules/card-actions';
+import type { CardAction } from '../system/card-actions';
 import { columnSizes, type ImageSrc } from '../system/image';
 import { OUTSIDE_SERVICES, type ConsentLabels } from '../system/privacy';
 import { usePageWords } from '../system/page-words';
@@ -92,7 +94,20 @@ export function youtubeId(input: string): string | null {
           : null;
   }
   return id && ID.test(id) ? id : null;
-} /**
+}
+
+/** True for a YouTube Shorts address (youtube.com/shorts/…). */
+export function isShortsLink(input: string): boolean {
+  try {
+    const url = new URL(input.trim());
+    const host = url.hostname.replace(/^(www|m)\./, '');
+    return host === 'youtube.com' && url.pathname.split('/')[1] === 'shorts';
+  } catch {
+    return false;
+  }
+}
+
+/**
  * A YouTube video on the creator's page. It shows the video's picture and a
  * play button first, and loads YouTube (in its privacy-enhanced mode) only
  * when the visitor presses play, so the page stays fast and sets no YouTube
@@ -106,6 +121,7 @@ export function YouTubeVideo({
   vertical = false,
   start,
   playLabel,
+  actions,
   consent,
   consentLabels,
   ...root
@@ -116,12 +132,14 @@ export function YouTubeVideo({
   title: string;
   /** A picture to show before play; defaults to YouTube's own. */
   poster?: ImageSrc | null;
-  /** True for a Short (9:16). */
+  /** True for a Short (9:16). A Shorts link is upright without it. */
   vertical?: boolean;
   /** Start this many seconds in. */
   start?: number;
   /** The play button's name; defaults to "Play: {title}" in the page’s language. */
   playLabel?: string;
+  /** Up to two buttons under the video (see card-actions.ts). */
+  actions?: CardAction[];
   /**
    * Whether the visitor agreed to YouTube, from the page's cookie notice.
    * False shows a notice and a Load button first; leave it out on pages
@@ -132,7 +150,13 @@ export function YouTubeVideo({
 }) {
   const id = youtubeId(video);
   if (!id) return null;
+  // A Shorts link is upright however the toggle was left.
+  const upright = vertical || isShortsLink(video);
   const from = start && start > 0 ? `&start=${Math.floor(start)}` : '';
+  // The video on YouTube itself, for a page that runs no script.
+  const watch = upright
+    ? `https://www.youtube.com/shorts/${id}`
+    : `https://www.youtube.com/watch?v=${id}${start && start > 0 ? `&t=${Math.floor(start)}` : ''}`;
   return (
     <Block name="youtube-video" defaults={{ tone: 'plain' }} {...root}>
       {/* The cover picture, or YouTube's own when it's left empty. */}
@@ -146,12 +170,14 @@ export function YouTubeVideo({
               ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg`
               : poster
           }
-          ratio={vertical ? 'vertical' : 'video'}
+          ratio={upright ? 'vertical' : 'video'}
+          href={watch}
           consent={consent}
           site={OUTSIDE_SERVICES.youtube.name}
           consentLabels={consentLabels}
         />
       </div>
+      <CardActions actions={actions} />
     </Block>
   );
 }

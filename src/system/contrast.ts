@@ -1,18 +1,51 @@
 import {
   cleanBackground,
+  cleanPageBackground,
+  MIN_GRADIENT_STRENGTH,
   type BackgroundFill,
   type BackgroundInk,
   type BlockBackground,
+  type CleanLayer,
+  type CleanLayeredBackground,
+  type PageBackground,
 } from './background';
 import type { BlockLook } from './look';
 import { nameTint, type NameLook } from './name-style';
-import { isSafeColor, type SiteColors, type SiteTheme } from './theme';
+import {
+  isSafeColor,
+  schemeTheme,
+  type SiteColors,
+  type SiteTheme,
+} from './theme';
 
 /*
  * Contrast checks for a creator's own colours. isSafeColor only says a colour
  * is a plain value; these say whether text on it can be read, by WCAG 2.2 AA:
  * 4.5:1 for text, 3:1 for buttons and other controls against the page.
+ *
+ * A theme with scheme 'auto' has a light and a dark version, and each check
+ * looks at both: an issue in the dark version says "in dark mode" and has
+ * `inDark: true`.
  */
+
+/**
+ * Runs a check on each version of a theme: once for light or dark, twice
+ * for 'auto', with the dark version's issues marked.
+ */
+function inBoth<T extends { label: string }>(
+  theme: SiteTheme,
+  check: (version: SiteTheme) => T[]
+): (T & { inDark?: true })[] {
+  if (theme.scheme !== 'auto') return check(theme);
+  return [
+    ...check(schemeTheme(theme, 'light')),
+    ...check(schemeTheme(theme, 'dark')).map((issue) => ({
+      ...issue,
+      label: `${issue.label} in dark mode`,
+      inDark: true as const,
+    })),
+  ];
+}
 
 type ColorKey = keyof SiteColors;
 type Rgba = { r: number; g: number; b: number; a: number };
@@ -123,6 +156,11 @@ export type ContrastIssue = {
   change: ColorKey;
   /** A nearby colour for `change`, same hue, that passes (#rrggbb). */
   suggestion: string;
+  /**
+   * For scheme 'auto': the issue is in the dark version, so `change` is a
+   * key of darkColors.
+   */
+  inDark?: true;
 };
 
 /**
@@ -132,6 +170,10 @@ export type ContrastIssue = {
  * CreatorTheme, so the scheme's own colour is checked in their place.
  */
 export function contrastIssues(theme: SiteTheme = {}): ContrastIssue[] {
+  return inBoth(theme, oneContrastIssues);
+}
+
+function oneContrastIssues(theme: SiteTheme): ContrastIssue[] {
   const scheme = theme.scheme === 'dark' ? 'dark' : 'light';
   const chosen = new Set<ColorKey>();
   const colors: Record<ColorKey, Rgba> = {} as Record<ColorKey, Rgba>;
@@ -177,6 +219,12 @@ export function contrastIssues(theme: SiteTheme = {}): ContrastIssue[] {
  * colour the creator chose changes only as far as it must.
  */
 export function fixContrast(theme: SiteTheme = {}): SiteTheme {
+  if (theme.scheme === 'auto') {
+    // Each version on its own, then back together.
+    const light = fixContrast(schemeTheme(theme, 'light'));
+    const dark = fixContrast(schemeTheme(theme, 'dark'));
+    return { ...theme, colors: light.colors, darkColors: dark.colors };
+  }
   let fixed: SiteTheme = { ...theme, colors: { ...theme.colors } };
   // Each step fixes one pair; a change can't undo an earlier one more than a
   // few times, so this always ends.
@@ -228,6 +276,8 @@ export type BackgroundIssue = {
    * colours are the creator's to pick again.
    */
   suggestion?: BlockBackground;
+  /** For scheme 'auto': the issue is in the dark version. */
+  inDark?: true;
 };
 
 const FILL_NAMES: Record<BackgroundFill, string> = {
@@ -354,6 +404,99 @@ function patternRatio(
 }
 
 /**
+ * The worst contrast for `text` anywhere on a layered background: every
+ * colour the layers can make, worked out from the back layer to the front.
+ * A glow or pattern may lie over any colour behind it, at its full
+ * strength, so overlapping glows are counted; a gradient covers what's
+ * behind it; a picture could be any colour under its dim layer. A layer in
+ * a colour of the creator's own that can't be measured is left out.
+ */
+function layersRatio(text: Rgba, block: BlockPalette, layers: CleanLayer[]) {
+  let colors: Rgba[] = [block.fill];
+  for (const layer of [...layers].reverse()) {
+    if (layer.type === 'gradient') {
+      colors = layer.stops.map((stop) =>
+        layer.strength < 100
+          ? mix(block.color(stop), layer.strength / 100, block.fill)
+          : block.color(stop)
+      );
+    } else if (layer.type === 'image') {
+      const dark = mix(block.fill, layer.dim / 100, { r: 0, g: 0, b: 0, a: 1 });
+      const light = mix(block.fill, layer.dim / 100, WHITE);
+      const lum = luminance(text);
+      if (lum >= luminance(dark) && lum <= luminance(light)) return 1;
+      colors = [dark, light];
+    } else {
+      const ink = layer.ownColor
+        ? parseColor(layer.ownColor)
+        : block.color(layer.color);
+      if (!ink) continue;
+      const share =
+        (layer.type === 'glow' ? layer.strength : layer.opacity) / 100;
+      colors = [...colors, ...colors.map((color) => mix(ink, share, color))];
+    }
+  }
+  return Math.min(...colors.map((color) => contrast(text, color)));
+}
+
+/** Layers made `step` twentieths gentler: fainter glows, patterns, gradients; a stronger dim. */
+function gentlerLayers(
+  clean: CleanLayeredBackground,
+  step: number
+): CleanLayeredBackground {
+  const less = (value: number, low: number) =>
+    Math.max(low, Math.round(value * (1 - step / 20)));
+  return {
+    type: 'layers',
+    layers: clean.layers.map((layer): CleanLayer => {
+      if (layer.type === 'glow')
+        return { ...layer, strength: less(layer.strength, 1) };
+      if (layer.type === 'pattern')
+        return { ...layer, opacity: less(layer.opacity, 1) };
+      if (layer.type === 'gradient')
+        return {
+          ...layer,
+          strength: less(layer.strength, MIN_GRADIENT_STRENGTH),
+        };
+      return {
+        ...layer,
+        dim: Math.round(layer.dim + ((100 - layer.dim) * step) / 20),
+      };
+    }),
+  };
+}
+
+/**
+ * The issues for a layered background: each text that can't be read
+ * somewhere on it, with the least gentle version of every layer that can
+ * be read, as the suggestion.
+ */
+function layersIssues(
+  clean: CleanLayeredBackground,
+  block: BlockPalette
+): BackgroundIssue[] {
+  const passes = (layers: CleanLayeredBackground) =>
+    block.texts.every(
+      ([, text]) => layersRatio(text, block, layers.layers) >= TEXT_CONTRAST
+    );
+  const step = Array.from({ length: 20 }, (_, i) => i + 1).find((i) =>
+    passes(gentlerLayers(clean, i))
+  );
+  const issues: BackgroundIssue[] = [];
+  for (const [label, text] of block.texts) {
+    const ratio = layersRatio(text, block, clean.layers);
+    if (ratio >= TEXT_CONTRAST) continue;
+    issues.push({
+      label: `${label} on the layered background`,
+      ratio: Math.floor(ratio * 100) / 100,
+      needed: TEXT_CONTRAST,
+      ...(step === undefined ? {} : { suggestion: gentlerLayers(clean, step) }),
+    });
+  }
+  return issues;
+}
+
+/**
  * Whether the words in a block can be read on its background, by WCAG 2.2 AA,
  * in the page's theme: every gradient colour, the lines of a pattern, and
  * any picture under its dim layer. Empty when everything can be read, or the
@@ -364,21 +507,50 @@ export function backgroundIssues(
   look: Pick<BlockLook, 'background' | 'tone' | 'colors'>,
   theme: SiteTheme = {}
 ): BackgroundIssue[] {
+  return inBoth(theme, (version) => oneBackgroundIssues(look, version));
+}
+
+function oneBackgroundIssues(
+  look: Pick<BlockLook, 'background' | 'tone' | 'colors'>,
+  theme: SiteTheme
+): BackgroundIssue[] {
   const clean = cleanBackground(look.background);
   if (!clean) return [];
   const block = blockPalette(theme, look);
   const round = (ratio: number) => Math.floor(ratio * 100) / 100;
   const issues: BackgroundIssue[] = [];
 
+  if (clean.type === 'layers') return layersIssues(clean, block);
+
   if (clean.type === 'gradient') {
-    for (const stop of new Set(clean.stops)) {
+    // Each colour as drawn: mixed into the fill when the gradient is softer.
+    const colorAt = (stop: BackgroundFill, strength: number) =>
+      strength < 100
+        ? mix(block.color(stop), strength / 100, block.fill)
+        : block.color(stop);
+    const stops = [...new Set(clean.stops)];
+    const passes = (strength: number) =>
+      stops.every((stop) =>
+        block.texts.every(
+          ([, text]) => contrast(text, colorAt(stop, strength)) >= TEXT_CONTRAST
+        )
+      );
+    // The strongest gradient words can be read on, no stronger than now.
+    const value = Array.from(
+      { length: clean.strength - MIN_GRADIENT_STRENGTH + 1 },
+      (_, i) => clean.strength - i
+    ).find(passes);
+    for (const stop of stops) {
       for (const [label, text] of block.texts) {
-        const ratio = contrast(text, block.color(stop));
+        const ratio = contrast(text, colorAt(stop, clean.strength));
         if (ratio >= TEXT_CONTRAST) continue;
         issues.push({
           label: `${label} on the gradient's ${FILL_NAMES[stop]} colour`,
           ratio: round(ratio),
           needed: TEXT_CONTRAST,
+          ...(value === undefined
+            ? {}
+            : { suggestion: { ...clean, strength: value } }),
         });
       }
     }
@@ -428,8 +600,89 @@ export function fixBackground(
   look: Pick<BlockLook, 'background' | 'tone' | 'colors'>,
   theme: SiteTheme = {}
 ): BlockBackground | undefined {
+  if (theme.scheme === 'auto') {
+    // Light first, then dark from there: a fainter pattern or a stronger
+    // layer never makes the light version harder to read.
+    const light = fixBackground(look, schemeTheme(theme, 'light'));
+    return fixBackground(
+      { ...look, background: light },
+      schemeTheme(theme, 'dark')
+    );
+  }
   const fix = backgroundIssues(look, theme).find((issue) => issue.suggestion);
   return fix?.suggestion ?? look.background;
+}
+
+/** A page background issue: as a block's, with a page background to suggest. */
+export type PageBackgroundIssue = Omit<BackgroundIssue, 'suggestion'> & {
+  suggestion?: PageBackground;
+};
+
+/**
+ * Whether words straight on the page (a profile, plain text blocks, the
+ * footer) can be read on the page's background (SiteTheme.background), by
+ * WCAG 2.2 AA, as backgroundIssues checks a block's: a glow where it's
+ * strongest, every gradient colour, a pattern's lines and any picture under
+ * its dim layer. Cards keep their own fill, so their words aren't checked
+ * here. Each issue for a glow, picture or pattern carries the smallest change
+ * that passes.
+ */
+export function pageBackgroundIssues(
+  theme: SiteTheme = {}
+): PageBackgroundIssue[] {
+  return inBoth(theme, onePageBackgroundIssues);
+}
+
+function onePageBackgroundIssues(theme: SiteTheme): PageBackgroundIssue[] {
+  const clean = cleanPageBackground(theme.background);
+  if (!clean) return [];
+  if (clean.type !== 'glow')
+    return backgroundIssues({ background: clean, tone: 'plain' }, theme);
+  const page = blockPalette(theme, { tone: 'plain' });
+  const ink = page.color(clean.color);
+  const ratioAt = (text: Rgba, strength: number) =>
+    contrast(text, mix(ink, strength / 100, page.fill));
+  const passes = (strength: number) =>
+    page.texts.every(([, text]) => ratioAt(text, strength) >= TEXT_CONTRAST);
+  const value = Array.from(
+    { length: clean.strength },
+    (_, i) => clean.strength - i
+  ).find(passes);
+  const round = (ratio: number) => Math.floor(ratio * 100) / 100;
+  const issues: PageBackgroundIssue[] = [];
+  for (const [label, text] of page.texts) {
+    const ratio = ratioAt(text, clean.strength);
+    if (ratio >= TEXT_CONTRAST) continue;
+    issues.push({
+      label: `${label} on the glow`,
+      ratio: round(ratio),
+      needed: TEXT_CONTRAST,
+      ...(value === undefined
+        ? {}
+        : { suggestion: { ...clean, strength: value } }),
+    });
+  }
+  return issues;
+}
+
+/**
+ * The page's background with the change pageBackgroundIssues suggests, as
+ * fixBackground does for a block's. Unchanged when it passes or no change
+ * to it can help.
+ */
+export function fixPageBackground(
+  theme: SiteTheme = {}
+): PageBackground | undefined {
+  if (theme.scheme === 'auto') {
+    // Light first, then dark from there, as fixBackground does.
+    const light = fixPageBackground(schemeTheme(theme, 'light'));
+    return fixPageBackground({
+      ...schemeTheme(theme, 'dark'),
+      background: light,
+    });
+  }
+  const fix = pageBackgroundIssues(theme).find((issue) => issue.suggestion);
+  return fix?.suggestion ?? theme.background;
 }
 
 /* ---------- A name in its own colour ---------- */
@@ -442,6 +695,8 @@ export type NameColorIssue = {
   needed: number;
   /** The theme's text colour passes there, so the editor can offer it. */
   suggestion?: 'text';
+  /** For scheme 'auto': it's the dark version that can't be read. */
+  inDark?: true;
 };
 
 /**
@@ -457,6 +712,13 @@ export function nameColorIssue(
   look: Pick<BlockLook, 'tone' | 'colors'> = {},
   theme: SiteTheme = {}
 ): NameColorIssue | null {
+  if (theme.scheme === 'auto') {
+    const dark = nameColorIssue(name, look, schemeTheme(theme, 'dark'));
+    return (
+      nameColorIssue(name, look, schemeTheme(theme, 'light')) ??
+      (dark ? { ...dark, inDark: true } : null)
+    );
+  }
   const block = blockPalette(theme, look);
   const tint = nameTint(name.tint);
   const own = tint ? parseColor(tint) : null;
@@ -473,6 +735,149 @@ export function nameColorIssue(
     needed: TEXT_CONTRAST,
     ...(text ? { suggestion: 'text' as const } : {}),
   };
+}
+
+/* ---------- Words set apart in their own colour ---------- */
+
+/**
+ * Whether words set apart in their own colour (SiteTheme or BlockLook
+ * `highlightColor`, gap 5 of the Gui Paulino rebuild) can be read, by WCAG
+ * 2.2 AA (4.5:1, as any text). Null when they can, or when the colour isn't
+ * one isSafeColor lets through. With no `look`, it's the page's colour,
+ * checked where it shows: on the page and on a plain card (cards with
+ * their own fill or a coloured tone keep their words' colour, tokens.css).
+ */
+export function highlightColorIssue(
+  color: unknown,
+  theme: SiteTheme = {},
+  look?: Pick<BlockLook, 'tone' | 'colors'>
+): NameColorIssue | null {
+  if (typeof color !== 'string' || !isSafeColor(color)) return null;
+  const where: Pick<BlockLook, 'tone' | 'colors'>[] = look
+    ? [look]
+    : [{ tone: 'plain' }, { tone: 'surface' }, { tone: 'muted' }];
+  for (const one of where) {
+    const issue = nameColorIssue({ tint: color }, one, theme);
+    if (issue) return issue;
+  }
+  return null;
+}
+
+/* ---------- A card's own surface ---------- */
+
+/**
+ * The light and dark words a card with its own colour can carry
+ * (BlockSurface `ink`): white, or a near-black with a little of the theme's
+ * violet so it doesn't look grey.
+ */
+export const SURFACE_INK_COLORS = {
+  light: '#ffffff',
+  dark: '#14121c',
+} as const;
+
+/** The colours a card with its own fill is drawn in, as #rrggbb. */
+export type SurfacePaint = {
+  /** The fill, or where a gradient starts. */
+  from: string;
+  /** Where a gradient ends; the same as `from` for one colour. */
+  to: string;
+  /** The words on it: one of SURFACE_INK_COLORS. */
+  ink: string;
+};
+
+/**
+ * The colours a card with its own `color` is drawn in, so its words reach
+ * 4.5:1 on every part of the fill. The words are light or dark: the one
+ * asked for, or with `auto` the one that reads better on the colours as
+ * chosen. A colour too close to them keeps its hue and is made darker
+ * (under light words) or lighter (under dark ones) only as far as it must.
+ * A gradient with no `color2` ends in a deeper shade of the colour, away
+ * from the words, so it never makes them harder to read. Null when `color`
+ * isn't a plain colour. A see-through colour is read as if over white.
+ *
+ * `needed` is the ratio to reach, 4.5:1 for words. A mark that holds no
+ * words, such as an icon tile or the verified tick, asks for 3:1
+ * (CONTROL_CONTRAST), so a brand colour is kept as it is more often.
+ */
+export function surfacePaint(
+  color: string,
+  options: {
+    gradient?: boolean;
+    color2?: string;
+    ink?: 'auto' | 'light' | 'dark';
+    needed?: number;
+  } = {}
+): SurfacePaint | null {
+  const read = (value: string | undefined) =>
+    value && isSafeColor(value) ? parseColor(value) : null;
+  const first = read(color);
+  if (!first) return null;
+  const start = over(first, WHITE);
+  const second = read(options.color2);
+  const end = second ? over(second, WHITE) : null;
+  const inks = {
+    light: parseColor(SURFACE_INK_COLORS.light) as Rgba,
+    dark: parseColor(SURFACE_INK_COLORS.dark) as Rgba,
+  };
+  const chosen =
+    options.ink === 'light' || options.ink === 'dark'
+      ? options.ink
+      : (['light', 'dark'] as const).reduce(
+          (best, name) => {
+            const worst = (ink: Rgba) =>
+              Math.min(
+                contrast(ink, start),
+                end ? contrast(ink, end) : Infinity
+              );
+            return worst(inks[name]) > worst(inks[best]) ? name : best;
+          },
+          'light' as 'light' | 'dark'
+        );
+  const ink = inks[chosen];
+  // Light words need a darker fill: lightness towards 0; dark words, towards 1.
+  const away = chosen === 'light' ? 0 : 1;
+  const needed = (options.needed ?? TEXT_CONTRAST) + 0.05;
+  const readable = (fill: Rgba) =>
+    contrast(ink, fill) >= needed
+      ? fill
+      : moveLightness(fill, away, (l) => {
+          const { C, h } = toOklch(fill);
+          return contrast(ink, gamut(l, C, h)) >= needed;
+        });
+  const from = readable(start);
+  const to = options.gradient
+    ? readable(end ?? shade(from, away, SURFACE_SHADE))
+    : from;
+  return { from: toHex(from), to: toHex(to), ink: SURFACE_INK_COLORS[chosen] };
+}
+
+/** How far a gradient's own second colour moves from the first, in OKLCH lightness. */
+const SURFACE_SHADE = 0.12;
+
+/** `color` with its OKLCH lightness moved `by` towards `end` (0 or 1). */
+function shade(color: Rgba, end: 0 | 1, by: number): Rgba {
+  const { L, C, h } = toOklch(color);
+  return gamut(end === 0 ? Math.max(0, L - by) : Math.min(1, L + by), C, h);
+}
+
+/**
+ * `color` with its lightness moved towards `end` (0 or 1) only as far as
+ * `passes` needs, same hue; `end` itself when nothing nearer passes.
+ */
+function moveLightness(
+  color: Rgba,
+  end: 0 | 1,
+  passes: (l: number) => boolean
+): Rgba {
+  const { L, C, h } = toOklch(color);
+  let near = L;
+  let far: number = end;
+  for (let step = 0; step < 30; step++) {
+    const mid = (near + far) / 2;
+    if (passes(mid)) far = mid;
+    else near = mid;
+  }
+  return gamut(far, C, h);
 }
 
 /* ---------- Colour maths ---------- */

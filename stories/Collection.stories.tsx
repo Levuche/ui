@@ -1,0 +1,116 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, userEvent } from 'storybook/test';
+import { Collection, type CollectionItem } from '../src';
+import { expectTapSize } from './expect-tap-size';
+
+/*
+ * The collection section (C8 of the Gui Paulino clone test): many items as
+ * a list, a grid or a row to scroll, each a small card with the shared card
+ * groups, and an optional closing row such as a bundle of them all.
+ */
+
+/** A plain picture in one colour, so stories need no network. */
+const picture = (fill: string) =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 4"><rect width="4" height="4" fill="${fill}"/></svg>`
+  )}`;
+
+const ITEMS: CollectionItem[] = [
+  {
+    title: 'Travel presets',
+    detail: 'Twelve looks for sunny days.',
+    image: picture('#c2410c'),
+    price: { value: '$19', was: '$29' },
+    href: '#presets',
+    tag: { text: 'Best seller' },
+  },
+  {
+    title: 'Editing course',
+    detail: 'Six lessons, at your own pace.',
+    image: picture('#0f766e'),
+    price: { value: '$49', note: 'one-time' },
+    href: '#course',
+  },
+  {
+    title: 'Night sky presets',
+    image: picture('#4338ca'),
+    price: { value: '$15' },
+    href: '#night',
+    surface: { fill: 'solid', color: '#1f2a44' },
+  },
+  {
+    title: 'Monthly critique',
+    detail: 'Send three photos, get notes back.',
+    image: picture('#be123c'),
+    price: { value: '$9', period: 'month' },
+    actions: [
+      { label: 'Join', href: '#join' },
+      { label: 'Sample notes', href: '#notes' },
+    ],
+  },
+];
+
+const meta = {
+  title: 'Blocks/Collection',
+  component: Collection,
+  tags: ['autodocs'],
+  args: {
+    title: 'Presets and courses',
+    detail: 'Everything I use to edit my photos.',
+    items: ITEMS,
+    end: {
+      title: 'Or get all four for $69',
+      detail: 'Save $33 on the bundle.',
+      href: '#bundle',
+    },
+  },
+} satisfies Meta<typeof Collection>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** One under another, with a small picture at the start. */
+export const List: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getAllByRole('listitem')).toHaveLength(4);
+    const course = canvas.getByRole('link', { name: /Editing course/ });
+    await expect(course).toHaveAttribute('href', '#course');
+    await expectTapSize(course, 'item');
+    await expect(
+      canvas.getByRole('link', { name: /get all four/ })
+    ).toHaveAttribute('href', '#bundle');
+  },
+};
+
+/** Two to a row on a phone, three from a tablet up. */
+export const Grid: Story = {
+  args: { layout: 'grid', columns: 3 },
+};
+
+/**
+ * A row to scroll: Tab reaches it, the arrow keys move it, each item snaps
+ * into place, and it never moves by itself.
+ */
+export const RowToScroll: Story = {
+  args: { layout: 'carousel', columns: 3, ratio: 'portrait' },
+  play: async ({ canvas }) => {
+    const row = canvas.getByRole('region', { name: 'Presets and courses' });
+    const start = row.scrollLeft;
+    // Nothing moves on its own.
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    await expect(row.scrollLeft).toBe(start);
+    // The row itself takes focus, so the keyboard can scroll it.
+    row.focus();
+    await expect(row).toHaveFocus();
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(getComputedStyle(row).scrollSnapType).toContain('mandatory');
+  },
+};
+
+/** Nothing to show takes no space. */
+export const Empty: Story = {
+  args: { items: [], end: undefined },
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector('[data-block]')).toBeNull();
+  },
+};

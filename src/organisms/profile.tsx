@@ -2,8 +2,11 @@ import type { ReactNode } from 'react';
 import { Avatar } from '../atoms/avatar';
 import { Block, type BlockRootProps } from '../atoms/block';
 import { CheckIcon } from '../atoms/icons';
+import { SectionStatus } from '../atoms/section-status';
+import { HighlightedText } from '../molecules/highlighted-text';
 import { WordRing, type WordRingLabels } from '../molecules/word-ring';
 import { cn } from '../system/cn';
+import { verifiedTickStyle } from '../system/link-marker';
 import { editable } from '../system/edit';
 import { toImageSource, type ImageSrc } from '../system/image';
 import {
@@ -14,28 +17,13 @@ import {
 } from '../system/name-style';
 import { usePageWords } from '../system/page-words';
 import { filled } from '../system/filled';
+import { cleanStatus } from '../system/status';
 
 const NAME_SIZES = {
   md: 'text-block-title',
   lg: 'text-3xl tracking-tight',
   xl: 'text-4xl tracking-tight',
 } as const;
-
-/** The tagline with `highlight` set apart in the theme's display font. */
-function withHighlight(tagline: ReactNode, highlight?: string) {
-  if (!highlight || typeof tagline !== 'string') return tagline;
-  const at = tagline.indexOf(highlight);
-  if (at < 0) return tagline;
-  return (
-    <>
-      {tagline.slice(0, at)}
-      <em className="text-site-text font-[family-name:var(--site-display-font,var(--site-font))] text-[1.15em] italic">
-        {highlight}
-      </em>
-      {tagline.slice(at + highlight.length)}
-    </>
-  );
-}
 
 /** The top of a creator's page: profile picture, name, tagline and more. */
 export function CreatorHeader({
@@ -49,6 +37,7 @@ export function CreatorHeader({
   badge,
   verified = false,
   verifiedLabel: verifiedLabelProp,
+  verifiedColor,
   nameSize = 'md',
   nameColor,
   nameTint,
@@ -80,6 +69,11 @@ export function CreatorHeader({
   verified?: boolean;
   /** What a screen reader says for the tick. */
   verifiedLabel?: string;
+  /**
+   * The tick's own colour, as "#1d9bf0" for a blue tick. Left out, the
+   * button colour. Its check stays readable (see verifiedTickStyle).
+   */
+  verifiedColor?: string;
   /** `lg` and `xl` make the name bigger, for a page that leads with it. */
   nameSize?: 'md' | 'lg' | 'xl';
   /** The name's colour from the theme: text (as the rest), accent or links. */
@@ -96,7 +90,8 @@ export function CreatorHeader({
   nameWeight?: NameWeight;
   /**
    * Words of the tagline to set apart, in italics and the theme's display
-   * font. The tagline must be plain text that contains them.
+   * font. The tagline must be text that contains them; its **bold** and
+   * *italic* marks are drawn, and the words match with or without them.
    */
   highlight?: string;
   /** `stack` puts the picture above the name; `row` beside it. */
@@ -132,7 +127,7 @@ export function CreatorHeader({
     <>
       <Heading
         className={cn(
-          'm-0 inline-flex items-center gap-1.5',
+          'm-0 inline-flex flex-wrap items-center gap-x-1.5 gap-y-1',
           NAME_SIZES[nameSize] ?? NAME_SIZES.md,
           nameStyle.className
         )}
@@ -144,18 +139,37 @@ export function CreatorHeader({
             role="img"
             aria-label={verifiedLabel}
             className="bg-site-button text-site-on-button inline-flex size-5 flex-none items-center justify-center rounded-full"
+            style={verifiedTickStyle(verifiedColor)}
           >
             <CheckIcon size={13} strokeWidth={3} />
           </span>
         ) : null}
-        {filled(badge) ? <span {...editable('badge')}>{badge}</span> : null}
+        {filled(badge) ? (
+          // A small pill, not words at the name's size, so a longer badge
+          // goes under the name instead of squeezing it. The space keeps the
+          // heading's words apart for screen readers and search results; in
+          // a flex row it takes no room.
+          <>
+            {' '}
+            <span
+              {...editable('badge')}
+              className="bg-site-surface-2 text-site-text-2 rounded-full px-2 py-0.5 text-xs leading-normal font-semibold"
+            >
+              {badge}
+            </span>
+          </>
+        ) : null}
       </Heading>
       {filled(tagline) ? (
         <p
           {...editable('tagline', 'longText')}
-          className="text-site-text-2 m-0 text-sm"
+          className="text-site-text-2 m-0 text-sm whitespace-pre-line"
         >
-          {withHighlight(tagline, highlight)}
+          {typeof tagline === 'string' ? (
+            <HighlightedText text={tagline} highlight={highlight} />
+          ) : (
+            tagline
+          )}
         </p>
       ) : null}
     </>
@@ -171,6 +185,21 @@ export function CreatorHeader({
       marks={editable('avatar', 'picture')}
     />
   );
+  // A live status set to go on the picture sits on the profile photo.
+  const presence = root.presence;
+  const onPhoto = cleanStatus(presence)?.target === 'picture';
+  const framed = onPhoto ? (
+    <span className="relative inline-flex flex-none">
+      {avatarImage}
+      <SectionStatus
+        status={presence}
+        round={avatarShape === 'circle'}
+        onPicture
+      />
+    </span>
+  ) : (
+    avatarImage
+  );
   const photo = wordRing?.trim() ? (
     <WordRing
       words={wordRing}
@@ -179,16 +208,17 @@ export function CreatorHeader({
       labels={wordRingLabels}
       edit="wordRing"
     >
-      {avatarImage}
+      {framed}
     </WordRing>
   ) : (
-    avatarImage
+    framed
   );
   return (
     <Block
       as="header"
       name="creator-header"
       defaults={{ tone: 'plain', align: 'center' }}
+      presenceOnPicture
       {...root}
     >
       {layout === 'row' ? (

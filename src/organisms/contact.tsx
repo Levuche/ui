@@ -1,3 +1,4 @@
+import { TitleWords } from '../molecules/highlighted-text';
 import type { FormEventHandler, ReactNode } from 'react';
 import { Block, type BlockRootProps } from '../atoms/block';
 import { SiteButton, type SiteButtonVariant } from '../atoms/button';
@@ -8,10 +9,14 @@ import { cn } from '../system/cn';
 import { editable } from '../system/edit';
 import type { ImageSrc } from '../system/image';
 import {
+  cleanEmail,
   cleanMessageTarget,
   cleanMessageText,
+  cleanPhone,
   hideText,
   messageTargetText,
+  phoneProblem,
+  type PhoneProblem,
   SUBJECT_MAX_LENGTH,
   type MessageChannel,
 } from '../system/message';
@@ -23,6 +28,7 @@ import { WORDS_EN } from '../system/words/en';
 import { usePageWords } from '../system/page-words';
 import { HiddenText, MessageComposer } from '../molecules/message-composer';
 import { filled } from '../system/filled';
+import { useHydrated } from '../system/locale';
 
 export type ContactFormLabels = {
   name: string;
@@ -43,6 +49,7 @@ export const CONTACT_FORM_LABELS: ContactFormLabels = WORDS_EN.contactForm;
  */
 export function ContactForm({
   title,
+  highlight,
   detail,
   labels,
   askName = true,
@@ -57,6 +64,8 @@ export function ContactForm({
   ...root
 }: BlockRootProps & {
   title?: ReactNode;
+  /** Words of the title to set apart (see HIGHLIGHT_SETTING). */
+  highlight?: string;
   detail?: ReactNode;
   labels?: Partial<ContactFormLabels>;
   askName?: boolean;
@@ -88,7 +97,7 @@ export function ContactForm({
     >
       {filled(title) ? (
         <ItemHead
-          title={title}
+          title={<TitleWords text={title} highlight={highlight} />}
           detail={detail}
           headingAs={headingAs}
           edit={{ title: 'title', detail: 'detail' }}
@@ -171,8 +180,38 @@ const escape = (value: string) =>
     .replace(/\n/g, '\\n')
     .replace(/([,;])/g, '\\$1');
 
-/** The contact as a vCard 3.0, which phones read as a new contact. */
+/** What's wrong with a contact card's email or phone, for the editor. */
+export type ContactCardIssue =
+  | { field: 'email'; problem: 'not-an-email' }
+  | { field: 'phone'; problem: PhoneProblem };
+
+/**
+ * The email and phone a creator typed that the card can't use, so the
+ * editor can say so beside the field and before publishing: an email that
+ * isn't an address, and a phone number without its country code ("Add your
+ * country code, like +91") or that isn't a number. Empty fields are fine.
+ * toVCard leaves out what's listed here.
+ */
+export function contactCardIssues(
+  card: Pick<ContactCard, 'email' | 'phone'>
+): ContactCardIssue[] {
+  const issues: ContactCardIssue[] = [];
+  if (filled(card.email) && !cleanEmail(card.email)) {
+    issues.push({ field: 'email', problem: 'not-an-email' });
+  }
+  const phone = phoneProblem(card.phone);
+  if (phone) issues.push({ field: 'phone', problem: phone });
+  return issues;
+}
+
+/**
+ * The contact as a vCard 3.0, which phones read as a new contact. The email
+ * and phone go in only when they're checked: a phone number with its
+ * country code, as "+919876543210", and an email address.
+ */
 export function toVCard(card: ContactCard) {
+  const email = cleanEmail(card.email);
+  const phone = cleanPhone(card.phone);
   const [first, ...rest] = card.name.trim().split(/\s+/);
   const lines = [
     'BEGIN:VCARD',
@@ -181,8 +220,8 @@ export function toVCard(card: ContactCard) {
     `N:${escape(rest.join(' '))};${escape(first ?? '')};;;`,
     card.org && `ORG:${escape(card.org)}`,
     card.title && `TITLE:${escape(card.title)}`,
-    card.email && `EMAIL;TYPE=INTERNET:${escape(card.email)}`,
-    card.phone && `TEL;TYPE=CELL:${escape(card.phone)}`,
+    email && `EMAIL;TYPE=INTERNET:${escape(email)}`,
+    phone && `TEL;TYPE=CELL:+${phone}`,
     card.url && /^https?:\/\//i.test(card.url) && `URL:${escape(card.url)}`,
     card.address && `ADR;TYPE=WORK:;;${escape(card.address)};;;;`,
     card.note && `NOTE:${escape(card.note)}`,
@@ -287,10 +326,12 @@ const CHANNEL_ICONS: Record<MessageChannel, ReactNode> = {
  * phone number with its country code, a username or an email address; it's
  * checked for the channel, and with nothing valid the button has no link.
  *
- * By default the number or address stays out of the page's HTML, so
- * scrapers can't lift it: it's shown, and the button links, once the page
- * runs. `hideFromSource={false}` puts it in the HTML, so the link works
- * without JavaScript. `editable` lets the visitor change the message first.
+ * The number or address is in the page's HTML, so the button links on a
+ * page that runs no script, as creator pages don't. `hideFromSource` keeps
+ * it out of the HTML, from scrapers, for a page that does run script: it's
+ * shown, and the button links, only once the page runs, so without script
+ * the button does nothing. `editable` lets the visitor change the message first,
+ * once the page runs; without script the button sends the ready message.
  * A press is reported to tracking as "contact", without the message.
  *
  * Half a row wide (1x1) it stacks; a full row (2x1) puts the message and the
@@ -306,7 +347,7 @@ export function MessageCard({
   subject,
   editable: changeable = false,
   showTarget = true,
-  hideFromSource = true,
+  hideFromSource = false,
   buttonLabel,
   buttonVariant,
   labels,
@@ -330,7 +371,7 @@ export function MessageCard({
   editable?: boolean;
   /** Show the number, handle or address under the name. */
   showTarget?: boolean;
-  /** Keep the number or address out of the page's HTML. */
+  /** Keep the number or address out of the page's HTML: only for a page that runs script. */
   hideFromSource?: boolean;
   /** The button's words; defaults to the channel's in `labels`. */
   buttonLabel?: string;
@@ -339,6 +380,9 @@ export function MessageCard({
   headingAs?: HeadingTag;
 }) {
   const words = usePageWords('messageCard', labels);
+  // Without script the message box can't change the link, so the ready
+  // message shows as a bubble until the page runs.
+  const hydrated = useHydrated();
   const target = cleanMessageTarget(channel, to);
   const shown = messageTargetText(channel, to);
   const text = cleanMessageText(message);
@@ -375,7 +419,7 @@ export function MessageCard({
             {filled(detail) ? (
               <p
                 {...editable('detail', 'longText')}
-                className="text-site-text-2 m-0 text-sm"
+                className="text-site-text-2 m-0 text-sm whitespace-pre-line"
               >
                 {detail}
               </p>
@@ -391,10 +435,15 @@ export function MessageCard({
           </div>
         </div>
         <div className="gap-block-gap flex min-w-0 flex-col">
-          {filled(text) && !changeable ? (
+          {filled(text) && !(changeable && hydrated) ? (
             <p className="bg-site-surface-2 text-site-text rounded-block-inner m-0 max-w-[90%] self-start rounded-ss-sm px-3.5 py-2.5 text-start text-sm [overflow-wrap:anywhere] whitespace-pre-line">
               <span className="sr-only">{words.preview}: </span>
-              <span {...editable('message', 'longText')}>{text}</span>
+              <span
+                {...editable('message', 'longText')}
+                className="whitespace-pre-line"
+              >
+                {text}
+              </span>
             </p>
           ) : null}
           <MessageComposer

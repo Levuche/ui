@@ -12,6 +12,7 @@ import {
   safeImageSource,
 } from '../src';
 import { blockInfo } from '../src/system/registry';
+import { settingDefaults, settingShown } from '../src/system/settings';
 
 /* Galleries with tiles of mixed sizes, captions on pictures, uploaded video. */
 
@@ -58,7 +59,10 @@ test('a video never plays or makes sound from the page’s HTML', () => {
   );
   expect(page).toContain('data-block="video-tile"');
   expect(page).not.toMatch(/autoplay/i);
-  expect(page).not.toMatch(/\scontrols/);
+  // The browser's own player until a script runs, so a press plays it on
+  // a page with none (ui#149); the play button waits out of sight.
+  expect(page).toMatch(/\scontrols=""/);
+  expect(page).toMatch(/<button[^>]* hidden=""/);
   // The block starts the loop itself, after checking for less motion.
   expect(page).toContain('data-video-mode="still"');
   expect(page).toContain('aria-label="Play Pouring chai"');
@@ -153,4 +157,73 @@ test('the video words have English defaults for every key', () => {
     expect(VIDEO_TILE_LABELS[key as keyof typeof VIDEO_LABELS]).toBe(words);
   }
   expect(VIDEO_TILE_LABELS.transcript).toBe('Transcript');
+});
+
+test('a picture marked only decoration is passed over, and needs no description', () => {
+  const html = (props: Record<string, unknown>) =>
+    renderToString(
+      createElement(SiteImage, {
+        src: 'https://example.com/a.jpg',
+        ...props,
+      } as Parameters<typeof SiteImage>[0])
+    );
+  expect(html({ decorative: true })).toMatch(/<img[^>]* alt=""/);
+  // A description typed before it was marked is dropped, not read out.
+  expect(html({ decorative: true, alt: 'A cup of chai' })).toMatch(
+    /<img[^>]* alt=""/
+  );
+  expect(html({ alt: 'A cup of chai' })).toMatch(
+    /<img[^>]* alt="A cup of chai"/
+  );
+
+  // A linked picture names its link, so it's never only decoration.
+  const linked = html({
+    decorative: true,
+    alt: 'Chai menu',
+    href: 'https://example.com/menu',
+  });
+  expect(linked).toMatch(/<img[^>]* alt="Chai menu"/);
+  expect(linked).not.toContain('aria-label');
+  // With no description, the caption or else the site names the link.
+  expect(
+    html({ href: 'https://www.example.com/menu', caption: 'Our menu' })
+  ).toContain('aria-label="Our menu"');
+  expect(
+    html({ decorative: true, href: 'https://www.example.com/menu' })
+  ).toContain('aria-label="example.com"');
+  expect(html({ href: '/about' })).toContain('aria-label="/about"');
+
+  // The description is asked for only while the picture isn't decoration.
+  const settings = blockInfo('site-image')!.settings;
+  const alt = settings.find((field) => field.name === 'alt')!;
+  const decorative = settings.find((field) => field.name === 'decorative')!;
+  expect(alt.required).toBe(true);
+  expect(decorative).toMatchObject({ type: 'toggle', default: false });
+  const beside = (values: Record<string, unknown>) => ({
+    ...settingDefaults(settings),
+    ...values,
+  });
+  expect(settingShown(alt, beside({}))).toBe(true);
+  expect(settingShown(alt, beside({ decorative: false }))).toBe(true);
+  expect(settingShown(alt, beside({ decorative: true }))).toBe(false);
+  expect(alt.help).not.toMatch(/empty/i);
+});
+
+test('settingShown reads a field beside it, or beside its group', () => {
+  expect(settingShown({}, {})).toBe(true);
+  const is = { when: { field: 'kind', is: ['a', 'b'] } } as const;
+  expect(settingShown(is, { kind: 'a' })).toBe(true);
+  expect(settingShown(is, { kind: 'c' })).toBe(false);
+  expect(settingShown(is, {})).toBe(false);
+  const filled = { when: { field: 'href', filled: true } } as const;
+  expect(settingShown(filled, { href: 'https://example.com' })).toBe(true);
+  for (const blank of [undefined, null, '', '  ', []]) {
+    expect(settingShown(filled, { href: blank }), String(blank)).toBe(false);
+  }
+  const up = { when: { field: '../channel', is: ['email'] } } as const;
+  expect(settingShown(up, { channel: 'email' }, { channel: 'sms' })).toBe(
+    false
+  );
+  expect(settingShown(up, {}, { channel: 'email' })).toBe(true);
+  expect(settingShown(up, {})).toBe(false);
 });

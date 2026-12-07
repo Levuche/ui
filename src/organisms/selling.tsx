@@ -22,7 +22,7 @@ import {
   SellField,
   type SellProps,
 } from '../molecules/sell-button';
-import { sellJson, type SellRef, type SellState } from '../system/sell';
+import { sellJson, type ItemSell, type SellState } from '../system/sell';
 import { columnSizes, type ImageSrc } from '../system/image';
 import { WORDS_EN } from '../system/words/en';
 import { usePageLocale, usePageWords } from '../system/page-words';
@@ -30,7 +30,7 @@ import { filled } from '../system/filled';
 
 /**
  * A pack in a list: thumbnail, title, what's in it, price. The row links to
- * `href`, or with `sell` gets a small buy button for BuildBase selling.
+ * `href`, or with `sell` gets a small buy link to the app's buy page.
  */
 export function PackRow({
   title,
@@ -42,9 +42,11 @@ export function PackRow({
   newTab,
   sponsored,
   nofollow,
+  opens,
   sell,
   sellState,
   sellLabels,
+  buyHref,
   renderBuy,
   buttonLabel: buttonLabelProp,
   saveLabel,
@@ -68,6 +70,7 @@ export function PackRow({
   }) {
   const own = usePageWords('props');
   const buttonLabel = buttonLabelProp === undefined ? own.buy : buttonLabelProp;
+  const selling = Boolean(sellJson(sell));
   const body = (
     <>
       <Thumb
@@ -84,7 +87,7 @@ export function PackRow({
         {filled(detail) ? (
           <span
             {...editable('detail', 'longText')}
-            className="text-site-text-2 text-sm"
+            className="text-site-text-2 text-sm whitespace-pre-line"
           >
             {detail}
           </span>
@@ -100,6 +103,7 @@ export function PackRow({
         saveLabel={saveLabel}
         value={price}
         was={was}
+        locked={selling ? 'sell' : undefined}
         edit={{ save: 'saveLabel', value: 'price', was: 'was' }}
       />
     </>
@@ -107,7 +111,7 @@ export function PackRow({
   const row = 'text-site-text flex items-center gap-3 no-underline';
   return (
     <Block name="pack-row" {...root}>
-      {sellJson(sell) ? (
+      {selling ? (
         <div className="flex flex-wrap items-center gap-3">
           <div className={cn(row, 'min-w-48 flex-1')}>{body}</div>
           <SellButton
@@ -115,6 +119,7 @@ export function PackRow({
             sell={sell}
             sellState={sellState}
             sellLabels={sellLabels}
+            buyHref={buyHref}
             renderBuy={renderBuy}
             size="sm"
             fullWidth={false}
@@ -129,6 +134,7 @@ export function PackRow({
           newTab={newTab}
           sponsored={sponsored}
           nofollow={nofollow}
+          opens={opens}
           action="view_product"
           className={row}
         >
@@ -196,8 +202,8 @@ export function PackCheckout({
   ...root
 }: BlockRootProps & {
   price: string;
-  /** What the form buys through BuildBase, sent as a hidden `sell` field. */
-  sell?: SellRef;
+  /** The item the form buys, sent as a hidden `sell` field. */
+  sell?: ItemSell;
   consent?: ReactNode;
   /** Defaults to "I'll take it, {price}". */
   buttonLabel?: ReactNode;
@@ -229,7 +235,12 @@ export function PackCheckout({
           required
           className="accent-site-button m-0 size-5.5 flex-none"
         />
-        <span {...editable('consent', 'longText')}>{consent}</span>
+        <span
+          {...editable('consent', 'longText')}
+          className="whitespace-pre-line"
+        >
+          {consent}
+        </span>
       </label>
       <BuyButton
         type="submit"
@@ -251,8 +262,8 @@ export function PackCheckout({
 
 /**
  * The featured pack: big picture, title, a line about it, price and buy. With
- * `sell` the button checks out through BuildBase; with `href` it links to a
- * checkout on another site.
+ * `sell` the buy link goes to the app's buy page and the price comes from
+ * the product; with `href` it links to a checkout on another site.
  */
 export function FeaturedPack({
   title,
@@ -270,12 +281,14 @@ export function FeaturedPack({
   sell,
   sellState,
   sellLabels,
+  buyHref,
   renderBuy,
   saveLabel,
   href,
   newTab,
   sponsored,
   nofollow,
+  opens,
   ...root
 }: BlockRootProps &
   LinkBehavior &
@@ -341,6 +354,7 @@ export function FeaturedPack({
           value={price}
           was={was}
           size="lg"
+          locked={sellJson(sell) ? 'sell' : undefined}
           edit={{ save: 'saveLabel', value: 'price', was: 'was' }}
         />
         {action ??
@@ -350,11 +364,13 @@ export function FeaturedPack({
               sell={sell}
               sellState={sellState}
               sellLabels={sellLabels}
+              buyHref={buyHref}
               renderBuy={renderBuy}
               href={href}
               newTab={newTab}
               sponsored={sponsored}
               nofollow={nofollow}
+              opens={opens}
               size="sm"
               fullWidth={false}
             >
@@ -392,9 +408,11 @@ export function PackGrid({
       was?: string;
       image?: ImageSrc | null;
       href?: string;
-      /** Sells the pack through BuildBase, with a buy button on the tile. */
-      sell?: SellRef;
+      /** Sells the creator's item, with a buy link on the tile. */
+      sell?: ItemSell;
       sellState?: SellState;
+      /** The item's buy page, from the app (see SellProps.buyHref). */
+      buyHref?: string;
     })[];
     /** The words on each buy button, for packs with `sell`. */
     buttonLabel?: ReactNode;
@@ -414,6 +432,7 @@ export function PackGrid({
       >
         {packs.map(
           ({ title, price, was, image, href, sell, sellState, ...link }, i) => {
+            const selling = Boolean(sellJson(sell));
             const body = (
               <>
                 <Thumb
@@ -430,6 +449,7 @@ export function PackGrid({
                   value={price}
                   was={was}
                   size="sm"
+                  locked={selling ? editPath('packs', i, 'sell') : undefined}
                   edit={{
                     save: 'saveLabel',
                     value: editPath('packs', i, 'price'),
@@ -442,14 +462,15 @@ export function PackGrid({
               'bg-site-surface text-site-text rounded-block flex h-full flex-col gap-1.5 p-2.5 no-underline';
             return (
               <li key={`${i}-${title}`} className="m-0">
-                {sellJson(sell) ? (
+                {selling ? (
                   <div className={tile}>
                     {body}
                     <SellButton
-                      edit={{ sell: 'sell' }}
+                      edit={{ sell: editPath('packs', i, 'sell') }}
                       sell={sell}
                       sellState={sellState}
                       sellLabels={sellLabels}
+                      buyHref={link.buyHref}
                       renderBuy={renderBuy}
                       size="sm"
                       className="mt-auto"
@@ -464,6 +485,7 @@ export function PackGrid({
                     newTab={link.newTab}
                     sponsored={link.sponsored}
                     nofollow={link.nofollow}
+                    opens={link.opens}
                     action="view_product"
                     className={tile}
                   >
@@ -494,8 +516,9 @@ export const CREDIT_PACK_LABELS: CreditPackLabels = WORDS_EN.creditPack;
 
 /**
  * A pack of credits: how many, any bonus, the price, how long they last and
- * a buy button. With `sell` (a BuildBase credit package) the press reports
- * it; otherwise the button links to `href`.
+ * a buy button. With `sell` (the creator's own item, such as ten coaching
+ * credits) the button links to the app's buy page and the price comes from
+ * the item; otherwise the button links to `href`.
  */
 export function CreditPack({
   credits,
@@ -508,6 +531,7 @@ export function CreditPack({
   sell,
   sellState,
   sellLabels,
+  buyHref,
   renderBuy,
   featured = false,
   featuredLabel,
@@ -575,7 +599,7 @@ export function CreditPack({
       {filled(detail) ? (
         <p
           {...editable('detail', 'longText')}
-          className="text-site-text-2 m-0 text-sm"
+          className="text-site-text-2 m-0 text-sm whitespace-pre-line"
         >
           {detail}
         </p>
@@ -586,6 +610,7 @@ export function CreditPack({
           value={price}
           was={was}
           size="lg"
+          locked={sellJson(sell) ? 'sell' : undefined}
           edit={{ save: 'saveLabel', value: 'price', was: 'was' }}
         />
       </p>
@@ -600,6 +625,7 @@ export function CreditPack({
         sell={sell}
         sellState={sellState}
         sellLabels={sellLabels}
+        buyHref={buyHref}
         renderBuy={renderBuy}
         variant={featured ? 'solid' : 'outline'}
         action="buy_credits"

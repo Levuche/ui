@@ -1,10 +1,18 @@
 import { isSafeMediaSrc } from '../src/system/href';
 import { expect, test } from '@playwright/test';
-import { youtubeId } from '../src';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { SpotifyEmbed } from '../src/organisms/embeds';
+import { YouTubeVideo } from '../src/organisms/media';
+import { PreviewMode } from '../src/system/preview-mode';
+import { isShortsLink, youtubeId } from '../src';
+import { blockInfo } from '../src/system/registry';
+import { fitsSetting } from '../src/system/settings';
 import { colorHex } from '../src/system/contrast';
 import {
   appleMusicEmbed,
   deezerEmbed,
+  lumaTickets,
   embedFor,
   instagramEmbed,
   loomEmbed,
@@ -211,4 +219,102 @@ test('audio takes a link or a local clip, nothing else', () => {
   expect(isSafeMediaSrc('data:video/mp4;base64,AAAA', 'video')).toBe(true);
   expect(isSafeMediaSrc('javascript:alert(1)')).toBe(false);
   expect(isSafeMediaSrc('mailto:a@example.com')).toBe(false);
+});
+
+/* A live levuche.page runs no script, so a play button that only plays
+ * through script would do nothing there. With the thing's own page the
+ * button is a link to it: script plays it here, no script opens it there. */
+const html = (node: ReturnType<typeof createElement>) =>
+  renderToStaticMarkup(node);
+
+test('a player’s button is a link to the song or video itself', () => {
+  const song = 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC';
+  const spotify = html(
+    createElement(SpotifyEmbed, { url: song, title: 'A song' })
+  );
+  expect(spotify).toContain(`href="${song}"`);
+  expect(spotify).toContain('target="_blank"');
+  expect(spotify).toContain('rel="noopener noreferrer"');
+  expect(spotify).not.toContain('<iframe');
+
+  const video = html(
+    createElement(YouTubeVideo, {
+      video: 'dQw4w9WgXcQ',
+      title: 'A video',
+      start: 42,
+    })
+  );
+  expect(video).toContain(
+    'href="https://www.youtube.com/watch?v=dQw4w9WgXcQ&amp;t=42"'
+  );
+  const short = html(
+    createElement(YouTubeVideo, {
+      video: 'dQw4w9WgXcQ',
+      title: 'A short',
+      vertical: true,
+    })
+  );
+  expect(short).toContain('href="https://www.youtube.com/shorts/dQw4w9WgXcQ"');
+  // A Shorts link typed in is upright though the toggle was left off (ui#142).
+  const typed = html(
+    createElement(YouTubeVideo, {
+      video: 'https://www.youtube.com/shorts/dQw4w9WgXcQ',
+      title: 'A short',
+      vertical: false,
+    })
+  );
+  expect(typed).toContain('href="https://www.youtube.com/shorts/dQw4w9WgXcQ"');
+  expect(typed).toBe(short);
+});
+
+test('a Shorts link is told from any other YouTube link', () => {
+  for (const link of [
+    'https://www.youtube.com/shorts/dQw4w9WgXcQ',
+    'https://youtube.com/shorts/dQw4w9WgXcQ?feature=share',
+    'https://m.youtube.com/shorts/dQw4w9WgXcQ',
+    ' https://www.youtube.com/shorts/dQw4w9WgXcQ ',
+  ]) {
+    expect(isShortsLink(link), link).toBe(true);
+  }
+  for (const link of [
+    'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    'https://youtu.be/dQw4w9WgXcQ',
+    'https://evil.test/shorts/dQw4w9WgXcQ',
+    'https://youtube.com.evil.test/shorts/dQw4w9WgXcQ',
+    'dQw4w9WgXcQ',
+    '',
+  ]) {
+    expect(isShortsLink(link), link).toBe(false);
+  }
+});
+
+test('the help offers only what the link check takes (ui#142)', () => {
+  const help = (block: string, name: string) =>
+    blockInfo(block)!.settings.find((field) => field.name === name)!.help ?? '';
+  expect(help('youtube-video', 'video')).not.toMatch(/\bid\b/);
+  expect(help('ticket-embed', 'src')).not.toMatch(/\bor evt- id\b/);
+  // Each link the help offers passes the link check and gives tickets.
+  const link = blockInfo('ticket-embed')!.settings.find(
+    (field) => field.name === 'src'
+  )!;
+  for (const page of [
+    'https://luma.com/event/evt-AbC123xyz',
+    'https://luma.com/embed/event/evt-AbC123xyz/simple',
+  ]) {
+    expect(fitsSetting(link, page), page).toBe(true);
+    expect(lumaTickets(page), page).not.toBeNull();
+  }
+});
+
+test('the editor’s preview keeps a still button, never a link', () => {
+  const song = 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC';
+  const preview = html(
+    createElement(
+      PreviewMode,
+      { enabled: true },
+      createElement(SpotifyEmbed, { url: song, title: 'A song' })
+    )
+  );
+  expect(preview).not.toContain(`href="${song}"`);
+  expect(preview).toContain('data-preview-placeholder');
 });

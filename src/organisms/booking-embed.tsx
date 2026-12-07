@@ -79,8 +79,10 @@ export function formatNextFree(
  * booking is and when the next free time is, before the page is opened.
  * With `consent={false}` it says which site it loads from, and what that
  * shares, before the visitor presses Load.
- * In preview mode (the page editor) the booking page never loads: a still
- * placeholder takes its place, and the button opens nothing.
+ * On a page that runs no script the button is a plain link to the booking
+ * page, outside any pop-up, for either `display`.
+ * In preview mode (the page editor) it's that same plain link, which opens
+ * nothing, so the creator sees what visitors without script see.
  */
 export function BookingEmbed({
   src,
@@ -183,17 +185,7 @@ export function BookingEmbed({
 
   const pageHeight = { height: `${Math.min(80, Math.max(24, height))}rem` };
   const shown = consent !== false || agreed;
-  const frame = preview ? (
-    <div
-      role="img"
-      aria-label={words.frame.replace('{title}', title)}
-      data-preview-placeholder=""
-      style={pageHeight}
-      className="bg-site-surface-2 text-site-text-2 rounded-block-inner flex w-full items-center justify-center"
-    >
-      <CalendarIcon size={32} />
-    </div>
-  ) : shown ? (
+  const frame = shown ? (
     <iframe
       {...editable('src', 'link')}
       ref={frameRef}
@@ -232,14 +224,44 @@ export function BookingEmbed({
     </SiteLinkButton>
   );
 
+  const head = (
+    <ItemHead
+      title={title}
+      detail={detail}
+      headingAs={headingAs}
+      edit={{ title: 'title', detail: 'detail' }}
+    />
+  );
+
+  // A page that runs no script (a live levuche.page) never hydrates and
+  // allows no frames or pop-ups: there the button is a plain link to the
+  // booking page, never a button that does nothing. The editor's preview
+  // shows the same, so the creator sees what visitors see.
+  if (!hydrated || preview) {
+    return (
+      <Block name="booking-embed" data-display="link" {...root}>
+        {head}
+        {facts}
+        <SiteLinkButton
+          {...editable('src', 'link')}
+          href={src}
+          newTab
+          variant={buttonVariant}
+          icon={<CalendarIcon size={18} />}
+          action="booking_open"
+          fullWidth
+          // In the editor's preview the link goes nowhere, so nothing opened.
+          onClick={preview ? undefined : onOpen}
+        >
+          <span {...editable('labels.button')}>{words.button}</span>
+        </SiteLinkButton>
+      </Block>
+    );
+  }
+
   return (
     <Block name="booking-embed" data-display={display} {...root}>
-      <ItemHead
-        title={title}
-        detail={detail}
-        headingAs={headingAs}
-        edit={{ title: 'title', detail: 'detail' }}
-      />
+      {head}
       {facts}
       {display === 'inline' ? (
         <>

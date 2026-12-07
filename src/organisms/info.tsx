@@ -167,6 +167,7 @@ export function Timeline({
                   newTab={item.newTab}
                   sponsored={item.sponsored}
                   nofollow={item.nofollow}
+                  opens={item.opens}
                   action="timeline_click"
                 >
                   <span {...editable(editPath('items', n, 'title'))}>
@@ -182,7 +183,7 @@ export function Timeline({
             {item.detail ? (
               <p
                 {...editable(editPath('items', n, 'detail'), 'longText')}
-                className="text-site-text-2 m-0 mt-1"
+                className="text-site-text-2 m-0 mt-1 whitespace-pre-line"
               >
                 {item.detail}
               </p>
@@ -344,6 +345,7 @@ export function MapCard({
             playLabel={fill(words.showMap, place)}
             poster={image}
             playIcon={<MapPinIcon size={28} />}
+            href={directions}
             action="map_load"
             allow=""
             frameClassName={MAP_STYLE_CLASSES[mapStyle]}
@@ -374,7 +376,12 @@ export function MapCard({
       {filled(address) ? (
         <address className="text-site-text-2 flex gap-2 not-italic">
           <MapPinIcon size={18} className="mt-0.5 flex-none" />
-          <span {...editable('address', 'longText')}>{address}</span>
+          <span
+            {...editable('address', 'longText')}
+            className="whitespace-pre-line"
+          >
+            {address}
+          </span>
         </address>
       ) : null}
       {hours?.length ? (

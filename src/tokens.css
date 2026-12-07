@@ -16,6 +16,83 @@
   --site-font: inherit;
   font-family: var(--site-font);
 }
+/*
+ * Headings take the theme's heading font (SiteTheme.headingFont, a block's
+ * own headingFont or font), and otherwise inherit as they always have. In
+ * the base layer, so a block's own font class on a heading still wins.
+ */
+@layer base {
+  [data-site] :is(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--site-heading-font, inherit);
+  }
+}
+/*
+ * The page's text size (SiteTheme.textSize, data-text-size). Every size is
+ * still in rem, so it follows the visitor's own text size and zoom. Compact
+ * leaves the two smallest sizes as they are, so small print stays readable;
+ * large makes every size bigger. Normal sets nothing.
+ */
+[data-site][data-text-size='compact'] {
+  --site-text-scale: 0.9375;
+  --site-title-scale: 0.875;
+  --text-base: 0.9375rem;
+  --text-lg: 1.0625rem;
+  --text-xl: 1.125rem;
+  --text-2xl: 1.375rem;
+  --text-3xl: 1.625rem;
+  --text-4xl: 2rem;
+  --text-5xl: 2.5rem;
+}
+[data-site][data-text-size='large'] {
+  --site-text-scale: 1.125;
+  --site-title-scale: 1.2;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.125rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.125rem;
+  --text-4xl: 2.625rem;
+  --text-5xl: 3.25rem;
+}
+/*
+ * Sizing (C18, SiteTheme.width and sectionGap, see sizing.ts). The theme
+ * writes --site-page-width and --site-section-gap in rem and turns each on
+ * with a data attribute, so a theme without them changes nothing. The width
+ * replaces both page columns (max-w-site and max-w-site-wide) and the grid's
+ * own; the gap replaces the space SitePage and SiteGrid put between sections.
+ * Unlayered, so they win over the gap and width classes a page was given.
+ * Corners need nothing here: the theme writes --site-radius and
+ * --site-button-radius itself.
+ */
+[data-site][data-page-width] {
+  --levuche-site: var(--site-page-width);
+  --levuche-site-wide: var(--site-page-width);
+}
+[data-site][data-section-gap] [data-site-page] {
+  gap: var(--site-section-gap);
+}
+[data-site][data-section-gap] [data-site-grid] {
+  column-gap: var(--site-section-gap);
+  margin-bottom: calc(-1 * var(--site-section-gap));
+}
+[data-site][data-section-gap] [data-grid-block] {
+  margin-bottom: var(--site-section-gap);
+}
+/*
+ * Custom style (C19, custom-style.ts). A page or a section with its own CSS
+ * is a stacking context and holds what it places absolutely, so its rules
+ * can't lift anything over the editor or the page around it. In the base
+ * layer, so a block's own position classes still win.
+ */
+@layer base {
+  [data-site-style],
+  [data-section-style] {
+    position: relative;
+    isolation: isolate;
+  }
+}
 [data-site='light'] {
   --site-bg: #ffffff;
   --site-surface: #fff4ec;
@@ -51,6 +128,50 @@
   --site-danger: #fca5a5;
   --site-danger-bg: #2a1220;
   color-scheme: dark;
+}
+
+/*
+ * scheme 'auto': the version the visitor's device asks for. A creator's
+ * colours for each come in as --site-light-* and --site-dark-* (see
+ * siteThemeStyle); the scheme's own fill any gaps.
+ */
+[data-site='auto'] {
+  --site-bg: var(--site-light-bg, #ffffff);
+  --site-surface: var(--site-light-surface, #fff4ec);
+  --site-surface-2: var(--site-light-surface-2, #ffe6d4);
+  --site-border: var(--site-light-border, #f1dfd2);
+  --site-text: var(--site-light-text, #1a1325);
+  --site-text-2: var(--site-light-text-2, #4b4458);
+  --site-link: var(--site-light-link, #9a3412);
+  --site-accent: var(--site-light-accent, #c2410c);
+  --site-on-accent: var(--site-light-on-accent, #ffffff);
+  --site-band: var(--site-light-band, #c2410c);
+  --site-on-band: var(--site-light-on-band, #ffffff);
+  --site-notice: #fff4dc;
+  --site-on-notice: #3d2a00;
+  --site-danger: #b91c1c;
+  --site-danger-bg: #fef2f2;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  [data-site='auto'] {
+    --site-bg: var(--site-dark-bg, #0f1020);
+    --site-surface: var(--site-dark-surface, #1b1c33);
+    --site-surface-2: var(--site-dark-surface-2, #2a2b4a);
+    --site-border: var(--site-dark-border, #23244a);
+    --site-text: var(--site-dark-text, #f4f4f8);
+    --site-text-2: var(--site-dark-text-2, #c2c3d8);
+    --site-link: var(--site-dark-link, #ffb27a);
+    --site-accent: var(--site-dark-accent, #ff8a3d);
+    --site-on-accent: var(--site-dark-on-accent, #0f1020);
+    --site-band: var(--site-dark-band, #ff8a3d);
+    --site-on-band: var(--site-dark-on-band, #0f1020);
+    --site-notice: #fff4dc;
+    --site-on-notice: #3d2a00;
+    --site-danger: #fca5a5;
+    --site-danger-bg: #2a1220;
+    color-scheme: dark;
+  }
 }
 
 /*
@@ -165,21 +286,21 @@
 [data-block] {
   --block-pad: 0.875rem;
   --block-gap: 0.75rem;
-  --block-title: 1.125rem;
-  --block-text: 1rem;
+  --block-title: calc(1.125rem * var(--site-title-scale, 1));
+  --block-text: calc(1rem * var(--site-text-scale, 1));
   --block-radius: var(--site-radius);
 }
 [data-block-size='sm'] {
   --block-pad: 0.625rem;
   --block-gap: 0.5rem;
-  --block-title: 1rem;
-  --block-text: 0.875rem;
+  --block-title: calc(1rem * var(--site-title-scale, 1));
+  --block-text: calc(0.875rem * var(--site-text-scale, 1));
 }
 [data-block-size='lg'] {
   --block-pad: 1.25rem;
   --block-gap: 1rem;
-  --block-title: 1.375rem;
-  --block-text: 1.125rem;
+  --block-title: calc(1.375rem * var(--site-title-scale, 1));
+  --block-text: calc(1.125rem * var(--site-text-scale, 1));
 }
 [data-radius='none'] {
   --block-radius: 0px;
@@ -236,7 +357,7 @@
  * The inset tone: pressed into the page, a shade off the page's colour with a
  * soft shadow inside its top edge. A block's own shadow replaces it.
  */
-[data-block][data-tone='inset']:not([data-shadow]) {
+[data-block][data-tone='inset']:not([data-shadow], [data-surface]) {
   box-shadow:
     inset 0 2px 6px color-mix(in oklab, var(--site-text) 14%, transparent),
     inset 0 0 0 1px color-mix(in oklab, var(--site-text) 6%, transparent);
@@ -321,13 +442,537 @@
     12px 12px;
 }
 /*
+ * Several backgrounds in layers (C10, LayeredBackground in background.ts):
+ * background.ts writes each layer's image, size, position and repeat as
+ * lists, front first, built only from theme colours, checked colours,
+ * numbers and checked addresses. Stars need a mask, so the stars rules below
+ * draw them. A glow at a start or end corner follows the page's direction.
+ */
+[data-block][data-background='layers'] {
+  background-image: var(--block-layers);
+  background-size: var(--block-layers-size);
+  background-position: var(--block-layers-position);
+  background-repeat: var(--block-layers-repeat);
+}
+:is(
+  [data-block][data-background='layers'],
+  [data-site][data-page-background='layers']
+):dir(rtl) {
+  --layer-start: 100%;
+  --layer-end: 0%;
+}
+/*
  * A gradient that drifts across once, in under five seconds, so it needs no
  * pause button (WCAG 2.2.2); never for visitors who ask for less motion.
  */
 @media (prefers-reduced-motion: no-preference) {
-  [data-block][data-background='gradient'][data-background-move] {
+  [data-block][data-background='gradient'][data-background-move],
+  [data-site][data-page-background='gradient'][data-page-background-move] {
     background-size: 200% 200%;
     animation: levuche-drift 4.8s ease-in-out both;
+  }
+}
+/*
+ * Words set apart in the page's colour for them (SiteTheme highlightColor,
+ * gap 5 of the Gui Paulino rebuild) would sit on a card's own fill or a
+ * coloured tone they were never checked against, so there they keep the
+ * card's words' colour. A section's own colour for them (BlockLook
+ * highlightColor) is written on the block itself, inline, so it still wins.
+ */
+:is(
+  [data-surface],
+  [data-tone='accent'],
+  [data-tone='band'],
+  [data-tone='notice']
+) {
+  --site-highlight-color: initial;
+}
+
+/*
+ * A card's own surface (BlockLook.surface, src/system/surface.ts): its fill,
+ * its colour over the page's accent, and a shadow in that colour. surface.ts
+ * writes data-surface and, for a colour of the creator's own,
+ * data-surface-own with --surface-color, --surface-color-2 and --surface-ink,
+ * already worked out so the words can be read. With no colour of its own the
+ * card uses the page's accent and the words on it, and a gradient ends in a
+ * deeper shade of the accent, away from those words (a browser that can't
+ * work it out shows the accent alone).
+ *
+ * The rules carry [data-tone] so they win over every tone's colours, which
+ * they replace. Nothing here matches a block without data-surface, so pages
+ * that don't use it look as they did. A collection's item (data-item-card,
+ * src/organisms/collection.tsx) takes the same card style, with the same
+ * weight as a section's.
+ */
+:is([data-block][data-tone], [data-item-card])[data-surface]:not(
+    [data-surface-own]
+  ) {
+  --surface-color: var(--site-accent);
+  --surface-ink: var(--site-on-accent);
+  --surface-color-2: color-mix(
+    in oklab,
+    var(--site-accent) 76%,
+    oklch(from var(--site-on-accent) calc(1 - l) 0 0)
+  );
+}
+/* The card's own colour is the accent inside it: buttons, badges, rings. */
+:is([data-block][data-tone], [data-item-card])[data-surface-own] {
+  --site-accent: var(--surface-color);
+  --site-on-accent: var(--surface-ink);
+}
+/* Solid and gradient: the colour behind the words, like the accent tone. */
+:is([data-block][data-tone], [data-item-card]):is(
+  [data-surface='solid'],
+  [data-surface='gradient']
+) {
+  --site-surface: var(--surface-color);
+  --site-text: var(--surface-ink);
+  --site-text-2: var(--surface-ink);
+  --site-link: var(--surface-ink);
+  --site-border: color-mix(in oklab, var(--surface-ink) 35%, transparent);
+  --site-surface-2: color-mix(in oklab, var(--surface-ink) 16%, transparent);
+  --site-button: var(--surface-ink);
+  --site-on-button: var(--surface-color);
+  --block-fill: var(--surface-color);
+  background-color: var(--surface-color);
+}
+:is([data-block], [data-item-card])[data-surface='gradient']:not(
+    [data-background]
+  ) {
+  background-image: linear-gradient(
+    var(--surface-angle, 135deg),
+    var(--surface-color),
+    var(--surface-color-2, var(--surface-color))
+  );
+}
+/*
+ * Soft, outline and glass keep the page's own text, which the theme's
+ * checks cover; buttons take the card's colour.
+ */
+:is([data-block][data-tone], [data-item-card]):is(
+  [data-surface='soft'],
+  [data-surface='outline'],
+  [data-surface='glass']
+) {
+  --site-text: var(--site-page-text);
+  --site-text-2: var(--site-page-text-2);
+  --site-link: var(--site-page-link);
+  --site-surface-2: color-mix(
+    in oklab,
+    var(--surface-color) 18%,
+    var(--site-page-surface)
+  );
+  --site-border: color-mix(in oklab, var(--surface-color) 45%, transparent);
+  --site-button: var(--surface-button, var(--surface-color));
+  --site-on-button: var(--surface-ink);
+}
+:is([data-block][data-tone], [data-item-card])[data-surface='soft'] {
+  --site-surface: color-mix(
+    in oklab,
+    var(--surface-color) 14%,
+    var(--site-page-surface)
+  );
+  --block-fill: var(--site-surface);
+  background-color: var(--site-surface);
+}
+:is([data-block][data-tone], [data-item-card])[data-surface='outline'] {
+  --site-surface: var(--site-page-surface);
+  --block-fill: var(--site-bg);
+  background-color: transparent;
+  border: 2px solid var(--surface-color);
+}
+:is([data-block][data-tone], [data-item-card])[data-surface='glass'] {
+  --site-surface: var(--site-page-surface);
+  --block-fill: var(--site-page-surface);
+  background-color: color-mix(
+    in oklab,
+    var(--surface-color) 14%,
+    color-mix(in oklab, var(--site-page-surface) 68%, transparent)
+  );
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  backdrop-filter: blur(12px) saturate(1.2);
+}
+:is([data-block], [data-item-card])[data-surface='glass']:not(
+    [data-surface-shadow]
+  ) {
+  box-shadow: inset 0 0 0 1px
+    color-mix(in oklab, var(--surface-color) 30%, transparent);
+}
+/* A shadow in the card's colour, softer than the colour itself. */
+:is([data-block], [data-item-card])[data-surface-shadow='sm'] {
+  box-shadow:
+    0 1px 2px color-mix(in oklab, var(--surface-color) 20%, transparent),
+    0 4px 10px -4px color-mix(in oklab, var(--surface-color) 35%, transparent);
+}
+:is([data-block], [data-item-card])[data-surface-shadow='md'] {
+  box-shadow:
+    0 2px 4px color-mix(in oklab, var(--surface-color) 18%, transparent),
+    0 12px 24px -8px color-mix(in oklab, var(--surface-color) 45%, transparent);
+}
+:is([data-block], [data-item-card])[data-surface-shadow='lg'] {
+  box-shadow:
+    0 4px 8px color-mix(in oklab, var(--surface-color) 18%, transparent),
+    0 22px 44px -12px color-mix(in oklab, var(--surface-color) 55%, transparent);
+}
+/*
+ * Pinning something small to a corner or an edge of its nearest positioned
+ * box (src/system/placement.ts): data-place is the anchor, written with
+ * start and end so a right-to-left page mirrors it, and data-place-overlap
+ * says whether it sits just inside or across the edge. data-place-round
+ * puts a corner on a circle drawn in its box (a status dot on a profile
+ * picture), centred on that point. --place-x and --place-y move it, so a
+ * rotate (a badge's tilt) adds to them without replacing them.
+ */
+[data-place] {
+  --place-flip: 1;
+  --place-gap: calc(var(--block-pad, 0.875rem) * 0.6);
+  --place-out: 0.5rem;
+  position: absolute;
+  z-index: 10;
+  margin: 0;
+  translate: var(--place-x, 0) var(--place-y, 0);
+}
+[data-place]:dir(rtl) {
+  --place-flip: -1;
+}
+[data-place-overlap='inside']:is([data-place^='top']) {
+  top: var(--place-gap);
+}
+[data-place-overlap='inside']:is([data-place^='bottom']) {
+  bottom: var(--place-gap);
+}
+[data-place-overlap='inside']:is([data-place$='-start'], [data-place='start']) {
+  inset-inline-start: var(--place-gap);
+}
+[data-place-overlap='inside']:is([data-place$='-end'], [data-place='end']) {
+  inset-inline-end: var(--place-gap);
+}
+[data-place-overlap='edge']:is([data-place^='top']) {
+  top: 0;
+  --place-y: -50%;
+}
+[data-place-overlap='edge']:is([data-place^='bottom']) {
+  bottom: 0;
+  --place-y: 50%;
+}
+[data-place-overlap='edge']:is([data-place$='-start']) {
+  inset-inline-start: calc(var(--place-out) * -1);
+}
+[data-place-overlap='edge']:is([data-place$='-end']) {
+  inset-inline-end: calc(var(--place-out) * -1);
+}
+[data-place-overlap='edge'][data-place='start'] {
+  inset-inline-start: 0;
+  --place-x: calc(-50% * var(--place-flip));
+}
+[data-place-overlap='edge'][data-place='end'] {
+  inset-inline-end: 0;
+  --place-x: calc(50% * var(--place-flip));
+}
+/* The middle of an edge: centred along it, whichever way the words run. */
+[data-place]:is([data-place='top'], [data-place='bottom']) {
+  left: 50%;
+  --place-x: -50%;
+}
+[data-place]:is([data-place='start'], [data-place='end']) {
+  top: 50%;
+  --place-y: -50%;
+}
+[data-place-round]:is([data-place^='top-']) {
+  top: 14.6%;
+  --place-y: -50%;
+}
+[data-place-round]:is([data-place^='bottom-']) {
+  bottom: 14.6%;
+  --place-y: 50%;
+}
+[data-place-round][data-place$='-start'] {
+  inset-inline-start: 14.6%;
+  --place-x: calc(-50% * var(--place-flip));
+}
+[data-place-round][data-place$='-end'] {
+  inset-inline-end: 14.6%;
+  --place-x: calc(50% * var(--place-flip));
+}
+/*
+ * A section's badge (BlockLook.tag, src/system/badge.ts). Filled in the
+ * page's button colours unless it has its own (--badge-color, with
+ * --badge-ink already worked out to be read on it); a tint and a line keep
+ * the section's words. Every style is opaque, so a badge across the edge
+ * reads over the page as well as over the card. It leans the other way in
+ * right-to-left text, so it always leans the same way off its corner.
+ */
+[data-badge] {
+  --place-flip: 1;
+  rotate: calc(var(--badge-tilt, 0deg) * var(--place-flip));
+}
+[data-badge]:dir(rtl) {
+  --place-flip: -1;
+}
+[data-badge='solid'] {
+  background-color: var(--badge-color, var(--site-button));
+  color: var(--badge-ink, var(--site-on-button));
+}
+[data-badge='soft'] {
+  background-color: color-mix(
+    in oklab,
+    var(--badge-color, var(--site-button)) 18%,
+    var(--site-surface)
+  );
+  color: var(--site-text);
+}
+[data-badge='outline'] {
+  background-color: var(--site-surface);
+  color: var(--site-text);
+  box-shadow: inset 0 0 0 1.5px var(--badge-color, var(--site-button));
+}
+[data-badge][data-place-overlap='edge'] {
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.18));
+}
+/* A badge above the content of a section with no padding keeps clear of its edges. */
+.p-0 > [data-badge]:not([data-place]) {
+  margin: var(--block-pad) var(--block-pad) 0;
+}
+/*
+ * Its date has passed: hidden on the page, struck through in the editor.
+ * Not faded, so its words still read at 4.5:1.
+ */
+[data-badge-ended] {
+  text-decoration: line-through;
+  outline: 2px dashed currentColor;
+  outline-offset: 2px;
+}
+/*
+ * A section that clips what's inside it (a card with a full-width picture)
+ * would cut off a badge across its edge. With one, the section itself stops
+ * clipping and its parts clip instead, rounded at its corners, so the
+ * picture still follows them.
+ */
+[data-badge-place='edge']:is([data-lift], .overflow-hidden) {
+  overflow: visible;
+}
+/*
+ * A live status (BlockLook.status, src/system/status.ts): a dot, or a pill
+ * with the dot and its words. Each state has its own shape as well as its
+ * own colour, so it never rests on colour alone: online and open a filled
+ * dot, busy a dot with a bar across it, live a dot whose ring spreads a few
+ * times, away and closed a hollow ring. --status-color is the creator's own
+ * colour, checked and written as #rrggbb; a ring in the card colour keeps
+ * the dot clear of the picture or card under it.
+ */
+[data-status] {
+  --status-default: #15803d;
+}
+[data-status='busy'] {
+  --status-default: #b45309;
+}
+[data-status='live'] {
+  --status-default: #dc2626;
+}
+:is([data-status='away'], [data-status='closed']) {
+  --status-default: #6b7280;
+}
+[data-status-dot] {
+  position: relative;
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 9999px;
+  background-color: var(--status-color, var(--status-default));
+  box-shadow: 0 0 0 2px var(--site-surface);
+}
+[data-status-style='pill'] [data-status-dot] {
+  width: 0.5rem;
+  height: 0.5rem;
+  box-shadow: none;
+}
+[data-status-style='pill'][data-place] {
+  box-shadow:
+    inset 0 0 0 1px var(--site-border),
+    0 1px 3px rgb(0 0 0 / 0.15);
+}
+:is([data-status='away'], [data-status='closed']) [data-status-dot] {
+  background-color: var(--site-surface);
+  box-shadow:
+    inset 0 0 0 2px var(--status-color, var(--status-default)),
+    0 0 0 2px var(--site-surface);
+}
+[data-status-style='pill']:is([data-status='away'], [data-status='closed'])
+  [data-status-dot] {
+  box-shadow: inset 0 0 0 1.5px var(--status-color, var(--status-default));
+}
+[data-status='busy'] [data-status-dot]::after {
+  content: '';
+  position: absolute;
+  inset-inline: 22%;
+  top: 50%;
+  height: 2px;
+  translate: 0 -50%;
+  border-radius: 1px;
+  background-color: var(--site-surface);
+}
+[data-status='live'] [data-status-dot]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: inherit;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-status='live'] [data-status-dot]::after {
+    animation: levuche-live-ping 1s cubic-bezier(0, 0, 0.2, 1) 4;
+  }
+}
+/* A section that clips what's inside it would cut off a status across its edge. */
+[data-status-place='edge']:is([data-lift], .overflow-hidden) {
+  overflow: visible;
+}
+[data-badge-place='edge']:is([data-lift], .overflow-hidden)
+  > :not([data-badge]) {
+  overflow: clip;
+}
+[data-badge-place='edge']:is([data-lift], .overflow-hidden)
+  > :first-child:not([data-badge]),
+[data-badge-place='edge']:is([data-lift], .overflow-hidden) > [data-badge] + * {
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+}
+[data-badge-place='edge']:is([data-lift], .overflow-hidden)
+  > :last-child:not([data-badge]) {
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
+}
+/*
+ * The page's own background (SiteTheme.background, pageBackgroundProps), on
+ * the element with data-site, over the page's colour. Its variables are
+ * --page-*, so a block's own background never picks them up. Plain blocks
+ * let it show through; cards keep their fill.
+ */
+[data-site][data-page-background='glow'] {
+  background-image: radial-gradient(
+    ellipse 90% 60% at var(--page-glow-at, 50% 0%),
+    var(--page-glow),
+    transparent 70%
+  );
+  background-repeat: no-repeat;
+}
+[data-site][data-page-background='gradient'] {
+  background-image: var(--page-gradient);
+}
+/*
+ * A picture stays put while the page scrolls over it, so a long page doesn't
+ * stretch it. Phones and tablets scroll it with the page, as most of them
+ * ignore a fixed background.
+ */
+[data-site][data-page-background='image'] {
+  background-image:
+    linear-gradient(
+      color-mix(in oklab, var(--site-bg) var(--page-dim), transparent),
+      color-mix(in oklab, var(--site-bg) var(--page-dim), transparent)
+    ),
+    var(--page-picture);
+  background-size: cover;
+  background-position: var(--page-picture-position, center);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+/*
+ * Layers on the page, as on a block (see the layers rule above). A picture
+ * among them stays put like a picture alone; the other layers scroll.
+ */
+[data-site][data-page-background='layers'] {
+  --page-picture-attach: fixed;
+  background-image: var(--page-layers);
+  background-size: var(--page-layers-size);
+  background-position: var(--page-layers-position);
+  background-repeat: var(--page-layers-repeat);
+  background-attachment: var(--page-layers-attachment);
+}
+@media (pointer: coarse) {
+  [data-site][data-page-background='image'] {
+    background-attachment: scroll;
+  }
+  [data-site][data-page-background='layers'] {
+    --page-picture-attach: scroll;
+  }
+}
+[data-site][data-page-pattern='lines'] {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--page-ink) 0 1px,
+    transparent 1px 10px
+  );
+}
+[data-site][data-page-pattern='rings'] {
+  background-image: repeating-radial-gradient(
+    circle at 100% 0%,
+    var(--page-ink) 0 1px,
+    transparent 1px 14px
+  );
+}
+[data-site][data-page-pattern='dots'] {
+  background-image: radial-gradient(var(--page-ink) 1.5px, transparent 1.75px);
+  background-size: 16px 16px;
+}
+[data-site][data-page-pattern='grid'] {
+  background-image:
+    linear-gradient(var(--page-ink) 1px, transparent 1px),
+    linear-gradient(90deg, var(--page-ink) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+[data-site][data-page-pattern='waves'] {
+  background-image:
+    radial-gradient(
+      circle at 50% 100%,
+      transparent 7px,
+      var(--page-ink) 7px 8px,
+      transparent 8px
+    ),
+    radial-gradient(
+      circle at 50% 0%,
+      transparent 7px,
+      var(--page-ink) 7px 8px,
+      transparent 8px
+    );
+  background-size: 24px 12px;
+  background-position:
+    0 0,
+    12px 12px;
+}
+/*
+ * Stars joined by fainter lines, like constellations, for a block or the
+ * page. A drawing can't take a theme colour, so it masks a layer of the ink
+ * under the words. With move the stars twinkle twice as the page opens, in
+ * under five seconds so they need no pause button (WCAG 2.2.2); never for
+ * visitors who ask for less motion.
+ */
+[data-block][data-pattern='stars'],
+[data-site][data-page-pattern='stars'] {
+  --stars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280'%3E%3Cpath d='M30 42L88 24M88 24L134 72M134 72L72 110M134 72L198 48M198 48L242 106M180 152L118 192M118 192L46 216M180 152L216 234M216 234L258 184M242 106L258 184' stroke='%23000' stroke-opacity='.4' stroke-width='.8' fill='none'/%3E%3Ccircle cx='230' cy='14' r='.8' opacity='.6'/%3E%3Ccircle cx='12' cy='150' r='.8' opacity='.6'/%3E%3Ccircle cx='100' cy='146' r='.8' opacity='.6'/%3E%3Ccircle cx='270' cy='252' r='.8' opacity='.6'/%3E%3Ccircle cx='62' cy='268' r='.8' opacity='.6'/%3E%3Ccircle cx='162' cy='112' r='.8' opacity='.6'/%3E%3Ccircle cx='250' cy='62' r='.8' opacity='.6'/%3E%3Ccircle cx='20' cy='98' r='.8' opacity='.6'/%3E%3Ccircle cx='190' cy='206' r='.8' opacity='.6'/%3E%3Ccircle cx='30' cy='42' r='1.7'/%3E%3Ccircle cx='88' cy='24' r='1.2'/%3E%3Ccircle cx='134' cy='72' r='2.1'/%3E%3Ccircle cx='72' cy='110' r='1.3'/%3E%3Ccircle cx='198' cy='48' r='1.3'/%3E%3Ccircle cx='242' cy='106' r='1.9'/%3E%3Ccircle cx='180' cy='152' r='1.2'/%3E%3Ccircle cx='118' cy='192' r='1.7'/%3E%3Ccircle cx='46' cy='216' r='1.3'/%3E%3Ccircle cx='216' cy='234' r='2.1'/%3E%3Ccircle cx='258' cy='184' r='1.1'/%3E%3Ccircle cx='152' cy='254' r='1.1'/%3E%3C/svg%3E");
+  position: relative;
+  isolation: isolate;
+}
+[data-block][data-pattern='stars']::before,
+[data-site][data-page-pattern='stars']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  -webkit-mask: var(--stars) 0 0 / 280px 280px repeat;
+  mask: var(--stars) 0 0 / 280px 280px repeat;
+}
+[data-block][data-pattern='stars']::before {
+  background-color: var(--block-ink);
+}
+[data-site][data-page-pattern='stars']::before {
+  background-color: var(--page-ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-block][data-pattern='stars'][data-background-move],
+  [data-site][data-page-pattern='stars'][data-page-background-move] {
+    --stars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280'%3E%3Cstyle%3E@keyframes t{50%25{opacity:.2}}.t{animation:t 1.6s ease-in-out 2}%3C/style%3E%3Cpath d='M30 42L88 24M88 24L134 72M134 72L72 110M134 72L198 48M198 48L242 106M180 152L118 192M118 192L46 216M180 152L216 234M216 234L258 184M242 106L258 184' stroke='%23000' stroke-opacity='.4' stroke-width='.8' fill='none'/%3E%3Ccircle cx='230' cy='14' r='.8' opacity='.6'/%3E%3Ccircle cx='12' cy='150' r='.8' opacity='.6'/%3E%3Ccircle cx='100' cy='146' r='.8' opacity='.6'/%3E%3Ccircle cx='270' cy='252' r='.8' opacity='.6'/%3E%3Ccircle cx='62' cy='268' r='.8' opacity='.6'/%3E%3Ccircle cx='162' cy='112' r='.8' opacity='.6'/%3E%3Ccircle cx='250' cy='62' r='.8' opacity='.6'/%3E%3Ccircle cx='20' cy='98' r='.8' opacity='.6'/%3E%3Ccircle cx='190' cy='206' r='.8' opacity='.6'/%3E%3Ccircle class='t' style='animation-delay:0s' cx='30' cy='42' r='1.7'/%3E%3Ccircle class='t' style='animation-delay:0.9s' cx='88' cy='24' r='1.2'/%3E%3Ccircle class='t' style='animation-delay:0.4s' cx='134' cy='72' r='2.1'/%3E%3Ccircle class='t' style='animation-delay:1.3s' cx='72' cy='110' r='1.3'/%3E%3Ccircle class='t' style='animation-delay:0.2s' cx='198' cy='48' r='1.3'/%3E%3Ccircle class='t' style='animation-delay:1.1s' cx='242' cy='106' r='1.9'/%3E%3Ccircle class='t' style='animation-delay:0.6s' cx='180' cy='152' r='1.2'/%3E%3Ccircle class='t' style='animation-delay:1.5s' cx='118' cy='192' r='1.7'/%3E%3Ccircle class='t' style='animation-delay:0.3s' cx='46' cy='216' r='1.3'/%3E%3Ccircle class='t' style='animation-delay:0.8s' cx='216' cy='234' r='2.1'/%3E%3Ccircle class='t' style='animation-delay:1.4s' cx='258' cy='184' r='1.1'/%3E%3Ccircle class='t' style='animation-delay:0.5s' cx='152' cy='254' r='1.1'/%3E%3C/svg%3E");
   }
 }
 /*
@@ -384,6 +1029,111 @@
   }
 }
 /*
+ * How the page's sections appear (SiteTheme.entrance, data-entrance on the
+ * page). The sections are the children of SitePage (data-site-page) and the
+ * blocks of SiteGrid (data-grid-block). A section whose block picks its own
+ * entrance (data-motion) keeps that one, and so does a block with a loop
+ * (data-effect) placed straight in SitePage, whose loop is its animation.
+ * Filled backwards only, so nothing stays moved or see-through once it
+ * ends, and a sticky or fixed part inside isn't held by it. Stagger brings
+ * them in one after another, the tenth and later all together, so the last
+ * starts within 0.6s and ends by 1.2s.
+ * Never for visitors who ask for less motion.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-site][data-entrance]
+    :is([data-site-page] > *, [data-grid-block]):not(
+      [data-motion],
+      [data-effect],
+      :has([data-motion])
+    ) {
+    --entrance-step: 0.065s;
+    /* Longhands: a minifier turns a shorthand with no name into none. */
+    animation-duration: 0.6s;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+    animation-fill-mode: backwards;
+  }
+  [data-site][data-entrance='fade']
+    :is([data-site-page] > *, [data-grid-block]):not(
+      [data-motion],
+      [data-effect],
+      :has([data-motion])
+    ) {
+    animation-name: levuche-page-fade;
+  }
+  [data-site][data-entrance='rise']
+    :is([data-site-page] > *, [data-grid-block]):not(
+      [data-motion],
+      [data-effect],
+      :has([data-motion])
+    ) {
+    animation-name: levuche-page-rise;
+  }
+  [data-site][data-entrance='stagger']
+    :is([data-site-page] > *, [data-grid-block]):not(
+      [data-motion],
+      [data-effect],
+      :has([data-motion])
+    ) {
+    animation-name: levuche-page-stagger;
+    animation-delay: calc(var(--entrance-step) * 9);
+  }
+  [data-site][data-entrance='stagger']
+    :is([data-site-page] > *, [data-grid-block]):nth-child(1) {
+    animation-delay: 0s;
+  }
+  [data-site][data-entrance='stagger']
+    :is([data-site-page] > *, [data-grid-block]):nth-child(2) {
+    animation-delay: var(--entrance-step);
+  }
+  [data-site][data-entrance='stagger']
+    :is([data-site-page] > *, [data-grid-block]):nth-child(3) {
+    animation-delay: calc(var(--entrance-step) * 2);
+  }
+  [data-site][data-entrance='stagger']
+    :is([data-site-page] > *, [data-grid-block]):nth-child(4) {
+    animation-delay: calc(var(--entrance-step) * 3);
+  }
+  [data-site][data-entrance='stagger']
+    :is([data-site-page] > *, [data-grid-block]):nth-child(5) {
+    animation-delay: calc(var(--entrance-step) * 4);
+  }
+  [data-site][data-entrance='stagger']
+    :is([data-site-page] > *, [data-grid-block]):nth-child(6) {
+    animation-delay: calc(var(--entrance-step) * 5);
+  }
+  [data-site][data-entrance='stagger']
+    :is([data-site-page] > *, [data-grid-block]):nth-child(7) {
+    animation-delay: calc(var(--entrance-step) * 6);
+  }
+  [data-site][data-entrance='stagger']
+    :is([data-site-page] > *, [data-grid-block]):nth-child(8) {
+    animation-delay: calc(var(--entrance-step) * 7);
+  }
+  [data-site][data-entrance='stagger']
+    :is([data-site-page] > *, [data-grid-block]):nth-child(9) {
+    animation-delay: calc(var(--entrance-step) * 8);
+  }
+}
+@keyframes levuche-page-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes levuche-page-rise {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+}
+/* The same as rise, under its own name, so a switch between them replays. */
+@keyframes levuche-page-stagger {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+}
+/*
  * Card styles (SiteTheme.cards, written as data-cards by CreatorTheme). They
  * restyle the page's cards (blocks in the surface and muted tones) and the
  * shadow on filled blocks. A block that picks its own shadow (data-shadow)
@@ -391,7 +1141,8 @@
  */
 [data-site][data-cards='outline']
   [data-block]:is([data-tone='surface'], [data-tone='muted']):not(
-    [data-shadow]
+    [data-shadow],
+    [data-surface]
   ) {
   box-shadow: inset 0 0 0 1px var(--site-border);
 }
@@ -408,13 +1159,16 @@
     0 10px 28px -10px color-mix(in oklab, var(--site-accent) 40%, transparent);
 }
 [data-site][data-cards='glass']
-  [data-block]:is([data-tone='surface'], [data-tone='muted']) {
+  [data-block]:is([data-tone='surface'], [data-tone='muted']):not(
+    [data-surface]
+  ) {
   background-color: color-mix(in oklab, var(--site-surface) 72%, transparent);
   backdrop-filter: blur(12px) saturate(1.2);
 }
 [data-site][data-cards='glass']
   [data-block]:is([data-tone='surface'], [data-tone='muted']):not(
-    [data-shadow]
+    [data-shadow],
+    [data-surface]
   ) {
   box-shadow: inset 0 0 0 1px
     color-mix(in oklab, var(--site-text) 12%, transparent);
@@ -718,9 +1472,19 @@
  */
 [data-edit-mode='on'] [data-edit] {
   cursor: text;
-  border-radius: 0.25em;
   /* Captions laid over a picture let clicks through live; here they're edited. */
   pointer-events: auto;
+}
+/*
+ * Soft corners for the dashed line, under every block's own: a part with a
+ * shape of its own (a round or square picture, a pill button) keeps it in
+ * the editor. Unlayered, this beat the picture's rounded-full and
+ * rounded-none, so the editor showed every picture shape alike.
+ */
+@layer base {
+  [data-edit-mode='on'] [data-edit] {
+    border-radius: 0.25em;
+  }
 }
 [data-edit-mode='on']
   [data-edit]:is(
@@ -943,4 +1707,104 @@
   [data-block-frame-add] {
     transition: none;
   }
+}
+
+/*
+ * A card's media on top of its words (src/system/card-media.ts) follows the
+ * card's alignment, as its words do.
+ */
+.text-center [data-card-media='top'] {
+  align-items: center;
+}
+.text-end [data-card-media='top'] {
+  align-items: flex-end;
+}
+
+/*
+ * Sheets and pop-ups over the page (SiteOverlay, src/system/overlay.ts). The
+ * browser's own <dialog>, opened by a button with no script: as a modal
+ * where the browser has invoker commands, else as a popover. A sheet sits at
+ * the bottom and a pop-up in the middle, each scrolling inside itself, and
+ * the page behind holds still. They come in only for visitors who don't ask
+ * for less motion.
+ */
+@layer base {
+  /* A link that opens one is a button: it keeps the link's look. */
+  button[data-opens] {
+    font: inherit;
+    color: inherit;
+    text-align: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+}
+dialog[data-overlay-kind] {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  max-width: none;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+dialog[data-overlay-kind]:popover-open {
+  display: block;
+}
+dialog[data-overlay-kind='popup'] {
+  margin: auto;
+  width: min(100% - 2rem, 32rem);
+  height: fit-content;
+  max-height: calc(100dvh - 2rem);
+  border-radius: var(--site-radius);
+}
+dialog[data-overlay-kind='sheet'] {
+  margin: auto auto 0;
+  width: min(100%, 36rem);
+  height: fit-content;
+  max-height: 85dvh;
+  border-bottom: 0;
+  border-radius: var(--site-radius) var(--site-radius) 0 0;
+}
+dialog[data-overlay-kind]::backdrop {
+  background: rgb(0 0 0 / 0.45);
+  background: color-mix(in oklab, var(--site-text, #000) 45%, transparent);
+}
+html:has(dialog[data-overlay-kind][open]) {
+  overflow: hidden;
+}
+html:has(dialog[data-overlay-kind]:popover-open) {
+  overflow: hidden;
+}
+@keyframes overlay-sheet-in {
+  from {
+    translate: 0 100%;
+  }
+}
+@keyframes overlay-popup-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog[data-overlay-kind='sheet']:is([open], :popover-open) {
+    animation: overlay-sheet-in 0.25s ease-out;
+  }
+  dialog[data-overlay-kind='popup']:is([open], :popover-open) {
+    animation: overlay-popup-in 0.2s ease-out;
+  }
+}
+
+/*
+ * A form section (C7): the browser outlines a question left empty or
+ * answered wrongly once the visitor has tried to send (:user-invalid, no
+ * script), and the server's problems (aria-invalid, data-invalid) the same
+ * way. Only form sections match, so no other block changes.
+ */
+[data-block='form-section'] :is(input, textarea):user-invalid,
+[data-block='form-section'] :is(input, textarea)[aria-invalid='true'],
+[data-block='form-section'] [data-option]:has(:user-invalid),
+[data-block='form-section'] fieldset[data-invalid] [data-option] {
+  border-color: var(--site-danger);
 }

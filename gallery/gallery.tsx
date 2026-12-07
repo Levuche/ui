@@ -11,6 +11,7 @@ import {
   FaqList,
   FeaturedLink,
   GoalTracker,
+  MediaKit,
   ImageGrid,
   MembershipCard,
   SocialCard,
@@ -47,6 +48,7 @@ import {
   TextStrip,
   VideoIcon,
   YouTubeVideo,
+  lookTheme,
   type SiteTheme,
 } from '../src';
 import {
@@ -54,7 +56,12 @@ import {
   LeadMagnetDemo,
   LockedLinkDemo,
   NewsletterDemo,
+  OverlayDemo,
+  TypographyDemo,
   TipJarDemo,
+  EntranceDemo,
+  SizingDemo,
+  CustomStyleDemo,
 } from './demos';
 
 /** A fixed clock for the countdown and local time, so the gallery never changes. */
@@ -63,6 +70,11 @@ const NOW = Date.UTC(2026, 11, 1, 9, 0, 0);
 const THEMES: { id: string; title: string; theme: SiteTheme }[] = [
   { id: 'light', title: 'Light', theme: { scheme: 'light' } },
   { id: 'dark', title: 'Dark', theme: { scheme: 'dark' } },
+  {
+    id: 'auto',
+    title: 'Light or dark, as the device is set',
+    theme: lookTheme('clean', 'auto'),
+  },
   {
     id: 'custom',
     title: 'A creator’s own theme',
@@ -354,6 +366,7 @@ export function Panel({
           <MembershipCard
             title="Insiders"
             price="$5"
+            period="month"
             perks={['A bonus story every week', 'Early access to new packs']}
             href="https://example.com/join"
             featured
@@ -380,6 +393,26 @@ export function Panel({
 
         <Group id={id} name="locked" title="Locked link">
           <LockedLinkDemo />
+        </Group>
+
+        <Group id={id} name="overlays" title="Sheets and pop-ups">
+          <OverlayDemo id={id} />
+        </Group>
+
+        <Group id={id} name="type" title="Heading font and text size">
+          <TypographyDemo theme={theme} />
+        </Group>
+
+        <Group id={id} name="entrance" title="How sections appear">
+          <EntranceDemo theme={theme} />
+        </Group>
+
+        <Group id={id} name="sizing" title="Width, spacing and corners">
+          <SizingDemo theme={theme} />
+        </Group>
+
+        <Group id={id} name="custom-style" title="Custom style">
+          <CustomStyleDemo theme={theme} />
         </Group>
 
         <Group id={id} name="promo" title="Countdown, code and event">
@@ -431,6 +464,33 @@ export function Panel({
               { label: 'Marathi', value: 4 },
               { label: 'English', value: 4 },
             ]}
+          />
+        </Group>
+
+        <Group id={id} name="media-kit" title="Media kit">
+          <MediaKit
+            title="Work with me"
+            intro="I film slow food from Indian home kitchens."
+            numbers={[
+              { value: '124K', label: 'Instagram followers' },
+              { value: '58K', label: 'YouTube subscribers' },
+              { value: '4.8%', label: 'Engagement' },
+            ]}
+            asOf="November 2026"
+            rates={[
+              {
+                name: 'Instagram reel',
+                price: '$400',
+                detail: 'One 30-second reel, two rounds of changes',
+              },
+              { name: 'Newsletter feature', price: 'On request' },
+            ]}
+            partners={[
+              { alt: 'Acme', href: 'https://example.com/acme' },
+              { alt: 'Birch' },
+            ]}
+            href="mailto:hello@example.com"
+            headingAs="p"
           />
         </Group>
 
@@ -533,6 +593,23 @@ export function Panel({
             { label: 'Privacy', href: '#top' },
             { label: 'Refunds', href: '#top' },
           ]}
+        />
+        <SiteDivider />
+        {/* A footer of the creator's own (C13): small links, copyright and
+            credits, in the middle. */}
+        <CreatorFooter
+          data-gallery-footer=""
+          align="center"
+          links={[{ label: 'Privacy', href: '#top' }]}
+          menu={[
+            { label: 'All guides', href: '#top' },
+            { label: 'Portfolio', href: '#top' },
+            { label: '@chaico', href: '#top' },
+            { label: 'Prefer email?', href: 'mailto:hello@example.com' },
+          ]}
+          copyright="© {year} Chai Co."
+          credits="Photos by Ana"
+          year={2026}
         />
         <SiteDivider />
         <PolicyPage

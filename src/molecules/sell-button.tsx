@@ -1,63 +1,76 @@
 import type { ReactNode } from 'react';
 import {
-  SiteButton,
   SiteLinkButton,
   type SiteButtonSize,
   type SiteButtonVariant,
 } from '../atoms/button';
-import { cn } from '../system/cn';
 import { editable, type EditPaths } from '../system/edit';
 import type { LinkBehavior } from '../system/href';
 import {
+  cleanItemSell,
   sellJson,
+  type ItemSell,
   type SellLabels,
-  type SellRef,
   type SellState,
 } from '../system/sell';
-import { usePageWords } from '../system/page-words';
+import { BuyLink } from './buy-link';
 
-/** What `renderBuy` gets, to draw the app's own buy button in its place. */
+/** What `renderBuy` gets, to draw the app's own buy control in its place. */
 export type BuyRender = {
-  sell: SellRef;
+  sell: ItemSell;
   state: SellState;
-  /** The words the block's own button would show. */
+  /** The words the block's own link would show. */
   label: ReactNode;
   /** The press's name, such as "buy" or "book". */
   action: string;
+  /** The buy page the block would link to (`buyHref`), if the app gave one. */
+  href?: string;
   /**
    * True until the visitor has chosen what the press needs, such as a time.
-   * The app's button should be off while it is.
+   * The app's control should be off while it is.
    */
   disabled: boolean;
 };
 
 /** The props every selling block shares. */
 export type SellProps = {
-  /** What BuildBase selling checks out; the button then reports it. */
-  sell?: SellRef;
+  /**
+   * The creator's own item, from this page's products. Plans and credit
+   * packs (Levuche's own catalog) are refused: the block then shows its
+   * `href` link, or nothing to buy.
+   */
+  sell?: ItemSell;
   /** Where the sale stands, from the app. */
   sellState?: SellState;
   sellLabels?: Partial<SellLabels>;
-  /** Draws the app's own buy button instead of the block's. */
+  /**
+   * The buy page the press links to, from the app: a path on the creator's
+   * own address, such as "/buy/<section id>". Without it the block says the
+   * item isn't on sale, never a press that goes nowhere.
+   */
+  buyHref?: string;
+  /** Draws the app's own buy control instead of the block's link. */
   renderBuy?: (buy: BuyRender) => ReactNode;
 };
 
 /**
- * The buy control of a selling block. With `sell`, a button that reports the
- * press with what it buys (data-sell) and follows no link; the app starts
- * the checkout. Without it, a link to `href`. `sellState` disables the button
- * while sending, when sold out or not on sale, and says so under it.
+ * The buy control of a selling block. With `sell`, a plain link to the
+ * app's buy page (`buyHref`, see BuyLink): no script, no data on the page
+ * about what it sells. `sellState` turns it into a label when the item is
+ * sold out or not on sale. Without `sell`, a link to `href`.
  */
 export function SellButton({
   sell,
   sellState = 'idle',
   sellLabels,
+  buyHref,
   renderBuy,
   href,
   action = 'buy',
   variant,
   size,
   fullWidth = true,
+  arrow = false,
   className,
   disabled = false,
   edit = {},
@@ -65,6 +78,7 @@ export function SellButton({
   newTab,
   sponsored,
   nofollow,
+  opens,
 }: SellProps &
   LinkBehavior & {
     href?: string | null;
@@ -72,6 +86,8 @@ export function SellButton({
     variant?: SiteButtonVariant;
     size?: SiteButtonSize;
     fullWidth?: boolean;
+    /** Ends the button with an arrow (see ButtonLook). */
+    arrow?: boolean;
     className?: string;
     /** Off until the visitor has chosen, such as a time. */
     disabled?: boolean;
@@ -82,63 +98,38 @@ export function SellButton({
     edit?: EditPaths<'href' | 'sell'>;
     children: ReactNode;
   }) {
-  const words = usePageWords('sell', sellLabels);
-  const json = sellJson(sell);
-  if (sell && json) {
+  const item = sell ? cleanItemSell(sell) : null;
+  if (item) {
     if (renderBuy) {
       return (
         <>
           {renderBuy({
-            sell,
+            sell: item,
             state: sellState,
             label: children,
             action,
+            href: buyHref,
             disabled,
           })}
         </>
       );
     }
-    const closed = sellState === 'sold_out' || sellState === 'unavailable';
-    const note =
-      sellState === 'sold_out'
-        ? words.soldOut
-        : sellState === 'unavailable'
-          ? words.unavailable
-          : sellState === 'error'
-            ? words.error
-            : null;
     return (
-      <span
-        className={cn(
-          'flex flex-col',
-          fullWidth ? 'w-full' : 'items-end',
-          className
-        )}
+      <BuyLink
+        href={buyHref}
+        state={sellState}
+        labels={sellLabels}
+        action={action}
+        variant={variant}
+        size={size}
+        fullWidth={fullWidth}
+        arrow={arrow}
+        waiting={disabled}
+        className={className}
+        edit={{ sell: edit.sell, labels: 'sellLabels' }}
       >
-        <SiteButton
-          {...editable(edit.sell, 'setting')}
-          type="button"
-          variant={variant}
-          size={size}
-          fullWidth={fullWidth}
-          action={action}
-          data-sell={json}
-          data-sell-state={sellState}
-          disabled={closed || disabled}
-          loading={sellState === 'sending'}
-        >
-          {sellState === 'sold_out' ? words.soldOut : children}
-        </SiteButton>
-        <span
-          role="status"
-          className={cn(
-            'text-sm not-empty:mt-1.5',
-            sellState === 'error' ? 'text-site-text' : 'text-site-text-2'
-          )}
-        >
-          {sellState === 'sold_out' ? null : note}
-        </span>
-      </span>
+        {children}
+      </BuyLink>
     );
   }
   if (!href) return null;
@@ -149,10 +140,12 @@ export function SellButton({
       variant={variant}
       size={size}
       fullWidth={fullWidth}
+      arrow={arrow}
       action={action}
       newTab={newTab}
       sponsored={sponsored}
       nofollow={nofollow}
+      opens={opens}
       className={className}
     >
       {children}
@@ -161,7 +154,7 @@ export function SellButton({
 }
 
 /** A hidden field that carries what a form sells, for its server action. */
-export function SellField({ sell }: { sell?: SellRef }) {
+export function SellField({ sell }: { sell?: ItemSell }) {
   const json = sellJson(sell);
   return json ? <input type="hidden" name="sell" value={json} /> : null;
 }

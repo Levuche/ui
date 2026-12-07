@@ -1,5 +1,6 @@
 'use client';
 
+import { TitleWords } from '../molecules/highlighted-text';
 import {
   Fragment,
   useEffect,
@@ -115,6 +116,7 @@ const WASH: CSSProperties = {
  */
 export function EventCard({
   title,
+  highlight,
   start,
   end,
   timeZone,
@@ -130,10 +132,12 @@ export function EventCard({
   sell,
   sellState,
   sellLabels,
+  buyHref,
   renderBuy,
   newTab,
   sponsored,
   nofollow,
+  opens,
   details,
   now: fixedNow,
   labels,
@@ -144,6 +148,8 @@ export function EventCard({
   SellProps &
   LinkBehavior & {
     title?: string;
+    /** Words of the title to set apart (see HIGHLIGHT_SETTING). */
+    highlight?: string;
     /** When it starts, as "2027-03-15T19:00" or "2027-03-15" (see calendar.ts). */
     start?: string;
     /** When it ends; for an all-day event, its last day. */
@@ -263,7 +269,9 @@ export function EventCard({
 
   const name = event.title || words.untitled;
   const named = (
-    <span {...editable(event.title ? 'title' : 'labels.untitled')}>{name}</span>
+    <span {...editable(event.title ? 'title' : 'labels.untitled')}>
+      {event.title ? <TitleWords text={name} highlight={highlight} /> : name}
+    </span>
   );
   const place = [
     filled(event.venue) ? { path: 'venue', text: event.venue } : null,
@@ -293,10 +301,12 @@ export function EventCard({
         // The Sold out toggle closes the buy button too.
         sellState={soldOut ? 'sold_out' : sellState}
         sellLabels={sellLabels}
+        buyHref={buyHref}
         renderBuy={renderBuy}
         newTab={newTab}
         sponsored={sponsored}
         nofollow={nofollow}
+        opens={opens}
         size="sm"
         action="event_tickets"
       >

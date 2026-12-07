@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { PlayIcon } from '../atoms/icons';
 import { cn } from '../system/cn';
+import { editable } from '../system/edit';
+import { isExternalHref, safeHref } from '../system/href';
 import { tintedSrc } from '../system/embeds';
 import { consentNotice, siteName, type ConsentLabels } from '../system/privacy';
 import { ConsentCover } from './consent-cover';
@@ -46,6 +48,11 @@ const COVER_RATIOS: Record<FrameRatio, string> = {
  * the press loads it.
  * In preview mode (the page editor) it never loads: the picture and button
  * stay as a still placeholder, and a press does nothing.
+ *
+ * With `href` (the thing's own page at the other site) the play button is a
+ * link to that page: with script the press plays here, and on a page that
+ * runs no script, such as a live levuche.page, it opens the other site, so
+ * the button is never dead.
  */
 export function PlayFrame({
   src,
@@ -57,6 +64,8 @@ export function PlayFrame({
   autoLoad = false,
   playIcon,
   sandbox,
+  href,
+  hrefEdit,
   action = 'play',
   tint,
   onPlay,
@@ -80,6 +89,16 @@ export function PlayFrame({
   playIcon?: ReactNode;
   /** Limits what the player may do, as the iframe's sandbox. */
   sandbox?: string;
+  /**
+   * The thing's own page at the other site (https or http), opened in a new
+   * tab when the page runs no script. See above.
+   */
+  href?: string;
+  /**
+   * The setting `href` comes from, when the creator typed it (as 'url'),
+   * so the link is marked as that setting like any other link on the page.
+   */
+  hrefEdit?: string;
   /** What the press is called in `onAction`. */
   action?: string;
   /**
@@ -172,15 +191,9 @@ export function PlayFrame({
       />
     );
   }
-  return (
-    <button
-      type="button"
-      data-action={action}
-      data-preview-placeholder={preview ? '' : undefined}
-      onClick={press}
-      aria-label={playLabel ?? embedWords.play.replace('{title}', title)}
-      className={cn(frame, 'cursor-pointer border-0 p-0')}
-    >
+  const label = playLabel ?? embedWords.play.replace('{title}', title);
+  const face = (
+    <>
       {cover ? (
         <img
           {...imageAttrs(cover, columnSizes())}
@@ -194,6 +207,39 @@ export function PlayFrame({
       >
         {playIcon ?? <PlayIcon size={28} />}
       </span>
+    </>
+  );
+  const page = safeHref(href);
+  if (page && isExternalHref(page) && !preview) {
+    return (
+      <a
+        href={page}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-action={action}
+        onClick={(event) => {
+          // With script, play here; without, the link opens the other site.
+          event.preventDefault();
+          press(event);
+        }}
+        aria-label={label}
+        className={cn(frame, 'cursor-pointer')}
+        {...editable(hrefEdit, 'link')}
+      >
+        {face}
+      </a>
+    );
+  }
+  return (
+    <button
+      type="button"
+      data-action={action}
+      data-preview-placeholder={preview ? '' : undefined}
+      onClick={press}
+      aria-label={label}
+      className={cn(frame, 'cursor-pointer border-0 p-0')}
+    >
+      {face}
     </button>
   );
 }

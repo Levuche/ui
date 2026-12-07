@@ -10,24 +10,11 @@ import { editable, editPath } from '../system/edit';
 import type { LinkBehavior } from '../system/href';
 import { useControllableState } from '../system/state';
 import type { SellProps } from '../molecules/sell-button';
-import type { SellRef, SellState } from '../system/sell';
+import type { ItemSell, SellState } from '../system/sell';
 import { MembershipTier } from './offers';
 import { WORDS_EN } from '../system/words/en';
 import { usePageLocale, usePageWords } from '../system/page-words';
 import { filled } from '../system/filled';
-
-/**
- * What a plan checks out for its yearly price: `yearlySell`, or the monthly
- * plan billed yearly. An item or credit pack has no yearly billing, so with
- * no `yearlySell` it sells nothing yearly rather than the monthly price.
- */
-function yearlySell(plan: Plan): SellRef | undefined {
-  if (plan.yearlySell) return plan.yearlySell;
-  if (plan.sell && 'planVersionId' in plan.sell) {
-    return { ...plan.sell, billingInterval: 'yearly' };
-  }
-  return undefined;
-}
 
 /** How often a plan is paid for. */
 export type BillingPeriod = 'monthly' | 'yearly';
@@ -45,15 +32,19 @@ export type Plan = {
   href?: string;
   /** Where the yearly plan is bought, when it isn't `href`. */
   yearlyHref?: string;
-  /** What BuildBase selling checks out for the monthly price. */
-  sell?: SellRef;
+  /** The creator's item sold at the monthly price. */
+  sell?: ItemSell;
   /**
-   * What it checks out for the yearly price. Left out, a plan's `sell` is
-   * billed yearly; an item or credit pack sells nothing yearly.
+   * The item sold at the yearly price. Left out, the yearly price sells
+   * nothing rather than the monthly item.
    */
-  yearlySell?: SellRef;
+  yearlySell?: ItemSell;
   /** Where this plan's sale stands, from the app. */
   sellState?: SellState;
+  /** The monthly item's buy page, from the app (see SellProps.buyHref). */
+  buyHref?: string;
+  /** The yearly item's buy page, from the app. */
+  yearlyBuyHref?: string;
   /** Outlined in the button colour, with `featuredLabel`. */
   featured?: boolean;
   featuredLabel?: string;
@@ -103,6 +94,7 @@ export function PricingTable({
   newTab,
   sponsored,
   nofollow,
+  opens,
   sellLabels,
   renderBuy,
   saveLabel,
@@ -199,9 +191,10 @@ export function PricingTable({
               period={useYear ? words.year : words.month}
               perks={plan.perks}
               href={useYear ? (plan.yearlyHref ?? plan.href) : plan.href}
-              sell={useYear ? yearlySell(plan) : plan.sell}
+              sell={useYear ? plan.yearlySell : plan.sell}
               sellState={plan.sellState}
               sellLabels={sellLabels}
+              buyHref={useYear ? plan.yearlyBuyHref : plan.buyHref}
               renderBuy={renderBuy}
               featured={plan.featured}
               featuredLabel={plan.featuredLabel}
@@ -212,6 +205,7 @@ export function PricingTable({
               newTab={newTab}
               sponsored={sponsored}
               nofollow={nofollow}
+              opens={opens}
               edit={{
                 title: at('name'),
                 price: at(useYear ? 'yearlyPrice' : 'price'),

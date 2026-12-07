@@ -1,6 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
-import { SITE_LOOKS, type SiteLookName } from '../src';
+import {
+  BookingCard,
+  CreatorTheme,
+  SITE_LOOKS,
+  SITE_LOOK_NAMES,
+  SiteHeading,
+  SiteLinkButton,
+  SiteText,
+  lookTheme,
+  type SiteLookName,
+} from '../src';
 import { SamplePage } from './sample-page';
 
 /*
@@ -47,3 +57,58 @@ export const Bold = lookStory('bold');
 export const Night = lookStory('night');
 export const Paper = lookStory('paper');
 export const Terminal = lookStory('terminal');
+
+/**
+ * Every look in its light and its dark version (SiteLook.versions). With
+ * scheme 'auto', a visitor sees the one their device is set to; here each
+ * is shown on its own, as an editor previews it. The accessibility check
+ * reads every one.
+ */
+export const LightAndDark: Story = {
+  name: 'Light and dark versions',
+  render: () => (
+    <div className="grid gap-4 p-4 sm:grid-cols-2">
+      {SITE_LOOK_NAMES.flatMap((name) =>
+        (['light', 'dark'] as const).map((scheme) => (
+          <CreatorTheme
+            key={`${name}-${scheme}`}
+            theme={lookTheme(name, 'auto')}
+            scheme={scheme}
+            data-version={`${name}-${scheme}`}
+            className="flex flex-col gap-3 p-5"
+          >
+            <SiteHeading as="h2" size="sm">
+              {SITE_LOOKS[name].title}, {scheme}
+            </SiteHeading>
+            <SiteText>Words on the page, and a card below.</SiteText>
+            <BookingCard
+              title="Origin story review"
+              detail="Cards keep their own fill."
+              duration="30 min"
+              price="$40"
+              href="https://example.com/book"
+            />
+            <SiteLinkButton href="https://example.com">
+              Say hello
+            </SiteLinkButton>
+          </CreatorTheme>
+        ))
+      )}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const name of SITE_LOOK_NAMES) {
+      for (const scheme of ['light', 'dark'] as const) {
+        const page = canvasElement.querySelector<HTMLElement>(
+          `[data-version="${name}-${scheme}"]`
+        )!;
+        // One version alone: its own scheme and colours, nothing of the other.
+        await expect(page).toHaveAttribute('data-site', scheme);
+        await expect(page.style.getPropertyValue('--site-bg')).toBe(
+          SITE_LOOKS[name].versions[scheme].bg
+        );
+        await expect(page.style.getPropertyValue('--site-dark-bg')).toBe('');
+      }
+    }
+  },
+};

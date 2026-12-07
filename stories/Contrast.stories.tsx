@@ -24,7 +24,7 @@ function ThemeCheck({ theme }: { theme: SiteTheme }) {
   const fixed = fixContrast(theme);
   // The colours the page would really use: the scheme's, with the creator's on top.
   const colors: Record<string, string> = {
-    ...SCHEME_COLORS[theme.scheme ?? 'light'],
+    ...SCHEME_COLORS[theme.scheme === 'dark' ? 'dark' : 'light'],
     ...theme.colors,
   };
   return (

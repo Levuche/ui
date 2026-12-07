@@ -13,6 +13,8 @@ import type { ImageSrc } from '../system/image';
 import { WORDS_EN } from '../system/words/en';
 import { usePageWords } from '../system/page-words';
 import { MediaNotice } from '../molecules/media-notice';
+import { CardActions } from '../molecules/card-actions';
+import type { CardAction } from '../system/card-actions';
 import type { ConsentLabels } from '../system/privacy';
 
 export type VideoTileLabels = VideoLabels & {
@@ -39,6 +41,7 @@ export function VideoTile({
   caption,
   captionStyle = 'below',
   transcriptHref,
+  actions,
   labels,
   consent,
   consentLabels,
@@ -61,6 +64,8 @@ export function VideoTile({
   captionStyle?: CaptionStyle;
   /** A page with the video's words, for visitors who can't watch or hear it. */
   transcriptHref?: string;
+  /** Up to two buttons under the video (see card-actions.ts). */
+  actions?: CardAction[];
   labels?: Partial<VideoTileLabels>;
   /**
    * Whether the visitor agreed to the site the video is on, from the page's
@@ -95,6 +100,7 @@ export function VideoTile({
         }}
         className={ratio === 'tall' ? 'mx-auto w-full max-w-90' : undefined}
       />
+      <CardActions actions={actions} />
       {transcriptHref ? (
         <SiteLink
           href={transcriptHref}

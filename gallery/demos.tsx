@@ -1,10 +1,20 @@
 import { useState } from 'react';
 import {
+  BlockFrame,
+  CreatorTheme,
   LeadMagnet,
+  LinkCard,
   LockedLink,
   NewsletterBand,
   PackCheckout,
+  pageOverlays,
+  SectionHeading,
+  SiteGrid,
+  SiteOverlay,
+  SitePage,
+  TextBlock,
   TipJar,
+  type SiteTheme,
 } from '../src';
 
 /** Checkout that says when it would start, for the tests. */
@@ -90,5 +100,230 @@ export function LockedLinkDemo() {
           : null
       }
     />
+  );
+}
+
+/**
+ * A card that opens a sheet and a card button that opens a pop-up (C6),
+ * with what they hold, as a page draws them. `id` keeps each panel's
+ * dialogs apart.
+ */
+export function OverlayDemo({ id }: { id: string }) {
+  const guides = `#${id}-guides`;
+  const book = `#${id}-book`;
+  const card = {
+    href: guides,
+    title: 'Guides from $12',
+    detail: 'Thirteen short guides on where things began.',
+    opens: {
+      as: 'sheet' as const,
+      title: 'Pick your guide',
+      subtitle: 'Each one is a PDF you keep.',
+    },
+  };
+  const call = {
+    text: 'Book a free call.',
+    actions: [
+      { label: 'Book now', href: book, opens: { as: 'popup' as const } },
+    ],
+  };
+  const [sheet, popup] = pageOverlays([{ props: card }, { props: call }]);
+  return (
+    <>
+      <LinkCard {...card} />
+      <TextBlock {...call} />
+      <SiteOverlay overlay={sheet}>
+        <LinkCard
+          href="https://example.com/guides/tea"
+          title="How tea came to India"
+        />
+        <LinkCard
+          href="https://example.com/guides/spice"
+          title="The spice routes"
+        />
+      </SiteOverlay>
+      <SiteOverlay overlay={popup}>
+        <TextBlock text="Pick a time, and I’ll send a link the day before." />
+      </SiteOverlay>
+    </>
+  );
+}
+
+/**
+ * The page's heading font, text size and an uploaded font's rule (C11), each
+ * in a theme of its own inside the panel's, for the tests.
+ */
+export function TypographyDemo({ theme }: { theme: SiteTheme }) {
+  const sizes = ['compact', 'normal', 'large'] as const;
+  return (
+    <>
+      {sizes.map((textSize) => (
+        <CreatorTheme
+          key={textSize}
+          data-testid={`type-${textSize}`}
+          theme={{
+            ...theme,
+            headingFont: "Georgia, 'Times New Roman', serif",
+            textSize,
+            fonts: [
+              {
+                family: 'Demo Sans',
+                src: '/fonts/demo-sans.woff2',
+                weight: 100,
+                weightTo: 900,
+              },
+            ],
+          }}
+        >
+          <SectionHeading
+            title={`Guides in a ${textSize} page`}
+            detail={`Sizes: ${textSize}. Small print stays readable.`}
+            headingAs="h3"
+          />
+        </CreatorTheme>
+      ))}
+    </>
+  );
+}
+
+/**
+ * A page whose sections rise in one after another (C12), as a column
+ * (SitePage) and as a grid (SiteGrid), for the tests. The last section's
+ * block has its own entrance, which it keeps.
+ */
+export function EntranceDemo({ theme }: { theme: SiteTheme }) {
+  const words = ['One', 'Two', 'Three'];
+  return (
+    <>
+      <CreatorTheme
+        data-testid="entrance-column"
+        theme={{ ...theme, entrance: 'stagger' }}
+      >
+        <SitePage gap="sm">
+          {words.map((word) => (
+            <div key={word}>
+              <TextBlock text={`${word}: rises in after the one above.`} />
+            </div>
+          ))}
+          <div>
+            <TextBlock text="Grows in on its own." motion="scale" />
+          </div>
+        </SitePage>
+      </CreatorTheme>
+      <CreatorTheme
+        data-testid="entrance-grid"
+        theme={{ ...theme, entrance: 'fade' }}
+      >
+        <SiteGrid
+          blocks={words.map((word) => ({
+            id: `entrance-${word}`,
+            kind: 'card' as const,
+            children: <TextBlock text={`${word}: fades in.`} />,
+          }))}
+        />
+      </CreatorTheme>
+    </>
+  );
+}
+
+/**
+ * Sizing (C18) for the tests: the reference page's narrow column (488 px,
+ * 12 px between sections, 22 px corners, 10 px buttons), the same sections
+ * with no sizing, and a grid page 640 px wide with 32 px between its blocks.
+ */
+export function SizingDemo({ theme }: { theme: SiteTheme }) {
+  const sections = ['See my portfolio', 'Book a free call'];
+  const column = (sized: boolean) => (
+    <CreatorTheme
+      data-testid={sized ? 'sizing-column' : 'sizing-plain'}
+      theme={
+        sized
+          ? {
+              ...theme,
+              width: 488,
+              sectionGap: 12,
+              radius: 22,
+              buttonRadius: 10,
+            }
+          : theme
+      }
+    >
+      <SitePage>
+        {sections.map((title) => (
+          <div key={title}>
+            <LinkCard href="https://example.com" title={title} tone="accent" />
+          </div>
+        ))}
+      </SitePage>
+    </CreatorTheme>
+  );
+  return (
+    <>
+      {column(true)}
+      {column(false)}
+      <CreatorTheme
+        data-testid="sizing-grid"
+        theme={{ ...theme, width: 640, sectionGap: 32 }}
+      >
+        <SiteGrid
+          blocks={['One', 'Two', 'Three'].map((word) => ({
+            id: `sizing-${word}`,
+            kind: 'card' as const,
+            children: <TextBlock text={`${word}: 32 px apart.`} />,
+          }))}
+        />
+      </CreatorTheme>
+    </>
+  );
+}
+
+/**
+ * Custom style (C19) for the tests: a site style that spaces out headings
+ * and tries to hide every button, and a section style that rounds and
+ * shadows its own card. The editor's frame around the section keeps its
+ * buttons; a second, plain section is untouched.
+ */
+export function CustomStyleDemo({ theme }: { theme: SiteTheme }) {
+  return (
+    <CreatorTheme
+      data-testid="custom-style-page"
+      theme={{
+        ...theme,
+        customCss:
+          'h2 { letter-spacing: 3px }\nbutton { visibility: hidden }\nbody { outline: 2px solid rgb(1, 2, 3) }',
+      }}
+      sectionCss={[
+        'border-radius: 22px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.2)',
+      ]}
+    >
+      <SitePage>
+        <BlockFrame
+          id="styled"
+          label="Styled card"
+          selected
+          onSettings={() => {}}
+        >
+          <LinkCard
+            data-testid="custom-style-card"
+            href="https://example.com"
+            title="Styled card"
+            customCss="border-radius: 22px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.2)"
+          />
+        </BlockFrame>
+        <div>
+          <SectionHeading
+            data-testid="custom-style-heading"
+            title="Plain heading"
+          />
+        </div>
+        <div>
+          <LinkCard
+            data-testid="custom-style-plain"
+            href="https://example.com"
+            title="Plain card"
+          />
+        </div>
+      </SitePage>
+    </CreatorTheme>
   );
 }

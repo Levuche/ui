@@ -1,9 +1,14 @@
 import { expect, test } from '@playwright/test';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { CreatorHeader } from '../src/organisms/profile';
 import { BLOCK_EFFECTS, lookProps, splitLook } from '../src/system/look';
 import {
   MAX_STRIP_REPEATS,
   MIN_MOTION_SECONDS,
   motionSeconds,
+  NO_SCRIPT_MOTION_SECONDS,
+  noScriptTurnSeconds,
   stripRepeats,
   wordRingShape,
 } from '../src/system/motion';
@@ -82,4 +87,32 @@ test('the scrolling text strip is in the registry', () => {
     kind: 'band',
     client: true,
   });
+});
+
+test('with no script, the ring of words turns once and stops', () => {
+  expect(NO_SCRIPT_MOTION_SECONDS).toBeLessThan(5);
+  expect(noScriptTurnSeconds(undefined, 24)).toBe(NO_SCRIPT_MOTION_SECONDS);
+  expect(noScriptTurnSeconds(60, 24)).toBe(NO_SCRIPT_MOTION_SECONDS);
+  expect(noScriptTurnSeconds(1, 24)).toBe(NO_SCRIPT_MOTION_SECONDS);
+  // A published page runs no script: no endless turn, and no button that
+  // would need one.
+  for (const wordRingSpeed of [undefined, 5, 40]) {
+    const html = renderToStaticMarkup(
+      createElement(CreatorHeader, {
+        name: 'Desi Origins',
+        wordRing: 'Chai • Stories • Since 2019',
+        wordRingSpeed,
+      })
+    );
+    expect(html).toContain('data-word-ring');
+    expect(html).toContain('data-turns="once"');
+    expect(html).not.toContain('infinite');
+    expect(html).toMatch(/levuche-turn_var\(--ring-once\)_ease-in-out_1/);
+    expect(html).toContain(`--ring-once:${NO_SCRIPT_MOTION_SECONDS}s`);
+    expect(html).not.toContain('motion_pause');
+    expect(html).not.toContain('motion_play');
+    expect(html).not.toContain('<button');
+    // The words are still read once.
+    expect(html).toContain('Chai • Stories • Since 2019</span>');
+  }
 });

@@ -1,0 +1,491 @@
+import type {
+  CategoryContent,
+  ExampleBlock,
+  ExampleGoal,
+  RecipeId,
+  Social,
+} from './types';
+
+/*
+ * The page layouts the examples use: which sections, in which order, and why
+ * that order works. Each recipe builds an example's sections from its
+ * category's words, with small changes by the brand's place in the list (the
+ * header's layout, the link style, which block gets the accent colour), so
+ * no two pages look alike. Only blocks in the registry (BLOCKS), with
+ * settings the blocks take (exampleIssues checks both).
+ */
+
+export type Recipe = {
+  id: RecipeId;
+  name: string;
+  /** One line on what the layout is for. */
+  summary: string;
+  /** Why it works, two or three lines for a creator. */
+  why: string[];
+  goals: ExampleGoal[];
+  build: (ctx: Ctx) => ExampleBlock[];
+};
+
+export type Ctx = {
+  content: CategoryContent;
+  /** The brand's place in its category, from 0. */
+  index: number;
+  name: string;
+  tagline: string;
+  highlight: string;
+};
+
+const SOCIAL: Record<Social, { href: string; label: string }> = {
+  instagram: { href: 'https://www.instagram.com/example', label: 'Instagram' },
+  youtube: { href: 'https://www.youtube.com/@example', label: 'YouTube' },
+  tiktok: { href: 'https://www.tiktok.com/@example', label: 'TikTok' },
+  spotify: { href: 'https://open.spotify.com/', label: 'Spotify' },
+  soundcloud: { href: 'https://soundcloud.com/example', label: 'SoundCloud' },
+  pinterest: { href: 'https://www.pinterest.com/example', label: 'Pinterest' },
+  twitch: { href: 'https://www.twitch.tv/example', label: 'Twitch' },
+  website: { href: 'https://example.com', label: 'Website' },
+  email: { href: 'mailto:hello@example.com', label: 'Email' },
+};
+
+/** A made-up phone number in a range kept for fiction (NANP 555-01xx). */
+const PHONE = '+1 202 555 0143';
+const VIDEO = 'https://www.youtube.com/watch?v=M7lc1UVf-VE';
+
+const slug = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[’']/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
+/** The item `offset` places after the brand's own, going round the list. */
+function pick<T>(ctx: Ctx, list: readonly T[], offset = 0): T {
+  return list[(ctx.index + offset) % list.length];
+}
+
+/** `count` items starting at the brand's own place, going round the list. */
+function take<T>(ctx: Ctx, list: readonly T[], count: number, offset = 0) {
+  return Array.from(
+    { length: Math.min(count, list.length) },
+    (_, step) => list[(ctx.index + offset + step) % list.length]
+  );
+}
+
+const pic = (ctx: Ctx, offset = 0) =>
+  `/examples/${pick(ctx, ctx.content.pictures, offset)}.jpg`;
+
+const PICTURE_WORDS: Record<string, string> = {
+  food: 'A warm illustration of a dish',
+  fitness: 'An illustration of training gear',
+  music: 'An illustration of a record and sound waves',
+  art: 'An illustration of a frame and a brush',
+  beauty: 'An illustration of make-up and a mirror',
+  coaching: 'An illustration of books and a bright idea',
+  digital: 'An illustration of a phone with cards',
+  writers: 'An illustration of an open book and a microphone',
+  local: 'An illustration of a little shop front',
+  travel: 'An illustration of mountains and the sea',
+};
+const alt = (ctx: Ctx) => PICTURE_WORDS[ctx.content.id] ?? 'An illustration';
+
+/** The page's header: name, tagline and avatar, shaped by the brand. */
+function header(ctx: Ctx, layout: 'stack' | 'row' = 'stack'): ExampleBlock {
+  const i = ctx.index;
+  return {
+    type: 'creator-header',
+    props: {
+      name: ctx.name,
+      tagline: ctx.tagline,
+      highlight: ctx.highlight,
+      ...(i % 3 !== 1
+        ? { avatar: `/examples/${ctx.content.id}-avatar.jpg` }
+        : { initialsFont: 'display' }),
+      avatarShape: (['circle', 'rounded', 'square'] as const)[i % 3],
+      avatarRing: i % 2 === 0,
+      nameSize: i % 4 === 0 ? 'xl' : 'lg',
+      nameWeight: (['bold', 'black', 'semibold', 'bold'] as const)[i % 4],
+      nameColor: i % 5 === 2 ? 'accent' : 'text',
+      layout,
+      verified: i % 3 === 0,
+      ...(i % 4 === 1 ? { badge: pick(ctx, ctx.content.products).title } : {}),
+      tone: 'plain',
+    },
+  };
+}
+
+function socials(ctx: Ctx): ExampleBlock {
+  return {
+    type: 'social-icons',
+    props: {
+      links: ctx.content.socials.map((social) => SOCIAL[social]),
+      iconStyle: (['filled', 'outline', 'chip', 'plain'] as const)[
+        ctx.index % 4
+      ],
+      tone: 'plain',
+    },
+  };
+}
+
+function links(ctx: Ctx, count: number, offset = 0): ExampleBlock {
+  const i = ctx.index;
+  const variant = (['row', 'row', 'icon', 'row', 'chip'] as const)[i % 5];
+  return {
+    type: 'link-list',
+    props: {
+      links: take(ctx, ctx.content.links, count, offset).map((link) => ({
+        label: link.label,
+        href: `https://example.com/${slug(link.label)}`,
+        ...(link.detail && variant === 'row' ? { detail: link.detail } : {}),
+      })),
+      variant,
+      look: 'text',
+      tileStyle: (['filled', 'soft', 'outline', 'filled'] as const)[i % 4],
+      ...(variant === 'chip' ? { tileAlign: 'center' } : {}),
+      tone: 'plain',
+    },
+  };
+}
+
+function featured(ctx: Ctx, offset = 0): ExampleBlock {
+  const product = pick(ctx, ctx.content.products, offset);
+  return {
+    type: 'featured-link',
+    props: {
+      href: `https://example.com/${slug(product.title)}`,
+      title: product.title,
+      detail: product.detail,
+      image: pic(ctx, offset),
+      imageAlt: alt(ctx),
+      ratio: ctx.index % 2 ? 'wide' : 'video',
+    },
+  };
+}
+
+function linkCard(ctx: Ctx, offset = 1): ExampleBlock {
+  const product = pick(ctx, ctx.content.products, offset);
+  return {
+    type: 'link-card',
+    props: {
+      href: `https://example.com/${slug(product.title)}`,
+      title: product.title,
+      detail: product.detail.split('.')[0],
+      look: 'preview',
+      image: pic(ctx, offset + 1),
+      imageAlt: alt(ctx),
+      arrow: true,
+    },
+  };
+}
+
+function booking(ctx: Ctx, accent = false): ExampleBlock {
+  const offer = pick(ctx, ctx.content.bookings);
+  return {
+    type: 'booking-card',
+    props: {
+      title: offer.title,
+      detail: offer.detail,
+      duration: offer.duration,
+      price: offer.price,
+      image: pic(ctx, 2),
+      href: 'https://example.com/book',
+      buttonLabel: offer.price === 'Free' ? 'Book a free slot' : 'Book now',
+      ...(accent ? { tone: 'accent' } : {}),
+    },
+  };
+}
+
+function membership(ctx: Ctx, tone?: 'accent' | 'band'): ExampleBlock {
+  const plan = pick(ctx, ctx.content.memberships);
+  return {
+    type: 'membership-card',
+    props: {
+      title: plan.title,
+      price: plan.price,
+      period: plan.period,
+      perks: plan.perks,
+      href: 'https://example.com/join',
+      buttonLabel: 'Join',
+      featured: true,
+      featuredLabel: 'Most loved',
+      ...(tone ? { tone } : {}),
+    },
+  };
+}
+
+function testimonials(ctx: Ctx, count: number, columns = 1): ExampleBlock {
+  return {
+    type: 'testimonials',
+    props: {
+      items: take(ctx, ctx.content.testimonials, count).map((item) => ({
+        ...item,
+        rating: 5,
+      })),
+      columns,
+      cardTone: ctx.index % 2 ? 'outline' : 'filled',
+    },
+  };
+}
+
+function faqs(ctx: Ctx, count = 3): ExampleBlock {
+  return {
+    type: 'faq-list',
+    props: {
+      // The first question starts open.
+      items: take(ctx, ctx.content.faqs, count).map((item, i) =>
+        i === 0 ? { ...item, open: true } : item
+      ),
+      exclusive: true,
+    },
+  };
+}
+
+function quote(ctx: Ctx): ExampleBlock {
+  return {
+    type: 'quote-block',
+    props: { ...pick(ctx, ctx.content.quotes), tone: 'muted' },
+  };
+}
+
+function about(ctx: Ctx): ExampleBlock {
+  return { type: 'text-block', props: { text: pick(ctx, ctx.content.about) } };
+}
+
+function heading(ctx: Ctx, offset = 0): ExampleBlock {
+  const title = pick(ctx, ctx.content.headings, offset);
+  return {
+    type: 'section-heading',
+    props: {
+      ...title,
+      titleCase: ctx.index % 3 === 0 ? 'upper' : 'normal',
+      tone: 'plain',
+    },
+  };
+}
+
+function video(ctx: Ctx): ExampleBlock {
+  return {
+    type: 'youtube-video',
+    props: {
+      video: VIDEO,
+      title: pick(ctx, ctx.content.videos),
+      poster: pic(ctx, 1),
+    },
+  };
+}
+
+function grid(ctx: Ctx, count: 4 | 6, columns: 2 | 3): ExampleBlock {
+  const pictures = Array.from({ length: count }, (_, step) => ({
+    src: `/examples/${ctx.content.pictures[(ctx.index + step) % ctx.content.pictures.length]}.jpg`,
+    alt: alt(ctx),
+  }));
+  return {
+    type: 'image-grid',
+    props: { images: pictures, columns, ratio: 'square' },
+  };
+}
+
+function picture(ctx: Ctx): ExampleBlock {
+  return {
+    type: 'site-image',
+    props: {
+      src: pic(ctx, 3),
+      alt: alt(ctx),
+      caption: pick(ctx, ctx.content.headings, 1).detail,
+      captionStyle: (['below', 'bar', 'chip'] as const)[ctx.index % 3],
+      ratio: 'video',
+    },
+  };
+}
+
+function message(ctx: Ctx): ExampleBlock {
+  const email = ctx.index % 3 === 2;
+  return {
+    type: 'message-card',
+    props: {
+      channel: email ? 'email' : 'whatsapp',
+      to: email ? 'hello@example.com' : PHONE,
+      name: ctx.name,
+      detail: ctx.content.message,
+      message: `Hi ${ctx.name}, I have a question about`,
+      showTarget: false,
+    },
+  };
+}
+
+function map(ctx: Ctx): ExampleBlock | null {
+  const place = ctx.content.place;
+  if (!place) return null;
+  return {
+    type: 'map-card',
+    props: {
+      ...place,
+      image: pic(ctx, 2),
+      hours: [
+        { days: 'Mon to Fri', time: '8 am to 6 pm' },
+        { days: 'Sat and Sun', time: '9 am to 4 pm' },
+      ],
+    },
+  };
+}
+
+const present = (blocks: (ExampleBlock | null)[]) =>
+  blocks.filter((block): block is ExampleBlock => block !== null);
+
+export const RECIPES: Record<RecipeId, Recipe> = {
+  hub: {
+    id: 'hub',
+    name: 'Link hub',
+    summary: 'Every place you post, with your newest thing on top.',
+    why: [
+      'The newest thing sits right under your name, where every visitor looks first.',
+      'One tidy list sends people anywhere else, so nothing gets lost.',
+      'Social icons keep your accounts one tap away without taking up room.',
+    ],
+    goals: ['links', 'grow'],
+    build: (ctx) => [
+      header(ctx),
+      socials(ctx),
+      featured(ctx),
+      links(ctx, 5),
+      quote(ctx),
+    ],
+  },
+  shop: {
+    id: 'shop',
+    name: 'Shop front',
+    summary: 'One clear offer, the proof, and answers before they ask.',
+    why: [
+      'One offer at the top with a picture makes the next step obvious.',
+      'Buyers’ words right under it answer “is it worth it?”.',
+      'A short FAQ clears the last doubts before they leave.',
+    ],
+    goals: ['sell', 'trust'],
+    build: (ctx) => [
+      header(ctx, ctx.index % 2 ? 'row' : 'stack'),
+      featured(ctx),
+      linkCard(ctx),
+      testimonials(ctx, 2, ctx.index % 2 ? 1 : 2),
+      membership(ctx, ctx.index % 3 === 0 ? 'accent' : undefined),
+      faqs(ctx),
+      socials(ctx),
+    ],
+  },
+  book: {
+    id: 'book',
+    name: 'Book me',
+    summary: 'Get booked: what you offer, what it costs, and a time.',
+    why: [
+      'The booking card says what, how long and how much in one glance.',
+      'Reviews next to it make saying yes feel safe.',
+      'A message button catches people who want to ask first.',
+    ],
+    goals: ['sell', 'reach'],
+    build: (ctx) => [
+      header(ctx, 'row'),
+      booking(ctx, ctx.index % 2 === 0),
+      testimonials(ctx, 3, 1),
+      about(ctx),
+      message(ctx),
+      faqs(ctx, 3),
+    ],
+  },
+  portfolio: {
+    id: 'portfolio',
+    name: 'Portfolio',
+    summary: 'Your best work, big, with a way to hire you.',
+    why: [
+      'A grid of pictures shows your style before anyone reads a word.',
+      'A few lines about you turn admirers into clients.',
+      'One link to your shop or bookings is the clear next step.',
+    ],
+    goals: ['show', 'sell'],
+    build: (ctx) => [
+      header(ctx),
+      socials(ctx),
+      grid(ctx, 6, 3),
+      heading(ctx, 1),
+      about(ctx),
+      linkCard(ctx, 0),
+      quote(ctx),
+    ],
+  },
+  video: {
+    id: 'video',
+    name: 'Video first',
+    summary: 'Your newest video up top, everything else below.',
+    why: [
+      'A video right under your name keeps the fans who came from it watching.',
+      'Pictures and links underneath catch them once the video ends.',
+      'Social icons send them to follow you where you post most.',
+    ],
+    goals: ['grow', 'show'],
+    build: (ctx) => [
+      header(ctx),
+      socials(ctx),
+      video(ctx),
+      links(ctx, 4, 2),
+      grid(ctx, 4, 2),
+      featured(ctx, 1),
+    ],
+  },
+  story: {
+    id: 'story',
+    name: 'Story',
+    summary: 'Who you are and why, then where to go next.',
+    why: [
+      'A short story makes visitors feel they know you.',
+      'A quote adds a human voice between the sections.',
+      'Links at the end give a next step for every kind of visitor.',
+    ],
+    goals: ['trust', 'links'],
+    build: (ctx) => [
+      header(ctx),
+      picture(ctx),
+      about(ctx),
+      quote(ctx),
+      links(ctx, 4, 1),
+      message(ctx),
+    ],
+  },
+  club: {
+    id: 'club',
+    name: 'Members club',
+    summary: 'A monthly membership, made easy to join.',
+    why: [
+      'The membership card lists every perk and the price up front.',
+      'Members’ words show what joining feels like.',
+      'The FAQ answers the big one: can I cancel?',
+    ],
+    goals: ['sell', 'grow'],
+    build: (ctx) => [
+      header(ctx),
+      heading(ctx, 0),
+      membership(ctx, ctx.index % 2 ? 'band' : 'accent'),
+      testimonials(ctx, 2, 2),
+      faqs(ctx, 3),
+      socials(ctx),
+    ],
+  },
+  local: {
+    id: 'local',
+    name: 'Local spot',
+    summary: 'Hours, a map, bookings and a message button.',
+    why: [
+      'The map with opening hours answers “are they open?” at once.',
+      'Booking and messaging sit side by side for planners and askers.',
+      'Pictures of the place make people want to come in.',
+    ],
+    goals: ['reach', 'sell'],
+    build: (ctx) =>
+      present([
+        header(ctx, 'row'),
+        map(ctx),
+        booking(ctx),
+        grid(ctx, 4, 2),
+        message(ctx),
+        faqs(ctx, 2),
+      ]),
+  },
+};
+
+export const RECIPE_LIST = Object.values(RECIPES);

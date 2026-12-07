@@ -12,10 +12,12 @@ import { Block, type BlockRootProps } from '../atoms/block';
 import {
   SiteButton,
   SiteLinkButton,
+  siteButtonClasses,
   type SiteButtonVariant,
 } from '../atoms/button';
 import { LockIcon } from '../atoms/icons';
 import { SiteDialog } from '../molecules/dialog';
+import { NO_MARKER } from '../molecules/dialog-button';
 import { Field } from '../molecules/field';
 import { FormNotice } from '../molecules/form-notice';
 import { editable } from '../system/edit';
@@ -25,6 +27,7 @@ import type { FormStatus } from '../system/state';
 import { WORDS_EN } from '../system/words/en';
 import { usePageWords } from '../system/page-words';
 import { filled } from '../system/filled';
+import { useHydrated } from '../system/locale';
 
 /**
  * What stands before the link: a `code` the visitor types, an `age` they
@@ -85,12 +88,23 @@ const remember = (key: string) => {
  *   The address isn't in the page until the code is right.
  * - `age` and `warning`: `href` is in the page; the answer is remembered
  *   until the tab is closed, so the visitor isn't asked twice.
+ *
+ * A dialog needs a script. Until the page runs one, as on a live creator
+ * page, the button is the summary of a `<details>` and the question, the
+ * warning or the code box opens under it, in the page (ui#149). An age
+ * check and a warning then go on through a plain link. A code is posted to
+ * `unlockAction`, an address on the app's own site: the app checks it and
+ * sends the visitor on to the link, or back with `unlockFailed`. With no
+ * `unlockAction` a code can't be checked there, and the button stays the
+ * one that needs a script.
  */
 export function LockedLink({
   label,
   mode,
   href,
   unlock,
+  unlockAction,
+  unlockFailed = false,
   minAge = 18,
   message,
   labels,
@@ -110,6 +124,13 @@ export function LockedLink({
     href?: string;
     /** For `code`: the server's check. */
     unlock?: UnlockLink;
+    /**
+     * For `code` on a page with no script: where the code is posted, on the
+     * app's own site (as "?unlock=b1"). The app checks it there.
+     */
+    unlockAction?: string;
+    /** The posted code was wrong: the box is open, with the words for it. */
+    unlockFailed?: boolean;
     minAge?: number;
     /** For `warning`: what the visitor should know first. */
     message?: ReactNode;
@@ -137,6 +158,7 @@ export function LockedLink({
   const [status, setStatus] = useState<FormStatus>('idle');
   const [opened, setOpened] = useState<string | null>(null);
   const preview = usePreviewMode();
+  const hydrated = useHydrated();
 
   // Asked already in this tab? Read after hydration, so server and browser agree.
   const askedBefore = useSyncExternalStore(
@@ -204,6 +226,89 @@ export function LockedLink({
       setStatus('error');
     }
   };
+
+  // No script yet (a live page never has one): open in the page, not in a
+  // dialog, when what's inside can work there.
+  if (!hydrated && (mode === 'code' ? unlockAction : target)) {
+    return (
+      <Block name="locked-link" data-lock={mode} {...root}>
+        <details
+          data-opens="in-place"
+          open={(mode === 'code' && unlockFailed) || undefined}
+          className="flex flex-col"
+        >
+          <summary
+            data-action="lock_open"
+            className={siteButtonClasses({
+              variant: buttonVariant,
+              fullWidth: true,
+              className: NO_MARKER,
+            })}
+          >
+            <LockIcon size={18} />
+            {buttonWords}
+          </summary>
+          <div className="flex flex-col gap-3 pt-3">
+            {mode === 'code' ? (
+              <form
+                method="post"
+                action={unlockAction}
+                data-action="lock_unlock"
+                className="flex flex-col gap-3"
+              >
+                <Field
+                  label={word('code')}
+                  name="code"
+                  autoComplete="off"
+                  required
+                />
+                <SiteButton
+                  type="submit"
+                  variant={buttonVariant}
+                  action="lock_unlock"
+                  fullWidth
+                >
+                  {word('unlock')}
+                </SiteButton>
+                <FormNotice
+                  status={unlockFailed ? 'error' : 'idle'}
+                  error={word('wrongCode')}
+                />
+              </form>
+            ) : (
+              <>
+                <p className="m-0 font-bold">
+                  {mode === 'age'
+                    ? word('ageQuestion', fill(words.ageQuestion, minAge))
+                    : word('warningTitle')}
+                </p>
+                {mode === 'warning' && filled(message) ? (
+                  <div
+                    {...editable('message', 'longText')}
+                    className="text-site-text-2 whitespace-pre-line"
+                  >
+                    {message}
+                  </div>
+                ) : null}
+                {target ? (
+                  <SiteLinkButton
+                    href={target}
+                    {...link}
+                    {...hrefMarks}
+                    variant={buttonVariant}
+                    action="lock_continue"
+                    fullWidth
+                  >
+                    {mode === 'age' ? word('ageYes') : word('continue')}
+                  </SiteLinkButton>
+                ) : null}
+              </>
+            )}
+          </div>
+        </details>
+      </Block>
+    );
+  }
 
   return (
     <Block name="locked-link" data-lock={mode} {...root}>
@@ -314,7 +419,7 @@ export function LockedLink({
             {filled(message) ? (
               <div
                 {...editable('message', 'longText')}
-                className="text-site-text-2"
+                className="text-site-text-2 whitespace-pre-line"
               >
                 {message}
               </div>

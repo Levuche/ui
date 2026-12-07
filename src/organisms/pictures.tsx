@@ -7,6 +7,8 @@ import type { MotionToggleLabels } from '../molecules/motion-toggle';
 import type { HeadingTag } from '../molecules/item-head';
 import { Thumb, type ThumbRatio } from '../atoms/thumb';
 import { TileCaption, UNDER_CAPTION } from '../molecules/tile-caption';
+import { CardActions } from '../molecules/card-actions';
+import type { CardAction } from '../system/card-actions';
 import { isOverCaption, type CaptionStyle } from '../system/gallery';
 import { cn } from '../system/cn';
 import { editable, editPath } from '../system/edit';
@@ -24,33 +26,51 @@ import { filled } from '../system/filled';
 export function SiteImage({
   src,
   alt,
+  decorative = false,
   caption,
   captionStyle = 'below',
   href,
   ratio = 'auto',
   fit = 'cover',
+  actions,
   newTab,
   sponsored,
   nofollow,
+  opens,
   ...root
 }: BlockRootProps &
   LinkBehavior & {
     src: ImageSrc | null | undefined;
-    /** What the picture shows; it also names the link. Empty if decorative. */
-    alt: string;
+    /** What the picture shows; it also names the link. */
+    alt?: string;
+    /**
+     * Only decoration: drawn with an empty description, so a screen reader
+     * passes over it. Not for a linked picture, which names its link.
+     */
+    decorative?: boolean;
     caption?: ReactNode;
     /** Where the caption sits: under the picture, or over it. */
     captionStyle?: CaptionStyle;
     href?: string;
     ratio?: ThumbRatio;
     fit?: 'cover' | 'contain';
+    /** Up to two buttons under the picture (see card-actions.ts). */
+    actions?: CardAction[];
   }) {
   // A caption over the picture shares its grid cell (see TileCaption).
   const over = Boolean(caption) && isOverCaption(captionStyle);
+  // A linked picture names its link, so it's never only decoration.
+  const description = decorative && !href ? '' : (alt?.trim() ?? '');
+  // A link whose picture has no description is named by its caption, or
+  // else by the site it goes to, so it's never read as nothing.
+  const linkName =
+    href && !description
+      ? (typeof caption === 'string' && caption.trim()) || hostOf(href)
+      : undefined;
   const picture = (
     <Thumb
       src={src}
-      alt={alt}
+      alt={description}
       ratio={ratio}
       fit={fit}
       className={cn('w-full', over && !href && UNDER_CAPTION)}
@@ -71,7 +91,9 @@ export function SiteImage({
           newTab={newTab}
           sponsored={sponsored}
           nofollow={nofollow}
+          opens={opens}
           action="image_click"
+          aria-label={linkName || undefined}
           className={cn('block', over && UNDER_CAPTION)}
           {...editable('href', 'link')}
         >
@@ -85,8 +107,20 @@ export function SiteImage({
           {caption}
         </TileCaption>
       ) : null}
+      {/* Under the picture and its caption, in a row of their own. */}
+      <CardActions actions={actions} />
     </Block>
   );
+}
+
+/** The site a link goes to, as "example.com", or the link itself. */
+function hostOf(href: string): string {
+  try {
+    return new URL(href).hostname.replace(/^www\./, '') || href;
+  } catch {
+    // A path on this site, as "/about".
+    return href;
+  }
 }
 
 /** A brand's logo, for LogoStrip. */
@@ -178,6 +212,7 @@ export function LogoStrip({
             newTab={logo.newTab}
             sponsored={logo.sponsored}
             nofollow={logo.nofollow}
+            opens={logo.opens}
             action="logo_click"
             className="flex items-center"
             {...editable(editPath(path, 'href'), 'link')}

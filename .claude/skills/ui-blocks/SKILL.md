@@ -1,6 +1,6 @@
 ---
 name: ui-blocks
-description: Building or changing a creator block in @levuche/ui - atomic layers, the registry and settings model, settings-check, the 17 rules every block follows (Block root, tokens, words in six languages, SiteLink, headings, motion, live regions, privacy, accessibility, tracking, selling, forms, edit marks, bad input), look props and size presets, the edit-in-place contract (PreviewMode, EditMode, BlockFrame), stories and tests, and releasing ui. Use before adding or changing any block, molecule, atom, setting, token in ui, or Storybook story.
+description: Building or changing a creator block in @levuche/ui - atomic layers, the registry and settings model, settings-check, the 19 rules every block follows (Block root, tokens, words in six languages, SiteLink, headings, motion, live regions, privacy, accessibility, tracking, selling, forms, edit marks, bad input), look props and size presets, the edit-in-place contract (PreviewMode, EditMode, BlockFrame), stories and tests, and releasing ui. Use before adding or changing any block, molecule, atom, setting, token in ui, or Storybook story.
 ---
 
 # ui blocks
@@ -26,10 +26,45 @@ up"). Public API `src/index.ts`; `src/tokens.css`; gallery `gallery/` (e2e),
   choice, number, colour, dateTime, picture, list, group, words, product.
   Flags `required`, `slow`, `main` (≤1 link per block), `forApp`, `icon`.
   `LOOK_SETTINGS` are shared by every block.
+- Editor hints (ui#133, app#173), for people's editors only: `panel`
+  (content, style, more), `when` (`{ field, is }` or `{ field, filled:
+true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
+  menu, slider, chips) and `optionIcons`. `settingsToJsonSchema` never
+  writes them (`e2e/json-schema.spec.ts` compares every block's schema
+  with them stripped), and settings-check fails on a `when` naming a
+  missing sibling or a value it can't take. A `when` can't go in a list
+  that's spread into blocks with different field names (as
+  `LINK_BEHAVIOR_SETTINGS`): put it on the block. In a type check over a
+  union, `F[number]` in a conditional's true branch narrows to the member
+  being checked: pass the siblings as a separate type parameter.
 - `src/settings-check.ts` (runs in `npm run typecheck`) fails when a prop is
   missing from settings/appOnly, a field type doesn't fit, or choice options
   differ from the prop's union. Read the `never` message: it names
   `Block.prop` and why.
+- `settingsToJsonSchema(fields, { notes, words })` is what an agent is told
+  a block takes: plain keywords only (no `$ref`, `oneOf`,
+  `patternProperties`), `additionalProperties: false`, `forApp` left out.
+  Pass `words` (`{ EMBED_LABELS, ... }`) or a `words` field is an object of
+  free keys, which strict tool modes refuse. A new setting type needs a
+  case in `src/system/json-schema.ts`; `e2e/json-schema.spec.ts` checks
+  every block's samples fit.
+- Component links (`src/system/component-link.ts`): the public gallery on
+  levuche.com writes `<origin>/components/<id>?settings=<base64url JSON>`
+  with `componentLink`, and the app's paste-a-link reads it with
+  `readComponentLink(text, origins)`. Reading drops settings the block
+  lacks, values that don't fit and every picture (even inside list items),
+  so a pasted link never brings a stranger's picture. Keep the address
+  shape stable: links people already copied must keep working.
+- Example pages (`src/system/examples/`): 200 made-up pages (`EXAMPLES`)
+  built from 8 layouts (`layouts.ts`) and 20 themes (`themes.ts`) with each
+  category's words (`content-a.ts`, `content-b.ts`). levuche.com draws them;
+  the app starts a page from one with `exampleTheme` and `exampleStarter`,
+  which keeps only design settings (choice, toggle, number, colour), empties
+  lists, blanks required words and drops `verified`, `lat` and `lng`. A
+  brand's slug is its address on levuche.com, so never rename a brand or
+  reorder a category's list. Changing a block's settings can break an
+  example: the Pages/Example pages story runs `exampleIssues` on all 200,
+  `contrastIssues` on every theme and checks starters keep no made-up words.
 
 ## The rules every block follows
 
@@ -47,6 +82,15 @@ up"). Public API `src/index.ts`; `src/tokens.css`; gallery `gallery/` (e2e),
    `### `) are read only with `{ headings: true }`, which only `PolicyPage`
    uses, so `##` typed in a bio stays as typed. A policy's date is read in
    UTC (`policyDate`) so the server and the browser draw the same day.
+   Short text that takes "Words to set apart" (the profile tagline) is
+   drawn with `HighlightedText` (`system/highlight.ts`): `**bold**` and
+   `*italic*` are read, links are not, and the words match the text's plain
+   words, with or without marks. Text with no marks draws as the plain
+   string, so pages stay the same. Headings and card titles (C15) use
+   `TitleWords` instead, which reads marks only once `highlight` is set
+   (see "Highlighted words" below).
+   `plainWords` gives the same text without marks for anything that can't
+   draw them (a shared link's description).
 5. `'use client'` only for state or effects. Client blocks that load
    another site, open a pop-up or play check `usePreviewMode()` and don't.
 6. Titles are headings: `h3` by default, `headingAs` in `appOnly`; nested
@@ -58,7 +102,14 @@ up"). Public API `src/index.ts`; `src/tokens.css`; gallery `gallery/` (e2e),
 9. Privacy note per entry (`LOADS_NOTHING`, `SERVER_FETCHED`,
    `SENDS_ON_SUBMIT`, or services + cookies + reason). Anything loading
    another site lists the service and takes `consent`; players load only on
-   press.
+   press. A player's button must work with no script (a live levuche.page
+   runs none): give `PlayFrame` an `href` to the thing at the other site,
+   and `hrefEdit` (as `'url'`) when that address is the creator's own
+   setting, or the edit-in-place test finds the link unmarked. A host that
+   is only ever a link (like `www.youtube.com/watch`) goes in
+   `LINK_ONLY_HOSTS` in `e2e/privacy.spec.ts`; a setting that shows only
+   once the page runs (a consent cover's `consentLabels`) goes in
+   `BROWSER_ONLY` with the story that tests it.
 10. Accessibility note per entry, matching behaviour.
 11. Blocks never fetch: live data comes in as `LiveProps` from the app.
 12. A blank field takes no space (owner, 30 Nov 2026). Show an optional
@@ -74,7 +125,24 @@ up"). Public API `src/index.ts`; `src/tokens.css`; gallery `gallery/` (e2e),
     an editor and never stretch a block on the page.
 13. Tracking: `data-action` on presses that matter (on the **form** for a
     submit), names `^[a-z][a-z0-9_]{0,39}$`, no personal data.
-14. Selling: `sell` data only, no SDK, Stripe or keys in ui.
+14. Selling: `sell` is an `ItemSell` only (`CREATOR_SELLS`, product
+    settings `sells: ['item']`); plans and credit packs are Levuche's own
+    and refused (`cleanItemSell`). No SDK, Stripe or keys in ui. The press
+    is `SellButton`/`BuyLink`: a plain `<a>` to `buyHref` (a same-site
+    path from the app, `appOnly`), never a button, never `data-sell` on
+    the page. Closed states (`sold_out`, `unavailable`,
+    `not_taking_orders`, or no `buyHref`) are words, not a link. Price
+    settings beside a product get `fromProduct: '<product field>'` and the
+    block passes `locked` to `Price`, so edit mode marks them as the
+    product (`setting`), not text. No fee or price is worked out in ui:
+    `SaleSplit` shows kit's `feeSplit` output. The one sum ui does is the
+    saving beside an old price: `src/system/saving.ts` (`savingLine`,
+    `priceSaving`, `percentSaving`). A block showing an old price passes
+    `saveLabel` to `Price` and never words the saving itself. The label is
+    a template (`{amount}`, `{percent}`); left out it's the page's
+    "Save {amount}", and words with neither show as written, so labels
+    already saved keep their look (B3, 5 Dec 2026: an agent read the old
+    help as "Save" being added and sent `$132`).
 15. Forms: `status` idle/sending/sent/error, disabled button with spinner
     while sending, result announced.
 16. Mark every creator-set visible part with `editable(path, kind)`.
@@ -84,18 +152,417 @@ up"). Public API `src/index.ts`; `src/tokens.css`; gallery `gallery/` (e2e),
     `stories/<Block>.stories.tsx` with a play function and the sample page,
     `e2e/blocks.spec.ts`, its labels group in `e2e/words.spec.ts`, README
     "What's in it", CHANGELOG under Unreleased.
+19. Finish the trail (owner, 7 Dec 2026: nobody should have to ask). The
+    shared skill `levuche-new-section` lists what a section, component or
+    setting needs after this repo: the ui release, the app's editor list,
+    names, no-script check, agent catalog and help guide, levuche.com's
+    gallery, guide entry, component doc and share picture, and the live
+    check. Do this repo's steps in the same pull request and list the rest
+    in it with their issues. `e2e/block-checklist.spec.ts` fails for a
+    block with no story or no README mention; the PR template has a line
+    for the whole list.
+
+Highlighted words (C15, 6 Dec 2026): the tagline's `highlight` ("Words to
+set apart") as one shared block setting, `HIGHLIGHT_SETTING`, spread after
+`title` in section-heading and the cards (action, featured link, link,
+booking, membership, course, event, lead magnet, newsletter, collection,
+form and contact form), and `TEXT_HIGHLIGHT_SETTING` after text-block's
+`text`. A title is drawn with `<TitleWords text={title} highlight={highlight} />`
+inside its edit-marked element: with no `highlight` it's the string as
+typed (marks not read, so a title with `*` keeps its HTML byte for byte);
+with one it's `HighlightedText` with `text-inherit`, so the words keep the
+title's colour (light ink on an accent card, a heading's `titleColor`). A
+text block passes `highlight` to `RichText`, which runs
+`markRichBlocks`: the first line (paragraph line, list item, heading) whose
+plain words hold them gets a `mark` node, wholly-inside siblings grouped in
+one mark, a partly-inside bold or link opened rather than cut. Words split
+over two lines set nothing apart. Samples: `NAMED.highlight` is `Sample`
+(in every "Sample title 1"); creator-header and text-block have their own in
+`BLOCK_SAMPLES`. edit.spec's `NOT_IN_PLACE` lists every block's
+`highlight`, typed with its title. To give another section it, spread the
+setting after its title, take `highlight?: string`, draw the title with
+`TitleWords` and add its id to the list in `e2e/highlight.spec.ts`. Story
+`System/Highlighted words`.
+
+Icons and markers (C16, 6 Dec 2026, `src/system/link-marker.ts`): a link's
+far end is `LINK_MARKER_SETTING` (`marker`: arrow, external ↗, auto = ↗ for
+an http(s) address else the arrow, none), resolved by `linkMarker(marker,
+href, fallback)` where `fallback` is what the block drew before (link card:
+its `arrow` toggle; list rows and featured link: nothing). Rows pass the
+result as LinkTile `trailing` (`'arrow' | 'external'`), drawn by
+`LinkMarkerView`: the arrow keeps its old markup byte for byte; ↗ carries
+`data-link-marker="external"` and sr-only words from the `linkMarker` words
+group ("(another site)"), so it isn't told by its look alone. A list row's
+own `trailing` (a price, "arrow", "external") wins over the list's
+`marker`. Icon tiles: `ICON_COLOUR_SETTING` (`iconColor`) on link-list and
+its items, the card media group's `color` (icon type), and creator-header
+`verifiedColor`, all painted by `iconTileStyle` / `verifiedTickStyle`
+(`surfacePaint` with `needed: CONTROL_CONTRAST`, since an icon holds no
+words; the tick stays white from 2.5:1). An unsafe or blank colour gives no
+style, so the tile draws as before. List items also take `emoji`, drawn in
+the row's icon tile over the app's `icon` (the app gives every row one from
+its address) when there's no picture.
+Story `System/Link markers`; tests `e2e/link-marker.spec.ts`.
+
+Page states (C14, 6 Dec 2026, `src/system/page-state.ts`): a look setting
+`showWhen` `{ state, show: after|before }`, like `overlay`: the block only
+writes `data-show-when` and the page drawer leaves it out
+(`shownBlocks(blocks, states)`). Triggers are plain same-site links
+(`?state=name` on, `?state=-name` off, `stateLink`), so no new link setting,
+and a form's `setsState` (SERVER_ONLY in every-setting.spec.ts, as `next`).
+State names are ASCII only (`stateName`), because the app keeps them in a
+cookie (`STATE_COOKIE`, dot-joined, `MAX_PAGE_STATES`) and in its cache key;
+`pageStates(blocks)` lists the ones a page uses so the app ignores the rest.
+Tests: e2e/page-state.spec.ts; story System/Page states.
 
 ## Look and size
 
 Look props write data attributes: `data-block-size` sm/md/lg (pad, gap,
 title, text), `data-radius`, `data-tone` (surface, muted, inset, accent,
-band, notice, outline, plain), `data-hover`, `data-cards` on the page.
+band, notice, outline, plain), `data-hover`, `data-cards`, `data-entrance`
+on the page. The page entrance (C12, `SiteTheme.entrance`) animates the
+children of `SitePage` (`data-site-page`) and `SiteGrid`'s
+`[data-grid-block]`, fill `backwards` only (a fill that stays on `translate`
+would hold fixed and sticky parts and make a stacking context), skipping a
+section that has its own `data-motion` or is a `data-effect` block itself.
+Stagger is `:nth-child` delays up to the ninth; keep the whole under 1.5s.
+`CreatorFooter` (C13) keeps its old one-row markup byte for byte unless it
+has `menu`, `copyright` or `credits` (`hasFooterContent` after
+`cleanFooter`); only then is it a column laid out by the look's `align`. It
+has no `align` prop of its own: BlockLook already owns `align`, and a prop of
+the same name narrows it to nothing (settings-check fails). The site-wide
+layout is `FooterContent.layout` (`FOOTER_LAYOUT_SETTING`), which the app
+turns into `align="center"`.
 Controls `min-h-control` 44/48, `-md` 48/52, `-lg` 52/56 (same names as
 kit; change both). `src/system/cn.ts` must know every custom utility.
 Theme: `SiteTheme`, `isSafeColor`, `contrastIssues`, `fixContrast`; looks
 `SITE_LOOKS`; languages en, hi, es, de, fr, pt; RTL via logical start/end.
+
+Light, dark or the device (`SiteTheme.scheme`, `SITE_SCHEMES`): `auto`
+draws `data-site="auto"`; `colors` are the light version's and `darkColors`
+the dark's. `siteThemeStyle` writes them as `--site-light-*` and
+`--site-dark-*` (never `--site-*`, which inline would beat the media query),
+and tokens.css picks one under `prefers-color-scheme`, falling back to the
+scheme's own colours (e2e/contrast.spec.ts keeps those in step). Never
+style a block on `[data-site='dark']`: an auto page in dark is
+`data-site="auto"`; read the `--site-*` variables instead. `schemeTheme(theme,
+'light' | 'dark')` gives one version; `CreatorTheme scheme="dark"` on an auto
+theme draws that version alone (an editor's preview). Every check
+(`contrastIssues`, `backgroundIssues`, `pageBackgroundIssues`,
+`nameColorIssue`) looks at both versions and marks dark ones `inDark` and
+"in dark mode"; `fixContrast` fixes each version's colours, the background
+fixes go light then dark. Each look has `versions: { light, dark }`, and
+`lookTheme(name, scheme)` builds it in any scheme; e2e/looks.spec.ts checks
+every version passes. Index `SCHEME_COLORS` with `scheme === 'dark' ?
+'dark' : 'light'`, never `scheme` itself. The gallery's `panel-auto` and
+e2e/scheme.spec.ts check the switch in a real browser
+(`page.emulateMedia({ colorScheme })`); there's no browser locally. The
+gallery's built CSS writes `#ffffff` as `#fff`, so a browser test reads a
+token from tokens.css as the colour drawn (`backgroundColor`), not as text.
 Grid: `SiteGrid` 10 columns, tablet ≥42rem, desktop ≥56rem measured on the
 page.
+
+Page background (`SiteTheme.background`, `src/system/background.ts`): a
+`glow` (corner, accent/band/link, strength ≤40) or any block background,
+drawn on the `data-site` element by `data-page-background` /
+`data-page-pattern` and `--page-*` variables, never `--block-*`, so blocks
+inside don't inherit it. Plain blocks show it; cards keep their fill. A
+picture is `background-attachment: fixed` except on touch. Check words on
+it with `pageBackgroundIssues` / `fixPageBackground` (plain-tone text, as
+`backgroundIssues`; a glow at its strongest point). Stories:
+`System/Page backgrounds`. A gradient's `strength` (10–100, 100 if left
+out, so `cleanBackground` always returns it) mixes each stop into the fill
+(`--block-fill`, or `--site-bg` for the page) with `color-mix`; the checks
+mix the same way and suggest the strongest one that reads, so
+`fixBackground` / `fixPageBackground` soften a gradient through the accent
+rather than leave it unreadable.
+
+Layered backgrounds (C10, 6 Dec 2026): `{ type: 'layers', layers }` is one
+more kind of `BlockBackground`, so the page (`SiteTheme.background`) and any
+section take it. `layersCss` in background.ts builds whole CSS lists
+(`--block-layers`, `-size`, `-position`, `-repeat`; the page adds
+`-attachment`) from theme vars, isSafeColor colours, numbers and
+`cssImageUrl`; tokens.css only reads them on `[data-background='layers']` /
+`[data-page-background='layers']`. Stars can't be a background layer (they
+need a mask), so a stars layer sets `data-pattern='stars'` /
+`data-page-pattern='stars'` and the stars rules draw it in `::before`, over
+the other layers: keep at most one. A glow's start or end corner is
+`var(--layer-start|end)`, swapped under `:dir(rtl)`. A page picture layer's
+attachment is `var(--page-picture-attach)`, fixed except on touch. Setting
+field names are shared across layer kinds (one `strength` for glow and
+gradient, help says each range; one `color` for glow and pattern) because a
+list item's names must be unique. The contrast check walks layers back to
+front keeping every colour they can make (each glow or pattern doubles the
+set), and the fix scales every layer by the same twentieth step. Story
+`System/Layered backgrounds`, tests e2e/layers.spec.ts.
+
+Typography (C11, 6 Dec 2026, `src/system/typography.ts`): `SiteTheme`
+takes `headingFont`, `textSize` and `fonts`; `BlockLook` takes
+`headingFont`. Headings get `font-family: var(--site-heading-font,
+inherit)` on `[data-site] :is(h1…h6)` in `@layer base`, so a theme without
+it inherits as before and a font class on a heading still wins. Only real
+headings: a link card's title is a `span` and keeps the page font. A block
+with only its own `font` writes `--site-heading-font` with that font too,
+or the page's heading font would beat it. Text size is `data-text-size` on
+the theme root: it sets `--site-title-scale` / `--site-text-scale` (the
+`--block-title` / `--block-text` presets multiply by them, `1` by default)
+and Tailwind's `--text-*` variables, which its `text-sm` and the rest read;
+an arbitrary `text-[13px]` doesn't scale. Compact leaves `xs` and `sm`
+alone. Uploaded fonts are `@font-face` rules `<CreatorTheme>` writes in a
+`<style data-site-fonts="">` (only when there are faces), built only from
+`cleanFontFaces` output: family `isSafeFontFamily`, src a plain https
+address or `/path` with a font ending (or a `format`), no query. The app
+serves the files and sets `font-src`. `SITE_FONTS` are device font stacks
+(modernfontstacks.com); its first five match the looks' strings, so keep
+them in step. Story `System/Typography`, tests e2e/typography.spec.ts and
+the gallery's "type" group.
+
+Sizing (C18, 6 Dec 2026, `src/system/sizing.ts`): `SiteTheme` takes
+`width`, `sectionGap`, `radius` and `buttonRadius`, each a number of px
+(`SiteSizing`), cleaned by `cleanSizing` (out of range brought to the
+nearest end, non-numbers dropped). `radius`/`buttonRadius` write
+`--site-radius`/`--site-button-radius` after the shapes, so they win; a
+block's own `radius` look still wins over both. Width and gap are written
+in rem (`pxToRem`, 16 px to the rem) as `--site-page-width` /
+`--site-section-gap`, and only turned on by `data-page-width` /
+`data-section-gap` on the theme root, so a theme without them writes no new
+byte. tokens.css then sets `--levuche-site` and `--levuche-site-wide` to the
+width (Tailwind's `max-w-site` reads the variable, not a value), and
+replaces `SitePage`'s gap and `SiteGrid`'s `gap-x-4` / `mb-4` / `-mb-4`
+(the inner grid is `data-site-grid`) unlayered, so they beat the gap
+classes. `SiteGrid`'s width is `max-w-[var(--site-page-width,72rem)]`, the
+same 72rem when unset. A narrow width puts a grid in its phone layout,
+since its screens come from its own width. Story `System/Sizing`, tests
+e2e/sizing.spec.ts and the gallery's "sizing" group.
+
+Custom style (C19, 6 Dec 2026, `src/system/custom-style.ts`): creator CSS
+for the site (`SiteTheme.customCss`, `MAX_SITE_CSS` 10,000) or one section
+(`BlockLook.customCss` in LOOK_KEYS, `MAX_SECTION_CSS` 2,000, the most a
+text field may hold, TEXT_LIMITS.long). Never echoed: its own tokenizer and
+parser read it, and only what passes is written out again. Allowlists, not
+blocklists: at-rules media, supports, container, keyframes; value functions
+`VALUE_FUNCTIONS` (no url, image-set, attr, paint, element, expression);
+listed pseudo-classes and pseudo-elements. A backslash outside quotes, a
+`<` in quotes, `javascript:`/`data:` in quotes, a control character, an
+unclosed comment or bracket, or too many characters refuse the whole style
+(escapes could hide `url(`); anything else refused drops only its rule or
+declaration, with an issue `{ line, message }`. `<` outside quotes is kept
+only in media/container range queries, always followed by a space, and the
+output is checked never to hold `</`, `<!--` or `-->`, since it goes in a
+`<style>` with dangerouslySetInnerHTML. Scope: key = FNV-1a of the trimmed
+CSS (`customStyleKey`); rules go under `[data-site-style="k…"]` (theme root,
+written by CreatorTheme) or `[data-section-style="k…"]` (block element,
+written by lookProps), so pages side by side (the app's dashboard) never
+mix. `&`/`:scope` (and for the site `html`, `body`, `:root`) only at the
+start mean the scope itself; `& + x`, `& ~ x` or a leading `+`/`~` are
+refused (they'd reach a neighbour). The subject compound gets
+`EDIT_UI_EXCLUDED` before any pseudo-element, so the editor's BlockFrame
+(the frame itself, and its bar and add button marked `data-edit-ui`) is
+never styled; add `data-edit-ui` to any new editor control drawn inside a
+page. `position: fixed` is refused, and tokens.css makes both scopes
+`position: relative; isolation: isolate` (layer base), so nothing climbs
+over the editor. Keyframes are renamed `k…-name` and `animation(-name)`
+values rewritten. CreatorTheme draws one `<style data-site-custom>` from
+`customStyleSheet(theme.customCss, sectionCss)`, site first then each
+section once. The live page's CSP (`style-src 'unsafe-inline'`, no
+font-src) already allows it and blocks any fetch. Text kinds `sectionCss` /
+`siteCss` make `textProblem` say `not-safe-css`. Story
+`System/Custom style`, tests e2e/custom-style.spec.ts and the gallery's
+"custom-style" group.
+
+Card surface (`BlockLook.surface`, `src/system/surface.ts`, C1 of the Gui
+Paulino clone test, 5 Dec 2026): one shared group on every block, not a
+field per block: `fill` (solid, gradient, soft, outline, glass), `color`,
+`color2`, `angle`, `ink` (auto, light, dark) and `shadow` (in the card's
+colour). It's the slot later card-wide groups (buttons, badges, media)
+build on: its colour becomes `--site-accent`/`--site-button` inside the
+card, so anything drawn in the accent follows it. Colours never reach CSS
+as typed: `surfacePaint` (contrast.ts) works out `#rrggbb` fills whose
+words reach 4.5:1, moving only OKLCH lightness, away from the words, and a
+gradient's own second colour is a deeper shade in that same direction.
+With no own colour, tokens.css builds the same `--surface-*` variables
+from the accent and `--site-on-accent` (the shade uses relative colour
+syntax; a browser without it shows the accent flat). The rules carry
+`[data-tone]` to beat every tone (0,3,0 page rule included); card styles
+(outline, glass) and the inset tone's shadow skip `[data-surface]`, raised
+doesn't. A surface `shadow` sets `data-shadow` and replaces the block's
+Tailwind shadow class. Nothing matches without `data-surface`, so pages
+that don't set it are unchanged (`e2e/surface.spec.ts` checks every block).
+
+Card buttons (`actions`, `src/system/card-actions.ts`, C2 of the clone
+test, 5 Dec 2026): unlike the surface, a block setting, not a look prop,
+because a block must place them: one shared list `CARD_ACTIONS_SETTINGS`
+(max 2) spread into link-card, featured-link, site-image, video-tile,
+youtube-video and text-block, drawn by the `CardActions` molecule after the
+block's content. A card that is one big link can't hold them (a link in a
+link isn't allowed HTML): FeaturedLink draws them under its link, and
+LinkCard, with buttons, moves the tile's colours to a box around the link
+(`linkTileColours`) and draws the link `plain`, so without buttons its HTML
+is byte for byte as before. `cardActions` drops buttons with no words or
+link, keeps each one's list index for edit marks, and picks the default
+styles (first solid, second outline). The setting sits before
+`BUTTON_VARIANT_OPTIONS` in settings.ts, so it takes its options from
+card-actions.ts: a `const` used above its line is undefined at load. To
+give another card buttons, spread the setting into its registry entry, add
+`actions?: CardAction[]` and draw `<CardActions>` outside any link, and add
+its id to `CARDS` in `e2e/card-actions.spec.ts`.
+
+Badges (`BlockLook.tag`, `src/system/badge.ts`, C3 of the clone test, 5
+Dec 2026): a look prop like the surface, but drawn as an element, so
+`<Block>` itself renders `<SectionBadge>` as its first child (read first);
+`withBlockLook` can't, so app blocks get none. The prop is `tag`, not
+`badge`: creator-header and the app badges already have a `badge` setting,
+and settings-check refuses a look field that clashes with a block's own.
+With no badge, Block passes `children` through untouched: wrapping them in
+a fragment beside a `null` moved every `useId` (contact form, locked link)
+and changed the HTML. `e2e/badge.spec.ts` checks every block renders the
+same with junk or no `tag`. Pinning is the shared `placementProps`
+(`src/system/placement.ts`: eight anchors with start/end, `inside` or
+`edge`, `round` for a dot on a round picture), drawn by `[data-place]` in
+tokens.css with `translate` from `--place-x`/`--place-y`, so a badge's
+`rotate` tilt adds to it. A pinned badge makes the block `relative` and
+writes `data-badge-place`; `edge` un-clips featured-link (and any
+`[data-lift]` or `overflow-hidden` root) and clips its parts instead,
+rounded at its corners. `until`: Block works out once whether it has
+passed (`Date.now()` in render, with an eslint reason) and the client
+`BadgeClock` rechecks in the browser, so cached pages hide it; the editor
+(`PreviewMode`) keeps an ended badge, struck through but not faded so axe passes
+(`data-badge-ended`). The
+badge parts live in atoms because Block (an atom) draws them.
+
+Live status (`BlockLook.presence`, `src/system/status.ts`, C9 of the clone
+test, 6 Dec 2026): a look group like the badge. The prop is `presence`,
+not `status`: forms, contact, selling and tip jar have their own `status`,
+and naming it `status` broke their prop types. It goes on the section's
+picture by default (`on: 'picture'`), else the card. Block draws it on the
+card unless the block passes `presenceOnPicture` (creator-header always;
+cards that call `cleanCardMedia` when they have media), and those blocks
+pass `root.presence` to `MediaBeside`/`CardMediaView`, which wrap the media
+in a `relative` span with `<SectionStatus round onPicture>` (round for a
+photo; it replaces the media's own live dot). Block keeps the old tree when
+there's no status, and the badge-only tree when there's a badge alone, so
+`useId`s don't move. The schedule maths is pure (time passed in): hours
+reuse `isOpenAt` per stretch; `nextStatusChange` collects each from/to in
+the zone for 8 days (`zoneMoment`), takes the first where the state flips
+and narrows by minutes (a DST jump can open hours early). `StatusClock`
+(client) rechecks at that moment and at least hourly. Each state has its
+own shape in tokens.css (filled, bar, ping ring, hollow), never colour
+alone; a dot keeps its words in `sr-only` and `title`. The look test
+(`every look setting changes every block`) needs a readable sample, so
+`GROUP_SAMPLES.presence` in `e2e/setting-samples.ts` gives it real hours.
+`e2e/status.spec.ts` covers unchanged pages, pictures, zones, midnight and
+clock changes.
+
+Card media (`media`, `src/system/card-media.ts`, C4 of the clone test, 5
+Dec 2026): a block setting like card buttons, since each card places it.
+One shared group `CARD_MEDIA_SETTING` in action-card, featured-link,
+link-card, booking-card, membership-card and text-block, drawn by
+`CardMediaView` and placed by `MediaBeside` (molecules/card-media.tsx). It
+is the action card's old `media` group grown: same names and values, a
+left-out `type` is a photo, medium is the old size, and `data-card-media`
+is written only when `place` is set, so old action cards are byte for byte
+the same. A card draws `MediaBeside` only when `cleanCardMedia` gives
+something, so a card without media keeps its HTML (`e2e/card-media.spec.ts`
+checks junk too). Everything is spans and imgs, so a link card and a
+featured link hold it inside their link (`as="span"`); LinkTile takes it as
+`beside`/`besidePlace` (its anchor props already have `media`) and drops
+the preview picture and mark for it. `cleanCardMedia` drops any picture
+`safeImageSource` refuses. `top` centres or ends with a `text-center` or
+`text-end` card (tokens.css). To give another card media, spread the
+setting into its registry entry, take `media?: CardMedia`, wrap its words
+in `MediaBeside` when `cleanCardMedia(media)` isn't null, and add its id to
+`CARDS` in the spec.
+
+Card prices (`price`, `src/system/card-price.ts`, C5 of the clone test, 5
+Dec 2026): a block setting like media. One shared group
+`CARD_PRICE_SETTING` (`value`, `was`, `saveLabel`, `period`, `note`,
+`size`) in action-card, featured-link, link-card and text-block, drawn by
+`CardPriceView` through the `Price` molecule, so the saving is the shared
+`savingLine` and never worded by the card. The price is `value`, not
+`amount`: `{amount}` already means the money saved in the saving line, and
+an agent reading both would mix them up. Nothing is filled in: no `period`
+means paid once (no "/ month", the B1 rule), on membership-card too since
+ui#164. `cleanCardPrice` returns null without a
+`value`, and a card draws `CardPriceView` only then, so a card without it
+keeps its HTML (`e2e/card-price.spec.ts`). It's spans only: LinkTile takes
+it as `below` (under the words and detail, inside the link) and
+FeaturedLink puts it after its words. A card that sells (`sell`) shows no
+typed price: the product brings its own (selling rule 2). booking-card,
+membership-card and course-card keep their own `price`/`was` text
+settings, which saved pages and the app's product locking rely on; don't
+move them into the group. To give another card a price, spread the
+setting into its registry entry, take `price?: CardPrice`, draw
+`<CardPriceView price={cleanCardPrice(price)} />` (spans, so it can sit in
+a link) and add its id to `CARDS` in the spec.
+
+Sheets and pop-ups (`opens` and `overlay`, `src/system/overlay.ts`, C6 of
+the clone test, 5 Dec 2026): two shared settings and no new block. `opens`
+is in `LINK_BEHAVIOR_SETTINGS`, so every link with `nofollow` has it
+(`e2e/overlay.spec.ts` checks that); `overlay` is in `LOOK_SETTINGS`, and
+Block writes it as `data-overlay`. A live page runs no script (its CSP
+has no script-src), so SiteLink draws a link whose `linkOverlay` isn't null
+as a `<button>` with `commandfor`/`command="show-modal"` (invoker commands:
+a modal, so focus trap, Escape, focus return and Android's back gesture)
+and `popovertarget` as the fallback for browsers without commands; the
+`<dialog>` in SiteOverlay has `popover="auto"` and `closedby="any"`.
+React writes `commandfor`, `command` and `closedby` as typed, which is why
+they're spread as plain objects (`overlayOpener`, `overlayCloser`). The
+desktop back button needs script and isn't handled. `#name` targets go
+through `anchorId`, as section heading anchors do; a `/path` target is
+accepted for later pages but the app has only its home page. Any component
+that takes link behaviour must pass `opens={x.opens}` to SiteLink beside
+`nofollow`, or the setting changes nothing (every-setting fails). The
+every-setting spec links its sample list items and one state to `#more`
+for this. The page, not the block, moves sections into their dialog:
+`pageOverlays` finds them, `withoutEmptyOverlays` drops `opens` whose
+pop-up is empty. In PreviewMode an opener is a
+`PREVIEW_FOLLOWS` (`button[commandfor]`, `button[popovertarget]`), so the
+editor selects the section instead of opening it. Button resets and the sheet's and pop-up's place,
+backdrop and motion (reduced-motion guarded) are in tokens.css.
+
+Forms (`form-section`, `src/system/form.ts`, C7 of the clone test, 6 Dec
+2026): a new block, since questions aren't a setting a card can share. A
+live page runs no script, so the form is plain HTML that posts to the
+app's `action`: the browser checks required questions, emails and lengths
+and outlines what's wrong (`:user-invalid` in tokens.css, scoped to the
+block), and the app's server checks again with `checkFormAnswers`, the
+same rules, then draws the form with `values` and `problems`. Fields post
+as `q<n>` by place in the list, so `key` (the name an answer is passed on
+by) can repeat or be blank. A pick-any question can't be required by the
+browser (tick boxes have no group `required`), so only the server checks
+it. `sendTo`, `next` and `passAnswers` are settings the app reads and the
+block never draws (a webhook address in the HTML would show it to every
+visitor): every-setting.spec's `SERVER_ONLY` checks they change nothing,
+and the block destructures them so they don't reach the `<form>` as
+attributes. They aren't `forApp`, because the creator and agents set
+them. `formNextHref` adds keyed answers to an http(s) `next` only, and
+`formCollects` says a page collects data, for the privacy reminder.
+
+Collections (`collection`, `src/system/collection.ts`, C8 of the clone
+test, 6 Dec 2026): many items as a list, a grid or a row to scroll, with
+an optional closing row (`end`, a bundle). An item is a card built only
+from the shared groups (C1 to C6): `SURFACE_SETTING` and `TAG_SETTING`
+are the look's card style and badge on their own, so an item takes them
+too; tokens.css draws the card style on `[data-item-card]` as on a block,
+and `SectionBadge`/`BadgeLabel` take an `edit` path (default `tag`) so an
+item's badge edits as `items.<i>.tag.text`. An item with `sell` shows a
+`SellButton` and no typed price; an item with buttons isn't a link itself
+(its title is), so there's never a link inside a link. The row to scroll
+is a CSS scroll-snap list in a focusable, named region (WCAG 2.1.1),
+never auto-plays, and scrolls smoothly only under `motion-safe`. In
+badge.spec and surface.spec, "a page that sets none draws none" takes the
+items' own badge and card style off the samples.
+
+The `stars` pattern (#3) is a drawing (an SVG data URI in `--stars`), and a
+drawing can't take a theme colour, so it's a mask over a `::before` layer
+filled with the ink (`--block-ink` / `--page-ink`), at `z-index: -1` in an
+`isolation: isolate` box. Keep `::before` free on `[data-block]` (`data-lift`
+uses `::after`). Its `move` swaps in a drawing whose stars twinkle with CSS
+inside the SVG, only under `prefers-reduced-motion: no-preference`, and
+finishes in under five seconds (WCAG 2.2.2; a test adds up the delays).
+`move` is false for every other pattern. Encode `%` as `%25` in a data URI.
+Its computed `background-image` on the page stays `none`, so a story checks
+the `::before` mask instead.
 
 ## Editing in place
 
@@ -106,6 +573,12 @@ kind)` (`text`, `longText` typed in place; `link`, `picture`, `setting`
   picked). Paths are setting names (`links.0.label`). Shared molecules take
   an `edit` prop. Hidden parts carry no marks. `edit.spec.ts` checks every
   visible part is marked (`NOT_IN_PLACE` lists the one exception).
+- Edit mode's own CSS (`[data-edit-mode='on'] [data-edit]` in
+  `tokens.css`) must never set a look a block sets too: put such a
+  property in `@layer base`, under Tailwind's utilities. Unlayered, its
+  `border-radius: 0.25em` beat the picture's `rounded-full` and
+  `rounded-none`, so the editor drew every Picture shape alike while the
+  live page was right (2 Dec 2026; the `PartsKeepTheirShape` story).
 - `BlockFrame`: one per block from the editor (select, move, drop,
   duplicate, settings, delete, add); a button shows only if its callback is
   given; uses kit `--lv-*` colours. Blocks never add their own editor
@@ -118,17 +591,33 @@ kind)` (`text`, `longText` typed in place; `link`, `picture`, `setting`
   them sections. Code, ids and comments keep "block". Check with
   `grep -rnE "'[^']*\bblocks?\b[^']*'" src/system/registry.ts src/system/settings.ts src/system/block-frame.tsx`;
   ids and comments in what it finds are fine.
+- A short extra beside a heading's words (the profile's badge) is a small
+  pill (`text-xs`, `bg-site-surface-2`, `rounded-full`) in a `flex-wrap`
+  heading, never words at the heading's size: at that size a longer badge
+  squeezed the name onto several lines (gallery, 2 Dec 2026).
 
 ## Checking
 
 `npm run check && npm run build`, `npm run test:e2e`,
-`npm run test:stories`. Quick loop without a browser:
-`npx playwright test --project=desktop`. Every setting must visibly change
+`npm run test:stories`. Storybook's `small` screen is 320 px, the
+narrowest a page is made for. Quick loop:
+`npx playwright test --project=desktop`. Specs that render to a string
+need no browser; where Playwright can't download Chromium (some cloud
+containers), the browser specs and `npm run test:stories` fail at launch
+("Executable doesn't exist"), so run the string specs by name and leave the
+rest to CI. Every setting must visibly change
 the HTML (or go in `BROWSER_ONLY` with a story test). Storybook preview per
 PR; `storybook.levuche.com` follows `dev`.
 
 ## Pitfalls
 
+- `data-grid-block="<block id>"` on `SiteGrid`'s wrappers is read by the
+  app's sites Worker for link-click counting (app#457, ui#233): it adds a
+  `ping` to each link inside a wrapper, keyed `<block id>.<n>`. Renaming it,
+  dropping a wrapper or putting a block's links outside it silently stops
+  counting. Change it only together with the app; `e2e/grid-block-ids.spec.ts`
+  guards it. Every press on a live page must stay a plain `<a href>` with a
+  real address (app#254), or it can't be counted.
 - A block PR that was open while a rule for every block landed misses
   that rule, and both PRs are green on their own: `PolicyPage` (#112)
   and the blank-field rule (#113) merged apart and the empty-fields test
@@ -161,13 +650,140 @@ PR; `storybook.levuche.com` follows `dev`.
   `EditMode` and `BlockFrame`, which the app took from `#dev`; it repins to
   `#v0.6.0` (see `levuche-release`).
 - Check the registry for an existing block before adding one: `QuoteBlock`
-  (`quote-block`) and `Testimonials` already show quotes.
+  (`quote-block`) and `Testimonials` already show quotes; `ContactForm`
+  is a fixed name, email and message, `FormSection` the creator's own
+  questions; `PackGrid` and `PackRow` show packs,
+  `Collection` any items, typed or tied to a product.
 - The shared look already has `align` (start, centre, end). Check it covers
   the need before adding a block's own alignment (`tileAlign` on links is
   the one example), or the panel shows two alignment settings.
+- The buyer's pages (`BuySummary`, `OrderSummary` in
+  `organisms/checkout.tsx`) aren't registry blocks: they write no
+  `data-block` (registry.spec fails on any unknown `data-block` in the
+  gallery), take no settings and no edit marks, and run no script. Their
+  form posts to a same-site `action`; the app decides every state.
+- A selling block's sample needs its buy page: `appProps` gives `buyHref`
+  to blocks whose `appOnly` has it, and `withBuyLinks(block, props)` (in
+  `e2e/setting-samples.ts`) fills list items' `buyHref`/`yearlyBuyHref`.
+  Keep these out of `sampleProps`, which json-schema.spec validates as
+  settings. Without them an idle item and `unavailable` look the same and
+  the states test fails.
+- React puts `<!-- -->` between text pieces in `renderToString`, so
+  "Sold by {seller}" isn't one string in the HTML: strip the marks before
+  `toContain`, and look for attributes case-blind (`autoComplete`).
+- Never give an optional text setting a word for when it's left out (as
+  membership-card's `period` once showed "month"): the app drops empty
+  text, so an emptied field arrives as `undefined` and the creator can't
+  clear it (ui#164: a one-time course read "297 € / month"). A period goes
+  through `cleanPeriod` (`src/system/period.ts`) in `Price`, which drops a
+  typed leading slash ("/month" showed "/ /month") and treats blank as
+  none, for every block that shows one.
 - `system/` can't import from `organisms/`, so a block's choice options are
   written inline in the registry; `settings-check` keeps them in step with
   the prop's union.
+
+- A setting of `type: 'words'` (form `labels`) is never offered by the
+  app's panel or agents. When a creator needs to change one of those words
+  on one page, add a plain text setting that wins over it (form
+  `buttonLabel` over `labels.button`).
+- A detail line is a plain string. To read marks in one (`~~was~~`), draw
+  it with `<DetailWords>`, which leaves a string with no marks as typed;
+  don't parse it as rich text, which would wrap it in a paragraph.
+- Words set apart read `--site-highlight-font` and `--site-highlight-color`
+  with fallbacks to what they drew before. `tokens.css` resets the colour
+  on cards and strong tones, so a page's colour never lands on a card it
+  can't be checked against; a section's own `highlightColor` is written on
+  its element and wins there. Its check is body-text contrast
+  (`highlightColorIssue`), because marks can sit in a paragraph.
+- Source links (ui#147, 7 Dec 2026): a link the app loads data from
+  (`forApp`, `slow`) names what it must be with `source` on the setting,
+  and `system/sources.ts` has the parser (`sourceId(kind, value)`). A new
+  feed or developer section adds `source` to its link, and a new kind
+  adds a parser, a `SOURCE_KINDS` entry and good and bad links in
+  `e2e/sources.spec.ts`, whose last test pins every field that has one
+  and lists the ones that don't with the reason (`review-summary.page`).
+  Parsers follow `embeds.ts`: exact host, keep only the id, null for
+  anything else, no name and password, no port. `feedAddress` only says
+  an address is safe to ask; it can't know a feed is there.
+- No script (ui#149, 7 Dec 2026): a live page is only a block's static
+  HTML. `e2e/no-script.spec.ts` draws every block with
+  `renderToStaticMarkup` and runs `noScriptProblems` (`system/no-script.ts`,
+  the same check as the app's `src/test/no-script.ts`; keep both in step).
+  A block with a dead control needs `needsScript: '<what stays dead>'` in
+  its registry entry, and the test also fails when a flagged block has
+  nothing dead left, so the flag comes off when it's fixed. The list of
+  flagged ids is pinned in the spec: adding one is a decision. Ways out
+  that worked: show the fact instead of the live value (countdown draws
+  its end date until the first tick, `countdownDate`); keep a script-only
+  button `hidden` until `useHydrated()` (CopyButton; Tailwind's preflight
+  makes `[hidden]` win over `inline-flex`), and the checker skips hidden
+  elements and closed sale words (`data-sell-state` off a link). `client`
+  doesn't mean "needs a script" and server blocks can need one (a `<form>`
+  or `<button>` in a Server Component is still dead).
+- No script, the twelve fixed on 7 Dec 2026 (ui#149): only the five that
+  sell still carry `needsScript`. The pattern is one component, two
+  drawings: `useHydrated()` is false on the server and on a live page for
+  ever, so draw the no-script form then and the scripted one after. What
+  each used: video and audio get `controls` (the checker now asks for
+  it); a carousel drops `inert`, arrows, dots and counter and shows its
+  scroll bar; before and after go side by side; `MotionToggle` is a tick
+  box (`data-css-switch`) and the row carries
+  `group-has-[[data-css-switch]:checked]/motion:[animation-play-state:paused]`
+  inside a `group/motion` wrapper holding both; `DialogButton` and
+  LockedLink are a `<details>` whose `<summary>` is drawn as the button
+  (`NO_MARKER` hides the triangle); local time shows the place. Don't put
+  a control inside a `hidden` wrapper: the checker skips only the hidden
+  element itself, so leave the control out of the tree until hydrated. A
+  form needs a string `action` from the app, and a locked code needs
+  `unlockAction`: the spec gives both, as the app must. A setting that
+  shows only once the page runs goes in `BROWSER_ONLY` in
+  `e2e/every-setting.spec.ts` with the story that tests it. Each drawing
+  has a story with a play test in `Pages/With no script`, drawn with
+  `renderToStaticMarkup`, where CSS-only behaviour (the tick box) is
+  tested for real.
+- `blocks.spec.ts` "has no serious accessibility problems" can fail on
+  your machine with a colour-contrast hit on a text block inside
+  `data-entrance="stagger"`, a different theme each run: axe caught the
+  entrance half-way. It fails the same way on a clean `dev`; CI decides.
+- A story that draws to a string (`Pages/With no script`) imports
+  `react-dom/server`; it's in `optimizeDeps.include` in `vitest.config.ts`
+  and `.storybook/vite.config.ts`, or the first story run reloads half-way
+  and unrelated stories fail once.
+- Paid links (ui#156, 7 Dec 2026): `sponsored` is `false | true |
+'affiliate' | 'hidden'` (`PAID_LINK_OPTIONS`; `true` is "Ad" so saved
+  pages get the label). `SiteLink` appends `<PaidLinkLabel>` inside the
+  `<a>`, so a new block gets it by passing `sponsored` through; a block
+  that draws its own mark (top picks) passes `'hidden'`.
+  `e2e/paid-link.spec.ts` renders every block with the setting and fails
+  when a paid link has no label or two. The pill is an outline in
+  `currentColor` with no fill: tones remap `--site-surface-2` and
+  `--site-text-2` (accent sets both from `--site-on-accent`), so a filled
+  pill was white on white inside an action card's bar. Anything small
+  drawn inside a link or button on any tone should take `currentColor`.
+- A referral code is 3 to 32 characters (`REFERRAL_CODE` in sell.ts), the
+  same as kit's `isReferralCode`; ui has no kit dependency, so the test in
+  `e2e/sell.spec.ts` pins the numbers. Change both repos together. Promotion
+  and coupon codes keep their own 1 to 64 rule.
+- A form's question in capitals (`questionStyle: 'caps'`) is the creator's
+  pick, so it's allowed beside the sentence-case rule for small labels.
+
+- Media kit (ui#159, 7 Dec 2026), a new block start to finish, and what
+  the tests asked for that the rules don't spell out: a constant the
+  registry needs (a list's `max`) lives in `src/system/`, not beside the
+  component, or ESLint's layer rule and the registry both refuse it. Name
+  the block's main link `href` and its button words `buttonLabel`:
+  every-setting.spec feeds `href: '#more'` to test `opens`, so a link
+  under another name leaves `opens` "changing nothing". A block that
+  draws nothing when empty goes in `EMPTY_DRAWS_NOTHING` there. A typed
+  value inside a worded line ("As of {date}") is split around the
+  placeholder so the value alone carries `editable(path)`: edit.spec
+  refuses a text setting marked as `'setting'`. A list saved as `null`
+  reaches the component, so read lists through `Array.isArray`. A logo a
+  creator uploads goes through `safeImageSource`, not `toImageSource`,
+  which lets a `javascript:` address through to React. Its labels group
+  goes in the list in `e2e/words.spec.ts`. The gallery and the sample
+  page hold only some blocks; add a new one to `gallery/gallery.tsx` so
+  axe and the tap-size check see it.
 
 ## When you learn something
 

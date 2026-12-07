@@ -19,7 +19,22 @@ const LATER = new Date(SAMPLE_NOW + 7 * 86_400_000).toISOString();
  */
 const BLOCK_SAMPLES: Record<string, Record<string, unknown>> = {
   'local-time': { from: '09:00', to: '17:00' },
+  'app-badges': {
+    apps: [
+      { store: 'app-store', href: 'https://apps.apple.com/app/id1' },
+      {
+        store: 'google-play',
+        href: 'https://play.google.com/store/apps/details?id=com.example',
+      },
+    ],
+  },
   'event-card': { soldOut: false },
+  // Rows with each link's site icon in its tile, where the list's marker
+  // and icon tile colour show (square tiles and pictures have neither).
+  'link-list': { variant: 'row', look: 'favicon' },
+  // Words of each block's own sample text, so they're set apart.
+  'creator-header': { highlight: 'tagline' },
+  'text-block': { highlight: 'second sentence' },
   'message-card': { channel: 'email', to: 'hello@example.com' },
   'youtube-video': { video: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' },
   'spotify-embed': {
@@ -45,18 +60,43 @@ const BLOCK_SAMPLES: Record<string, Record<string, unknown>> = {
   },
 };
 
+/**
+ * Groups whose fields only work together, by the group's name: a live
+ * status's opening hours need times written as "09:00".
+ */
+const GROUP_SAMPLES: Record<string, Record<string, unknown>> = {
+  presence: {
+    source: 'hours',
+    state: 'open',
+    label: 'Available for calls',
+    color: '#336699',
+    hours: [{ from: '09:00', to: '17:00', days: ['mon', 'tue'] }],
+    zone: 'Asia/Kolkata',
+    offState: 'online',
+    offLabel: 'Back soon',
+    offColor: '#336699',
+    style: 'pill',
+    on: 'card',
+    corner: 'top',
+    overlap: 'edge',
+  },
+};
+
 /** Text settings that take a code, not words. */
 const NAMED: Record<string, unknown> = {
   timeZone: 'Asia/Kolkata',
   visitorTimeZone: 'America/New_York',
   currency: 'EUR',
-  // A word of the sample tagline, "Sample tagline 1".
-  highlight: 'tagline',
+  // A word of every sample title, as "Sample title 1".
+  highlight: 'Sample',
   price: '$10',
   was: '$20',
   yearlyPrice: '$100',
   lang: 'en',
   font: "'Sora', sans-serif",
+  headingFont: "'Inter Tight', sans-serif",
+  // Custom style (C19): a rule that is drawn, so the block is put under it.
+  customCss: 'h2 { letter-spacing: -0.02em }',
 };
 
 const AT = new Date(SAMPLE_NOW - 86_400_000).toISOString();
@@ -248,15 +288,16 @@ export function sampleValue(
       });
     }
     case 'group':
-      return sampleProps(field.fields, blockId, n);
+      return GROUP_SAMPLES[field.name] ?? sampleProps(field.fields, blockId, n);
     case 'words':
       return words(field.from);
-    case 'product': {
-      const kind = field.sells[0];
-      if (kind === 'plan') return { planVersionId: 'plan-1' };
-      if (kind === 'credits') return { creditPackageId: 'credits-1' };
-      return { itemId: 'item-1', variantId: 'variant-1', priceId: 'price-1' };
-    }
+    case 'product':
+      // A creator's page sells items only (CREATOR_SELLS).
+      return {
+        itemId: `item-${n + 1}`,
+        variantId: `variant-${n + 1}`,
+        priceId: `price-${n + 1}`,
+      };
   }
 }
 
@@ -291,9 +332,13 @@ export function leastProps(
   return props;
 }
 
+/** The buy page the app gives a block that sells, a path on the site. */
+export const SAMPLE_BUY_HREF = '/buy/sample';
+
 /** Props every block can take from the app, for a fixed clock. */
 export function appProps(block: BlockInfo): Record<string, unknown> {
   return {
+    ...(block.appOnly.includes('buyHref') ? { buyHref: SAMPLE_BUY_HREF } : {}),
     ...(block.appOnly.includes('now') ? { now: SAMPLE_NOW } : {}),
     ...(block.appOnly.includes('live') ? { live: false } : {}),
     ...(block.appOnly.includes('visitorTimeZone')
@@ -304,6 +349,37 @@ export function appProps(block: BlockInfo): Record<string, unknown> {
     ...(block.appOnly.includes('parents') ? { parents: ['example.com'] } : {}),
     ...APP_DATA[block.id],
   };
+}
+
+/**
+ * `props` with the buy pages the app gives each list item that sells
+ * (`buyHref`, `yearlyBuyHref`), as appProps does for the block. Kept out of
+ * sampleProps, which holds only settings.
+ */
+export function withBuyLinks(
+  block: BlockInfo,
+  props: Record<string, unknown>
+): Record<string, unknown> {
+  const out = { ...props };
+  for (const field of block.settings as readonly SettingField[]) {
+    if (field.type !== 'list' || !Array.isArray(out[field.name])) continue;
+    const app = (field.appOnly ?? []) as readonly string[];
+    const links = ['buyHref', 'yearlyBuyHref'].filter((name) =>
+      app.includes(name)
+    );
+    if (links.length === 0) continue;
+    out[field.name] = (out[field.name] as unknown[]).map((item, i) =>
+      item && typeof item === 'object'
+        ? {
+            ...item,
+            ...Object.fromEntries(
+              links.map((name) => [name, `${SAMPLE_BUY_HREF}-${name}-${i + 1}`])
+            ),
+          }
+        : item
+    );
+  }
+  return out;
 }
 
 /** Each way one setting can be set, beyond the sample: options and toggles. */

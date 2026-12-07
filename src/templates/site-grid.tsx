@@ -59,6 +59,10 @@ function placeStyle(places: Record<GridScreen, GridItem | undefined>) {
  * only guide an editor. The screen is chosen by the page's own width: a tablet from
  * 42rem and a desktop from 56rem. Screen readers and the Tab key follow the
  * order of `blocks`, whatever the arrangement.
+ *
+ * It grows to 1152 px, or the theme's own width (SiteTheme.width, C18), and
+ * the theme's sectionGap replaces the 16 px between its blocks, across and
+ * down.
  */
 export function SiteGrid({
   blocks,
@@ -80,16 +84,24 @@ export function SiteGrid({
 
   return (
     <Tag
-      className={cn('@container mx-auto w-full max-w-6xl', className)}
+      className={cn(
+        '@container mx-auto w-full max-w-[var(--site-page-width,72rem)]',
+        className
+      )}
       {...props}
     >
       {/* The space between rows is each block's own bottom margin, not a row
           gap: a gap would be added for every row a block spans, even an
           empty one, and leave space under a tall block with little in it. */}
-      <div className="-mb-4 grid auto-rows-auto grid-cols-10 gap-x-4">
+      <div
+        data-site-grid=""
+        className="-mb-4 grid auto-rows-auto grid-cols-10 gap-x-4"
+      >
         {blocks.map((block) => (
           <div
             key={block.id}
+            // Read by the app's sites Worker to count link presses per
+            // block (app#457): don't rename without the app (ui#233).
             data-grid-block={block.id}
             className={cn(
               PLACE,

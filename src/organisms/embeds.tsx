@@ -97,6 +97,8 @@ function EmbedBody({
             playLabel={words.play.replace('{title}', title)}
             playIcon={<PlayIcon size={28} />}
             sandbox={SANDBOX}
+            href={url}
+            hrefEdit="url"
             action={`play_${embed.service}`}
             tint={embed.tint}
             consent={consent}
@@ -123,7 +125,7 @@ function EmbedBody({
       {embed && !showTitle && filled(detail) ? (
         <p
           {...editable('detail', 'longText')}
-          className="text-site-text-2 m-0 text-sm"
+          className="text-site-text-2 m-0 text-sm whitespace-pre-line"
         >
           {detail}
         </p>

@@ -155,13 +155,16 @@ export const Large: Story = {
     description:
       'Four dishes from one spice box, cooked live. Bring an apron; we bring the chai.',
     sell: { itemId: 'item_1', variantId: 'var_1', priceId: 'price_1' },
+    buyHref: '/buy/tickets',
   },
   play: async ({ canvas, canvasElement }) => {
     const block = card(canvasElement);
     await expect(block).toHaveAttribute('data-tile', '2x2');
     await expect(canvas.getByText(/Four dishes/)).toBeVisible();
-    const buy = canvas.getByRole('button', { name: /^Get tickets/ });
-    await expect(buy).toHaveAttribute('data-sell');
+    // A plain link to the buy page: the page says nothing of what it sells.
+    const buy = canvas.getByRole('link', { name: /^Get tickets/ });
+    await expect(buy).toHaveAttribute('href', '/buy/tickets');
+    await expect(buy).not.toHaveAttribute('data-sell');
     await expect(buy).toHaveAttribute('data-action', 'event_tickets');
     // The picture sits above the words, not behind them.
     const img = block.querySelector('img')!;

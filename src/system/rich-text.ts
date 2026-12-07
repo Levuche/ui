@@ -4,7 +4,8 @@
  * creator types can add tags, scripts or styles to the page. Links go
  * through SiteLink, which drops any address that isn't safe.
  *
- *   **bold**  *italic* or _italic_  [words](https://example.com)
+ *   **bold**  *italic* or _italic_  ~~struck through~~
+ *   [words](https://example.com)
  *   - a bullet (or * or •)          1. a numbered item (or 1))
  *
  * With `headings` on (policy pages), a line starting `## ` or `### ` is a
@@ -12,7 +13,7 @@
  *
  * A blank line starts a new paragraph and a single line break stays a line
  * break. A link written out in full (https://…) becomes a link by itself.
- * A backslash before * _ [ ] ( ) or \ keeps it as it is. Emoji are just
+ * A backslash before * _ ~ [ ] ( ) or \ keeps it as it is. Emoji are just
  * text. Plain functions only, so this runs on a server or in a test.
  */
 
@@ -21,6 +22,8 @@ export type RichInline =
   | { type: 'text'; text: string }
   | { type: 'strong'; children: RichInline[] }
   | { type: 'em'; children: RichInline[] }
+  /** Struck through, as an old price: "instead of ~~$90~~". */
+  | { type: 'del'; children: RichInline[] }
   | { type: 'link'; href: string; children: RichInline[] };
 
 /** One line of runs. */
@@ -49,7 +52,7 @@ export type RichTextOptions = {
 const BULLET = /^\s*[-*•]\s+(.*)$/;
 const NUMBERED = /^\s*(\d{1,6})[.)]\s+(.*)$/;
 const HEADING = /^\s*(#{2,3})\s+(.*\S)\s*$/;
-const ESCAPABLE = '*_[]()\\';
+const ESCAPABLE = '*_~[]()\\';
 const URL = /^https?:\/\/[^\s<>"]+/i;
 const WORD = /[\p{L}\p{N}]/u;
 /** How far a mark or link may reach for its closing half. */
@@ -148,9 +151,9 @@ function findBracket(src: string, open: number, left: string, right: string) {
 }
 
 const unescape = (value: string) =>
-  value.replace(/\\([*_[\]()\\])/g, (_, char: string) => char);
+  value.replace(/\\([*_~[\]()\\])/g, (_, char: string) => char);
 
-/** Reads bold, italic and links in one line of text. */
+/** Reads bold, italic, struck-through words and links in one line of text. */
 export function parseInline(
   src: string,
   inLink = false,
@@ -179,6 +182,19 @@ export function parseInline(
         push({
           type: 'strong',
           children: parseInline(src.slice(i + 2, end), inLink, depth + 1),
+        });
+        i = end + 2;
+        continue;
+      }
+    }
+    if (src.startsWith('~~', i)) {
+      // Struck through (gap 2 of the Gui Paulino rebuild, 6 Dec 2026).
+      const end = findClose(src, '~~', i + 2);
+      const inner = end > i + 2 ? src.slice(i + 2, end) : '';
+      if (inner !== '' && inner.trim() === inner) {
+        push({
+          type: 'del',
+          children: parseInline(inner, inLink, depth + 1),
         });
         i = end + 2;
         continue;

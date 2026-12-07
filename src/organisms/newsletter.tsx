@@ -1,3 +1,4 @@
+import { TitleWords } from '../molecules/highlighted-text';
 import type { FormEventHandler, ReactNode } from 'react';
 import { Block, type BlockRootProps } from '../atoms/block';
 import { EmailIcon } from '../atoms/icons';
@@ -28,6 +29,7 @@ export const NEWSLETTER_TILE_LABELS: NewsletterTileLabels =
  */
 export function NewsletterBand({
   title,
+  highlight,
   detail,
   buttonLabel,
   placeholder,
@@ -42,6 +44,8 @@ export function NewsletterBand({
   ...root
 }: BlockRootProps & {
   title: ReactNode;
+  /** Words of the title to set apart (see HIGHLIGHT_SETTING). */
+  highlight?: string;
   /** The title's level on the page. `p` when it's only for looks. */
   headingAs?: HeadingTag;
   detail?: ReactNode;
@@ -74,7 +78,7 @@ export function NewsletterBand({
   const about = filled(detail) ? (
     <p
       {...editable('detail', 'longText')}
-      className="text-site-text-2 m-0 text-sm"
+      className="text-site-text-2 m-0 text-sm whitespace-pre-line"
     >
       {detail}
     </p>
@@ -82,7 +86,7 @@ export function NewsletterBand({
   const heading = (
     <div className="flex flex-col gap-1">
       <Heading {...editable('title')} className="m-0 font-bold">
-        {title}
+        <TitleWords text={title} highlight={highlight} />
       </Heading>
       {about}
     </div>
@@ -99,7 +103,11 @@ export function NewsletterBand({
         {heading}
         <DialogButton
           label={<span {...editable('tileLabels.open')}>{words.open}</span>}
-          title={<span {...editable('title')}>{title}</span>}
+          title={
+            <span {...editable('title')}>
+              <TitleWords text={title} highlight={highlight} />
+            </span>
+          }
           closeLabel={
             <span {...editable('tileLabels.close')}>{words.close}</span>
           }

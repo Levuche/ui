@@ -97,10 +97,21 @@ export const CheckIcon = (p: IconProps) => (
     <path d="M5 12l5 5 9-10" />
   </Svg>
 );
+export const CloseIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M6 6l12 12M18 6L6 18" />
+  </Svg>
+);
 /** Points the way the text reads; flip it in right-to-left text. */
 export const ArrowRightIcon = (p: IconProps) => (
   <Svg {...p}>
     <path d="M5 12h14M13 6l6 6-6 6" />
+  </Svg>
+);
+/** ↗: the link goes to another site. */
+export const ExternalIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M7 17L17 7M8 7h9v9" />
   </Svg>
 );
 export const ChevronDownIcon = (p: IconProps) => (

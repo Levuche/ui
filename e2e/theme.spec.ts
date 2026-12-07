@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { youtubeId } from '../src/organisms/media';
 import {
   isSafeColor,
+  schemeTheme,
   siteThemeAttributes,
   siteThemeStyle,
   type SiteTheme,
@@ -72,4 +73,97 @@ test('a theme writes only known card styles and hovers', () => {
   // Anything else a saved theme holds is dropped.
   const saved = { cards: 'url(x)', hover: '"><b>' } as unknown as SiteTheme;
   expect(siteThemeAttributes(saved)).toEqual({});
+});
+
+test('an auto theme writes each version’s colours for the device to pick', () => {
+  const theme: SiteTheme = {
+    scheme: 'auto',
+    colors: { bg: '#ffffff', accent: '#2563eb' },
+    darkColors: { bg: '#0b1120', accent: 'url(x)' },
+    corners: 'round',
+  };
+  expect(siteThemeStyle(theme)).toEqual({
+    '--site-light-bg': '#ffffff',
+    '--site-light-accent': '#2563eb',
+    '--site-dark-bg': '#0b1120',
+    '--site-radius': '28px',
+  });
+  // Light and dark themes have no second version.
+  expect(
+    siteThemeStyle({ scheme: 'dark', darkColors: { bg: '#000000' } })
+  ).toEqual({});
+  // Each version alone, as an editor previews it.
+  expect(schemeTheme(theme, 'light')).toEqual({
+    scheme: 'light',
+    colors: { bg: '#ffffff', accent: '#2563eb' },
+    corners: 'round',
+  });
+  expect(schemeTheme(theme, 'dark')).toEqual({
+    scheme: 'dark',
+    colors: { bg: '#0b1120', accent: 'url(x)' },
+    corners: 'round',
+  });
+  const light: SiteTheme = { scheme: 'light', colors: { bg: '#fff' } };
+  expect(schemeTheme(light, 'dark')).toBe(light);
+});
+
+test("a colour is refused when it can't be used", () => {
+  for (const good of [
+    '#abc',
+    '#abcd',
+    '#a1b2c3',
+    '#a1b2c3d4',
+    ' #0F766E ',
+    'rgb(15, 118, 110)',
+    'rgba(0, 0, 0, 0)',
+    'rgba(255,0,0,1)',
+    'rgb(255 0 0 / 1)',
+    'rgb(255 255 255 / 0.16)',
+    'rgb(100% 0% 50% / 50%)',
+    'hsl(0, 100%, 50%)',
+    'hsl(0 100% 50%)',
+    'hsla(210deg, 40%, 30%, 0.5)',
+    'hsl(-30 50% 50%)',
+    'oklch(0.628 0.2577 29.23)',
+    'oklch(62.8% 0.25 29.23 / 0.9)',
+    'oklch(.5 .2 260deg)',
+  ]) {
+    expect(isSafeColor(good), good).toBe(true);
+  }
+  for (const bad of [
+    '#12345',
+    '#1234567',
+    '#ab',
+    '#abcdefgh',
+    '#',
+    'rgb(,,,)',
+    'rgb()',
+    'rgb(1, 2)',
+    'rgb(1, 2, 3, 4, 5)',
+    'rgb(1 2 3 4)',
+    'rgb(1, , 3)',
+    'rgb(256, 0, 0)',
+    'rgb(-1, 0, 0)',
+    'rgb(101%, 0%, 0%)',
+    'rgba(0,0,0,-5)',
+    'rgba(0, 0, 0, 2)',
+    'rgba(0, 0, 0, 150%)',
+    'rgb(1, 2, 3 / 0.5)',
+    'rgb(1 2 3 /)',
+    'rgb(1 2 3 / 0.5 / 0.5)',
+    'rgb(1deg 2 3)',
+    'rgb(1e999, 0, 0)',
+    'hsl(0, 120%, 50%)',
+    'hsl(10%, 50%, 50%)',
+    'oklch(2 0.1 180)',
+    'oklch(0.5 -0.1 180)',
+    'oklch(0.5 0.1 50%)',
+    'oklch(0.5 0.1)',
+    'rgb(1, 2, 3) red',
+    'rgb(calc(1), 2, 3)',
+    'red',
+    '',
+  ]) {
+    expect(isSafeColor(bad), bad).toBe(false);
+  }
 });

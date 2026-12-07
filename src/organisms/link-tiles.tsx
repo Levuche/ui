@@ -1,16 +1,28 @@
+import { DetailWords, TitleWords } from '../molecules/highlighted-text';
 import type { ReactNode } from 'react';
 import { Block, type BlockRootProps } from '../atoms/block';
 import { AppIcon, PlayIcon } from '../atoms/icons';
 import { SiteLink } from '../atoms/link';
 import { Thumb } from '../atoms/thumb';
+import { CardActions } from '../molecules/card-actions';
+import { CardMediaView } from '../molecules/card-media';
+import { CardPriceView } from '../molecules/card-price';
 import {
   LinkTile,
+  linkTileColours,
   type LinkTileLook,
   type LinkTileStyle,
 } from '../molecules/link-tile';
+import { cardActions, type CardAction } from '../system/card-actions';
+import {
+  cleanCardMedia,
+  type CardMedia as CardMediaSetting,
+} from '../system/card-media';
+import { cleanCardPrice, type CardPrice } from '../system/card-price';
 import { cn } from '../system/cn';
+import { linkMarker, type LinkMarker } from '../system/link-marker';
 import { editable, editPath } from '../system/edit';
-import type { LinkBehavior } from '../system/href';
+import { isSafeHref, type LinkBehavior } from '../system/href';
 import { cssImageUrl, type ImageSrc } from '../system/image';
 import { WORDS_EN } from '../system/words/en';
 import { usePageWords } from '../system/page-words';
@@ -42,6 +54,7 @@ const TILE_EDIT = {
 export function LinkCard({
   href,
   title,
+  highlight,
   detail,
   image,
   imageAlt = '',
@@ -49,14 +62,21 @@ export function LinkCard({
   look = 'preview',
   tileStyle = 'filled',
   arrow = true,
+  marker,
+  actions,
+  media,
+  price,
   newTab,
   sponsored,
   nofollow,
+  opens,
   ...root
 }: BlockRootProps &
   LinkBehavior & {
     href: string;
     title: string;
+    /** Words of the title to set apart (see HIGHLIGHT_SETTING). */
+    highlight?: string;
     /** A second line, such as the site's own description. */
     detail?: ReactNode;
     /** The site's preview picture. */
@@ -69,31 +89,89 @@ export function LinkCard({
     tileStyle?: LinkTileStyle;
     /** A round arrow at the end that says the link goes somewhere. */
     arrow?: boolean;
+    /**
+     * What the end shows, over `arrow`: a round arrow, ↗ for another site,
+     * `auto` for one or the other by the address, or none (see
+     * link-marker.ts).
+     */
+    marker?: LinkMarker;
+    /** Up to two buttons under the link, inside its tile (see card-actions.ts). */
+    actions?: CardAction[];
+    /**
+     * A picture, icon, photo, stack or fan beside the words, in place of the
+     * site's preview picture (see card-media.ts).
+     */
+    media?: CardMediaSetting;
+    /**
+     * A price under the words, with an old price struck through and the
+     * saving worked out (see card-price.ts).
+     */
+    price?: CardPrice;
   }) {
+  // With buttons, the tile's box holds the link and the buttons beside it
+  // (a link can't hold links), and the link inside it is drawn plain.
+  const withActions = cardActions(actions).length > 0;
+  const shownMedia = cleanCardMedia(media);
+  const shownPrice = cleanCardPrice(price);
+  const tile = (
+    <LinkTile
+      href={href}
+      image={image}
+      imageAlt={imageAlt}
+      favicon={favicon}
+      look={look}
+      detail={
+        filled(detail) ? (
+          <span {...editable('detail')}>
+            <DetailWords text={detail} />
+          </span>
+        ) : (
+          detail
+        )
+      }
+      trailing={linkMarker(marker, href, arrow ? 'arrow' : null) ?? undefined}
+      tileStyle={withActions ? 'plain' : tileStyle}
+      newTab={newTab}
+      sponsored={sponsored}
+      nofollow={nofollow}
+      opens={opens}
+      edit={TILE_EDIT}
+      {...(shownPrice ? { below: <CardPriceView price={shownPrice} /> } : {})}
+      {...(shownMedia
+        ? {
+            beside: (
+              <CardMediaView media={shownMedia} presence={root.presence} />
+            ),
+            besidePlace: shownMedia.place ?? 'start',
+          }
+        : {})}
+    >
+      <span {...editable('title')}>
+        <TitleWords text={title} highlight={highlight} />
+      </span>
+    </LinkTile>
+  );
   return (
-    <Block name="link-card" defaults={{ tone: 'plain' }} {...root}>
-      <LinkTile
-        href={href}
-        image={image}
-        imageAlt={imageAlt}
-        favicon={favicon}
-        look={look}
-        detail={
-          filled(detail) ? (
-            <span {...editable('detail')}>{detail}</span>
-          ) : (
-            detail
-          )
-        }
-        trailing={arrow ? 'arrow' : undefined}
-        tileStyle={tileStyle}
-        newTab={newTab}
-        sponsored={sponsored}
-        nofollow={nofollow}
-        edit={TILE_EDIT}
-      >
-        <span {...editable('title')}>{title}</span>
-      </LinkTile>
+    <Block
+      name="link-card"
+      defaults={{ tone: 'plain' }}
+      presenceOnPicture={shownMedia !== null}
+      {...root}
+    >
+      {withActions ? (
+        <div
+          data-tile-style={tileStyle}
+          className={cn(
+            'rounded-block flex flex-col pb-3',
+            linkTileColours(tileStyle)
+          )}
+        >
+          {tile}
+          <CardActions actions={actions} className="px-3" />
+        </div>
+      ) : (
+        tile
+      )}
     </Block>
   );
 }
@@ -116,6 +194,7 @@ export function LogoTile({
   newTab,
   sponsored,
   nofollow,
+  opens,
   ...root
 }: BlockRootProps &
   LinkBehavior & {
@@ -150,6 +229,7 @@ export function LogoTile({
         newTab={newTab}
         sponsored={sponsored}
         nofollow={nofollow}
+        opens={opens}
         edit={TILE_EDIT}
       >
         <span {...editable('title')}>{title}</span>
@@ -174,6 +254,7 @@ export function LinkChip({
   newTab,
   sponsored,
   nofollow,
+  opens,
   ...root
 }: BlockRootProps &
   LinkBehavior & {
@@ -205,6 +286,7 @@ export function LinkChip({
         newTab={newTab}
         sponsored={sponsored}
         nofollow={nofollow}
+        opens={opens}
         edit={TILE_EDIT}
       >
         <span {...editable('title')}>{title}</span>
@@ -228,6 +310,33 @@ export type AppBadgeLabels = {
 };
 
 export const APP_BADGE_LABELS: AppBadgeLabels = WORDS_EN.appBadges;
+
+/** The host each store's app pages are on. */
+const STORE_HOSTS: Record<AppStoreName, string> = {
+  'app-store': 'apps.apple.com',
+  'google-play': 'play.google.com',
+};
+
+/**
+ * Whether `href` is an app's page in `store`: on apps.apple.com for the App
+ * Store, play.google.com for Google Play, over https. A badge that names
+ * one store and opens somewhere else misleads, so AppBadges leaves it out
+ * and an editor can say so with this.
+ */
+export function isAppStoreLink(store: AppStoreName, href: string): boolean {
+  if (!APP_STORES.includes(store) || typeof href !== 'string') return false;
+  if (!isSafeHref(href)) return false;
+  try {
+    const url = new URL(href.trim());
+    return (
+      url.protocol === 'https:' &&
+      url.hostname.toLowerCase() === STORE_HOSTS[store] &&
+      url.pathname.length > 1
+    );
+  } catch {
+    return false;
+  }
+}
 
 /** One app store link. */
 export type AppBadgeLink = LinkBehavior & {
@@ -260,7 +369,8 @@ const STORE_WORDS: Record<
 /**
  * Badges that link to an app's pages in the App Store and Google Play, side
  * by side. Each is drawn in the page's text colour, or shows the store's own
- * badge picture when the app passes one.
+ * badge picture when the app passes one. A badge whose link isn't on its
+ * store (see isAppStoreLink) is left out.
  */
 export function AppBadges({
   apps,
@@ -282,7 +392,7 @@ export function AppBadges({
       <ul className="m-0 flex list-none flex-wrap gap-2.5 p-0">
         {apps.map(({ store, href, badge, ...link }, i) => {
           // Mapped before filtering, so `i` is the app's place in the setting.
-          if (!APP_STORES.includes(store)) return null;
+          if (!isAppStoreLink(store, href)) return null;
           const words = STORE_WORDS[store];
           const lead = labels[words.lead];
           const name = labels[words.name];

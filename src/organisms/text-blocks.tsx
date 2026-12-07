@@ -1,7 +1,14 @@
 import { Avatar } from '../atoms/avatar';
 import { Block, type BlockRootProps } from '../atoms/block';
 import { SiteDivider, SiteHeading } from '../atoms/text';
+import { TitleWords } from '../molecules/highlighted-text';
 import { RichText } from '../molecules/rich-text';
+import { CardActions } from '../molecules/card-actions';
+import { MediaBeside } from '../molecules/card-media';
+import { CardPriceView } from '../molecules/card-price';
+import type { CardAction } from '../system/card-actions';
+import { cleanCardMedia, type CardMedia } from '../system/card-media';
+import { cleanCardPrice, type CardPrice } from '../system/card-price';
 import { cn } from '../system/cn';
 import { editable } from '../system/edit';
 import { GRID_GAP, GRID_ROW } from '../system/grid';
@@ -29,6 +36,7 @@ import { filled } from '../system/filled';
  */
 export function SectionHeading({
   title,
+  highlight,
   detail,
   headingAs = 'h2',
   id,
@@ -39,6 +47,8 @@ export function SectionHeading({
   ...root
 }: BlockRootProps & {
   title: string;
+  /** Words of the title to set apart (see HIGHLIGHT_SETTING). */
+  highlight?: string;
   detail?: string;
   /** The heading's colour from the theme: text (as the rest), accent or links. */
   titleColor?: NameColor;
@@ -79,12 +89,12 @@ export function SectionHeading({
         )}
         style={titleStyle.style}
       >
-        {title}
+        <TitleWords text={title} highlight={highlight} />
       </SiteHeading>
       {filled(detail) ? (
         <p
           {...editable('detail', 'longText')}
-          className="text-site-text-2 m-0 leading-snug"
+          className="text-site-text-2 m-0 leading-snug whitespace-pre-line"
         >
           {detail}
         </p>
@@ -101,20 +111,52 @@ export function SectionHeading({
  */
 export function TextBlock({
   text,
+  highlight,
+  actions,
+  media,
+  price,
   ...root
 }: BlockRootProps & {
   /** The words, in the format rich-text.ts describes. */
   text: string;
+  /** Words of the text to set apart (see TEXT_HIGHLIGHT_SETTING). */
+  highlight?: string;
+  /** Up to two buttons under the words, as "Read more" (see card-actions.ts). */
+  actions?: CardAction[];
+  /** A picture, icon, photo, stack or fan beside the words (see card-media.ts). */
+  media?: CardMedia;
+  /** A price under the words, with the saving worked out (see card-price.ts). */
+  price?: CardPrice;
 }) {
   const align = root.align ?? 'start';
+  const shownMedia = cleanCardMedia(media);
+  const shownPrice = cleanCardPrice(price);
+  const words = (
+    <RichText
+      text={text}
+      highlight={highlight}
+      marks={editable('text', 'longText')}
+      markers={align === 'start' ? 'outside' : 'inside'}
+      className="self-stretch"
+    />
+  );
   return (
-    <Block name="text-block" {...root}>
-      <RichText
-        text={text}
-        marks={editable('text', 'longText')}
-        markers={align === 'start' ? 'outside' : 'inside'}
-        className="self-stretch"
-      />
+    <Block name="text-block" presenceOnPicture={shownMedia !== null} {...root}>
+      {shownMedia ? (
+        <MediaBeside
+          media={shownMedia}
+          presence={root.presence}
+          className="self-stretch"
+        >
+          {words}
+        </MediaBeside>
+      ) : (
+        words
+      )}
+      {shownPrice ? (
+        <CardPriceView price={shownPrice} className="self-stretch" />
+      ) : null}
+      <CardActions actions={actions} />
     </Block>
   );
 }

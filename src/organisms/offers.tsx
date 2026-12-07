@@ -1,12 +1,15 @@
+import { TitleWords } from '../molecules/highlighted-text';
 import type { FormEventHandler, ReactNode } from 'react';
 import { Block, type BlockRootProps } from '../atoms/block';
 import type { SiteButtonVariant } from '../atoms/button';
 import { ClockIcon } from '../atoms/icons';
 import { Badge, Ribbon } from '../atoms/text';
+import { cleanCardMedia, type CardMedia } from '../system/card-media';
 import { cn } from '../system/cn';
 import { editable, type EditPaths } from '../system/edit';
 import type { LinkBehavior } from '../system/href';
 import type { FormStatus } from '../system/state';
+import { MediaBeside } from '../molecules/card-media';
 import { CheckList } from '../molecules/check-list';
 import {
   EMAIL_FORM_LABELS,
@@ -24,6 +27,7 @@ import {
   SellField,
   type SellProps,
 } from '../molecules/sell-button';
+import { sellJson } from '../system/sell';
 import type { ImageSrc } from '../system/image';
 import { usePageWords } from '../system/page-words';
 import { WORDS_EN } from '../system/words/en';
@@ -31,10 +35,12 @@ import { filled } from '../system/filled';
 
 /**
  * A call or session to book: what it is, how long, the price, and a link to
- * the booking page or, with `sell`, a button that starts a BuildBase booking.
+ * the booking page or, with `sell`, to the app's buy page for the creator's
+ * booking item, whose price then comes from the item.
  */
 export function BookingCard({
   title,
+  highlight,
   detail,
   duration,
   price,
@@ -42,61 +48,107 @@ export function BookingCard({
   sell,
   sellState,
   sellLabels,
+  buyHref,
   renderBuy,
   buttonLabel: buttonLabelProp,
   buttonVariant = 'solid',
+  buttonArrow = false,
   image,
+  media,
   headingAs = 'h3',
   newTab,
   sponsored,
   nofollow,
+  opens,
   ...root
 }: BlockRootProps &
   LinkBehavior &
   SellProps & {
     title: string;
+    /** Words of the title to set apart (see HIGHLIGHT_SETTING). */
+    highlight?: string;
     detail?: ReactNode;
-    /** As "30 min". */
-    duration: string;
-    /** As "$40" or "Free". */
-    price: string;
+    /** As "30 min". Left out or blank, no length shows. */
+    duration?: string;
+    /**
+     * As "$40" or "Free". Left out or blank, no price shows (a product
+     * brings its own).
+     */
+    price?: string;
     /** The booking page. Not needed with `sell`. */
     href?: string;
     buttonLabel?: string;
     buttonVariant?: SiteButtonVariant;
+    /** Ends the button with an arrow (see BUTTON_ARROW_SETTING). */
+    buttonArrow?: boolean;
     image?: ImageSrc | null;
+    /**
+     * A picture, icon, photo, stack or fan beside the title, in place of
+     * `image` (see card-media.ts).
+     */
+    media?: CardMedia;
     headingAs?: HeadingTag;
   }) {
   const own = usePageWords('props');
   const buttonLabel =
     buttonLabelProp === undefined ? own.bookCall : buttonLabelProp;
+  const shownMedia = cleanCardMedia(media);
+  const head = (
+    <ItemHead
+      title={<TitleWords text={title} highlight={highlight} />}
+      detail={detail}
+      image={shownMedia ? undefined : image}
+      headingAs={headingAs}
+      edit={{ title: 'title', detail: 'detail', image: 'image' }}
+    />
+  );
   return (
-    <Block as="article" name="booking-card" {...root}>
-      <ItemHead
-        title={title}
-        detail={detail}
-        image={image}
-        headingAs={headingAs}
-        edit={{ title: 'title', detail: 'detail', image: 'image' }}
-      />
-      <p className="m-0 flex items-center justify-between gap-3 text-sm">
-        <span className="text-site-text-2 inline-flex items-center gap-1.5">
-          <ClockIcon size={16} />
-          <span {...editable('duration')}>{duration}</span>
-        </span>
-        <Price value={price} edit={{ value: 'price' }} />
-      </p>
+    <Block
+      as="article"
+      name="booking-card"
+      presenceOnPicture={shownMedia !== null}
+      {...root}
+    >
+      {shownMedia ? (
+        <MediaBeside media={shownMedia} presence={root.presence}>
+          {head}
+        </MediaBeside>
+      ) : (
+        head
+      )}
+      {/* Either one may be left out (gap 3 of the Gui Paulino rebuild). */}
+      {filled(duration) || filled(price) ? (
+        <p className="m-0 flex items-center justify-between gap-3 text-sm">
+          {filled(duration) ? (
+            <span className="text-site-text-2 inline-flex items-center gap-1.5">
+              <ClockIcon size={16} />
+              <span {...editable('duration')}>{duration}</span>
+            </span>
+          ) : null}
+          {filled(price) ? (
+            <Price
+              value={price}
+              locked={sellJson(sell) ? 'sell' : undefined}
+              edit={{ value: 'price' }}
+              className={filled(duration) ? undefined : 'ms-auto'}
+            />
+          ) : null}
+        </p>
+      ) : null}
       <SellButton
         edit={{ href: 'href', sell: 'sell' }}
         href={href}
         sell={sell}
         sellState={sellState}
         sellLabels={sellLabels}
+        buyHref={buyHref}
         renderBuy={renderBuy}
         variant={buttonVariant}
+        arrow={buttonArrow}
         newTab={newTab}
         sponsored={sponsored}
         nofollow={nofollow}
+        opens={opens}
         action="book"
       >
         <span {...editable('buttonLabel')}>{buttonLabel}</span>
@@ -111,10 +163,15 @@ type MembershipCardProps = BlockRootProps &
     /** With `was`, what the visitor saves ("Save {amount}"); null hides it. */
     saveLabel?: string | null;
     title: string;
+    /** Words of the title to set apart (see HIGHLIGHT_SETTING). */
+    highlight?: string;
     price: string;
     /** The price before a discount. */
     was?: string;
-    /** Shown as "/ month". */
+    /**
+     * For a price that repeats, as "month": shown as "/ month". Left out or
+     * empty, the price is paid once and no period shows.
+     */
     period?: string;
     perks: ReactNode[];
     /** Where members join. Not needed with `sell`. */
@@ -126,6 +183,8 @@ type MembershipCardProps = BlockRootProps &
     featuredLabel?: string;
     /** A small tilted label over the top corner, such as "Best value". */
     ribbon?: ReactNode;
+    /** A picture, icon, photo, stack or fan beside the tier's name and price (see card-media.ts). */
+    media?: CardMedia;
     headingAs?: HeadingTag | SubHeadingTag;
   };
 
@@ -167,51 +226,43 @@ export function MembershipCard(props: MembershipCardProps) {
  */
 export function MembershipTier({
   title,
+  highlight,
   price,
   was,
-  period: periodProp,
+  period,
   perks,
   href,
   sell,
   sellState,
   sellLabels,
+  buyHref,
   renderBuy,
   buttonLabel: buttonLabelProp,
   featured = false,
   featuredLabel,
   ribbon,
+  media,
   headingAs: Heading = 'h3',
   newTab,
   sponsored,
   nofollow,
+  opens,
   saveLabel,
   edit = {},
   ...root
 }: MembershipCardProps & { edit?: MembershipEditPaths }) {
   const own = usePageWords('props');
-  const period = periodProp === undefined ? own.month : periodProp;
   const buttonLabel =
     buttonLabelProp === undefined ? own.join : buttonLabelProp;
-  return (
-    <Block
-      as="article"
-      name="membership-card"
-      {...root}
-      className={cn(
-        'relative border-2',
-        featured ? 'border-site-button' : 'border-transparent',
-        root.className
-      )}
-    >
-      {filled(ribbon) ? (
-        <Ribbon {...editable(edit.ribbon)}>{ribbon}</Ribbon>
-      ) : null}
+  const shownMedia = cleanCardMedia(media);
+  const head = (
+    <>
       <div className="flex items-center justify-between gap-2">
         <Heading
           {...editable(edit.title)}
           className="text-block-title m-0 font-bold"
         >
-          {title}
+          <TitleWords text={title} highlight={highlight} />
         </Heading>
         {featured && featuredLabel ? (
           <Badge {...editable(edit.featuredLabel)} tone="solid">
@@ -226,6 +277,7 @@ export function MembershipTier({
           was={was}
           period={period}
           size="lg"
+          locked={sellJson(sell) ? edit.sell : undefined}
           edit={{
             save: 'saveLabel',
             value: edit.price,
@@ -234,6 +286,34 @@ export function MembershipTier({
           }}
         />
       </p>
+    </>
+  );
+  return (
+    <Block
+      as="article"
+      name="membership-card"
+      presenceOnPicture={shownMedia !== null}
+      {...root}
+      className={cn(
+        'relative border-2',
+        featured ? 'border-site-button' : 'border-transparent',
+        root.className
+      )}
+    >
+      {filled(ribbon) ? (
+        <Ribbon {...editable(edit.ribbon)}>{ribbon}</Ribbon>
+      ) : null}
+      {shownMedia ? (
+        <MediaBeside
+          media={shownMedia}
+          presence={root.presence}
+          wordsClassName="gap-block-gap flex min-w-0 flex-1 flex-col"
+        >
+          {head}
+        </MediaBeside>
+      ) : (
+        head
+      )}
       <CheckList items={perks} path={edit.perks} />
       <SellButton
         edit={{ href: edit.href, sell: edit.sell }}
@@ -241,11 +321,13 @@ export function MembershipTier({
         sell={sell}
         sellState={sellState}
         sellLabels={sellLabels}
+        buyHref={buyHref}
         renderBuy={renderBuy}
         variant={featured ? 'solid' : 'outline'}
         newTab={newTab}
         sponsored={sponsored}
         nofollow={nofollow}
+        opens={opens}
         action="join"
       >
         <span {...editable(edit.buttonLabel)}>{buttonLabel}</span>
@@ -267,11 +349,12 @@ export const LEAD_MAGNET_LABELS: LeadMagnetLabels = {
 /**
  * Something free in return for an email address, such as a guide: the
  * visitor types their address and the creator's app sends it. `status` is
- * how the send went (see EmailForm). With `sell` (a free item), the form
- * also carries it, so the app can make the claim through BuildBase.
+ * how the send went (see EmailForm). With `sell` (the creator's free item),
+ * the form also carries it, so the app can make the claim.
  */
 export function LeadMagnet({
   title,
+  highlight,
   detail,
   image,
   buttonLabel: buttonLabelProp,
@@ -285,6 +368,8 @@ export function LeadMagnet({
   ...root
 }: BlockRootProps & {
   title: string;
+  /** Words of the title to set apart (see HIGHLIGHT_SETTING). */
+  highlight?: string;
   detail?: ReactNode;
   image?: ImageSrc | null;
   /** A free item to claim with the address. */
@@ -304,7 +389,7 @@ export function LeadMagnet({
   return (
     <Block as="article" name="lead-magnet" {...root}>
       <ItemHead
-        title={title}
+        title={<TitleWords text={title} highlight={highlight} />}
         detail={detail}
         eyebrow={free}
         image={image}

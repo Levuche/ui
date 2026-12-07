@@ -65,6 +65,8 @@ test('each block’s English labels are the English word set', () => {
     ['liveData', ui.LIVE_DATA_LABELS],
     ['audioBar', ui.AUDIO_BAR_LABELS],
     ['sell', ui.SELL_LABELS],
+    ['buySummary', ui.BUY_SUMMARY_LABELS],
+    ['orderSummary', ui.ORDER_SUMMARY_LABELS],
     ['creditPack', ui.CREDIT_PACK_LABELS],
     ['slotPicker', ui.SLOT_PICKER_LABELS],
     ['tipJar', ui.TIP_JAR_LABELS],
@@ -73,6 +75,8 @@ test('each block’s English labels are the English word set', () => {
     ['carousel', ui.CAROUSEL_LABELS],
     ['beforeAfter', ui.BEFORE_AFTER_LABELS],
     ['contactForm', ui.CONTACT_FORM_LABELS],
+    ['formSection', ui.FORM_SECTION_LABELS],
+    ['collection', ui.COLLECTION_LABELS],
     ['messageCard', ui.MESSAGE_CARD_LABELS],
     ['mapCard', ui.MAP_CARD_LABELS],
     ['lockedLink', ui.LOCKED_LINK_LABELS],
@@ -100,6 +104,7 @@ test('each block’s English labels are the English word set', () => {
     ['eventCard', ui.EVENT_CARD_LABELS],
     ['localTime', ui.LOCAL_TIME_LABELS],
     ['logoStrip', ui.LOGO_STRIP_LABELS],
+    ['mediaKit', ui.MEDIA_KIT_LABELS],
     ['reviewSummary', ui.REVIEW_SUMMARY_LABELS],
     ['nowPlaying', ui.NOW_PLAYING_LABELS],
     ['packCheckout', ui.PACK_CHECKOUT_LABELS],
@@ -216,10 +221,11 @@ test('the moving words and the social card follow the page language', () => {
   expect(html).toContain(WORDS_DE.textStrip.pause);
   expect(html).toContain(WORDS_DE.logoStrip.pause);
   expect(html).not.toContain(WORDS_EN.logoStrip.pause);
-  expect(html).toContain(WORDS_DE.wordRing.pause);
+  // The ring's button only comes once the page runs its script (see
+  // motion.spec.ts), and its words come from the page then too.
+  expect(html).not.toContain(WORDS_EN.wordRing.pause);
   expect(html).toContain(WORDS_DE.socialCard.follow);
   expect(html).not.toContain(WORDS_EN.textStrip.pause);
-  expect(html).not.toContain(WORDS_EN.wordRing.pause);
 });
 
 test('consent notices, stars, the QR code and counts follow the page language', () => {

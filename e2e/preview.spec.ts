@@ -75,6 +75,9 @@ test('submit buttons count as following, with or without a type', () => {
     'button[type="submit" i]',
     'input[type="submit" i]',
     'input[type="image" i]',
+    // A link drawn as a button that opens a sheet or pop-up.
+    'button[commandfor]',
+    'button[popovertarget]',
   ]) {
     expect(PREVIEW_FOLLOWS.split(', ')).toContain(selector);
   }
@@ -131,18 +134,20 @@ test('players from other sites never load in preview', () => {
   }
 });
 
-test('a booking page shows a still placeholder in preview', () => {
+test('a booking page shows the plain link visitors without script see', () => {
   const booking = createElement(BookingEmbed, {
     src: 'https://example.com/book',
     title: 'Origin story review',
     display: 'inline',
   });
-  expect(render(booking, false)).toContain('<iframe');
+  // Live, a page that runs no script allows no frame: the button is a plain
+  // link, and preview shows the creator that same link.
+  const live = render(booking, false);
   const html = render(booking, true);
-  expect(html).not.toContain('<iframe');
-  expect(html).toMatch(
-    /role="img" aria-label="Booking: Origin story review" data-preview-placeholder=""/
-  );
-  // Its plain link stays, so the block still has something to focus.
-  expect(html).toContain('href="https://example.com/book"');
+  for (const shown of [live, html]) {
+    expect(shown).not.toContain('<iframe');
+    expect(shown).toContain('data-display="link"');
+    expect(shown).toContain('href="https://example.com/book"');
+  }
+  expect(unmarked(html)).toBe(unmarked(live));
 });

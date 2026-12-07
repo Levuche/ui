@@ -243,6 +243,7 @@ export function SamplePage({ words = SAMPLE_WORDS }: { words?: SampleWords }) {
         <MembershipCard
           title="Insiders"
           price="$5"
+          period="month"
           perks={['A bonus story every week', 'Early access to new packs']}
           href="https://example.com/join"
           featured

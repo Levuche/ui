@@ -23,6 +23,7 @@ import type { ImageSrc } from '../system/image';
 import { WORDS_EN } from '../system/words/en';
 import { usePageWords } from '../system/page-words';
 import { filled } from '../system/filled';
+import { useHydrated } from '../system/locale';
 
 /** One slide in an ImageCarousel. */
 export type CarouselSlide = {
@@ -68,6 +69,11 @@ const watchLessMotion = (change: () => void) => {
  * `autoplay` is set, stops on hover or focus, has a pause button, and never
  * moves for visitors who ask their device for less motion.
  *
+ * On a page that runs no script (a live creator page) the slides still
+ * scroll by hand and every slide's button works; the arrows, dots, counter
+ * and pause button show only once the page runs one, and nothing moves on
+ * its own (ui#149).
+ *
  * The slide shown can be the block's own (`defaultIndex`) or the app's
  * (`index` and `onIndexChange`).
  */
@@ -110,6 +116,8 @@ export function ImageCarousel({
   const label = labelProp === undefined ? own.pictures : labelProp;
   const words = usePageWords('carousel', labels);
   const id = useId();
+  // False on a page with no script: there, a visitor scrolls the slides.
+  const hydrated = useHydrated();
   const track = useRef<HTMLDivElement>(null);
   const total = slides.length;
   const [chosen, setCurrent] = useControllableState({
@@ -237,14 +245,18 @@ export function ImageCarousel({
         <div
           ref={track}
           id={`${id}-track`}
-          aria-live={turning ? 'off' : 'polite'}
+          aria-live={turning || !hydrated ? 'off' : 'polite'}
           // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
           tabIndex={0}
           onScroll={onScroll}
           // A swipe or wheel takes over from a scroll a button started.
           onPointerDown={release}
           onWheel={release}
-          className="rounded-block-inner flex snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto overscroll-x-contain focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-scrollbar]:hidden"
+          className={cn(
+            'rounded-block-inner flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain focus-visible:outline-2 focus-visible:outline-offset-2',
+            // With no script the scroll bar is the only way for a mouse.
+            hydrated && '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+          )}
         >
           {slides.map((slide, i) => (
             <div
@@ -252,8 +264,9 @@ export function ImageCarousel({
               role="group"
               aria-roledescription="slide"
               aria-label={fill(words.slide, i + 1, total)}
-              aria-hidden={i !== current || undefined}
-              inert={i !== current || undefined}
+              // With no script every slide can be scrolled to, so none is shut.
+              aria-hidden={(hydrated && i !== current) || undefined}
+              inert={(hydrated && i !== current) || undefined}
               className="flex w-full flex-none snap-start flex-col gap-2"
             >
               <Thumb
@@ -277,6 +290,7 @@ export function ImageCarousel({
                   newTab={slide.button.newTab}
                   sponsored={slide.button.sponsored}
                   nofollow={slide.button.nofollow}
+                  opens={slide.button.opens}
                   action="slide_button"
                   size="sm"
                   className="self-start"
@@ -290,7 +304,7 @@ export function ImageCarousel({
             </div>
           ))}
         </div>
-        {counter && total > 1 ? (
+        {hydrated && counter && total > 1 ? (
           // Screen readers already hear "Slide 1 of 4" from the slide itself.
           <span
             aria-hidden
@@ -300,7 +314,7 @@ export function ImageCarousel({
             {current + 1}/{total}
           </span>
         ) : null}
-        {total > 1 ? (
+        {hydrated && total > 1 ? (
           <>
             <button
               type="button"
@@ -327,7 +341,7 @@ export function ImageCarousel({
           </>
         ) : null}
       </div>
-      {total > 1 && (showDots || every > 0) ? (
+      {hydrated && total > 1 && (showDots || every > 0) ? (
         <div className="flex items-center justify-center gap-1">
           {every > 0 ? (
             <MotionToggle

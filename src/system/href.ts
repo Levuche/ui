@@ -1,3 +1,5 @@
+import type { LinkOpens } from './overlay';
+
 /*
  * Links a creator types in. Only addresses that open a page, an email, a call
  * or a text are used; anything else (javascript:, data:, vbscript:, file:,
@@ -12,7 +14,30 @@ const SAFE_SCHEME = /^(https?:\/\/|mailto:|tel:|sms:)/i;
 // eslint-disable-next-line no-control-regex -- these are what it removes
 const HIDDEN = /[\u0000-\u0020\u007f-\u009f\u200b-\u200f\u2028\u2029\ufeff]/g;
 
-/** True for https, http, mailto, tel and sms addresses, and for links on the same site. */
+// A phone number for tel: and sms:, as people type it: digits with spaces,
+// dashes, dots, brackets and a leading plus. At least one digit.
+const PHONE = /^\+?[\d\s().-]*\d[\d\s().-]*$/;
+
+/** A web address that opens a real host, with no user name or password in it. */
+function isWebAddress(value: string) {
+  // Spaces and hidden characters belong encoded; raw, they hide where the
+  // link goes ("https://exa mple.com").
+  if (value !== value.replace(HIDDEN, '')) return false;
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return false;
+  }
+  // "https://good.example@evil.example" shows one site and opens another.
+  return Boolean(url.hostname) && !url.username && !url.password;
+}
+
+/**
+ * True for https, http, mailto, tel and sms addresses, and for links on the
+ * same site. A web address needs a host, and no user name, password or
+ * spaces; mailto: needs an address, and tel: and sms: a number.
+ */
 export function isSafeHref(href: string | null | undefined): href is string {
   if (typeof href !== 'string') return false;
   const value = href.trim();
@@ -23,12 +48,32 @@ export function isSafeHref(href: string | null | undefined): href is string {
   // Same site: /path, #anchor, ?query or ./path. Not //host or /\host:
   // browsers read a backslash as a slash, so both open another site.
   if (/^(\/(?![/\\])|#|\?|\.\/)/.test(value)) return true;
-  return SAFE_SCHEME.test(value.replace(HIDDEN, ''));
+  const clean = value.replace(HIDDEN, '');
+  if (!SAFE_SCHEME.test(clean)) return false;
+  if (/^https?:/i.test(clean)) return isWebAddress(value);
+  // What comes before any ?subject= or ?body=.
+  const [, target = ''] = /^[a-z]+:([^?]*)/i.exec(value) ?? [];
+  if (/^mailto:/i.test(clean)) {
+    return target
+      .split(',')
+      .every((address) => /^[^\s@]+@[^\s@]+$/.test(address.trim()));
+  }
+  return PHONE.test(target.split(';')[0]);
 }
 
 /** The address, if it's safe; otherwise undefined, so no link is made. */
 export function safeHref(href: string | null | undefined) {
   return isSafeHref(href) ? href.trim() : undefined;
+}
+
+/**
+ * A path on this same site, as "/buy/abc", or undefined: never another
+ * site, a scheme, "//host" or "/\host". A buy link goes only here, so a
+ * press can't be sent to a checkout somewhere else.
+ */
+export function sameSitePath(href: string | null | undefined) {
+  const safe = safeHref(href);
+  return safe && /^\/(?![/\\])/.test(safe) ? safe : undefined;
 }
 
 /** A page on another site (http or https). */
@@ -37,16 +82,43 @@ export function isExternalHref(href: string) {
 }
 
 /** How a link behaves when it's followed. */
+/** How a link says it's paid for: see `LinkBehavior.sponsored`. */
+export type PaidLink = boolean | 'affiliate' | 'hidden';
+
+/** What the "Paid or affiliate link" setting can be, in the editor's order. */
+export const PAID_LINK_OPTIONS = [false, true, 'affiliate', 'hidden'] as const;
+
+/**
+ * The label a paid link shows visitors: `ad`, `affiliate`, or null for a
+ * link that isn't paid for or whose creator hides the label. Anything else
+ * that's set counts as paid and gets "Ad", so a link never loses its label
+ * to a value this doesn't know.
+ */
+export function paidLinkLabel(sponsored: unknown): 'ad' | 'affiliate' | null {
+  if (!sponsored || sponsored === 'hidden') return null;
+  return sponsored === 'affiliate' ? 'affiliate' : 'ad';
+}
+
 export type LinkBehavior = {
   /**
    * Open in a new tab. `auto` (the default) opens other sites in a new tab and
    * keeps the creator's own pages in this one.
    */
   newTab?: boolean | 'auto';
-  /** A paid or affiliate link: tells search engines with rel="sponsored". */
-  sponsored?: boolean;
+  /**
+   * A paid or affiliate link: tells search engines with rel="sponsored" and
+   * shows visitors a small label beside the link's words, as advertising
+   * rules ask. `true` labels it "Ad", `'affiliate'` "Affiliate"; `'hidden'`
+   * shows no label, for a creator who says so another way.
+   */
+  sponsored?: PaidLink;
   /** Ask search engines not to follow it. */
   nofollow?: boolean;
+  /**
+   * Open over the page as a sheet or pop-up instead (see overlay.ts): the
+   * link's address names what it opens, as `#guides`.
+   */
+  opens?: LinkOpens;
 };
 
 /** The href, target and rel for a link, or null when the address isn't safe. */

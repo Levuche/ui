@@ -176,6 +176,7 @@ export function TileGallery({
                       newTab={item.newTab}
                       sponsored={item.sponsored}
                       nofollow={item.nofollow}
+                      opens={item.opens}
                       action="image_click"
                       className={cn('block min-h-0', UNDER_CAPTION)}
                       {...editable(editPath(path, 'href'), 'link')}
