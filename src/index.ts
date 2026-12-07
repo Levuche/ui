@@ -1174,6 +1174,19 @@ export {
   type TicketService,
 } from './system/embeds';
 export {
+  CHANNEL_SERVICES,
+  SOURCE_KINDS,
+  channelOf,
+  feedAddress,
+  githubRepo,
+  githubUser,
+  npmPackage,
+  sourceId,
+  type Channel,
+  type ChannelService,
+  type SourceKind,
+} from './system/sources';
+export {
   MEDIA_KIT_LABELS,
   MediaKit,
   type MediaKitLabels,

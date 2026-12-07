@@ -1057,6 +1057,42 @@ Each registry entry has a `pack`. `blocksInPack('media')` lists a pack's
 blocks and `isPaidPack(pack)` says whether the editor should ask for the
 unlock. Blocks that take payments stay in `core`, so every creator can sell.
 
+### Links a section loads data from
+
+Feed and developer sections take a link the app turns into live data: a
+GitHub profile or repository, an npm package, a YouTube or Twitch channel,
+a blog's or podcast's feed. Each of those link settings names what it must
+be in the registry (`source`), and `system/sources.ts` holds a parser for
+each kind. Like the players in `embeds.ts`, a parser checks the host
+exactly and keeps only an id, so a pasted link can't send the app's server
+anywhere else.
+
+```ts
+import { sourceId, githubRepo, channelOf, feedAddress } from '@levuche/ui';
+
+sourceId(field.source, value); // the id to fetch by, or null
+githubRepo('https://github.com/Levuche/ui/issues/147'); // 'levuche/ui'
+channelOf('https://www.youtube.com/@LevuChe/videos')?.key; // 'youtube:@levuche'
+feedAddress('https://127.0.0.1/feed'); // null: not a public address
+```
+
+| `source`      | Parser        | Answers                                              |
+| ------------- | ------------- | ---------------------------------------------------- |
+| `github-user` | `githubUser`  | the name, lower case                                 |
+| `github-repo` | `githubRepo`  | `owner/repo`, lower case                             |
+| `npm-package` | `npmPackage`  | the name, with its scope                             |
+| `channel`     | `channelOf`   | `{ service, id, key, href }`; `sourceId` gives `key` |
+| `feed`        | `feedAddress` | the https address in one spelling                    |
+
+An app checks the value in the editor and again at publish, and its data
+fetcher stores what it fetched under the same id. A YouTube `/c/name` or
+`/user/name` link isn't taken, since only YouTube can say which channel it
+is. `feedAddress` says an address is safe to ask (https, a public host
+name, no port, no number for a host); whether a feed is there the app
+learns when it fetches, and it must still refuse a redirect to a private
+address. `review-summary`'s page has no parser yet: which review sites are
+read is the app's choice.
+
 ### Pages that run no script
 
 A live creator page on levuche.page runs no script, so a section there is
