@@ -20,6 +20,14 @@ change when it moves to that version.
   as before.
 - Story `Pages/Grid page/Small tiles`.
 
+### Added (pictures that fill their tile, ui#250)
+
+- `SiteImage` takes `fill` (setting "Fill its tile", off by default): on a
+  grid, a picture beside a taller section grows to the row's height,
+  cropped from the middle, so the row ends level. Alone in its row, or off
+  a grid, it draws as before. Story `Pages/Grid page/Pictures that fill
+their tile`.
+
 ### Fixed (holes and a zigzag in a saved arrangement, ui#249)
 
 - `fitLayout`: a block that had to grow wider than it was saved no longer

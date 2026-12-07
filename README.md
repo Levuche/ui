@@ -1492,6 +1492,11 @@ import { SiteGrid, type PageLayouts } from '@levuche/ui';
   `limitsFor(kind, screen, blockGridSize(type))` in an editor, so both
   agree. Beside a profile (3 columns at least) 7 columns are left: three
   such tiles to a row.
+- **Pictures that fill their tile:** `<SiteImage fill>` (the Picture
+  section's "Fill its tile") grows the picture to the height of its row
+  when a taller section shares it, cropped from the middle, so the row ends
+  level. Alone in its row it keeps its shape; a caption under it stays
+  under it.
 - **Saved layouts are checked:** `fitLayout` drops blocks that are gone, keeps
   each one inside the 10 columns and its size limits, moves a block down if it
   would cover another, and adds new blocks at the bottom. A block that had
