@@ -270,6 +270,12 @@ Before adding `grid` to a section, look at it 5 phone columns wide (about
 7 are left, so three small tiles, not four. `fitLayout` wraps a row whose
 blocks had to grow (ui#249); a "row" there is blocks saved at one `y` and
 one `h`, so the tall profile beside a row of tiles isn't part of it.
+Filling a tile (ui#250): `SiteGrid` grows each block's root (`*:grow`),
+but what's inside keeps its own height. To make a picture fill, give it
+`flex-auto min-h-0` in a `flex flex-col` parent and keep its `aspect-*`
+class: the ratio is where it starts (so alone in a row it keeps its shape)
+and flex-grow takes the room a taller neighbour makes. `SiteImage fill`
+does this; in its over-caption grid the cell stretches by itself.
 
 Page background (`SiteTheme.background`, `src/system/background.ts`): a
 `glow` (corner, accent/band/link, strength ≤40) or any block background,
