@@ -21,19 +21,69 @@ const NEEDS_SCRIPT = [
   'embed',
 ];
 
-/** An opening tag and its attributes. */
-const TAG = /<([a-zA-Z][\w-]*)((?:\s+[^\s"'>/=]+(?:\s*=\s*"[^"]*")?)*)\s*\/?>/g;
-const ATTRIBUTE = /([^\s"'>/=]+)(?:\s*=\s*"([^"]*)")?/g;
-
 /** Addresses a link can go to with no script. */
 const REAL_ADDRESS =
   /^(https?:\/\/\S+|mailto:\S+|tel:\S+|sms:\S+|\/(?!\/)\S*|#[\w-]+)$/i;
 
-function attributesOf(text: string): Map<string, string> {
-  const attributes = new Map<string, string>();
-  for (const [, name, value] of text.matchAll(ATTRIBUTE))
-    attributes.set(name.toLowerCase(), value ?? '');
-  return attributes;
+const NAME_START = /[a-zA-Z]/;
+const NAME_REST = /[\w-]/;
+const SPACE = /\s/;
+
+type Tag = { at: number; tag: string; attributes: Map<string, string> };
+
+/**
+ * Every opening tag in `html`, in order, read one character at a time (no
+ * pattern that could run slow on odd input). Attribute values are the
+ * double-quoted ones renderToStaticMarkup writes; a name with no value
+ * reads as "".
+ */
+function openingTags(html: string): Tag[] {
+  const tags: Tag[] = [];
+  let i = 0;
+  while (i < html.length) {
+    const at = html.indexOf('<', i);
+    if (at < 0) break;
+    i = at + 1;
+    if (!NAME_START.test(html[i] ?? '')) continue;
+    let end = i + 1;
+    while (end < html.length && NAME_REST.test(html[end]!)) end += 1;
+    const tag = html.slice(i, end).toLowerCase();
+    const attributes = new Map<string, string>();
+    i = end;
+    while (i < html.length && html[i] !== '>') {
+      if (SPACE.test(html[i]!) || html[i] === '/') {
+        i += 1;
+        continue;
+      }
+      let stop = i;
+      while (
+        stop < html.length &&
+        !SPACE.test(html[stop]!) &&
+        !'=>/"\''.includes(html[stop]!)
+      )
+        stop += 1;
+      const name = html.slice(i, stop).toLowerCase();
+      // A stray quote or "=": step over it.
+      if (stop === i) {
+        i += 1;
+        continue;
+      }
+      i = stop;
+      let value = '';
+      if (html[i] === '=' && html[i + 1] === '"') {
+        const close = html.indexOf('"', i + 2);
+        if (close < 0) {
+          i = html.length;
+          break;
+        }
+        value = html.slice(i + 2, close);
+        i = close + 1;
+      }
+      attributes.set(name, value);
+    }
+    tags.push({ at, tag, attributes });
+  }
+  return tags;
 }
 
 /**
@@ -54,19 +104,12 @@ const SENDS_WITH_FORM = (tag: string, attributes: Map<string, string>) =>
     )) ||
   (tag === 'button' && (attributes.get('type') ?? 'submit') === 'submit');
 
-/** Every closing </form> after `from`, to tell when a form ends. */
-const FORM_END = /<\/form\s*>/gi;
-
 /** One line for each element that wouldn't work, in page order. */
 export function noScriptProblems(html: string): string[] {
   const problems: string[] = [];
   // Where the form that posts here ends, while inside one.
   let formEnd = -1;
-  for (const match of html.matchAll(TAG)) {
-    const [, rawTag, rawAttributes] = match;
-    const at = match.index ?? 0;
-    const tag = rawTag.toLowerCase();
-    const attributes = attributesOf(rawAttributes);
+  for (const { at, tag, attributes } of openingTags(html)) {
     const action = attributes.get('data-action');
     const withAction = action ? ` data-action="${action}"` : '';
     if (at > formEnd) formEnd = -1;
@@ -77,8 +120,8 @@ export function noScriptProblems(html: string): string[] {
     // that can't be pressed (SellButton).
     if (tag !== 'a' && attributes.has('data-sell-state')) continue;
     if (tag === 'form' && POSTS_HERE(attributes)) {
-      FORM_END.lastIndex = at;
-      formEnd = FORM_END.exec(html)?.index ?? html.length;
+      const close = html.toLowerCase().indexOf('</form', at);
+      formEnd = close < 0 ? html.length : close;
       continue;
     }
     if (formEnd >= 0 && SENDS_WITH_FORM(tag, attributes)) continue;
