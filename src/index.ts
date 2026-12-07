@@ -1002,7 +1002,12 @@ export {
 
 // Templates
 export { SitePage } from './templates/page';
-export { SiteGrid, type SiteGridBlock } from './templates/site-grid';
+export {
+  GRID_ROWS,
+  SiteGrid,
+  type GridRows,
+  type SiteGridBlock,
+} from './templates/site-grid';
 export {
   CONTACT_FORM_LABELS,
   ContactForm,
