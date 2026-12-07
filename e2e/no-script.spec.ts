@@ -305,6 +305,22 @@ test('a newsletter tile opens its form in the page, not in a pop-up', () => {
   expect(html).toContain('name="email"');
 });
 
+test('a newsletter tile opens on its thanks once sent, with no script (ui#264)', () => {
+  const tile = (status?: string) =>
+    draw('newsletter-band', {
+      title: 'News',
+      display: 'tile',
+      action: '?form=b2',
+      ...(status ? { status } : {}),
+    });
+  expect(tile()).not.toMatch(/<details[^>]*\sopen/);
+  for (const status of ['sent', 'error']) {
+    const html = tile(status);
+    expect(html).toMatch(/<details[^>]*\sopen=""/);
+    expect(noScriptProblems(html)).toEqual([]);
+  }
+});
+
 test('a locked link opens under its button: a link for an age check or a warning, a posted code', () => {
   const age = draw('locked-link', {
     label: 'The tasting notes',
