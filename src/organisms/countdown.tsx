@@ -2,9 +2,11 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import { Block, type BlockRootProps } from '../atoms/block';
+import { parseEventTime } from '../system/calendar';
 import { editable } from '../system/edit';
+import { SERVER_LOCALE } from '../system/locale';
 import { WORDS_EN } from '../system/words/en';
-import { usePageWords } from '../system/page-words';
+import { usePageLocale, usePageWords } from '../system/page-words';
 import type { HeadingTag } from '../molecules/item-head';
 import { filled } from '../system/filled';
 
@@ -35,10 +37,70 @@ export function timeLeft(to: Date | string, now: number) {
   });
 }
 
+const two = (n: number) => String(n).padStart(2, '0');
+
+/**
+ * The moment a countdown ends, as words a visitor can read with no clock:
+ * what a page that runs no script shows in place of the ticking numbers
+ * (ui#149). A time written with an offset is shown in that offset
+ * ("GMT+5:30"), one with none as it was written, and a date alone as the
+ * day. Null when it can't be read.
+ */
+export function countdownDate(
+  to: Date | string,
+  locale?: string
+): { iso: string; text: string } | null {
+  const time =
+    typeof to === 'string'
+      ? parseEventTime(to)
+      : Number.isFinite(to.getTime())
+        ? parseEventTime(to.toISOString())
+        : null;
+  if (!time) return null;
+  const { wall } = time;
+  // The written time, laid on UTC so it's formatted as written.
+  const written = new Date(
+    Date.UTC(wall.year, wall.month - 1, wall.day, wall.hour, wall.minute)
+  );
+  const day = `${wall.year}-${two(wall.month)}-${two(wall.day)}`;
+  const format = (options: Intl.DateTimeFormatOptions, date = written) =>
+    new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...options }).format(
+      date
+    );
+  if (time.allDay) return { iso: day, text: format({ dateStyle: 'long' }) };
+  const clock = `${day}T${two(wall.hour)}:${two(wall.minute)}`;
+  const dated = { dateStyle: 'long', timeStyle: 'short' } as const;
+  if (time.utc === null || time.offset === null)
+    return { iso: clock, text: format(dated) };
+  const sign = time.offset < 0 ? '-' : '+';
+  const away = Math.abs(time.offset);
+  const zone = `${sign}${two(Math.floor(away / 60))}:${two(away % 60)}`;
+  const named = {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZoneName: 'short',
+  } as const;
+  const instant = new Date(time.utc);
+  let text: string;
+  try {
+    // An offset as a time zone ("+05:30") names itself "GMT+5:30".
+    text = format({ ...named, timeZone: time.offset ? zone : 'UTC' }, instant);
+  } catch {
+    // A runtime that takes no offset zones: the same moment in UTC.
+    text = format(named, instant);
+  }
+  return { iso: instant.toISOString(), text };
+}
+
 /**
  * A countdown to a launch, a live stream or the end of a sale. It ticks once
  * a second in the visitor's browser and shows `doneLabel` once time is up.
- * Screen readers read it when they reach it, not on every tick.
+ * Screen readers read it when they reach it, not on every tick. Until the
+ * first tick, and so on a live page that runs no script, it shows the date
+ * and time it ends instead of numbers that can't move.
  */
 export function Countdown({
   to,
@@ -94,6 +156,13 @@ export function Countdown({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [done]);
 
+  // No clock yet (or ever, with no script): the end itself, as words.
+  const pageLocale = usePageLocale();
+  const ends =
+    now === null && valid
+      ? countdownDate(to, pageLocale ?? SERVER_LOCALE)
+      : null;
+
   const parts = (
     now === null || !valid
       ? UNITS.map((u) => ({ label: u.key as string, value: null }))
@@ -124,6 +193,10 @@ export function Countdown({
             {doneContent}
           </div>
         ) : null
+      ) : ends ? (
+        <p {...editable('to', 'setting')} className="m-0 text-xl font-bold">
+          <time dateTime={ends.iso}>{ends.text}</time>
+        </p>
       ) : (
         <p
           {...editable('to', 'setting')}

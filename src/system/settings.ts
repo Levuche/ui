@@ -1,3 +1,4 @@
+import type { SourceKind } from './sources';
 import {
   BLOCK_ALIGNS,
   BLOCK_EFFECTS,
@@ -71,7 +72,7 @@ import {
   STATUS_TARGETS,
 } from './status';
 import { isEventTime, isTimeZone } from './calendar';
-import { isSafeHref } from './href';
+import { isSafeHref, PAID_LINK_OPTIONS } from './href';
 import {
   FOOTER_LAYOUTS,
   FOOTER_LINK_LIMIT,
@@ -353,6 +354,13 @@ export type LinkSetting = SettingBase & {
    * goes here. At most one per block.
    */
   main?: boolean;
+  /**
+   * What the link must be, for a section whose data an app loads from it:
+   * a GitHub user or repository, an npm package, a channel or a feed. An
+   * app checks the value with `sourceId(source, value)` (sources.ts) in the
+   * editor and at publish, and fetches by the id it answers.
+   */
+  source?: SourceKind;
 };
 
 export type ToggleSetting = SettingBase & {
@@ -1838,8 +1846,15 @@ export const LINK_BEHAVIOR_SETTINGS = [
   {
     name: 'sponsored',
     label: 'Paid or affiliate link',
-    type: 'toggle',
-    help: 'Tells search engines the link is paid for.',
+    type: 'choice',
+    options: PAID_LINK_OPTIONS,
+    optionLabels: {
+      false: 'No',
+      true: 'Yes, labelled "Ad"',
+      affiliate: 'Yes, labelled "Affiliate"',
+      hidden: 'Yes, with no label',
+    },
+    help: 'Shows visitors a small label beside the link and tells search engines it is paid for. Advertising rules ask for the label: pick "with no label" only when you already say so right beside the link.',
     default: false,
     panel: 'more',
   },

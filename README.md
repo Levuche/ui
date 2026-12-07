@@ -55,7 +55,7 @@ Install a released version straight from GitHub (no npm account or token
 needed):
 
 ```bash
-npm install github:Levuche/ui#v0.16.0
+npm install github:Levuche/ui#v0.17.0
 ```
 
 The package ships TypeScript source. In a Next.js app:
@@ -511,7 +511,13 @@ time as an argument, never the clock, so it can be tested anywhere.
 
 Behaviour is set the same way. Links take `newTab` (`auto` opens other
 sites in a new tab), `sponsored` and `nofollow`, and an unsafe address
-(`javascript:` and the like) shows its words without a link. A link list,
+(`javascript:` and the like) shows its words without a link. A paid or
+affiliate link (`sponsored`) is sent with `rel="sponsored"` and shows
+visitors a small label after its words, as advertising rules ask: `true`
+shows "Ad", `'affiliate'` shows "Affiliate", both in the page's language
+(the `paidLink` words), and `'hidden'` shows none, for a creator who
+already says so beside the link. `SiteLink` draws it, so every section
+that takes the setting shows it; `paidLinkLabel(sponsored)` says which. A link list,
 link card or featured link takes `marker` for its far end: a round arrow,
 ↗ for another site (read out as "(another site)"), `auto` for one or the
 other by the address, or `none`. Icon tiles take their own colour
@@ -997,6 +1003,9 @@ page says what it sells: no `data-sell`, no item ids.
   the price on the server: a visitor can change a page.
 - Affiliates: BuildBase keeps the visitor's referral token itself.
   `referralHref(href, code)` puts a creator's own code on a link as `?ref=`.
+  A code is 3 to 32 letters, digits, `-` or `_` (`REFERRAL_CODE`), the same
+  rule `@levuche/kit` checks it with where the link lands; any other code
+  leaves the link as it was.
 - `BookingEmbed` stays for booking pages outside BuildBase; `SlotPicker`
   is the BuildBase way.
 - A product sold on another site: give `FeaturedPack` (or `PackRow`) an
@@ -1047,6 +1056,71 @@ doesn't unlock a pack in Levuche.
 Each registry entry has a `pack`. `blocksInPack('media')` lists a pack's
 blocks and `isPaidPack(pack)` says whether the editor should ask for the
 unlock. Blocks that take payments stay in `core`, so every creator can sell.
+
+### Links a section loads data from
+
+Feed and developer sections take a link the app turns into live data: a
+GitHub profile or repository, an npm package, a YouTube or Twitch channel,
+a blog's or podcast's feed. Each of those link settings names what it must
+be in the registry (`source`), and `system/sources.ts` holds a parser for
+each kind. Like the players in `embeds.ts`, a parser checks the host
+exactly and keeps only an id, so a pasted link can't send the app's server
+anywhere else.
+
+```ts
+import { sourceId, githubRepo, channelOf, feedAddress } from '@levuche/ui';
+
+sourceId(field.source, value); // the id to fetch by, or null
+githubRepo('https://github.com/Levuche/ui/issues/147'); // 'levuche/ui'
+channelOf('https://www.youtube.com/@LevuChe/videos')?.key; // 'youtube:@levuche'
+feedAddress('https://127.0.0.1/feed'); // null: not a public address
+```
+
+| `source`      | Parser        | Answers                                              |
+| ------------- | ------------- | ---------------------------------------------------- |
+| `github-user` | `githubUser`  | the name, lower case                                 |
+| `github-repo` | `githubRepo`  | `owner/repo`, lower case                             |
+| `npm-package` | `npmPackage`  | the name, with its scope                             |
+| `channel`     | `channelOf`   | `{ service, id, key, href }`; `sourceId` gives `key` |
+| `feed`        | `feedAddress` | the https address in one spelling                    |
+
+An app checks the value in the editor and again at publish, and its data
+fetcher stores what it fetched under the same id. A YouTube `/c/name` or
+`/user/name` link isn't taken, since only YouTube can say which channel it
+is. `feedAddress` says an address is safe to ask (https, a public host
+name, no port, no number for a host); whether a feed is there the app
+learns when it fetches, and it must still refuse a redirect to a private
+address. `review-summary`'s page has no parser yet: which review sites are
+read is the app's choice.
+
+### Pages that run no script
+
+A live creator page on levuche.page runs no script, so a section there is
+only its HTML. Most read and work the same: links are links, a countdown
+shows the date and time it ends (`countdownDate`), a discount code is the
+code to select while its Copy button stays `hidden` until a page runs. A
+section whose controls need a script draws another form of itself until
+the page runs one (`useHydrated`): a video or a track is the browser's own
+player, a carousel is a row to scroll, before and after stand side by
+side, a moving strip's pause is a tick box CSS reads (`data-css-switch`), a
+pop-up's contents open under its button in a `<details>`, a clock shows its
+place. A form posts to a string `action` on the page's own site, and a
+locked link posts its code to `unlockAction`; the app takes both. A
+section that can't do its job that way says so in the registry:
+`needsScript` holds the reason. Today those are only the five that sell.
+An app keeps them off live pages until they're fixed here.
+
+`noScriptProblems(html)` reads a block drawn with `renderToStaticMarkup`
+and lists what a visitor could press that would do nothing: a `<button>`,
+`<dialog>`, `<iframe>`, a form that doesn't post to the same site, a link
+with no real address, a button's look on something that isn't a link, a `<video>` or `<audio>`
+with no `controls`. A `<summary>` and a tick box marked `data-css-switch`
+pass.
+`e2e/no-script.spec.ts` runs it on every block and fails when one holds a
+dead control without `needsScript`, or keeps `needsScript` once it has
+none. A new block must pass with no flag, or carry one with its reason.
+The story `Pages/With no script` shows what a visitor sees and lists the
+sections still waiting.
 
 ### Each block's settings
 
@@ -1424,6 +1498,15 @@ import { SiteGrid, type PageLayouts } from '@levuche/ui';
   under it down.
 - **Reading order:** screen readers and the Tab key follow the order of
   `blocks`, whatever the arrangement, so put the profile first.
+- **Block ids are a contract with the app:** each block's wrapper carries
+  `data-grid-block="<block id>"`, one per block on every screen. The
+  levuche.page Worker in Levuche/app reads it to tell which section a pressed
+  link is in, and numbers that section's links in order to count each press
+  (app#457). Don't rename the attribute, drop a block's wrapper or move a
+  block's links outside it without changing the app in step;
+  `e2e/grid-block-ids.spec.ts` checks it. The same counting needs every
+  press on a live page to stay a plain link with a real address (no
+  script runs there, app#254).
 
 In Storybook, **Pages/Grid page** shows the sample page on each screen, and a
 creator's own desktop arrangement. Each story checks where the blocks landed,
@@ -1498,7 +1581,7 @@ Left empty, a title draws exactly as typed.
 | Links       | `ActionCard`, `LinkList`, `FeaturedLink`, `LockedLink`, `LinkCard`, `LogoTile`, `LinkChip`, `AppBadges`                                                                                                                                                                                                                            |
 | Selling     | `FeaturedPack`, `PackRow`, `PackGrid`, `BuyButton`, `PackCheckout`, `CourseCard`, `PricingTable`, `CreditPack`, `SlotPicker`, `TopPicks`, `BuySummary`, `OrderSummary`                                                                                                                                                             |
 | Offers      | `BookingCard`, `BookingEmbed`, `MembershipCard`, `LeadMagnet`, `TipJar`, `DiscountCode`, `Countdown`, `EventCard`, `Collection`                                                                                                                                                                                                    |
-| Trust       | `Testimonials`, `FaqList`, `LogoStrip`, `StatsRow`, `Timeline`, `GoalTracker`, `ProgressList`                                                                                                                                                                                                                                      |
+| Trust       | `Testimonials`, `FaqList`, `LogoStrip`, `MediaKit`, `StatsRow`, `Timeline`, `GoalTracker`, `ProgressList`                                                                                                                                                                                                                          |
 | Text        | `SectionHeading`, `TextBlock`, `QuoteBlock`, `Spacer`, `RichText`                                                                                                                                                                                                                                                                  |
 | Media       | `YouTubeVideo`, `ReelGrid`, `ImageGrid`, `SiteImage`, `ImageCarousel`, `TileGallery`, `VideoTile`, `BeforeAfter`, `SpotifyEmbed`, `SoundCloudEmbed`, `AppleMusicEmbed`, `DeezerEmbed`, `TikTokVideo`, `InstagramPost`, `LinkEmbed`, `AudioPlayer`, `PodcastEpisodes`                                                               |
 | Forms       | `NewsletterBand`, `ContactForm`, `FormSection`, `MessageCard`                                                                                                                                                                                                                                                                      |
@@ -1679,6 +1762,14 @@ typecheck` says what's missing), and export it from `src/index.ts`.
    choice's options), run the Pages/Example pages story: `exampleIssues`
    names every example that sets the old one, and you fix its layout in
    `src/system/examples/layouts.ts`.
+9. A block isn't done here. Before a creator can use it, the app offers
+   it in its editor, tells AI agents about it and explains it in a help
+   guide, and levuche.com shows it in its gallery with its own help page
+   and share picture. The shared skill `levuche-new-section` (in
+   `Levuche/design`) lists every step in order; say in your pull request
+   which of them are left, with an issue for each.
+   `e2e/block-checklist.spec.ts` fails for a block with no story or no
+   mention in this README.
 
 ## Branches and releases
 

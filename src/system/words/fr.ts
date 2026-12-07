@@ -404,6 +404,13 @@ export const WORDS_FR: PageWords = {
     auckland: 'Auckland',
     utc: 'UTC',
   },
+  mediaKit: {
+    audience: 'Audience',
+    asOf: 'Chiffres de {date}',
+    rates: 'Tarifs',
+    partners: 'Ils m’ont fait confiance',
+    contact: 'Travaillons ensemble',
+  },
   logoStrip: {
     pause: 'Arrêter les logos qui défilent',
     play: 'Faire défiler les logos à nouveau',
@@ -424,6 +431,10 @@ export const WORDS_FR: PageWords = {
   },
   linkMarker: {
     otherSite: '(autre site)',
+  },
+  paidLink: {
+    ad: 'Publicité',
+    affiliate: 'Affilié',
   },
   props: {
     highlights: 'Temps forts',

@@ -10,6 +10,7 @@ import {
   cleanItemSell,
   cleanSellRef,
   readSell,
+  REFERRAL_CODE,
   referralHref,
   sameSitePath,
   sellJson,
@@ -86,6 +87,16 @@ test('a referral code goes on a link as ?ref=, last one wins', () => {
     'https://example.com/a?x=1&ref=new'
   );
   expect(referralHref('/a', 'bad code!')).toBe('/a');
+  // The same lengths @levuche/kit's isReferralCode takes (3 to 32): a code
+  // kit would refuse on the next page never goes on the link (ui#152).
+  expect(REFERRAL_CODE.source).toBe('^[A-Za-z0-9_-]{3,32}$');
+  expect(referralHref('/buy/x', 'ab')).toBe('/buy/x');
+  expect(referralHref('/buy/x', 'abc')).toBe('/buy/x?ref=abc');
+  expect(referralHref('/buy/x', 'a'.repeat(32))).toBe(
+    `/buy/x?ref=${'a'.repeat(32)}`
+  );
+  expect(referralHref('/buy/x', 'a'.repeat(33))).toBe('/buy/x');
+  expect(referralHref('/buy/x?ref=old', 'a'.repeat(40))).toBe('/buy/x?ref=old');
   // Every older code goes, and an anchor with a # of its own stays whole.
   expect(referralHref('/a?ref=x&y=1&ref=z#p#q', 'new')).toBe(
     '/a?y=1&ref=new#p#q'

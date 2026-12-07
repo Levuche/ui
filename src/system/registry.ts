@@ -18,6 +18,11 @@ import {
   PROGRESS_VALUE_STYLES,
 } from './progress';
 import { CAPTION_STYLES, GALLERY_SPANS, VIDEO_RATIOS } from './gallery';
+import {
+  MEDIA_KIT_MAX_NUMBERS,
+  MEDIA_KIT_MAX_PARTNERS,
+  MEDIA_KIT_MAX_RATES,
+} from './media-kit';
 import { MIN_MOTION_SECONDS } from './motion';
 import { STATE_NAME_MAX } from './page-state';
 import { NAME_CASES, NAME_COLORS, NAME_WEIGHTS } from './name-style';
@@ -145,6 +150,17 @@ export type BlockInfo = {
   group: BlockGroup;
   /** Needs the browser ('use client'): it has state or effects. */
   client: boolean;
+  /**
+   * Set when the section does nothing useful on a page that runs no script,
+   * as a live levuche.page (ui#149): the words say what stays dead there.
+   * An app keeps such a section off live pages until it's fixed here or the
+   * page may run a script. `client` alone doesn't say this: a client block
+   * can still read well with no script (a countdown shows its end date),
+   * and a server block can hold a button that needs one.
+   * `e2e/no-script.spec.ts` draws every block with no script and fails when
+   * this is missing where it's needed, or left on once it isn't.
+   */
+  needsScript?: string;
   /** The pack it comes in: core is free, the rest are unlocked in Levuche. */
   pack: BlockPack;
   /** One line on what it's for, for the editor's menu. */
@@ -1630,6 +1646,8 @@ export const BLOCKS = [
     kind: 'card',
     group: 'selling',
     client: true,
+    needsScript:
+      'Picking a time is a script; a booking card links to the buy page instead (ui#193, ui#194).',
     pack: 'core',
     summary: 'Free times for a booking, then a button to book one',
     settings: [
@@ -1700,6 +1718,8 @@ export const BLOCKS = [
     kind: 'band',
     group: 'selling',
     client: false,
+    needsScript:
+      'Its form posts with a script; a live page sells through a plain link to the buy page (ui#188).',
     pack: 'core',
     summary: 'Buy a digital product, with the download consent',
     settings: [
@@ -1936,6 +1956,7 @@ export const BLOCKS = [
     kind: 'card',
     group: 'offers',
     client: false,
+    needsScript: 'Its email form sends with a script (ui#192).',
     pack: 'core',
     summary: 'Something free for an email address',
     settings: [
@@ -1995,6 +2016,7 @@ export const BLOCKS = [
     kind: 'card',
     group: 'offers',
     client: true,
+    needsScript: 'Its amounts and form need a script (ui#191).',
     pack: 'core',
     summary: 'Pick an amount and leave a tip',
     settings: [
@@ -3760,6 +3782,152 @@ export const BLOCKS = [
     },
   },
   {
+    id: 'media-kit',
+    component: 'MediaKit',
+    kind: 'card',
+    group: 'trust',
+    client: false,
+    pack: 'growth',
+    summary: 'For brand deals: audience numbers, rates, past partners',
+    settings: [
+      {
+        name: 'title',
+        label: 'Title',
+        type: 'text',
+        maxLength: TEXT_LIMITS.title,
+        help: 'As "Work with me".',
+      },
+      {
+        name: 'intro',
+        label: 'About you',
+        type: 'longText',
+        maxLength: TEXT_LIMITS.short,
+        help: 'A line or two on what you make and who follows you.',
+      },
+      {
+        name: 'numbers',
+        label: 'Audience numbers',
+        type: 'list',
+        itemLabel: 'Number',
+        max: MEDIA_KIT_MAX_NUMBERS,
+        fields: [
+          {
+            name: 'value',
+            label: 'Number',
+            type: 'text',
+            maxLength: TEXT_LIMITS.label,
+            required: true,
+            help: 'As you want it read: "120K", "4.8%".',
+          },
+          {
+            name: 'label',
+            label: 'What it counts',
+            type: 'text',
+            maxLength: TEXT_LIMITS.name,
+            required: true,
+            help: 'As "Instagram followers" or "Monthly views".',
+          },
+        ],
+      },
+      {
+        name: 'asOf',
+        label: 'Numbers as of',
+        type: 'text',
+        maxLength: TEXT_LIMITS.label,
+        help: 'When the numbers were true, as "November 2026". Brands trust dated numbers.',
+        when: { field: 'numbers', filled: true },
+      },
+      {
+        name: 'rates',
+        label: 'Rates',
+        type: 'list',
+        itemLabel: 'Rate',
+        max: MEDIA_KIT_MAX_RATES,
+        fields: [
+          {
+            name: 'name',
+            label: 'What it is',
+            type: 'text',
+            maxLength: TEXT_LIMITS.name,
+            required: true,
+            help: 'As "Instagram reel" or "Newsletter mention".',
+          },
+          {
+            name: 'price',
+            label: 'Price',
+            type: 'text',
+            maxLength: TEXT_LIMITS.label,
+            help: 'As you want it read: "$400", "From ₹20,000", "On request". Nothing is sold here.',
+          },
+          {
+            name: 'detail',
+            label: 'What’s included',
+            type: 'text',
+            maxLength: TEXT_LIMITS.short,
+          },
+        ],
+      },
+      {
+        name: 'partners',
+        label: 'Brands you worked with',
+        type: 'list',
+        itemLabel: 'Brand',
+        max: MEDIA_KIT_MAX_PARTNERS,
+        fields: [
+          { name: 'src', label: 'Logo', type: 'picture' },
+          {
+            name: 'alt',
+            label: 'Brand',
+            type: 'text',
+            maxLength: TEXT_LIMITS.name,
+            required: true,
+          },
+          { name: 'href', label: 'Link', type: 'link' },
+          ...LINK_BEHAVIOR_SETTINGS,
+        ],
+      },
+      {
+        name: 'href',
+        label: 'Contact link',
+        type: 'link',
+        main: true,
+        help: 'Where a brand reaches you: "mailto:you@example.com", a form or a booking page.',
+      },
+      {
+        name: 'buttonLabel',
+        label: 'Words on the button',
+        type: 'text',
+        maxLength: TEXT_LIMITS.label,
+        help: 'Left empty: "Work with me" in the page’s language.',
+        when: { field: 'href', filled: true },
+      },
+      {
+        name: 'buttonVariant',
+        label: 'Button style',
+        type: 'choice',
+        options: BUTTON_VARIANT_OPTIONS,
+        optionLabels: BUTTON_VARIANT_LABELS,
+        default: 'solid',
+        when: { field: 'href', filled: true },
+      },
+      ...LINK_BEHAVIOR_SETTINGS,
+      {
+        name: 'labels',
+        label: 'Words',
+        type: 'words',
+        from: 'MEDIA_KIT_LABELS',
+      },
+    ],
+    appOnly: ['headingAs'],
+    privacy: LOADS_NOTHING,
+    accessibility: {
+      keyboard:
+        'Tab reaches each partner’s link and the contact button; nothing else is pressed.',
+      screenReader:
+        'A heading, then each part under its own heading: the numbers as a list of terms, each read with what it counts, the rates as a list, each partner by its name.',
+    },
+  },
+  {
     id: 'stats-row',
     component: 'StatsRow',
     kind: 'band',
@@ -4371,7 +4539,13 @@ export const BLOCKS = [
       },
       ...LINK_BEHAVIOR_SETTINGS,
     ],
-    appOnly: ['unlock', 'rememberAs', 'onUnlock'],
+    appOnly: [
+      'unlock',
+      'unlockAction',
+      'unlockFailed',
+      'rememberAs',
+      'onUnlock',
+    ],
     privacy: {
       services: [],
       cookies: 'needed',
@@ -4487,6 +4661,8 @@ export const BLOCKS = [
     kind: 'band',
     group: 'selling',
     client: true,
+    needsScript:
+      'The Monthly and Yearly switch is a script, so only one period shows (ui#199).',
     pack: 'core',
     summary: 'Plans side by side, with a monthly or yearly switch',
     settings: [
@@ -5001,6 +5177,7 @@ export const BLOCKS = [
         name: 'channel',
         label: 'Channel',
         type: 'link',
+        source: 'channel',
         required: true,
         main: true,
         slow: true,
@@ -5065,6 +5242,7 @@ export const BLOCKS = [
         name: 'feed',
         label: 'Blog or feed',
         type: 'link',
+        source: 'feed',
         required: true,
         main: true,
         slow: true,
@@ -5116,6 +5294,7 @@ export const BLOCKS = [
         name: 'channel',
         label: 'Channel',
         type: 'link',
+        source: 'channel',
         required: true,
         main: true,
         slow: true,
@@ -5364,6 +5543,7 @@ export const BLOCKS = [
         name: 'profile',
         label: 'GitHub profile',
         type: 'link',
+        source: 'github-user',
         required: true,
         main: true,
         slow: true,
@@ -5394,6 +5574,7 @@ export const BLOCKS = [
         name: 'profile',
         label: 'GitHub profile',
         type: 'link',
+        source: 'github-user',
         required: true,
         main: true,
         slow: true,
@@ -5435,6 +5616,7 @@ export const BLOCKS = [
         name: 'repo',
         label: 'Repository',
         type: 'link',
+        source: 'github-repo',
         required: true,
         main: true,
         slow: true,
@@ -5465,6 +5647,7 @@ export const BLOCKS = [
         name: 'profile',
         label: 'GitHub profile',
         type: 'link',
+        source: 'github-user',
         required: true,
         main: true,
         slow: true,
@@ -5509,6 +5692,7 @@ export const BLOCKS = [
         name: 'package',
         label: 'Package',
         type: 'link',
+        source: 'npm-package',
         required: true,
         main: true,
         slow: true,
@@ -6108,6 +6292,7 @@ export const BLOCKS = [
         name: 'feed',
         label: 'Podcast feed',
         type: 'link',
+        source: 'feed',
         required: true,
         main: true,
         slow: true,

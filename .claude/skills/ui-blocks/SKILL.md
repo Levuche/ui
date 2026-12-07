@@ -1,6 +1,6 @@
 ---
 name: ui-blocks
-description: Building or changing a creator block in @levuche/ui - atomic layers, the registry and settings model, settings-check, the 17 rules every block follows (Block root, tokens, words in six languages, SiteLink, headings, motion, live regions, privacy, accessibility, tracking, selling, forms, edit marks, bad input), look props and size presets, the edit-in-place contract (PreviewMode, EditMode, BlockFrame), stories and tests, and releasing ui. Use before adding or changing any block, molecule, atom, setting, token in ui, or Storybook story.
+description: Building or changing a creator block in @levuche/ui - atomic layers, the registry and settings model, settings-check, the 19 rules every block follows (Block root, tokens, words in six languages, SiteLink, headings, motion, live regions, privacy, accessibility, tracking, selling, forms, edit marks, bad input), look props and size presets, the edit-in-place contract (PreviewMode, EditMode, BlockFrame), stories and tests, and releasing ui. Use before adding or changing any block, molecule, atom, setting, token in ui, or Storybook story.
 ---
 
 # ui blocks
@@ -152,6 +152,15 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
     `stories/<Block>.stories.tsx` with a play function and the sample page,
     `e2e/blocks.spec.ts`, its labels group in `e2e/words.spec.ts`, README
     "What's in it", CHANGELOG under Unreleased.
+19. Finish the trail (owner, 7 Dec 2026: nobody should have to ask). The
+    shared skill `levuche-new-section` lists what a section, component or
+    setting needs after this repo: the ui release, the app's editor list,
+    names, no-script check, agent catalog and help guide, levuche.com's
+    gallery, guide entry, component doc and share picture, and the live
+    check. Do this repo's steps in the same pull request and list the rest
+    in it with their issues. `e2e/block-checklist.spec.ts` fails for a
+    block with no story or no README mention; the PR template has a line
+    for the whole list.
 
 Highlighted words (C15, 6 Dec 2026): the tagline's `highlight` ("Words to
 set apart") as one shared block setting, `HIGHLIGHT_SETTING`, spread after
@@ -602,6 +611,13 @@ PR; `storybook.levuche.com` follows `dev`.
 
 ## Pitfalls
 
+- `data-grid-block="<block id>"` on `SiteGrid`'s wrappers is read by the
+  app's sites Worker for link-click counting (app#457, ui#233): it adds a
+  `ping` to each link inside a wrapper, keyed `<block id>.<n>`. Renaming it,
+  dropping a wrapper or putting a block's links outside it silently stops
+  counting. Change it only together with the app; `e2e/grid-block-ids.spec.ts`
+  guards it. Every press on a live page must stay a plain `<a href>` with a
+  real address (app#254), or it can't be counted.
 - A block PR that was open while a rule for every block landed misses
   that rule, and both PRs are green on their own: `PolicyPage` (#112)
   and the blank-field rule (#113) merged apart and the empty-fields test
@@ -679,8 +695,95 @@ PR; `storybook.levuche.com` follows `dev`.
   can't be checked against; a section's own `highlightColor` is written on
   its element and wins there. Its check is body-text contrast
   (`highlightColorIssue`), because marks can sit in a paragraph.
+- Source links (ui#147, 7 Dec 2026): a link the app loads data from
+  (`forApp`, `slow`) names what it must be with `source` on the setting,
+  and `system/sources.ts` has the parser (`sourceId(kind, value)`). A new
+  feed or developer section adds `source` to its link, and a new kind
+  adds a parser, a `SOURCE_KINDS` entry and good and bad links in
+  `e2e/sources.spec.ts`, whose last test pins every field that has one
+  and lists the ones that don't with the reason (`review-summary.page`).
+  Parsers follow `embeds.ts`: exact host, keep only the id, null for
+  anything else, no name and password, no port. `feedAddress` only says
+  an address is safe to ask; it can't know a feed is there.
+- No script (ui#149, 7 Dec 2026): a live page is only a block's static
+  HTML. `e2e/no-script.spec.ts` draws every block with
+  `renderToStaticMarkup` and runs `noScriptProblems` (`system/no-script.ts`,
+  the same check as the app's `src/test/no-script.ts`; keep both in step).
+  A block with a dead control needs `needsScript: '<what stays dead>'` in
+  its registry entry, and the test also fails when a flagged block has
+  nothing dead left, so the flag comes off when it's fixed. The list of
+  flagged ids is pinned in the spec: adding one is a decision. Ways out
+  that worked: show the fact instead of the live value (countdown draws
+  its end date until the first tick, `countdownDate`); keep a script-only
+  button `hidden` until `useHydrated()` (CopyButton; Tailwind's preflight
+  makes `[hidden]` win over `inline-flex`), and the checker skips hidden
+  elements and closed sale words (`data-sell-state` off a link). `client`
+  doesn't mean "needs a script" and server blocks can need one (a `<form>`
+  or `<button>` in a Server Component is still dead).
+- No script, the twelve fixed on 7 Dec 2026 (ui#149): only the five that
+  sell still carry `needsScript`. The pattern is one component, two
+  drawings: `useHydrated()` is false on the server and on a live page for
+  ever, so draw the no-script form then and the scripted one after. What
+  each used: video and audio get `controls` (the checker now asks for
+  it); a carousel drops `inert`, arrows, dots and counter and shows its
+  scroll bar; before and after go side by side; `MotionToggle` is a tick
+  box (`data-css-switch`) and the row carries
+  `group-has-[[data-css-switch]:checked]/motion:[animation-play-state:paused]`
+  inside a `group/motion` wrapper holding both; `DialogButton` and
+  LockedLink are a `<details>` whose `<summary>` is drawn as the button
+  (`NO_MARKER` hides the triangle); local time shows the place. Don't put
+  a control inside a `hidden` wrapper: the checker skips only the hidden
+  element itself, so leave the control out of the tree until hydrated. A
+  form needs a string `action` from the app, and a locked code needs
+  `unlockAction`: the spec gives both, as the app must. A setting that
+  shows only once the page runs goes in `BROWSER_ONLY` in
+  `e2e/every-setting.spec.ts` with the story that tests it. Each drawing
+  has a story with a play test in `Pages/With no script`, drawn with
+  `renderToStaticMarkup`, where CSS-only behaviour (the tick box) is
+  tested for real.
+- `blocks.spec.ts` "has no serious accessibility problems" can fail on
+  your machine with a colour-contrast hit on a text block inside
+  `data-entrance="stagger"`, a different theme each run: axe caught the
+  entrance half-way. It fails the same way on a clean `dev`; CI decides.
+- A story that draws to a string (`Pages/With no script`) imports
+  `react-dom/server`; it's in `optimizeDeps.include` in `vitest.config.ts`
+  and `.storybook/vite.config.ts`, or the first story run reloads half-way
+  and unrelated stories fail once.
+- Paid links (ui#156, 7 Dec 2026): `sponsored` is `false | true |
+'affiliate' | 'hidden'` (`PAID_LINK_OPTIONS`; `true` is "Ad" so saved
+  pages get the label). `SiteLink` appends `<PaidLinkLabel>` inside the
+  `<a>`, so a new block gets it by passing `sponsored` through; a block
+  that draws its own mark (top picks) passes `'hidden'`.
+  `e2e/paid-link.spec.ts` renders every block with the setting and fails
+  when a paid link has no label or two. The pill is an outline in
+  `currentColor` with no fill: tones remap `--site-surface-2` and
+  `--site-text-2` (accent sets both from `--site-on-accent`), so a filled
+  pill was white on white inside an action card's bar. Anything small
+  drawn inside a link or button on any tone should take `currentColor`.
+- A referral code is 3 to 32 characters (`REFERRAL_CODE` in sell.ts), the
+  same as kit's `isReferralCode`; ui has no kit dependency, so the test in
+  `e2e/sell.spec.ts` pins the numbers. Change both repos together. Promotion
+  and coupon codes keep their own 1 to 64 rule.
 - A form's question in capitals (`questionStyle: 'caps'`) is the creator's
   pick, so it's allowed beside the sentence-case rule for small labels.
+
+- Media kit (ui#159, 7 Dec 2026), a new block start to finish, and what
+  the tests asked for that the rules don't spell out: a constant the
+  registry needs (a list's `max`) lives in `src/system/`, not beside the
+  component, or ESLint's layer rule and the registry both refuse it. Name
+  the block's main link `href` and its button words `buttonLabel`:
+  every-setting.spec feeds `href: '#more'` to test `opens`, so a link
+  under another name leaves `opens` "changing nothing". A block that
+  draws nothing when empty goes in `EMPTY_DRAWS_NOTHING` there. A typed
+  value inside a worded line ("As of {date}") is split around the
+  placeholder so the value alone carries `editable(path)`: edit.spec
+  refuses a text setting marked as `'setting'`. A list saved as `null`
+  reaches the component, so read lists through `Array.isArray`. A logo a
+  creator uploads goes through `safeImageSource`, not `toImageSource`,
+  which lets a `javascript:` address through to React. Its labels group
+  goes in the list in `e2e/words.spec.ts`. The gallery and the sample
+  page hold only some blocks; add a new one to `gallery/gallery.tsx` so
+  axe and the tap-size check see it.
 
 ## When you learn something
 

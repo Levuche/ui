@@ -252,9 +252,12 @@ test('the block’s settings and words', () => {
 });
 
 test('the server writes a stable time, and nothing it can’t know', () => {
-  // Without a time from the app: a placeholder, the same on every render.
+  // Without a time from the app: the place, never dashes (a page with no
+  // script would keep them, ui#149), the same on every render.
   const blank = renderToString(createElement(LocalTime, { city: 'mumbai' }));
-  expect(blank).toContain('--:--');
+  expect(blank).not.toContain('--:--');
+  expect(blank).toContain('data-no-clock=""');
+  expect(blank).toContain('Mumbai');
   expect(blank).not.toContain('<time');
   expect(blank).not.toMatch(/ahead of you|behind you|Same time/);
   expect(renderToString(createElement(LocalTime, { city: 'mumbai' }))).toBe(

@@ -6,6 +6,150 @@ change when it moves to that version.
 
 ## Unreleased
 
+## 0.17.0 (2026-12-07)
+
+Sections that work on a live page with no script, a media kit section for
+brand deals, parsers for the links feed and developer sections load from,
+and a label on paid and affiliate links.
+
+### Added (links a section loads data from, ui#147)
+
+- Parsers for the links feed and developer sections load from, in
+  `system/sources.ts`: `githubUser`, `githubRepo`, `npmPackage`,
+  `channelOf` (YouTube and Twitch) and `feedAddress`, each answering one
+  spelling of the id or null, and `sourceId(kind, value)` to check any of
+  them. A link setting names its kind in the registry (new `source` on
+  `LinkSetting`): `latest-videos` and `live-status` `channel`,
+  `latest-posts` and `podcast-episodes` `feed`, `github-profile`,
+  `contribution-graph` and `repo-list` `profile`, `repo-card` `repo`,
+  `package-stats` `package`. New exports: those functions,
+  `SOURCE_KINDS`, `CHANNEL_SERVICES`, `SourceKind`, `Channel`,
+  `ChannelService`.
+
+### An app must change (source links)
+
+- Check a link setting that has `source` with `sourceId(field.source,
+value)` in the editor and at publish, and fetch by the id it answers
+  (Levuche/app#253). Before this any text was accepted.
+
+### Added (media kit, ui#159)
+
+- `MediaKit` (`media-kit`, Growth pack, group Trust): a section for brand
+  deals. A title and a few lines about the creator, up to six audience
+  numbers typed as they should read ("124K", "4.8%") with the date they
+  were true ("As of November 2026"), a list of rates (a name, a price as
+  words, what's included), the brands they worked with (a logo, or the
+  name when there's none, each with an optional link) and a contact
+  button (`href`, as `mailto:` or a link; "Work with me" in the page's
+  language unless `buttonLabel` is set). Every part shows only when it has
+  something in it, and an empty kit draws nothing. It is a server
+  component, holds nothing but links to press, and so works on a page
+  with no script. Nothing is sold through it: a price is words to read.
+  New words group `mediaKit` in all six languages. New exports:
+  `MediaKit`, `MEDIA_KIT_LABELS`, `MediaKitLabels`, `MediaKitNumber`,
+  `MediaKitRate`, `MediaKitPartner`, `MEDIA_KIT_MAX_NUMBERS`,
+  `MEDIA_KIT_MAX_RATES`, `MEDIA_KIT_MAX_PARTNERS`.
+
+### An app must change (media kit)
+
+- Nothing must change. To offer it: `EDITOR_BLOCKS`, its name and line in
+  creators' words, its drawing in `page-blocks.tsx`, the help guide, and
+  on levuche.com the gallery, guide entry, component doc and share
+  picture (see `levuche-new-section`).
+
+### Added (pages with no script, ui#149)
+
+- A registry entry can say it needs a script: `needsScript` holds the
+  reason, on the 17 sections that do nothing useful on a live page today
+  (slot picker, pack checkout, lead magnet, tip jar, newsletter band,
+  carousel, tile gallery, video tile, before and after, logo strip, text
+  strip, contact form, locked link, pricing table, audio player, podcast
+  episodes, local time). `noScriptProblems(html)` lists what in a drawn
+  block a visitor could press that would do nothing, and
+  `e2e/no-script.spec.ts` holds every block to it.
+- A countdown with no clock yet, and so on a page with no script, shows
+  the date and time it ends (`countdownDate`) in the page's language, not
+  dashes.
+- A discount code's Copy button is `hidden` until the page runs a script,
+  and one tap selects the whole code to copy by hand.
+
+- Twelve of those sections now work on a page with no script, and their
+  `needsScript` is gone (ui#149). Only the five that sell keep it (slot
+  picker, pack checkout, lead magnet, tip jar, pricing table), until
+  selling is built. Each draws its no-script form until the page runs a
+  script (`useHydrated`), then works as before:
+  - Video tile and a tile gallery's videos: the browser's own player
+    (`controls`); the play button stays `hidden`. Nothing plays by itself.
+  - Audio player and podcast episodes: the browser's own player, loading
+    nothing before a press (`preload="none"`).
+  - Carousel: a row to scroll by hand, its scroll bar showing, every slide
+    and its button open; no arrows, dots, counter or autoplay.
+  - Before and after: the two pictures side by side, each under its name.
+  - Logo strip (scrolling) and text strip: the pause button is a tick box
+    (`data-css-switch`) and CSS stops the row while it's ticked, so what
+    moves can always be stopped (WCAG 2.2.2).
+  - Newsletter tile, and anything on `DialogButton`: the button is the
+    summary of a `<details>` and what the pop-up held opens under it.
+  - Locked link: the same, with the age question or the warning and a
+    plain link on. A code is posted to the new `unlockAction` (an address
+    on the app's own site); `unlockFailed` opens the box with "That code
+    didn't work".
+  - Contact form and newsletter band: they already post to a string
+    `action`; the flag was only for an app that gives none.
+  - Local time: the place's name where the clock will be, not "--:--".
+- `noScriptProblems` also lists a `<video>` or `<audio>` with no
+  `controls`, and lets a `<summary>` and a tick box marked
+  `data-css-switch` through.
+
+### An app must change (no script)
+
+- Keep a section whose registry entry has `needsScript` off live pages
+  (the packs screen can show its reason). `CopyButton` is hidden in server
+  HTML and shows once hydrated, as in the editor's preview.
+- To offer a contact form or a newsletter band on a live page, give it a
+  string `action` on the page's own site (as a form section gets
+  `?form=<id>`) and take the post. To offer a locked link with a code
+  there, give `unlockAction`, check the posted `code` on the server, send
+  the visitor on to the link, or back with `unlockFailed`. Without these
+  the app's own no-script check still catches them.
+- The app's copy of the check (`src/test/no-script.ts`) needs the same
+  three rules: `<summary>` passes, a `data-css-switch` tick box passes,
+  sound and video need `controls`.
+
+### Added
+
+- A paid or affiliate link shows visitors a label (ui#156). "Paid or
+  affiliate link" (`sponsored`) is now a choice: No, Yes labelled "Ad"
+  (`true`, so links already saved get the label), Yes labelled "Affiliate"
+  (`'affiliate'`) and Yes with no label (`'hidden'`, for a creator who says
+  so beside the link). `SiteLink` draws the label after the link's words,
+  as an outlined pill in the link's own colour, in the page's language
+  (new `paidLink` words in all six), and adds its word to a link named by
+  `aria-label`. Every kind still sends `rel="sponsored"`. New exports:
+  `PaidLinkLabel`, `paidLinkLabel`, `PAID_LINK_OPTIONS`, `PaidLink`. Top
+  picks keep their own Affiliate mark and add no second one.
+
+### Changed
+
+- `SiteGrid`'s wrapper around each block keeps the block's id in
+  `data-grid-block`, now as a tested contract (ui#233): the app's Worker
+  reads it to count link presses per section. Nothing changes on the
+  page.
+
+### Fixed
+
+- A referral code goes on a link only when it is 3 to 32 letters, digits,
+  `-` or `_` (`REFERRAL_CODE`), the rule `@levuche/kit` reads it with
+  (ui#152). `referralHref` took 1 to 64, so a short or long code was put on
+  the link and then dropped on the next page without a word.
+
+### An app must change
+
+- `sponsored` is a choice, not a toggle: draw it from the registry as any
+  choice (`false`, `true`, `'affiliate'`, `'hidden'`). Saved `true` and
+  `false` still fit. A page with paid links shows "Ad" beside each after
+  the app moves to this version; say so in the release note to creators.
+
 ## 0.16.0 (2026-12-07)
 
 Everything the Gui Paulino rebuild needed, each a shared setting that

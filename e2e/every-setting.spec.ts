@@ -29,6 +29,19 @@ type Props = Record<string, unknown>;
 
 /** Settings that change nothing until the page runs, and where they're tested. */
 const BROWSER_ONLY: Record<string, string> = {
+  // With no script a carousel is a row to scroll by hand (ui#149).
+  'image-carousel.defaultIndex':
+    'Scrolled to once the page runs: CarouselIndexPastEnd in Pictures.stories.tsx',
+  'image-carousel.autoplay':
+    'Moves, with its pause button, once the page runs: CarouselAutoplay in Pictures.stories.tsx',
+  'image-carousel.loop':
+    'The arrows show once the page runs: Carousel in Pictures.stories.tsx',
+  'image-carousel.showDots':
+    'The dots show once the page runs: Carousel in Pictures.stories.tsx',
+  'image-carousel.counter':
+    'The counter shows once the page runs: CarouselCounter in Gallery.stories.tsx',
+  'before-after.defaultPosition':
+    'Side by side until the page runs, then the slider: Compare in Pictures.stories.tsx',
   'ticket-embed.consentLabels':
     'The Load notice waits for the page to run: Privacy.stories.tsx',
   'booking-embed.consentLabels':
@@ -69,7 +82,11 @@ const SERVER_ONLY: Record<string, string> = {
  * Blocks that draw nothing at all when they have nothing to show, so they
  * leave no empty strip or card on the page (empty-fields.spec.ts).
  */
-const EMPTY_DRAWS_NOTHING = new Set(['social-icons', 'event-list']);
+const EMPTY_DRAWS_NOTHING = new Set([
+  'social-icons',
+  'event-list',
+  'media-kit',
+]);
 
 /** States that show a setting: sold out, waiting for consent, time up... */
 const STATES: Props[] = [

@@ -414,6 +414,13 @@ export const WORDS_EN = {
     auckland: 'Auckland',
     utc: 'UTC',
   },
+  mediaKit: {
+    audience: 'Audience',
+    asOf: 'As of {date}',
+    rates: 'Rates',
+    partners: 'Worked with',
+    contact: 'Work with me',
+  },
   logoStrip: {
     pause: 'Stop the moving logos',
     play: 'Move the logos again',
@@ -435,6 +442,11 @@ export const WORDS_EN = {
   /** A link's ↗ marker (link-marker.ts): read after its words. */
   linkMarker: {
     otherSite: '(another site)',
+  },
+  /** The label a paid or affiliate link shows (SiteLink `sponsored`). */
+  paidLink: {
+    ad: 'Ad',
+    affiliate: 'Affiliate',
   },
   props: {
     /** TextStrip `label`. */
