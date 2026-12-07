@@ -1,20 +1,28 @@
 name: CI
 
 # ESLint, Prettier, the type check, the gallery build, the end-to-end tests
-# and the Storybook tests on every push and pull request. No secrets.
+# and the Storybook tests on every pull request and every push to dev and
+# main. No secrets.
 
 on:
   workflow_dispatch:
+  # Work branches are checked once, by their pull request. A push runs only
+  # on dev and main, after a merge.
   push:
-    branches: ['**']
+    branches: [dev, main]
   pull_request:
     branches: [dev, main]
 
 permissions:
   contents: read
 
+# A new push to a pull request cancels its older run. On dev and main each
+# commit gets its own group, so every merged commit is tested to the end and
+# the deploy can wait for its result.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: >-
+    ci-${{ (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main')
+    && github.sha || github.ref }}
   cancel-in-progress: true
 
 jobs:
