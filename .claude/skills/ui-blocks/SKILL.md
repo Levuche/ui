@@ -1,6 +1,6 @@
 ---
 name: ui-blocks
-description: Building or changing a creator block in @levuche/ui - atomic layers, the registry and settings model, settings-check, the 17 rules every block follows (Block root, tokens, words in six languages, SiteLink, headings, motion, live regions, privacy, accessibility, tracking, selling, forms, edit marks, bad input), look props and size presets, the edit-in-place contract (PreviewMode, EditMode, BlockFrame), stories and tests, and releasing ui. Use before adding or changing any block, molecule, atom, setting, token in ui, or Storybook story.
+description: Building or changing a creator block in @levuche/ui - atomic layers, the registry and settings model, settings-check, the 19 rules every block follows (Block root, tokens, words in six languages, SiteLink, headings, motion, live regions, privacy, accessibility, tracking, selling, forms, edit marks, bad input), look props and size presets, the edit-in-place contract (PreviewMode, EditMode, BlockFrame), stories and tests, and releasing ui. Use before adding or changing any block, molecule, atom, setting, token in ui, or Storybook story.
 ---
 
 # ui blocks
@@ -152,6 +152,15 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
     `stories/<Block>.stories.tsx` with a play function and the sample page,
     `e2e/blocks.spec.ts`, its labels group in `e2e/words.spec.ts`, README
     "What's in it", CHANGELOG under Unreleased.
+19. Finish the trail (owner, 7 Dec 2026: nobody should have to ask). The
+    shared skill `levuche-new-section` lists what a section, component or
+    setting needs after this repo: the ui release, the app's editor list,
+    names, no-script check, agent catalog and help guide, levuche.com's
+    gallery, guide entry, component doc and share picture, and the live
+    check. Do this repo's steps in the same pull request and list the rest
+    in it with their issues. `e2e/block-checklist.spec.ts` fails for a
+    block with no story or no README mention; the PR template has a line
+    for the whole list.
 
 Highlighted words (C15, 6 Dec 2026): the tagline's `highlight` ("Words to
 set apart") as one shared block setting, `HIGHLIGHT_SETTING`, spread after
