@@ -6,6 +6,26 @@ change when it moves to that version.
 
 ## Unreleased
 
+### Added (links a section loads data from, ui#147)
+
+- Parsers for the links feed and developer sections load from, in
+  `system/sources.ts`: `githubUser`, `githubRepo`, `npmPackage`,
+  `channelOf` (YouTube and Twitch) and `feedAddress`, each answering one
+  spelling of the id or null, and `sourceId(kind, value)` to check any of
+  them. A link setting names its kind in the registry (new `source` on
+  `LinkSetting`): `latest-videos` and `live-status` `channel`,
+  `latest-posts` and `podcast-episodes` `feed`, `github-profile`,
+  `contribution-graph` and `repo-list` `profile`, `repo-card` `repo`,
+  `package-stats` `package`. New exports: those functions,
+  `SOURCE_KINDS`, `CHANNEL_SERVICES`, `SourceKind`, `Channel`,
+  `ChannelService`.
+
+### An app must change (source links)
+
+- Check a link setting that has `source` with `sourceId(field.source,
+value)` in the editor and at publish, and fetch by the id it answers
+  (Levuche/app#253). Before this any text was accepted.
+
 ### Added (pages with no script, ui#149)
 
 - A registry entry can say it needs a script: `needsScript` holds the

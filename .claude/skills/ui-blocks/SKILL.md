@@ -695,6 +695,16 @@ PR; `storybook.levuche.com` follows `dev`.
   can't be checked against; a section's own `highlightColor` is written on
   its element and wins there. Its check is body-text contrast
   (`highlightColorIssue`), because marks can sit in a paragraph.
+- Source links (ui#147, 7 Dec 2026): a link the app loads data from
+  (`forApp`, `slow`) names what it must be with `source` on the setting,
+  and `system/sources.ts` has the parser (`sourceId(kind, value)`). A new
+  feed or developer section adds `source` to its link, and a new kind
+  adds a parser, a `SOURCE_KINDS` entry and good and bad links in
+  `e2e/sources.spec.ts`, whose last test pins every field that has one
+  and lists the ones that don't with the reason (`review-summary.page`).
+  Parsers follow `embeds.ts`: exact host, keep only the id, null for
+  anything else, no name and password, no port. `feedAddress` only says
+  an address is safe to ask; it can't know a feed is there.
 - No script (ui#149, 7 Dec 2026): a live page is only a block's static
   HTML. `e2e/no-script.spec.ts` draws every block with
   `renderToStaticMarkup` and runs `noScriptProblems` (`system/no-script.ts`,

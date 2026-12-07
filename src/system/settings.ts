@@ -1,3 +1,4 @@
+import type { SourceKind } from './sources';
 import {
   BLOCK_ALIGNS,
   BLOCK_EFFECTS,
@@ -353,6 +354,13 @@ export type LinkSetting = SettingBase & {
    * goes here. At most one per block.
    */
   main?: boolean;
+  /**
+   * What the link must be, for a section whose data an app loads from it:
+   * a GitHub user or repository, an npm package, a channel or a feed. An
+   * app checks the value with `sourceId(source, value)` (sources.ts) in the
+   * editor and at publish, and fetches by the id it answers.
+   */
+  source?: SourceKind;
 };
 
 export type ToggleSetting = SettingBase & {
