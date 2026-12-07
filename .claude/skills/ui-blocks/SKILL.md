@@ -775,7 +775,9 @@ PR; `storybook.levuche.com` follows `dev`.
   `group-has-[[data-css-switch]:checked]/motion:[animation-play-state:paused]`
   inside a `group/motion` wrapper holding both; `DialogButton` and
   LockedLink are a `<details>` whose `<summary>` is drawn as the button
-  (`NO_MARKER` hides the triangle); local time shows the place. Don't put
+  (`NO_MARKER` hides the triangle; give `open` when what it holds must
+  show on the page drawn after a send, as a newsletter tile's thanks,
+  ui#264); local time shows the place. Don't put
   a control inside a `hidden` wrapper: the checker skips only the hidden
   element itself, so leave the control out of the tree until hydrated. A
   form needs a string `action` from the app, and a locked code needs
