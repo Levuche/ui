@@ -6,6 +6,14 @@ change when it moves to that version.
 
 ## Unreleased
 
+## 0.16.0 (2026-12-07)
+
+Everything the Gui Paulino rebuild needed, each a shared setting that
+leaves a page as it was until it's set: buttons, badges, media and prices
+on cards, sheets and pop-ups, form and collection sections, live statuses,
+layered backgrounds, fonts, motion, footers, page states, words set apart,
+link markers, sizing and custom style.
+
 ### Added
 
 - What the Gui Paulino rebuild found missing (6 Dec 2026), each a shared
