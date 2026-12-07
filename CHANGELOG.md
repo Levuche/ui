@@ -4,16 +4,6 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
-## Unreleased
-
-### Fixed
-
-- A newsletter sign-up shown as a tile opens on its thanks (or its error)
-  once sent: `DialogButton` takes `open`, which starts the `<details>` open
-  on a page with no script and opens the pop-up with one. Before, the page
-  drawn after a send had the tile closed, with the thanks hidden inside it
-  (ui#264). Nothing for an app to change: give `status` as before.
-
 ## 0.18.0 (2026-12-07)
 
 Pages of tiles: small, wide, tall and big tiles that line up on even rows,
@@ -128,6 +118,14 @@ their tile`.
   `size: blockGridSize(type)` with each block given to `SiteGrid`, and use
   `limitsFor(kind, screen, blockGridSize(type))` wherever an editor asks
   for a section's limits (app#532).
+
+### Fixed (a newsletter tile once sent, ui#264)
+
+- A newsletter sign-up shown as a tile opens on its thanks (or its error)
+  once sent: `DialogButton` takes `open`, which starts the `<details>` open
+  on a page with no script and opens the pop-up with one. Before, the page
+  drawn after a send had the tile closed, with the thanks hidden inside it
+  (ui#264). Nothing for an app to change: give `status` as before.
 
 ## 0.17.0 (2026-12-07)
 
