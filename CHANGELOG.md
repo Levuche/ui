@@ -60,6 +60,22 @@ their tile`.
   Pass `blockGridSize('logo-tile')` as the block's `size`.
 - Story `Pages/Grid page/Picture link tiles`.
 
+### Added (a map tile, ui#253)
+
+- `MapCard` takes `form` (setting "Show as": Card or Tile; card by
+  default) and, for a tile, `shape`. A tile is one link to directions: the
+  `image` fills it, or a map drawn in the page's colours where there's
+  none, with the place on a label, a pin and an arrow badge. It loads
+  nothing from a map site and works with no script. New word
+  `mapCard.directionsTo` ("Get directions to {place}") in six languages.
+  `MAP_CARD_FORMS` and `MapCardForm` are exported.
+- A registry entry can say sizes that hold only in one form: `gridWhen`
+  (`{ field, is, size }`). `blockGridSize(id, settings?)` takes the
+  section's settings and adds them; a map card is 7rem at least as a tile
+  and a whole card otherwise. **An app should pass the settings** wherever
+  it calls `blockGridSize`.
+- Stories `Blocks/Info/Map tile` and `Map tile with picture`.
+
 ### Changed (ui#254)
 
 - A logo tile in a grid cell taller than its shape grows to fill the cell

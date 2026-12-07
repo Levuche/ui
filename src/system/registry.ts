@@ -155,6 +155,16 @@ export type BlockInfo = {
    * blockGridSize.
    */
   grid?: Partial<BlockSize>;
+  /**
+   * Sizes that go over `grid` while a setting has one of these values: a
+   * section with a small form (a map card as a tile) is only that small in
+   * that form. blockGridSize reads them when it's given the settings.
+   */
+  gridWhen?: readonly {
+    field: string;
+    is: readonly unknown[];
+    size: Partial<BlockSize>;
+  }[];
   group: BlockGroup;
   /** Needs the browser ('use client'): it has state or effects. */
   client: boolean;
@@ -4285,6 +4295,14 @@ export const BLOCKS = [
     client: false,
     pack: 'core',
     summary: 'A place with a map, hours and directions',
+    // As a tile it can be as small as a logo tile.
+    gridWhen: [
+      {
+        field: 'form',
+        is: ['tile'],
+        size: { minWidth: 7, minHeight: 7, half: true },
+      },
+    ],
     settings: [
       {
         name: 'place',
@@ -4347,7 +4365,30 @@ export const BLOCKS = [
         name: 'image',
         label: 'Picture of the place',
         type: 'picture',
-        help: 'Shown until the map loads.',
+        help: 'Shown until the map loads. On a tile it fills the tile: a picture of the map or of the place.',
+      },
+      {
+        name: 'form',
+        label: 'Show as',
+        type: 'choice',
+        options: ['card', 'tile'],
+        optionLabels: {
+          card: 'Card, with the address and hours',
+          tile: 'Tile, the place on a map picture',
+        },
+        default: 'card',
+        panel: 'style',
+        help: 'A tile is one link to directions, small enough to sit among other tiles. It shows your picture, or a drawn map.',
+      },
+      {
+        name: 'shape',
+        label: 'Shape',
+        type: 'choice',
+        options: ['square', 'wide', 'tall'],
+        optionLabels: { square: 'Square', wide: 'Wide', tall: 'Tall' },
+        default: 'square',
+        panel: 'style',
+        when: { field: 'form', is: ['tile'] },
       },
       {
         name: 'hours',
@@ -7041,10 +7082,26 @@ export function blockInfo(id: string): BlockInfo | undefined {
 
 /**
  * A block's own sizes on the grid, for GridBlockSpec.size and
- * SiteGridBlock.size. Undefined when it keeps its kind's.
+ * SiteGridBlock.size. Undefined when it keeps its kind's. Pass the
+ * section's settings too: some sections are smaller in one of their forms
+ * (`gridWhen`), and a setting left out counts as its default.
  */
-export function blockGridSize(id: string): Partial<BlockSize> | undefined {
-  return blockInfo(id)?.grid;
+export function blockGridSize(
+  id: string,
+  settings?: Readonly<Record<string, unknown>>
+): Partial<BlockSize> | undefined {
+  const block = blockInfo(id);
+  if (!block) return undefined;
+  let size = block.grid;
+  if (!settings) return size;
+  for (const rule of block.gridWhen ?? []) {
+    const field = block.settings.find((item) => item.name === rule.field);
+    const value =
+      settings[rule.field] ??
+      (field && 'default' in field ? field.default : undefined);
+    if (rule.is.includes(value)) size = { ...size, ...rule.size };
+  }
+  return size;
 }
 
 /**

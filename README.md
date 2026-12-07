@@ -1515,6 +1515,13 @@ import { SiteGrid, type PageLayouts } from '@levuche/ui';
   go two by two and share the room under the name. Story `Pages/Grid page/A
 page of tiles` is the whole thing: open it after any change to the grid
   or a tile.
+- **A map tile:** `<MapCard form="tile">` (the Map section's "Show as:
+  Tile") is one link to directions: the creator's picture of the map or
+  the place fills it, or a map drawn in the page's colours, with the place
+  on a label, a pin and the arrow badge. It takes the same `shape`. Nothing
+  is asked of a map site. It is only that small as a tile, so read its size
+  with the section's settings: `blockGridSize('map-card', settings)`
+  (registry `gridWhen`).
 - **Saved layouts are checked:** `fitLayout` drops blocks that are gone, keeps
   each one inside the 10 columns and its size limits, moves a block down if it
   would cover another, and adds new blocks at the bottom. A block that had

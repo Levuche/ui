@@ -152,6 +152,7 @@ export const WORDS_EN = {
     map: 'Map of {place}',
     directions: 'Get directions',
     hours: 'Opening hours',
+    directionsTo: 'Get directions to {place}',
   },
   lockedLink: {
     code: 'Code',

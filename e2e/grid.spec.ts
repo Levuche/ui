@@ -12,6 +12,7 @@ import {
   type GridBlockSpec,
   type GridLayout,
 } from '../src/system/grid';
+import { blockGridSize } from '../src/system/registry';
 
 /* Plain checks of the grid helpers the page editor relies on. No browser. */
 
@@ -221,6 +222,22 @@ test('a row whose blocks had to grow wraps, with no zigzag (ui#249)', () => {
   expect([phone.a, phone.b, phone.c, phone.d].map((item) => item!.y)).toEqual([
     0, 3, 6, 9,
   ]);
+});
+
+test('a section is only small in its small form (ui#253)', () => {
+  // A map card is a whole card unless it's shown as a tile.
+  expect(blockGridSize('map-card')).toBeUndefined();
+  expect(blockGridSize('map-card', {})).toBeUndefined();
+  expect(blockGridSize('map-card', { form: 'card' })).toBeUndefined();
+  const tile = blockGridSize('map-card', { form: 'tile' });
+  expect(tile).toMatchObject({ minWidth: 7, minHeight: 7 });
+  expect(limitsFor('card', 'desktop', tile).minW).toBe(2);
+  expect(limitsFor('card', 'phone', tile).minW).toBeLessThanOrEqual(5);
+  // A section with no forms keeps its one size, with or without settings.
+  expect(blockGridSize('social-card', { tile: '2x2' })).toEqual(
+    blockGridSize('social-card')
+  );
+  expect(blockGridSize('nothing-here', {})).toBeUndefined();
 });
 
 test('a block with its own smallest size can be a small tile (ui#248)', () => {

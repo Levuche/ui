@@ -150,6 +150,79 @@ export const DarkMapWithCaption: Story = {
   },
 };
 
+/** A plain picture in one colour, standing in for a map picture. */
+const mapPicture = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="400" height="400" fill="#bfdbfe"/><path d="M0 240 L400 180" stroke="#fff" stroke-width="18"/><path d="M150 0 L210 400" stroke="#fff" stroke-width="12"/></svg>'
+)}`;
+
+/**
+ * As a tile for a grid of tiles: a drawn map in the page's colours, the
+ * place on a label, and the whole tile one link to directions. Nothing is
+ * asked of a map site.
+ */
+export const MapTile: Story = {
+  render: () => (
+    <div style={{ maxWidth: 200 }}>
+      <MapCard
+        form="tile"
+        place="Fort Kochi"
+        address="12 Princess Street, Fort Kochi, Kerala"
+        lat={9.9658}
+        lng={76.2421}
+        hours={[{ days: 'Mon–Fri', time: '10 am – 7 pm' }]}
+      />
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const link = canvas.getByRole('link', {
+      name: 'Get directions to Fort Kochi',
+    });
+    await expect(link).toHaveAttribute('data-action', 'directions');
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link.getAttribute('href')).toContain('9.9658%2C76.2421');
+    await expect(canvas.getByText('Fort Kochi')).toBeVisible();
+    // Square, with a drawn map: no picture, no frame, no button to load one.
+    const box = link.getBoundingClientRect();
+    await expect(Math.abs(box.width - box.height)).toBeLessThan(2);
+    await expect(link.querySelector('[data-map-drawing]')).not.toBeNull();
+    await expect(canvasElement.querySelector('iframe')).toBeNull();
+    await expect(canvasElement.querySelector('img')).toBeNull();
+    await expect(canvas.getAllByRole('link')).toHaveLength(1);
+    // The card's address and hours stay off a tile.
+    await expect(canvas.queryByText('Mon–Fri')).toBeNull();
+    await expectTapSize(link, 'Map tile');
+  },
+};
+
+/** A wide tile with the creator's own picture of the map. */
+export const MapTileWithPicture: Story = {
+  globals: { theme: 'dark' },
+  render: () => (
+    <div style={{ maxWidth: 416 }}>
+      <MapCard
+        form="tile"
+        shape="wide"
+        place="Spice Room, Fort Kochi"
+        address="12 Princess Street, Fort Kochi, Kerala"
+        image={mapPicture}
+      />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const link = canvas.getByRole('link', {
+      name: 'Get directions to Spice Room, Fort Kochi',
+    });
+    // No pin: directions go to the address.
+    await expect(link.getAttribute('href')).toContain('12%20Princess');
+    await expect(link).toHaveAttribute('data-shape', 'wide');
+    await expect(link.querySelector('img')).toHaveClass('object-cover');
+    await expect(link.querySelector('[data-map-drawing]')).toBeNull();
+    // Two squares and the gap across, one square tall.
+    const box = link.getBoundingClientRect();
+    await expect(Math.abs(box.height - (box.width - 16) / 2)).toBeLessThan(2);
+  },
+};
+
 /** The same place from above. */
 export const SatelliteMap: Story = {
   render: () => (

@@ -145,6 +145,7 @@ export const WORDS_FR: PageWords = {
     map: 'Carte de {place}',
     directions: 'Itinéraire',
     hours: 'Horaires d’ouverture',
+    directionsTo: 'Itinéraire vers {place}',
   },
   lockedLink: {
     code: 'Code',
