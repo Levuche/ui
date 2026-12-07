@@ -6,6 +6,20 @@ change when it moves to that version.
 
 ## Unreleased
 
+## 0.18.0 (2026-12-07)
+
+Pages of tiles: small, wide, tall and big tiles that line up on even rows,
+a map tile, picture link tiles at any size, a creator's own pictures on
+the social card, and pictures that fill their tile.
+
+### An app must change
+
+Nothing is required: a page draws as before until it uses the new
+settings. To offer pages of tiles an app should pass
+`blockGridSize(type, settings)` as each block's `size` to `SiteGrid` and
+to `limitsFor` in its arranging screen, and offer `rows="even"` as a page
+setting.
+
 ### Added (even rows, ui#251, and a whole page of tiles, ui#255)
 
 - `SiteGrid` takes `rows`: `auto` (as before, the default) or `even`. Even
