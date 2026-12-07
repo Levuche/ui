@@ -1708,6 +1708,14 @@ typecheck` says what's missing), and export it from `src/index.ts`.
    choice's options), run the Pages/Example pages story: `exampleIssues`
    names every example that sets the old one, and you fix its layout in
    `src/system/examples/layouts.ts`.
+9. A block isn't done here. Before a creator can use it, the app offers
+   it in its editor, tells AI agents about it and explains it in a help
+   guide, and levuche.com shows it in its gallery with its own help page
+   and share picture. The shared skill `levuche-new-section` (in
+   `Levuche/design`) lists every step in order; say in your pull request
+   which of them are left, with an issue for each.
+   `e2e/block-checklist.spec.ts` fails for a block with no story or no
+   mention in this README.
 
 ## Branches and releases
 
