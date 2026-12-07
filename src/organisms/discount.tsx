@@ -52,7 +52,9 @@ export function DiscountCode({
         ) : null}
         <code
           {...editable('code')}
-          className="font-[inherit] text-lg font-bold tracking-wider break-all"
+          // One tap or click selects the whole code, to copy by hand on a
+          // page that runs no script (where the Copy button stays hidden).
+          className="font-[inherit] text-lg font-bold tracking-wider break-all select-all"
         >
           {code}
         </code>

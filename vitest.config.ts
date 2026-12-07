@@ -7,6 +7,9 @@ import { defineConfig } from 'vitest/config';
 // Runs every story as a test in Chromium: it renders, its play function
 // (the interaction test) passes, and axe finds no accessibility violation.
 export default defineConfig({
+  // A story draws blocks to a string (Pages/With no script): found ahead,
+  // so the first test run isn't reloaded half-way to bundle it.
+  optimizeDeps: { include: ['react-dom/server'] },
   plugins: [
     react(),
     tailwindcss(),

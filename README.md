@@ -1048,6 +1048,26 @@ Each registry entry has a `pack`. `blocksInPack('media')` lists a pack's
 blocks and `isPaidPack(pack)` says whether the editor should ask for the
 unlock. Blocks that take payments stay in `core`, so every creator can sell.
 
+### Pages that run no script
+
+A live creator page on levuche.page runs no script, so a section there is
+only its HTML. Most read and work the same: links are links, a countdown
+shows the date and time it ends (`countdownDate`), a discount code is the
+code to select while its Copy button stays `hidden` until a page runs. A
+section that can't do its job that way says so in the registry:
+`needsScript` holds the reason ("The slider needs a script."). An app keeps
+those off live pages until they're fixed here.
+
+`noScriptProblems(html)` reads a block drawn with `renderToStaticMarkup`
+and lists what a visitor could press that would do nothing: a `<button>`,
+`<dialog>`, `<iframe>`, a form that doesn't post to the same site, a link
+with no real address, a button's look on something that isn't a link.
+`e2e/no-script.spec.ts` runs it on every block and fails when one holds a
+dead control without `needsScript`, or keeps `needsScript` once it has
+none. A new block must pass with no flag, or carry one with its reason.
+The story `Pages/With no script` shows what a visitor sees and lists the
+sections still waiting.
+
 ### Each block's settings
 
 Every registry entry describes what a creator can set on the block, so the

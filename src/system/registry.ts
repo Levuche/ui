@@ -145,6 +145,17 @@ export type BlockInfo = {
   group: BlockGroup;
   /** Needs the browser ('use client'): it has state or effects. */
   client: boolean;
+  /**
+   * Set when the section does nothing useful on a page that runs no script,
+   * as a live levuche.page (ui#149): the words say what stays dead there.
+   * An app keeps such a section off live pages until it's fixed here or the
+   * page may run a script. `client` alone doesn't say this: a client block
+   * can still read well with no script (a countdown shows its end date),
+   * and a server block can hold a button that needs one.
+   * `e2e/no-script.spec.ts` draws every block with no script and fails when
+   * this is missing where it's needed, or left on once it isn't.
+   */
+  needsScript?: string;
   /** The pack it comes in: core is free, the rest are unlocked in Levuche. */
   pack: BlockPack;
   /** One line on what it's for, for the editor's menu. */
@@ -1630,6 +1641,8 @@ export const BLOCKS = [
     kind: 'card',
     group: 'selling',
     client: true,
+    needsScript:
+      'Picking a time is a script; a booking card links to the buy page instead (ui#193, ui#194).',
     pack: 'core',
     summary: 'Free times for a booking, then a button to book one',
     settings: [
@@ -1700,6 +1713,8 @@ export const BLOCKS = [
     kind: 'band',
     group: 'selling',
     client: false,
+    needsScript:
+      'Its form posts with a script; a live page sells through a plain link to the buy page (ui#188).',
     pack: 'core',
     summary: 'Buy a digital product, with the download consent',
     settings: [
@@ -1936,6 +1951,7 @@ export const BLOCKS = [
     kind: 'card',
     group: 'offers',
     client: false,
+    needsScript: 'Its email form sends with a script (ui#192).',
     pack: 'core',
     summary: 'Something free for an email address',
     settings: [
@@ -1995,6 +2011,7 @@ export const BLOCKS = [
     kind: 'card',
     group: 'offers',
     client: true,
+    needsScript: 'Its amounts and form need a script (ui#191).',
     pack: 'core',
     summary: 'Pick an amount and leave a tip',
     settings: [
@@ -2458,6 +2475,7 @@ export const BLOCKS = [
     kind: 'band',
     group: 'forms',
     client: false,
+    needsScript: 'Its sign-up opens in a pop-up and sends with a script.',
     pack: 'core',
     summary: 'Newsletter sign-up',
     settings: [
@@ -2705,6 +2723,8 @@ export const BLOCKS = [
     kind: 'media',
     group: 'media',
     client: true,
+    needsScript:
+      'The slides scroll by hand, but the arrows and the pause button need a script.',
     pack: 'media',
     summary: 'Pictures to swipe through, with captions and buttons',
     settings: [
@@ -2823,6 +2843,7 @@ export const BLOCKS = [
     kind: 'gallery',
     group: 'media',
     client: false,
+    needsScript: 'A video tile plays with a script; pictures alone are fine.',
     pack: 'media',
     summary: 'Pictures and videos in tiles of mixed sizes, captions on them',
     settings: [
@@ -2923,6 +2944,7 @@ export const BLOCKS = [
     kind: 'media',
     group: 'media',
     client: false,
+    needsScript: 'The play button needs a script.',
     pack: 'media',
     summary: 'An uploaded video, wide or tall, that can loop without sound',
     settings: [
@@ -3005,6 +3027,7 @@ export const BLOCKS = [
     kind: 'media',
     group: 'media',
     client: true,
+    needsScript: 'The slider needs a script.',
     pack: 'media',
     summary: 'Drag to compare two pictures',
     settings: [
@@ -3091,6 +3114,8 @@ export const BLOCKS = [
     kind: 'band',
     group: 'trust',
     client: false,
+    needsScript:
+      'A moving strip can only be paused with a script (WCAG 2.2.2); a still one is fine.',
     pack: 'growth',
     summary: 'Brand logos in a row, still or scrolling',
     settings: [
@@ -3184,6 +3209,8 @@ export const BLOCKS = [
     kind: 'band',
     group: 'page',
     client: true,
+    needsScript:
+      'The moving words can only be paused with a script (WCAG 2.2.2).',
     pack: 'growth',
     summary: 'A band of words that scrolls across, with a pause button',
     settings: [
@@ -3256,6 +3283,7 @@ export const BLOCKS = [
     kind: 'card',
     group: 'forms',
     client: false,
+    needsScript: 'Its form sends with a script.',
     pack: 'core',
     summary: 'Name, email and a message',
     settings: [
@@ -4301,6 +4329,8 @@ export const BLOCKS = [
     kind: 'link',
     group: 'links',
     client: true,
+    needsScript:
+      'The code is checked by a script; nothing on the server unlocks it.',
     pack: 'growth',
     summary: 'A link behind a code, an age check or a warning',
     settings: [
@@ -4487,6 +4517,8 @@ export const BLOCKS = [
     kind: 'band',
     group: 'selling',
     client: true,
+    needsScript:
+      'The Monthly and Yearly switch is a script, so only one period shows (ui#199).',
     pack: 'core',
     summary: 'Plans side by side, with a monthly or yearly switch',
     settings: [
@@ -6034,6 +6066,7 @@ export const BLOCKS = [
     kind: 'card',
     group: 'media',
     client: false,
+    needsScript: 'The play button and the seek bar need a script.',
     pack: 'media',
     summary: 'One track with play, pause and a seek bar',
     settings: [
@@ -6101,6 +6134,7 @@ export const BLOCKS = [
     kind: 'links',
     group: 'media',
     client: false,
+    needsScript: 'Each episode plays with a script.',
     pack: 'media',
     summary: 'The newest podcast episodes, each with a player',
     settings: [
@@ -6652,6 +6686,8 @@ export const BLOCKS = [
     kind: 'card',
     group: 'profile',
     client: true,
+    needsScript:
+      'The time is worked out in the visitor’s browser; with no script it shows dashes.',
     pack: 'core',
     summary:
       'The creator’s local time, with how far ahead or behind the visitor it is',

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { SiteButton, type ButtonLook } from '../atoms/button';
 import { CheckIcon, CopyIcon } from '../atoms/icons';
 import { editable, type EditPaths } from '../system/edit';
+import { useHydrated } from '../system/locale';
 import { WORDS_EN } from '../system/words/en';
 import { usePageWords } from '../system/page-words';
 import { usePreviewMode } from '../system/preview-mode';
@@ -26,7 +27,12 @@ const clipboard = (text: string) =>
     ? navigator.clipboard.writeText(text)
     : Promise.reject(new Error('No clipboard here'));
 
-/** A button that copies `text` and says so, to the eye and to screen readers. */
+/**
+ * A button that copies `text` and says so, to the eye and to screen readers.
+ * Copying needs a script, so the button is `hidden` until the page runs
+ * one: on a live page with no script a visitor sees only the text beside
+ * it, to select by hand, never a button that does nothing (ui#149).
+ */
 export function CopyButton({
   text,
   labels,
@@ -51,9 +57,11 @@ export function CopyButton({
   const words = usePageWords('copy', labels);
   const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
   const preview = usePreviewMode();
+  const hydrated = useHydrated();
   return (
     <>
       <SiteButton
+        hidden={!hydrated}
         variant={variant}
         size={size}
         action={action}
