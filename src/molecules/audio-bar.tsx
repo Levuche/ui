@@ -11,6 +11,7 @@ import type { ImageSrc } from '../system/image';
 import { WORDS_EN } from '../system/words/en';
 import { usePageWords } from '../system/page-words';
 import { usePreviewMode } from '../system/preview-mode';
+import { useHydrated } from '../system/locale';
 import { filled } from '../system/filled';
 
 export type AudioBarLabels = {
@@ -40,6 +41,10 @@ export function clock(seconds: number) {
  * One track or episode: play and pause, a bar to move through it, and the
  * time. Nothing downloads until play is pressed, and starting one player on
  * the page pauses the others.
+ *
+ * Its own button and bar need a script, so until the page runs one they
+ * stay hidden and the browser's own player shows in their place: a live
+ * creator page, which runs none, still plays (ui#149).
  */
 export function AudioBar({
   src,
@@ -86,6 +91,7 @@ export function AudioBar({
   const [time, setTime] = useState(0);
   const [total, setTotal] = useState(0);
   const preview = usePreviewMode();
+  const hydrated = useHydrated();
   if (!isSafeMediaSrc(src)) return null;
 
   const toggle = () => {
@@ -126,6 +132,7 @@ export function AudioBar({
       ) : null}
       <button
         type="button"
+        hidden={!hydrated}
         data-action={playing ? 'audio_pause' : 'audio_play'}
         aria-label={(playing ? words.pause : words.play).replace(
           '{title}',
@@ -159,29 +166,47 @@ export function AudioBar({
             {detail}
           </p>
         ) : null}
-        <div className="flex items-center gap-2">
-          <input
-            type="range"
-            min={0}
-            max={total || 0}
-            step={1}
-            value={Math.min(time, total || 0)}
-            disabled={!total}
-            aria-label={words.seek}
-            aria-valuetext={words.position
-              .replace('{time}', clock(time))
-              .replace('{total}', clock(total))}
-            onChange={(event) => {
-              const next = Number(event.target.value);
-              if (audio.current) audio.current.currentTime = next;
-              setTime(next);
-            }}
-            className="accent-site-button h-6 min-w-0 flex-1 cursor-pointer disabled:cursor-default"
-          />
-          <span className="text-site-text-2 flex-none text-xs tabular-nums">
-            {clock(time)} / {clock(total)}
-          </span>
-        </div>
+        {hydrated ? (
+          <div className="flex items-center gap-2">
+            <input
+              type="range"
+              min={0}
+              max={total || 0}
+              step={1}
+              value={Math.min(time, total || 0)}
+              disabled={!total}
+              aria-label={words.seek}
+              aria-valuetext={words.position
+                .replace('{time}', clock(time))
+                .replace('{total}', clock(total))}
+              onChange={(event) => {
+                const next = Number(event.target.value);
+                if (audio.current) audio.current.currentTime = next;
+                setTime(next);
+              }}
+              className="accent-site-button h-6 min-w-0 flex-1 cursor-pointer disabled:cursor-default"
+            />
+            <span className="text-site-text-2 flex-none text-xs tabular-nums">
+              {clock(time)} / {clock(total)}
+            </span>
+          </div>
+        ) : null}
+        {/* Audio has no captions track; the transcript link is its text. */}
+        {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
+        <audio
+          ref={audio}
+          src={src}
+          preload="none"
+          // The browser's own player, only until the page runs a script.
+          controls={!hydrated}
+          aria-label={title}
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          onEnded={() => setPlaying(false)}
+          onTimeUpdate={(event) => setTime(event.currentTarget.currentTime)}
+          onLoadedMetadata={(event) => setTotal(event.currentTarget.duration)}
+          className="h-10 w-full"
+        />
         {transcriptHref ? (
           <SiteLink
             {...editable(edit.transcriptHref, 'link')}
@@ -193,18 +218,6 @@ export function AudioBar({
           </SiteLink>
         ) : null}
       </div>
-      {/* Audio has no captions track; the transcript link is its text. */}
-      {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
-      <audio
-        ref={audio}
-        src={src}
-        preload="none"
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-        onEnded={() => setPlaying(false)}
-        onTimeUpdate={(event) => setTime(event.currentTarget.currentTime)}
-        onLoadedMetadata={(event) => setTotal(event.currentTarget.duration)}
-      />
     </div>
   );
 }

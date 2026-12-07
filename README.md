@@ -1063,14 +1063,23 @@ A live creator page on levuche.page runs no script, so a section there is
 only its HTML. Most read and work the same: links are links, a countdown
 shows the date and time it ends (`countdownDate`), a discount code is the
 code to select while its Copy button stays `hidden` until a page runs. A
+section whose controls need a script draws another form of itself until
+the page runs one (`useHydrated`): a video or a track is the browser's own
+player, a carousel is a row to scroll, before and after stand side by
+side, a moving strip's pause is a tick box CSS reads (`data-css-switch`), a
+pop-up's contents open under its button in a `<details>`, a clock shows its
+place. A form posts to a string `action` on the page's own site, and a
+locked link posts its code to `unlockAction`; the app takes both. A
 section that can't do its job that way says so in the registry:
-`needsScript` holds the reason ("The slider needs a script."). An app keeps
-those off live pages until they're fixed here.
+`needsScript` holds the reason. Today those are only the five that sell.
+An app keeps them off live pages until they're fixed here.
 
 `noScriptProblems(html)` reads a block drawn with `renderToStaticMarkup`
 and lists what a visitor could press that would do nothing: a `<button>`,
 `<dialog>`, `<iframe>`, a form that doesn't post to the same site, a link
-with no real address, a button's look on something that isn't a link.
+with no real address, a button's look on something that isn't a link, a `<video>` or `<audio>`
+with no `controls`. A `<summary>` and a tick box marked `data-css-switch`
+pass.
 `e2e/no-script.spec.ts` runs it on every block and fails when one holds a
 dead control without `needsScript`, or keeps `needsScript` once it has
 none. A new block must pass with no flag, or carry one with its reason.

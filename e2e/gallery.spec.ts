@@ -59,7 +59,10 @@ test('a video never plays or makes sound from the page’s HTML', () => {
   );
   expect(page).toContain('data-block="video-tile"');
   expect(page).not.toMatch(/autoplay/i);
-  expect(page).not.toMatch(/\scontrols/);
+  // The browser's own player until a script runs, so a press plays it on
+  // a page with none (ui#149); the play button waits out of sight.
+  expect(page).toMatch(/\scontrols=""/);
+  expect(page).toMatch(/<button[^>]* hidden=""/);
   // The block starts the loop itself, after checking for less motion.
   expect(page).toContain('data-video-mode="still"');
   expect(page).toContain('aria-label="Play Pouring chai"');
