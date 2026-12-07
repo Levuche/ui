@@ -11,6 +11,7 @@ import {
   FaqList,
   FeaturedLink,
   GoalTracker,
+  MediaKit,
   ImageGrid,
   MembershipCard,
   SocialCard,
@@ -463,6 +464,33 @@ export function Panel({
               { label: 'Marathi', value: 4 },
               { label: 'English', value: 4 },
             ]}
+          />
+        </Group>
+
+        <Group id={id} name="media-kit" title="Media kit">
+          <MediaKit
+            title="Work with me"
+            intro="I film slow food from Indian home kitchens."
+            numbers={[
+              { value: '124K', label: 'Instagram followers' },
+              { value: '58K', label: 'YouTube subscribers' },
+              { value: '4.8%', label: 'Engagement' },
+            ]}
+            asOf="November 2026"
+            rates={[
+              {
+                name: 'Instagram reel',
+                price: '$400',
+                detail: 'One 30-second reel, two rounds of changes',
+              },
+              { name: 'Newsletter feature', price: 'On request' },
+            ]}
+            partners={[
+              { alt: 'Acme', href: 'https://example.com/acme' },
+              { alt: 'Birch' },
+            ]}
+            href="mailto:hello@example.com"
+            headingAs="p"
           />
         </Group>
 

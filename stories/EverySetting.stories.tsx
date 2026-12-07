@@ -29,7 +29,11 @@ import {
 type Props = Record<string, unknown>;
 
 /** Blocks that draw nothing when there's nothing in them to show. */
-const EMPTY_DRAWS_NOTHING = new Set(['social-icons', 'event-list']);
+const EMPTY_DRAWS_NOTHING = new Set([
+  'social-icons',
+  'event-list',
+  'media-kit',
+]);
 
 const meta = {
   title: 'Checks/Every setting',
