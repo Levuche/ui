@@ -732,6 +732,24 @@ PR; `storybook.levuche.com` follows `dev`.
 - A form's question in capitals (`questionStyle: 'caps'`) is the creator's
   pick, so it's allowed beside the sentence-case rule for small labels.
 
+- Media kit (ui#159, 7 Dec 2026), a new block start to finish, and what
+  the tests asked for that the rules don't spell out: a constant the
+  registry needs (a list's `max`) lives in `src/system/`, not beside the
+  component, or ESLint's layer rule and the registry both refuse it. Name
+  the block's main link `href` and its button words `buttonLabel`:
+  every-setting.spec feeds `href: '#more'` to test `opens`, so a link
+  under another name leaves `opens` "changing nothing". A block that
+  draws nothing when empty goes in `EMPTY_DRAWS_NOTHING` there. A typed
+  value inside a worded line ("As of {date}") is split around the
+  placeholder so the value alone carries `editable(path)`: edit.spec
+  refuses a text setting marked as `'setting'`. A list saved as `null`
+  reaches the component, so read lists through `Array.isArray`. A logo a
+  creator uploads goes through `safeImageSource`, not `toImageSource`,
+  which lets a `javascript:` address through to React. Its labels group
+  goes in the list in `e2e/words.spec.ts`. The gallery and the sample
+  page hold only some blocks; add a new one to `gallery/gallery.tsx` so
+  axe and the tap-size check see it.
+
 ## When you learn something
 
 Add it here in the same PR (see `levuche-skills`).

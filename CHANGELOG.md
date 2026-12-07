@@ -6,6 +6,31 @@ change when it moves to that version.
 
 ## Unreleased
 
+### Added (media kit, ui#159)
+
+- `MediaKit` (`media-kit`, Growth pack, group Trust): a section for brand
+  deals. A title and a few lines about the creator, up to six audience
+  numbers typed as they should read ("124K", "4.8%") with the date they
+  were true ("As of November 2026"), a list of rates (a name, a price as
+  words, what's included), the brands they worked with (a logo, or the
+  name when there's none, each with an optional link) and a contact
+  button (`href`, as `mailto:` or a link; "Work with me" in the page's
+  language unless `buttonLabel` is set). Every part shows only when it has
+  something in it, and an empty kit draws nothing. It is a server
+  component, holds nothing but links to press, and so works on a page
+  with no script. Nothing is sold through it: a price is words to read.
+  New words group `mediaKit` in all six languages. New exports:
+  `MediaKit`, `MEDIA_KIT_LABELS`, `MediaKitLabels`, `MediaKitNumber`,
+  `MediaKitRate`, `MediaKitPartner`, `MEDIA_KIT_MAX_NUMBERS`,
+  `MEDIA_KIT_MAX_RATES`, `MEDIA_KIT_MAX_PARTNERS`.
+
+### An app must change (media kit)
+
+- Nothing must change. To offer it: `EDITOR_BLOCKS`, its name and line in
+  creators' words, its drawing in `page-blocks.tsx`, the help guide, and
+  on levuche.com the gallery, guide entry, component doc and share
+  picture (see `levuche-new-section`).
+
 ### Added (pages with no script, ui#149)
 
 - A registry entry can say it needs a script: `needsScript` holds the

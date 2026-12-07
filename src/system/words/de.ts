@@ -405,6 +405,13 @@ export const WORDS_DE: PageWords = {
     auckland: 'Auckland',
     utc: 'UTC',
   },
+  mediaKit: {
+    audience: 'Publikum',
+    asOf: 'Stand: {date}',
+    rates: 'Preise',
+    partners: 'Zusammenarbeit mit',
+    contact: 'Zusammenarbeiten',
+  },
   logoStrip: {
     pause: 'Laufende Logos anhalten',
     play: 'Logos wieder laufen lassen',

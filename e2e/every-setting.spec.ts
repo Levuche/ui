@@ -69,7 +69,11 @@ const SERVER_ONLY: Record<string, string> = {
  * Blocks that draw nothing at all when they have nothing to show, so they
  * leave no empty strip or card on the page (empty-fields.spec.ts).
  */
-const EMPTY_DRAWS_NOTHING = new Set(['social-icons', 'event-list']);
+const EMPTY_DRAWS_NOTHING = new Set([
+  'social-icons',
+  'event-list',
+  'media-kit',
+]);
 
 /** States that show a setting: sold out, waiting for consent, time up... */
 const STATES: Props[] = [

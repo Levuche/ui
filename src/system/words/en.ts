@@ -414,6 +414,13 @@ export const WORDS_EN = {
     auckland: 'Auckland',
     utc: 'UTC',
   },
+  mediaKit: {
+    audience: 'Audience',
+    asOf: 'As of {date}',
+    rates: 'Rates',
+    partners: 'Worked with',
+    contact: 'Work with me',
+  },
   logoStrip: {
     pause: 'Stop the moving logos',
     play: 'Move the logos again',
