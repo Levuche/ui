@@ -269,6 +269,7 @@ export const WORDS_HI: PageWords = {
     views: '{n} व्यू',
     verified: 'वेरिफ़ाइड',
     posts: 'नई पोस्ट',
+    pictures: 'तस्वीरें',
     post: 'पोस्ट {n}',
     on: '{platform} पर {name}',
   },

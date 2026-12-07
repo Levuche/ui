@@ -6472,10 +6472,34 @@ export const BLOCKS = [
         optionLabels: {
           '1x1': 'Small',
           '2x1': 'Wide',
-          '2x2': 'Large, with the latest posts',
+          '2x2': 'Large, with your pictures or the latest posts',
         },
         default: '1x1',
         icon: 'size',
+      },
+      {
+        name: 'pictures',
+        label: 'Your pictures',
+        type: 'list',
+        itemLabel: 'Picture',
+        max: 4,
+        when: { field: 'tile', is: ['2x1', '2x2'] },
+        help: 'Up to four of your own, shown on the wide and large sizes: beside your name on wide, under it on large.',
+        fields: [
+          { name: 'src', label: 'Picture', type: 'picture', required: true },
+          {
+            name: 'alt',
+            label: 'What it shows',
+            type: 'text',
+            maxLength: TEXT_LIMITS.short,
+          },
+          {
+            name: 'href',
+            label: 'Link',
+            type: 'link',
+            help: 'As the post it’s from. Left empty, the picture isn’t a link.',
+          },
+        ],
       },
       {
         name: 'buttonAction',

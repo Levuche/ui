@@ -28,6 +28,16 @@ change when it moves to that version.
   a grid, it draws as before. Story `Pages/Grid page/Pictures that fill
 their tile`.
 
+### Added (a creator's own pictures on a social card, ui#252)
+
+- `SocialCard` takes `pictures` (setting "Your pictures", up to four, each
+  a picture, what it shows and an optional link): on a `2x1` card they sit
+  beside the name from 28rem wide, two by two, with the button under the
+  count; on a `2x2` card they sit under the name, where posts would. Posts
+  from the platform win over them, and a `1x1` card shows neither. New
+  word `socialCard.pictures` in six languages; new exports `SocialPicture`
+  and `SOCIAL_CARD_PICTURES`.
+
 ### Fixed (holes and a zigzag in a saved arrangement, ui#249)
 
 - `fitLayout`: a block that had to grow wider than it was saved no longer

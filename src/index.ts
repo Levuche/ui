@@ -1249,10 +1249,12 @@ export {
 } from './system/image';
 export {
   SOCIAL_CARD_LABELS,
+  SOCIAL_CARD_PICTURES,
   SOCIAL_CARD_TILES,
   SocialCard,
   type SocialCardLabels,
   type SocialCardTile,
+  type SocialPicture,
   type SocialPost,
 } from './organisms/social';
 export {

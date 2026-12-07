@@ -270,6 +270,7 @@ export const WORDS_PT: PageWords = {
     views: '{n} visualizações',
     verified: 'Verificado',
     posts: 'Publicações recentes',
+    pictures: 'Imagens',
     post: 'Publicação {n}',
     on: '{name} no {platform}',
   },

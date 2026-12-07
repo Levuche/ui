@@ -105,6 +105,9 @@ const STATES: Props[] = [
   { media: undefined },
   // A link to a sheet or pop-up on the page, which `opens` opens over it.
   { href: '#more' },
+  // A wide social card with no posts read from the platform, which shows
+  // the creator's own pictures instead (ui#252).
+  { posts: undefined, tile: '2x1' },
 ];
 
 /** The states of a sale the app can give, beside idle. */
