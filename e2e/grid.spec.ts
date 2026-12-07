@@ -169,6 +169,85 @@ test('a block covering another moves down, and new blocks go at the bottom', () 
   );
 });
 
+test('a row whose blocks had to grow wraps, with no zigzag (ui#249)', () => {
+  const blocks: GridBlockSpec[] = [
+    { i: 'profile', kind: 'profile' },
+    { i: 'a', kind: 'card' },
+    { i: 'b', kind: 'card' },
+    { i: 'c', kind: 'card' },
+    { i: 'd', kind: 'card' },
+    { i: 'under', kind: 'media' },
+  ];
+  // Four cards saved 2 columns wide beside the profile; a card needs 3.
+  const fitted = fitLayout(
+    [
+      { i: 'profile', x: 0, y: 0, w: 3, h: 12 },
+      { i: 'a', x: 3, y: 0, w: 2, h: 3 },
+      { i: 'b', x: 5, y: 0, w: 2, h: 3 },
+      { i: 'c', x: 7, y: 0, w: 2, h: 3 },
+      { i: 'd', x: 9, y: 0, w: 1, h: 3 },
+      { i: 'under', x: 3, y: 3, w: 7, h: 4 },
+    ],
+    blocks,
+    'desktop'
+  );
+  const layout = byId(fitted);
+  // Two rows of two, each from the row's left edge.
+  expect(layout.a).toMatchObject({ x: 3, y: 0, w: 3 });
+  expect(layout.b).toMatchObject({ x: 6, y: 0, w: 3 });
+  expect(layout.c).toMatchObject({ x: 3, y: 3, w: 3 });
+  expect(layout.d).toMatchObject({ x: 6, y: 3, w: 3 });
+  // What was under the row is under both rows now.
+  expect(layout.under).toMatchObject({ x: 3, y: 6 });
+  expect(overlapping(fitted)).toEqual([]);
+
+  // On a phone a card needs 7 columns: two saved side by side stack at the
+  // left edge, where before the second one was pushed to the right.
+  const phone = byId(
+    fitLayout(
+      [
+        { i: 'a', x: 0, y: 0, w: 5, h: 3 },
+        { i: 'b', x: 5, y: 0, w: 5, h: 3 },
+        { i: 'c', x: 0, y: 3, w: 5, h: 3 },
+        { i: 'd', x: 5, y: 3, w: 5, h: 3 },
+      ],
+      blocks.slice(1, 5),
+      'phone'
+    )
+  );
+  expect([phone.a, phone.b, phone.c, phone.d].map((item) => item!.x)).toEqual([
+    0, 0, 0, 0,
+  ]);
+  expect([phone.a, phone.b, phone.c, phone.d].map((item) => item!.y)).toEqual([
+    0, 3, 6, 9,
+  ]);
+});
+
+test('a block with its own smallest size can be a small tile (ui#248)', () => {
+  expect(limitsFor('card', 'desktop', { minWidth: 9 }).minW).toBe(2);
+  expect(limitsFor('card', 'phone', { minWidth: 9 }).minW).toBe(5);
+  const blocks: GridBlockSpec[] = [
+    { i: 'a', kind: 'card', size: { minWidth: 9 } },
+    { i: 'b', kind: 'card', size: { minWidth: 9 } },
+    { i: 'c', kind: 'card' },
+  ];
+  const layout = byId(
+    fitLayout(
+      [
+        { i: 'a', x: 0, y: 0, w: 2, h: 3 },
+        { i: 'b', x: 2, y: 0, w: 2, h: 3 },
+        { i: 'c', x: 4, y: 0, w: 2, h: 3 },
+      ],
+      blocks,
+      'desktop'
+    )
+  );
+  expect(layout.a).toMatchObject({ x: 0, w: 2 });
+  expect(layout.b).toMatchObject({ x: 2, w: 2 });
+  // The one without keeps its kind's 3 columns.
+  expect(layout.c).toMatchObject({ x: 4, w: 3 });
+});
+
 test('a page gets the default arrangement on screens with nothing saved', () => {
   const saved: GridLayout = [{ i: 'profile', x: 0, y: 0, w: 3, h: 5 }];
   const layouts = pageLayouts(BLOCKS, { desktop: saved });

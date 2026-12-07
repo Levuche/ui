@@ -6,6 +6,34 @@ change when it moves to that version.
 
 ## Unreleased
 
+### Added (small tiles on the grid, ui#248)
+
+- A section can say its own smallest size on the grid: `grid` on a
+  registry entry (`Partial<BlockSize>`, in rem), read with
+  `blockGridSize(id)`. `social-card`, `site-image` and `text-block` have
+  `minWidth: 9`, so they go down to 2 of 10 columns on a desktop and 5 on
+  a phone: four to a row on a computer, two on a phone.
+  `limitsFor(kind, screen, own?)` takes those sizes as its third argument,
+  and `GridBlockSpec` and `SiteGridBlock` take them as `size`.
+- A social card with under 11rem of room puts its mark over the name, so
+  the name and handle keep whole words in a small tile. Wider cards draw
+  as before.
+- Story `Pages/Grid page/Small tiles`.
+
+### Fixed (holes and a zigzag in a saved arrangement, ui#249)
+
+- `fitLayout`: a block that had to grow wider than it was saved no longer
+  pushes its neighbour a row down at its old column. The neighbour moves
+  along the row where there's room, and where there isn't the rest of the
+  row wraps to a new row from the row's left edge.
+
+### An app must change (small tiles)
+
+- Nothing breaks. To let creators make small tiles, pass
+  `size: blockGridSize(type)` with each block given to `SiteGrid`, and use
+  `limitsFor(kind, screen, blockGridSize(type))` wherever an editor asks
+  for a section's limits (app#532).
+
 ## 0.17.0 (2026-12-07)
 
 Sections that work on a live page with no script, a media kit section for

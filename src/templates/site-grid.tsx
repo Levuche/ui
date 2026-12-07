@@ -3,6 +3,7 @@ import { cn } from '../system/cn';
 import {
   pageLayouts,
   type BlockKind,
+  type BlockSize,
   type GridItem,
   type GridScreen,
   type PageLayouts,
@@ -14,6 +15,8 @@ export type SiteGridBlock = {
   kind: BlockKind;
   /** Sits in the side column on a tablet and desktop. Profiles do already. */
   side?: boolean;
+  /** Its own sizes over its kind's: blockGridSize(type) from the registry. */
+  size?: Partial<BlockSize>;
   /** Stays in view while the rest of the page scrolls, on a tablet and desktop. */
   sticky?: boolean;
   children: ReactNode;
@@ -76,7 +79,7 @@ export function SiteGrid({
   as?: 'div' | 'main';
 }) {
   const fitted = pageLayouts(
-    blocks.map(({ id, kind, side }) => ({ i: id, kind, side })),
+    blocks.map(({ id, kind, side, size }) => ({ i: id, kind, side, size })),
     layouts
   );
   const placeOf = (screen: GridScreen, id: string) =>

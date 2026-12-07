@@ -216,8 +216,11 @@ export function SocialCard({
     .replace('{platform}', info.name);
   const limit = postLimit === 4 ? 4 : 3;
 
+  // In a small tile (under 11rem of room, as 5 of a phone's 10 columns) the
+  // mark sits over the name, so the name and handle get the whole width
+  // and don't break mid-word (ui#248).
   const identity = (
-    <div className="flex min-w-0 items-center gap-3">
+    <div className="flex min-w-0 flex-col items-start gap-2 @[11rem]:flex-row @[11rem]:items-center @[11rem]:gap-3">
       {avatar !== undefined ? (
         <span className="relative flex-none">
           <Avatar
@@ -236,7 +239,7 @@ export function SocialCard({
       ) : (
         <PlatformMark icon={icon} platform={platformShown} size={44} />
       )}
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <div className="flex w-full min-w-0 flex-col gap-0.5 @[11rem]:w-auto @[11rem]:flex-1">
         <Heading className="text-block-title m-0 inline-flex min-w-0 items-center gap-1.5 leading-tight font-bold">
           <span
             {...editable(titlePath)}
