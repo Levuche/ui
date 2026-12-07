@@ -1,0 +1,343 @@
+import { expect, test, type Page } from '@playwright/test';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import {
+  CreatorTheme,
+  customStyleAttributes,
+  customStyleIssues,
+  customStyleKey,
+  customStyleSheet,
+  EDIT_UI_EXCLUDED,
+  fitsSetting,
+  LinkCard,
+  lookProps,
+  MAX_SECTION_CSS,
+  MAX_SITE_CSS,
+  PAGE_CUSTOM_STYLE_SETTING,
+  scopedCustomStyle,
+  SitePage,
+  textProblem,
+  type CustomStyleScope,
+} from '../src';
+import { settingToJsonSchema } from '../src/system/json-schema';
+import { LOOK_SETTINGS } from '../src/system/settings';
+
+/* Custom style (C19): checked, scoped, never scripts or files. */
+
+const scoped = (css: string, scope: CustomStyleScope = 'section') =>
+  scopedCustomStyle(css, scope);
+const self = (css: string, scope: CustomStyleScope = 'section') =>
+  `[data-${scope}-style="${customStyleKey(css.trim())}"]`;
+
+test('declarations on their own style the section itself', () => {
+  const css = 'box-shadow: 0 8px 24px #0002; border-radius: 22px';
+  const out = scoped(css);
+  expect(out.issues).toEqual([]);
+  expect(out.css).toBe(
+    `${self(css)}{box-shadow:0 8px 24px #0002;border-radius:22px}`
+  );
+});
+
+test('every selector goes under its scope and leaves the editor out', () => {
+  const css = 'h2, .card > p { letter-spacing: -0.02em }';
+  const out = scoped(css);
+  expect(out.issues).toEqual([]);
+  expect(out.css).toBe(
+    `${self(css)} h2${EDIT_UI_EXCLUDED},${self(css)} .card > p${EDIT_UI_EXCLUDED}{letter-spacing:-0.02em}`
+  );
+});
+
+test('& and :scope are the section; body, html and :root the site', () => {
+  const section = '&:hover { opacity: 0.9 } :scope > p { margin: 0 }';
+  expect(scoped(section).css).toBe(
+    `${self(section)}:hover{opacity:0.9}\n${self(section)} > p${EDIT_UI_EXCLUDED}{margin:0}`
+  );
+  const site = 'body { background: #F6F0E6 } :root { --site-accent: #DC6530 }';
+  const out = scoped(site, 'site');
+  expect(out.issues).toEqual([]);
+  expect(out.css).toBe(
+    `${self(site, 'site')}{background:#F6F0E6}\n${self(site, 'site')}{--site-accent:#DC6530}`
+  );
+});
+
+test('a section’s style can’t reach the page or its neighbours', () => {
+  for (const css of [
+    'html { color: red }',
+    'body p { color: red }',
+    ':root { color: red }',
+    '& + p { color: red }',
+    '& ~ p { color: red }',
+    '~ p { color: red }',
+    '+ p { color: red }',
+    'p :scope { color: red }',
+    ':is(&) { color: red }',
+    ':not(:root) { color: red }',
+  ]) {
+    const out = scoped(css);
+    expect(out.css, css).toBe('');
+    expect(out.issues.length, css).toBe(1);
+  }
+  expect(scoped(':scope ~ div { color: red }', 'site').css).toBe('');
+  expect(scoped('p body { color: red }', 'site').css).toBe('');
+});
+
+test('nothing loads files or runs code', () => {
+  for (const css of [
+    'a { background: url(https://example.com/x.png) }',
+    'a { background: url(javascript:alert(1)) }',
+    'a { background: URL("x.png") }',
+    'a { background-image: image-set("x.png" 1x) }',
+    'a { background-image: -webkit-image-set("x.png" 1x) }',
+    'a { cursor: url(x.cur), auto }',
+    'a { mask: url(#m) }',
+    'a { filter: url(#f) }',
+    'a { color: expression(alert(1)) }',
+    'a { behavior: url(x.htc) }',
+    'a { -moz-binding: url(x.xml#x) }',
+    'a { color: attr(href) }',
+    'a { background: paint(x) }',
+    'a { background: element(#x) }',
+    '@import "x.css";',
+    '@import url(x.css);',
+    '@font-face { font-family: x; src: url(x.woff2) }',
+    '@namespace svg url(http://www.w3.org/2000/svg);',
+    '@layer x { a { color: red } }',
+    '@property --x { syntax: "<color>" }',
+    '@page { margin: 0 }',
+  ]) {
+    const out = scoped(css);
+    expect(out.css, css).toBe('');
+    expect(out.issues.length, css).toBeGreaterThan(0);
+  }
+});
+
+test('anything that could hide what it says refuses the whole style', () => {
+  for (const css of [
+    'a { background: u\\72l(x) } h2 { color: red }',
+    'h2 { color: red } a { content: "</style><script>alert(1)</script>" }',
+    'h2 { color: red } a { content: "<" }',
+    'h2 { color: red } a { content: "javascript:alert(1)" }',
+    'h2 { color: red } /* never closed',
+    'h2 { color: red } a { content: "never closed }',
+    'h2 { color: red\u0000 }',
+    'h2 { color: red }}',
+  ]) {
+    const out = scoped(css);
+    expect(out.css, css).toBe('');
+    expect(out.issues.length, css).toBe(1);
+  }
+});
+
+test('what’s written out can never close its <style>', () => {
+  // A `<` outside quotes is only kept in a range query, with a space after.
+  const out = scoped('@media (width </style>) { h2 { color: red } }');
+  expect(out.css).not.toContain('</');
+  expect(out.css).not.toContain('<!');
+  expect(out.css).not.toMatch(/--!?>/);
+  expect(scoped('h2 { content: "--!>" }').css).not.toMatch(/--!?>/);
+  const range = scoped('@media (400px <= width < 600px) { h2 { color: red } }');
+  expect(range.issues).toEqual([]);
+  expect(range.css).toContain('@media (400px <= width < 600px){');
+  expect(scoped('h2 < p { color: red }').css).toBe('');
+  // A comment between / and * can't make them open or close one.
+  const comment = scoped('h2 { width: calc(4px //**/* 2) }');
+  expect(comment.css).toContain('calc(4px / * 2)');
+  expect(scoped('h2 { width: calc(4px *//**// 2) }').css).not.toContain('*/');
+  expect(scoped('h2 { width: calc(1px < 2px) }').css).toBe('');
+});
+
+test('only what’s refused is left out, with its line', () => {
+  const css = [
+    'h2 { letter-spacing: 3px }',
+    'a { position: fixed; color: red }',
+    'p { background: url(x.png) }',
+    '@import "x.css";',
+  ].join('\n');
+  const out = scoped(css);
+  expect(out.issues.map((one) => one.line)).toEqual([2, 3, 4]);
+  expect(out.issues[0]!.message).toContain('position: fixed');
+  expect(out.css).toContain('letter-spacing:3px');
+  expect(out.css).toContain('color:red');
+  expect(out.css).not.toContain('fixed');
+  expect(out.css).not.toContain('url');
+  expect(out.css).not.toContain('import');
+});
+
+test('media, supports, container and keyframes work, renamed per style', () => {
+  const css = [
+    '@media (max-width: 600px) { h2 { font-size: 20px } }',
+    '@supports (display: grid) { p { display: grid } }',
+    '@container card (min-width: 400px) { p { margin: 0 } }',
+    '@keyframes glow { from { opacity: 0 } 50% { opacity: 0.5 } to { opacity: 1 } }',
+    'h2 { animation: glow 1s ease, levuche-rise 2s }',
+  ].join('\n');
+  const out = scoped(css);
+  expect(out.issues).toEqual([]);
+  const key = customStyleKey(css);
+  expect(out.css).toContain('@media (max-width: 600px){');
+  expect(out.css).toContain('@supports (display: grid){');
+  expect(out.css).toContain('@container card (min-width: 400px){');
+  expect(out.css).toContain(
+    `@keyframes ${key}-glow{from{opacity:0}50%{opacity:0.5}to{opacity:1}}`
+  );
+  // Its own keyframes are renamed; Levuche's are left as they are.
+  expect(out.css).toContain(`animation:${key}-glow 1s ease, levuche-rise 2s`);
+});
+
+test('selectors creators use are kept', () => {
+  const css = [
+    'a[href^="https" i]:hover { color: red }',
+    'li:nth-child(2n+1 of .x):not(.y, :has(> img)) { color: red }',
+    '.card::before { content: "\\2192" }',
+    'p:first-letter { font-size: 2em }',
+    'input::placeholder, :focus-visible { outline: 2px solid }',
+    '#hero h1 { font-weight: 900 !important }',
+    '* { box-sizing: border-box }',
+    ':where(h1, h2):lang(en) { hyphens: auto }',
+  ].join('\n');
+  const out = scoped(css);
+  expect(out.issues).toEqual([]);
+  expect(out.css).toContain('a[href^="https" i]:hover');
+  expect(out.css).toContain(':nth-child(2n+1 of .x):not(.y,:has( > img))');
+  expect(out.css).toContain(
+    `.card${EDIT_UI_EXCLUDED}::before{content:"\\2192"}`
+  );
+  expect(out.css).toContain(`p${EDIT_UI_EXCLUDED}::first-letter`);
+  expect(out.css).toContain('font-weight:900 !important');
+});
+
+test('nested rules, odd pseudo-classes and a pseudo-element mid-way are refused', () => {
+  for (const css of [
+    '.a { .b { color: red } }',
+    '.a { &:hover { color: red } }',
+    ':host { color: red }',
+    '::part(x) { color: red }',
+    '::backdrop { background: red }',
+    '::before p { color: red }',
+    'svg|a { color: red }',
+  ]) {
+    expect(scoped(css).css, css).toBe('');
+  }
+});
+
+test('too long is refused whole, with the limit', () => {
+  const rule = 'h2 { color: red }\n';
+  const section = rule.repeat(Math.ceil(MAX_SECTION_CSS / rule.length) + 1);
+  expect(scoped(section).css).toBe('');
+  expect(scoped(section).issues[0]!.message).toContain('2,000');
+  expect(scoped(section, 'site').issues).toEqual([]);
+  const site = rule.repeat(Math.ceil(MAX_SITE_CSS / rule.length) + 1);
+  expect(scoped(site, 'site').issues[0]!.message).toContain('10,000');
+});
+
+test('nothing set writes nothing: a page without custom style is unchanged', () => {
+  const draw = (theme = {}, sectionCss?: string[]) =>
+    renderToStaticMarkup(
+      createElement(
+        CreatorTheme,
+        { theme, sectionCss },
+        createElement(
+          SitePage,
+          null,
+          createElement(LinkCard, { href: 'https://example.com', title: 'Hi' })
+        )
+      )
+    );
+  const before = draw();
+  expect(draw({ customCss: '' }, ['', '   '])).toBe(before);
+  expect(draw({ customCss: 'url(x)' })).toBe(before);
+  expect(before).not.toContain('data-site-style');
+  expect(before).not.toContain('data-site-custom');
+  expect(lookProps('link-card', {})).not.toHaveProperty('data-section-style');
+  expect(lookProps('link-card', { customCss: '  ' })).not.toHaveProperty(
+    'data-section-style'
+  );
+});
+
+test('the page draws one sheet: the site’s first, then each section once', () => {
+  const site = 'h2 { color: red }';
+  const section = 'border-radius: 22px';
+  const html = renderToStaticMarkup(
+    createElement(
+      CreatorTheme,
+      { theme: { customCss: site }, sectionCss: [section, section, undefined] },
+      createElement(LinkCard, {
+        href: 'https://example.com',
+        title: 'Hi',
+        customCss: section,
+      })
+    )
+  );
+  expect(html).toContain(`data-site-style="${customStyleKey(site)}"`);
+  expect(html).toContain(`data-section-style="${customStyleKey(section)}"`);
+  const sheet = customStyleSheet(site, [section, section]);
+  expect(sheet.split('\n')).toHaveLength(2);
+  expect(sheet.indexOf('data-site-style')).toBeLessThan(
+    sheet.indexOf('data-section-style')
+  );
+  expect(customStyleAttributes(section, 'section')).toEqual({
+    'data-section-style': customStyleKey(section),
+  });
+});
+
+test('the settings check custom style, and agents are told the rules', () => {
+  const field = LOOK_SETTINGS.find((one) => one.name === 'customCss')!;
+  expect(field).toMatchObject({
+    type: 'longText',
+    kind: 'sectionCss',
+    maxLength: MAX_SECTION_CSS,
+    panel: 'more',
+  });
+  expect(fitsSetting(field, 'h2 { color: red }')).toBe(true);
+  expect(fitsSetting(field, '')).toBe(true);
+  expect(textProblem(field, 'a { background: url(x) }')).toBe('not-safe-css');
+  expect(textProblem(field, 'body { color: red }')).toBe('not-safe-css');
+  expect(textProblem(PAGE_CUSTOM_STYLE_SETTING, 'body { color: red }')).toBe(
+    null
+  );
+  expect(PAGE_CUSTOM_STYLE_SETTING.maxLength).toBe(MAX_SITE_CSS);
+  const schema = settingToJsonSchema(field);
+  expect(schema.maxLength).toBe(MAX_SECTION_CSS);
+  expect(schema.description).toContain('url()');
+  expect(customStyleIssues(42)).toHaveLength(1);
+  expect(customStyleIssues(undefined)).toEqual([]);
+});
+
+const demo = (page: Page, id: string) =>
+  page
+    .getByTestId('panel-light')
+    .locator('[data-testid="custom-style"]')
+    .getByTestId(id);
+
+test.describe('in a browser', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1400, height: 900 });
+    const response = await page.goto('/');
+    expect(response?.status(), 'the gallery should load').toBe(200);
+  });
+
+  test('the section’s own style reaches only that section', async ({
+    page,
+  }) => {
+    const card = demo(page, 'custom-style-card');
+    await expect(card).toHaveCSS('border-top-left-radius', '22px');
+    await expect(card).toHaveCSS('isolation', 'isolate');
+    const plain = demo(page, 'custom-style-plain');
+    await expect(plain).not.toHaveCSS('border-top-left-radius', '22px');
+  });
+
+  test('the site’s style reaches the page but never the editor’s buttons', async ({
+    page,
+  }) => {
+    const root = demo(page, 'custom-style-page');
+    await expect(root).toHaveCSS('outline-color', 'rgb(1, 2, 3)');
+    await expect(demo(page, 'custom-style-heading').locator('h2')).toHaveCSS(
+      'letter-spacing',
+      '3px'
+    );
+    // "button { visibility: hidden }" leaves the frame's buttons, which
+    // show while the frame is selected, as the demo's is.
+    const settings = root.locator('[data-block-frame-bar] button').first();
+    await expect(settings).toHaveCSS('visibility', 'visible');
+  });
+});

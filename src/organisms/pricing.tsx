@@ -94,6 +94,7 @@ export function PricingTable({
   newTab,
   sponsored,
   nofollow,
+  opens,
   sellLabels,
   renderBuy,
   saveLabel,
@@ -204,6 +205,7 @@ export function PricingTable({
               newTab={newTab}
               sponsored={sponsored}
               nofollow={nofollow}
+              opens={opens}
               edit={{
                 title: at('name'),
                 price: at(useYear ? 'yearlyPrice' : 'price'),

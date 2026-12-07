@@ -116,6 +116,20 @@ export const WORDS_FR: PageWords = {
     sent: 'Merci ! Je vous réponds bientôt.',
     error: 'Ça n’a pas marché. Veuillez réessayer.',
   },
+  formSection: {
+    button: 'Envoyer',
+    sent: 'Merci, vos réponses sont bien arrivées.',
+    error: 'Ça n’a pas marché. Veuillez réessayer.',
+    required: 'Obligatoire',
+    missing: 'Veuillez répondre à cette question.',
+    email: 'Saisissez une adresse e-mail, comme nom@example.com.',
+    phone: 'Saisissez un numéro de téléphone, comme +33 6 12 34 56 78.',
+    choice: 'Choisissez parmi les options proposées.',
+    tooLong: 'C’est trop long. Veuillez raccourcir.',
+  },
+  collection: {
+    name: 'Collection',
+  },
   messageCard: {
     whatsapp: 'Écrire sur WhatsApp',
     telegram: 'Écrire sur Telegram',
@@ -210,6 +224,14 @@ export const WORDS_FR: PageWords = {
     viewers: '{n} spectateurs',
     watch: 'Regarder sur la chaîne',
     play: 'Regarder {channel} en direct',
+  },
+  status: {
+    online: 'En ligne',
+    open: 'Ouvert',
+    busy: 'Occupé',
+    live: 'En direct',
+    away: 'Absent',
+    closed: 'Fermé',
   },
   eventList: {
     addToCalendar: 'Ajouter au calendrier',
@@ -396,6 +418,13 @@ export const WORDS_FR: PageWords = {
     fallback: 'Ouvrir la page des billets',
     close: 'Fermer',
   },
+  overlay: {
+    close: 'Fermer',
+    more: 'Plus',
+  },
+  linkMarker: {
+    otherSite: '(autre site)',
+  },
   props: {
     highlights: 'Temps forts',
     qrFor: 'Code QR pour {address}',
@@ -413,7 +442,6 @@ export const WORDS_FR: PageWords = {
     save: 'Économisez {amount}',
     bookCall: 'Réserver un appel',
     join: 'Rejoindre',
-    month: 'mois',
     free: 'Gratuit',
     sendIt: 'Envoyez-le-moi',
     sentCheckInbox: 'Envoyé ! Consultez votre boîte de réception.',
@@ -428,6 +456,7 @@ export const WORDS_FR: PageWords = {
     allEpisodes: 'Tous les épisodes',
     policies: 'Mentions légales',
     madeWith: 'Créé avec Levuche',
+    siteLinks: 'Liens du site',
     was: 'Avant',
   },
 };

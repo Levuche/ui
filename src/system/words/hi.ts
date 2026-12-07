@@ -115,6 +115,20 @@ export const WORDS_HI: PageWords = {
     sent: 'धन्यवाद! आपको जल्द ही जवाब मिलेगा।',
     error: 'यह नहीं हो सका। कृपया फिर से कोशिश करें।',
   },
+  formSection: {
+    button: 'भेजें',
+    sent: 'धन्यवाद, आपके जवाब मिल गए।',
+    error: 'यह नहीं हो सका। कृपया फिर से कोशिश करें।',
+    required: 'ज़रूरी',
+    missing: 'इस सवाल का जवाब दें।',
+    email: 'ईमेल पता लिखें, जैसे name@example.com।',
+    phone: 'फ़ोन नंबर लिखें, जैसे +91 98765 43210।',
+    choice: 'दिए गए विकल्पों में से चुनें।',
+    tooLong: 'यह बहुत लंबा है। कृपया छोटा करें।',
+  },
+  collection: {
+    name: 'संग्रह',
+  },
   messageCard: {
     whatsapp: 'WhatsApp पर मैसेज करें',
     telegram: 'Telegram पर मैसेज करें',
@@ -208,6 +222,14 @@ export const WORDS_HI: PageWords = {
     viewers: '{n} देख रहे हैं',
     watch: 'चैनल पर देखें',
     play: '{channel} को लाइव देखें',
+  },
+  status: {
+    online: 'ऑनलाइन',
+    open: 'अभी खुला है',
+    busy: 'व्यस्त',
+    live: 'अभी लाइव',
+    away: 'दूर',
+    closed: 'बंद',
   },
   eventList: {
     addToCalendar: 'कैलेंडर में जोड़ें',
@@ -394,6 +416,13 @@ export const WORDS_HI: PageWords = {
     fallback: 'टिकट वाला पेज खोलें',
     close: 'बंद करें',
   },
+  overlay: {
+    close: 'बंद करें',
+    more: 'और',
+  },
+  linkMarker: {
+    otherSite: '(दूसरी साइट)',
+  },
   props: {
     highlights: 'मुख्य बातें',
     qrFor: '{address} के लिए QR कोड',
@@ -411,7 +440,6 @@ export const WORDS_HI: PageWords = {
     save: '{amount} बचाएँ',
     bookCall: 'कॉल बुक करें',
     join: 'जुड़ें',
-    month: 'महीना',
     free: 'मुफ़्त',
     sendIt: 'मुझे भेजें',
     sentCheckInbox: 'भेज दिया! अपना इनबॉक्स देखें।',
@@ -426,6 +454,7 @@ export const WORDS_HI: PageWords = {
     allEpisodes: 'सभी एपिसोड',
     policies: 'साइट नीतियाँ',
     madeWith: 'Levuche से बनाया गया',
+    siteLinks: 'साइट के लिंक',
     was: 'पहले',
   },
 };

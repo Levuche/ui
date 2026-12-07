@@ -19,6 +19,7 @@ import {
 } from './progress';
 import { CAPTION_STYLES, GALLERY_SPANS, VIDEO_RATIOS } from './gallery';
 import { MIN_MOTION_SECONDS } from './motion';
+import { STATE_NAME_MAX } from './page-state';
 import { NAME_CASES, NAME_COLORS, NAME_WEIGHTS } from './name-style';
 import { SOCIAL_ACTIONS, SOCIAL_PLATFORMS } from './social';
 import {
@@ -35,6 +36,13 @@ import {
   BUTTON_VARIANT_OPTIONS,
   CONSENT_LABELS_SETTING,
   FORM_APP_ONLY,
+  FOOTER_SETTINGS,
+  BUTTON_ARROW_SETTING,
+  CARD_ACTIONS_SETTINGS,
+  CARD_MEDIA_SETTING,
+  CARD_PRICE_SETTING,
+  HIGHLIGHT_SETTING,
+  TEXT_HIGHLIGHT_SETTING,
   LINK_BEHAVIOR_SETTINGS,
   LIVE_APP_ONLY,
   LOOK_SETTINGS,
@@ -43,12 +51,28 @@ import {
   SAVE_LABEL_SETTING,
   SELL_APP_ONLY,
   SELL_SETTINGS,
+  SURFACE_SETTING,
+  TAG_SETTING,
   EMAIL_MAX_LENGTH,
   PHONE_MAX_LENGTH,
   TEXT_LIMITS,
   type LinkSetting,
   type SettingField,
+  LINK_MARKER_SETTING,
+  ICON_COLOUR_SETTING,
 } from './settings';
+import {
+  FORM_FIELD_TYPES,
+  FORM_QUESTION_STYLES,
+  FORM_KEY_MAX,
+  MAX_FORM_FIELDS,
+  MAX_FORM_OPTIONS,
+} from './form';
+import {
+  COLLECTION_COLUMNS,
+  COLLECTION_LAYOUTS,
+  MAX_COLLECTION_ITEMS,
+} from './collection';
 
 /*
  * Every block in the package, once. The id is the block's data-block name,
@@ -355,6 +379,14 @@ export const BLOCKS = [
         when: { field: 'verified', is: [true] },
       },
       {
+        name: 'verifiedColor',
+        label: 'Tick colour',
+        type: 'colour',
+        help: 'As a blue tick. Left empty, the button colour. The tick stays readable on it.',
+        panel: 'style',
+        when: { field: 'verified', is: [true] },
+      },
+      {
         name: 'badge',
         label: 'Badge',
         type: 'text',
@@ -505,11 +537,22 @@ export const BLOCKS = [
             panel: 'style',
           },
           {
+            name: 'emoji',
+            label: 'Icon',
+            type: 'text',
+            maxLength: TEXT_LIMITS.label,
+            help: 'An emoji, as "📘", in a small tile before the words when there’s no picture.',
+          },
+          {
+            ...ICON_COLOUR_SETTING,
+            help: 'The small tile behind its icon, over the list’s own.',
+          },
+          {
             name: 'trailing',
             label: 'At the end',
             type: 'text',
             maxLength: TEXT_LIMITS.label,
-            help: 'A price, or "arrow" for a round arrow.',
+            help: 'A price, "arrow" for a round arrow or "external" for ↗. Left empty, the list’s own.',
           },
           ...LINK_BEHAVIOR_SETTINGS,
         ],
@@ -564,6 +607,14 @@ export const BLOCKS = [
         default: 'start',
       },
       {
+        ...LINK_MARKER_SETTING,
+        help: 'On every row with nothing of its own at the end. ↗ is read out as "another site". Left unset, nothing.',
+      },
+      {
+        ...ICON_COLOUR_SETTING,
+        help: 'The small tile behind each row’s icon or emoji, as a brand colour. The icon stays readable on it.',
+      },
+      {
         name: 'columns',
         label: 'Links to a row',
         type: 'choice',
@@ -603,6 +654,7 @@ export const BLOCKS = [
         maxLength: TEXT_LIMITS.title,
         required: true,
       },
+      HIGHLIGHT_SETTING,
       {
         name: 'detail',
         label: 'Line under the title',
@@ -624,66 +676,8 @@ export const BLOCKS = [
         main: true,
         help: 'Not needed with a product.',
       },
-      {
-        name: 'media',
-        label: 'Beside the title',
-        type: 'group',
-        fields: [
-          {
-            name: 'type',
-            label: 'Show',
-            type: 'choice',
-            options: ['picture', 'covers', 'photo'],
-            optionLabels: {
-              picture: 'A picture',
-              covers: 'Covers fanned out',
-              photo: 'Your photo',
-            },
-          },
-          { name: 'src', label: 'Picture', type: 'picture' },
-          {
-            name: 'alt',
-            label: 'What the picture shows',
-            type: 'text',
-            maxLength: TEXT_LIMITS.short,
-          },
-          {
-            name: 'covers',
-            label: 'Covers',
-            type: 'list',
-            max: 3,
-            itemLabel: 'Cover',
-            fields: [
-              {
-                name: 'src',
-                label: 'Picture',
-                type: 'picture',
-                required: true,
-              },
-              {
-                name: 'alt',
-                label: 'What it shows',
-                type: 'text',
-                maxLength: TEXT_LIMITS.short,
-              },
-            ],
-          },
-          {
-            name: 'name',
-            label: 'Your name',
-            type: 'text',
-            maxLength: TEXT_LIMITS.name,
-            icon: 'person',
-          },
-          { name: 'live', label: 'Live dot', type: 'toggle' },
-          {
-            name: 'liveLabel',
-            label: 'What screen readers say for the dot',
-            type: 'text',
-            maxLength: TEXT_LIMITS.label,
-          },
-        ],
-      },
+      CARD_MEDIA_SETTING,
+      CARD_PRICE_SETTING,
       {
         name: 'ribbon',
         label: 'Ribbon',
@@ -701,7 +695,7 @@ export const BLOCKS = [
       keyboard:
         'Tab reaches the card’s link or button; Enter or Space presses it.',
       screenReader:
-        'The title, the details and the button’s words; a live badge is read as its label.',
+        'The title, the details and the button’s words; pictures beside the title are read by their alt text or skipped, and a live dot is read as its label.',
     },
   },
   {
@@ -729,6 +723,7 @@ export const BLOCKS = [
         maxLength: TEXT_LIMITS.title,
         required: true,
       },
+      HIGHLIGHT_SETTING,
       {
         name: 'detail',
         label: 'Line under the title',
@@ -753,13 +748,22 @@ export const BLOCKS = [
         optionLabels: RATIO_LABELS,
         default: 'video',
       },
+      {
+        ...LINK_MARKER_SETTING,
+        help: 'Beside the words. ↗ is read out as "another site". Left unset, nothing.',
+      },
+      CARD_MEDIA_SETTING,
+      CARD_PRICE_SETTING,
       ...LINK_BEHAVIOR_SETTINGS,
+      ...CARD_ACTIONS_SETTINGS,
     ],
     appOnly: [],
     privacy: SERVER_FETCHED,
     accessibility: {
-      keyboard: 'Tab reaches each link; Enter opens it.',
-      screenReader: 'One link, read by its title, with the picture’s alt text.',
+      keyboard:
+        'Tab reaches the link, then each of its buttons; Enter opens it.',
+      screenReader:
+        'One link, read by its title, with the alt text of its pictures; its buttons are links read by their words.',
     },
   },
   {
@@ -788,6 +792,7 @@ export const BLOCKS = [
         maxLength: TEXT_LIMITS.title,
         required: true,
       },
+      HIGHLIGHT_SETTING,
       {
         name: 'detail',
         label: 'Line under the title',
@@ -849,14 +854,22 @@ export const BLOCKS = [
         default: true,
         panel: 'style',
       },
+      {
+        ...LINK_MARKER_SETTING,
+        help: 'Over the round arrow setting: ↗ for another site, or nothing. ↗ is read out as "another site".',
+      },
+      CARD_MEDIA_SETTING,
+      CARD_PRICE_SETTING,
       ...LINK_BEHAVIOR_SETTINGS,
+      ...CARD_ACTIONS_SETTINGS,
     ],
     appOnly: [],
     privacy: SERVER_FETCHED,
     accessibility: {
-      keyboard: 'Tab reaches the card; Enter opens its link.',
+      keyboard:
+        'Tab reaches the card, then each of its buttons; Enter opens it.',
       screenReader:
-        'One link, read by its title and the line under it; its preview picture is read by its alt text or skipped.',
+        'One link, read by its title and the line under it; its pictures are read by their alt text or skipped, and an icon’s emoji is skipped. Its buttons are links read by their words.',
     },
   },
   {
@@ -1328,6 +1341,198 @@ export const BLOCKS = [
     },
   },
   {
+    id: 'collection',
+    component: 'Collection',
+    kind: 'gallery',
+    group: 'offers',
+    client: false,
+    pack: 'core',
+    summary:
+      'Many items as a list, grid or row to scroll, with a price and link each',
+    settings: [
+      {
+        name: 'title',
+        label: 'Title',
+        type: 'text',
+        maxLength: TEXT_LIMITS.title,
+      },
+      HIGHLIGHT_SETTING,
+      {
+        name: 'detail',
+        label: 'Line under the title',
+        type: 'longText',
+        maxLength: TEXT_LIMITS.long,
+      },
+      {
+        name: 'items',
+        label: 'Items',
+        type: 'list',
+        required: true,
+        itemLabel: 'Item',
+        max: MAX_COLLECTION_ITEMS,
+        help: 'Up to 24, in order. Type each one, or tie it to one of your products.',
+        fields: [
+          {
+            name: 'title',
+            label: 'Title',
+            type: 'text',
+            maxLength: TEXT_LIMITS.title,
+            required: true,
+            help: 'As "Notion starter guide".',
+          },
+          {
+            name: 'detail',
+            label: 'Line under the title',
+            type: 'longText',
+            maxLength: TEXT_LIMITS.long,
+          },
+          {
+            name: 'image',
+            label: 'Picture',
+            type: 'picture',
+            help: 'Across the top in a grid or a row to scroll; small at the start in a list.',
+          },
+          {
+            name: 'imageAlt',
+            label: 'What the picture shows',
+            type: 'text',
+            maxLength: TEXT_LIMITS.short,
+            help: 'Leave empty when it only repeats the title.',
+          },
+          CARD_MEDIA_SETTING,
+          CARD_PRICE_SETTING,
+          {
+            name: 'href',
+            label: 'Link',
+            type: 'link',
+            help: 'Where the item goes. Not needed with a product.',
+          },
+          ...LINK_BEHAVIOR_SETTINGS,
+          ...CARD_ACTIONS_SETTINGS,
+          TAG_SETTING,
+          SURFACE_SETTING,
+          {
+            name: 'sell',
+            label: 'Product',
+            type: 'product',
+            sells: ['item'],
+            help: 'One of this page’s products: the item sells it, with the product’s own price.',
+          },
+        ],
+        appOnly: ['sellState', 'buyHref'],
+      },
+      {
+        name: 'layout',
+        label: 'Layout',
+        type: 'choice',
+        options: COLLECTION_LAYOUTS,
+        optionLabels: {
+          list: 'List',
+          grid: 'Grid',
+          carousel: 'Row to scroll',
+        },
+        default: 'list',
+        help: 'A row to scroll never moves by itself.',
+        icon: 'layout',
+        control: 'segments',
+      },
+      {
+        name: 'columns',
+        label: 'Items to a row',
+        type: 'choice',
+        options: COLLECTION_COLUMNS,
+        default: 2,
+        help: 'On a tablet and up. A phone shows two in a grid, and one and a bit in a row to scroll.',
+        icon: 'layout',
+        when: { field: 'layout', is: ['grid', 'carousel'] },
+        control: 'segments',
+      },
+      {
+        name: 'ratio',
+        label: 'Picture shape',
+        type: 'choice',
+        options: RATIO_OPTIONS,
+        optionLabels: RATIO_LABELS,
+        default: 'square',
+        when: { field: 'layout', is: ['grid', 'carousel'] },
+      },
+      {
+        name: 'end',
+        label: 'Closing row',
+        type: 'group',
+        icon: 'money',
+        help: 'A row after the items, as "Or get all 13 for $49".',
+        fields: [
+          {
+            name: 'title',
+            label: 'Words',
+            type: 'text',
+            maxLength: TEXT_LIMITS.title,
+            required: true,
+            help: 'As "Or get all 13 guides".',
+          },
+          {
+            name: 'detail',
+            label: 'Line under the words',
+            type: 'longText',
+            maxLength: TEXT_LIMITS.long,
+          },
+          CARD_MEDIA_SETTING,
+          CARD_PRICE_SETTING,
+          {
+            name: 'href',
+            label: 'Link',
+            type: 'link',
+            help: 'Not needed with a product.',
+          },
+          {
+            name: 'buttonLabel',
+            label: 'Words on its button',
+            type: 'text',
+            maxLength: TEXT_LIMITS.label,
+            help: 'As "Get the bundle". Left empty, the whole row is the link.',
+          },
+          ...LINK_BEHAVIOR_SETTINGS,
+          {
+            name: 'sell',
+            label: 'Product',
+            type: 'product',
+            sells: ['item'],
+            help: 'One of this page’s products, as a bundle: the row sells it, with the product’s own price.',
+          },
+        ],
+        appOnly: ['sellState', 'buyHref'],
+      },
+      {
+        name: 'buttonLabel',
+        label: 'Words on each buy button',
+        type: 'text',
+        maxLength: TEXT_LIMITS.label,
+        help: 'For items tied to a product.',
+      },
+      {
+        name: 'sellLabels',
+        label: 'Words when it can’t be bought',
+        type: 'words',
+        from: 'SELL_LABELS',
+      },
+      {
+        name: 'labels',
+        label: 'Words',
+        type: 'words',
+        from: 'COLLECTION_LABELS',
+      },
+    ],
+    appOnly: ['renderBuy', 'headingAs'],
+    privacy: LOADS_NOTHING,
+    accessibility: {
+      keyboard:
+        'Tab moves from item to item and to each link or button; in a row to scroll, Tab also reaches the row, and the arrow keys scroll it.',
+      screenReader:
+        'A list of items, each with its title, picture, price and badge; a row to scroll is a named region. Nothing moves by itself.',
+    },
+  },
+  {
     id: 'credit-pack',
     component: 'CreditPack',
     kind: 'card',
@@ -1566,6 +1771,7 @@ export const BLOCKS = [
         maxLength: TEXT_LIMITS.title,
         required: true,
       },
+      HIGHLIGHT_SETTING,
       {
         name: 'detail',
         label: 'Line under the title',
@@ -1577,8 +1783,7 @@ export const BLOCKS = [
         label: 'How long',
         type: 'text',
         maxLength: TEXT_LIMITS.label,
-        required: true,
-        help: 'As "30 min".',
+        help: 'As "30 min". Leave empty to show no length.',
         icon: 'clock',
       },
       {
@@ -1587,8 +1792,7 @@ export const BLOCKS = [
         type: 'text',
         maxLength: TEXT_LIMITS.label,
         fromProduct: 'sell',
-        required: true,
-        help: 'As "$40" or "Free".',
+        help: 'As "$40" or "Free". Leave empty to show no price.',
         icon: 'money',
       },
       { name: 'image', label: 'Picture', type: 'picture' },
@@ -1613,6 +1817,8 @@ export const BLOCKS = [
         optionLabels: BUTTON_VARIANT_LABELS,
         default: 'solid',
       },
+      BUTTON_ARROW_SETTING,
+      CARD_MEDIA_SETTING,
       ...SELL_SETTINGS,
       ...LINK_BEHAVIOR_SETTINGS,
     ],
@@ -1620,7 +1826,8 @@ export const BLOCKS = [
     privacy: LOADS_NOTHING,
     accessibility: {
       keyboard: 'Tab reaches the book button; Enter or Space presses it.',
-      screenReader: 'The session’s name, its length and price, and the button.',
+      screenReader:
+        'The session’s name, its length and price where they’re set, and the button; a picture beside the name is read by its alt text or skipped.',
     },
   },
   {
@@ -1639,6 +1846,7 @@ export const BLOCKS = [
         maxLength: TEXT_LIMITS.title,
         required: true,
       },
+      HIGHLIGHT_SETTING,
       {
         name: 'price',
         label: 'Price',
@@ -1653,7 +1861,7 @@ export const BLOCKS = [
         label: 'Per',
         type: 'text',
         maxLength: TEXT_LIMITS.label,
-        help: 'Shown as "/ month".',
+        help: 'For a price that repeats, as "month": shown as "/ month". Leave it empty for a one-time price.',
         icon: 'clock',
       },
       {
@@ -1710,6 +1918,7 @@ export const BLOCKS = [
         maxLength: TEXT_LIMITS.label,
         icon: 'tag',
       },
+      CARD_MEDIA_SETTING,
       ...SELL_SETTINGS,
       ...LINK_BEHAVIOR_SETTINGS,
     ],
@@ -1718,7 +1927,7 @@ export const BLOCKS = [
     accessibility: {
       keyboard: 'Tab reaches the join button; Enter or Space presses it.',
       screenReader:
-        'The tier’s name, its price, what members get as a list, and the button.',
+        'The tier’s name, its price, what members get as a list, and the button; a picture beside the name is read by its alt text or skipped.',
     },
   },
   {
@@ -1737,6 +1946,7 @@ export const BLOCKS = [
         maxLength: TEXT_LIMITS.title,
         required: true,
       },
+      HIGHLIGHT_SETTING,
       {
         name: 'detail',
         label: 'Line under the title',
@@ -2131,6 +2341,7 @@ export const BLOCKS = [
         help: 'Left empty: "Play: {title}", in the page’s language.',
       },
       CONSENT_LABELS_SETTING,
+      ...CARD_ACTIONS_SETTINGS,
     ],
     appOnly: ['consent'],
     privacy: {
@@ -2141,7 +2352,7 @@ export const BLOCKS = [
     },
     accessibility: {
       keyboard:
-        'Tab reaches the play (or Load) button; Enter or Space loads the video and moves focus into it.',
+        'Tab reaches the play (or Load) button, then the card’s own buttons; Enter or Space loads the video and moves focus into it.',
       screenReader:
         'A button named by the video’s title; YouTube’s own player once it loads.',
     },
@@ -2257,6 +2468,7 @@ export const BLOCKS = [
         maxLength: TEXT_LIMITS.title,
         required: true,
       },
+      HIGHLIGHT_SETTING,
       {
         name: 'detail',
         label: 'Line under the title',
@@ -2325,7 +2537,8 @@ export const BLOCKS = [
     group: 'page',
     client: false,
     pack: 'core',
-    summary: 'Policy links and the credit line',
+    summary:
+      'Small links, policy links, copyright and credits at the foot of the page',
     settings: [
       {
         name: 'links',
@@ -2357,8 +2570,15 @@ export const BLOCKS = [
         type: 'text',
         maxLength: TEXT_LIMITS.title,
       },
+      ...FOOTER_SETTINGS,
+      {
+        name: 'menuLabel',
+        label: 'Small links’ name for screen readers',
+        type: 'text',
+        maxLength: TEXT_LIMITS.title,
+      },
     ],
-    appOnly: [],
+    appOnly: ['year'],
     privacy: LOADS_NOTHING,
     accessibility: {
       keyboard: 'Tab reaches each link; Enter opens it.',
@@ -2469,12 +2689,14 @@ export const BLOCKS = [
         default: 'cover',
       },
       ...LINK_BEHAVIOR_SETTINGS,
+      ...CARD_ACTIONS_SETTINGS,
     ],
     appOnly: [],
     privacy: LOADS_NOTHING,
     accessibility: {
-      keyboard: 'Tab reaches the picture when it’s a link.',
-      screenReader: 'The picture’s alt text and its caption.',
+      keyboard: 'Tab reaches the picture when it’s a link, then each button.',
+      screenReader:
+        'The picture’s alt text and its caption; its buttons are links read by their words.',
     },
   },
   {
@@ -2761,6 +2983,7 @@ export const BLOCKS = [
         from: 'VIDEO_TILE_LABELS',
       },
       CONSENT_LABELS_SETTING,
+      ...CARD_ACTIONS_SETTINGS,
     ],
     appOnly: ['consent'],
     privacy: {
@@ -2771,7 +2994,7 @@ export const BLOCKS = [
     },
     accessibility: {
       keyboard:
-        'Tab reaches the play and pause buttons; Enter or Space presses them. A looping video stands still for visitors who ask for less motion.',
+        'Tab reaches the play and pause buttons, then the card’s own buttons; Enter or Space presses them. A looping video stands still for visitors who ask for less motion.',
       screenReader:
         'The video is named by its title; its buttons say what they do.',
     },
@@ -3042,6 +3265,7 @@ export const BLOCKS = [
         type: 'text',
         maxLength: TEXT_LIMITS.title,
       },
+      HIGHLIGHT_SETTING,
       {
         name: 'detail',
         label: 'Line under the title',
@@ -3092,6 +3316,224 @@ export const BLOCKS = [
         'Tab moves through name, email, message and the send button; Enter in the name or email box sends, and in the message box starts a new line.',
       screenReader:
         'Each box by its label, which ones are required, and the result read out.',
+    },
+  },
+  {
+    id: 'form-section',
+    component: 'FormSection',
+    kind: 'card',
+    group: 'forms',
+    client: false,
+    pack: 'core',
+    summary: 'Your own questions, with answers sent to you',
+    settings: [
+      {
+        name: 'title',
+        label: 'Title',
+        type: 'text',
+        maxLength: TEXT_LIMITS.title,
+      },
+      HIGHLIGHT_SETTING,
+      {
+        name: 'detail',
+        label: 'Line under the title',
+        type: 'longText',
+        maxLength: TEXT_LIMITS.long,
+      },
+      {
+        name: 'fields',
+        label: 'Questions',
+        type: 'list',
+        itemLabel: 'Question',
+        min: 1,
+        max: MAX_FORM_FIELDS,
+        required: true,
+        help: 'Up to 12, in order.',
+        fields: [
+          {
+            name: 'label',
+            label: 'Question',
+            type: 'text',
+            maxLength: TEXT_LIMITS.title,
+            required: true,
+            help: 'As "What’s your name?".',
+          },
+          {
+            name: 'type',
+            label: 'Answer',
+            type: 'choice',
+            options: FORM_FIELD_TYPES,
+            optionLabels: {
+              text: 'Short answer',
+              email: 'Email',
+              phone: 'Phone number',
+              choice: 'Pick one',
+              choices: 'Pick any',
+              longText: 'Long answer',
+            },
+            default: 'text',
+            control: 'menu',
+          },
+          {
+            name: 'required',
+            label: 'Must be answered',
+            type: 'toggle',
+            default: false,
+          },
+          {
+            name: 'help',
+            label: 'Line under the question',
+            type: 'text',
+            maxLength: TEXT_LIMITS.short,
+          },
+          {
+            name: 'placeholder',
+            label: 'Example in the box',
+            type: 'text',
+            maxLength: TEXT_LIMITS.short,
+            help: 'Shown faintly in the empty box, as "e.g. Brasa · @brasadrinks". Never the question itself.',
+            when: {
+              field: 'type',
+              is: ['text', 'email', 'phone', 'longText'],
+            },
+          },
+          {
+            name: 'options',
+            label: 'Options',
+            type: 'list',
+            itemLabel: 'Option',
+            max: MAX_FORM_OPTIONS,
+            help: 'For pick one or pick any. Options with the same group show together under its name.',
+            when: { field: 'type', is: ['choice', 'choices'] },
+            fields: [
+              {
+                name: 'label',
+                label: 'Option',
+                type: 'text',
+                maxLength: TEXT_LIMITS.name,
+                required: true,
+              },
+              {
+                name: 'group',
+                label: 'Group',
+                type: 'text',
+                maxLength: TEXT_LIMITS.name,
+                help: 'As "Mornings". Leave empty for none.',
+              },
+              {
+                name: 'hint',
+                label: 'Smaller line under it',
+                type: 'text',
+                maxLength: TEXT_LIMITS.short,
+                help: 'As "I run an agency or freelance".',
+              },
+            ],
+          },
+          {
+            name: 'key',
+            label: 'Name when passed on',
+            type: 'text',
+            maxLength: FORM_KEY_MAX,
+            help: 'Letters, digits, _ and - only, as "name", "email" or "a1". Used when answers are passed on to the next link.',
+            panel: 'more',
+          },
+        ],
+      },
+      {
+        name: 'next',
+        label: 'Then open',
+        type: 'link',
+        main: true,
+        help: 'A link, booking page or download to open once the answers are in.',
+      },
+      {
+        name: 'passAnswers',
+        label: 'Pass the answers on',
+        type: 'toggle',
+        default: false,
+        help: 'Adds each answer whose question has a name to the next link, as booking pages fill in their own form.',
+        when: { field: 'next', filled: true },
+      },
+      {
+        name: 'setsState',
+        label: 'Then turn on a state',
+        type: 'text',
+        maxLength: STATE_NAME_MAX,
+        help: 'As "answered": sections set to show after it appear, and those set to show until it hide, for this visitor. A link to ?state=-answered brings the form back.',
+      },
+      {
+        name: 'sendTo',
+        label: 'Where answers go',
+        type: 'group',
+        icon: 'mail',
+        help: 'Answers are always kept in your Levuche inbox.',
+        panel: 'more',
+        fields: [
+          {
+            name: 'email',
+            label: 'Email me each answer',
+            type: 'toggle',
+            default: true,
+          },
+          {
+            name: 'webhook',
+            label: 'Also post to',
+            type: 'link',
+            help: 'An https address that gets each answer as JSON. Kept on the server, never shown on the page.',
+          },
+        ],
+      },
+      {
+        name: 'hideWhenSent',
+        label: 'Only the thank-you once sent',
+        type: 'toggle',
+        default: true,
+      },
+      {
+        name: 'buttonVariant',
+        label: 'Button style',
+        type: 'choice',
+        options: BUTTON_VARIANT_OPTIONS,
+        optionLabels: BUTTON_VARIANT_LABELS,
+      },
+      {
+        name: 'buttonLabel',
+        label: 'Words on the button',
+        type: 'text',
+        maxLength: TEXT_LIMITS.label,
+        help: 'As "Pick a time". Left empty, "Send" in the page’s language.',
+      },
+      BUTTON_ARROW_SETTING,
+      {
+        name: 'buttonNote',
+        label: 'Line under the button',
+        type: 'text',
+        maxLength: TEXT_LIMITS.short,
+        help: 'As "Your answers go into the booking, so the call starts on what matters."',
+      },
+      {
+        name: 'questionStyle',
+        label: 'Questions',
+        type: 'choice',
+        options: FORM_QUESTION_STYLES,
+        optionLabels: { plain: 'As typed', caps: 'Small capitals' },
+        default: 'plain',
+        control: 'segments',
+      },
+      {
+        name: 'labels',
+        label: 'Words',
+        type: 'words',
+        from: 'FORM_SECTION_LABELS',
+      },
+    ],
+    appOnly: [...FORM_APP_ONLY, 'values', 'problems', 'headingAs'],
+    privacy: SENDS_ON_SUBMIT,
+    accessibility: {
+      keyboard:
+        'Tab moves through the questions and the send button; the arrow keys move between options in a pick-one question, and Space ticks an option. Enter in a short answer sends.',
+      screenReader:
+        'Each question by its words, with “Required” where it must be answered; pick questions as groups named by the question, with options in named groups; what’s wrong with an answer is read with it, and the result is read out.',
     },
   },
   {
@@ -3462,6 +3904,7 @@ export const BLOCKS = [
         maxLength: TEXT_LIMITS.title,
         required: true,
       },
+      HIGHLIGHT_SETTING,
       {
         name: 'detail',
         label: 'Line under the heading',
@@ -3538,13 +3981,17 @@ export const BLOCKS = [
         required: true,
         help: '**bold**, *italic*, [words](https://…) for a link, and lines starting with - or 1. for a list. Leave an empty line between paragraphs.',
       },
+      TEXT_HIGHLIGHT_SETTING,
+      CARD_MEDIA_SETTING,
+      CARD_PRICE_SETTING,
+      ...CARD_ACTIONS_SETTINGS,
     ],
     appOnly: [],
     privacy: LOADS_NOTHING,
     accessibility: {
-      keyboard: 'Nothing to press, besides any links.',
+      keyboard: 'Nothing to press, besides any links and buttons.',
       screenReader:
-        'Paragraphs, and lists as lists with their item count; bold and italic words read as words, links by their text.',
+        'Paragraphs, and lists as lists with their item count; bold and italic words read as words, links by their text. A picture beside the words is read by its alt text or skipped.',
     },
   },
   {
@@ -3954,6 +4401,7 @@ export const BLOCKS = [
         maxLength: TEXT_LIMITS.title,
         required: true,
       },
+      HIGHLIGHT_SETTING,
       {
         name: 'detail',
         label: 'Line under the title',
@@ -6116,6 +6564,7 @@ export const BLOCKS = [
         type: 'text',
         maxLength: TEXT_LIMITS.title,
       },
+      HIGHLIGHT_SETTING,
       { name: 'start', label: 'Starts', type: 'dateTime' },
       {
         name: 'end',

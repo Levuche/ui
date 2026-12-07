@@ -1,3 +1,4 @@
+import { TitleWords } from '../molecules/highlighted-text';
 import type { ReactNode } from 'react';
 import { Block, type BlockRootProps } from '../atoms/block';
 import type { SiteButtonVariant } from '../atoms/button';
@@ -34,6 +35,7 @@ export const COURSE_CARD_LABELS: CourseCardLabels = WORDS_EN.courseCard;
  */
 export function CourseCard({
   title,
+  highlight,
   detail,
   image,
   imageAlt,
@@ -54,6 +56,7 @@ export function CourseCard({
   newTab,
   sponsored,
   nofollow,
+  opens,
   saveLabel,
   ...root
 }: BlockRootProps &
@@ -62,6 +65,8 @@ export function CourseCard({
     /** With `was`, what the visitor saves ("Save {amount}"); null hides it. */
     saveLabel?: string | null;
     title: ReactNode;
+    /** Words of the title to set apart (see HIGHLIGHT_SETTING). */
+    highlight?: string;
     detail?: ReactNode;
     image?: ImageSrc | null;
     imageAlt?: string;
@@ -83,7 +88,7 @@ export function CourseCard({
   return (
     <Block as="article" name="course-card" {...root}>
       <ItemHead
-        title={title}
+        title={<TitleWords text={title} highlight={highlight} />}
         detail={detail}
         eyebrow={level}
         image={image}
@@ -144,6 +149,7 @@ export function CourseCard({
         newTab={newTab}
         sponsored={sponsored}
         nofollow={nofollow}
+        opens={opens}
         action="buy_course"
       >
         <span {...editable('labels.button')}>{words.button}</span>

@@ -4,6 +4,380 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## Unreleased
+
+## 0.16.0 (2026-12-07)
+
+Everything the Gui Paulino rebuild needed, each a shared setting that
+leaves a page as it was until it's set: buttons, badges, media and prices
+on cards, sheets and pop-ups, form and collection sections, live statuses,
+layered backgrounds, fonts, motion, footers, page states, words set apart,
+link markers, sizing and custom style.
+
+### Added
+
+- What the Gui Paulino rebuild found missing (6 Dec 2026), each a shared
+  setting, and every page draws as before until it's set:
+  - A card button can go across the card (`width: 'full'` on an action,
+    `CARD_BUTTON_WIDTHS`) and end in an arrow (`arrow`). The booking card
+    and the form take the arrow too (`buttonArrow`,
+    `BUTTON_ARROW_SETTING`); `<SiteButton arrow>`, `<SiteLinkButton arrow>`
+    and `<ButtonArrow>` draw it, turned in right-to-left text. A button
+    across its card with an arrow puts the words at the start and the arrow
+    at the end.
+  - `~~words~~` are struck through (a `del` node, drawn as `<s>`) in rich
+    text and in a card's detail line (`<DetailWords>`, which a list link,
+    a featured link and a link card now use), so a bundle can show
+    "instead of ~~$90~~".
+  - A booking card's `duration` and `price` are no longer required; left
+    empty, neither takes space, so a free call needn't say "Free".
+  - Words set apart take a font (`SiteTheme.highlightFont`,
+    `--site-highlight-font`) and a colour (`SiteTheme.highlightColor`, or
+    `highlightColor` on a section's look, `--site-highlight-color`) of
+    their own. Without them they keep the display font and the text's
+    colour. Cards inside a section keep their words' colour.
+    `highlightColorIssue` says when the colour wouldn't read (body-text
+    contrast, since marks can sit in body text); `HIGHLIGHT_IN_TEXT_CLASS`
+    is the class titles use.
+  - The form takes its own button words (`buttonLabel`, a plain text
+    setting an app and agent can reach, over `labels.button`), a line under
+    the button (`buttonNote`), an example in a text box (`placeholder` on a
+    question), a smaller second line on an option (`hint`, not part of the
+    answer sent) and small spaced capitals for its questions
+    (`questionStyle: 'caps'`, `FORM_QUESTION_STYLES`).
+- Custom style (C19): a creator's own CSS for the whole site
+  (`SiteTheme.customCss`, up to 10,000 characters) or one section
+  (`customCss` on every block's look, up to 2,000), for the last details no
+  setting covers. It's read and written out again by `custom-style.ts`, so
+  only what it understands reaches the page: every selector is put under
+  the page's or the section's own element (`data-site-style` /
+  `data-section-style`, keyed by the CSS), the editor's frame and buttons
+  are always left out, and `url()`, `image-set()`, `@import`, `@font-face`,
+  `expression()`, `behavior`, `position: fixed`, nested rules, a backslash
+  outside quotes and a `<` are refused, so it can't load files, run
+  anything or reach past its place. `@media`, `@supports`, `@container` and
+  `@keyframes` (renamed per style) work. `<CreatorTheme sectionCss>` draws
+  the sections' rules with the site's. Also `customStyleIssues` (what's
+  wrong, by line, for an editor or agent to refuse), `scopedCustomStyle`,
+  `customStyleSheet`, `customStyleAttributes`, `customStyleKey`, the limits,
+  text kinds `sectionCss` and `siteCss` (problem `not-safe-css`) and
+  `PAGE_CUSTOM_STYLE_SETTING`. BlockFrame's bar and add button carry
+  `data-edit-ui`. Left unset, every page draws as before.
+- Sizing and spacing (C18): the theme takes `width` (how wide the page's
+  content grows, 320 to 1440 px), `sectionGap` (the space between
+  sections, 0 to 96 px) and `radius` and `buttonRadius` (exactly how round
+  cards and buttons are, 0 to 48 px, over `corners` and `buttonShape`), so
+  a page can be a narrow 488 px link column with 22 px corners or a wide
+  portfolio. Width and gap are written in rem and follow the visitor's text
+  size. They apply to `<SitePage>` (over its `width` and `gap`) and
+  `<SiteGrid>` (its 72rem width and 16 px gaps). Also `cleanSizing`,
+  `sizingStyle`, `sizingAttributes`, `pxToRem`, `SITE_WIDTH_PRESETS`, the
+  limits and `PAGE_SIZING_SETTINGS`. Left unset, every page draws as
+  before. An app that puts its own parts beside a grid page (a footer)
+  should give them `max-w-[var(--site-page-width,72rem)]` to line up.
+- Icons and markers (C16): a choice of what a link shows at its far end
+  (`marker`: a round arrow, ↗ for another site, ↗ or the arrow by the
+  address, or nothing) on link-list, link-card and featured-link, with ↗
+  read out as "(another site)" in the page's language; an icon tile colour
+  (`iconColor`) on link-list and each of its links, with an emoji per link
+  (`emoji`); a tile colour (`color`) in the card media group's icon; and a
+  verified tick colour (`verifiedColor`) on creator-header. Icons and the
+  tick stay readable at 3:1 on their colour. Shared settings
+  `LINK_MARKER_SETTING` and `ICON_COLOUR_SETTING`, helpers `linkMarker`,
+  `iconTileStyle` and `verifiedTickStyle`, molecule `LinkMarkerView`,
+  icon `ExternalIcon`. Left unset, every section draws as before.
+- Words set apart anywhere (C15): the profile tagline's "Words to set
+  apart" (`highlight`) on section headings, card titles and text sections:
+  section-heading, action, featured link, link, booking, membership,
+  course, event, lead magnet, newsletter, collection, form and contact form
+  cards (their title), and text-block (its text). The words show in
+  italics in the display font, in the title's own colour, and match with or
+  without their `*` marks; `**bold**` and `*italic*` in a title are read
+  once words are set. One shared setting, `HIGHLIGHT_SETTING`
+  (`TEXT_HIGHLIGHT_SETTING` for text), drawn by `<TitleWords>` and
+  `RichText`'s new `highlight`; also `markRichBlocks`, `inlineWords` and the
+  `Marked*` types. Left empty, every section draws exactly as before.
+- Page states (C14): every section's look takes `showWhen` ("Show after a
+  visitor action"): a state's name and whether the section shows only once
+  it's on or only until it is, as a thank-you after a form. A same-site
+  link to `?state=name` turns a state on and `?state=-name` turns it off,
+  the way back; a form section's new `setsState` turns one on once sent
+  (read by the app, never drawn). The page draws `shownBlocks(blocks,
+states)`; also `stateChange`, `changedStates`, `stateLink`, `stateName`,
+  `cleanShowWhen`, `blockShows`, `pageStates`, `readStateCookie`,
+  `stateCookieValue`, `STATE_QUERY`, `STATE_COOKIE`, `MAX_PAGE_STATES`. A
+  block with a state writes `data-show-when`; without one it draws exactly
+  as before.
+- Buttons inside a card (C2): link, featured, picture, video, YouTube and
+  text cards take `actions`, up to two buttons under their words, each with
+  words, a link, a style (filled, outline, soft or text only) and the usual
+  new-tab, paid and no-follow choices. Left unset, the first is filled and
+  the second an outline. They sit beside the card's own link, never inside
+  it, and follow a card surface's colour. One shared setting,
+  `CARD_ACTIONS_SETTINGS` ("Buttons" in the panel), drawn by
+  `<CardActions>`; also `cardActions`, `CARD_BUTTON_STYLES`,
+  `MAX_CARD_ACTIONS`. A card with no buttons draws exactly as before.
+- Badges on any section (C3): every section's shared look takes a `tag`
+  group (`BlockLook.tag`, "Badge" in the panel; not `badge`, which a few
+  blocks already have): short words such as New, Most popular or Sold out,
+  a colour (the page's button colour if left empty), a style (filled, soft
+  tint or outline), where it sits (above the content, inside a corner or
+  edge, or across the edge like a sticker), which of eight corners and
+  edges, a tilt of up to 10° either way, and a date after which it hides
+  itself. `<Block>` draws it first inside the section, so screen readers
+  read it first; a filled badge in its own colour gets words that reach
+  4.5:1, and a section that clips its picture stops clipping for a badge
+  across its edge. A badge with a date also checks the visitor's clock, so
+  a cached page hides it on time; the editor still shows it, struck through. Pinning
+  is a shared placement (`placementProps`, `PLACE_ANCHORS`,
+  `PLACE_OVERLAPS`, with a `round` option for a dot on a round picture)
+  that other parts can reuse. Also `SectionBadge`, `cleanBadge`,
+  `badgeProps`, `badgeEndsAt`, `badgeEnded`, `BADGE_PLACES`,
+  `BADGE_STYLES`, `MAX_BADGE_TILT`. With no badge set, every section draws
+  exactly as before, byte for byte.
+- Media beside a card's words (C4): action, featured link, link, booking,
+  membership and text cards take `media`, a picture, an icon (an emoji or a
+  small logo in a tinted tile), a round photo, or up to three pictures
+  stacked or fanned out, placed before the words, after them or on top, in
+  three sizes. One shared group, `CARD_MEDIA_SETTING` ("Beside the words"
+  in the panel), drawn by `<CardMediaView>` and placed by `<MediaBeside>`;
+  also `cleanCardMedia`, `CARD_MEDIA_TYPES`, `CARD_MEDIA_PLACES`,
+  `CARD_MEDIA_SIZES`, `MAX_CARD_MEDIA_PICTURES`. It grew out of the action
+  card's own `media` group and keeps its names and values, so action cards
+  saved before look the same. Pictures are read by their alt text or
+  skipped when it's empty, and an address a page may not load is dropped.
+  On a link card it takes the place of the preview picture. With no media
+  set, every card draws exactly as before, byte for byte.
+- Prices on any card (C5): action, featured link, link and text cards take
+  `price`, a price with an optional old price struck through, the saving
+  worked out from the two (the shared saving line: "Save {amount}" unless
+  the creator words it, `{percent}` for the percent off),
+  a period for a price that repeats ("/ month") and a few words after it
+  ("one-time", "bundle"), in three sizes. With no period the price reads as
+  paid once: nothing like "/ month" is filled in. One shared group,
+  `CARD_PRICE_SETTING` ("Price" in the panel), drawn by `<CardPriceView>`
+  through `<Price>`, which takes a new optional `note`; also
+  `cleanCardPrice`, `CARD_PRICE_SIZES`. It sits inside a link card's and a
+  featured link's link, under their words. An action card that sells a
+  product shows the product's price, never a typed one. With no price set,
+  every card draws exactly as before, byte for byte.
+- Sheets and pop-ups from any link (C6): every link and button, a card's
+  own buttons included, takes `opens` ("Open over the page"): go to the
+  link as usual, or open as a sheet from the bottom or a pop-up, with an
+  optional heading and a line under it (left empty, the heading is the
+  link's words). A link to `#name` opens the sections whose new look
+  setting `overlay` ("Show in a pop-up") is that name: they leave the page
+  and show only there. It's the browser's own dialog, opened with no
+  script, so it works on a live page: focus stays inside, Escape, the close
+  button, a press outside and a phone's back gesture close it, focus goes
+  back to the link, and it's named by its heading. It stays still for
+  visitors who ask for less motion. The page draws one `<SiteOverlay>` for
+  each of `pageOverlays(blocks)`; also `linkOverlay`, `overlayTarget`,
+  `overlayName`, `overlayOpener`, `overlayCloser`, `withoutEmptyOverlays`,
+  `LINK_OPENS`, `OVERLAY_LABELS`, `CloseIcon` and the page words `overlay`
+  (Close, More) in all six languages. In the editor's preview a link
+  doesn't open its sheet, as a link doesn't open. A desktop browser's back button
+  can't close it without script. With nothing set, every section draws
+  exactly as before, byte for byte.
+- Forms (C7): a new section, `form-section` (`FormSection`), with the
+  creator's own questions, up to 12: a short or long answer, an email, a
+  phone number, pick one and pick any, with options shown together under
+  a group name. Questions can be required; "Required" shows beside them,
+  and the browser outlines one left empty or answered wrongly when the
+  visitor tries to send, with no script. Answers post to the app as
+  `q<n>` by place, with the usual box only bots fill in. `next` opens a
+  link, booking page or download once the answers are in, and
+  `passAnswers` adds answers whose question has a `key` to its address
+  (as "name", "email" or "a1"), so a booking page can fill in its own
+  form. `sendTo` (email on by default, and an https webhook) is read by
+  the app and never drawn: the page's HTML has no webhook or next link.
+  The server checks with the same rules as the browser: `checkFormAnswers`
+  (required, email, phone, picks among the options, lengths, the bots'
+  box), `formNextHref`, `cleanFormSendTo`, `cleanFormFields`,
+  `formCollects` (for a privacy policy reminder), `FORM_SECTION_LABELS`
+  in six languages. Nothing else changes: the form's outlines in
+  tokens.css match only `[data-block='form-section']`.
+- Collections (C8): a new section, `collection` (`Collection`), with up
+  to 24 items as a list, a grid (2, 3 or 4 to a row from a tablet up) or a
+  row to scroll. Each item is a small card with a title, a line under it,
+  a picture, a price and a link, and takes the shared card groups: its own
+  card style (`surface`), up to two buttons (`actions`), a badge (`tag`),
+  something beside its words (`media`), a price with an old price and the
+  saving (`price`) and a link that opens a sheet or pop-up (`opens`). An
+  item can sell one of the creator's products (`sell`): it then shows a
+  buy button and no typed price. An optional closing row (`end`) shows a
+  bundle, such as "Or get all 13 for $49", as a link or with its own buy
+  button. The row to scroll runs no script and never moves by itself: Tab
+  reaches it, the arrow keys move it, items snap into place, and it only
+  scrolls smoothly for visitors who haven't asked for less motion. Also
+  `collectionItems`, `collectionEnd`, `COLLECTION_LABELS` in six
+  languages, and `SURFACE_SETTING` and `TAG_SETTING`, the card style and
+  badge groups on their own, for a block's items to share. Nothing else
+  changes: the card style in tokens.css also matches `[data-item-card]`,
+  and a section's badge still edits as `tag.text`.
+- Live status (C9): every section's shared look takes a `presence` group
+  (`BlockLook.presence`, "Live status" in the panel; not `status`, which
+  forms already have): Online, Open now, Busy, Live now, Away or Closed,
+  set by hand or worked out from a week of opening hours (up to 14
+  stretches, each with its days, overnight ones counting for the day they
+  start) in an IANA time zone, with its own words and colour, and what to
+  show outside the hours (another state with its own words, such as "Back
+  Monday", or nothing). It's a dot, whose words screen readers read and a
+  pointer shows, or a pill with the dot and its words, and every state has
+  its own shape as well as its colour (a filled dot, a dot with a bar, a
+  ringed dot that pulses a few times, a hollow ring), so it never rests on
+  colour alone. It goes on the section's picture (the profile photo, or the
+  photo beside a card's words, in place of its live dot) or in any corner
+  of the card, using the badges' shared placement; a section with no
+  picture shows it on the card. One that follows hours is worked out where
+  the page is drawn, then rechecked in the visitor's browser at the moment
+  the hours open or close, so a cached page stays right. The schedule
+  maths is pure and tested across time zones, midnight and clock changes:
+  `cleanStatus`, `statusIsOn`, `statusAt`, `nextStatusChange`,
+  `zoneMoment`, `statusCorner`, `statusLabel`. Also `SectionStatus`,
+  `StatusMark`, `STATUS_SETTING`, `STATUS_STATES`, `STATUS_OFF_STATES`,
+  `STATUS_SOURCES`, `STATUS_STYLES`, `STATUS_TARGETS`, `MAX_STATUS_HOURS`,
+  and `STATUS_WORDS` in six languages (page words `status`). With no
+  status set, every section draws exactly as before, byte for byte.
+- Layered backgrounds (C10): a background, the page's or any section's,
+  can be `{ type: 'layers', layers: [...] }`, up to six layers drawn front
+  first: glows, a pattern, a gradient and a picture together, such as faint
+  dots over a peach glow from one corner. A glow takes a theme colour or a
+  colour of the creator's own (`ownColor`, checked like every colour), a
+  place in any of the eight corners and edges or the centre (the badges'
+  placement names, so start and end follow a right-to-left page), a size
+  and a strength of up to 40%. A pattern can take an own colour too. At
+  most one picture, which keeps its dim layer and stays put on a page like
+  a picture alone, and one pattern of stars; a gradient in a layer stays
+  still. Every value is a theme colour, a checked colour, a number or a
+  checked address, never typed CSS. `backgroundIssues` and
+  `pageBackgroundIssues` check words against every colour the layers can
+  make, counting overlapping glows together, and `fixBackground` /
+  `fixPageBackground` offer every layer made gentler by the same share.
+  The section setting is `background`'s new Layers kind
+  (`BACKGROUND_LAYERS_SETTING`, a list inside the group). Also
+  `GLOW_PLACES`, `LAYER_TYPES`, `MAX_LAYERS`, `DEFAULT_GLOW_SIZE`,
+  `MIN_GLOW_SIZE`, `MAX_GLOW_SIZE`. The old kinds draw exactly as before,
+  byte for byte.
+- Typography (C11): the theme takes `headingFont`, a font for headings
+  and the creator's name apart from `font`, which every other word keeps;
+  `textSize` (`compact`, `normal` or `large`) for the whole page; and
+  `fonts`, the creator's own uploaded fonts, drawn by `<CreatorTheme>` as
+  `@font-face` rules with `font-display: swap`. A face is used only with a
+  checked family name, an https address or a path on the site ending in a
+  font file kind (woff2, woff, ttf, otf), a weight or a variable font's
+  range, and a style; at most eight (`MAX_FONT_FACES`). A browser loads a
+  face only when words on the page use it, and `fontPreloads` names the
+  one or two worth preloading. `SITE_FONTS` is a wider list of sixteen
+  fonts devices already have, the looks' five among them, so picking one
+  loads nothing; `siteFontStack` puts an uploaded family in front of a
+  fallback of its kind. Sizes stay in rem, so they follow the visitor's
+  own text size and zoom; compact leaves the two smallest sizes as they
+  are. A section can take its own heading font (`headingFont`, "Own
+  heading font"); a section with only its own font keeps it for its
+  headings too. Also `cleanFontFaces`, `fontFaceCss`, `isSafeFontFamily`,
+  `firstFontFamily`, `siteFont`, `FONT_FALLBACKS`, `FONT_FORMATS`,
+  `SITE_FONT_KINDS`, `SITE_TEXT_SIZES`. A theme without them draws exactly
+  as before, byte for byte.
+- Page motion (C12): the theme takes `entrance`, how the page's sections
+  appear as it opens: `none` (the default), `fade`, `rise`, or `stagger`,
+  which brings them in one after another, top to bottom. The sections are
+  the children of `<SitePage>`, which now marks itself `data-site-page`,
+  and the blocks of `<SiteGrid>`. It is CSS only, so it needs no script,
+  plays once in under a second and a half (the tenth section and later
+  come in together), leaves nothing moved or see-through once it ends, and
+  is always off for visitors who ask for less motion. A section whose
+  block picks its own entrance (`motion`) keeps that one; the `motion`
+  look's `none` now reads "As the page". `PAGE_MOTION_SETTINGS` offers the
+  page's `entrance` and `hover` (what links and linked cards do under the
+  pointer, which the theme already took) with plain labels, for an editor
+  and an agent's schema. Also `SITE_ENTRANCES`, `SiteEntrance`. A theme
+  without an entrance draws exactly as before; SitePage only gains its
+  `data-site-page` attribute.
+- A footer of the creator's own (C13): `CreatorFooter` takes `menu`, a row
+  of small links (other pages of the site, a handle, an email) with a dot
+  between each two, `copyright`, a line where `{year}` becomes this year
+  (or the `year` prop), and `credits`, the creator's own thanks such as
+  "Photos by Ana", beside the policy links and "Made with Levuche". With
+  any of them, the footer becomes a column (small links, the policy row,
+  then copyright and credits), laid out by the block's `align` look (centre
+  for many link-in-bio pages). The small links are a navigation named
+  "Site links" (`menuLabel`, and the new `siteLinks` page word in every
+  language), and each is at least 24 px tall. `FOOTER_SETTINGS` describes
+  `menu`, `copyright` and `credits`, and the footer section's panel offers
+  them; `FOOTER_LAYOUT_SETTING` (spread or in the middle) is for an app
+  that keeps one footer for the whole site. `cleanFooter` keeps only links
+  `isSafeHref` passes, up to `MAX_FOOTER_LINKS` (8), and words up to
+  `FOOTER_TEXT_LIMIT`; also `footerCopyright`, `hasFooterContent`,
+  `FOOTER_LAYOUTS`, `FOOTER_LINK_LIMIT`, `FooterContent`, `FooterLink`,
+  `FooterLayout`. A footer with none of them draws exactly as before.
+
+### Fixed
+
+- A membership card with no period no longer shows "/ month" (ui#164): an
+  empty "Per" arrives as nothing, and the card filled in "month", so a
+  one-time price read as monthly. Left out or empty, the price is paid
+  once, as on any card's price. A period typed with its own slash
+  ("/month") shows once ("/ month"), on every block with a price. The
+  unused `props.month` page word is gone from every language.
+
+### An app must change
+
+- Membership cards saved with "Per" left empty showed "/ month" and now
+  show no period. A creator whose tier repeats types "month" in "Per".
+
+- To offer badges, add `tag` to the look fields an editor shows and to any
+  list of look keys an app passes on (Levuche app: `LOOK_NAMES` in
+  `src/lib/blocks.ts`, `LOOK_KEYS` in `src/components/page-blocks.tsx`).
+- To offer sheets and pop-ups, add `overlay` to the same two lists, and
+  draw the page's overlays: leave sections with an `overlay` name out of the
+  page, draw a `<SiteOverlay>` for each of `pageOverlays(blocks)` holding
+  the sections of that name, inside the page's theme, and pass each
+  section's props through `withoutEmptyOverlays` so a link to an empty
+  pop-up goes to its address as before.
+
+- To offer the form section, render `FormSection` with `action` (a
+  same-site address the app answers) and, after a send, `status`, and on
+  a problem `values` and `problems` from `checkFormAnswers`. Read
+  `sendTo`, `next` and `passAnswers` from the saved settings on the server
+  only. A form collects data, so count it for the privacy policy reminder
+  (`formCollects`).
+
+- To offer the collection section, add `collection` to the editor's
+  blocks. To sell from it, give each item and the closing row that has a
+  `sell` its `buyHref` (or `sellState`), as for any selling block, and
+  count a page whose items link to a product as selling.
+
+- To offer live statuses, add `presence` to the look fields an editor
+  shows and to any list of look keys an app passes on (Levuche app:
+  `LOOK_NAMES` in `src/lib/blocks.ts`, `LOOK_KEYS` in
+  `src/components/page-blocks.tsx`). Its `zone` is a time zone field
+  (`kind: 'timeZone'`), and its `hours` a list inside the group.
+
+- To offer layered backgrounds, let the page's background take
+  `type: 'layers'` (`PAGE_BACKGROUND_TYPES` now lists it), for example
+  with `BACKGROUND_LAYERS_SETTING`'s fields, and keep it when a saved
+  theme is read. A section's background setting offers it already.
+
+- To offer typography, keep `headingFont`, `textSize` and `fonts` when a
+  saved theme is read, add `headingFont` to the look fields an editor shows
+  and to any list of look keys an app passes on (Levuche app: `LOOK_NAMES`,
+  `LOOK_KEYS`), and serve uploaded font files yourself: a creator page must
+  allow them in its `font-src`, and a file on another origin needs
+  `Access-Control-Allow-Origin`. Preload `fontPreloads(theme.fonts,
+[theme.font, theme.headingFont])` with `crossorigin` for the first paint.
+
+- To offer page motion, keep `entrance` (and `hover`) when a saved theme
+  is read, and offer them where the page's design is set, for example from
+  `PAGE_MOTION_SETTINGS`. Draw the page's sections as the children of
+  `<SitePage>`, one child per section, or as `<SiteGrid>` blocks.
+
+- To offer a site-wide footer, keep one `FooterContent` for the site, read
+  it with `cleanFooter`, offer `FOOTER_SETTINGS` and `FOOTER_LAYOUT_SETTING`
+  where the site is set up, and pass `menu`, `copyright` and `credits` to
+  the `CreatorFooter` on every page, with `align="center"` for the
+  `center` layout.
+
 ## 0.15.0 (2026-12-05)
 
 Any section drawn as a card can take its own card style: a solid,

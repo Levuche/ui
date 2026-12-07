@@ -1,10 +1,19 @@
+import { DetailWords, TitleWords } from '../molecules/highlighted-text';
 import type { ReactNode } from 'react';
 import { Block, type BlockRootProps } from '../atoms/block';
 import { SocialPlatformIcon } from '../atoms/brand-icons';
 import { GlobeIcon } from '../atoms/icons';
 import { SiteLink } from '../atoms/link';
 import { Thumb, type ThumbRatio } from '../atoms/thumb';
+import { CardActions } from '../molecules/card-actions';
+import { MediaBeside } from '../molecules/card-media';
+import { LinkMarkerView } from '../molecules/link-marker';
+import { CardPriceView } from '../molecules/card-price';
+import { cardActions, type CardAction } from '../system/card-actions';
+import { cleanCardMedia, type CardMedia } from '../system/card-media';
+import { cleanCardPrice, type CardPrice } from '../system/card-price';
 import { cn } from '../system/cn';
+import { linkMarker, type LinkMarker } from '../system/link-marker';
 import { editable, editPath, editPaths } from '../system/edit';
 import type { LinkBehavior } from '../system/href';
 import {
@@ -31,9 +40,22 @@ export type LinkItem = LinkBehavior & {
   /** The link's brand colour, as "#ff0000", for chips and square tiles. */
   tint?: string;
   detail?: ReactNode;
-  /** A price, or `arrow` for a round arrow. */
-  trailing?: ReactNode | 'arrow';
+  /**
+   * A price, `arrow` for a round arrow or `external` for ↗. Left out, the
+   * list's `marker`.
+   */
+  trailing?: ReactNode | 'arrow' | 'external';
+  /**
+   * An emoji, as "📘", in the small tile before the words when there's no
+   * picture. The creator's own, so it's drawn over the app's `icon`.
+   */
+  emoji?: string;
+  /** The colour of that tile, over the list's `iconColor` (see iconTileStyle). */
+  iconColor?: string;
 };
+
+/** A row's own end words: a marker keyword, or words such as a price. */
+const MARKER_WORDS = new Set(['arrow', 'external']);
 
 /**
  * A column of links, as on a link-in-bio page. On a tablet and desktop it
@@ -52,6 +74,8 @@ export function LinkList({
   columns = 1,
   variant = 'row',
   look,
+  marker,
+  iconColor,
   ...root
 }: BlockRootProps & {
   links: LinkItem[];
@@ -63,6 +87,14 @@ export function LinkList({
   columns?: 1 | 2 | 3;
   variant?: LinkTileVariant;
   look?: LinkTileLook;
+  /**
+   * What every row shows at its far end when it has nothing of its own: a
+   * round arrow, ↗ for another site, or `auto` for one or the other by its
+   * address (see link-marker.ts). Left out, nothing.
+   */
+  marker?: LinkMarker;
+  /** The colour of every row's icon tile, as "#ffd9c2" (see iconTileStyle). */
+  iconColor?: string;
 }) {
   const own = usePageWords('props');
   const label = labelProp === undefined ? own.links : labelProp;
@@ -88,43 +120,80 @@ export function LinkList({
                 )
         )}
       >
-        {links.map(({ label: text, href, detail, trailing, ...link }, i) => (
-          <li key={`${i}-${href}`} className="m-0 min-w-0">
-            <LinkTile
-              href={href}
-              tileStyle={tileStyle}
-              align={tileAlign}
-              variant={variant}
-              look={look}
-              {...link}
-              detail={
-                detail ? (
-                  <span {...editable(editPath('links', i, 'detail'))}>
-                    {detail}
+        {links.map(
+          (
+            {
+              label: text,
+              href,
+              detail,
+              trailing: ownTrailing,
+              emoji,
+              iconColor: ownIconColor,
+              ...link
+            },
+            i
+          ) => {
+            const trailing = filled(ownTrailing)
+              ? ownTrailing
+              : (linkMarker(marker, href) ?? ownTrailing);
+            const tileColor = filled(ownIconColor) ? ownIconColor : iconColor;
+            return (
+              <li key={`${i}-${href}`} className="m-0 min-w-0">
+                <LinkTile
+                  href={href}
+                  tileStyle={tileStyle}
+                  align={tileAlign}
+                  variant={variant}
+                  look={look}
+                  {...link}
+                  {...(filled(emoji)
+                    ? {
+                        icon: (
+                          <span
+                            className="text-xl leading-none"
+                            {...editable(editPath('links', i, 'emoji'))}
+                          >
+                            {emoji}
+                          </span>
+                        ),
+                      }
+                    : {})}
+                  {...(tileColor ? { markColor: tileColor } : {})}
+                  detail={
+                    detail ? (
+                      <span {...editable(editPath('links', i, 'detail'))}>
+                        <DetailWords text={detail} />
+                      </span>
+                    ) : (
+                      detail
+                    )
+                  }
+                  trailing={
+                    trailing &&
+                    !(
+                      typeof trailing === 'string' && MARKER_WORDS.has(trailing)
+                    ) ? (
+                      <span {...editable(editPath('links', i, 'trailing'))}>
+                        {trailing}
+                      </span>
+                    ) : (
+                      trailing
+                    )
+                  }
+                  edit={editPaths(editPath('links', i), [
+                    'href',
+                    'image',
+                    'favicon',
+                  ])}
+                >
+                  <span {...editable(editPath('links', i, 'label'))}>
+                    {text}
                   </span>
-                ) : (
-                  detail
-                )
-              }
-              trailing={
-                trailing && trailing !== 'arrow' ? (
-                  <span {...editable(editPath('links', i, 'trailing'))}>
-                    {trailing}
-                  </span>
-                ) : (
-                  trailing
-                )
-              }
-              edit={editPaths(editPath('links', i), [
-                'href',
-                'image',
-                'favicon',
-              ])}
-            >
-              <span {...editable(editPath('links', i, 'label'))}>{text}</span>
-            </LinkTile>
-          </li>
-        ))}
+                </LinkTile>
+              </li>
+            );
+          }
+        )}
       </ul>
     </Block>
   );
@@ -137,29 +206,82 @@ export function LinkList({
 export function FeaturedLink({
   href,
   title,
+  highlight,
   detail,
   image,
   imageAlt = '',
   ratio = 'video',
+  actions,
+  media,
+  price,
+  marker,
   newTab,
   sponsored,
   nofollow,
+  opens,
   ...root
 }: BlockRootProps &
   LinkBehavior & {
     href: string;
     title: string;
+    /** Words of the title to set apart (see HIGHLIGHT_SETTING). */
+    highlight?: string;
     detail?: ReactNode;
     image?: ImageSrc | null;
     /** Leave empty when the picture only repeats the title. */
     imageAlt?: string;
     ratio?: ThumbRatio;
+    /** Up to two buttons under the title (see card-actions.ts). */
+    actions?: CardAction[];
+    /** A picture, icon, photo, stack or fan beside the title (see card-media.ts). */
+    media?: CardMedia;
+    /** A price under the words, with the saving worked out (see card-price.ts). */
+    price?: CardPrice;
+    /**
+     * A round arrow or ↗ beside the words (see link-marker.ts). Left out,
+     * none.
+     */
+    marker?: LinkMarker;
   }) {
+  // The buttons sit beside the card's link, not in it (a link can't hold
+  // links), so the words above them lose their bottom padding.
+  const withActions = cardActions(actions).length > 0;
+  const shownMedia = cleanCardMedia(media);
+  const shownPrice = cleanCardPrice(price);
+  const shownMarker = linkMarker(marker, href);
+  const text = (
+    <>
+      <span {...editable('title')} className="font-semibold">
+        <TitleWords text={title} highlight={highlight} />
+      </span>
+      {filled(detail) ? (
+        <span
+          {...editable('detail', 'longText')}
+          className="text-site-text-2 text-sm whitespace-pre-line"
+        >
+          <DetailWords text={detail} />
+        </span>
+      ) : null}
+      {shownPrice ? (
+        <CardPriceView price={shownPrice} className="mt-1" />
+      ) : null}
+    </>
+  );
+  // With a marker, the words keep their column and the marker sits after it.
+  const words = shownMarker ? (
+    <span className="flex items-center gap-3">
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">{text}</span>
+      <LinkMarkerView marker={shownMarker} />
+    </span>
+  ) : (
+    text
+  );
   return (
     <Block
       name="featured-link"
       defaults={{ tone: 'surface' }}
       data-lift=""
+      presenceOnPicture={shownMedia !== null}
       {...root}
       className={cn('overflow-hidden p-0', root.className)}
     >
@@ -168,6 +290,7 @@ export function FeaturedLink({
         newTab={newTab}
         sponsored={sponsored}
         nofollow={nofollow}
+        opens={opens}
         action="link_click"
         {...editable('href', 'link')}
         className="text-site-text flex flex-col no-underline"
@@ -179,20 +302,28 @@ export function FeaturedLink({
           className="w-full rounded-none"
           marks={editable('image', 'picture')}
         />
-        <span className="p-block flex flex-col gap-0.5">
-          <span {...editable('title')} className="font-semibold">
-            {title}
+        {shownMedia ? (
+          <MediaBeside
+            media={shownMedia}
+            presence={root.presence}
+            as="span"
+            className={cn('p-block', withActions && 'pb-0')}
+            wordsClassName="flex min-w-0 flex-1 flex-col gap-0.5"
+          >
+            {words}
+          </MediaBeside>
+        ) : (
+          <span
+            className={cn(
+              'p-block flex flex-col gap-0.5',
+              withActions && 'pb-0'
+            )}
+          >
+            {words}
           </span>
-          {filled(detail) ? (
-            <span
-              {...editable('detail', 'longText')}
-              className="text-site-text-2 text-sm whitespace-pre-line"
-            >
-              {detail}
-            </span>
-          ) : null}
-        </span>
+        )}
       </SiteLink>
+      <CardActions actions={actions} className="px-block pb-block" />
     </Block>
   );
 }

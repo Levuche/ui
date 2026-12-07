@@ -16,9 +16,15 @@ import {
   BACKGROUND_TYPES,
   DEFAULT_ANGLE,
   DEFAULT_DIM,
+  DEFAULT_GLOW_SIZE,
   DEFAULT_PATTERN_OPACITY,
+  GLOW_PLACES,
+  LAYER_TYPES,
+  MAX_GLOW_SIZE,
+  MAX_LAYERS,
   MAX_PATTERN_OPACITY,
   MIN_DIM,
+  MIN_GLOW_SIZE,
   MIN_GRADIENT_STRENGTH,
 } from './background';
 import {
@@ -27,8 +33,52 @@ import {
   SURFACE_INKS,
   SURFACE_SHADOWS,
 } from './surface';
+import {
+  CARD_BUTTON_STYLES,
+  CARD_BUTTON_WIDTHS,
+  MAX_CARD_ACTIONS,
+} from './card-actions';
+import {
+  CARD_MEDIA_PLACES,
+  CARD_MEDIA_SIZES,
+  CARD_MEDIA_TYPES,
+  MAX_CARD_MEDIA_PICTURES,
+} from './card-media';
+import { CARD_PRICE_SIZES } from './card-price';
+import { LINK_OPENS } from './overlay';
+import { LINK_MARKERS } from './link-marker';
+import {
+  MAX_CORNER_RADIUS,
+  MAX_PAGE_WIDTH,
+  MAX_SECTION_GAP,
+  MIN_PAGE_WIDTH,
+} from './sizing';
+import { STATE_NAME_MAX, STATE_SHOWS } from './page-state';
+import {
+  customStyleIssues,
+  MAX_SECTION_CSS,
+  MAX_SITE_CSS,
+} from './custom-style';
+import { BADGE_PLACES, BADGE_STYLES, MAX_BADGE_TILT } from './badge';
+import { PLACE_ANCHORS, PLACE_OVERLAPS } from './placement';
+import { LOCAL_TIME_DAYS } from './local-time';
+import {
+  MAX_STATUS_HOURS,
+  STATUS_OFF_STATES,
+  STATUS_SOURCES,
+  STATUS_STATES,
+  STATUS_STYLES,
+  STATUS_TARGETS,
+} from './status';
 import { isEventTime, isTimeZone } from './calendar';
 import { isSafeHref } from './href';
+import {
+  FOOTER_LAYOUTS,
+  FOOTER_LINK_LIMIT,
+  FOOTER_TEXT_LIMIT,
+  MAX_FOOTER_LINKS,
+  type FooterContent,
+} from './footer';
 import {
   cleanEmail,
   cleanMessageTarget,
@@ -40,7 +90,12 @@ import { cleanUsername, isSocialPlatform } from './social';
 import { safeImageSource } from './image';
 import type { CreatorSellKind } from './sell';
 import { PAGE_LANGUAGES, type PageLanguage } from './language';
-import { SITE_HOVERS, isSafeColor, type SiteTheme } from './theme';
+import {
+  SITE_ENTRANCES,
+  SITE_HOVERS,
+  isSafeColor,
+  type SiteTheme,
+} from './theme';
 
 /*
  * What a creator can set on each block, described as plain data, so the page
@@ -253,6 +308,8 @@ export const TEXT_KINDS = [
   'username',
   'messageTarget',
   'timeZone',
+  'sectionCss',
+  'siteCss',
 ] as const;
 export type TextKind = (typeof TEXT_KINDS)[number];
 
@@ -464,7 +521,8 @@ export type TextProblem =
   | 'country-code'
   | 'not-a-phone'
   | 'not-a-username'
-  | 'not-a-time-zone';
+  | 'not-a-time-zone'
+  | 'not-safe-css';
 
 /**
  * What's wrong with a text field's value, for the editor to say beside the
@@ -483,6 +541,8 @@ export type TextProblem =
  * - not-a-phone: not a phone number at all
  * - not-a-username: not a username the platform or channel takes
  * - not-a-time-zone: not a time zone's name ("Asia/Kolkatta")
+ * - not-safe-css: custom style that isn't drawn as written (customStyleIssues
+ *   in custom-style.ts says what and on which line)
  */
 export function textProblem(
   field: TextSetting,
@@ -524,6 +584,14 @@ export function textProblem(
     }
     case 'timeZone':
       return isTimeZone(text) ? null : 'not-a-time-zone';
+    case 'sectionCss':
+    case 'siteCss':
+      return customStyleIssues(
+        text,
+        field.kind === 'siteCss' ? 'site' : 'section'
+      ).length
+        ? 'not-safe-css'
+        : null;
     default:
       return null;
   }
@@ -669,6 +737,718 @@ export const PAGE_SETTINGS = [
 ] as const satisfies readonly (SettingField & { name: keyof SiteTheme })[];
 
 /**
+ * How the whole page moves (C12), in SiteTheme: how its sections appear when
+ * it opens (SiteEntrance) and what links and linked cards do under the
+ * pointer (SiteHover). A section can pick its own of each in its look
+ * (`motion`, `hover`). Both are always still for visitors who ask for less
+ * motion. Each name is a key of SiteTheme.
+ */
+export const PAGE_MOTION_SETTINGS = [
+  {
+    name: 'entrance',
+    label: 'How sections appear',
+    type: 'choice',
+    options: SITE_ENTRANCES,
+    optionLabels: {
+      none: 'Already there',
+      fade: 'Fade in',
+      rise: 'Rise',
+      stagger: 'One after another',
+    },
+    default: 'none',
+    help: 'As the page opens, in under a second and a half. A section with its own entrance keeps it. Always still for visitors who ask for less motion.',
+  },
+  {
+    name: 'hover',
+    label: 'Under the pointer',
+    type: 'choice',
+    options: SITE_HOVERS,
+    optionLabels: {
+      lift: 'Lift',
+      tint: 'Deepen the colour',
+      zoom: 'Zoom the picture',
+      glow: 'Glow',
+      none: 'Stay still',
+    },
+    default: 'lift',
+    help: 'What links and linked cards do on hover and tap. A section can pick its own.',
+  },
+] as const satisfies readonly (SettingField & { name: keyof SiteTheme })[];
+
+/**
+ * The page's sizing (C18, SiteSizing in sizing.ts), for an app's design
+ * panel and its agent tools: content width, space between sections, and an
+ * exact roundness for cards and buttons, each in px. None has a default:
+ * blank keeps the page as it is (its usual column, its gaps, and the corner
+ * and button shapes).
+ */
+export const PAGE_SIZING_SETTINGS = [
+  {
+    name: 'width',
+    label: 'Content width',
+    type: 'number',
+    min: MIN_PAGE_WIDTH,
+    max: MAX_PAGE_WIDTH,
+    step: 4,
+    unit: 'px',
+    help: 'How wide the page grows on a big screen: about 480 for a narrow link column, 1152 or more for a wide portfolio. Phones always use their whole width. Blank keeps the usual 576, or 1152 beside a profile.',
+  },
+  {
+    name: 'sectionGap',
+    label: 'Space between sections',
+    type: 'number',
+    min: 0,
+    max: MAX_SECTION_GAP,
+    step: 2,
+    unit: 'px',
+    help: 'Small for a tight page, large for an airy one. Blank keeps the usual 24, or 16 beside a profile.',
+  },
+  {
+    name: 'radius',
+    label: 'Card corners',
+    type: 'number',
+    min: 0,
+    max: MAX_CORNER_RADIUS,
+    unit: 'px',
+    help: 'Exactly how round cards and tiles are, 0 for square. Replaces the corner shape. A section with its own corners keeps them.',
+  },
+  {
+    name: 'buttonRadius',
+    label: 'Button corners',
+    type: 'number',
+    min: 0,
+    max: MAX_CORNER_RADIUS,
+    unit: 'px',
+    help: 'Exactly how round buttons are, 0 for square. Replaces the button shape; for fully round ends, pick the pill shape instead.',
+  },
+] as const satisfies readonly (SettingField & { name: keyof SiteTheme })[];
+
+/**
+ * The site's own CSS (C19, SiteTheme.customCss, see custom-style.ts), for
+ * the last details no setting covers. Scoped to the page, checked, and
+ * never scripts or files.
+ */
+export const PAGE_CUSTOM_STYLE_SETTING = {
+  name: 'customCss',
+  label: 'Custom style (advanced)',
+  type: 'longText',
+  kind: 'siteCss',
+  maxLength: MAX_SITE_CSS,
+  icon: 'code',
+  help: 'CSS for the whole site, for what no setting covers, as h2 { letter-spacing: -0.02em }. body or & means the page itself. It reaches only your page, never the editor. Never scripts or files: url(), @import, @font-face and position: fixed are refused. A section’s own custom style wins over this.',
+} as const satisfies SettingField & { name: keyof SiteTheme };
+
+/**
+ * A footer's own words and links (C13, FooterContent in footer.ts): small
+ * links, a copyright line and the creator's credits. CreatorFooter takes
+ * the same names as props; the app keeps one for the whole site and shows
+ * it at the foot of every page, with FOOTER_LAYOUT_SETTING. Each is
+ * optional, and a footer with none of them looks as it always has.
+ */
+export const FOOTER_SETTINGS = [
+  {
+    name: 'menu',
+    label: 'Small links',
+    type: 'list',
+    itemLabel: 'Link',
+    max: MAX_FOOTER_LINKS,
+    help: 'Other pages of your site, a handle or an email, in a row at the foot of every page. Up to eight.',
+    fields: [
+      {
+        name: 'label',
+        label: 'Words',
+        type: 'text',
+        maxLength: FOOTER_LINK_LIMIT,
+        required: true,
+      },
+      { name: 'href', label: 'Address', type: 'link', required: true },
+    ],
+  },
+  {
+    name: 'copyright',
+    label: 'Copyright line',
+    type: 'text',
+    maxLength: FOOTER_TEXT_LIMIT,
+    help: 'Write {year} for this year, as in © {year} Ana Silva. It stays current on its own.',
+  },
+  {
+    name: 'credits',
+    label: 'Credits',
+    type: 'text',
+    maxLength: FOOTER_TEXT_LIMIT,
+    help: 'Thanks or credits of your own, such as Photos by Ana. “Made with Levuche” stays beside them.',
+  },
+] as const satisfies readonly (SettingField & { name: keyof FooterContent })[];
+
+/**
+ * How the site's footer is laid out (FooterLayout), for the app's footer
+ * settings beside FOOTER_SETTINGS. A footer placed as a section uses its
+ * look's alignment instead.
+ */
+export const FOOTER_LAYOUT_SETTING = {
+  name: 'layout',
+  label: 'Layout',
+  type: 'choice',
+  options: FOOTER_LAYOUTS,
+  optionLabels: {
+    spread: 'Spread across',
+    center: 'In the middle',
+  },
+  default: 'spread',
+} as const satisfies SettingField & { name: keyof FooterContent };
+
+/**
+ * Several backgrounds in layers (C10, LayeredBackground in background.ts):
+ * glows, a pattern, a gradient and a picture, the first at the front. Part
+ * of a section's background, and of the page's (SiteTheme.background), so
+ * the app can offer the same list for both.
+ */
+export const BACKGROUND_LAYERS_SETTING = {
+  name: 'layers',
+  label: 'Layers',
+  type: 'list',
+  itemLabel: 'Layer',
+  max: MAX_LAYERS,
+  help: 'The first is at the front. Up to six, with one picture.',
+  when: { field: 'type', is: ['layers'] },
+  fields: [
+    {
+      name: 'type',
+      label: 'Kind',
+      type: 'choice',
+      options: LAYER_TYPES,
+      optionLabels: {
+        glow: 'Glow',
+        pattern: 'Pattern',
+        gradient: 'Gradient',
+        image: 'Picture',
+      },
+      required: true,
+      control: 'tiles',
+    },
+    {
+      name: 'corner',
+      label: 'Where it glows',
+      type: 'choice',
+      options: GLOW_PLACES,
+      optionLabels: {
+        'top-start': 'Top, start corner',
+        top: 'Top',
+        'top-end': 'Top, end corner',
+        start: 'Start edge',
+        end: 'End edge',
+        'bottom-start': 'Bottom, start corner',
+        bottom: 'Bottom',
+        'bottom-end': 'Bottom, end corner',
+        center: 'Centre',
+      },
+      default: 'top',
+      when: { field: 'type', is: ['glow'] },
+    },
+    {
+      name: 'size',
+      label: 'Glow size',
+      type: 'number',
+      min: MIN_GLOW_SIZE,
+      max: MAX_GLOW_SIZE,
+      step: 10,
+      unit: '%',
+      default: DEFAULT_GLOW_SIZE,
+      help: 'How far it reaches, as a share of the width.',
+      when: { field: 'type', is: ['glow'] },
+    },
+    {
+      name: 'pattern',
+      label: 'Pattern',
+      type: 'choice',
+      options: BACKGROUND_PATTERNS,
+      optionLabels: {
+        lines: 'Lines',
+        rings: 'Rings',
+        dots: 'Dots',
+        grid: 'Grid',
+        waves: 'Waves',
+        stars: 'Stars',
+      },
+      when: { field: 'type', is: ['pattern'] },
+      control: 'tiles',
+    },
+    {
+      name: 'color',
+      label: 'Colour',
+      type: 'choice',
+      options: BACKGROUND_INKS,
+      optionLabels: {
+        text: 'Text',
+        text2: 'Quiet text',
+        accent: 'Accent',
+        band: 'Band',
+        border: 'Lines',
+        link: 'Links',
+      },
+      help: 'One of the page’s colours. The accent if left empty.',
+      when: { field: 'type', is: ['glow', 'pattern'] },
+    },
+    {
+      name: 'ownColor',
+      label: 'Your own colour',
+      type: 'colour',
+      help: 'Used in place of the page’s colour. Kept as faint as one.',
+      when: { field: 'type', is: ['glow', 'pattern'] },
+    },
+    {
+      name: 'opacity',
+      label: 'Pattern strength',
+      type: 'number',
+      min: 1,
+      max: MAX_PATTERN_OPACITY,
+      unit: '%',
+      default: DEFAULT_PATTERN_OPACITY,
+      when: { field: 'type', is: ['pattern'] },
+    },
+    {
+      name: 'move',
+      label: 'Twinkle',
+      type: 'toggle',
+      default: false,
+      help: 'Stars twinkle as the page opens, in under five seconds. Always still for visitors who ask for less motion.',
+      when: { field: 'pattern', is: ['stars'] },
+    },
+    {
+      name: 'stops',
+      label: 'Gradient colours',
+      type: 'choice',
+      options: BACKGROUND_FILLS,
+      optionLabels: {
+        bg: 'Page',
+        surface: 'Card',
+        surface2: 'Quiet card',
+        border: 'Lines',
+        accent: 'Accent',
+        band: 'Band',
+      },
+      multiple: true,
+      help: 'Two or three. It covers the layers behind it.',
+      when: { field: 'type', is: ['gradient'] },
+      control: 'chips',
+    },
+    {
+      name: 'angle',
+      label: 'Gradient angle',
+      type: 'number',
+      min: 0,
+      max: 360,
+      step: 15,
+      unit: '°',
+      default: DEFAULT_ANGLE,
+      when: { field: 'type', is: ['gradient'] },
+    },
+    {
+      name: 'strength',
+      label: 'Strength',
+      type: 'number',
+      min: 1,
+      max: 100,
+      unit: '%',
+      help: 'A glow: up to 40, 24 if left empty. A gradient: 10 to 100, 100 if left empty. Softer keeps the words readable.',
+      when: { field: 'type', is: ['glow', 'gradient'] },
+    },
+    {
+      name: 'src',
+      label: 'Picture',
+      type: 'picture',
+      when: { field: 'type', is: ['image'] },
+    },
+    {
+      name: 'position',
+      label: 'Keep in view',
+      type: 'choice',
+      options: BACKGROUND_POSITIONS,
+      optionLabels: {
+        center: 'Middle',
+        top: 'Top',
+        bottom: 'Bottom',
+        left: 'Left',
+        right: 'Right',
+      },
+      default: 'center',
+      when: { field: 'type', is: ['image'] },
+    },
+    {
+      name: 'dim',
+      label: 'Layer over the picture',
+      type: 'number',
+      min: MIN_DIM,
+      max: 100,
+      unit: '%',
+      default: DEFAULT_DIM,
+      help: 'Keeps the words readable.',
+      when: { field: 'type', is: ['image'] },
+    },
+  ],
+} as const satisfies SettingField;
+
+/**
+ * A card's own fill, colour and shadow (C1, see surface.ts). Part of the look
+ * every section shares, and of each item in a collection.
+ */
+export const SURFACE_SETTING = {
+  name: 'surface',
+  label: 'Card style',
+  type: 'group',
+  help: 'Its own fill, colour and shadow, so it stands out. Words stay readable.',
+  icon: 'colour',
+  panel: 'style',
+  fields: [
+    {
+      name: 'fill',
+      label: 'Fill',
+      type: 'choice',
+      options: SURFACE_FILLS,
+      optionLabels: {
+        solid: 'Solid',
+        gradient: 'Gradient',
+        soft: 'Soft tint',
+        outline: 'Outline',
+        glass: 'Glass',
+      },
+      required: true,
+      control: 'tiles',
+    },
+    {
+      name: 'color',
+      label: 'Colour',
+      type: 'colour',
+      help: 'Takes the place of the page’s accent here. Left empty, the accent.',
+    },
+    {
+      name: 'color2',
+      label: 'Gradient end colour',
+      type: 'colour',
+      help: 'Needs a colour above. Left empty, a deeper shade of it.',
+      when: { field: 'fill', is: ['gradient'] },
+    },
+    {
+      name: 'angle',
+      label: 'Gradient angle',
+      type: 'number',
+      min: 0,
+      max: 360,
+      step: 15,
+      unit: '°',
+      default: DEFAULT_SURFACE_ANGLE,
+      when: { field: 'fill', is: ['gradient'] },
+    },
+    {
+      name: 'ink',
+      label: 'Words',
+      type: 'choice',
+      options: SURFACE_INKS,
+      optionLabels: {
+        auto: 'Whichever reads best',
+        light: 'Light',
+        dark: 'Dark',
+      },
+      default: 'auto',
+      help: 'The colour is made a little deeper or lighter if needed, so the words can be read.',
+      when: { field: 'fill', is: ['solid', 'gradient'] },
+      control: 'segments',
+    },
+    {
+      name: 'shadow',
+      label: 'Shadow in this colour',
+      type: 'choice',
+      options: SURFACE_SHADOWS,
+      optionLabels: { none: 'None', sm: 'Small', md: 'Medium', lg: 'Large' },
+      help: 'Left unset, the section’s own shadow.',
+      control: 'tiles',
+    },
+  ],
+} as const satisfies SettingField;
+
+/**
+ * A short label such as New or Sold out (C3, see badge.ts). Part of the look
+ * every section shares (as `tag`), and of each item in a collection.
+ */
+export const TAG_SETTING = {
+  name: 'tag',
+  label: 'Badge',
+  type: 'group',
+  help: 'A short label such as New, Most popular or Sold out.',
+  icon: 'tag',
+  panel: 'style',
+  fields: [
+    {
+      name: 'text',
+      label: 'Words',
+      type: 'text',
+      maxLength: TEXT_LIMITS.label,
+      required: true,
+      help: 'Keep it to a word or two.',
+    },
+    {
+      name: 'color',
+      label: 'Colour',
+      type: 'colour',
+      help: 'Left empty, the page’s button colour.',
+    },
+    {
+      name: 'style',
+      label: 'Style',
+      type: 'choice',
+      options: BADGE_STYLES,
+      optionLabels: {
+        solid: 'Filled',
+        soft: 'Soft tint',
+        outline: 'Outline',
+      },
+      default: 'solid',
+      help: 'A filled badge is made a little deeper or lighter if needed, so its words can be read.',
+      control: 'tiles',
+    },
+    {
+      name: 'place',
+      label: 'Where',
+      type: 'choice',
+      options: BADGE_PLACES,
+      optionLabels: {
+        above: 'Above the content',
+        inside: 'Inside a corner',
+        edge: 'On the edge',
+      },
+      default: 'above',
+      help: 'On the edge, it sits partly outside the section, like a sticker.',
+      control: 'segments',
+    },
+    {
+      name: 'corner',
+      label: 'Corner or edge',
+      type: 'choice',
+      options: PLACE_ANCHORS,
+      optionLabels: {
+        'top-start': 'Top, start corner',
+        top: 'Top, middle',
+        'top-end': 'Top, end corner',
+        start: 'Start side, middle',
+        end: 'End side, middle',
+        'bottom-start': 'Bottom, start corner',
+        bottom: 'Bottom, middle',
+        'bottom-end': 'Bottom, end corner',
+      },
+      default: 'top-end',
+      help: 'Start is the side the words begin on: the left in English.',
+      when: { field: 'place', is: ['inside', 'edge'] },
+      control: 'tiles',
+    },
+    {
+      name: 'tilt',
+      label: 'Tilt',
+      type: 'number',
+      min: -MAX_BADGE_TILT,
+      max: MAX_BADGE_TILT,
+      step: 1,
+      unit: '°',
+      default: 0,
+      help: 'A slight lean. Below 0 leans back, above 0 leans forward.',
+      control: 'slider',
+    },
+    {
+      name: 'until',
+      label: 'Hide after',
+      type: 'dateTime',
+      help: 'It hides itself after this. A date alone keeps it up all that day (UTC).',
+      icon: 'clock',
+    },
+  ],
+} as const satisfies SettingField;
+
+const STATUS_STATE_LABELS = {
+  online: 'Online',
+  open: 'Open now',
+  busy: 'Busy',
+  live: 'Live now',
+  away: 'Away',
+  closed: 'Closed',
+} as const;
+
+/**
+ * A live status such as Online or Open now (C9, see status.ts), set by hand
+ * or from a week of opening hours. Part of the look every section shares
+ * (as `presence`): on the section's picture, or in a corner of the card.
+ */
+export const STATUS_SETTING = {
+  name: 'presence',
+  label: 'Live status',
+  type: 'group',
+  help: 'A dot or a short label such as Online, Busy, Live now or Open now.',
+  icon: 'clock',
+  panel: 'style',
+  fields: [
+    {
+      name: 'source',
+      label: 'Set by',
+      type: 'choice',
+      options: STATUS_SOURCES,
+      optionLabels: { manual: 'Hand', hours: 'Opening hours' },
+      default: 'manual',
+      help: 'With opening hours, it changes by itself when they open and close.',
+      control: 'segments',
+    },
+    {
+      name: 'state',
+      label: 'Status',
+      type: 'choice',
+      options: STATUS_STATES,
+      optionLabels: STATUS_STATE_LABELS,
+      default: 'online',
+      required: true,
+      help: 'With opening hours, the status while they’re open. Each one has its own shape and colour.',
+      control: 'tiles',
+    },
+    {
+      name: 'label',
+      label: 'Words',
+      type: 'text',
+      maxLength: TEXT_LIMITS.label,
+      help: 'As "Available for calls". Left empty, the status’s own words, in the page’s language.',
+    },
+    {
+      name: 'color',
+      label: 'Colour',
+      type: 'colour',
+      help: 'Left empty, the status’s own colour.',
+    },
+    {
+      name: 'hours',
+      label: 'Opening hours',
+      type: 'list',
+      max: MAX_STATUS_HOURS,
+      itemLabel: 'Hours',
+      icon: 'clock',
+      help: 'Add a line for each set of days with different hours.',
+      when: { field: 'source', is: ['hours'] },
+      fields: [
+        {
+          name: 'from',
+          label: 'From',
+          type: 'text',
+          maxLength: TEXT_LIMITS.label,
+          required: true,
+          help: '24-hour, as "09:00".',
+        },
+        {
+          name: 'to',
+          label: 'Until',
+          type: 'text',
+          maxLength: TEXT_LIMITS.label,
+          required: true,
+          help: '24-hour, as "17:30". Earlier than From runs past midnight.',
+        },
+        {
+          name: 'days',
+          label: 'Days',
+          type: 'choice',
+          options: LOCAL_TIME_DAYS,
+          optionLabels: {
+            mon: 'Monday',
+            tue: 'Tuesday',
+            wed: 'Wednesday',
+            thu: 'Thursday',
+            fri: 'Friday',
+            sat: 'Saturday',
+            sun: 'Sunday',
+          },
+          multiple: true,
+          default: ['mon', 'tue', 'wed', 'thu', 'fri'],
+          help: 'The days these hours start on.',
+        },
+      ],
+    },
+    {
+      name: 'zone',
+      label: 'Time zone',
+      type: 'text',
+      maxLength: TEXT_LIMITS.name,
+      kind: 'timeZone',
+      help: 'The time zone the hours are in, as "Europe/London". Left empty, UTC.',
+      when: { field: 'source', is: ['hours'] },
+    },
+    {
+      name: 'offState',
+      label: 'Outside the hours',
+      type: 'choice',
+      options: STATUS_OFF_STATES,
+      optionLabels: { ...STATUS_STATE_LABELS, none: 'Show nothing' },
+      default: 'closed',
+      when: { field: 'source', is: ['hours'] },
+      control: 'tiles',
+    },
+    {
+      name: 'offLabel',
+      label: 'Words outside the hours',
+      type: 'text',
+      maxLength: TEXT_LIMITS.label,
+      help: 'As "Back Monday". Left empty, the status’s own words.',
+      when: { field: 'source', is: ['hours'] },
+    },
+    {
+      name: 'offColor',
+      label: 'Colour outside the hours',
+      type: 'colour',
+      help: 'Left empty, the status’s own colour.',
+      when: { field: 'source', is: ['hours'] },
+    },
+    {
+      name: 'style',
+      label: 'Style',
+      type: 'choice',
+      options: STATUS_STYLES,
+      optionLabels: { dot: 'Dot', pill: 'Dot and words' },
+      default: 'dot',
+      help: 'A dot’s words are read out by screen readers and shown on hover.',
+      control: 'segments',
+    },
+    {
+      name: 'on',
+      label: 'On',
+      type: 'choice',
+      options: STATUS_TARGETS,
+      optionLabels: { picture: 'The picture', card: 'The card' },
+      default: 'picture',
+      help: 'The profile photo or the photo beside the words. A section with no picture shows it on the card.',
+      control: 'segments',
+    },
+    {
+      name: 'corner',
+      label: 'Corner or edge',
+      type: 'choice',
+      options: PLACE_ANCHORS,
+      optionLabels: {
+        'top-start': 'Top, start corner',
+        top: 'Top, middle',
+        'top-end': 'Top, end corner',
+        start: 'Start side, middle',
+        end: 'End side, middle',
+        'bottom-start': 'Bottom, start corner',
+        bottom: 'Bottom, middle',
+        'bottom-end': 'Bottom, end corner',
+      },
+      help: 'Left unset, the bottom end corner of a picture or the top end corner of a card. Start is the left in English.',
+      control: 'tiles',
+    },
+    {
+      name: 'overlap',
+      label: 'How it sits',
+      type: 'choice',
+      options: PLACE_OVERLAPS,
+      optionLabels: { inside: 'Inside the edge', edge: 'Across the edge' },
+      default: 'inside',
+      control: 'segments',
+    },
+  ],
+} as const satisfies SettingField;
+
+/**
  * The look every block shares (BlockLook), described once. Every block's
  * panel gets these after its own settings. Defaults are the look's own; a
  * block may start from another tone or alignment.
@@ -751,7 +1531,7 @@ export const LOOK_SETTINGS = [
     name: 'background',
     label: 'Background',
     type: 'group',
-    help: 'A gradient, pattern or picture in the page’s colours, behind the words.',
+    help: 'A gradient, pattern or picture in the page’s colours, behind the words, or several in layers with glows.',
     icon: 'picture',
     panel: 'style',
     fields: [
@@ -764,6 +1544,7 @@ export const LOOK_SETTINGS = [
           gradient: 'Gradient',
           pattern: 'Pattern',
           image: 'Picture',
+          layers: 'Layers',
         },
         required: true,
         control: 'tiles',
@@ -889,94 +1670,25 @@ export const LOOK_SETTINGS = [
         help: 'Keeps the words readable.',
         when: { field: 'type', is: ['image'] },
       },
+      BACKGROUND_LAYERS_SETTING,
     ],
   },
-  {
-    name: 'surface',
-    label: 'Card style',
-    type: 'group',
-    help: 'Its own fill, colour and shadow, so it stands out. Words stay readable.',
-    icon: 'colour',
-    panel: 'style',
-    fields: [
-      {
-        name: 'fill',
-        label: 'Fill',
-        type: 'choice',
-        options: SURFACE_FILLS,
-        optionLabels: {
-          solid: 'Solid',
-          gradient: 'Gradient',
-          soft: 'Soft tint',
-          outline: 'Outline',
-          glass: 'Glass',
-        },
-        required: true,
-        control: 'tiles',
-      },
-      {
-        name: 'color',
-        label: 'Colour',
-        type: 'colour',
-        help: 'Takes the place of the page’s accent here. Left empty, the accent.',
-      },
-      {
-        name: 'color2',
-        label: 'Gradient end colour',
-        type: 'colour',
-        help: 'Needs a colour above. Left empty, a deeper shade of it.',
-        when: { field: 'fill', is: ['gradient'] },
-      },
-      {
-        name: 'angle',
-        label: 'Gradient angle',
-        type: 'number',
-        min: 0,
-        max: 360,
-        step: 15,
-        unit: '°',
-        default: DEFAULT_SURFACE_ANGLE,
-        when: { field: 'fill', is: ['gradient'] },
-      },
-      {
-        name: 'ink',
-        label: 'Words',
-        type: 'choice',
-        options: SURFACE_INKS,
-        optionLabels: {
-          auto: 'Whichever reads best',
-          light: 'Light',
-          dark: 'Dark',
-        },
-        default: 'auto',
-        help: 'The colour is made a little deeper or lighter if needed, so the words can be read.',
-        when: { field: 'fill', is: ['solid', 'gradient'] },
-        control: 'segments',
-      },
-      {
-        name: 'shadow',
-        label: 'Shadow in this colour',
-        type: 'choice',
-        options: SURFACE_SHADOWS,
-        optionLabels: { none: 'None', sm: 'Small', md: 'Medium', lg: 'Large' },
-        help: 'Left unset, the section’s own shadow.',
-        control: 'tiles',
-      },
-    ],
-  },
+  SURFACE_SETTING,
+  TAG_SETTING,
+  STATUS_SETTING,
   {
     name: 'motion',
     label: 'When it appears',
     type: 'choice',
     options: BLOCK_MOTIONS,
     optionLabels: {
-      none: 'Still',
+      none: 'As the page',
       fade: 'Fade in',
       rise: 'Rise',
       scale: 'Grow',
     },
     default: 'none',
-    help: 'Always still for visitors who ask for less motion.',
+    help: 'Left as the page, the section appears as the page’s sections do. Always still for visitors who ask for less motion.',
     panel: 'style',
   },
   {
@@ -1029,6 +1741,60 @@ export const LOOK_SETTINGS = [
     panel: 'style',
   },
   {
+    name: 'headingFont',
+    label: 'Own heading font',
+    type: 'text',
+    maxLength: TEXT_LIMITS.title,
+    help: 'A font list for this section’s headings, as "\'Inter Tight\', sans-serif". Left empty, its own font or the page’s heading font.',
+    panel: 'style',
+  },
+  {
+    name: 'highlightColor',
+    label: 'Colour of words set apart',
+    type: 'colour',
+    help: 'For the words set apart in this section’s title or text, as #DC6530. Left empty, the page’s colour for them, or the words’ own on a card with its own fill.',
+    panel: 'style',
+  },
+  {
+    name: 'overlay',
+    label: 'Show in a pop-up',
+    type: 'text',
+    maxLength: TEXT_LIMITS.name,
+    help: 'A name, as "guides": the section then shows only in the sheet or pop-up a link to #guides opens. Left empty, it shows on the page.',
+    icon: 'link',
+    panel: 'more',
+  },
+  {
+    name: 'showWhen',
+    label: 'Show after a visitor action',
+    type: 'group',
+    icon: 'eye',
+    help: 'Name a state, as "answered": a form set to turn it on, or a link to ?state=answered, does. A link to ?state=-answered turns it off again, as "Change my answers". Remembered for that visitor.',
+    panel: 'more',
+    fields: [
+      {
+        name: 'state',
+        label: 'State',
+        type: 'text',
+        maxLength: STATE_NAME_MAX,
+        help: 'Letters, digits and dashes, as "answered". Left empty, the section always shows.',
+      },
+      {
+        name: 'show',
+        label: 'Show',
+        type: 'choice',
+        options: STATE_SHOWS,
+        optionLabels: {
+          after: 'Only once it’s on',
+          before: 'Only until it’s on',
+        },
+        default: 'after',
+        control: 'segments',
+        when: { field: 'state', filled: true },
+      },
+    ],
+  },
+  {
     name: 'hideOn',
     label: 'Hide on',
     type: 'choice',
@@ -1039,6 +1805,16 @@ export const LOOK_SETTINGS = [
     panel: 'more',
     control: 'chips',
     optionIcons: { phone: 'phone', tablet: 'tablet', desktop: 'desktop' },
+  },
+  {
+    name: 'customCss',
+    label: 'Custom style (advanced)',
+    type: 'longText',
+    kind: 'sectionCss',
+    maxLength: MAX_SECTION_CSS,
+    icon: 'code',
+    panel: 'more',
+    help: 'CSS for this section only, for what no setting covers. Write declarations on their own for the section itself (box-shadow: 0 8px 24px #0002;), or rules for what is inside it (h2 { letter-spacing: -0.02em }). Never scripts or files: url(), @import and position: fixed are refused.',
   },
 ] as const satisfies readonly SettingField[];
 
@@ -1074,7 +1850,276 @@ export const LINK_BEHAVIOR_SETTINGS = [
     default: false,
     panel: 'more',
   },
+  {
+    name: 'opens',
+    label: 'Open over the page',
+    type: 'group',
+    icon: 'eye',
+    help: 'Link to #name to open the sections set to show in the pop-up of that name.',
+    panel: 'more',
+    fields: [
+      {
+        name: 'as',
+        label: 'Open as',
+        type: 'choice',
+        options: LINK_OPENS,
+        optionLabels: {
+          page: 'Go to the link',
+          sheet: 'Sheet from the bottom',
+          popup: 'Pop-up',
+        },
+        default: 'page',
+        control: 'segments',
+      },
+      {
+        name: 'title',
+        label: 'Heading',
+        type: 'text',
+        maxLength: TEXT_LIMITS.title,
+        help: 'As "Pick your guide". Left empty, the link’s words.',
+        when: { field: 'as', is: ['sheet', 'popup'] },
+      },
+      {
+        name: 'subtitle',
+        label: 'Line under the heading',
+        type: 'text',
+        maxLength: TEXT_LIMITS.short,
+        when: { field: 'as', is: ['sheet', 'popup'] },
+      },
+    ],
+  },
 ] as const satisfies readonly SettingField[];
+
+/**
+ * An arrow at the end of a button (gap 1 of the Gui Paulino rebuild, 6 Dec
+ * 2026): on a button across a card, the words go to the start and the arrow
+ * to the far end. A card's own buttons take it as `arrow`; a card's one
+ * button (booking, form) as `buttonArrow` (BUTTON_ARROW_SETTING).
+ */
+const BUTTON_ARROW_FIELD = {
+  name: 'arrow',
+  label: 'Arrow at the end',
+  type: 'toggle',
+  default: false,
+} as const satisfies SettingField;
+
+/** A card's one button ending in an arrow; see BUTTON_ARROW_FIELD. */
+export const BUTTON_ARROW_SETTING = {
+  ...BUTTON_ARROW_FIELD,
+  name: 'buttonArrow',
+} as const satisfies SettingField;
+
+/**
+ * Up to two buttons inside a card, under its words (see card-actions.ts):
+ * shared by every card that takes them, so each one reads the same.
+ */
+export const CARD_ACTIONS_SETTINGS = [
+  {
+    name: 'actions',
+    label: 'Buttons',
+    type: 'list',
+    itemLabel: 'Button',
+    max: MAX_CARD_ACTIONS,
+    help: 'Up to two, under the words. The first is the main one.',
+    fields: [
+      {
+        name: 'label',
+        label: 'Words',
+        type: 'text',
+        maxLength: TEXT_LIMITS.label,
+        required: true,
+        help: 'As "Buy ticket".',
+      },
+      { name: 'href', label: 'Link', type: 'link', required: true },
+      {
+        name: 'style',
+        label: 'Style',
+        type: 'choice',
+        options: CARD_BUTTON_STYLES,
+        optionLabels: {
+          solid: 'Filled',
+          outline: 'Outline',
+          soft: 'Soft',
+          text: 'Text only',
+        },
+        help: 'Left unset, the first is filled and the second an outline.',
+        control: 'tiles',
+      },
+      {
+        name: 'width',
+        label: 'Width',
+        type: 'choice',
+        options: CARD_BUTTON_WIDTHS,
+        optionLabels: { fit: 'As wide as the words', full: 'Across the card' },
+        default: 'fit',
+        control: 'segments',
+      },
+      BUTTON_ARROW_FIELD,
+      ...LINK_BEHAVIOR_SETTINGS,
+    ],
+  },
+] as const satisfies readonly SettingField[];
+
+/**
+ * Something to look at beside a card's words (see card-media.ts): a
+ * thumbnail, an icon, a round photo, or up to three pictures stacked or
+ * fanned out, before the words, after them or on top. Shared by every card
+ * that takes it. It keeps the action card's own names and values, so action
+ * cards saved before read the same.
+ */
+export const CARD_MEDIA_SETTING = {
+  name: 'media',
+  label: 'Beside the words',
+  type: 'group',
+  icon: 'picture',
+  help: 'A picture, an icon, a photo, or up to three pictures stacked or fanned out.',
+  fields: [
+    {
+      name: 'type',
+      label: 'Show',
+      type: 'choice',
+      options: CARD_MEDIA_TYPES,
+      optionLabels: {
+        picture: 'A picture',
+        icon: 'An icon',
+        photo: 'A round photo',
+        stack: 'Pictures stacked',
+        covers: 'Pictures fanned out',
+      },
+      help: 'Left unset, a round photo.',
+      control: 'tiles',
+    },
+    {
+      name: 'src',
+      label: 'Picture',
+      type: 'picture',
+      help: 'For a picture or a photo, or a logo in place of an icon’s emoji.',
+    },
+    {
+      name: 'alt',
+      label: 'What the picture shows',
+      type: 'text',
+      maxLength: TEXT_LIMITS.short,
+      help: 'Leave empty when it only repeats the words beside it.',
+    },
+    {
+      name: 'icon',
+      label: 'Emoji',
+      type: 'text',
+      maxLength: TEXT_LIMITS.label,
+      help: 'As "📦". Shown in a tinted tile when there’s no logo picture.',
+      when: { field: 'type', is: ['icon'] },
+    },
+    {
+      name: 'color',
+      label: 'Tile colour',
+      type: 'colour',
+      help: 'The icon’s tile in its own colour, as a brand colour. Left empty, a tint of the accent.',
+      when: { field: 'type', is: ['icon'] },
+    },
+    {
+      name: 'covers',
+      label: 'Pictures',
+      type: 'list',
+      max: MAX_CARD_MEDIA_PICTURES,
+      itemLabel: 'Picture',
+      help: 'Up to three, for pictures stacked or fanned out.',
+      when: { field: 'type', is: ['stack', 'covers'] },
+      fields: [
+        {
+          name: 'src',
+          label: 'Picture',
+          type: 'picture',
+          required: true,
+        },
+        {
+          name: 'alt',
+          label: 'What it shows',
+          type: 'text',
+          maxLength: TEXT_LIMITS.short,
+        },
+      ],
+    },
+    {
+      name: 'name',
+      label: 'Name',
+      type: 'text',
+      maxLength: TEXT_LIMITS.name,
+      icon: 'person',
+      help: 'Its first letters show when there’s no photo.',
+      when: { field: 'type', is: ['photo'] },
+    },
+    {
+      name: 'live',
+      label: 'Live dot',
+      type: 'toggle',
+      help: 'A dot on the photo that says you’re live now.',
+      when: { field: 'type', is: ['photo'] },
+    },
+    {
+      name: 'liveLabel',
+      label: 'What screen readers say for the dot',
+      type: 'text',
+      maxLength: TEXT_LIMITS.label,
+      help: 'Left empty: "Live now", in the page’s language.',
+      when: { field: 'live', is: [true] },
+    },
+    {
+      name: 'place',
+      label: 'Where',
+      type: 'choice',
+      options: CARD_MEDIA_PLACES,
+      optionLabels: {
+        start: 'Before the words',
+        end: 'After the words',
+        top: 'On top',
+      },
+      help: 'Before is the left on an English page. Left unset, after the words on an action card and before them on other cards.',
+      control: 'segments',
+    },
+    {
+      name: 'size',
+      label: 'Size',
+      type: 'choice',
+      options: CARD_MEDIA_SIZES,
+      optionLabels: { sm: 'Small', md: 'Medium', lg: 'Large' },
+      help: 'Left unset, medium.',
+      control: 'segments',
+    },
+  ],
+} as const satisfies SettingField;
+
+/**
+ * What a link shows at its far end (C16, see link-marker.ts): a round arrow,
+ * ↗ for another site, either by its address, or nothing. Left unset, the
+ * block's usual end.
+ */
+export const LINK_MARKER_SETTING = {
+  name: 'marker',
+  label: 'At the end',
+  type: 'choice',
+  options: LINK_MARKERS,
+  optionLabels: {
+    arrow: 'A round arrow',
+    external: '↗ Another site',
+    auto: '↗ for other sites, else an arrow',
+    none: 'Nothing',
+  },
+  help: '↗ is read out as "another site", so it isn’t told by its look alone.',
+  icon: 'link',
+} as const satisfies SettingField;
+
+/**
+ * The colour of the small tile a link's icon sits in (C16, see
+ * iconTileStyle in link-marker.ts). Left empty, the tile's usual colour.
+ */
+export const ICON_COLOUR_SETTING = {
+  name: 'iconColor',
+  label: 'Icon tile colour',
+  type: 'colour',
+  help: 'The small tile behind an icon or emoji, as a brand colour. The icon stays readable on it.',
+  panel: 'style',
+} as const satisfies SettingField;
 
 /** What a selling block sells, and the words it shows when it can't. */
 export const SELL_SETTINGS = [
@@ -1129,6 +2174,65 @@ export const SAVE_LABEL_SETTING = {
   help: 'Beside the old price. Left empty, it shows "Save" and the amount worked out from the two prices. To word it yourself, put {amount} where the amount goes, or {percent} for the percent off ("{percent}% off"). Words without either show as written.',
 } as const satisfies SettingField;
 
+/**
+ * A price on any card (C5 of the Gui Paulino clone test, 5 Dec 2026): one
+ * shared group, not a field per card, so a link card's price reads like a
+ * membership's. The saving comes from the shared saving line, and with no
+ * period the price is paid once (no "/ month", the B1 rule). See
+ * card-price.ts.
+ */
+export const CARD_PRICE_SETTING = {
+  name: 'price',
+  label: 'Price',
+  type: 'group',
+  icon: 'money',
+  help: 'A price, an old price struck through with the saving worked out, and whether it repeats or is paid once.',
+  fields: [
+    {
+      name: 'value',
+      label: 'Price',
+      type: 'text',
+      maxLength: TEXT_LIMITS.label,
+      required: true,
+      icon: 'money',
+      help: 'As "$49" or "Free".',
+    },
+    {
+      name: 'was',
+      label: 'Old price',
+      type: 'text',
+      maxLength: TEXT_LIMITS.label,
+      icon: 'money',
+      help: 'Shown struck through before the price, as "$181".',
+    },
+    { ...SAVE_LABEL_SETTING, when: { field: 'was', filled: true } },
+    {
+      name: 'period',
+      label: 'Per',
+      type: 'text',
+      maxLength: TEXT_LIMITS.label,
+      icon: 'clock',
+      help: 'For a price that repeats, as "month": shown as "/ month". Leave it empty for a one-time price.',
+    },
+    {
+      name: 'note',
+      label: 'Words after it',
+      type: 'text',
+      maxLength: TEXT_LIMITS.label,
+      help: 'As "one-time", "bundle" or "billed yearly".',
+    },
+    {
+      name: 'size',
+      label: 'Size',
+      type: 'choice',
+      options: CARD_PRICE_SIZES,
+      optionLabels: { sm: 'Small', md: 'Medium', lg: 'Large' },
+      help: 'Left unset, medium.',
+      control: 'segments',
+    },
+  ],
+} as const satisfies SettingField;
+
 /** Picture shapes (ThumbRatio). */
 export const RATIO_OPTIONS = [
   'auto',
@@ -1180,4 +2284,24 @@ export const CONSENT_LABELS_SETTING = {
   type: 'words',
   from: 'CONSENT_LABELS',
   help: 'Shown to visitors who haven’t agreed to the other site yet.',
+} as const satisfies SettingField;
+
+/**
+ * Words to set apart in a section's heading or a card's title (C15 of the
+ * Gui Paulino clone test, 6 Dec 2026): the same setting as the profile
+ * tagline's, shared by every section that takes it, drawn by `TitleWords`
+ * (see highlight.ts). Left empty, the title draws exactly as before.
+ */
+export const HIGHLIGHT_SETTING = {
+  name: 'highlight',
+  label: 'Words to set apart',
+  type: 'text',
+  maxLength: TEXT_LIMITS.title,
+  help: 'Words from the title, shown in italics in the display font, with or without their * marks. **bold** and *italic* in the title then work too.',
+} as const satisfies SettingField;
+
+/** Words to set apart in a text section's words (see HIGHLIGHT_SETTING). */
+export const TEXT_HIGHLIGHT_SETTING = {
+  ...HIGHLIGHT_SETTING,
+  help: 'Words from the text, shown in italics in the display font, with or without their * marks. The first place they appear on one line is set apart.',
 } as const satisfies SettingField;

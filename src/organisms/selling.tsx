@@ -42,6 +42,7 @@ export function PackRow({
   newTab,
   sponsored,
   nofollow,
+  opens,
   sell,
   sellState,
   sellLabels,
@@ -133,6 +134,7 @@ export function PackRow({
           newTab={newTab}
           sponsored={sponsored}
           nofollow={nofollow}
+          opens={opens}
           action="view_product"
           className={row}
         >
@@ -286,6 +288,7 @@ export function FeaturedPack({
   newTab,
   sponsored,
   nofollow,
+  opens,
   ...root
 }: BlockRootProps &
   LinkBehavior &
@@ -367,6 +370,7 @@ export function FeaturedPack({
               newTab={newTab}
               sponsored={sponsored}
               nofollow={nofollow}
+              opens={opens}
               size="sm"
               fullWidth={false}
             >
@@ -481,6 +485,7 @@ export function PackGrid({
                     newTab={link.newTab}
                     sponsored={link.sponsored}
                     nofollow={link.nofollow}
+                    opens={link.opens}
                     action="view_product"
                     className={tile}
                   >

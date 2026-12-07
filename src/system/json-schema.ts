@@ -84,6 +84,10 @@ const KIND_NOTES: Record<TextKind, (from?: string) => string> = {
   messageTarget: (from) =>
     `Where the message goes on the channel ${from ? `"${from}" names` : 'it is for'}: a phone number with its country code after a "+", a username, or an email address for email.`,
   timeZone: () => 'A time zone by its name, as Asia/Kolkata or Europe/London.',
+  sectionCss: () =>
+    'CSS scoped to this section: declarations alone style the section itself, rules style what is inside it; & or :scope at the start of a selector is the section. Allowed: @media, @supports, @container, @keyframes, !important, custom properties. Refused: url(), image-set(), @import, @font-face, expression(), position: fixed, nested rules, backslashes outside quotes, html, body and :root.',
+  siteCss: () =>
+    'CSS scoped to the whole page: declarations alone style the page itself, rules style what is inside it; body, html, :root or & at the start of a selector is the page. Allowed: @media, @supports, @container, @keyframes, !important, custom properties. Refused: url(), image-set(), @import, @font-face, expression(), position: fixed, nested rules and backslashes outside quotes.',
 };
 
 const join = (...lines: (string | undefined)[]) => {

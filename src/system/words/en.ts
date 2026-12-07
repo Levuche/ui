@@ -122,6 +122,21 @@ export const WORDS_EN = {
     sent: 'Thanks! I’ll get back to you soon.',
     error: 'That didn’t go through. Please try again.',
   },
+  formSection: {
+    button: 'Send',
+    sent: 'Thanks, your answers are in.',
+    error: 'That didn’t go through. Please try again.',
+    required: 'Required',
+    missing: 'Answer this question.',
+    email: 'Enter an email address, like name@example.com.',
+    phone: 'Enter a phone number, like +44 7700 900123.',
+    choice: 'Pick from the options shown.',
+    tooLong: 'That’s too long. Please make it shorter.',
+  },
+  collection: {
+    /** What screen readers call a collection with no title. */
+    name: 'Collection',
+  },
   messageCard: {
     whatsapp: 'Message on WhatsApp',
     telegram: 'Message on Telegram',
@@ -217,6 +232,15 @@ export const WORDS_EN = {
     viewers: '{n} watching',
     watch: 'Watch on the channel',
     play: 'Watch {channel} live',
+  },
+  /** A live status on a picture or card, by state (see status.ts). */
+  status: {
+    online: 'Online',
+    open: 'Open now',
+    busy: 'Busy',
+    live: 'Live now',
+    away: 'Away',
+    closed: 'Closed',
   },
   eventList: {
     addToCalendar: 'Add to calendar',
@@ -404,6 +428,14 @@ export const WORDS_EN = {
     fallback: 'Open the ticket page',
     close: 'Close',
   },
+  overlay: {
+    close: 'Close',
+    more: 'More',
+  },
+  /** A link's ↗ marker (link-marker.ts): read after its words. */
+  linkMarker: {
+    otherSite: '(another site)',
+  },
   props: {
     /** TextStrip `label`. */
     highlights: 'Highlights',
@@ -436,8 +468,6 @@ export const WORDS_EN = {
     bookCall: 'Book a call',
     /** MembershipCard `buttonLabel`. */
     join: 'Join',
-    /** MembershipCard `period`. */
-    month: 'month',
     /** LeadMagnet's eyebrow (`labels.free`). */
     free: 'Free',
     /** LeadMagnet `buttonLabel`. */
@@ -466,6 +496,8 @@ export const WORDS_EN = {
     policies: 'Site policies',
     /** CreatorFooter `credit`. */
     madeWith: 'Made with Levuche',
+    /** CreatorFooter `menuLabel`, the small links' name. */
+    siteLinks: 'Site links',
     /** Read out before a price struck through. */
     was: 'Was',
   },

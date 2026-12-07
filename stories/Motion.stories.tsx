@@ -4,15 +4,21 @@ import { expect, userEvent, waitFor } from 'storybook/test';
 import {
   BLOCK_EFFECTS,
   BookingCard,
+  CreatorTheme,
+  SITE_ENTRANCES,
+  SitePage,
+  TextBlock,
   TextStrip,
   useBlockEffects,
   type BlockEffect,
+  type SiteEntrance,
 } from '../src';
 import { expectTapSize } from './expect-tap-size';
 
 /*
- * Motion inside blocks: small loops on any block (`effect`), and a band of
- * words that scrolls across (TextStrip). Loops play for under five seconds;
+ * Motion inside blocks: small loops on any block (`effect`), a band of
+ * words that scrolls across (TextStrip), and how a whole page's sections
+ * appear (SiteTheme.entrance). Loops play for under five seconds;
  * anything that moves for longer has a pause button. Nothing moves for
  * visitors who ask for less motion, so each play function checks what it
  * can when motion is on and that nothing moves when it's off.
@@ -219,5 +225,83 @@ export const Tilt: StoryObj<typeof EffectCards> = {
       })
     );
     await expect(card.style.getPropertyValue('--tilt-x')).toBe('');
+  },
+};
+
+function EntrancePages({ entrances }: { entrances: readonly SiteEntrance[] }) {
+  return (
+    <div className="flex flex-col gap-8">
+      {entrances.map((entrance) => (
+        <CreatorTheme
+          key={entrance}
+          theme={{ entrance }}
+          data-entrance-page={entrance}
+          className="p-4"
+        >
+          <SitePage gap="sm">
+            {['One', 'Two', 'Three', 'Four'].map((word) => (
+              <div key={word}>
+                <TextBlock text={`${word}: sections appear as ${entrance}.`} />
+              </div>
+            ))}
+            <div>
+              <TextBlock text="This one grows in on its own." motion="scale" />
+            </div>
+          </SitePage>
+        </CreatorTheme>
+      ))}
+    </div>
+  );
+}
+
+/** The sections of a page, as SitePage holds them, for one entrance. */
+const sections = (canvasElement: HTMLElement, entrance: SiteEntrance) => [
+  ...canvasElement.querySelectorAll<HTMLElement>(
+    `[data-entrance-page="${entrance}"] [data-site-page] > *`
+  ),
+];
+
+/** The names of a section's own animations, not its block's. */
+const names = (section: HTMLElement) =>
+  (section.getAnimations() as CSSAnimation[]).map((one) => one.animationName);
+
+/**
+ * A whole page's entrance: none, fade, rise, or one after another. It plays
+ * once, in under a second and a half, and a section whose block has its own
+ * entrance keeps that one.
+ */
+export const PageEntrance: StoryObj<typeof EntrancePages> = {
+  render: () => <EntrancePages entrances={SITE_ENTRANCES} />,
+  play: async ({ canvasElement }) => {
+    for (const entrance of SITE_ENTRANCES) {
+      const all = sections(canvasElement, entrance);
+      await expect(all).toHaveLength(5);
+      // The last section's block grows in on its own, so the section waits.
+      await expect(names(all[4]!)).toEqual([]);
+      const firstFour = all.slice(0, 4);
+      if (lessMotion() || entrance === 'none') {
+        for (const section of firstFour)
+          await expect(names(section)).toEqual([]);
+        continue;
+      }
+      for (const section of firstFour) {
+        await expect(names(section)).toEqual([`levuche-page-${entrance}`]);
+        const timing = section.getAnimations()[0]!.effect!.getComputedTiming();
+        await expect(Number(timing.endTime)).toBeLessThanOrEqual(1_500);
+        // Nothing stays moved or see-through once it ends.
+        await expect(timing.fill).toBe('backwards');
+      }
+      const delays = firstFour.map((section) =>
+        Number(section.getAnimations()[0]!.effect!.getTiming().delay)
+      );
+      if (entrance === 'stagger') {
+        await expect(delays[0]).toBe(0);
+        for (let i = 1; i < delays.length; i++) {
+          await expect(delays[i]!).toBeGreaterThan(delays[i - 1]!);
+        }
+      } else {
+        await expect(delays).toEqual([0, 0, 0, 0]);
+      }
+    }
   },
 };

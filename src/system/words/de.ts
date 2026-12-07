@@ -116,6 +116,20 @@ export const WORDS_DE: PageWords = {
     sent: 'Danke! Ich melde mich bald.',
     error: 'Das hat nicht geklappt. Bitte versuch es noch einmal.',
   },
+  formSection: {
+    button: 'Senden',
+    sent: 'Danke, deine Antworten sind angekommen.',
+    error: 'Das hat nicht geklappt. Bitte versuch es noch einmal.',
+    required: 'Pflichtfeld',
+    missing: 'Bitte beantworte diese Frage.',
+    email: 'Gib eine E-Mail-Adresse ein, etwa name@example.com.',
+    phone: 'Gib eine Telefonnummer ein, etwa +49 151 23456789.',
+    choice: 'Wähle eine der angezeigten Optionen.',
+    tooLong: 'Das ist zu lang. Bitte kürze es.',
+  },
+  collection: {
+    name: 'Sammlung',
+  },
   messageCard: {
     whatsapp: 'Auf WhatsApp schreiben',
     telegram: 'Auf Telegram schreiben',
@@ -211,6 +225,14 @@ export const WORDS_DE: PageWords = {
     viewers: '{n} schauen zu',
     watch: 'Auf dem Kanal ansehen',
     play: '{channel} live ansehen',
+  },
+  status: {
+    online: 'Online',
+    open: 'Jetzt geöffnet',
+    busy: 'Beschäftigt',
+    live: 'Jetzt live',
+    away: 'Abwesend',
+    closed: 'Geschlossen',
   },
   eventList: {
     addToCalendar: 'Zum Kalender hinzufügen',
@@ -397,6 +419,13 @@ export const WORDS_DE: PageWords = {
     fallback: 'Ticketseite öffnen',
     close: 'Schließen',
   },
+  overlay: {
+    close: 'Schließen',
+    more: 'Mehr',
+  },
+  linkMarker: {
+    otherSite: '(andere Website)',
+  },
   props: {
     highlights: 'Highlights',
     qrFor: 'QR-Code für {address}',
@@ -414,7 +443,6 @@ export const WORDS_DE: PageWords = {
     save: 'Spare {amount}',
     bookCall: 'Gespräch buchen',
     join: 'Beitreten',
-    month: 'Monat',
     free: 'Gratis',
     sendIt: 'Schick es mir',
     sentCheckInbox: 'Gesendet! Schau in dein Postfach.',
@@ -429,6 +457,7 @@ export const WORDS_DE: PageWords = {
     allEpisodes: 'Alle Folgen',
     policies: 'Rechtliches',
     madeWith: 'Erstellt mit Levuche',
+    siteLinks: 'Weitere Links',
     was: 'Vorher',
   },
 };

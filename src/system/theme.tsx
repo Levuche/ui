@@ -1,9 +1,20 @@
 import type { CSSProperties, HTMLAttributes } from 'react';
 import { pageBackgroundProps, type PageBackground } from './background';
 import { cn } from './cn';
+import { customStyleAttributes, customStyleSheet } from './custom-style';
 import { safeLanguage, type PageWordsInput } from './language';
 import { PageProvider, type PageSettings } from './page-context';
 import { rememberPage } from './page-words';
+import { sizingAttributes, sizingStyle, type SiteSizing } from './sizing';
+import {
+  fontFaceCss,
+  isSafeFont,
+  SITE_TEXT_SIZES,
+  type SiteFontFace,
+  type SiteTextSize,
+} from './typography';
+
+export { isSafeFont };
 
 /** The colours a creator can set. Each is optional; the scheme fills gaps. */
 export type SiteColors = Partial<{
@@ -58,6 +69,23 @@ export const SITE_HOVERS = ['lift', 'tint', 'zoom', 'glow', 'none'] as const;
 export type SiteHover = (typeof SITE_HOVERS)[number];
 
 /**
+ * How the page's sections appear when it opens (C12):
+ *
+ * - none: they are simply there (the default)
+ * - fade: every section fades in
+ * - rise: every section fades in and rises a little
+ * - stagger: they rise one after another, top to bottom
+ *
+ * The page's sections are the children of <SitePage> and the blocks of
+ * <SiteGrid>. A section whose block picks its own entrance
+ * (BlockLook.motion) keeps that one instead. CSS only, so it needs no
+ * script, ends in under a second and a half, and is always off for visitors
+ * who ask their device for less motion.
+ */
+export const SITE_ENTRANCES = ['none', 'fade', 'rise', 'stagger'] as const;
+export type SiteEntrance = (typeof SITE_ENTRANCES)[number];
+
+/**
  * Light, dark, or `auto`: whichever the visitor's device is set to, with a
  * version of the page for each (SiteTheme.darkColors).
  */
@@ -68,8 +96,12 @@ export type SiteScheme = (typeof SITE_SCHEMES)[number];
  * A creator's theme, as chosen in the page editor: light, dark or the
  * visitor's device, their own colours, corner and button shapes, and font.
  * Saved with the page and passed to <CreatorTheme>.
+ *
+ * It also takes the page's sizing (C18, SiteSizing in sizing.ts): `width`,
+ * `sectionGap`, and `radius` and `buttonRadius`, which replace `corners` and
+ * `buttonShape` with an exact roundness when set.
  */
-export type SiteTheme = {
+export type SiteTheme = SiteSizing & {
   scheme?: SiteScheme;
   /**
    * The page's colours. With scheme `auto`, these are the light version's,
@@ -84,17 +116,49 @@ export type SiteTheme = {
   darkColors?: SiteColors;
   corners?: SiteCorners;
   buttonShape?: SiteButtonShape;
-  /** A CSS font-family list, such as "'Sora', sans-serif". */
+  /**
+   * The page's font, for everything but headings unless headingFont is set:
+   * a CSS font-family list, such as "'Sora', sans-serif".
+   */
   font?: string;
+  /**
+   * The font for headings and the creator's name, as a CSS font-family
+   * list. Left out, headings use `font`, as they always have.
+   */
+  headingFont?: string;
+  /**
+   * The creator's own uploaded fonts (see typography.ts), drawn as
+   * @font-face rules. `font` and `headingFont` name them by family.
+   */
+  fonts?: SiteFontFace[];
+  /** The page's text size; see SiteTextSize. Left out, `normal`. */
+  textSize?: SiteTextSize;
   /**
    * A second font for a few words set apart, such as the highlighted words of
    * the header's tagline. Left out, they use `font`.
    */
   displayFont?: string;
+  /**
+   * The font for words set apart (the tagline's and any title's or text's
+   * `highlight`) on its own, apart from headings (gap 4 of the Gui Paulino
+   * rebuild, 6 Dec 2026), as a CSS font-family list. Left out, they use
+   * `displayFont`, then `font`, as before.
+   */
+  highlightFont?: string;
+  /**
+   * The colour of words set apart, as a plain colour (isSafeColor), on the
+   * page and in plain sections (gap 5). Cards with their own fill or a
+   * coloured tone keep their own words' colour unless the section sets its
+   * own (BlockLook `highlightColor`). highlightColorIssue checks it reads.
+   * Left out, words set apart are in the text's colour, as before.
+   */
+  highlightColor?: string;
   /** How cards look; see SiteCardStyle. */
   cards?: SiteCardStyle;
   /** What links do under the pointer; see SiteHover. */
   hover?: SiteHover;
+  /** How the page's sections appear when it opens; see SiteEntrance. */
+  entrance?: SiteEntrance;
   /**
    * The page's own background behind every block: a glow of the accent from
    * a corner, a gradient, a faint pattern or a dimmed picture, over the
@@ -108,6 +172,12 @@ export type SiteTheme = {
    * words blocks write themselves come from <CreatorTheme words>.
    */
   language?: string;
+  /**
+   * The creator's own CSS for the whole site (C19, custom-style.ts), for the
+   * last details no setting covers. It's checked and scoped to the page by
+   * <CreatorTheme>: never scripts, never files, never past the page.
+   */
+  customCss?: string;
 };
 
 const COLOR_VARS: Record<keyof SiteColors, string> = {
@@ -223,11 +293,6 @@ export function isSafeColor(value: string) {
   );
 }
 
-/** Only font names made of letters, digits, spaces, quotes, commas and hyphens. */
-export function isSafeFont(value: string) {
-  return /^[\w\s"',-]{1,200}$/.test(value);
-}
-
 /**
  * One version of a theme: for scheme `auto`, the light or the dark one, with
  * that version's colours as `colors`. A light or dark theme has only one
@@ -280,28 +345,47 @@ export function siteThemeStyle(theme: SiteTheme = {}): CSSProperties {
   if (theme.buttonShape && BUTTON_SHAPES[theme.buttonShape]) {
     style['--site-button-radius'] = BUTTON_SHAPES[theme.buttonShape];
   }
+  // Width, gap, and an exact roundness that wins over the shapes above.
+  Object.assign(style, sizingStyle(theme));
   if (theme.font && isSafeFont(theme.font)) {
     style['--site-font'] = theme.font;
   }
+  if (theme.headingFont && isSafeFont(theme.headingFont)) {
+    style['--site-heading-font'] = theme.headingFont;
+  }
   if (theme.displayFont && isSafeFont(theme.displayFont)) {
     style['--site-display-font'] = theme.displayFont;
+  }
+  if (theme.highlightFont && isSafeFont(theme.highlightFont)) {
+    style['--site-highlight-font'] = theme.highlightFont;
+  }
+  if (theme.highlightColor && isSafeColor(theme.highlightColor)) {
+    style['--site-highlight-color'] = theme.highlightColor;
   }
   Object.assign(style, pageBackgroundProps(theme.background).style);
   return style as CSSProperties;
 }
 
 /**
- * The data attributes for a theme's card style, hover and page background,
- * which tokens.css turns into styles. Unknown values are dropped, so the
+ * The data attributes for a theme's card style, hover, entrance, page
+ * background, content width and section gap, which tokens.css turns into
+ * styles. Unknown values are dropped, so the
  * defaults apply.
  */
 export function siteThemeAttributes(theme: SiteTheme = {}) {
   const cards = SITE_CARD_STYLES.find((value) => value === theme.cards);
   const hover = SITE_HOVERS.find((value) => value === theme.hover);
+  const entrance = SITE_ENTRANCES.find((value) => value === theme.entrance);
   const page = pageBackgroundProps(theme.background);
+  const textSize = SITE_TEXT_SIZES.find((value) => value === theme.textSize);
   return {
     ...(cards && cards !== 'flat' ? { 'data-cards': cards } : {}),
+    ...(textSize && textSize !== 'normal'
+      ? { 'data-text-size': textSize }
+      : {}),
     ...(hover && hover !== 'lift' ? { 'data-hover': hover } : {}),
+    ...(entrance && entrance !== 'none' ? { 'data-entrance': entrance } : {}),
+    ...sizingAttributes(theme),
     'data-page-background': page['data-page-background'],
     'data-page-pattern': page['data-page-pattern'],
     'data-page-background-move': page['data-page-background-move'],
@@ -310,7 +394,7 @@ export function siteThemeAttributes(theme: SiteTheme = {}) {
 
 /**
  * Applies a creator's theme to everything inside: the scheme (light, dark,
- * or the visitor's device for `auto`) and any colours, shapes, card style, hover, font and page background they
+ * or the visitor's device for `auto`) and any colours, shapes, card style, hover, entrance, font, sizing and page background they
  * chose. Every page
  * block reads only these --site-* variables and data attributes.
  *
@@ -323,6 +407,7 @@ export function CreatorTheme({
   theme,
   scheme,
   words,
+  sectionCss,
   className,
   style,
   children,
@@ -339,6 +424,12 @@ export function CreatorTheme({
    * or only some of them. A block's own `labels` win over these.
    */
   words?: PageWordsInput;
+  /**
+   * Each section's own custom style (BlockLook.customCss), as the page's
+   * blocks have them, so their scoped rules are drawn with the page's. A
+   * section's element is put under its rules by lookProps.
+   */
+  sectionCss?: readonly unknown[];
 }) {
   const wanted = scheme ?? theme?.scheme ?? 'light';
   // A version of an auto theme, or the theme as it is.
@@ -347,6 +438,8 @@ export function CreatorTheme({
   const page: PageSettings | null =
     language || words ? { language, words } : null;
   if (page) rememberPage(page);
+  const faces = fontFaceCss(theme?.fonts);
+  const custom = customStyleSheet(theme?.customCss, sectionCss);
   return (
     <div
       data-site={SITE_SCHEMES.includes(wanted) ? wanted : 'light'}
@@ -354,8 +447,19 @@ export function CreatorTheme({
       style={{ ...siteThemeStyle(drawn), ...style }}
       lang={language}
       {...siteThemeAttributes(drawn)}
+      {...customStyleAttributes(theme?.customCss, 'site')}
       {...props}
     >
+      {faces ? (
+        <style data-site-fonts="" dangerouslySetInnerHTML={{ __html: faces }} />
+      ) : null}
+      {custom ? (
+        // Checked and re-written by custom-style.ts: it can't hold a `<`.
+        <style
+          data-site-custom=""
+          dangerouslySetInnerHTML={{ __html: custom }}
+        />
+      ) : null}
       {page ? <PageProvider value={page}>{children}</PageProvider> : children}
     </div>
   );

@@ -50,6 +50,22 @@ const BROWSER_ONLY: Record<string, string> = {
 };
 
 /**
+ * Settings the app's server reads and the page never draws, and where
+ * they're tested: where a form's answers go, and what opens once it's sent.
+ * They must change nothing on the page (a webhook address in the HTML
+ * would show it to every visitor).
+ */
+const SERVER_ONLY: Record<string, string> = {
+  'form-section.sendTo': 'Read by the app when answers come in: form.spec.ts',
+  'form-section.next':
+    'Where the app sends the visitor once sent: form.spec.ts',
+  'form-section.passAnswers':
+    'Whether the app adds answers to the next link: form.spec.ts',
+  'form-section.setsState':
+    'The page state the app turns on once sent: page-state.spec.ts',
+};
+
+/**
  * Blocks that draw nothing at all when they have nothing to show, so they
  * leave no empty strip or card on the page (empty-fields.spec.ts).
  */
@@ -68,6 +84,10 @@ const STATES: Props[] = [
   { status: 'sent' },
   { status: 'error' },
   { preview: true },
+  // A card's media takes the place of a link card's preview picture.
+  { media: undefined },
+  // A link to a sheet or pop-up on the page, which `opens` opens over it.
+  { href: '#more' },
 ];
 
 /** The states of a sale the app can give, beside idle. */
@@ -194,6 +214,17 @@ for (const block of BLOCKS) {
           sellState: 'sold_out',
         })),
       });
+      // Each item a link to a sheet or pop-up, for a block-wide `opens`.
+      contexts.push({
+        ...full,
+        [other.name]: (items as Props[]).map((item) => ({
+          ...item,
+          href: '#more',
+          yearlyHref: '#more',
+          sell: undefined,
+          yearlySell: undefined,
+        })),
+      });
       contexts.push({
         ...full,
         [other.name]: (items as Props[]).map((item) => ({
@@ -222,6 +253,10 @@ for (const block of BLOCKS) {
         )
       );
       const key = `${block.id}.${field.name}`;
+      if (SERVER_ONLY[key]) {
+        expect(changes, `${key} must not reach the page`).toBe(false);
+        continue;
+      }
       if (!changes && !BROWSER_ONLY[key]) still.push(key);
       // A setting listed as browser-only that shows on the server belongs
       // in this test instead.

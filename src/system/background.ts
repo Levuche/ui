@@ -1,4 +1,6 @@
 import { cssImageUrl, type ImageSrc } from './image';
+import { PLACE_ANCHORS } from './placement';
+import { isSafeColor } from './theme';
 
 /*
  * A block's own background, behind its words: a gradient, a faint pattern or
@@ -107,18 +109,90 @@ export type ImageBackground = {
   dim?: number;
 };
 
+/**
+ * Where a glow layer is brightest: a corner, the middle of an edge (the
+ * shared placement names, with start and end so a right-to-left page
+ * mirrors them), or the centre.
+ */
+export const GLOW_PLACES = [...PLACE_ANCHORS, 'center'] as const;
+export type GlowPlace = (typeof GLOW_PLACES)[number];
+
+/**
+ * A soft glow in a layered background, fading out from where it's brightest.
+ * `color` is a theme colour by name (the accent if left out); `ownColor` is
+ * a colour of the creator's own in its place, checked like every colour.
+ * `size` is how far it reaches, in percent of the width: 90 if left out,
+ * 20 to 200. `strength` is in percent: 24 if left out, and never more than
+ * 40, so words on it stay readable.
+ */
+export type GlowLayer = {
+  type: 'glow';
+  color?: BackgroundInk;
+  ownColor?: string;
+  corner?: GlowPlace;
+  size?: number;
+  strength?: number;
+};
+
+/** A pattern in a layered background, in a theme colour or its own. */
+export type PatternLayer = PatternBackground & { ownColor?: string };
+
+/** One layer of a layered background. */
+export type BackgroundLayer =
+  GlowLayer | PatternLayer | GradientBackground | ImageBackground;
+
+/** The kinds of layer, for an editor's picker. */
+export const LAYER_TYPES = ['glow', 'pattern', 'gradient', 'image'] as const;
+export type LayerType = (typeof LAYER_TYPES)[number];
+
+/**
+ * Several backgrounds at once, such as faint dots over a glow from one
+ * corner and another from the opposite one. The first layer is drawn at the
+ * front, the last at the back, as in a design app's layer list. Up to six
+ * layers, with at most one picture and one pattern of stars; a gradient
+ * covers whatever is behind it. A gradient in a layer stays still.
+ */
+export type LayeredBackground = {
+  type: 'layers';
+  layers: BackgroundLayer[];
+};
+
 export type BlockBackground =
-  GradientBackground | PatternBackground | ImageBackground;
+  GradientBackground | PatternBackground | ImageBackground | LayeredBackground;
 
 /** The kinds of background, for an editor's picker. */
-export const BACKGROUND_TYPES = ['gradient', 'pattern', 'image'] as const;
+export const BACKGROUND_TYPES = [
+  'gradient',
+  'pattern',
+  'image',
+  'layers',
+] as const;
 export type BackgroundType = (typeof BACKGROUND_TYPES)[number];
+
+/** A glow layer after cleaning: `ownColor` only when it's a safe colour. */
+export type CleanGlowLayer = Required<Omit<GlowLayer, 'ownColor'>> & {
+  ownColor?: string;
+};
+/** A pattern layer after cleaning. */
+export type CleanPatternLayer = Required<PatternBackground> & {
+  ownColor?: string;
+};
+/** A layer after cleaning: every field set and in range. */
+export type CleanLayer =
+  | CleanGlowLayer
+  | CleanPatternLayer
+  | Required<GradientBackground>
+  | Required<ImageBackground>;
+
+/** A layered background after cleaning: at least one usable layer. */
+export type CleanLayeredBackground = { type: 'layers'; layers: CleanLayer[] };
 
 /** A background after cleanBackground: every field set and in range. */
 export type CleanBackground =
   | Required<GradientBackground>
   | Required<PatternBackground>
-  | Required<ImageBackground>;
+  | Required<ImageBackground>
+  | CleanLayeredBackground;
 
 export const DEFAULT_ANGLE = 135;
 export const MIN_GRADIENT_STRENGTH = 10;
@@ -126,6 +200,10 @@ export const DEFAULT_PATTERN_OPACITY = 12;
 export const MAX_PATTERN_OPACITY = 30;
 export const DEFAULT_DIM = 80;
 export const MIN_DIM = 50;
+export const MAX_LAYERS = 6;
+export const DEFAULT_GLOW_SIZE = 90;
+export const MIN_GLOW_SIZE = 20;
+export const MAX_GLOW_SIZE = 200;
 
 /** The --site-* variable behind each colour name. */
 const SITE_VARS: Record<BackgroundFill | BackgroundInk, string> = {
@@ -158,6 +236,14 @@ export function cleanBackground(
   background: BlockBackground | null | undefined
 ): CleanBackground | null {
   if (!background || typeof background !== 'object') return null;
+  if (background.type === 'layers') return cleanLayers(background.layers);
+  return cleanOne(background);
+}
+
+/** One plain background (not layers), cleaned as cleanBackground says. */
+function cleanOne(
+  background: Exclude<BlockBackground, LayeredBackground>
+): Exclude<CleanBackground, CleanLayeredBackground> | null {
   if (background.type === 'gradient') {
     const stops = (Array.isArray(background.stops) ? background.stops : [])
       .map((stop) => oneOf(BACKGROUND_FILLS, stop))
@@ -200,6 +286,210 @@ export function cleanBackground(
   return null;
 }
 
+/* ---------- Layers ---------- */
+
+/** A creator's own colour, trimmed, when it's one isSafeColor lets through. */
+function ownColor(value: unknown): string | undefined {
+  return typeof value === 'string' && isSafeColor(value)
+    ? value.trim()
+    : undefined;
+}
+
+/** One layer with every value checked, or null when nothing usable is left. */
+function cleanLayer(layer: BackgroundLayer): CleanLayer | null {
+  if (!layer || typeof layer !== 'object') return null;
+  if (layer.type === 'glow') {
+    const own = ownColor(layer.ownColor);
+    return {
+      type: 'glow',
+      color: oneOf(BACKGROUND_INKS, layer.color) ?? 'accent',
+      ...(own ? { ownColor: own } : {}),
+      corner: oneOf(GLOW_PLACES, layer.corner) ?? 'top',
+      size: within(layer.size, MIN_GLOW_SIZE, MAX_GLOW_SIZE, DEFAULT_GLOW_SIZE),
+      strength: within(
+        layer.strength,
+        1,
+        MAX_GLOW_STRENGTH,
+        DEFAULT_GLOW_STRENGTH
+      ),
+    };
+  }
+  if (layer.type === 'gradient') {
+    const clean = cleanOne(layer) as Required<GradientBackground> | null;
+    return clean ? { ...clean, move: false } : null;
+  }
+  if (layer.type === 'pattern') {
+    const clean = cleanOne(layer) as Required<PatternBackground> | null;
+    const own = ownColor(layer.ownColor);
+    return clean ? { ...clean, ...(own ? { ownColor: own } : {}) } : null;
+  }
+  if (layer.type === 'image') return cleanOne(layer);
+  return null;
+}
+
+/**
+ * A layered background with every layer checked: unknown layers dropped,
+ * then at most six kept, with only the first picture and the first pattern
+ * of stars. Null when no layer is left.
+ */
+function cleanLayers(layers: unknown): CleanLayeredBackground | null {
+  if (!Array.isArray(layers)) return null;
+  const kept: CleanLayer[] = [];
+  for (const layer of layers as BackgroundLayer[]) {
+    if (kept.length === MAX_LAYERS) break;
+    const clean = cleanLayer(layer);
+    if (!clean) continue;
+    if (clean.type === 'image' && kept.some((one) => one.type === 'image'))
+      continue;
+    if (
+      clean.type === 'pattern' &&
+      clean.pattern === 'stars' &&
+      kept.some((one) => one.type === 'pattern' && one.pattern === 'stars')
+    )
+      continue;
+    kept.push(clean);
+  }
+  return kept.length ? { type: 'layers', layers: kept } : null;
+}
+
+/** Each glow place as a CSS position; start and end follow the page's direction. */
+const GLOW_AT: Record<GlowPlace, string> = {
+  'top-start': 'var(--layer-start, 0%) 0%',
+  top: '50% 0%',
+  'top-end': 'var(--layer-end, 100%) 0%',
+  start: 'var(--layer-start, 0%) 50%',
+  end: 'var(--layer-end, 100%) 50%',
+  'bottom-start': 'var(--layer-start, 0%) 100%',
+  bottom: '50% 100%',
+  'bottom-end': 'var(--layer-end, 100%) 100%',
+  center: '50% 50%',
+};
+
+/** One CSS background layer: its image and how it's sized and placed. */
+type CssLayer = {
+  image: string;
+  size: string;
+  position: string;
+  repeat: string;
+  picture?: true;
+};
+
+/** A colour name's theme variable, or the creator's own colour. */
+const inkOf = (layer: { color: BackgroundInk; ownColor?: string }) =>
+  layer.ownColor ?? `var(${SITE_VARS[layer.color]})`;
+
+/** The CSS layers for a pattern, in `ink`; stars are drawn apart (::before). */
+function patternLayers(pattern: BackgroundPattern, ink: string): CssLayer[] {
+  const tile = (image: string, size = 'auto', position = '0 0') => ({
+    image,
+    size,
+    position,
+    repeat: 'repeat',
+  });
+  switch (pattern) {
+    case 'lines':
+      return [
+        tile(
+          `repeating-linear-gradient(135deg, ${ink} 0 1px, transparent 1px 10px)`
+        ),
+      ];
+    case 'rings':
+      return [
+        tile(
+          `repeating-radial-gradient(circle at 100% 0%, ${ink} 0 1px, transparent 1px 14px)`
+        ),
+      ];
+    case 'dots':
+      return [
+        tile(`radial-gradient(${ink} 1.5px, transparent 1.75px)`, '16px 16px'),
+      ];
+    case 'grid':
+      return [
+        tile(`linear-gradient(${ink} 1px, transparent 1px)`, '20px 20px'),
+        tile(
+          `linear-gradient(90deg, ${ink} 1px, transparent 1px)`,
+          '20px 20px'
+        ),
+      ];
+    case 'waves':
+      return [
+        tile(
+          `radial-gradient(circle at 50% 100%, transparent 7px, ${ink} 7px 8px, transparent 8px)`,
+          '24px 12px'
+        ),
+        tile(
+          `radial-gradient(circle at 50% 0%, transparent 7px, ${ink} 7px 8px, transparent 8px)`,
+          '24px 12px',
+          '12px 12px'
+        ),
+      ];
+    case 'stars':
+      return [];
+  }
+}
+
+/** A layered background drawn as CSS, front first; `fill` is the colour under it. */
+function layersCss(clean: CleanLayeredBackground, fill: string) {
+  const css: CssLayer[] = [];
+  let stars: Required<PatternBackground> | CleanPatternLayer | undefined;
+  for (const layer of clean.layers) {
+    if (layer.type === 'glow') {
+      const height = Math.round((layer.size * 2) / 3);
+      css.push({
+        image: `radial-gradient(ellipse ${layer.size}% ${height}% at ${GLOW_AT[layer.corner]}, color-mix(in oklab, ${inkOf(layer)} ${layer.strength}%, transparent), transparent 70%)`,
+        size: 'auto',
+        position: '0 0',
+        repeat: 'no-repeat',
+      });
+    } else if (layer.type === 'pattern') {
+      const ink = `color-mix(in oklab, ${inkOf(layer)} ${layer.opacity}%, transparent)`;
+      if (layer.pattern === 'stars') stars = layer;
+      css.push(...patternLayers(layer.pattern, ink));
+    } else if (layer.type === 'gradient') {
+      css.push({
+        image: gradientCss(layer, fill),
+        size: 'auto',
+        position: '0 0',
+        repeat: 'no-repeat',
+      });
+    } else {
+      const dim = `color-mix(in oklab, var(${fill}) ${layer.dim}%, transparent)`;
+      css.push(
+        {
+          image: `linear-gradient(${dim}, ${dim})`,
+          size: 'auto',
+          position: '0 0',
+          repeat: 'no-repeat',
+        },
+        {
+          image: cssImageUrl(layer.src)!,
+          size: 'cover',
+          position: layer.position,
+          repeat: 'no-repeat',
+          picture: true,
+        }
+      );
+    }
+  }
+  const list = (pick: (layer: CssLayer) => string) =>
+    css.length ? css.map(pick).join(', ') : 'none';
+  return {
+    images: list((layer) => layer.image),
+    sizes: list((layer) => layer.size),
+    positions: list((layer) => layer.position),
+    repeats: list((layer) => layer.repeat),
+    attachments: list((layer) =>
+      layer.picture ? 'var(--page-picture-attach, scroll)' : 'scroll'
+    ),
+    stars: stars
+      ? {
+          ink: `color-mix(in oklab, ${inkOf(stars)} ${stars.opacity}%, transparent)`,
+          move: stars.move,
+        }
+      : undefined,
+  };
+}
+
 /** What a background puts on a block's element. */
 export type BackgroundProps = {
   style: Record<`--${string}`, string>;
@@ -231,6 +521,21 @@ export function backgroundProps(
 ): BackgroundProps {
   const clean = cleanBackground(background);
   if (!clean) return { style: {} };
+  if (clean.type === 'layers') {
+    const css = layersCss(clean, '--block-fill');
+    return {
+      style: {
+        '--block-layers': css.images,
+        '--block-layers-size': css.sizes,
+        '--block-layers-position': css.positions,
+        '--block-layers-repeat': css.repeats,
+        ...(css.stars ? { '--block-ink': css.stars.ink } : {}),
+      },
+      'data-background': 'layers',
+      ...(css.stars ? { 'data-pattern': 'stars' as const } : {}),
+      ...(css.stars?.move ? { 'data-background-move': 'true' as const } : {}),
+    };
+  }
   if (clean.type === 'gradient') {
     return {
       style: {
@@ -290,8 +595,9 @@ export type GlowBackground = {
 
 /**
  * The page's own background, behind every block (SiteTheme.background):
- * a glow from a corner, or any block background (a gradient, a faint pattern
- * or a dimmed picture), laid over the page's colour. Plain is no background.
+ * a glow from a corner, or any block background (a gradient, a faint pattern,
+ * a dimmed picture, or several of these and glows in layers), laid over the
+ * page's colour. Plain is no background.
  */
 export type PageBackground = BlockBackground | GlowBackground;
 
@@ -301,6 +607,7 @@ export const PAGE_BACKGROUND_TYPES = [
   'gradient',
   'pattern',
   'image',
+  'layers',
 ] as const;
 export type PageBackgroundType = (typeof PAGE_BACKGROUND_TYPES)[number];
 
@@ -361,6 +668,24 @@ export function pageBackgroundProps(
 ): PageBackgroundProps {
   const clean = cleanPageBackground(background);
   if (!clean) return { style: {} };
+  if (clean.type === 'layers') {
+    const css = layersCss(clean, '--site-bg');
+    return {
+      style: {
+        '--page-layers': css.images,
+        '--page-layers-size': css.sizes,
+        '--page-layers-position': css.positions,
+        '--page-layers-repeat': css.repeats,
+        '--page-layers-attachment': css.attachments,
+        ...(css.stars ? { '--page-ink': css.stars.ink } : {}),
+      },
+      'data-page-background': 'layers',
+      ...(css.stars ? { 'data-page-pattern': 'stars' as const } : {}),
+      ...(css.stars?.move
+        ? { 'data-page-background-move': 'true' as const }
+        : {}),
+    };
+  }
   if (clean.type === 'glow') {
     return {
       style: {

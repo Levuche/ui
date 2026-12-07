@@ -4,6 +4,8 @@ import { Thumb } from '../atoms/thumb';
 import { cn } from '../system/cn';
 import { editable, editPath } from '../system/edit';
 import { PlayFrame } from '../molecules/play-frame';
+import { CardActions } from '../molecules/card-actions';
+import type { CardAction } from '../system/card-actions';
 import { columnSizes, type ImageSrc } from '../system/image';
 import { OUTSIDE_SERVICES, type ConsentLabels } from '../system/privacy';
 import { usePageWords } from '../system/page-words';
@@ -119,6 +121,7 @@ export function YouTubeVideo({
   vertical = false,
   start,
   playLabel,
+  actions,
   consent,
   consentLabels,
   ...root
@@ -135,6 +138,8 @@ export function YouTubeVideo({
   start?: number;
   /** The play button's name; defaults to "Play: {title}" in the page’s language. */
   playLabel?: string;
+  /** Up to two buttons under the video (see card-actions.ts). */
+  actions?: CardAction[];
   /**
    * Whether the visitor agreed to YouTube, from the page's cookie notice.
    * False shows a notice and a Load button first; leave it out on pages
@@ -172,6 +177,7 @@ export function YouTubeVideo({
           consentLabels={consentLabels}
         />
       </div>
+      <CardActions actions={actions} />
     </Block>
   );
 }

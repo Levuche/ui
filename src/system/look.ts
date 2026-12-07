@@ -5,7 +5,12 @@ import {
   type BackgroundType,
   type BlockBackground,
 } from './background';
+import type { BlockBadge } from './badge';
+import type { BlockStatus } from './status';
 import { cn } from './cn';
+import { customStyleAttributes } from './custom-style';
+import { overlayName } from './overlay';
+import { showWhenMark, type BlockShowWhen } from './page-state';
 import { surfaceProps, type BlockSurface, type SurfaceFill } from './surface';
 import {
   SITE_HOVERS,
@@ -67,8 +72,10 @@ export const BLOCK_SHADOWS = ['none', 'sm', 'md', 'lg'] as const;
 export type BlockShadow = (typeof BLOCK_SHADOWS)[number];
 
 /**
- * How the block appears when the page loads. Always off for visitors who ask
- * their device for less motion.
+ * How the block appears when the page loads. `none` leaves it to the page's
+ * entrance (SiteTheme.entrance), which is still unless the page picks one;
+ * any other choice replaces the page's for this block. Always off for
+ * visitors who ask their device for less motion.
  */
 export const BLOCK_MOTIONS = ['none', 'fade', 'rise', 'scale'] as const;
 export type BlockMotion = (typeof BLOCK_MOTIONS)[number];
@@ -111,8 +118,19 @@ export type BlockLook = {
   effect?: BlockEffect;
   /** This block's own colours, over the page theme's. Same keys as a theme. */
   colors?: SiteColors;
-  /** This block's own font, as a CSS font-family list. */
+  /**
+   * This block's own font, as a CSS font-family list. Its headings take it
+   * too, unless `headingFont` is set.
+   */
   font?: string;
+  /** This block's own font for its headings, as a CSS font-family list. */
+  headingFont?: string;
+  /**
+   * The colour of this section's words set apart (its title's or text's
+   * `highlight`), over the page's (SiteTheme `highlightColor`). A plain
+   * colour only (isSafeColor); highlightColorIssue checks it reads.
+   */
+  highlightColor?: string;
   /**
    * A gradient, a faint pattern or a picture behind the block's words, drawn
    * from the theme's colours (see background.ts). Over any tone.
@@ -124,6 +142,34 @@ export type BlockLook = {
    * its words kept readable. Over the tone's colours.
    */
   surface?: BlockSurface;
+  /**
+   * A short label such as "New" or "Most popular" (see badge.ts): above the
+   * content, pinned inside a corner or across an edge, with an optional
+   * tilt and a date after which it hides. Drawn by <Block>. Named `tag`
+   * because a few blocks already have a `badge` of their own.
+   */
+  tag?: BlockBadge;
+  /**
+   * A live status such as "Online" or "Open now" (see status.ts): set by
+   * hand or from a week of opening hours, as a dot or a pill, on the
+   * section's picture or in a corner of the card. Drawn by <Block>, or by
+   * a block on its own picture. Named `presence` because forms and a few
+   * other blocks already have a `status` of their own.
+   */
+  presence?: BlockStatus;
+  /**
+   * The name of the sheet or pop-up this block shows in (see overlay.ts), as
+   * "guides": it then leaves the page and shows only there, opened by a link
+   * to #guides. The page that draws the blocks moves it; the block itself
+   * only writes `data-overlay`.
+   */
+  overlay?: string;
+  /**
+   * Show the block only after a page state is on, or only before (see
+   * page-state.ts), as a thank-you once a form is sent. The page that draws
+   * the blocks leaves it out; the block itself only writes `data-show-when`.
+   */
+  showWhen?: BlockShowWhen;
   /** Hide the block on these screens. Grid pages place blocks per screen instead. */
   hideOn?: BlockScreen[];
   /**
@@ -131,6 +177,13 @@ export type BlockLook = {
    * page theme's `hover` (see SiteHover).
    */
   hover?: SiteHover;
+  /**
+   * This section's own CSS (C19, see custom-style.ts), for the last details
+   * no setting covers. Checked and scoped to the section: it can't reach the
+   * rest of the page, load files or run anything. The page draws the rules
+   * (CreatorTheme sectionCss); the block only writes data-section-style.
+   */
+  customCss?: string;
 };
 
 const LOOK_KEYS = [
@@ -143,10 +196,17 @@ const LOOK_KEYS = [
   'effect',
   'colors',
   'font',
+  'headingFont',
+  'highlightColor',
   'background',
   'surface',
+  'tag',
+  'presence',
+  'overlay',
+  'showWhen',
   'hideOn',
   'hover',
+  'customCss',
 ] as const satisfies readonly (keyof BlockLook)[];
 
 /**
@@ -230,6 +290,12 @@ export type LookProps = {
   'data-background-move'?: 'true';
   /** Set when the block picks its own hover, which wins over the theme's. */
   'data-hover'?: SiteHover;
+  /** The sheet or pop-up the block shows in (see overlay.ts). */
+  'data-overlay'?: string;
+  /** When the block shows, as "after answered" (see page-state.ts). */
+  'data-show-when'?: string;
+  /** The key of the block's own custom style (see custom-style.ts). */
+  'data-section-style'?: string;
 };
 
 /**
@@ -259,6 +325,8 @@ export function lookProps(
   const motion = oneOf(BLOCK_MOTIONS, look.motion) ?? defaults.motion;
   const effect = oneOf(BLOCK_EFFECTS, look.effect) ?? defaults.effect;
   const hover = oneOf(SITE_HOVERS, look.hover) ?? defaults.hover;
+  const overlay = overlayName(look.overlay ?? defaults.overlay);
+  const showWhen = showWhenMark(look.showWhen ?? defaults.showWhen);
   const hideOn = (look.hideOn ?? defaults.hideOn ?? []).filter((screen) =>
     BLOCK_SCREENS.includes(screen)
   );
@@ -286,6 +354,14 @@ export function lookProps(
       ...siteThemeStyle({
         colors: look.colors ?? defaults.colors,
         font: look.font ?? defaults.font,
+        // Headings in a block with its own font keep following it, as they
+        // did before pages had a heading font.
+        headingFont:
+          look.headingFont ??
+          defaults.headingFont ??
+          look.font ??
+          defaults.font,
+        highlightColor: look.highlightColor ?? defaults.highlightColor,
       }),
       ...backgroundStyle,
       ...surfaceStyle,
@@ -300,5 +376,8 @@ export function lookProps(
     ...surface,
     ...background,
     ...(hover ? { 'data-hover': hover } : {}),
+    ...(overlay ? { 'data-overlay': overlay } : {}),
+    ...(showWhen ? { 'data-show-when': showWhen } : {}),
+    ...customStyleAttributes(look.customCss ?? defaults.customCss, 'section'),
   };
 }
