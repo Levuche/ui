@@ -92,7 +92,12 @@ async function show(page: Page, id: string, theme: ThemeName) {
         requestAnimationFrame(() => requestAnimationFrame(done))
       )
   );
-  return root.locator(':scope > div');
+  const content = root.locator(':scope > div');
+  // A story that draws nothing has no box to take a picture of, so the frame
+  // around it is the picture. If it starts drawing, or another story stops,
+  // the picture's size no longer matches its reference and the check fails.
+  const box = await content.boundingBox();
+  return box && box.width > 0 && box.height > 0 ? content : root;
 }
 
 test.beforeEach(async ({ page }) => {

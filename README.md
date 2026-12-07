@@ -1753,6 +1753,9 @@ It never runs on dev or main. `npm run build-storybook` then
 `npm run test:screenshots` runs the same checks on your computer, but expect
 small differences from CI's pictures.
 
+A story that draws nothing (an empty block) is pictured as the empty frame
+around it, so the check fails when it starts to draw something.
+
 ### Adding a block
 
 1. Build it in `src/organisms/` on `<Block name="your-block">`, taking
