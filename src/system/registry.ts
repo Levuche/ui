@@ -903,7 +903,10 @@ export const BLOCKS = [
     group: 'links',
     client: false,
     pack: 'core',
-    summary: 'A square link with a big logo or picture and an arrow badge',
+    summary:
+      'A link tile with a big logo or picture and an arrow badge: square, wide or tall',
+    // Wide, tall and big square tiles: up to a whole row of a tablet.
+    grid: { maxWidth: 40, maxHeight: 40 },
     settings: [
       {
         name: 'href',
@@ -953,6 +956,20 @@ export const BLOCKS = [
         },
         help: 'Unset, the picture shows as a logo. Its preview picture fills the tile.',
         icon: 'eye',
+      },
+      {
+        name: 'shape',
+        label: 'Shape',
+        type: 'choice',
+        options: ['square', 'wide', 'tall'],
+        optionLabels: {
+          square: 'Square',
+          wide: 'Wide',
+          tall: 'Tall',
+        },
+        default: 'square',
+        panel: 'style',
+        help: 'Wide is two squares side by side, tall is one over the other. For a bigger square, give it more room in Arrange.',
       },
       {
         name: 'tileStyle',

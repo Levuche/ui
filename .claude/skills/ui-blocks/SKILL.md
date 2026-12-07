@@ -276,6 +276,13 @@ but what's inside keeps its own height. To make a picture fill, give it
 class: the ratio is where it starts (so alone in a row it keeps its shape)
 and flex-grow takes the room a taller neighbour makes. `SiteImage fill`
 does this; in its over-caption grid the cell stretches by itself.
+Tile shapes (ui#254): grid rows are auto, so a tile's height is its own.
+To line a wide or tall tile up with square ones, count the gap (1rem,
+`GRID_GAP`) from the container's width, not an `aspect-*` ratio: wide is
+`min-h-[calc((100cqw-1rem)/2)]`, tall `min-h-[calc(200cqw+1rem)]`
+(`LogoTile shape`, whose root is the `@container`). A 2:1 ratio is half a
+gap too tall and the row no longer ends level. A registry `grid` can also
+lift a kind's `maxWidth`/`maxHeight` (logo-tile: 40rem).
 SocialCard `pictures` (ui#252): the creator's own, up to four, on `2x1`
 (beside the name) and `2x2` (where posts go). Posts from the platform win.
 A list item's prop that isn't optional in the type (`src`) must be

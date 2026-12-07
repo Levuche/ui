@@ -44,6 +44,24 @@ export type LinkTileVariant = (typeof LINK_TILE_VARIANTS)[number];
 export const LINK_TILE_LOOKS = ['preview', 'favicon', 'text'] as const;
 export type LinkTileLook = (typeof LINK_TILE_LOOKS)[number];
 
+/**
+ * The shape a square tile starts from: square, wide (two squares side by
+ * side) or tall (two squares, one over the other). The wide and tall
+ * heights count the grid's gap, so on a grid a wide tile is exactly as tall
+ * as the small square beside it and a tall one as two of them. They read
+ * the width of the nearest container (LogoTile is one). Whatever its shape,
+ * a tile in a taller cell grows to fill it.
+ */
+export const LINK_TILE_SHAPES = ['square', 'wide', 'tall'] as const;
+export type LinkTileShape = (typeof LINK_TILE_SHAPES)[number];
+
+/** The grid's gap is 1rem (GRID_GAP): half a wide tile less half a gap. */
+const TILE_SHAPES: Record<LinkTileShape, string> = {
+  square: 'aspect-square min-h-28',
+  wide: 'min-h-[max(7rem,calc((100cqw-1rem)/2))]',
+  tall: 'min-h-[calc(200cqw+1rem)]',
+};
+
 const TILE_STYLES: Record<LinkTileStyle, string> = {
   filled: 'bg-site-surface text-site-text',
   outline: 'border-site-border text-site-text border-2',
@@ -153,6 +171,7 @@ export function LinkTile({
   tileStyle = 'filled',
   align = 'start',
   variant = 'row',
+  shape: tileShape = 'square',
   look,
   tint,
   action = 'link_click',
@@ -196,6 +215,8 @@ export function LinkTile({
     /** `center` centres the words, as on many link pages. Rows only. */
     align?: 'start' | 'center';
     variant?: LinkTileVariant;
+    /** A square tile's shape (see LINK_TILE_SHAPES). Square tiles only. */
+    shape?: LinkTileShape;
     look?: LinkTileLook;
     /**
      * The link's brand colour, as "#ff0000". A chip is washed with it (with
@@ -319,11 +340,16 @@ export function LinkTile({
   if (shape === 'icon') {
     // A preview picture fills the tile; any other picture is a logo.
     const cover = shows === 'preview' && mark?.type === 'picture';
+    const starts = LINK_TILE_SHAPES.includes(tileShape) ? tileShape : 'square';
     return (
       <SiteLink
         {...link}
+        data-shape={starts}
+        // flex-auto: its shape is where it starts, and in a taller cell of
+        // a grid it takes the room left, so the row ends level.
         className={cn(
-          'rounded-block relative flex aspect-square min-h-28 flex-col gap-2 overflow-hidden p-3 font-semibold no-underline hover:opacity-90',
+          'rounded-block relative flex flex-auto flex-col gap-2 overflow-hidden p-3 font-semibold no-underline hover:opacity-90',
+          TILE_SHAPES[starts],
           cover
             ? 'items-start justify-end'
             : 'items-center justify-center text-center',
@@ -336,7 +362,11 @@ export function LinkTile({
             src={mark.src}
             alt={imageAlt}
             marks={editable(edit.image, 'picture')}
-            sizes="(min-width: 768px) 288px, 50vw"
+            sizes={
+              starts === 'wide'
+                ? '(min-width: 768px) 576px, 100vw'
+                : '(min-width: 768px) 288px, 50vw'
+            }
             className="absolute inset-0 size-full rounded-none"
           />
         ) : mark?.type === 'picture' ? (
@@ -347,7 +377,7 @@ export function LinkTile({
             ratio="square"
             fit="contain"
             sizes="160px"
-            className="w-3/5"
+            className={starts === 'wide' ? 'w-1/4 min-w-12' : 'w-3/5 max-w-40'}
           />
         ) : mark?.type === 'favicon' ? (
           <Thumb
@@ -356,7 +386,10 @@ export function LinkTile({
             ratio="square"
             fit="contain"
             sizes="96px"
-            className="w-2/5 rounded-none"
+            className={cn(
+              'rounded-none',
+              starts === 'wide' ? 'w-1/6 min-w-10' : 'w-2/5 max-w-24'
+            )}
           />
         ) : mark ? (
           <span

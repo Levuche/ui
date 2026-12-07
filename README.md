@@ -1497,6 +1497,14 @@ import { SiteGrid, type PageLayouts } from '@levuche/ui';
   when a taller section shares it, cropped from the middle, so the row ends
   level. Alone in its row it keeps its shape; a caption under it stays
   under it.
+- **Picture link tiles at any size:** `<LogoTile shape>` (the Logo tile's
+  "Shape") is `square`, `wide` (two squares side by side) or `tall` (one
+  over the other); a bigger square is the same tile across more columns.
+  Wide and tall count the grid's gap, so a wide tile is exactly as tall as
+  the small square beside it and a tall one as two of them, and any of them
+  grows to fill a taller cell. With `look="preview"` the picture fills the
+  tile under its name and arrow badge. Its registry `grid` lets it be up to
+  40rem wide and tall (a square tile stopped at 18rem).
 - **Saved layouts are checked:** `fitLayout` drops blocks that are gone, keeps
   each one inside the 10 columns and its size limits, moves a block down if it
   would cover another, and adds new blocks at the bottom. A block that had
