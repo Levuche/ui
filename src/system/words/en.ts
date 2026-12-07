@@ -280,6 +280,7 @@ export const WORDS_EN = {
     views: '{n} views',
     verified: 'Verified',
     posts: 'Latest posts',
+    pictures: 'Pictures',
     post: 'Post {n}',
     on: '{name} on {platform}',
   },

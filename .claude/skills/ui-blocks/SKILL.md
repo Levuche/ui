@@ -276,6 +276,11 @@ but what's inside keeps its own height. To make a picture fill, give it
 class: the ratio is where it starts (so alone in a row it keeps its shape)
 and flex-grow takes the room a taller neighbour makes. `SiteImage fill`
 does this; in its over-caption grid the cell stretches by itself.
+SocialCard `pictures` (ui#252): the creator's own, up to four, on `2x1`
+(beside the name) and `2x2` (where posts go). Posts from the platform win.
+A list item's prop that isn't optional in the type (`src`) must be
+`required` in its setting, or settings-check fails with "the block needs
+it, so it's required".
 
 Page background (`SiteTheme.background`, `src/system/background.ts`): a
 `glow` (corner, accent/band/link, strength ≤40) or any block background,
