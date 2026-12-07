@@ -56,7 +56,7 @@ export const LINK_TILE_SHAPES = ['square', 'wide', 'tall'] as const;
 export type LinkTileShape = (typeof LINK_TILE_SHAPES)[number];
 
 /** The grid's gap is 1rem (GRID_GAP): half a wide tile less half a gap. */
-const TILE_SHAPES: Record<LinkTileShape, string> = {
+export const TILE_SHAPES: Record<LinkTileShape, string> = {
   square: 'aspect-square min-h-28',
   wide: 'min-h-[max(7rem,calc((100cqw-1rem)/2))]',
   tall: 'min-h-[calc(200cqw+1rem)]',
@@ -127,7 +127,7 @@ function pickMark(
 }
 
 /** The small arrow in a square tile's corner: it says the tile goes somewhere. */
-function ArrowBadge() {
+export function ArrowBadge() {
   return (
     <span
       aria-hidden

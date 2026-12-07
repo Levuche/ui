@@ -283,6 +283,13 @@ To line a wide or tall tile up with square ones, count the gap (1rem,
 (`LogoTile shape`, whose root is the `@container`). A 2:1 ratio is half a
 gap too tall and the row no longer ends level. A registry `grid` can also
 lift a kind's `maxWidth`/`maxHeight` (logo-tile: 40rem).
+A section that is only small in one form (ui#253, MapCard `form: 'tile'`)
+says so with `gridWhen` in the registry, not `grid`, or its full card could
+be squeezed to 2 columns; `blockGridSize(id, settings)` reads it. Don't
+name a prop `size`: every block already takes the look prop `size`, and
+TypeScript turns the clash into `never`. A compact form that is one link
+needs its own word for the link's name with the visible label inside it
+(`directionsTo`: "Get directions to {place}").
 SocialCard `pictures` (ui#252): the creator's own, up to four, on `2x1`
 (beside the name) and `2x2` (where posts go). Posts from the platform win.
 A list item's prop that isn't optional in the type (`src`) must be
