@@ -39,6 +39,7 @@ export function SiteLink({
   nofollow,
   opens,
   action,
+  paidLabelClassName,
   children,
   className,
   ref,
@@ -47,6 +48,11 @@ export function SiteLink({
   LinkBehavior & {
     href: string | null | undefined;
     action?: string;
+    /**
+     * Where a paid link's label sits when "after the words" doesn't suit
+     * the link, as a card that is one big link with a picture on top.
+     */
+    paidLabelClassName?: string;
     ref?: Ref<HTMLAnchorElement>;
   }) {
   const words = usePageWords('paidLink');
@@ -92,7 +98,11 @@ export function SiteLink({
       className={className}
     >
       {children}
-      {paid ? <PaidLinkLabel>{words[paid]}</PaidLinkLabel> : null}
+      {paid ? (
+        <PaidLinkLabel className={paidLabelClassName}>
+          {words[paid]}
+        </PaidLinkLabel>
+      ) : null}
     </a>
   );
 }

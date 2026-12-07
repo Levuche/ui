@@ -293,7 +293,10 @@ export function FeaturedLink({
         opens={opens}
         action="link_click"
         {...editable('href', 'link')}
-        className="text-site-text flex flex-col no-underline"
+        className="text-site-text relative flex flex-col no-underline"
+        // On the card's top corner, on the card's own fill: after the
+        // words it sat in the padding under them.
+        paidLabelClassName="bg-site-surface text-site-text absolute end-2 top-2 ms-0 border-transparent"
       >
         <Thumb
           src={image}
