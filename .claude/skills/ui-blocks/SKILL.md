@@ -260,7 +260,16 @@ e2e/scheme.spec.ts check the switch in a real browser
 gallery's built CSS writes `#ffffff` as `#fff`, so a browser test reads a
 token from tokens.css as the colour drawn (`backgroundColor`), not as text.
 Grid: `SiteGrid` 10 columns, tablet ≥42rem, desktop ≥56rem measured on the
-page.
+page. A kind's smallest width (`BLOCK_SIZES`) is 3 columns on a desktop and
+7 on a phone for cards, text and media; a section that reads smaller says
+so with `grid: { minWidth: 9 }` in the registry (2 columns on a desktop, 5
+on a phone; social-card, site-image, text-block so far, ui#248), and an app
+passes `blockGridSize(type)` as `size` to `SiteGrid` and to `limitsFor`.
+Before adding `grid` to a section, look at it 5 phone columns wide (about
+10rem): whole words, a 44 px button. Beside a profile (3 columns at least)
+7 are left, so three small tiles, not four. `fitLayout` wraps a row whose
+blocks had to grow (ui#249); a "row" there is blocks saved at one `y` and
+one `h`, so the tall profile beside a row of tiles isn't part of it.
 
 Page background (`SiteTheme.background`, `src/system/background.ts`): a
 `glow` (corner, accent/band/link, strength ≤40) or any block background,

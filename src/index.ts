@@ -482,6 +482,7 @@ export {
   BLOCKS,
   BLOCK_GROUPS,
   BLOCK_PACKS,
+  blockGridSize,
   blockInfo,
   blocksInPack,
   isPaidPack,

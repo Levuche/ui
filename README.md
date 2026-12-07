@@ -1484,10 +1484,22 @@ import { SiteGrid, type PageLayouts } from '@levuche/ui';
   and largest width and height in rem. `limitsFor(kind, screen)` turns those
   into the `minW`, `maxW`, `minH` and `maxH` an editor takes, in columns and
   rows for that screen.
+- **Small tiles:** a section that still reads as a small tile says so in
+  the registry (`grid`, as `{ minWidth: 9 }`): a social card, a picture and
+  a text card go down to 2 of 10 columns on a desktop and 5 on a phone, so
+  four share a row on a computer and two on a phone. Pass it on as `size`:
+  `{ id, kind, size: blockGridSize(type) }` to `SiteGrid`, and
+  `limitsFor(kind, screen, blockGridSize(type))` in an editor, so both
+  agree. Beside a profile (3 columns at least) 7 columns are left: three
+  such tiles to a row.
 - **Saved layouts are checked:** `fitLayout` drops blocks that are gone, keeps
   each one inside the 10 columns and its size limits, moves a block down if it
-  would cover another, and adds new blocks at the bottom. `SiteGrid` runs it
-  on every layout it's given.
+  would cover another, and adds new blocks at the bottom. A block that had
+  to grow wider than it was saved keeps its row where there's room to its
+  right; where there isn't, it and the rest of its row wrap to a new row
+  from the row's left edge, so four saved in a row that fit only two to a
+  row come out as two rows of two. `SiteGrid` runs it on every layout it's
+  given.
 - **Heights in an editor:** on the page a row grows to fit what's in it, but
   a drag-and-drop editor's rows are fixed, so a tall block can look cut short
   there and seem to run into the one below. Measure each block in the editor

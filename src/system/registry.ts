@@ -1,4 +1,4 @@
-import type { BlockKind } from './grid';
+import type { BlockKind, BlockSize } from './grid';
 import { BLOCK_TONES } from './look';
 import { CALENDAR_VIEWS, EMBED_SERVICES } from './embeds';
 import {
@@ -147,6 +147,14 @@ export type BlockInfo = {
   /** The component's name in this package. */
   component: string;
   kind: BlockKind;
+  /**
+   * Its own smallest or largest size on the grid, in rem, where it differs
+   * from its kind's (BLOCK_SIZES): a section that still reads as a small
+   * tile says so here, so four can share a row on a computer and two on a
+   * phone (ui#248). An app passes it on as GridBlockSpec.size, through
+   * blockGridSize.
+   */
+  grid?: Partial<BlockSize>;
   group: BlockGroup;
   /** Needs the browser ('use client'): it has state or effects. */
   client: boolean;
@@ -2664,6 +2672,7 @@ export const BLOCKS = [
     id: 'site-image',
     component: 'SiteImage',
     kind: 'media',
+    grid: { minWidth: 9, minHeight: 7 },
     group: 'media',
     client: false,
     pack: 'core',
@@ -4136,6 +4145,7 @@ export const BLOCKS = [
     id: 'text-block',
     component: 'TextBlock',
     kind: 'text',
+    grid: { minWidth: 9 },
     group: 'text',
     client: false,
     pack: 'core',
@@ -6353,6 +6363,7 @@ export const BLOCKS = [
     id: 'social-card',
     component: 'SocialCard',
     kind: 'card',
+    grid: { minWidth: 9 },
     group: 'profile',
     client: false,
     pack: 'core',
@@ -6977,6 +6988,14 @@ export function blocksInPack(pack: BlockPack): BlockInfo[] {
 /** A block's entry by id, or undefined. */
 export function blockInfo(id: string): BlockInfo | undefined {
   return BLOCKS.find((block) => block.id === id);
+}
+
+/**
+ * A block's own sizes on the grid, for GridBlockSpec.size and
+ * SiteGridBlock.size. Undefined when it keeps its kind's.
+ */
+export function blockGridSize(id: string): Partial<BlockSize> | undefined {
+  return blockInfo(id)?.grid;
 }
 
 /**
