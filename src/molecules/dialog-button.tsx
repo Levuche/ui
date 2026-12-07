@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import {
   SiteButton,
   siteButtonClasses,
@@ -23,6 +23,9 @@ export const NO_MARKER = 'list-none [&::-webkit-details-marker]:hidden';
  * A pop-up needs a script. Until the page runs one, as on a live creator
  * page, the button is the summary of a `<details>`: a press opens
  * `children` right under it, in the page (ui#149).
+ *
+ * `open` starts it open, such as a form's pop-up on the page drawn after
+ * the form was sent, so the visitor sees how it went (ui#264).
  */
 export function DialogButton({
   label,
@@ -34,6 +37,7 @@ export function DialogButton({
   fullWidth = true,
   size = 'sm',
   onOpen,
+  open = false,
   children,
 }: {
   /** The words on the button. */
@@ -49,15 +53,21 @@ export function DialogButton({
   fullWidth?: boolean;
   size?: 'sm' | 'lg';
   onOpen?: () => void;
+  /** Starts open: the `<details>` with no script, the pop-up with one. */
+  open?: boolean;
   children: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const preview = usePreviewMode();
   const hydrated = useHydrated();
+  useEffect(() => {
+    const node = dialog.current;
+    if (open && hydrated && !preview && node && !node.open) node.showModal();
+  }, [open, hydrated, preview]);
   if (!hydrated) {
     return (
-      <details data-opens="in-place" className="flex flex-col">
+      <details data-opens="in-place" open={open} className="flex flex-col">
         <summary
           data-action={action}
           className={siteButtonClasses({

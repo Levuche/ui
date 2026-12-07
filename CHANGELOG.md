@@ -4,7 +4,128 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
-## Unreleased
+## 0.18.0 (2026-12-07)
+
+Pages of tiles: small, wide, tall and big tiles that line up on even rows,
+a map tile, picture link tiles at any size, a creator's own pictures on
+the social card, and pictures that fill their tile.
+
+### An app must change
+
+Nothing is required: a page draws as before until it uses the new
+settings. To offer pages of tiles an app should pass
+`blockGridSize(type, settings)` as each block's `size` to `SiteGrid` and
+to `limitsFor` in its arranging screen, and offer `rows="even"` as a page
+setting.
+
+### Added (even rows, ui#251, and a whole page of tiles, ui#255)
+
+- `SiteGrid` takes `rows`: `auto` (as before, the default) or `even`. Even
+  rows are a fixed share of the page's width, so a 2 by 3 tile on a
+  computer (5 by 3 on a phone or tablet) is a square, 4 by 3 a wide tile, 2
+  by 6 a tall one and 4 by 6 a big square. A row still grows when what's in
+  it needs more room. `GRID_ROWS` and `GridRows` are exported, and the grid
+  carries `data-rows="even"`. **An app offers it as a page setting** and
+  passes it on.
+- On even rows, the four pictures of a large (`2x2`) social card go two by
+  two and fill the room left under the name.
+- Story `Pages/Grid page/A page of tiles`: social cards, pictures, text
+  cards and link tiles of every size on one page, on a computer and a
+  phone, with even rows and without.
+
+### Changed (ui#251)
+
+- A wide (`2x1`) social card puts the creator's pictures beside the name
+  from 24rem wide (it was 28rem), so it fits a wide tile on a computer.
+
+### Added (small tiles on the grid, ui#248)
+
+- A section can say its own smallest size on the grid: `grid` on a
+  registry entry (`Partial<BlockSize>`, in rem), read with
+  `blockGridSize(id)`. `social-card`, `site-image` and `text-block` have
+  `minWidth: 9`, so they go down to 2 of 10 columns on a desktop and 5 on
+  a phone: four to a row on a computer, two on a phone.
+  `limitsFor(kind, screen, own?)` takes those sizes as its third argument,
+  and `GridBlockSpec` and `SiteGridBlock` take them as `size`.
+- A social card with under 11rem of room puts its mark over the name, so
+  the name and handle keep whole words in a small tile. Wider cards draw
+  as before.
+- Story `Pages/Grid page/Small tiles`.
+
+### Added (pictures that fill their tile, ui#250)
+
+- `SiteImage` takes `fill` (setting "Fill its tile", off by default): on a
+  grid, a picture beside a taller section grows to the row's height,
+  cropped from the middle, so the row ends level. Alone in its row, or off
+  a grid, it draws as before. Story `Pages/Grid page/Pictures that fill
+their tile`.
+
+### Added (picture link tiles at any size, ui#254)
+
+- `LogoTile` takes `shape` (setting "Shape": Square, Wide, Tall; square by
+  default). Wide is two squares side by side and tall is one over the
+  other, sized with the grid's gap so they line up with the square tiles
+  beside them. `LinkTile` takes the same `shape` for its `icon` variant;
+  `LINK_TILE_SHAPES` and `LinkTileShape` are exported.
+- A logo tile's registry `grid` is `{ maxWidth: 40, maxHeight: 40 }`, so it
+  can be wide, tall or a big square on the grid (it stopped at 18rem).
+  Pass `blockGridSize('logo-tile')` as the block's `size`.
+- Story `Pages/Grid page/Picture link tiles`.
+
+### Added (a map tile, ui#253)
+
+- `MapCard` takes `form` (setting "Show as": Card or Tile; card by
+  default) and, for a tile, `shape`. A tile is one link to directions: the
+  `image` fills it, or a map drawn in the page's colours where there's
+  none, with the place on a label, a pin and an arrow badge. It loads
+  nothing from a map site and works with no script. New word
+  `mapCard.directionsTo` ("Get directions to {place}") in six languages.
+  `MAP_CARD_FORMS` and `MapCardForm` are exported.
+- A registry entry can say sizes that hold only in one form: `gridWhen`
+  (`{ field, is, size }`). `blockGridSize(id, settings?)` takes the
+  section's settings and adds them; a map card is 7rem at least as a tile
+  and a whole card otherwise. **An app should pass the settings** wherever
+  it calls `blockGridSize`.
+- Stories `Blocks/Info/Map tile` and `Map tile with picture`.
+
+### Changed (ui#254)
+
+- A logo tile in a grid cell taller than its shape grows to fill the cell
+  (it left a gap under itself). Its root is a container (`@container`). A
+  logo is at most 10rem wide and a site icon 6rem, so a big tile doesn't
+  blow them up.
+
+### Added (a creator's own pictures on a social card, ui#252)
+
+- `SocialCard` takes `pictures` (setting "Your pictures", up to four, each
+  a picture, what it shows and an optional link): on a `2x1` card they sit
+  beside the name from 28rem wide, two by two, with the button under the
+  count; on a `2x2` card they sit under the name, where posts would. Posts
+  from the platform win over them, and a `1x1` card shows neither. New
+  word `socialCard.pictures` in six languages; new exports `SocialPicture`
+  and `SOCIAL_CARD_PICTURES`.
+
+### Fixed (holes and a zigzag in a saved arrangement, ui#249)
+
+- `fitLayout`: a block that had to grow wider than it was saved no longer
+  pushes its neighbour a row down at its old column. The neighbour moves
+  along the row where there's room, and where there isn't the rest of the
+  row wraps to a new row from the row's left edge.
+
+### An app must change (small tiles)
+
+- Nothing breaks. To let creators make small tiles, pass
+  `size: blockGridSize(type)` with each block given to `SiteGrid`, and use
+  `limitsFor(kind, screen, blockGridSize(type))` wherever an editor asks
+  for a section's limits (app#532).
+
+### Fixed (a newsletter tile once sent, ui#264)
+
+- A newsletter sign-up shown as a tile opens on its thanks (or its error)
+  once sent: `DialogButton` takes `open`, which starts the `<details>` open
+  on a page with no script and opens the pop-up with one. Before, the page
+  drawn after a send had the tile closed, with the thanks hidden inside it
+  (ui#264). Nothing for an app to change: give `status` as before.
 
 ## 0.17.0 (2026-12-07)
 

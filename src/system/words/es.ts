@@ -144,6 +144,7 @@ export const WORDS_ES: PageWords = {
     map: 'Mapa de {place}',
     directions: 'Cómo llegar',
     hours: 'Horario',
+    directionsTo: 'Cómo llegar a {place}',
   },
   lockedLink: {
     code: 'Código',
@@ -271,6 +272,7 @@ export const WORDS_ES: PageWords = {
     views: '{n} visualizaciones',
     verified: 'Verificado',
     posts: 'Publicaciones recientes',
+    pictures: 'Imágenes',
     post: 'Publicación {n}',
     on: '{name} en {platform}',
   },

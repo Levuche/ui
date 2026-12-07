@@ -482,6 +482,7 @@ export {
   BLOCKS,
   BLOCK_GROUPS,
   BLOCK_PACKS,
+  blockGridSize,
   blockInfo,
   blocksInPack,
   isPaidPack,
@@ -704,9 +705,11 @@ export {
 } from './molecules/item-head';
 export {
   LINK_TILE_LOOKS,
+  LINK_TILE_SHAPES,
   LINK_TILE_VARIANTS,
   LinkTile,
   type LinkTileLook,
+  type LinkTileShape,
   type LinkTileStyle,
   type LinkTileVariant,
 } from './molecules/link-tile';
@@ -999,7 +1002,12 @@ export {
 
 // Templates
 export { SitePage } from './templates/page';
-export { SiteGrid, type SiteGridBlock } from './templates/site-grid';
+export {
+  GRID_ROWS,
+  SiteGrid,
+  type GridRows,
+  type SiteGridBlock,
+} from './templates/site-grid';
 export {
   CONTACT_FORM_LABELS,
   ContactForm,
@@ -1044,6 +1052,7 @@ export {
   type PhoneProblem,
 } from './system/message';
 export {
+  MAP_CARD_FORMS,
   MAP_CARD_LABELS,
   MapCard,
   StatsRow,
@@ -1052,6 +1061,7 @@ export {
   mapEmbedUrl,
   mapFrameUrl,
   mapService,
+  type MapCardForm,
   type MapCardLabels,
   type MapStyle,
   type OpeningHours,
@@ -1248,10 +1258,12 @@ export {
 } from './system/image';
 export {
   SOCIAL_CARD_LABELS,
+  SOCIAL_CARD_PICTURES,
   SOCIAL_CARD_TILES,
   SocialCard,
   type SocialCardLabels,
   type SocialCardTile,
+  type SocialPicture,
   type SocialPost,
 } from './organisms/social';
 export {

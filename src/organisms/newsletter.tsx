@@ -114,6 +114,8 @@ export function NewsletterBand({
           variant="outline"
           icon={<EmailIcon size={18} />}
           action="newsletter_open"
+          // After a send, open on how it went (ui#264).
+          open={status === 'sent' || status === 'error'}
         >
           {about}
           <EmailForm

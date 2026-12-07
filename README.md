@@ -55,7 +55,7 @@ Install a released version straight from GitHub (no npm account or token
 needed):
 
 ```bash
-npm install github:Levuche/ui#v0.17.0
+npm install github:Levuche/ui#v0.18.0
 ```
 
 The package ships TypeScript source. In a Next.js app:
@@ -1484,10 +1484,52 @@ import { SiteGrid, type PageLayouts } from '@levuche/ui';
   and largest width and height in rem. `limitsFor(kind, screen)` turns those
   into the `minW`, `maxW`, `minH` and `maxH` an editor takes, in columns and
   rows for that screen.
+- **Small tiles:** a section that still reads as a small tile says so in
+  the registry (`grid`, as `{ minWidth: 9 }`): a social card, a picture and
+  a text card go down to 2 of 10 columns on a desktop and 5 on a phone, so
+  four share a row on a computer and two on a phone. Pass it on as `size`:
+  `{ id, kind, size: blockGridSize(type) }` to `SiteGrid`, and
+  `limitsFor(kind, screen, blockGridSize(type))` in an editor, so both
+  agree. Beside a profile (3 columns at least) 7 columns are left: three
+  such tiles to a row.
+- **Pictures that fill their tile:** `<SiteImage fill>` (the Picture
+  section's "Fill its tile") grows the picture to the height of its row
+  when a taller section shares it, cropped from the middle, so the row ends
+  level. Alone in its row it keeps its shape; a caption under it stays
+  under it.
+- **Picture link tiles at any size:** `<LogoTile shape>` (the Logo tile's
+  "Shape") is `square`, `wide` (two squares side by side) or `tall` (one
+  over the other); a bigger square is the same tile across more columns.
+  Wide and tall count the grid's gap, so a wide tile is exactly as tall as
+  the small square beside it and a tall one as two of them, and any of them
+  grows to fill a taller cell. With `look="preview"` the picture fills the
+  tile under its name and arrow badge. Its registry `grid` lets it be up to
+  40rem wide and tall (a square tile stopped at 18rem).
+- **Even rows, for a page of tiles:** `<SiteGrid rows="even">` makes a row
+  a fixed share of the page's width, so `w` by `h` is a tile's real shape.
+  Three rows are as tall as a small tile is wide (2 columns on a computer, 5
+  on a phone or tablet): 2 by 3 is a square, 4 by 3 a wide tile, 2 by 6 a
+  tall one, 4 by 6 a big square (5 and 10 columns on a phone). A row still
+  grows when what's in it needs more, so nothing is cut off. Without `rows`
+  a page draws as before. On even rows a large social card's four pictures
+  go two by two and share the room under the name. Story `Pages/Grid page/A
+page of tiles` is the whole thing: open it after any change to the grid
+  or a tile.
+- **A map tile:** `<MapCard form="tile">` (the Map section's "Show as:
+  Tile") is one link to directions: the creator's picture of the map or
+  the place fills it, or a map drawn in the page's colours, with the place
+  on a label, a pin and the arrow badge. It takes the same `shape`. Nothing
+  is asked of a map site. It is only that small as a tile, so read its size
+  with the section's settings: `blockGridSize('map-card', settings)`
+  (registry `gridWhen`).
 - **Saved layouts are checked:** `fitLayout` drops blocks that are gone, keeps
   each one inside the 10 columns and its size limits, moves a block down if it
-  would cover another, and adds new blocks at the bottom. `SiteGrid` runs it
-  on every layout it's given.
+  would cover another, and adds new blocks at the bottom. A block that had
+  to grow wider than it was saved keeps its row where there's room to its
+  right; where there isn't, it and the rest of its row wrap to a new row
+  from the row's left edge, so four saved in a row that fit only two to a
+  row come out as two rows of two. `SiteGrid` runs it on every layout it's
+  given.
 - **Heights in an editor:** on the page a row grows to fit what's in it, but
   a drag-and-drop editor's rows are fixed, so a tall block can look cut short
   there and seem to run into the one below. Measure each block in the editor

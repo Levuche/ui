@@ -1,4 +1,4 @@
-import type { BlockKind } from './grid';
+import type { BlockKind, BlockSize } from './grid';
 import { BLOCK_TONES } from './look';
 import { CALENDAR_VIEWS, EMBED_SERVICES } from './embeds';
 import {
@@ -147,6 +147,24 @@ export type BlockInfo = {
   /** The component's name in this package. */
   component: string;
   kind: BlockKind;
+  /**
+   * Its own smallest or largest size on the grid, in rem, where it differs
+   * from its kind's (BLOCK_SIZES): a section that still reads as a small
+   * tile says so here, so four can share a row on a computer and two on a
+   * phone (ui#248). An app passes it on as GridBlockSpec.size, through
+   * blockGridSize.
+   */
+  grid?: Partial<BlockSize>;
+  /**
+   * Sizes that go over `grid` while a setting has one of these values: a
+   * section with a small form (a map card as a tile) is only that small in
+   * that form. blockGridSize reads them when it's given the settings.
+   */
+  gridWhen?: readonly {
+    field: string;
+    is: readonly unknown[];
+    size: Partial<BlockSize>;
+  }[];
   group: BlockGroup;
   /** Needs the browser ('use client'): it has state or effects. */
   client: boolean;
@@ -895,7 +913,10 @@ export const BLOCKS = [
     group: 'links',
     client: false,
     pack: 'core',
-    summary: 'A square link with a big logo or picture and an arrow badge',
+    summary:
+      'A link tile with a big logo or picture and an arrow badge: square, wide or tall',
+    // Wide, tall and big square tiles: up to a whole row of a tablet.
+    grid: { maxWidth: 40, maxHeight: 40 },
     settings: [
       {
         name: 'href',
@@ -945,6 +966,20 @@ export const BLOCKS = [
         },
         help: 'Unset, the picture shows as a logo. Its preview picture fills the tile.',
         icon: 'eye',
+      },
+      {
+        name: 'shape',
+        label: 'Shape',
+        type: 'choice',
+        options: ['square', 'wide', 'tall'],
+        optionLabels: {
+          square: 'Square',
+          wide: 'Wide',
+          tall: 'Tall',
+        },
+        default: 'square',
+        panel: 'style',
+        help: 'Wide is two squares side by side, tall is one over the other. For a bigger square, give it more room in Arrange.',
       },
       {
         name: 'tileStyle',
@@ -2664,6 +2699,7 @@ export const BLOCKS = [
     id: 'site-image',
     component: 'SiteImage',
     kind: 'media',
+    grid: { minWidth: 9, minHeight: 7 },
     group: 'media',
     client: false,
     pack: 'core',
@@ -2709,6 +2745,14 @@ export const BLOCKS = [
         options: ['cover', 'contain'],
         optionLabels: { cover: 'Fill the shape', contain: 'Show it all' },
         default: 'cover',
+      },
+      {
+        name: 'fill',
+        label: 'Fill its tile',
+        type: 'toggle',
+        default: false,
+        panel: 'style',
+        help: 'Beside a taller section, the picture grows to the same height, cropped from the middle, so the row ends level. On its own it keeps its shape.',
       },
       ...LINK_BEHAVIOR_SETTINGS,
       ...CARD_ACTIONS_SETTINGS,
@@ -4136,6 +4180,7 @@ export const BLOCKS = [
     id: 'text-block',
     component: 'TextBlock',
     kind: 'text',
+    grid: { minWidth: 9 },
     group: 'text',
     client: false,
     pack: 'core',
@@ -4250,6 +4295,14 @@ export const BLOCKS = [
     client: false,
     pack: 'core',
     summary: 'A place with a map, hours and directions',
+    // As a tile it can be as small as a logo tile.
+    gridWhen: [
+      {
+        field: 'form',
+        is: ['tile'],
+        size: { minWidth: 7, minHeight: 7, half: true },
+      },
+    ],
     settings: [
       {
         name: 'place',
@@ -4312,7 +4365,30 @@ export const BLOCKS = [
         name: 'image',
         label: 'Picture of the place',
         type: 'picture',
-        help: 'Shown until the map loads.',
+        help: 'Shown until the map loads. On a tile it fills the tile: a picture of the map or of the place.',
+      },
+      {
+        name: 'form',
+        label: 'Show as',
+        type: 'choice',
+        options: ['card', 'tile'],
+        optionLabels: {
+          card: 'Card, with the address and hours',
+          tile: 'Tile, the place on a map picture',
+        },
+        default: 'card',
+        panel: 'style',
+        help: 'A tile is one link to directions, small enough to sit among other tiles. It shows your picture, or a drawn map.',
+      },
+      {
+        name: 'shape',
+        label: 'Shape',
+        type: 'choice',
+        options: ['square', 'wide', 'tall'],
+        optionLabels: { square: 'Square', wide: 'Wide', tall: 'Tall' },
+        default: 'square',
+        panel: 'style',
+        when: { field: 'form', is: ['tile'] },
       },
       {
         name: 'hours',
@@ -6353,6 +6429,7 @@ export const BLOCKS = [
     id: 'social-card',
     component: 'SocialCard',
     kind: 'card',
+    grid: { minWidth: 9 },
     group: 'profile',
     client: false,
     pack: 'core',
@@ -6453,10 +6530,34 @@ export const BLOCKS = [
         optionLabels: {
           '1x1': 'Small',
           '2x1': 'Wide',
-          '2x2': 'Large, with the latest posts',
+          '2x2': 'Large, with your pictures or the latest posts',
         },
         default: '1x1',
         icon: 'size',
+      },
+      {
+        name: 'pictures',
+        label: 'Your pictures',
+        type: 'list',
+        itemLabel: 'Picture',
+        max: 4,
+        when: { field: 'tile', is: ['2x1', '2x2'] },
+        help: 'Up to four of your own, shown on the wide and large sizes: beside your name on wide, under it on large.',
+        fields: [
+          { name: 'src', label: 'Picture', type: 'picture', required: true },
+          {
+            name: 'alt',
+            label: 'What it shows',
+            type: 'text',
+            maxLength: TEXT_LIMITS.short,
+          },
+          {
+            name: 'href',
+            label: 'Link',
+            type: 'link',
+            help: 'As the post it’s from. Left empty, the picture isn’t a link.',
+          },
+        ],
       },
       {
         name: 'buttonAction',
@@ -6977,6 +7078,30 @@ export function blocksInPack(pack: BlockPack): BlockInfo[] {
 /** A block's entry by id, or undefined. */
 export function blockInfo(id: string): BlockInfo | undefined {
   return BLOCKS.find((block) => block.id === id);
+}
+
+/**
+ * A block's own sizes on the grid, for GridBlockSpec.size and
+ * SiteGridBlock.size. Undefined when it keeps its kind's. Pass the
+ * section's settings too: some sections are smaller in one of their forms
+ * (`gridWhen`), and a setting left out counts as its default.
+ */
+export function blockGridSize(
+  id: string,
+  settings?: Readonly<Record<string, unknown>>
+): Partial<BlockSize> | undefined {
+  const block = blockInfo(id);
+  if (!block) return undefined;
+  let size = block.grid;
+  if (!settings) return size;
+  for (const rule of block.gridWhen ?? []) {
+    const field = block.settings.find((item) => item.name === rule.field);
+    const value =
+      settings[rule.field] ??
+      (field && 'default' in field ? field.default : undefined);
+    if (rule.is.includes(value)) size = { ...size, ...rule.size };
+  }
+  return size;
 }
 
 /**

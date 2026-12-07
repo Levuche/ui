@@ -144,6 +144,7 @@ export const WORDS_HI: PageWords = {
     map: '{place} का नक्शा',
     directions: 'रास्ता देखें',
     hours: 'खुलने का समय',
+    directionsTo: '{place} का रास्ता देखें',
   },
   lockedLink: {
     code: 'कोड',
@@ -269,6 +270,7 @@ export const WORDS_HI: PageWords = {
     views: '{n} व्यू',
     verified: 'वेरिफ़ाइड',
     posts: 'नई पोस्ट',
+    pictures: 'तस्वीरें',
     post: 'पोस्ट {n}',
     on: '{platform} पर {name}',
   },

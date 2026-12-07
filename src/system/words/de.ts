@@ -145,6 +145,7 @@ export const WORDS_DE: PageWords = {
     map: 'Karte von {place}',
     directions: 'Route planen',
     hours: 'Öffnungszeiten',
+    directionsTo: 'Route nach {place} planen',
   },
   lockedLink: {
     code: 'Code',
@@ -272,6 +273,7 @@ export const WORDS_DE: PageWords = {
     views: '{n} Aufrufe',
     verified: 'Verifiziert',
     posts: 'Neueste Beiträge',
+    pictures: 'Bilder',
     post: 'Beitrag {n}',
     on: '{name} auf {platform}',
   },

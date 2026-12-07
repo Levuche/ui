@@ -137,6 +137,105 @@ export const TwoByTwo: Story = {
   },
 };
 
+const swatch = (fill: string) =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="${fill}"/></svg>`
+  )}`;
+
+const OWN_PICTURES = [
+  {
+    src: swatch('#9a3412'),
+    alt: 'A cup of masala chai on a brass tray',
+    href: 'https://example.com/p/1',
+  },
+  { src: swatch('#1e3a8a'), alt: 'Spices laid out in a row' },
+  { src: swatch('#166534'), href: 'https://example.com/p/3' },
+  { src: swatch('#6b21a8'), alt: 'A clay lamp' },
+  // A fifth is left out, and one with no picture is passed over.
+  { src: swatch('#111827'), alt: 'One too many' },
+];
+
+/**
+ * A wide card with the creator's own pictures (ui#252): they sit beside the
+ * name from 28rem wide, two by two, and the button moves under the count.
+ */
+export const WideWithOwnPictures: Story = {
+  args: { tile: '2x1', pictures: [{ src: null }, ...OWN_PICTURES] },
+  globals: onScreen('desktop'),
+  play: async ({ canvas }) => {
+    const list = canvas.getByRole('list', { name: 'Pictures' });
+    const pictures = within(list).getAllByRole('listitem');
+    await expect(pictures).toHaveLength(4);
+    // Only the ones with a link are links; one with no words is named by
+    // where it goes.
+    const links = within(list).getAllByRole('link');
+    await expect(links).toHaveLength(2);
+    await expect(links[0]).toHaveAccessibleName(
+      'A cup of masala chai on a brass tray'
+    );
+    await expect(links[1]).toHaveAccessibleName('example.com');
+    await expect(
+      within(list).getByRole('img', { name: 'Spices laid out in a row' })
+    ).toBeVisible();
+    // Beside the name, and the button under the count.
+    const heading = canvas.getByRole('heading').getBoundingClientRect();
+    const box = list.getBoundingClientRect();
+    await expect(box.left).toBeGreaterThan(heading.right);
+    const button = canvas.getByRole('link', { name: /^Follow/ });
+    await expect(button.getBoundingClientRect().top).toBeGreaterThan(
+      canvas.getByText(/followers/).getBoundingClientRect().bottom - 1
+    );
+    await expect(button.getBoundingClientRect().right).toBeLessThan(box.left);
+    await expectTapSize(button, 'button');
+  },
+};
+
+/** The same on a phone: the pictures in one row under the button. */
+export const WideWithOwnPicturesOnAPhone: Story = {
+  ...WideWithOwnPictures,
+  globals: onScreen('phone'),
+  play: async ({ canvas }) => {
+    const list = canvas.getByRole('list', { name: 'Pictures' });
+    const button = canvas.getByRole('link', { name: /^Follow/ });
+    await expect(list.getBoundingClientRect().top).toBeGreaterThan(
+      button.getBoundingClientRect().bottom
+    );
+    const tops = within(list)
+      .getAllByRole('listitem')
+      .map((item) => Math.round(item.getBoundingClientRect().top));
+    await expect(new Set(tops).size).toBe(1);
+  },
+};
+
+/** A large card with no posts shows the creator's pictures under the name. */
+export const LargeWithOwnPictures: Story = {
+  args: { tile: '2x2', pictures: OWN_PICTURES, platform: 'tiktok' },
+  play: async ({ canvas }) => {
+    const list = canvas.getByRole('list', { name: 'Pictures' });
+    await expect(within(list).getAllByRole('listitem')).toHaveLength(4);
+    await expect(list.getBoundingClientRect().top).toBeGreaterThan(
+      canvas.getByRole('link', { name: /^Follow/ }).getBoundingClientRect().top
+    );
+  },
+};
+
+/** Posts from the platform win over the creator's pictures; a small card shows neither. */
+export const PostsOverOwnPictures: Story = {
+  args: { tile: '2x2', pictures: OWN_PICTURES, posts: { data: POSTS } },
+  render: (args) => (
+    <div className="flex flex-col gap-3">
+      <SocialCard {...args} />
+      <SocialCard {...args} posts={undefined} tile="1x1" headingAs="p" />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole('list', { name: 'Latest posts' })
+    ).toBeVisible();
+    await expect(canvas.queryByRole('list', { name: 'Pictures' })).toBeNull();
+  },
+};
+
 /** Three posts by default. */
 export const ThreePosts: Story = {
   args: { tile: '2x2', posts: { data: POSTS } },

@@ -89,3 +89,23 @@ test('a block’s links sit inside its own wrapper, so the app can number them',
     'https://blog.example/',
   ]);
 });
+
+test('even rows are a choice: a page that doesn’t make it draws as before (ui#251)', () => {
+  const draw = (rows?: 'auto' | 'even') =>
+    renderToStaticMarkup(createElement(SiteGrid, { blocks: BLOCKS, rows }));
+  const before = draw();
+  // The grid's classes as every page had them before even rows.
+  expect(before).toContain(
+    '<div data-site-grid="" class="-mb-4 grid auto-rows-auto grid-cols-10 gap-x-4">'
+  );
+  expect(before).not.toContain('data-rows');
+  expect(draw('auto')).toBe(before);
+  const even = draw('even');
+  expect(even).toContain('data-rows="even"');
+  expect(even).toContain('grid-auto-rows:minmax(');
+  expect(even).not.toContain('auto-rows-auto');
+  // Only the grid's own tag differs: every block is drawn the same.
+  const blocksOf = (html: string) =>
+    html.slice(html.indexOf('data-grid-block'));
+  expect(blocksOf(even)).toBe(blocksOf(before));
+});

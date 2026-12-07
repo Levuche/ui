@@ -260,7 +260,51 @@ e2e/scheme.spec.ts check the switch in a real browser
 gallery's built CSS writes `#ffffff` as `#fff`, so a browser test reads a
 token from tokens.css as the colour drawn (`backgroundColor`), not as text.
 Grid: `SiteGrid` 10 columns, tablet ≥42rem, desktop ≥56rem measured on the
-page.
+page. A kind's smallest width (`BLOCK_SIZES`) is 3 columns on a desktop and
+7 on a phone for cards, text and media; a section that reads smaller says
+so with `grid: { minWidth: 9 }` in the registry (2 columns on a desktop, 5
+on a phone; social-card, site-image, text-block so far, ui#248), and an app
+passes `blockGridSize(type)` as `size` to `SiteGrid` and to `limitsFor`.
+Before adding `grid` to a section, look at it 5 phone columns wide (about
+10rem): whole words, a 44 px button. Beside a profile (3 columns at least)
+7 are left, so three small tiles, not four. `fitLayout` wraps a row whose
+blocks had to grow (ui#249); a "row" there is blocks saved at one `y` and
+one `h`, so the tall profile beside a row of tiles isn't part of it.
+Filling a tile (ui#250): `SiteGrid` grows each block's root (`*:grow`),
+but what's inside keeps its own height. To make a picture fill, give it
+`flex-auto min-h-0` in a `flex flex-col` parent and keep its `aspect-*`
+class: the ratio is where it starts (so alone in a row it keeps its shape)
+and flex-grow takes the room a taller neighbour makes. `SiteImage fill`
+does this; in its over-caption grid the cell stretches by itself.
+Tile shapes (ui#254): grid rows are auto, so a tile's height is its own.
+To line a wide or tall tile up with square ones, count the gap (1rem,
+`GRID_GAP`) from the container's width, not an `aspect-*` ratio: wide is
+`min-h-[calc((100cqw-1rem)/2)]`, tall `min-h-[calc(200cqw+1rem)]`
+(`LogoTile shape`, whose root is the `@container`). A 2:1 ratio is half a
+gap too tall and the row no longer ends level. A registry `grid` can also
+lift a kind's `maxWidth`/`maxHeight` (logo-tile: 40rem).
+Even rows (ui#251): `SiteGrid rows="even"` sets
+`grid-auto-rows: minmax(U * (100cqw + 1rem) / 30, auto)`, U being a small
+tile's columns (2 on a computer, 5 below), so 3 rows less the block's 1rem
+bottom margin are exactly a small tile's width. It is `minmax(..., auto)`
+on purpose: a row grows before anything is cut. A block that should fill
+an even tile differently can read the grid with Tailwind's
+`in-data-[rows=even]:` (the social card's pictures do); write every such
+class out in full, Tailwind can't see a built string. Story `Pages/Grid
+page/A page of tiles` measures every shape: run it after touching the grid
+or any tile.
+A section that is only small in one form (ui#253, MapCard `form: 'tile'`)
+says so with `gridWhen` in the registry, not `grid`, or its full card could
+be squeezed to 2 columns; `blockGridSize(id, settings)` reads it. Don't
+name a prop `size`: every block already takes the look prop `size`, and
+TypeScript turns the clash into `never`. A compact form that is one link
+needs its own word for the link's name with the visible label inside it
+(`directionsTo`: "Get directions to {place}").
+SocialCard `pictures` (ui#252): the creator's own, up to four, on `2x1`
+(beside the name) and `2x2` (where posts go). Posts from the platform win.
+A list item's prop that isn't optional in the type (`src`) must be
+`required` in its setting, or settings-check fails with "the block needs
+it, so it's required".
 
 Page background (`SiteTheme.background`, `src/system/background.ts`): a
 `glow` (corner, accent/band/link, strength ≤40) or any block background,
@@ -731,7 +775,9 @@ PR; `storybook.levuche.com` follows `dev`.
   `group-has-[[data-css-switch]:checked]/motion:[animation-play-state:paused]`
   inside a `group/motion` wrapper holding both; `DialogButton` and
   LockedLink are a `<details>` whose `<summary>` is drawn as the button
-  (`NO_MARKER` hides the triangle); local time shows the place. Don't put
+  (`NO_MARKER` hides the triangle; give `open` when what it holds must
+  show on the page drawn after a send, as a newsletter tile's thanks,
+  ui#264); local time shows the place. Don't put
   a control inside a `hidden` wrapper: the checker skips only the hidden
   element itself, so leave the control out of the tree until hydrated. A
   form needs a string `action` from the app, and a locked code needs
