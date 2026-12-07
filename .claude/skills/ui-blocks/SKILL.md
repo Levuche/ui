@@ -714,6 +714,21 @@ PR; `storybook.levuche.com` follows `dev`.
   `react-dom/server`; it's in `optimizeDeps.include` in `vitest.config.ts`
   and `.storybook/vite.config.ts`, or the first story run reloads half-way
   and unrelated stories fail once.
+- Paid links (ui#156, 7 Dec 2026): `sponsored` is `false | true |
+'affiliate' | 'hidden'` (`PAID_LINK_OPTIONS`; `true` is "Ad" so saved
+  pages get the label). `SiteLink` appends `<PaidLinkLabel>` inside the
+  `<a>`, so a new block gets it by passing `sponsored` through; a block
+  that draws its own mark (top picks) passes `'hidden'`.
+  `e2e/paid-link.spec.ts` renders every block with the setting and fails
+  when a paid link has no label or two. The pill is an outline in
+  `currentColor` with no fill: tones remap `--site-surface-2` and
+  `--site-text-2` (accent sets both from `--site-on-accent`), so a filled
+  pill was white on white inside an action card's bar. Anything small
+  drawn inside a link or button on any tone should take `currentColor`.
+- A referral code is 3 to 32 characters (`REFERRAL_CODE` in sell.ts), the
+  same as kit's `isReferralCode`; ui has no kit dependency, so the test in
+  `e2e/sell.spec.ts` pins the numbers. Change both repos together. Promotion
+  and coupon codes keep their own 1 to 64 rule.
 - A form's question in capitals (`questionStyle: 'caps'`) is the creator's
   pick, so it's allowed beside the sentence-case rule for small labels.
 

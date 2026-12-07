@@ -82,14 +82,36 @@ export function isExternalHref(href: string) {
 }
 
 /** How a link behaves when it's followed. */
+/** How a link says it's paid for: see `LinkBehavior.sponsored`. */
+export type PaidLink = boolean | 'affiliate' | 'hidden';
+
+/** What the "Paid or affiliate link" setting can be, in the editor's order. */
+export const PAID_LINK_OPTIONS = [false, true, 'affiliate', 'hidden'] as const;
+
+/**
+ * The label a paid link shows visitors: `ad`, `affiliate`, or null for a
+ * link that isn't paid for or whose creator hides the label. Anything else
+ * that's set counts as paid and gets "Ad", so a link never loses its label
+ * to a value this doesn't know.
+ */
+export function paidLinkLabel(sponsored: unknown): 'ad' | 'affiliate' | null {
+  if (!sponsored || sponsored === 'hidden') return null;
+  return sponsored === 'affiliate' ? 'affiliate' : 'ad';
+}
+
 export type LinkBehavior = {
   /**
    * Open in a new tab. `auto` (the default) opens other sites in a new tab and
    * keeps the creator's own pages in this one.
    */
   newTab?: boolean | 'auto';
-  /** A paid or affiliate link: tells search engines with rel="sponsored". */
-  sponsored?: boolean;
+  /**
+   * A paid or affiliate link: tells search engines with rel="sponsored" and
+   * shows visitors a small label beside the link's words, as advertising
+   * rules ask. `true` labels it "Ad", `'affiliate'` "Affiliate"; `'hidden'`
+   * shows no label, for a creator who says so another way.
+   */
+  sponsored?: PaidLink;
   /** Ask search engines not to follow it. */
   nofollow?: boolean;
   /**
