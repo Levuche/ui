@@ -402,6 +402,13 @@ export const WORDS_HI: PageWords = {
     auckland: 'ऑकलैंड',
     utc: 'UTC',
   },
+  mediaKit: {
+    audience: 'दर्शक',
+    asOf: '{date} तक',
+    rates: 'दरें',
+    partners: 'इनके साथ काम किया',
+    contact: 'मेरे साथ काम करें',
+  },
   logoStrip: {
     pause: 'चलते लोगो रोकें',
     play: 'लोगो फिर से चलाएँ',

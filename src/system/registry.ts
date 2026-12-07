@@ -18,6 +18,11 @@ import {
   PROGRESS_VALUE_STYLES,
 } from './progress';
 import { CAPTION_STYLES, GALLERY_SPANS, VIDEO_RATIOS } from './gallery';
+import {
+  MEDIA_KIT_MAX_NUMBERS,
+  MEDIA_KIT_MAX_PARTNERS,
+  MEDIA_KIT_MAX_RATES,
+} from './media-kit';
 import { MIN_MOTION_SECONDS } from './motion';
 import { STATE_NAME_MAX } from './page-state';
 import { NAME_CASES, NAME_COLORS, NAME_WEIGHTS } from './name-style';
@@ -3774,6 +3779,152 @@ export const BLOCKS = [
       keyboard:
         'Tab reaches the save button; Enter downloads the contact card.',
       screenReader: 'A link that downloads, named by its words.',
+    },
+  },
+  {
+    id: 'media-kit',
+    component: 'MediaKit',
+    kind: 'card',
+    group: 'trust',
+    client: false,
+    pack: 'growth',
+    summary: 'For brand deals: audience numbers, rates, past partners',
+    settings: [
+      {
+        name: 'title',
+        label: 'Title',
+        type: 'text',
+        maxLength: TEXT_LIMITS.title,
+        help: 'As "Work with me".',
+      },
+      {
+        name: 'intro',
+        label: 'About you',
+        type: 'longText',
+        maxLength: TEXT_LIMITS.short,
+        help: 'A line or two on what you make and who follows you.',
+      },
+      {
+        name: 'numbers',
+        label: 'Audience numbers',
+        type: 'list',
+        itemLabel: 'Number',
+        max: MEDIA_KIT_MAX_NUMBERS,
+        fields: [
+          {
+            name: 'value',
+            label: 'Number',
+            type: 'text',
+            maxLength: TEXT_LIMITS.label,
+            required: true,
+            help: 'As you want it read: "120K", "4.8%".',
+          },
+          {
+            name: 'label',
+            label: 'What it counts',
+            type: 'text',
+            maxLength: TEXT_LIMITS.name,
+            required: true,
+            help: 'As "Instagram followers" or "Monthly views".',
+          },
+        ],
+      },
+      {
+        name: 'asOf',
+        label: 'Numbers as of',
+        type: 'text',
+        maxLength: TEXT_LIMITS.label,
+        help: 'When the numbers were true, as "November 2026". Brands trust dated numbers.',
+        when: { field: 'numbers', filled: true },
+      },
+      {
+        name: 'rates',
+        label: 'Rates',
+        type: 'list',
+        itemLabel: 'Rate',
+        max: MEDIA_KIT_MAX_RATES,
+        fields: [
+          {
+            name: 'name',
+            label: 'What it is',
+            type: 'text',
+            maxLength: TEXT_LIMITS.name,
+            required: true,
+            help: 'As "Instagram reel" or "Newsletter mention".',
+          },
+          {
+            name: 'price',
+            label: 'Price',
+            type: 'text',
+            maxLength: TEXT_LIMITS.label,
+            help: 'As you want it read: "$400", "From ₹20,000", "On request". Nothing is sold here.',
+          },
+          {
+            name: 'detail',
+            label: 'What’s included',
+            type: 'text',
+            maxLength: TEXT_LIMITS.short,
+          },
+        ],
+      },
+      {
+        name: 'partners',
+        label: 'Brands you worked with',
+        type: 'list',
+        itemLabel: 'Brand',
+        max: MEDIA_KIT_MAX_PARTNERS,
+        fields: [
+          { name: 'src', label: 'Logo', type: 'picture' },
+          {
+            name: 'alt',
+            label: 'Brand',
+            type: 'text',
+            maxLength: TEXT_LIMITS.name,
+            required: true,
+          },
+          { name: 'href', label: 'Link', type: 'link' },
+          ...LINK_BEHAVIOR_SETTINGS,
+        ],
+      },
+      {
+        name: 'href',
+        label: 'Contact link',
+        type: 'link',
+        main: true,
+        help: 'Where a brand reaches you: "mailto:you@example.com", a form or a booking page.',
+      },
+      {
+        name: 'buttonLabel',
+        label: 'Words on the button',
+        type: 'text',
+        maxLength: TEXT_LIMITS.label,
+        help: 'Left empty: "Work with me" in the page’s language.',
+        when: { field: 'href', filled: true },
+      },
+      {
+        name: 'buttonVariant',
+        label: 'Button style',
+        type: 'choice',
+        options: BUTTON_VARIANT_OPTIONS,
+        optionLabels: BUTTON_VARIANT_LABELS,
+        default: 'solid',
+        when: { field: 'href', filled: true },
+      },
+      ...LINK_BEHAVIOR_SETTINGS,
+      {
+        name: 'labels',
+        label: 'Words',
+        type: 'words',
+        from: 'MEDIA_KIT_LABELS',
+      },
+    ],
+    appOnly: ['headingAs'],
+    privacy: LOADS_NOTHING,
+    accessibility: {
+      keyboard:
+        'Tab reaches each partner’s link and the contact button; nothing else is pressed.',
+      screenReader:
+        'A heading, then each part under its own heading: the numbers as a list of terms, each read with what it counts, the rates as a list, each partner by its name.',
     },
   },
   {

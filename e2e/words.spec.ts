@@ -104,6 +104,7 @@ test('each block’s English labels are the English word set', () => {
     ['eventCard', ui.EVENT_CARD_LABELS],
     ['localTime', ui.LOCAL_TIME_LABELS],
     ['logoStrip', ui.LOGO_STRIP_LABELS],
+    ['mediaKit', ui.MEDIA_KIT_LABELS],
     ['reviewSummary', ui.REVIEW_SUMMARY_LABELS],
     ['nowPlaying', ui.NOW_PLAYING_LABELS],
     ['packCheckout', ui.PACK_CHECKOUT_LABELS],
