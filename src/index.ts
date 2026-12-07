@@ -395,9 +395,12 @@ export {
   isSafeHref,
   isSafeMediaSrc,
   linkAttrs,
+  PAID_LINK_OPTIONS,
+  paidLinkLabel,
   safeHref,
   sameSitePath,
   type LinkBehavior,
+  type PaidLink,
 } from './system/href';
 export { useControllableState, type FormStatus } from './system/state';
 export { SERVER_LOCALE, useHydrated, useVisitorLocale } from './system/locale';
@@ -674,7 +677,7 @@ export {
   type SiteButtonSize,
   type SiteButtonVariant,
 } from './atoms/button';
-export { SiteLink } from './atoms/link';
+export { PaidLinkLabel, SiteLink } from './atoms/link';
 export {
   Badge,
   Eyebrow,
@@ -838,6 +841,7 @@ export {
   cleanSellRef,
   CREATOR_SELLS,
   readSell,
+  REFERRAL_CODE,
   referralHref,
   SELL_LABELS,
   sellJson,

@@ -436,6 +436,11 @@ export const WORDS_EN = {
   linkMarker: {
     otherSite: '(another site)',
   },
+  /** The label a paid or affiliate link shows (SiteLink `sponsored`). */
+  paidLink: {
+    ad: 'Ad',
+    affiliate: 'Affiliate',
+  },
   props: {
     /** TextStrip `label`. */
     highlights: 'Highlights',

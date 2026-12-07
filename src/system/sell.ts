@@ -92,6 +92,13 @@ export const SELL_LABELS: SellLabels = WORDS_EN.sell;
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const CODE = /^[A-Za-z0-9_-]{1,64}$/;
+/**
+ * An affiliate code as BuildBase makes them: 3 to 32 letters, digits, - or
+ * _. The same rule as `isReferralCode` in @levuche/kit (`src/referral.ts`),
+ * which reads the code on the page the link leads to: a code kit would
+ * refuse must never be put on a link. Change both together.
+ */
+export const REFERRAL_CODE = /^[A-Za-z0-9_-]{3,32}$/;
 const INTERVAL =
   /^(daily|weekly|monthly|quarterly|half_yearly|yearly|(day|week|month|year)_[1-9][0-9]{0,2})$/;
 
@@ -206,9 +213,11 @@ export function readSell(
 /**
  * A link with an affiliate's referral code as `?ref=`, the way BuildBase
  * links carry it. Other query parts and the #anchor stay as they were.
+ * A code that isn't 3 to 32 letters, digits, - or _ (`REFERRAL_CODE`)
+ * leaves the link as it was.
  */
 export function referralHref(href: string, code: string | null | undefined) {
-  const ref = code ? text(code, CODE) : undefined;
+  const ref = code ? text(code, REFERRAL_CODE) : undefined;
   if (!ref) return href;
   // Only the first # starts the anchor; the rest of it is kept whole.
   const at = href.indexOf('#');
