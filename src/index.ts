@@ -1047,6 +1047,7 @@ export {
   type PhoneProblem,
 } from './system/message';
 export {
+  MAP_CARD_FORMS,
   MAP_CARD_LABELS,
   MapCard,
   StatsRow,
@@ -1055,6 +1056,7 @@ export {
   mapEmbedUrl,
   mapFrameUrl,
   mapService,
+  type MapCardForm,
   type MapCardLabels,
   type MapStyle,
   type OpeningHours,

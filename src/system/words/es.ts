@@ -144,6 +144,7 @@ export const WORDS_ES: PageWords = {
     map: 'Mapa de {place}',
     directions: 'Cómo llegar',
     hours: 'Horario',
+    directionsTo: 'Cómo llegar a {place}',
   },
   lockedLink: {
     code: 'Código',

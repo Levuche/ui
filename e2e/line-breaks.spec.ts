@@ -150,6 +150,8 @@ const SHOWN_WHEN: Record<string, Props> = {
   'locked-link.message': { mode: 'warning' },
   // The bubble, not the text box a visitor can change.
   'message-card.message': { editable: false },
+  // A map tile shows only the place; the address is on the card.
+  'map-card.address': { form: 'card' },
 };
 
 const LINES = 'First line here\nSecond line here';

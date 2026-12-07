@@ -6,6 +6,12 @@ import { SiteLink } from '../atoms/link';
 import { Thumb } from '../atoms/thumb';
 import { CountUp, type NumberStyle } from '../molecules/count-up';
 import { ItemHead, subHeading, type HeadingTag } from '../molecules/item-head';
+import {
+  ArrowBadge,
+  LINK_TILE_SHAPES,
+  TILE_SHAPES,
+  type LinkTileShape,
+} from '../molecules/link-tile';
 import { PlayFrame } from '../molecules/play-frame';
 import { cn } from '../system/cn';
 import { editPath, editable } from '../system/edit';
@@ -204,7 +210,17 @@ export type MapCardLabels = {
   map: string;
   directions: string;
   hours: string;
+  /** The name of a map tile's link. {place} is filled in. */
+  directionsTo: string;
 };
+
+/**
+ * How a map card is drawn: the whole card, or a tile for a grid of tiles
+ * (the map picture fills it, the place is a label over it and the whole
+ * tile is the directions link).
+ */
+export const MAP_CARD_FORMS = ['card', 'tile'] as const;
+export type MapCardForm = (typeof MAP_CARD_FORMS)[number];
 
 export const MAP_CARD_LABELS: MapCardLabels = WORDS_EN.mapCard;
 
@@ -268,9 +284,52 @@ export function directionsUrl(place: {
 }
 
 /**
+ * A few streets, a park and a river in the page's own colours, for a map
+ * tile with no picture: it reads as a map and asks no map site for anything.
+ */
+function MapDrawing() {
+  return (
+    <svg
+      aria-hidden
+      data-map-drawing=""
+      viewBox="0 0 200 200"
+      preserveAspectRatio="xMidYMid slice"
+      className="bg-site-surface-2 text-site-border absolute inset-0 size-full"
+    >
+      <path
+        d="M-10 150 C40 120 70 175 120 150 S190 120 210 140 V210 H-10Z"
+        fill="var(--site-accent)"
+        fillOpacity="0.18"
+      />
+      <rect
+        x="118"
+        y="18"
+        width="58"
+        height="46"
+        rx="8"
+        fill="var(--site-accent)"
+        fillOpacity="0.1"
+      />
+      <g stroke="currentColor" strokeLinecap="round" fill="none">
+        <path d="M-10 84 H210 M70 -10 V210" strokeWidth="9" />
+        <path
+          d="M-10 34 H110 M-10 122 L210 104 M26 -10 V130 M112 -10 V118 M150 70 V210 M184 -10 L172 210"
+          strokeWidth="4"
+        />
+      </g>
+    </svg>
+  );
+}
+
+/**
  * A shop, studio or venue: its name, address, opening hours and a directions
  * button. The map is a picture and a button until the visitor taps it, so the
  * page stays fast and the map site sets no cookies before then.
+ *
+ * `form` tile draws it as a tile for a grid: `image` (a picture of the map
+ * or the place) fills it, or a drawn map where there's none; the place is a
+ * label over it, and the whole tile is the directions link. Nothing is
+ * asked of a map site. `shape` is the tile's shape, as a logo tile's.
  */
 export function MapCard({
   place,
@@ -283,6 +342,8 @@ export function MapCard({
   showMap = true,
   mapStyle = 'standard',
   mapCaption,
+  form = 'card',
+  shape = 'square',
   labels,
   consent,
   consentLabels,
@@ -306,6 +367,10 @@ export function MapCard({
   mapStyle?: MapStyle;
   /** A short line laid over the map's corner, such as "Upstairs, blue door". */
   mapCaption?: ReactNode;
+  /** The whole card, or a tile for a grid (see above). */
+  form?: MapCardForm;
+  /** A tile's shape: square, wide or tall. Tiles only. */
+  shape?: LinkTileShape;
   labels?: Partial<MapCardLabels>;
   /**
    * Whether the visitor agreed to the map's site (OpenStreetMap, or Google
@@ -330,6 +395,57 @@ export function MapCard({
       lng,
       address: typeof address === 'string' ? address : place,
     });
+  if (form === 'tile') {
+    const starts = LINK_TILE_SHAPES.includes(shape) ? shape : 'square';
+    return (
+      <Block
+        name="map-card"
+        defaults={{ tone: 'plain' }}
+        {...root}
+        data-form="tile"
+        // The wide and tall shapes read this width.
+        className={cn('@container', root.className)}
+      >
+        <SiteLink
+          {...editable('directionsHref', 'link')}
+          href={directions}
+          newTab
+          action="directions"
+          aria-label={fill(words.directionsTo, place)}
+          data-lift=""
+          data-shape={starts}
+          className={cn(
+            'rounded-block text-site-text relative flex flex-auto flex-col items-start justify-end overflow-hidden p-3 font-semibold no-underline hover:opacity-90',
+            TILE_SHAPES[starts]
+          )}
+        >
+          {image ? (
+            <Thumb
+              src={image}
+              marks={editable('image', 'picture')}
+              sizes="(min-width: 768px) 288px, 50vw"
+              className="absolute inset-0 size-full rounded-none"
+            />
+          ) : (
+            <MapDrawing />
+          )}
+          <span
+            aria-hidden
+            className="bg-site-accent text-site-on-accent border-site-surface absolute start-1/2 top-1/2 flex size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 shadow-md rtl:translate-x-1/2"
+          >
+            <MapPinIcon size={18} />
+          </span>
+          <span
+            {...editable('place')}
+            className="bg-site-surface text-site-text relative z-10 max-w-full truncate rounded-full px-2.5 py-1 text-sm"
+          >
+            {place}
+          </span>
+          <ArrowBadge />
+        </SiteLink>
+      </Block>
+    );
+  }
   return (
     <Block name="map-card" {...root}>
       {showMap && hasPin ? (
