@@ -511,7 +511,13 @@ time as an argument, never the clock, so it can be tested anywhere.
 
 Behaviour is set the same way. Links take `newTab` (`auto` opens other
 sites in a new tab), `sponsored` and `nofollow`, and an unsafe address
-(`javascript:` and the like) shows its words without a link. A link list,
+(`javascript:` and the like) shows its words without a link. A paid or
+affiliate link (`sponsored`) is sent with `rel="sponsored"` and shows
+visitors a small label after its words, as advertising rules ask: `true`
+shows "Ad", `'affiliate'` shows "Affiliate", both in the page's language
+(the `paidLink` words), and `'hidden'` shows none, for a creator who
+already says so beside the link. `SiteLink` draws it, so every section
+that takes the setting shows it; `paidLinkLabel(sponsored)` says which. A link list,
 link card or featured link takes `marker` for its far end: a round arrow,
 ↗ for another site (read out as "(another site)"), `auto` for one or the
 other by the address, or `none`. Icon tiles take their own colour
@@ -997,6 +1003,9 @@ page says what it sells: no `data-sell`, no item ids.
   the price on the server: a visitor can change a page.
 - Affiliates: BuildBase keeps the visitor's referral token itself.
   `referralHref(href, code)` puts a creator's own code on a link as `?ref=`.
+  A code is 3 to 32 letters, digits, `-` or `_` (`REFERRAL_CODE`), the same
+  rule `@levuche/kit` checks it with where the link lands; any other code
+  leaves the link as it was.
 - `BookingEmbed` stays for booking pages outside BuildBase; `SlotPicker`
   is the BuildBase way.
 - A product sold on another site: give `FeaturedPack` (or `PackRow`) an

@@ -6,6 +6,33 @@ change when it moves to that version.
 
 ## Unreleased
 
+### Added
+
+- A paid or affiliate link shows visitors a label (ui#156). "Paid or
+  affiliate link" (`sponsored`) is now a choice: No, Yes labelled "Ad"
+  (`true`, so links already saved get the label), Yes labelled "Affiliate"
+  (`'affiliate'`) and Yes with no label (`'hidden'`, for a creator who says
+  so beside the link). `SiteLink` draws the label after the link's words,
+  as an outlined pill in the link's own colour, in the page's language
+  (new `paidLink` words in all six), and adds its word to a link named by
+  `aria-label`. Every kind still sends `rel="sponsored"`. New exports:
+  `PaidLinkLabel`, `paidLinkLabel`, `PAID_LINK_OPTIONS`, `PaidLink`. Top
+  picks keep their own Affiliate mark and add no second one.
+
+### Fixed
+
+- A referral code goes on a link only when it is 3 to 32 letters, digits,
+  `-` or `_` (`REFERRAL_CODE`), the rule `@levuche/kit` reads it with
+  (ui#152). `referralHref` took 1 to 64, so a short or long code was put on
+  the link and then dropped on the next page without a word.
+
+### An app must change
+
+- `sponsored` is a choice, not a toggle: draw it from the registry as any
+  choice (`false`, `true`, `'affiliate'`, `'hidden'`). Saved `true` and
+  `false` still fit. A page with paid links shows "Ad" beside each after
+  the app moves to this version; say so in the release note to creators.
+
 ## 0.16.0 (2026-12-07)
 
 Everything the Gui Paulino rebuild needed, each a shared setting that

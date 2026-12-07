@@ -423,6 +423,10 @@ export const WORDS_HI: PageWords = {
   linkMarker: {
     otherSite: '(दूसरी साइट)',
   },
+  paidLink: {
+    ad: 'विज्ञापन',
+    affiliate: 'एफ़िलिएट',
+  },
   props: {
     highlights: 'मुख्य बातें',
     qrFor: '{address} के लिए QR कोड',

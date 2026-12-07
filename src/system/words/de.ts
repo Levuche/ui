@@ -426,6 +426,10 @@ export const WORDS_DE: PageWords = {
   linkMarker: {
     otherSite: '(andere Website)',
   },
+  paidLink: {
+    ad: 'Anzeige',
+    affiliate: 'Affiliate',
+  },
   props: {
     highlights: 'Highlights',
     qrFor: 'QR-Code für {address}',

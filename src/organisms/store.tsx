@@ -232,7 +232,8 @@ export function TopPicks({
               {...editable(editPath('picks', n, 'href'), 'link')}
               href={pick.href}
               newTab={newTab}
-              sponsored={pick.affiliate}
+              // The card draws its own Affiliate mark, so the link adds none.
+              sponsored={pick.affiliate ? 'hidden' : false}
               action="pick_click"
               className="bg-site-surface-2 rounded-block-inner flex items-center gap-3 p-2 no-underline transition-opacity hover:opacity-90 motion-reduce:transition-none"
             >
