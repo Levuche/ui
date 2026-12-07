@@ -6,6 +6,28 @@ change when it moves to that version.
 
 ## Unreleased
 
+### Added (pages with no script, ui#149)
+
+- A registry entry can say it needs a script: `needsScript` holds the
+  reason, on the 17 sections that do nothing useful on a live page today
+  (slot picker, pack checkout, lead magnet, tip jar, newsletter band,
+  carousel, tile gallery, video tile, before and after, logo strip, text
+  strip, contact form, locked link, pricing table, audio player, podcast
+  episodes, local time). `noScriptProblems(html)` lists what in a drawn
+  block a visitor could press that would do nothing, and
+  `e2e/no-script.spec.ts` holds every block to it.
+- A countdown with no clock yet, and so on a page with no script, shows
+  the date and time it ends (`countdownDate`) in the page's language, not
+  dashes.
+- A discount code's Copy button is `hidden` until the page runs a script,
+  and one tap selects the whole code to copy by hand.
+
+### An app must change (no script)
+
+- Keep a section whose registry entry has `needsScript` off live pages
+  (the packs screen can show its reason). `CopyButton` is hidden in server
+  HTML and shows once hydrated, as in the editor's preview.
+
 ### Added
 
 - A paid or affiliate link shows visitors a label (ui#156). "Paid or

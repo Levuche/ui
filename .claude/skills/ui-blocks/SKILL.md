@@ -695,6 +695,25 @@ PR; `storybook.levuche.com` follows `dev`.
   can't be checked against; a section's own `highlightColor` is written on
   its element and wins there. Its check is body-text contrast
   (`highlightColorIssue`), because marks can sit in a paragraph.
+- No script (ui#149, 7 Dec 2026): a live page is only a block's static
+  HTML. `e2e/no-script.spec.ts` draws every block with
+  `renderToStaticMarkup` and runs `noScriptProblems` (`system/no-script.ts`,
+  the same check as the app's `src/test/no-script.ts`; keep both in step).
+  A block with a dead control needs `needsScript: '<what stays dead>'` in
+  its registry entry, and the test also fails when a flagged block has
+  nothing dead left, so the flag comes off when it's fixed. The list of
+  flagged ids is pinned in the spec: adding one is a decision. Ways out
+  that worked: show the fact instead of the live value (countdown draws
+  its end date until the first tick, `countdownDate`); keep a script-only
+  button `hidden` until `useHydrated()` (CopyButton; Tailwind's preflight
+  makes `[hidden]` win over `inline-flex`), and the checker skips hidden
+  elements and closed sale words (`data-sell-state` off a link). `client`
+  doesn't mean "needs a script" and server blocks can need one (a `<form>`
+  or `<button>` in a Server Component is still dead).
+- A story that draws to a string (`Pages/With no script`) imports
+  `react-dom/server`; it's in `optimizeDeps.include` in `vitest.config.ts`
+  and `.storybook/vite.config.ts`, or the first story run reloads half-way
+  and unrelated stories fail once.
 - Paid links (ui#156, 7 Dec 2026): `sponsored` is `false | true |
 'affiliate' | 'hidden'` (`PAID_LINK_OPTIONS`; `true` is "Ad" so saved
   pages get the label). `SiteLink` appends `<PaidLinkLabel>` inside the
