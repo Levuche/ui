@@ -6,6 +6,12 @@ change when it moves to that version.
 
 ## Unreleased
 
+## 0.17.0 (2026-12-07)
+
+Sections that work on a live page with no script, a media kit section for
+brand deals, parsers for the links feed and developer sections load from,
+and a label on paid and affiliate links.
+
 ### Added (links a section loads data from, ui#147)
 
 - Parsers for the links feed and developer sections load from, in
@@ -122,6 +128,13 @@ value)` in the editor and at publish, and fetch by the id it answers
   `aria-label`. Every kind still sends `rel="sponsored"`. New exports:
   `PaidLinkLabel`, `paidLinkLabel`, `PAID_LINK_OPTIONS`, `PaidLink`. Top
   picks keep their own Affiliate mark and add no second one.
+
+### Changed
+
+- `SiteGrid`'s wrapper around each block keeps the block's id in
+  `data-grid-block`, now as a tested contract (ui#233): the app's Worker
+  reads it to count link presses per section. Nothing changes on the
+  page.
 
 ### Fixed
 
