@@ -59,14 +59,14 @@ export function LogoMarquee({
   }, [count]);
 
   return (
-    <div className="flex w-full items-center gap-2">
+    <div className="group/motion flex w-full items-center gap-2">
       <div
         ref={view}
         className="group mask-fade-x min-w-0 flex-1 overflow-hidden motion-reduce:[mask-image:none]"
       >
         <ul
           ref={list}
-          className="m-0 flex w-max list-none gap-10 p-0 pe-10 group-focus-within:[animation-play-state:paused] group-hover:[animation-play-state:paused] motion-safe:animate-[levuche-marquee_var(--marquee)_linear_infinite] motion-reduce:w-full motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:gap-y-4 motion-reduce:pe-0 rtl:[--marquee-to:50%]"
+          className="m-0 flex w-max list-none gap-10 p-0 pe-10 group-focus-within:[animation-play-state:paused] group-hover:[animation-play-state:paused] group-has-[[data-css-switch]:checked]/motion:[animation-play-state:paused] motion-safe:animate-[levuche-marquee_var(--marquee)_linear_infinite] motion-reduce:w-full motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:gap-y-4 motion-reduce:pe-0 rtl:[--marquee-to:50%]"
           style={{
             // The same speed per logo, however many times they repeat.
             ['--marquee' as string]: `${seconds * repeats}s`,

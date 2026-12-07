@@ -203,7 +203,8 @@ export function LocalTime({
     showDate && at !== null ? formatLocalDate(at, zone, shownLocale) : null;
   const under: { text: string; marks?: EditMarks }[] = [];
   if (date) under.push({ text: date });
-  if (showCity && place) {
+  // Already in the clock's place while there is no clock.
+  if (showCity && place && !(at === null && !hydrated)) {
     under.push({
       text: place,
       marks: cityName?.trim()
@@ -237,9 +238,23 @@ export function LocalTime({
         )}
       >
         {at === null ? (
-          <span aria-hidden className="text-site-text-2">
-            --:--
-          </span>
+          // No clock yet, and none ever on a page with no script: the
+          // place, never dashes (ui#149).
+          hydrated || !place ? (
+            <span aria-hidden className="text-site-text-2">
+              --:--
+            </span>
+          ) : (
+            <span
+              data-no-clock=""
+              className={cn(
+                'block leading-tight tracking-normal',
+                large ? 'text-3xl' : 'text-2xl'
+              )}
+            >
+              {place}
+            </span>
+          )
         ) : (
           <time dateTime={zoneDateTime(at, zone)}>
             {localTimeParts(at, zone, shownLocale, clock).map((part, i) =>
