@@ -26,6 +26,18 @@ and say so in the PR under What changes. This repo's skills live in
 `Levuche/design`: change it there, in a PR into `main`, and link that PR
 from this one (see `levuche-skills`).
 
+## A new section isn't done at the component
+
+Before adding or changing a section, a component or a setting, read the
+shared skill `levuche-new-section` and do every step it lists for this
+repo: words in six languages, registry entry, export, gallery, a story
+with a play test, tests, the no-script result, README, CHANGELOG and the
+`ui-blocks` skill. Then say in the pull request which steps in the app and
+on levuche.com are left (editor list, help guide, agent catalog, component
+doc, share picture), with an issue for each. Nobody should have to ask.
+Work for a module that isn't built yet (selling) stays pending: don't
+build ahead of it.
+
 ## This repo's own skills
 
 | Skill       | Use it for                                                                                   |
@@ -34,6 +46,7 @@ from this one (see `levuche-skills`).
 
 Shared skills (in `Levuche/design`, used by every repo): `levuche-skills`, `levuche-map`,
 `levuche-brand`, `levuche-design-system`, `levuche-release`,
+`levuche-new-section`,
 `levuche-live-check`, `levuche-sign-in-billing`, `buildbase`, `cloudflare`,
 `github`, `stripe-checkout`, `google-analytics`, `nextjs`, `testing`.
 
