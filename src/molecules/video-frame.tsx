@@ -15,6 +15,7 @@ import { TileCaption, UNDER_CAPTION } from './tile-caption';
 import { WORDS_EN } from '../system/words/en';
 import { usePageWords } from '../system/page-words';
 import { usePreviewMode } from '../system/preview-mode';
+import { useHydrated } from '../system/locale';
 import { mediaWaits } from './media-notice';
 import { filled } from '../system/filled';
 
@@ -77,6 +78,10 @@ type Mode = 'still' | 'loop' | 'watch';
  * cover and the play button. Sound never starts without a press. With
  * `consent={false}` a video on another site neither downloads nor loops
  * until it's pressed.
+ *
+ * On a page that runs no script (a live creator page) the play button could
+ * do nothing, so until the page runs one the video shows the browser's own
+ * controls and the button stays hidden (ui#149). Nothing loops there.
  */
 export function VideoFrame({
   src,
@@ -125,6 +130,7 @@ export function VideoFrame({
 }) {
   const words = usePageWords('video', labels);
   const preview = usePreviewMode();
+  const hydrated = useHydrated();
   const video = useRef<HTMLVideoElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<Mode>('still');
@@ -243,10 +249,10 @@ export function VideoFrame({
           preload={cover || waits ? 'none' : 'metadata'}
           loop={loop}
           playsInline
-          controls={mode === 'watch'}
+          controls={mode === 'watch' || !hydrated}
           crossOrigin={captionFiles.length ? 'anonymous' : undefined}
           aria-label={title}
-          tabIndex={mode === 'watch' ? 0 : -1}
+          tabIndex={mode === 'watch' || !hydrated ? 0 : -1}
           onEnded={() => {
             if (!loop) {
               watching.current = false;
@@ -273,6 +279,7 @@ export function VideoFrame({
         {mode === 'still' ? (
           <button
             type="button"
+            hidden={!hydrated}
             data-action="video_play"
             aria-label={fill(words.play)}
             onClick={watch}

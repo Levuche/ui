@@ -30,8 +30,11 @@ function liveHtml(block: BlockInfo) {
     ...appProps(block),
     ...withBuyLinks(block, sampleProps(block.settings, block.id)),
   };
-  // A form section posts to its own page, as the app sets it up (C7).
-  if (block.id === 'form-section') props.action = '?form=b1';
+  // A form posts to its own page, as the app sets it up (C7), and a locked
+  // link posts its code there.
+  if (['form-section', 'contact-form', 'newsletter-band'].includes(block.id))
+    props.action = '?form=b1';
+  if (block.id === 'locked-link') props.unlockAction = '?unlock=b1';
   // No frozen clock: a live page gives none.
   delete props.now;
   return renderToStaticMarkup(createElement(BLOCK_COMPONENT(block), props));
@@ -78,11 +81,9 @@ test('a block with nothing dead on a live page isn’t marked as needing a scrip
   const fixed: string[] = [];
   for (const block of BLOCKS) {
     const problems = [...new Set(noScriptProblems(liveHtml(block)))];
-    // The clock blocks hold no dead control; they show no time instead.
-    const dashes = block.id === 'local-time';
     if (block.needsScript) {
       expect(block.needsScript.trim().length, block.id).toBeGreaterThan(10);
-      if (!problems.length && !dashes) fixed.push(block.id);
+      if (!problems.length) fixed.push(block.id);
     } else if (problems.length) {
       unmarked.push(`${block.id}: ${problems.join('; ')}`);
     }
@@ -105,23 +106,12 @@ test('the blocks that need a script are the ones we know of', () => {
       .map((block) => block.id)
       .sort()
   ).toEqual([
-    'audio-player',
-    'before-after',
-    'contact-form',
-    'image-carousel',
+    // All five sell, and wait for selling (ui#188, #191 to #194, #199).
     'lead-magnet',
-    'local-time',
-    'locked-link',
-    'logo-strip',
-    'newsletter-band',
     'pack-checkout',
-    'podcast-episodes',
     'pricing-table',
     'slot-picker',
-    'text-strip',
-    'tile-gallery',
     'tip-jar',
-    'video-tile',
   ]);
 });
 
@@ -181,4 +171,220 @@ test('a discount code with no script is the code to select, with no dead button'
   expect(html).toMatch(/<code[^>]*select-all[^>]*>REELS10<\/code>/);
   // The Copy button is in the HTML but hidden until the page runs.
   expect(html).toMatch(/<button[^>]* hidden=""/);
+});
+
+/* Each section the flag came off (ui#149), in every way it can be set. */
+
+const draw = (id: string, props: Record<string, unknown>) => {
+  const block = BLOCKS.find((b) => b.id === id)!;
+  return renderToStaticMarkup(createElement(BLOCK_COMPONENT(block), props));
+};
+const PICTURE = { src: '/p/chai.jpg', alt: 'Chai', width: 800, height: 600 };
+
+test('a video shows the browser’s own player until a script runs', () => {
+  for (const loop of [false, true]) {
+    const html = draw('video-tile', {
+      src: '/v/pour.mp4',
+      title: 'Pouring chai',
+      loop,
+    });
+    expect(noScriptProblems(html), `loop ${loop}`).toEqual([]);
+    expect(html).toMatch(/<video[^>]* controls=""/);
+    // The play button is in the page for the script, but out of sight.
+    expect(html).toMatch(/<button[^>]* hidden=""[^>]*data-action="video_play"/);
+  }
+  const gallery = draw('tile-gallery', {
+    items: [
+      { video: '/v/pour.mp4', alt: 'Pouring chai' },
+      { src: PICTURE.src, alt: 'Chai' },
+    ],
+  });
+  expect(noScriptProblems(gallery)).toEqual([]);
+  expect(gallery).toContain(' controls=""');
+});
+
+test('a track and podcast episodes play on the browser’s own player', () => {
+  const track = draw('audio-player', { src: '/a/song.mp3', title: 'Song' });
+  expect(noScriptProblems(track)).toEqual([]);
+  expect(track).toMatch(/<audio[^>]* controls=""/);
+  expect(track).toMatch(/<audio[^>]* preload="none"/);
+  expect(track).not.toContain('type="range"');
+  const show = draw('podcast-episodes', {
+    data: [
+      { title: 'One', audioUrl: '/a/1.mp3', href: 'https://example.com/1' },
+      { title: 'Two', audioUrl: '/a/2.mp3' },
+    ],
+  });
+  expect(noScriptProblems(show)).toEqual([]);
+  expect(show.match(/<audio[^>]* controls=""/g)).toHaveLength(2);
+});
+
+test('a carousel scrolls by hand: every slide open, no arrows, dots or counter', () => {
+  const html = draw('image-carousel', {
+    slides: [
+      { ...PICTURE, button: { label: 'Shop', href: 'https://example.com/a' } },
+      { ...PICTURE, alt: 'Two', button: { label: 'More', href: '/more' } },
+    ],
+    autoplay: 4,
+    counter: true,
+    showDots: true,
+  });
+  expect(noScriptProblems(html)).toEqual([]);
+  expect(html).not.toContain('<button');
+  expect(html).not.toContain('inert');
+  expect(html).not.toContain('aria-hidden="true" data-carousel-counter');
+  // The second slide's button can be reached and pressed.
+  expect(html).toContain('href="/more"');
+  // The scroll bar isn't hidden, so a mouse can move the slides.
+  expect(html).not.toContain('scrollbar-width:none');
+});
+
+test('before and after stand side by side, each named', () => {
+  const html = draw('before-after', {
+    before: { src: '/p/before.jpg', alt: 'The room before' },
+    after: { src: '/p/after.jpg', alt: 'The room after' },
+  });
+  expect(noScriptProblems(html)).toEqual([]);
+  expect(html).toContain('data-compare="side-by-side"');
+  expect(html).not.toContain('type="range"');
+  expect(html).toContain('alt="The room before"');
+  expect(html).toContain('alt="The room after"');
+  expect(html).toContain('>Before<');
+  expect(html).toContain('>After<');
+});
+
+test('a moving strip can be paused with a tick box that CSS reads', () => {
+  const logos = draw('logo-strip', {
+    mode: 'scroll',
+    logos: [
+      { src: '/l/a.svg', alt: 'Acme' },
+      { src: '/l/b.svg', alt: 'Birch' },
+    ],
+  });
+  const words = draw('text-strip', { items: ['Tea', 'Spice', 'Calm'] });
+  for (const html of [logos, words]) {
+    expect(noScriptProblems(html)).toEqual([]);
+    expect(html).toMatch(/<input[^>]*type="checkbox"[^>]*data-css-switch=""/);
+    // The row stops while the box in its group is ticked.
+    expect(html).toContain('group/motion');
+    expect(html).toContain(
+      'group-has-[[data-css-switch]:checked]/motion:[animation-play-state:paused]'
+    );
+    expect(html).not.toContain('<button');
+  }
+  expect(logos).toContain('aria-label="Stop the moving logos"');
+  // The check still refuses any other tick box outside a form.
+  expect(noScriptProblems('<input type="checkbox"/>')).toEqual(['a <input>']);
+});
+
+test('a contact form and a newsletter band post to the page they are on', () => {
+  const contact = draw('contact-form', { title: 'Write', action: '?form=b1' });
+  expect(noScriptProblems(contact)).toEqual([]);
+  expect(contact).toMatch(/<form[^>]*action="\?form=b1"[^>]*method="post"/);
+  const band = draw('newsletter-band', { title: 'News', action: '?form=b2' });
+  expect(noScriptProblems(band)).toEqual([]);
+  // With nowhere to post (an app that hasn't set it up) both are caught.
+  expect(
+    noScriptProblems(draw('contact-form', { title: 'Write' }))
+  ).not.toEqual([]);
+  expect(
+    noScriptProblems(draw('newsletter-band', { title: 'News' }))
+  ).not.toEqual([]);
+});
+
+test('a newsletter tile opens its form in the page, not in a pop-up', () => {
+  const html = draw('newsletter-band', {
+    title: 'News',
+    display: 'tile',
+    action: '?form=b2',
+  });
+  expect(noScriptProblems(html)).toEqual([]);
+  expect(html).toContain('<details data-opens="in-place"');
+  expect(html).toMatch(/<summary[^>]*data-action="newsletter_open"/);
+  expect(html).not.toContain('<dialog');
+  expect(html).toContain('name="email"');
+});
+
+test('a locked link opens under its button: a link for an age check or a warning, a posted code', () => {
+  const age = draw('locked-link', {
+    label: 'The tasting notes',
+    mode: 'age',
+    minAge: 21,
+    href: 'https://example.com/notes',
+  });
+  expect(noScriptProblems(age)).toEqual([]);
+  expect(age).toContain('Are you 21 or older?');
+  expect(age).toMatch(/<a[^>]*href="https:\/\/example.com\/notes"/);
+  expect(age).not.toContain('<dialog');
+
+  const warning = draw('locked-link', {
+    label: 'Behind the scenes',
+    mode: 'warning',
+    href: 'https://example.com/bts',
+    message: 'Flashing lights.',
+  });
+  expect(noScriptProblems(warning)).toEqual([]);
+  expect(warning).toContain('Flashing lights.');
+  expect(warning).toContain('href="https://example.com/bts"');
+
+  const code = draw('locked-link', {
+    label: 'Early access',
+    mode: 'code',
+    unlockAction: '?unlock=b1',
+  });
+  expect(noScriptProblems(code)).toEqual([]);
+  expect(code).toMatch(/<form[^>]*action="\?unlock=b1"[^>]*method="post"/);
+  expect(code).toContain('name="code"');
+  // The link's address is never in the page.
+  expect(code).not.toContain('example.com');
+  expect(code).not.toContain('<details data-opens="in-place" open');
+
+  // The app sent the visitor back: the box is open, with the words for it.
+  const wrong = draw('locked-link', {
+    label: 'Early access',
+    mode: 'code',
+    unlockAction: '?unlock=b1',
+    unlockFailed: true,
+  });
+  expect(wrong).toContain('<details data-opens="in-place" open=""');
+  expect(wrong).toContain('That code didn');
+
+  // With nowhere to post, a code can't work with no script, and is caught.
+  expect(
+    noScriptProblems(draw('locked-link', { label: 'Early', mode: 'code' }))
+  ).not.toEqual([]);
+});
+
+test('a local time with no clock shows the place, never dashes', () => {
+  const html = draw('local-time', { city: 'mumbai' });
+  expect(html).toContain('data-no-clock=""');
+  expect(html).toContain('Mumbai');
+  expect(html).not.toContain('--:--');
+  // Said once: not again on the line under it.
+  expect(html.match(/Mumbai/g)).toHaveLength(1);
+  // With a clock (the app's, or the browser's once it runs) it's the time.
+  const ticking = draw('local-time', {
+    city: 'mumbai',
+    now: Date.UTC(2026, 11, 7, 6, 30),
+    live: false,
+  });
+  expect(ticking).toContain('<time');
+  expect(ticking).not.toContain('data-no-clock');
+});
+
+test('the check asks for the browser’s own player on sound and video', () => {
+  expect(noScriptProblems('<video src="/v.mp4"></video>')).toEqual([
+    'a <video> with no controls',
+  ]);
+  expect(noScriptProblems('<audio src="/a.mp3"></audio>')).toEqual([
+    'a <audio> with no controls',
+  ]);
+  expect(noScriptProblems('<video controls="" src="/v.mp4"></video>')).toEqual(
+    []
+  );
+  expect(
+    noScriptProblems(
+      '<details><summary class="rounded-site-button">Open</summary></details>'
+    )
+  ).toEqual([]);
 });

@@ -720,6 +720,31 @@ PR; `storybook.levuche.com` follows `dev`.
   elements and closed sale words (`data-sell-state` off a link). `client`
   doesn't mean "needs a script" and server blocks can need one (a `<form>`
   or `<button>` in a Server Component is still dead).
+- No script, the twelve fixed on 7 Dec 2026 (ui#149): only the five that
+  sell still carry `needsScript`. The pattern is one component, two
+  drawings: `useHydrated()` is false on the server and on a live page for
+  ever, so draw the no-script form then and the scripted one after. What
+  each used: video and audio get `controls` (the checker now asks for
+  it); a carousel drops `inert`, arrows, dots and counter and shows its
+  scroll bar; before and after go side by side; `MotionToggle` is a tick
+  box (`data-css-switch`) and the row carries
+  `group-has-[[data-css-switch]:checked]/motion:[animation-play-state:paused]`
+  inside a `group/motion` wrapper holding both; `DialogButton` and
+  LockedLink are a `<details>` whose `<summary>` is drawn as the button
+  (`NO_MARKER` hides the triangle); local time shows the place. Don't put
+  a control inside a `hidden` wrapper: the checker skips only the hidden
+  element itself, so leave the control out of the tree until hydrated. A
+  form needs a string `action` from the app, and a locked code needs
+  `unlockAction`: the spec gives both, as the app must. A setting that
+  shows only once the page runs goes in `BROWSER_ONLY` in
+  `e2e/every-setting.spec.ts` with the story that tests it. Each drawing
+  has a story with a play test in `Pages/With no script`, drawn with
+  `renderToStaticMarkup`, where CSS-only behaviour (the tick box) is
+  tested for real.
+- `blocks.spec.ts` "has no serious accessibility problems" can fail on
+  your machine with a colour-contrast hit on a text block inside
+  `data-entrance="stagger"`, a different theme each run: axe caught the
+  entrance half-way. It fails the same way on a clean `dev`; CI decides.
 - A story that draws to a string (`Pages/With no script`) imports
   `react-dom/server`; it's in `optimizeDeps.include` in `vitest.config.ts`
   and `.storybook/vite.config.ts`, or the first story run reloads half-way
