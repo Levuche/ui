@@ -1424,6 +1424,15 @@ import { SiteGrid, type PageLayouts } from '@levuche/ui';
   under it down.
 - **Reading order:** screen readers and the Tab key follow the order of
   `blocks`, whatever the arrangement, so put the profile first.
+- **Block ids are a contract with the app:** each block's wrapper carries
+  `data-grid-block="<block id>"`, one per block on every screen. The
+  levuche.page Worker in Levuche/app reads it to tell which section a pressed
+  link is in, and numbers that section's links in order to count each press
+  (app#457). Don't rename the attribute, drop a block's wrapper or move a
+  block's links outside it without changing the app in step;
+  `e2e/grid-block-ids.spec.ts` checks it. The same counting needs every
+  press on a live page to stay a plain link with a real address (no
+  script runs there, app#254).
 
 In Storybook, **Pages/Grid page** shows the sample page on each screen, and a
 creator's own desktop arrangement. Each story checks where the blocks landed,

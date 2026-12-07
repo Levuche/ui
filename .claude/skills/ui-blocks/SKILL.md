@@ -602,6 +602,13 @@ PR; `storybook.levuche.com` follows `dev`.
 
 ## Pitfalls
 
+- `data-grid-block="<block id>"` on `SiteGrid`'s wrappers is read by the
+  app's sites Worker for link-click counting (app#457, ui#233): it adds a
+  `ping` to each link inside a wrapper, keyed `<block id>.<n>`. Renaming it,
+  dropping a wrapper or putting a block's links outside it silently stops
+  counting. Change it only together with the app; `e2e/grid-block-ids.spec.ts`
+  guards it. Every press on a live page must stay a plain `<a href>` with a
+  real address (app#254), or it can't be counted.
 - A block PR that was open while a rule for every block landed misses
   that rule, and both PRs are green on their own: `PolicyPage` (#112)
   and the blank-field rule (#113) merged apart and the empty-fields test
