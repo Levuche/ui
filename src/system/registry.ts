@@ -2480,7 +2480,6 @@ export const BLOCKS = [
     kind: 'band',
     group: 'forms',
     client: false,
-    needsScript: 'Its sign-up opens in a pop-up and sends with a script.',
     pack: 'core',
     summary: 'Newsletter sign-up',
     settings: [
@@ -2728,8 +2727,6 @@ export const BLOCKS = [
     kind: 'media',
     group: 'media',
     client: true,
-    needsScript:
-      'The slides scroll by hand, but the arrows and the pause button need a script.',
     pack: 'media',
     summary: 'Pictures to swipe through, with captions and buttons',
     settings: [
@@ -2848,7 +2845,6 @@ export const BLOCKS = [
     kind: 'gallery',
     group: 'media',
     client: false,
-    needsScript: 'A video tile plays with a script; pictures alone are fine.',
     pack: 'media',
     summary: 'Pictures and videos in tiles of mixed sizes, captions on them',
     settings: [
@@ -2949,7 +2945,6 @@ export const BLOCKS = [
     kind: 'media',
     group: 'media',
     client: false,
-    needsScript: 'The play button needs a script.',
     pack: 'media',
     summary: 'An uploaded video, wide or tall, that can loop without sound',
     settings: [
@@ -3032,7 +3027,6 @@ export const BLOCKS = [
     kind: 'media',
     group: 'media',
     client: true,
-    needsScript: 'The slider needs a script.',
     pack: 'media',
     summary: 'Drag to compare two pictures',
     settings: [
@@ -3119,8 +3113,6 @@ export const BLOCKS = [
     kind: 'band',
     group: 'trust',
     client: false,
-    needsScript:
-      'A moving strip can only be paused with a script (WCAG 2.2.2); a still one is fine.',
     pack: 'growth',
     summary: 'Brand logos in a row, still or scrolling',
     settings: [
@@ -3214,8 +3206,6 @@ export const BLOCKS = [
     kind: 'band',
     group: 'page',
     client: true,
-    needsScript:
-      'The moving words can only be paused with a script (WCAG 2.2.2).',
     pack: 'growth',
     summary: 'A band of words that scrolls across, with a pause button',
     settings: [
@@ -3288,7 +3278,6 @@ export const BLOCKS = [
     kind: 'card',
     group: 'forms',
     client: false,
-    needsScript: 'Its form sends with a script.',
     pack: 'core',
     summary: 'Name, email and a message',
     settings: [
@@ -4480,8 +4469,6 @@ export const BLOCKS = [
     kind: 'link',
     group: 'links',
     client: true,
-    needsScript:
-      'The code is checked by a script; nothing on the server unlocks it.',
     pack: 'growth',
     summary: 'A link behind a code, an age check or a warning',
     settings: [
@@ -4552,7 +4539,13 @@ export const BLOCKS = [
       },
       ...LINK_BEHAVIOR_SETTINGS,
     ],
-    appOnly: ['unlock', 'rememberAs', 'onUnlock'],
+    appOnly: [
+      'unlock',
+      'unlockAction',
+      'unlockFailed',
+      'rememberAs',
+      'onUnlock',
+    ],
     privacy: {
       services: [],
       cookies: 'needed',
@@ -6217,7 +6210,6 @@ export const BLOCKS = [
     kind: 'card',
     group: 'media',
     client: false,
-    needsScript: 'The play button and the seek bar need a script.',
     pack: 'media',
     summary: 'One track with play, pause and a seek bar',
     settings: [
@@ -6285,7 +6277,6 @@ export const BLOCKS = [
     kind: 'links',
     group: 'media',
     client: false,
-    needsScript: 'Each episode plays with a script.',
     pack: 'media',
     summary: 'The newest podcast episodes, each with a player',
     settings: [
@@ -6837,8 +6828,6 @@ export const BLOCKS = [
     kind: 'card',
     group: 'profile',
     client: true,
-    needsScript:
-      'The time is worked out in the visitor’s browser; with no script it shows dashes.',
     pack: 'core',
     summary:
       'The creator’s local time, with how far ahead or behind the visitor it is',

@@ -47,11 +47,48 @@ change when it moves to that version.
 - A discount code's Copy button is `hidden` until the page runs a script,
   and one tap selects the whole code to copy by hand.
 
+- Twelve of those sections now work on a page with no script, and their
+  `needsScript` is gone (ui#149). Only the five that sell keep it (slot
+  picker, pack checkout, lead magnet, tip jar, pricing table), until
+  selling is built. Each draws its no-script form until the page runs a
+  script (`useHydrated`), then works as before:
+  - Video tile and a tile gallery's videos: the browser's own player
+    (`controls`); the play button stays `hidden`. Nothing plays by itself.
+  - Audio player and podcast episodes: the browser's own player, loading
+    nothing before a press (`preload="none"`).
+  - Carousel: a row to scroll by hand, its scroll bar showing, every slide
+    and its button open; no arrows, dots, counter or autoplay.
+  - Before and after: the two pictures side by side, each under its name.
+  - Logo strip (scrolling) and text strip: the pause button is a tick box
+    (`data-css-switch`) and CSS stops the row while it's ticked, so what
+    moves can always be stopped (WCAG 2.2.2).
+  - Newsletter tile, and anything on `DialogButton`: the button is the
+    summary of a `<details>` and what the pop-up held opens under it.
+  - Locked link: the same, with the age question or the warning and a
+    plain link on. A code is posted to the new `unlockAction` (an address
+    on the app's own site); `unlockFailed` opens the box with "That code
+    didn't work".
+  - Contact form and newsletter band: they already post to a string
+    `action`; the flag was only for an app that gives none.
+  - Local time: the place's name where the clock will be, not "--:--".
+- `noScriptProblems` also lists a `<video>` or `<audio>` with no
+  `controls`, and lets a `<summary>` and a tick box marked
+  `data-css-switch` through.
+
 ### An app must change (no script)
 
 - Keep a section whose registry entry has `needsScript` off live pages
   (the packs screen can show its reason). `CopyButton` is hidden in server
   HTML and shows once hydrated, as in the editor's preview.
+- To offer a contact form or a newsletter band on a live page, give it a
+  string `action` on the page's own site (as a form section gets
+  `?form=<id>`) and take the post. To offer a locked link with a code
+  there, give `unlockAction`, check the posted `code` on the server, send
+  the visitor on to the link, or back with `unlockFailed`. Without these
+  the app's own no-script check still catches them.
+- The app's copy of the check (`src/test/no-script.ts`) needs the same
+  three rules: `<summary>` passes, a `data-css-switch` tick box passes,
+  sound and video need `controls`.
 
 ### Added
 

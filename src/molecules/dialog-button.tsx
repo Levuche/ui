@@ -1,9 +1,17 @@
 'use client';
 
 import { useRef, type ReactNode } from 'react';
-import { SiteButton, type SiteButtonVariant } from '../atoms/button';
+import {
+  SiteButton,
+  siteButtonClasses,
+  type SiteButtonVariant,
+} from '../atoms/button';
+import { useHydrated } from '../system/locale';
 import { SiteDialog } from './dialog';
 import { usePreviewMode } from '../system/preview-mode';
+
+/** A `<summary>` drawn as a button: no triangle before its words. */
+export const NO_MARKER = 'list-none [&::-webkit-details-marker]:hidden';
 
 /**
  * A button that opens a pop-up holding `children`, with a close button under
@@ -11,6 +19,10 @@ import { usePreviewMode } from '../system/preview-mode';
  * can come from a server component, so a block stays server-rendered and only
  * this button runs in the browser. In preview mode (the page editor) the
  * button opens nothing.
+ *
+ * A pop-up needs a script. Until the page runs one, as on a live creator
+ * page, the button is the summary of a `<details>`: a press opens
+ * `children` right under it, in the page (ui#149).
  */
 export function DialogButton({
   label,
@@ -42,6 +54,25 @@ export function DialogButton({
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const preview = usePreviewMode();
+  const hydrated = useHydrated();
+  if (!hydrated) {
+    return (
+      <details data-opens="in-place" className="flex flex-col">
+        <summary
+          data-action={action}
+          className={siteButtonClasses({
+            variant,
+            fullWidth,
+            className: NO_MARKER,
+          })}
+        >
+          {icon}
+          {label}
+        </summary>
+        <div className="flex flex-col gap-4 pt-3">{children}</div>
+      </details>
+    );
+  }
   return (
     <>
       <SiteButton
