@@ -5,6 +5,7 @@ import {
   CreatorHeader,
   FeaturedLink,
   LogoTile,
+  QrCode,
   SiteGrid,
   SiteImage,
   SocialCard,
@@ -331,6 +332,23 @@ const GROWING: SiteGridBlock[] = [
       />
     ),
   },
+  {
+    id: 'scan',
+    kind: 'card',
+    children: <QrCode value="https://example.com" title="Scan to share" />,
+  },
+  {
+    id: 'channel',
+    kind: 'card',
+    children: (
+      <SocialCard
+        platform="youtube"
+        handle="example"
+        tile="2x2"
+        pictures={OWN.slice(0, 3)}
+      />
+    ),
+  },
 ];
 const SHORT_LAYOUTS: PageLayouts = {
   desktop: [
@@ -339,6 +357,8 @@ const SHORT_LAYOUTS: PageLayouts = {
     { i: 'me', x: 0, y: 6, w: 4, h: 6 },
     { i: 'workshop', x: 4, y: 6, w: 3, h: 6 },
     { i: 'tour', x: 7, y: 6, w: 3, h: 6 },
+    { i: 'scan', x: 0, y: 12, w: 4, h: 9 },
+    { i: 'channel', x: 4, y: 12, w: 6, h: 9 },
   ],
 };
 
@@ -405,5 +425,35 @@ export const ShortContentSitsInTheMiddle: Story = {
       const card = tile.firstElementChild!.getBoundingClientRect();
       await expect(card.bottom - shape.bottom).toBeLessThan(90);
     }
+    // A QR code grows into a tall tile: square still, bigger than the 176
+    // px it starts at, inside its tile and with nothing cut off.
+    const scan = canvasElement.querySelector<HTMLElement>(
+      '[data-grid-block="scan"] [data-block]'
+    )!;
+    const code = scan.querySelector('img')!.getBoundingClientRect();
+    await expect(code.height).toBeGreaterThan(220);
+    await expect(Math.abs(code.width - code.height)).toBeLessThan(1.5);
+    await expect(code.left).toBeGreaterThanOrEqual(
+      scan.getBoundingClientRect().left
+    );
+    await expect(code.right).toBeLessThanOrEqual(
+      scan.getBoundingClientRect().right
+    );
+    await expect(scan.scrollHeight).toBeLessThanOrEqual(scan.clientHeight + 1);
+    // Three pictures on a social card share the room under the name, side
+    // by side, down to the card's edge: no empty band under them.
+    const channel = canvasElement.querySelector<HTMLElement>(
+      '[data-grid-block="channel"] [data-block]'
+    )!;
+    const list = channel
+      .querySelector('[data-social-pictures]')!
+      .getBoundingClientRect();
+    const first = channel
+      .querySelector('[data-social-pictures] img')!
+      .getBoundingClientRect();
+    await expect(first.height).toBeGreaterThan(200);
+    await expect(
+      channel.getBoundingClientRect().bottom - list.bottom
+    ).toBeLessThan(40);
   },
 };

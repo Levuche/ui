@@ -4,6 +4,14 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## Unreleased
+
+- On even rows a QR code grows into a tile with room to spare, up to 20rem
+  and never wider than the tile, still square (#273).
+- A large social card's own pictures fill the room under the name whatever
+  their count: four go two by two, one to three stay side by side. Three
+  used to keep their shape and leave an empty band under them (#273).
+
 ## 0.20.0 (2026-12-08)
 
 The shared list layouts reach three more sections: Collection, Pricing
