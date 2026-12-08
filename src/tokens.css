@@ -2062,6 +2062,12 @@ html:has(dialog[data-overlay-kind]:popover-open) {
 }
 [data-items='carousel'] > li {
   scroll-snap-align: start;
+  /*
+   * Holds an item's own positioned parts (a badge, words only screen
+   * readers get), so the row clips them. Without it they belong to the
+   * page, and one in an item past the edge makes the whole page scroll.
+   */
+  position: relative;
 }
 [data-items='carousel'] > li > * {
   height: 100%;
@@ -2112,12 +2118,24 @@ html:has(dialog[data-overlay-kind]:popover-open) {
 [data-items-track][data-dots] {
   scroll-marker-group: after;
 }
+/*
+ * The dots sit in room the frame keeps under the row, so they never lie
+ * over what comes next (a browser may give their group no height).
+ */
+@supports (scroll-marker-group: after) {
+  [data-items-frame]:has(> [data-dots]) {
+    padding-block-end: 1.75rem;
+  }
+}
 [data-items-track][data-dots]::scroll-marker-group {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow: hidden;
   justify-content: center;
   gap: 0.25rem;
-  margin-block-start: 0.25rem;
 }
 [data-items-track][data-dots] [data-items='carousel'] > li::scroll-marker {
   content: '' / attr(data-item-label);

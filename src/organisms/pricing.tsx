@@ -3,9 +3,9 @@
 import { useId, type ReactNode } from 'react';
 import { Block, type BlockRootProps } from '../atoms/block';
 import { ItemHead, subHeading, type HeadingTag } from '../molecules/item-head';
+import { ItemList } from '../molecules/item-list';
 import { Segmented } from '../molecules/segmented';
 import { yearlySaving } from '../molecules/price';
-import { cn } from '../system/cn';
 import { editable, editPath } from '../system/edit';
 import type { LinkBehavior } from '../system/href';
 import { useControllableState } from '../system/state';
@@ -15,6 +15,12 @@ import { MembershipTier } from './offers';
 import { WORDS_EN } from '../system/words/en';
 import { usePageLocale, usePageWords } from '../system/page-words';
 import { filled } from '../system/filled';
+import {
+  PLAN_LAYOUT,
+  PLAN_MIN_WIDTH,
+  itemLayout,
+  type ItemLayoutProps,
+} from '../system/item-layout';
 
 /** How often a plan is paid for. */
 export type BillingPeriod = 'monthly' | 'yearly';
@@ -70,12 +76,6 @@ export type PricingTableLabels = {
 
 export const PRICING_TABLE_LABELS: PricingTableLabels = WORDS_EN.pricingTable;
 
-const PLAN_COLUMNS = {
-  2: '@xl:grid-cols-2',
-  3: '@xl:grid-cols-2 @4xl:grid-cols-3',
-  4: '@xl:grid-cols-2 @5xl:grid-cols-4',
-} as const;
-
 /**
  * Two to four plans side by side, each a MembershipCard. When any plan has
  * a yearly price, a Monthly / Yearly switch shows the prices for each; the
@@ -98,8 +98,16 @@ export function PricingTable({
   sellLabels,
   renderBuy,
   saveLabel,
+  itemLayout: as,
+  perPhone,
+  perTablet,
+  perComputer,
+  peek,
+  arrows,
+  dots,
   ...root
 }: BlockRootProps &
+  ItemLayoutProps &
   LinkBehavior &
   Pick<SellProps, 'sellLabels' | 'renderBuy'> & {
     /** With `was`, what the visitor saves ("Save {amount}"); null hides it. */
@@ -141,7 +149,14 @@ export function PricingTable({
   });
   const hasYearly = plans.some((plan) => plan.yearlyPrice);
   const yearly = hasYearly && shown === 'yearly';
-  const cols = Math.min(4, Math.max(2, plans.length)) as 2 | 3 | 4;
+  // Left alone, as many to a row on a computer as there are plans (2 to 4).
+  const layout = itemLayout(
+    { itemLayout: as, perPhone, perTablet, perComputer, peek, arrows, dots },
+    {
+      ...PLAN_LAYOUT,
+      computer: Math.min(4, Math.max(2, plans.length)) as 2 | 3 | 4,
+    }
+  );
   const planHeading = subHeading(headingAs);
   return (
     <Block name="pricing-table" {...root}>
@@ -177,7 +192,12 @@ export function PricingTable({
           ]}
         />
       ) : null}
-      <div className={cn('@container grid gap-4', PLAN_COLUMNS[cols])}>
+      <ItemList
+        layout={layout}
+        name={typeof title === 'string' ? title : undefined}
+        gap={1}
+        minWidth={PLAN_MIN_WIDTH}
+      >
         {plans.map((plan, i) => {
           const useYear = yearly && plan.yearlyPrice;
           const at = (part: string) => editPath('plans', i, part);
@@ -221,7 +241,7 @@ export function PricingTable({
             />
           );
         })}
-      </div>
+      </ItemList>
     </Block>
   );
 }

@@ -1362,7 +1362,8 @@ own.
 ### How a list section lays out its items
 
 A section that holds a list of items (quotes, questions, pictures, reels,
-products, picks) takes the same seven settings, from `itemLayoutSettings()`:
+products, picks, a collection's items, plans, events) takes the same seven
+settings, from `itemLayoutSettings()`:
 `itemLayout` (`stack` one under another, `grid`, `carousel` a row to swipe,
 `masonry`), how many sit side by side on each screen (`perPhone` 1 to 3,
 `perTablet` 1 to 4, `perComputer` 1 to 6), and for a row to swipe `peek`
