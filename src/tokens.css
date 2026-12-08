@@ -709,8 +709,12 @@
  * puts a corner on a circle drawn in its box (a status dot on a profile
  * picture), centred on that point. --place-x and --place-y move it, so a
  * rotate (a badge's tilt) adds to them without replacing them.
+ *
+ * Every rule needs data-place-overlap too, which placementProps always
+ * writes, so an app's own element that happens to carry a bare data-place
+ * isn't pulled out of its box (#267: the app's Arrange tiles were).
  */
-[data-place] {
+[data-place][data-place-overlap] {
   --place-flip: 1;
   --place-gap: calc(var(--block-pad, 0.875rem) * 0.6);
   --place-out: 0.5rem;
@@ -719,7 +723,7 @@
   margin: 0;
   translate: var(--place-x, 0) var(--place-y, 0);
 }
-[data-place]:dir(rtl) {
+[data-place][data-place-overlap]:dir(rtl) {
   --place-flip: -1;
 }
 [data-place-overlap='inside']:is([data-place^='top']) {
@@ -757,11 +761,11 @@
   --place-x: calc(50% * var(--place-flip));
 }
 /* The middle of an edge: centred along it, whichever way the words run. */
-[data-place]:is([data-place='top'], [data-place='bottom']) {
+[data-place][data-place-overlap]:is([data-place='top'], [data-place='bottom']) {
   left: 50%;
   --place-x: -50%;
 }
-[data-place]:is([data-place='start'], [data-place='end']) {
+[data-place][data-place-overlap]:is([data-place='start'], [data-place='end']) {
   top: 50%;
   --place-y: -50%;
 }

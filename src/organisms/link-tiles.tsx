@@ -159,6 +159,8 @@ export function LinkCard({
       defaults={{ tone: 'plain' }}
       presenceOnPicture={shownMedia !== null}
       {...root}
+      // A narrow card puts its picture above its words (link-tile.tsx).
+      className={cn('@container/link-card', root.className)}
     >
       {withActions ? (
         <div

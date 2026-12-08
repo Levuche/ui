@@ -96,6 +96,15 @@ function tintStyle(tint: string | undefined, style?: CSSProperties) {
   return { ...style, '--tile-tint': tint.trim() } as CSSProperties;
 }
 
+/*
+ * In a narrow Link card (under 20rem, the `link-card` container) a wide
+ * preview picture or the card's own media takes a line of its own above
+ * the words, so the words and the arrow keep the card's width instead of
+ * being squeezed to a few letters a line (#268).
+ */
+const NARROW_WRAP = '@max-xs/link-card:flex-wrap';
+const NARROW_ABOVE = '@max-xs/link-card:basis-full';
+
 /** What sits beside or above the words. */
 type Mark =
   | { type: 'picture'; src: ImageSrc | null }
@@ -273,11 +282,14 @@ export function LinkTile({
         {...link}
         className={cn(
           'rounded-block flex min-h-14 items-center gap-3 p-3 font-semibold no-underline hover:opacity-90',
+          besidePlace !== 'top' && NARROW_WRAP,
           colours,
           className
         )}
       >
-        {besidePlace === 'start' ? beside : null}
+        {besidePlace === 'start' ? (
+          <span className={cn('flex flex-none', NARROW_ABOVE)}>{beside}</span>
+        ) : null}
         <span
           className={cn(
             'flex min-w-0 flex-1 flex-col gap-0.5',
@@ -293,7 +305,17 @@ export function LinkTile({
           ) : null}
           {below}
         </span>
-        {besidePlace === 'end' ? beside : null}
+        {besidePlace === 'end' ? (
+          <span
+            className={cn(
+              'flex flex-none',
+              NARROW_ABOVE,
+              '@max-xs/link-card:order-first'
+            )}
+          >
+            {beside}
+          </span>
+        ) : null}
         <Trailing trailing={trailing} />
       </SiteLink>
     );
@@ -428,6 +450,7 @@ export function LinkTile({
       {...link}
       className={cn(
         'rounded-block flex min-h-14 items-center gap-3 p-3 font-semibold no-underline hover:opacity-90',
+        wide && NARROW_WRAP,
         colours,
         className
       )}
@@ -439,7 +462,11 @@ export function LinkTile({
           marks={editable(edit.image, 'picture')}
           ratio={wide ? 'video' : 'square'}
           sizes={wide ? '96px' : '48px'}
-          className={cn('rounded-block-inner flex-none', markSize)}
+          className={cn(
+            'rounded-block-inner flex-none',
+            markSize,
+            wide && ['@max-xs/link-card:w-full', NARROW_ABOVE]
+          )}
         />
       ) : mark ? (
         <span

@@ -222,6 +222,18 @@ Tests: e2e/page-state.spec.ts; story System/Page states.
 
 ## Look and size
 
+A global attribute rule in `tokens.css` must never match a bare attribute
+an app might use for its own markup: pair it with a second attribute only
+ui writes, or scope it inside `[data-site]`. `[data-place]` placed the
+app's Arrange tiles absolutely (#267); its rules now need
+`data-place-overlap` too, which `placementProps` always writes.
+
+A Link card is a named container (`@container/link-card`): under 20rem a
+wide preview picture or its own media takes a line above the words
+(`NARROW_WRAP`, `NARROW_ABOVE` in link-tile.tsx), so the words never get a
+few letters a line (#268, `e2e/link-card-narrow.spec.ts`). Name a
+container when a row's classes must only answer to one block.
+
 Look props write data attributes: `data-block-size` sm/md/lg (pad, gap,
 title, text), `data-radius`, `data-tone` (surface, muted, inset, accent,
 band, notice, outline, plain), `data-hover`, `data-cards`, `data-entrance`
