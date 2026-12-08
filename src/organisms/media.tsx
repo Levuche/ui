@@ -163,8 +163,11 @@ export function YouTubeVideo({
   return (
     <Block name="youtube-video" defaults={{ tone: 'plain' }} {...root}>
       {/* The cover picture, or YouTube's own when it's left empty. */}
-      <div {...editable('poster', 'picture')}>
+      {/* In a tile taller than the video, the cover takes the room left
+          (tokens.css, #273). */}
+      <div {...editable('poster', 'picture')} className="lv-tile-fill">
         <PlayFrame
+          className="lv-tile-grow"
           src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0${from}`}
           title={title}
           playLabel={playLabel}

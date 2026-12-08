@@ -1,13 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 import {
+  BookingCard,
   CreatorHeader,
+  FeaturedLink,
   LogoTile,
   SiteGrid,
   SiteImage,
   SocialCard,
   TextBlock,
   VideoIcon,
+  YouTubeVideo,
   blockGridSize,
   type GridRows,
   type PageLayouts,
@@ -270,5 +273,137 @@ export const RowsThatFitTheirContent: Story = {
     await expectTilesFit(canvasElement);
     const grid = canvasElement.querySelector('[data-site-grid]')!;
     await expect(grid).not.toHaveAttribute('data-rows');
+  },
+};
+
+const SHORT: SiteGridBlock[] = [
+  {
+    id: 'call',
+    kind: 'card',
+    children: (
+      <BookingCard
+        title="Book a call"
+        duration="30 min"
+        price="Free"
+        href="#"
+      />
+    ),
+  },
+  {
+    id: 'about',
+    kind: 'card',
+    children: <TextBlock text="Tea, looms and kites, since 2014." />,
+  },
+];
+const TALL_PROFILE: SiteGridBlock = {
+  id: 'me',
+  kind: 'profile',
+  children: (
+    <CreatorHeader
+      name="Desi Origins"
+      tagline="Tea, looms and kites."
+      avatar={OWN[0].src}
+      avatarSize={76}
+    />
+  ),
+};
+const GROWING: SiteGridBlock[] = [
+  {
+    id: 'workshop',
+    kind: 'card',
+    children: (
+      <FeaturedLink
+        href="#"
+        title="The weaving workshop"
+        image={OWN[1].src}
+        ratio="video"
+      />
+    ),
+  },
+  {
+    id: 'tour',
+    kind: 'card',
+    children: (
+      <YouTubeVideo
+        video="https://www.youtube.com/watch?v=M7lc1UVf-VE"
+        title="A tour of the studio"
+        poster={OWN[2].src}
+      />
+    ),
+  },
+];
+const SHORT_LAYOUTS: PageLayouts = {
+  desktop: [
+    { i: 'call', x: 0, y: 0, w: 4, h: 6 },
+    { i: 'about', x: 4, y: 0, w: 4, h: 6 },
+    { i: 'me', x: 0, y: 6, w: 4, h: 6 },
+    { i: 'workshop', x: 4, y: 6, w: 3, h: 6 },
+    { i: 'tour', x: 7, y: 6, w: 3, h: 6 },
+  ],
+};
+
+/**
+ * A tile taller than what's in it (#273): on even rows the words and the
+ * button sit in the middle of the tile; with rows as tall as their content
+ * the card is only as tall as it needs.
+ */
+export const ShortContentSitsInTheMiddle: Story = {
+  globals: onScreen('desktop'),
+  render: ({ rows }) => (
+    <SiteGrid
+      as="main"
+      blocks={[...SHORT, TALL_PROFILE, ...GROWING]}
+      layouts={SHORT_LAYOUTS}
+      rows={rows}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    for (const id of ['call', 'about']) {
+      const tile = canvasElement.querySelector<HTMLElement>(
+        `[data-grid-block="${id}"] [data-block]`
+      )!;
+      const card = tile.getBoundingClientRect();
+      const parts = [...tile.children].map((part) =>
+        part.getBoundingClientRect()
+      );
+      const top = Math.min(...parts.map((part) => part.top)) - card.top;
+      const bottom =
+        card.bottom - Math.max(...parts.map((part) => part.bottom));
+      // A big square tile, with as much room over the content as under it.
+      await expect(card.height).toBeGreaterThan(300);
+      await expect(Math.abs(top - bottom)).toBeLessThan(2);
+    }
+    // The profile's picture grows into its tile: round still, much bigger
+    // than the 76 px it was given, and inside the tile.
+    const profile = canvasElement.querySelector<HTMLElement>(
+      '[data-grid-block="me"] [data-block]'
+    )!;
+    const picture = profile
+      .querySelector<HTMLElement>('[data-avatar]')!
+      .getBoundingClientRect();
+    await expect(picture.height).toBeGreaterThan(150);
+    await expect(Math.abs(picture.width - picture.height)).toBeLessThan(1.5);
+    const tile = profile.getBoundingClientRect();
+    await expect(picture.left).toBeGreaterThanOrEqual(tile.left);
+    await expect(picture.right).toBeLessThanOrEqual(tile.right);
+    await expect(profile.scrollHeight).toBeLessThanOrEqual(
+      profile.clientHeight + 1
+    );
+    // A featured link's picture and a video's cover take their tile's
+    // free room: a 16:9 picture in a narrow tall tile ends up taller than
+    // it is wide, and the card ends where the tile does.
+    for (const [id, part] of [
+      ['workshop', 'img'],
+      ['tour', '.lv-tile-grow'],
+    ] as const) {
+      const tile = canvasElement.querySelector<HTMLElement>(
+        `[data-grid-block="${id}"]`
+      )!;
+      const media = tile.querySelector<HTMLElement>(part)!;
+      const shape = media.getBoundingClientRect();
+      await expect(shape.height).toBeGreaterThan(shape.width * 0.9);
+      const card = tile.firstElementChild!.getBoundingClientRect();
+      await expect(card.bottom - shape.bottom).toBeLessThan(90);
+    }
   },
 };

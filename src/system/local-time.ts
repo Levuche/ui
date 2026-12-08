@@ -428,6 +428,54 @@ export function isOpenAt(
   );
 }
 
+/**
+ * The creator's hours in words a page can show without a clock, as
+ * "Mon – Fri, 09:00 – 17:00": the days named in the page's language (a run
+ * of days as its first and last), the times as written. Null when the
+ * hours can't be read. It holds on a page with no script or a cached one,
+ * where "Open now" can't be worked out.
+ */
+export function describeHours(
+  hours: LocalTimeHours | null | undefined,
+  locale?: string
+): string | null {
+  if (!hours) return null;
+  const from = parseClockTime(hours.from);
+  const to = parseClockTime(hours.to);
+  if (from === null || to === null || from === to) return null;
+  const days = LOCAL_TIME_DAYS.filter((day) =>
+    (hours.days ?? WEEKDAYS).includes(day)
+  );
+  if (days.length === 0) return null;
+  // 1 January 2024 was a Monday.
+  const name = (day: LocalTimeDay) => {
+    const date = new Date(Date.UTC(2024, 0, 1 + LOCAL_TIME_DAYS.indexOf(day)));
+    try {
+      return new Intl.DateTimeFormat(locale, {
+        weekday: 'short',
+        timeZone: 'UTC',
+      }).format(date);
+    } catch {
+      return new Intl.DateTimeFormat('en', {
+        weekday: 'short',
+        timeZone: 'UTC',
+      }).format(date);
+    }
+  };
+  const at = days.map((day) => LOCAL_TIME_DAYS.indexOf(day));
+  const run = at.every((index, i) => i === 0 || index === at[i - 1] + 1);
+  const when =
+    days.length === 7
+      ? null
+      : run && days.length > 2
+        ? `${name(days[0])} – ${name(days[days.length - 1])}`
+        : days.map(name).join(', ');
+  const clock = (minutes: number) =>
+    `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+  const times = `${clock(from)} – ${clock(to)}`;
+  return when ? `${when}, ${times}` : times;
+}
+
 /** Milliseconds from `at` to the start of the next minute. */
 export function msToNextMinute(at: number): number {
   return 60_000 - (((at % 60_000) + 60_000) % 60_000);
