@@ -6,6 +6,10 @@ change when it moves to that version.
 
 ## Unreleased
 
+- A Link card under 20rem wide puts its preview picture, or its own media,
+  above its words, which used to be squeezed to a few letters a line on a
+  narrow column (#268). Nothing for an app to change; levuche.com's layout
+  check can stop leaving `[data-block="link-card"]` out.
 - Pinned badges, statuses and marks (`data-place`) are placed only when
   they also carry `data-place-overlap`, which `placementProps` always
   writes, so an app's own element with a bare `data-place` is no longer
