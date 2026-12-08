@@ -202,6 +202,32 @@ export const Events: StoryObj<typeof EventList> = {
   },
 };
 
+/** Events as cards in a row to swipe: each keeps its ticket link. */
+export const EventsToSwipe: StoryObj<typeof EventList> = {
+  render: () => (
+    <EventList
+      title="Coming up"
+      data={EVENTS}
+      itemLayout="carousel"
+      perPhone={1}
+      perTablet={2}
+      perComputer={2}
+    />
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const row = canvas.getByRole('region', { name: 'Coming up' });
+    await expect(row).toHaveAttribute('tabindex', '0');
+    await expect(
+      canvasElement.querySelectorAll('[data-items="carousel"] > li')
+    ).toHaveLength(2);
+    await expect(
+      canvas.getByRole('link', {
+        name: 'Tickets: Live cooking night, Sat 6 Dec',
+      })
+    ).toBeVisible();
+  },
+};
+
 /** Without the calendar button. */
 export const EventsWithoutCalendar: StoryObj<typeof EventList> = {
   render: () => <EventList title="Coming up" data={EVENTS} calendar={false} />,

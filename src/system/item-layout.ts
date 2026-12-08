@@ -273,12 +273,19 @@ export const COLUMNS_TO_LAYOUT: Readonly<Record<string, ItemsPerPhone>> = {
 /**
  * A saved section's props with an old `columns` turned into the layout
  * settings (itemLayoutFromColumns) and dropped, for the sections in
- * COLUMNS_TO_LAYOUT. Anything else comes back as it was.
+ * COLUMNS_TO_LAYOUT, and a collection's old `layout` and `columns` the same
+ * way (itemLayoutFromCollection). Anything else comes back as it was.
  */
 export function withItemLayout(
   type: string,
   props: Record<string, unknown>
 ): Record<string, unknown> {
+  if (type === 'collection') {
+    if (!('layout' in props) && !('columns' in props)) return props;
+    const { layout, columns, ...rest } = props;
+    if (rest.itemLayout !== undefined) return rest;
+    return { ...itemLayoutFromCollection(layout, columns), ...rest };
+  }
   const phone = Object.hasOwn(COLUMNS_TO_LAYOUT, type)
     ? COLUMNS_TO_LAYOUT[type]
     : undefined;
@@ -286,6 +293,53 @@ export function withItemLayout(
   const { columns, ...rest } = props;
   if (rest.itemLayout !== undefined) return rest;
   return { ...itemLayoutFromColumns(columns, phone), ...rest };
+}
+
+/** Where a list of events starts: one under another, as rows. */
+export const EVENT_LAYOUT: ItemLayoutDefaults = { as: 'stack' };
+
+/** Where plans start: a grid, one on a phone and two on a tablet. */
+export const PLAN_LAYOUT: ItemLayoutDefaults = {
+  as: 'grid',
+  phone: 1,
+  tablet: 2,
+  computer: 3,
+};
+
+/** A plan stays at least this wide, in rem, before fewer sit side by side. */
+export const PLAN_MIN_WIDTH = 14;
+
+/** Where a collection starts: one under another, as small rows. */
+export const COLLECTION_LAYOUT: ItemLayoutDefaults = {
+  as: 'stack',
+  phone: 2,
+  tablet: 2,
+  computer: 2,
+};
+
+/**
+ * The settings that draw a collection's old `layout` (list, grid or
+ * carousel) and `columns` (2 to 4, from a tablet up) the same: the list is
+ * the stack, the grid showed two on a phone and the row to scroll one. The
+ * section runs it on props without `itemLayout`, and so does the app
+ * (through withItemLayout) so the editor shows what the page draws.
+ */
+export function itemLayoutFromCollection(
+  layout: unknown,
+  columns: unknown
+): ItemLayoutProps {
+  if (layout !== 'grid' && layout !== 'carousel') {
+    return layout === undefined ? {} : { itemLayout: 'stack' };
+  }
+  const n = (
+    typeof columns === 'number' && [2, 3, 4].includes(columns) ? columns : 2
+  ) as 2 | 3 | 4;
+  return {
+    itemLayout: layout,
+    perPhone: layout === 'grid' ? 2 : 1,
+    perTablet: n,
+    perComputer: n,
+  };
 }
 
 /**

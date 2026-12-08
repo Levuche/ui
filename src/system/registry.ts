@@ -1,6 +1,9 @@
 import type { BlockKind, BlockSize } from './grid';
 import {
+  COLLECTION_LAYOUT,
+  EVENT_LAYOUT,
   PACK_LAYOUT,
+  PLAN_LAYOUT,
   PICTURE_LAYOUT,
   REEL_LAYOUT,
   itemLayoutSettings,
@@ -79,11 +82,7 @@ import {
   MAX_FORM_FIELDS,
   MAX_FORM_OPTIONS,
 } from './form';
-import {
-  COLLECTION_COLUMNS,
-  COLLECTION_LAYOUTS,
-  MAX_COLLECTION_ITEMS,
-} from './collection';
+import { MAX_COLLECTION_ITEMS } from './collection';
 
 /*
  * Every block in the package, once. The id is the block's data-block name,
@@ -1397,7 +1396,7 @@ export const BLOCKS = [
     client: false,
     pack: 'core',
     summary:
-      'Many items as a list, grid or row to scroll, with a price and link each',
+      'Many items as a list, grid, row to swipe or masonry, with a price and link each',
     settings: [
       {
         name: 'title',
@@ -1470,32 +1469,7 @@ export const BLOCKS = [
         ],
         appOnly: ['sellState', 'buyHref'],
       },
-      {
-        name: 'layout',
-        label: 'Layout',
-        type: 'choice',
-        options: COLLECTION_LAYOUTS,
-        optionLabels: {
-          list: 'List',
-          grid: 'Grid',
-          carousel: 'Row to scroll',
-        },
-        default: 'list',
-        help: 'A row to scroll never moves by itself.',
-        icon: 'layout',
-        control: 'segments',
-      },
-      {
-        name: 'columns',
-        label: 'Items to a row',
-        type: 'choice',
-        options: COLLECTION_COLUMNS,
-        default: 2,
-        help: 'On a tablet and up. A phone shows two in a grid, and one and a bit in a row to scroll.',
-        icon: 'layout',
-        when: { field: 'layout', is: ['grid', 'carousel'] },
-        control: 'segments',
-      },
+      ...itemLayoutSettings(COLLECTION_LAYOUT),
       {
         name: 'ratio',
         label: 'Picture shape',
@@ -1503,7 +1477,7 @@ export const BLOCKS = [
         options: RATIO_OPTIONS,
         optionLabels: RATIO_LABELS,
         default: 'square',
-        when: { field: 'layout', is: ['grid', 'carousel'] },
+        when: { field: 'itemLayout', is: ['grid', 'carousel', 'masonry'] },
       },
       {
         name: 'end',
@@ -1572,7 +1546,8 @@ export const BLOCKS = [
         from: 'COLLECTION_LABELS',
       },
     ],
-    appOnly: ['renderBuy', 'headingAs'],
+    // `layout` and `columns` are the old settings, read on saved pages only.
+    appOnly: ['renderBuy', 'headingAs', 'layout', 'columns'],
     privacy: LOADS_NOTHING,
     accessibility: {
       keyboard:
@@ -4848,6 +4823,7 @@ export const BLOCKS = [
         icon: 'colour',
       },
       SAVE_LABEL_SETTING,
+      ...itemLayoutSettings(PLAN_LAYOUT),
       {
         name: 'labels',
         label: 'Words',
@@ -5452,6 +5428,7 @@ export const BLOCKS = [
         default: true,
         help: 'On each event with a date and time.',
       },
+      ...itemLayoutSettings(EVENT_LAYOUT),
       {
         name: 'labels',
         label: 'Words',

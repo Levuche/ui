@@ -84,7 +84,34 @@ export const List: Story = {
 
 /** Two to a row on a phone, three from a tablet up. */
 export const Grid: Story = {
+  args: { itemLayout: 'grid', perPhone: 2, perTablet: 3, perComputer: 3 },
+  play: async ({ canvasElement }) => {
+    await expect(
+      canvasElement.querySelector('[data-items="grid"]')
+    ).not.toBeNull();
+  },
+};
+
+/** Items of different heights fitted together. */
+export const Masonry: Story = {
+  args: { itemLayout: 'masonry', perPhone: 2, perTablet: 3, perComputer: 3 },
+  play: async ({ canvasElement }) => {
+    await expect(
+      canvasElement.querySelector('[data-items="masonry"]')
+    ).not.toBeNull();
+  },
+};
+
+/** A page saved with the old settings draws as it did. */
+export const SavedWithOldSettings: Story = {
   args: { layout: 'grid', columns: 3 },
+  play: async ({ canvasElement }) => {
+    const list = canvasElement.querySelector<HTMLElement>(
+      '[data-items="grid"]'
+    );
+    await expect(list).not.toBeNull();
+    await expect(list!.style.getPropertyValue('--items-tablet')).toBe('3');
+  },
 };
 
 /**
@@ -92,7 +119,12 @@ export const Grid: Story = {
  * into place, and it never moves by itself.
  */
 export const RowToScroll: Story = {
-  args: { layout: 'carousel', columns: 3, ratio: 'portrait' },
+  args: {
+    itemLayout: 'carousel',
+    perTablet: 3,
+    perComputer: 3,
+    ratio: 'portrait',
+  },
   play: async ({ canvas }) => {
     const row = canvas.getByRole('region', { name: 'Presets and courses' });
     const start = row.scrollLeft;
