@@ -179,6 +179,8 @@ export function CreatorHeader({
       name={name}
       src={picture}
       size={avatarSize}
+      // On a page of tiles it grows into the tile's free room (#273).
+      sizes={`(min-width: 672px) 224px, ${avatarSize}px`}
       shape={avatarShape}
       ring={avatarRing}
       initialsFont={initialsFont}
@@ -229,7 +231,11 @@ export function CreatorHeader({
       ) : (
         // Lines up with the block's own align. Tailwind has no items-inherit
         // class, so the style says it.
-        <div className="flex flex-col gap-2" style={{ alignItems: 'inherit' }}>
+        <div
+          data-profile-stack=""
+          className="flex flex-col gap-2"
+          style={{ alignItems: 'inherit' }}
+        >
           {photo}
           {words}
         </div>

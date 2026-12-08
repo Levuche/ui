@@ -4,6 +4,36 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## 0.19.1 (2026-12-08)
+
+Fixes found on a page that holds every section as tiles.
+
+### An app must change
+
+Nothing is required. Two things an app may see: `SiteGrid` now writes its
+blocks in the order the phone's arrangement shows them (the order of
+`blocks` when no arrangement is saved), and on even rows a short block sits
+in the middle of its tile.
+
+### Fixed
+
+- Even rows: what's in a tile sits in its middle, not at the top over an
+  empty band. A profile's picture (picture over name) grows into its tile,
+  up to 14rem; a featured link's picture and a video's cover grow to the
+  tile's height (#273).
+- A tile's corner arrow moves to the bottom end corner when a badge or a
+  status is pinned top end, so neither is cut off (#274).
+- `QuoteBlock` draws its quote as rich text, as the setting says: `**bold**`
+  no longer shows its stars (#275).
+- `LocalTime` with no clock (a page with no script) writes the creator's
+  hours under the city, as "Mon – Fri, 09:00 – 17:00". New
+  `describeHours` in `system/local-time` (#276).
+- `LogoTile` with its own surface: the colour or gradient fills the tile,
+  not a frame around a filled square (#277).
+- `SiteGrid` writes blocks in the order a phone shows them and sets
+  `reading-flow: grid-rows`, so the Tab key and screen readers follow the
+  page as it is arranged (#278).
+
 ## 0.19.0 (2026-12-08)
 
 Example pages of tiles, so an app can copy one with its arrangement, and

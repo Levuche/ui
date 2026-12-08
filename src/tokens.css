@@ -81,6 +81,61 @@
   margin-bottom: var(--site-section-gap);
 }
 /*
+ * A page of tiles (SiteGrid with even rows): a tile is as tall as its rows,
+ * often taller than what's in it. What's in it sits in the middle of the
+ * tile, not at the top with an empty band under it (#273). A part that
+ * grows (a picture that fills, a cover tile, a map) still takes the room.
+ * Pages with rows as tall as their content have no room to share out.
+ */
+[data-site-grid][data-rows='even']
+  [data-grid-block]
+  [data-block]:not([data-block] [data-block]) {
+  justify-content: center;
+}
+/*
+ * The profile, picture over name, in a tile with room to spare: the picture
+ * grows into it, up to 14rem and never wider than the tile, and never
+ * smaller than its own size. So a tall profile tile is a big picture with
+ * the name under it, not a small one in an empty card. A picture with a
+ * word ring or a status on it keeps its size.
+ */
+[data-site-grid][data-rows='even']
+  [data-grid-block]
+  [data-block='creator-header']
+  > [data-profile-stack] {
+  flex: 1 1 auto;
+  align-self: stretch;
+  justify-content: center;
+  min-height: 0;
+  container-type: inline-size;
+}
+[data-site-grid][data-rows='even']
+  [data-grid-block]
+  [data-block='creator-header']
+  > [data-profile-stack]
+  > [data-avatar] {
+  flex: 1 1 var(--avatar-size);
+  width: auto !important;
+  height: auto !important;
+  aspect-ratio: 1;
+  min-height: var(--avatar-size);
+  max-height: min(14rem, 100cqw);
+}
+/*
+ * A picture or a video's cover in a tile taller than its card grows to the
+ * tile's height, cropped from the middle, in place of an empty band: its
+ * box is marked lv-tile-fill and the picture lv-tile-grow. Its shape is
+ * where it starts, so it's never smaller than the creator's ratio.
+ */
+[data-site-grid][data-rows='even'] [data-grid-block] .lv-tile-fill {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+[data-site-grid][data-rows='even'] [data-grid-block] .lv-tile-grow {
+  flex: 1 0 auto;
+}
+/*
  * Custom style (C19, custom-style.ts). A page or a section with its own CSS
  * is a stacking context and holds what it places absolutely, so its rules
  * can't lift anything over the editor or the page around it. In the base
@@ -678,6 +733,17 @@
   top: 50%;
   --place-y: -50%;
 }
+/*
+ * A tile's corner arrow (ArrowBadge) sits in the top end corner, where a
+ * badge or a status goes too when no corner is picked. With one pinned
+ * there, the arrow moves to the bottom end corner, so neither covers the
+ * other and "New episode" isn't cut to "New episo" (#274).
+ */
+[data-block]:has([data-place='top-end']) [data-arrow-badge] {
+  top: auto;
+  bottom: 0.5rem;
+}
+
 [data-place-round]:is([data-place^='top-']) {
   top: 14.6%;
   --place-y: -50%;

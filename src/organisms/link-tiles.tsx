@@ -28,6 +28,7 @@ import { cssImageUrl, type ImageSrc } from '../system/image';
 import { WORDS_EN } from '../system/words/en';
 import { usePageWords } from '../system/page-words';
 import { filled } from '../system/filled';
+import { surfaceProps } from '../system/surface';
 
 /*
  * Single links in their own shapes, each a block the creator places on the
@@ -223,13 +224,21 @@ export function LogoTile({
     /** The brand colour the tile is washed with, as "#ff0000". */
     tint?: string;
   }) {
+  // The tile is the card: with its own surface (a colour or a gradient) the
+  // block's fill is the tile's, edge to edge, and the link inside is drawn
+  // plain over it. A padded card around a filled tile read as a frame (#277).
+  const ownSurface = Boolean(surfaceProps(root.surface)['data-surface']);
   return (
     <Block
       name="logo-tile"
       defaults={{ tone: 'plain' }}
       {...root}
       // The wide and tall shapes read this width.
-      className={cn('@container', root.className)}
+      className={cn(
+        '@container',
+        ownSurface && 'overflow-hidden p-0',
+        root.className
+      )}
     >
       <LinkTile
         variant="icon"
@@ -240,7 +249,7 @@ export function LogoTile({
         favicon={favicon}
         icon={icon}
         look={look}
-        tileStyle={tileStyle}
+        tileStyle={ownSurface ? 'plain' : tileStyle}
         tint={tint}
         newTab={newTab}
         sponsored={sponsored}

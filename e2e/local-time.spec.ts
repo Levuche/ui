@@ -7,6 +7,7 @@ import {
   LOCAL_TIME_CITIES,
   LOCAL_TIME_CITY_IDS,
   LOCAL_TIME_CITY_LABELS,
+  describeHours,
   describeOffset,
   formatLocalDate,
   formatLocalTime,
@@ -285,4 +286,52 @@ test('the server writes a stable time, and nothing it can’t know', () => {
       })
     )
   ).not.toThrow();
+});
+
+test('with no clock, the hours are written out under the city (#276)', () => {
+  expect(describeHours({ from: '09:00', to: '17:00' }, 'en')).toBe(
+    'Mon – Fri, 09:00 – 17:00'
+  );
+  expect(
+    describeHours({ from: '9:30', to: '13:00', days: ['sat', 'mon'] }, 'en')
+  ).toBe('Mon, Sat, 09:30 – 13:00');
+  expect(
+    describeHours(
+      {
+        from: '08:00',
+        to: '20:00',
+        days: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'],
+      },
+      'en'
+    )
+  ).toBe('08:00 – 20:00');
+  expect(describeHours({ from: 'soon', to: '17:00' }, 'en')).toBeNull();
+  expect(describeHours(undefined, 'en')).toBeNull();
+  expect(describeHours({ from: '09:00', to: '17:00' }, 'de')).toMatch(
+    /^Mo.* – Fr.*, 09:00 – 17:00$/
+  );
+
+  // A page with no script: the city, then when the creator is around.
+  const html = renderToString(
+    createElement(LocalTime, {
+      city: 'lisbon',
+      locale: 'en',
+      hours: { from: '09:00', to: '17:00' },
+    })
+  );
+  expect(html).toContain('data-no-clock=""');
+  expect(html).toContain('Mon – Fri, 09:00 – 17:00');
+  expect(html).not.toContain('data-open');
+  // With a time from the app the chip says it, and the line isn't repeated.
+  const timed = renderToString(
+    createElement(LocalTime, {
+      city: 'lisbon',
+      locale: 'en',
+      now: Date.UTC(2026, 10, 26, 15, 5),
+      live: false,
+      hours: { from: '09:00', to: '17:00' },
+    })
+  );
+  expect(timed).toContain('data-open="true"');
+  expect(timed).not.toContain('Mon – Fri');
 });

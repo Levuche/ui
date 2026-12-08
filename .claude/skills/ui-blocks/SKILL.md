@@ -311,6 +311,28 @@ A list item's prop that isn't optional in the type (`src`) must be
 `required` in its setting, or settings-check fails with "the block needs
 it, so it's required".
 
+Tiles that fill (ui#273 to #278, found on a page with every section as
+tiles): on even rows a tile is often taller than its block, so
+`tokens.css` centres a block's content in its tile
+(`[data-site-grid][data-rows='even'] [data-grid-block] [data-block]`). A
+part that should take the free room is marked, never sized by hand:
+`lv-tile-fill` on the box (it becomes a growing flex column) and
+`lv-tile-grow` on the picture or cover (`flex: 1 0 auto`, so its ratio is
+where it starts). The profile's picture grows through `data-profile-stack`
+and `data-avatar` (`--avatar-size` is its smallest). When you add a block
+with a picture, a cover or one big thing, mark it the same way and add it
+to the story "Short content sits in the middle" in
+`stories/GridBento.stories.tsx`. Don't give a tile `container-type: size`:
+rows must still grow so nothing is cut off. A tile's corner arrow
+(`data-arrow-badge`) gives way to a badge or status pinned top end (a
+`:has()` rule in `tokens.css`): don't pin anything else in that corner.
+`SiteGrid` writes blocks in the phone arrangement's order, with
+`reading-flow: grid-rows`; a test that reads block order must give a phone
+layout or expect the order of `blocks`. A block with its own surface that
+is itself one tile (LogoTile) draws the surface edge to edge with its link
+`plain`, or it reads as a frame. A `longText` setting promises rich text
+to creators and agents: draw it with `RichText`, never as `{text}`.
+
 Page background (`SiteTheme.background`, `src/system/background.ts`): a
 `glow` (corner, accent/band/link, strength ≤40) or any block background,
 drawn on the `data-site` element by `data-page-background` /
