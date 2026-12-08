@@ -318,7 +318,9 @@ and `pageLayouts` take `rows`; with `'even'` the smallest height is
 `evenRowsFor(height, screen)`, never more than before. Only the smallest
 changes: the largest stays in 3rem rows, or a square tile (3 even rows)
 would break its kind's largest. An app passes the page's `rows` to all
-three wherever it passes it to `SiteGrid`.
+three wherever it passes it to `SiteGrid`. `SiteGrid` passes its own
+`rows` to `pageLayouts` (forgotten in 0.20.0: saved one-row cards were
+still drawn two rows tall); a test in `e2e/grid-block-ids.spec.ts` holds it.
 
 Tiles that fill (ui#273 to #278, found on a page with every section as
 tiles): on even rows a tile is often taller than its block, so

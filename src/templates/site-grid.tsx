@@ -107,7 +107,10 @@ export function SiteGrid({
 }) {
   const fitted = pageLayouts(
     blocks.map(({ id, kind, side, size }) => ({ i: id, kind, side, size })),
-    layouts
+    layouts,
+    // With even rows a short card can be one row on a tablet (#281): fitted
+    // with rows that fit their content, it was pushed back to two.
+    rows
   );
   const placeOf = (screen: GridScreen, id: string) =>
     fitted[screen].find((item) => item.i === id);

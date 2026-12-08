@@ -11,6 +11,9 @@ change when it moves to that version.
 - A large social card's own pictures fill the room under the name whatever
   their count: four go two by two, one to three stay side by side. Three
   used to keep their shape and leave an empty band under them (#273).
+- `SiteGrid` passes its own `rows` to `pageLayouts`, so with even rows a
+  card saved one row tall on a tablet is drawn one row tall. 0.20.0 let
+  the editor and agents save it, but the page still drew two rows (#281).
 
 ## 0.20.0 (2026-12-08)
 
