@@ -1649,6 +1649,12 @@
   cursor: nwse-resize;
   touch-action: none;
 }
+/* A 44 px place to press, around the small corner. */
+[data-block-frame-resize]::after {
+  content: '';
+  position: absolute;
+  inset: -0.75rem;
+}
 [data-block-frame-sizes] {
   position: absolute;
   z-index: 20;
