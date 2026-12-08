@@ -107,6 +107,12 @@ export const WORDS_PT: PageWords = {
     pause: 'Pausar slides',
     play: 'Reproduzir slides',
   },
+  itemList: {
+    previous: 'Anterior',
+    next: 'Próximo',
+    item: '{n} de {total}',
+    region: 'Deslize para o lado para ver mais',
+  },
   beforeAfter: {
     before: 'Antes',
     after: 'Depois',

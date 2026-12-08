@@ -6,15 +6,39 @@ change when it moves to that version.
 
 ## Unreleased
 
+Layouts for list sections: one under another, a grid, a row to swipe or
+masonry, with how many sit side by side on a phone, a tablet and a
+computer. And a box for the buyer's own price on a pay what you want buy
+page.
+
 ### An app must change
 
-Nothing is required: a buy page draws as before without `amount`. To sell
-a pay what you want price, an app passes `amount` to `BuySummary`, reads
-the form's `amount` field, and passes `invalid.amount` (`too-low`,
-`too-high` or `not-an-amount`) when its check refuses it.
+- Run `withItemLayout(type, props)` on a saved section before reading its
+  settings. `testimonials`, `image-grid`, `reel-grid`, `pack-grid` and
+  `top-picks` no longer have `columns`; without it, a saved `columns`
+  would be dropped and those sections would change on live pages.
+- The new settings sit in the Style tab (`panel: 'style'`), with `when`
+  hiding the counts for the stack and the swipe options for other layouts.
+- Builds print warnings for `::scroll-button` and `::scroll-marker`, which
+  the CSS optimiser doesn't know yet. They are kept and work.
+- Nothing is required for a buy page: it draws as before without
+  `amount`. To sell a pay what you want price, an app passes `amount` to
+  `BuySummary`, reads the form's `amount` field, and passes
+  `invalid.amount` (`too-low`, `too-high` or `not-an-amount`) when its
+  check refuses it.
 
 ### Added
 
+- `itemLayoutSettings`, `itemLayout`, `takeItemLayout`, `ItemList` and
+  `ITEM_LIST_LABELS` (words group `itemList`, six languages): `itemLayout`
+  (`stack`, `grid`, `carousel`, `masonry`), `perPhone`, `perTablet`,
+  `perComputer`, `peek`, `arrows`, `dots`.
+- Testimonials, questions and answers, picture grid, reels, product grid
+  and top picks take them. Questions keep their old markup in the stack.
+- `[data-site]` is a CSS container named `site-screen`, so the counts
+  follow the page's screen in an editor preview too.
+- `itemLayoutFromColumns`, `withItemLayout`, `COLUMNS_TO_LAYOUT`,
+  `itemPictureSizes`.
 - `BuySummary` takes `amount` (`BuyAmount`: `currencyLabel`, `decimals`,
   `minimumText`, `maximumText`, `suggested`, `value`) for a pay what you
   want price (#190). A labelled number box, "Your price (USD)", takes the
@@ -29,9 +53,15 @@ the form's `amount` field, and passes `invalid.amount` (`too-low`,
   language.
 - `Field` passes on `inputMode`, `step`, `min` and `form`.
 
+### Removed
+
+- `columns` on `Testimonials`, `ImageGrid`, `ReelGrid`, `PackGrid` and
+  `TopPicks` (see above).
+
 ## 0.19.0 (2026-12-08)
 
-Example pages of tiles, so an app can copy one with its arrangement.
+Example pages of tiles, so an app can copy one with its arrangement, and
+arranging a block on the page itself from its frame.
 
 ### An app must change
 
@@ -48,6 +78,13 @@ as the page's arrangement on each screen and turn even rows on.
   page of tiles sits on a phone, a tablet and a computer, for
   `SiteGrid rows="even"`.
 - `exampleIssues` says when a `grid` doesn't place every section.
+- `BlockFrame` arranges a block on its `SiteGrid`, on the page itself
+  (app#551): `onArrange` (a place handle in the bar and a resize corner,
+  reporting a `BlockArrangeDrag` in the grid's columns and rows), `onNudge`
+  (arrow keys move, Shift with them resizes; `BlockNudge`) and `sizes` with
+  `onSize` (one-press sizes under the selected block; `BlockFrameSize`).
+  New labels `place`, `resize` and `sizes`. A frame without these props is
+  as before.
 
 ## 0.18.0 (2026-12-07)
 

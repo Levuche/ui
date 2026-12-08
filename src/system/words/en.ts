@@ -114,6 +114,12 @@ export const WORDS_EN = {
     pause: 'Pause slides',
     play: 'Play slides',
   },
+  itemList: {
+    previous: 'Previous',
+    next: 'Next',
+    item: '{n} of {total}',
+    region: 'Scroll sideways for more',
+  },
   beforeAfter: {
     before: 'Before',
     after: 'After',

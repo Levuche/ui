@@ -4,6 +4,7 @@ import {
   useState,
   type DragEvent,
   type KeyboardEvent,
+  type PointerEvent,
   type ReactNode,
 } from 'react';
 import { cn } from './cn';
@@ -33,14 +34,63 @@ import { cn } from './cn';
  * it has the keyboard, and while the block is selected, so a tap selects a
  * block on a touch screen and shows them. The frame only reports what was
  * pressed: the editor changes its list of blocks and saves it.
+ *
+ * On a page drawn with SiteGrid the frame can also arrange the block where
+ * it is, with its real content showing (app#551): `onArrange` gives a
+ * handle in the bar that drags the block across the grid and a corner that
+ * resizes it, `onNudge` the same from the keyboard (arrow keys move, Shift
+ * with them resizes), and `sizes` one-press sizes under the block. The
+ * frame reports how far, in columns and rows of the grid it is in; the
+ * editor works out the new arrangement, draws it and saves it.
  */
 
 /** Where a block dragged onto another goes. */
 export type BlockDropPlace = 'before' | 'after';
 
+/**
+ * A drag that arranges the block on its grid: `move` from the handle in the
+ * bar, `size` from the corner. `cols` and `rows` are how far the pointer
+ * has gone since the drag began, in the grid's columns and rows (not
+ * rounded, so the editor can tell between which blocks it is). `start`
+ * comes first with zeros, then `move` as the pointer goes, then `end`.
+ */
+export interface BlockArrangeDrag {
+  how: 'move' | 'size';
+  phase: 'start' | 'move' | 'end';
+  cols: number;
+  rows: number;
+}
+
+/** One keyboard step: arrow keys move, Shift with them resizes. */
+export type BlockNudge =
+  | 'left'
+  | 'right'
+  | 'up'
+  | 'down'
+  | 'wider'
+  | 'narrower'
+  | 'taller'
+  | 'shorter';
+
+/** A size the block can take with one press, as "Small" or "Wide". */
+export interface BlockFrameSize {
+  id: string;
+  label: string;
+  /** The size the block has now. */
+  pressed?: boolean;
+}
+
+/** A row's height when the grid's rows fit what is in them, for a drag. */
+const AUTO_ROW = 40;
+/** From this width (56rem, SiteGrid's desktop) even rows are a fifteenth. */
+const EVEN_DESKTOP = 896;
+
 /** What the frame's buttons say, for screen readers and as their tooltips. */
 export interface BlockFrameLabels {
   drag: string;
+  place: string;
+  resize: string;
+  sizes: string;
   up: string;
   down: string;
   duplicate: string;
@@ -51,6 +101,9 @@ export interface BlockFrameLabels {
 
 export const BLOCK_FRAME_LABELS: BlockFrameLabels = {
   drag: 'Drag to move',
+  place: 'Drag to place on the page',
+  resize: 'Drag to resize',
+  sizes: 'Size',
   up: 'Move up',
   down: 'Move down',
   duplicate: 'Duplicate',
@@ -75,6 +128,10 @@ export function BlockFrame({
   onSettings,
   onDelete,
   onAdd,
+  onArrange,
+  onNudge,
+  sizes,
+  onSize,
   labels,
   className,
   children,
@@ -101,6 +158,13 @@ export function BlockFrame({
   onDelete?: () => void;
   /** The button under the block: the editor offers the blocks to add. */
   onAdd?: () => void;
+  /** A drag of the place handle or the resize corner (see BlockArrangeDrag). */
+  onArrange?: (drag: BlockArrangeDrag) => void;
+  /** An arrow key on the frame itself, or Shift with one. */
+  onNudge?: (how: BlockNudge) => void;
+  /** One-press sizes, shown under the block while it is selected. */
+  sizes?: BlockFrameSize[];
+  onSize?: (id: string) => void;
   labels?: Partial<BlockFrameLabels>;
   className?: string;
   children: ReactNode;
@@ -124,10 +188,73 @@ export function BlockFrame({
     });
   };
 
+  // A drag that arranges: how far the pointer has gone, in the columns and
+  // rows of the grid the block is in. A column is a tenth of the grid and
+  // its gap; a row is the grid's own when its rows are even.
+  const arranging = useRef<{
+    how: BlockArrangeDrag['how'];
+    x: number;
+    y: number;
+    col: number;
+    row: number;
+  } | null>(null);
+  const startArrange = (
+    event: PointerEvent<HTMLElement>,
+    how: BlockArrangeDrag['how']
+  ) => {
+    if (!onArrange || event.button !== 0) return;
+    const grid = frame.current?.closest<HTMLElement>('[data-site-grid]');
+    if (!grid) return;
+    const style = getComputedStyle(grid);
+    const gap = parseFloat(style.columnGap) || 0;
+    const width = grid.getBoundingClientRect().width;
+    // Even rows (SiteGrid's EVEN_ROWS): a sixth of the grid and its gap,
+    // a fifteenth from 56rem, where a small tile is 2 columns.
+    const even = grid.hasAttribute('data-rows')
+      ? (width + gap) / (width >= EVEN_DESKTOP ? 15 : 6)
+      : 0;
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    arranging.current = {
+      how,
+      x: event.clientX,
+      y: event.clientY,
+      col: (width + gap) / 10,
+      row: even || AUTO_ROW,
+    };
+    onArrange({ how, phase: 'start', cols: 0, rows: 0 });
+  };
+  const moveArrange = (
+    event: PointerEvent<HTMLElement>,
+    phase: 'move' | 'end'
+  ) => {
+    const drag = arranging.current;
+    if (!drag || !onArrange) return;
+    if (phase === 'end') arranging.current = null;
+    onArrange({
+      how: drag.how,
+      phase,
+      cols: (event.clientX - drag.x) / drag.col,
+      rows: (event.clientY - drag.y) / drag.row,
+    });
+  };
+  const NUDGES: Record<string, [BlockNudge, BlockNudge]> = {
+    ArrowLeft: ['left', 'narrower'],
+    ArrowRight: ['right', 'wider'],
+    ArrowUp: ['up', 'shorter'],
+    ArrowDown: ['down', 'taller'],
+  };
+
   // Only on the frame itself: in a text box these keys are typing.
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.target !== event.currentTarget) return;
     const key = event.key;
+    const nudge = NUDGES[key];
+    if (nudge && onNudge && !event.altKey && !event.ctrlKey && !event.metaKey) {
+      onNudge(nudge[event.shiftKey ? 1 : 0]);
+      event.preventDefault();
+      return;
+    }
     if ((key === 'Delete' || key === 'Backspace') && onDelete) onDelete();
     else if (event.altKey && key === 'ArrowUp' && !first && onMove) move(-1);
     else if (event.altKey && key === 'ArrowDown' && !last && onMove) move(1);
@@ -211,6 +338,19 @@ export function BlockFrame({
               <Icon d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" />
             </span>
           ) : null}
+          {onArrange ? (
+            <span
+              data-block-frame-place=""
+              title={text.place}
+              aria-hidden="true"
+              onPointerDown={(event) => startArrange(event, 'move')}
+              onPointerMove={(event) => moveArrange(event, 'move')}
+              onPointerUp={(event) => moveArrange(event, 'end')}
+              onPointerCancel={(event) => moveArrange(event, 'end')}
+            >
+              <Icon d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3" />
+            </span>
+          ) : null}
           {onMove ? (
             <>
               <Button label={text.up} disabled={first} onClick={() => move(-1)}>
@@ -239,6 +379,38 @@ export function BlockFrame({
         </span>
       </div>
       {children}
+      {sizes?.length && onSize ? (
+        <div
+          data-block-frame-sizes=""
+          data-edit-ui=""
+          role="group"
+          aria-label={text.sizes}
+        >
+          {sizes.map((size) => (
+            <button
+              key={size.id}
+              type="button"
+              aria-pressed={size.pressed ?? false}
+              data-block-frame-size={size.id}
+              onClick={() => onSize(size.id)}
+            >
+              {size.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      {onArrange ? (
+        <span
+          data-block-frame-resize=""
+          data-edit-ui=""
+          title={text.resize}
+          aria-hidden="true"
+          onPointerDown={(event) => startArrange(event, 'size')}
+          onPointerMove={(event) => moveArrange(event, 'move')}
+          onPointerUp={(event) => moveArrange(event, 'end')}
+          onPointerCancel={(event) => moveArrange(event, 'end')}
+        />
+      ) : null}
       {onAdd ? (
         <button
           type="button"
