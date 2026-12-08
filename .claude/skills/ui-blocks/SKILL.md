@@ -328,7 +328,14 @@ part that should take the free room is marked, never sized by hand:
 `lv-tile-fill` on the box (it becomes a growing flex column) and
 `lv-tile-grow` on the picture or cover (`flex: 1 0 auto`, so its ratio is
 where it starts). The profile's picture grows through `data-profile-stack`
-and `data-avatar` (`--avatar-size` is its smallest). When you add a block
+and `data-avatar` (`--avatar-size` is its smallest). A QR code grows the
+same way through `data-qr-box` and `--qr-size`: a square thing that must
+stay square needs a box with `container-type: inline-size` and
+`max-height: min(cap, 100cqw)` on the thing, and the box needs
+`width: 100%` and no auto margins, or its width is 0 and so is `100cqw`
+(the code stayed at its smallest until then). A social card's own
+pictures fill the room under the name for any count (`fills` in
+`OwnPictures`): four go two by two, fewer stay in one row. When you add a block
 with a picture, a cover or one big thing, mark it the same way and add it
 to the story "Short content sits in the middle" in
 `stories/GridBento.stories.tsx`. Don't give a tile `container-type: size`:
