@@ -47,6 +47,8 @@ export {
   type Example,
   type ExampleBlock,
   type ExampleGoal,
+  type ExampleGrid,
+  type ExamplePlace,
   type RecipeId as ExampleLayoutId,
   type Social as ExampleSocial,
 } from './types';

@@ -2,6 +2,7 @@ import { FOOD, FITNESS, MUSIC, ART, BEAUTY } from './content-a';
 import { COACHING, DIGITAL, WRITERS, LOCAL, TRAVEL } from './content-b';
 import { RECIPES } from './layouts';
 import { themeById } from './themes';
+import { TILE_BRANDS } from './tiles';
 import type { CategoryContent, CategoryId, Example } from './types';
 
 /*
@@ -65,7 +66,39 @@ function build(category: CategoryContent): Example[] {
   });
 }
 
-export const EXAMPLES: Example[] = CATEGORIES.flatMap(build);
+/**
+ * The pages of tiles: two more brands in each category, after its 20, so
+ * no earlier example's address, layout or theme moves. Their themes are
+ * taken from the middle of the category's list, a different one each.
+ */
+function buildTiles(category: CategoryContent): Example[] {
+  const recipe = RECIPES.tiles;
+  return TILE_BRANDS[category.id].map(([name, tagline, highlight], at) => {
+    const index = category.brands.length + at;
+    return {
+      slug: slugify(name),
+      name,
+      tagline,
+      category: category.id,
+      recipe: recipe.id,
+      theme: category.themes[(at * 3 + 1) % category.themes.length],
+      goals: recipe.goals,
+      blocks: recipe.build({
+        content: category,
+        index,
+        name,
+        tagline,
+        highlight,
+      }),
+      grid: recipe.grid,
+    };
+  });
+}
+
+export const EXAMPLES: Example[] = CATEGORIES.flatMap((category) => [
+  ...build(category),
+  ...buildTiles(category),
+]);
 
 export function categoryById(id: string): CategoryContent | undefined {
   return CATEGORIES.find((category) => category.id === id);

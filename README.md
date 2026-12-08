@@ -55,7 +55,7 @@ Install a released version straight from GitHub (no npm account or token
 needed):
 
 ```bash
-npm install github:Levuche/ui#v0.18.0
+npm install github:Levuche/ui#v0.19.0
 ```
 
 The package ships TypeScript source. In a Next.js app:
@@ -1269,8 +1269,8 @@ and anything longer than `MAX_COMPONENT_LINK_LENGTH` is not a link.
 
 ### Example pages
 
-`EXAMPLES` are 200 whole example pages, 20 made-up brands in each of 10
-categories (`EXAMPLE_CATEGORIES`), each one of 8 layouts
+`EXAMPLES` are 220 whole example pages, 22 made-up brands in each of 10
+categories (`EXAMPLE_CATEGORIES`), each one of 9 layouts
 (`EXAMPLE_LAYOUTS`) in one of 20 brand themes (`EXAMPLE_THEMES`). They live
 in `src/system/examples/`, and levuche.com draws them at /examples. Every
 name, offer and quote is made up, links go to example.com, and pictures are
@@ -1293,8 +1293,17 @@ empty, required words blank, other words, links, pictures, dates, a verified
 tick and a map's place gone. So nothing made up goes live: the editor asks
 for what's missing, as on a new page. `exampleIssues(example)` lists any
 section that isn't in `BLOCKS` or has a setting its block doesn't take; the
-story Pages/Example pages runs it on all 200, checks every theme with
+story Pages/Example pages runs it on all 220, checks every theme with
 `contrastIssues` and checks that starters keep none of the words.
+
+The last two in each category are pages of tiles (layout `tiles`). Such an
+example has a `grid`: where each of its `blocks` sits, in their order, on a
+phone, a tablet and a computer, as `{ x, y, w, h }` on the 10-column grid
+with even rows. Draw it with `SiteGrid rows="even"` and each block's
+`blockGridSize`; an app that copies the example should save `grid` as the
+page's arrangement on each screen and turn even rows on, or the tiles go
+one under another. `exampleIssues` also says when a `grid` doesn't place
+every section.
 
 ## Size presets
 
