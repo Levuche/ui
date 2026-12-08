@@ -4,7 +4,7 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
-## Unreleased
+## 0.20.0 (2026-12-08)
 
 The shared list layouts reach three more sections: Collection, Pricing
 table and Event list take `itemLayout`, a count for each screen, and for a
