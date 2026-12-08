@@ -870,6 +870,18 @@ the block itself needs no `data-edit-block`:
   (Cmd+D) duplicates it; in a text box these keys type as usual.
 - **Dragging.** The grip drags the block; a line shows where it will land,
   and `onDrop` hears the dragged block's id and `before` or `after`.
+- **Arranging on the page.** On a `SiteGrid` the frame also moves and
+  resizes the block where it is, with its real content showing, so an
+  editor needs no separate arranging screen. `onArrange` adds a handle in
+  the bar (drag to place) and a corner (drag to resize) and hears a
+  `BlockArrangeDrag`: `how` (`move` or `size`), `phase` (`start`, `move`,
+  `end`) and how far the pointer has gone in the grid's own `cols` and
+  `rows`, not rounded. `onNudge` hears the arrow keys on the block itself
+  (`left`, `right`, `up`, `down`) and Shift with them (`wider`, `narrower`,
+  `taller`, `shorter`). `sizes` and `onSize` show one-press sizes under the
+  selected block, as Small and Wide. The frame only measures and reports:
+  the editor works out the new arrangement (limits, what moves out of the
+  way), passes it to `SiteGrid` as `layouts` and saves it.
 - **Colours.** The frame is the editor's, not the creator's page, so it
   takes Levuche's product colours from `@levuche/kit`'s theme (`--lv-*`),
   light and dark: the line and the add button are the primary colour, the

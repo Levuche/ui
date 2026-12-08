@@ -6,7 +6,8 @@ change when it moves to that version.
 
 ## 0.19.0 (2026-12-08)
 
-Example pages of tiles, so an app can copy one with its arrangement.
+Example pages of tiles, so an app can copy one with its arrangement, and
+arranging a block on the page itself from its frame.
 
 ### An app must change
 
@@ -23,6 +24,13 @@ as the page's arrangement on each screen and turn even rows on.
   page of tiles sits on a phone, a tablet and a computer, for
   `SiteGrid rows="even"`.
 - `exampleIssues` says when a `grid` doesn't place every section.
+- `BlockFrame` arranges a block on its `SiteGrid`, on the page itself
+  (app#551): `onArrange` (a place handle in the bar and a resize corner,
+  reporting a `BlockArrangeDrag` in the grid's columns and rows), `onNudge`
+  (arrow keys move, Shift with them resizes; `BlockNudge`) and `sizes` with
+  `onSize` (one-press sizes under the selected block; `BlockFrameSize`).
+  New labels `place`, `resize` and `sizes`. A frame without these props is
+  as before.
 
 ## 0.18.0 (2026-12-07)
 
