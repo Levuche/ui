@@ -132,7 +132,9 @@ export const Picks: StoryObj<typeof TopPicks> = {
   render: () => (
     <TopPicks
       title="What I cook with"
-      columns={2}
+      itemLayout="grid"
+      perTablet={2}
+      perComputer={2}
       picks={[
         {
           name: 'Cast-iron tawa',

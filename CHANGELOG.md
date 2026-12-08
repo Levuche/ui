@@ -4,18 +4,66 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
-## 0.19.1 (2026-12-08)
+## Unreleased
 
-Fixes found on a page that holds every section as tiles.
+Layouts for list sections: one under another, a grid, a row to swipe or
+masonry, with how many sit side by side on a phone, a tablet and a
+computer. And a box for the buyer's own price on a pay what you want buy
+page.
 
 ### An app must change
 
-Nothing is required. Two things an app may see: `SiteGrid` now writes its
+- Run `withItemLayout(type, props)` on a saved section before reading its
+  settings. `testimonials`, `image-grid`, `reel-grid`, `pack-grid` and
+  `top-picks` no longer have `columns`; without it, a saved `columns`
+  would be dropped and those sections would change on live pages.
+- The new settings sit in the Style tab (`panel: 'style'`), with `when`
+  hiding the counts for the stack and the swipe options for other layouts.
+- Builds print warnings for `::scroll-button` and `::scroll-marker`, which
+  the CSS optimiser doesn't know yet. They are kept and work.
+- Nothing is required for a buy page: it draws as before without
+  `amount`. To sell a pay what you want price, an app passes `amount` to
+  `BuySummary`, reads the form's `amount` field, and passes
+  `invalid.amount` (`too-low`, `too-high` or `not-an-amount`) when its
+  check refuses it.
+
+### Added
+
+- `itemLayoutSettings`, `itemLayout`, `takeItemLayout`, `ItemList` and
+  `ITEM_LIST_LABELS` (words group `itemList`, six languages): `itemLayout`
+  (`stack`, `grid`, `carousel`, `masonry`), `perPhone`, `perTablet`,
+  `perComputer`, `peek`, `arrows`, `dots`.
+- Testimonials, questions and answers, picture grid, reels, product grid
+  and top picks take them. Questions keep their old markup in the stack.
+- `[data-site]` is a CSS container named `site-screen`, so the counts
+  follow the page's screen in an editor preview too.
+- `itemLayoutFromColumns`, `withItemLayout`, `COLUMNS_TO_LAYOUT`,
+  `itemPictureSizes`.
+- `BuySummary` takes `amount` (`BuyAmount`: `currencyLabel`, `decimals`,
+  `minimumText`, `maximumText`, `suggested`, `value`) for a pay what you
+  want price (#190). A labelled number box, "Your price (USD)", takes the
+  price line's place, with "At least {minimum}" and "Up to {maximum}"
+  under it. It posts as `amount` with the buy form, steps by the
+  currency's smallest unit (`amountStep`: "0.01", or "1" for yen) and
+  starts at `suggested`, or at what the buyer typed.
+- `invalid.amount` says what to pay: "Pay at least {minimum}.", "Pay at
+  most {maximum}." or "Enter an amount in numbers.".
+- The page words `buySummary.amount`, `amountAtLeast`, `amountUpTo`,
+  `amountTooLow`, `amountTooHigh` and `amountError`, in every page
+  language.
+- `Field` passes on `inputMode`, `step`, `min` and `form`.
+
+### Removed
+
+- `columns` on `Testimonials`, `ImageGrid`, `ReelGrid`, `PackGrid` and
+  `TopPicks` (see above).
+
+### Fixes found on a page that holds every section as tiles
+
+Nothing an app must change. Two things an app may see: `SiteGrid` now writes its
 blocks in the order the phone's arrangement shows them (the order of
 `blocks` when no arrangement is saved), and on even rows a short block sits
 in the middle of its tile.
-
-### Fixed
 
 - Even rows: what's in a tile sits in its middle, not at the top over an
   empty band. A profile's picture (picture over name) grows into its tile,

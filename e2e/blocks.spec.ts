@@ -429,7 +429,7 @@ for (const [id, expected] of Object.entries(THEMES)) {
     test('questions open to show their answer', async () => {
       const reviews = panel.getByTestId('reviews');
       await expect(
-        reviews.getByRole('img', { name: '5 out of 5 stars' })
+        reviews.getByRole('img', { name: '5 out of 5 stars' }).first()
       ).toBeVisible();
       const answer = reviews.getByText(
         '100 prompts, a guide and 12 templates.'

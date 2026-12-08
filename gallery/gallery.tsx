@@ -531,6 +531,22 @@ export function Panel({
               },
             ]}
           />
+          <Testimonials
+            itemLayout="carousel"
+            items={[
+              {
+                quote: 'Short, clear and fun. My students love these.',
+                name: 'Arjun S.',
+                detail: 'Insiders member',
+              },
+              {
+                quote: 'The templates look like I paid a designer.',
+                name: 'Ira D.',
+                rating: 5,
+              },
+              { quote: 'Worth it.', name: 'Sam O.' },
+            ]}
+          />
           <FaqList
             items={[
               {

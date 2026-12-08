@@ -1,0 +1,330 @@
+import { columnSizes } from './image';
+import type { SettingField } from './settings';
+
+/*
+ * How a section lays out its items (owner, 8 Dec 2026): one under another,
+ * in a grid, in a row to swipe, or in masonry columns, with how many show
+ * side by side on a phone, a tablet and a computer. One shared set of
+ * settings that every list section spreads into its own (itemLayoutSettings)
+ * and one molecule that draws the items (ItemList), so every section offers
+ * the same choices under the same names, to creators and AI agents alike.
+ *
+ * Live pages run no script, so every layout is plain HTML and CSS
+ * (tokens.css, `[data-items]`): a swipe row is a scroll-snap list in a
+ * focusable, named region; its arrows and dots are CSS scroll buttons and
+ * markers, drawn by browsers that have them (Chrome and Edge 135+) and left
+ * out by the rest, where the row still swipes and scrolls. Nothing moves by
+ * itself (WCAG 2.2.2), so there's no autoplay.
+ *
+ * The counts follow the screen the page is shown on, measured on the page's
+ * outer frame (`[data-site]` is the `site-screen` container), so a phone
+ * preview inside a wide editor shows the phone count: a phone below 40rem,
+ * a tablet from 40rem and a computer from 64rem. Each item stays at least
+ * ITEM_MIN_WIDTH wide, so a narrow section shows fewer, never squashed ones.
+ */
+
+/** How the items sit: one under another, a grid, a row to swipe, masonry. */
+export const ITEM_LAYOUTS = ['stack', 'grid', 'carousel', 'masonry'] as const;
+export type ItemLayoutName = (typeof ITEM_LAYOUTS)[number];
+
+/** Items side by side on each screen. */
+export const ITEMS_PER_PHONE = [1, 2, 3] as const;
+export const ITEMS_PER_TABLET = [1, 2, 3, 4] as const;
+export const ITEMS_PER_COMPUTER = [1, 2, 3, 4, 5, 6] as const;
+export type ItemsPerPhone = (typeof ITEMS_PER_PHONE)[number];
+export type ItemsPerTablet = (typeof ITEMS_PER_TABLET)[number];
+export type ItemsPerComputer = (typeof ITEMS_PER_COMPUTER)[number];
+
+/** Where the counts change, in rem of the page's screen. */
+export const ITEM_SCREENS = { tablet: 40, computer: 64 } as const;
+
+/** The narrowest an item is drawn, in rem, before fewer show side by side. */
+export const ITEM_MIN_WIDTH = 12;
+
+/** Where a grid of pictures starts: three to a row on every screen. */
+export const PICTURE_LAYOUT: ItemLayoutDefaults = {
+  as: 'grid',
+  phone: 3,
+  tablet: 3,
+  computer: 3,
+};
+
+/** Where a grid of reels starts, as PICTURE_LAYOUT. */
+export const REEL_LAYOUT: ItemLayoutDefaults = PICTURE_LAYOUT;
+
+/** Where a grid of products starts: two to a row on every screen. */
+export const PACK_LAYOUT: ItemLayoutDefaults = {
+  as: 'grid',
+  phone: 2,
+  tablet: 2,
+  computer: 2,
+};
+
+/** A picture in a grid stays at least this wide, in rem (80 px). */
+export const PICTURE_MIN_WIDTH = 5;
+
+/** The props every section that takes these settings has. */
+export type ItemLayoutProps = {
+  /** How the items sit. Left out, the section's own default. */
+  itemLayout?: ItemLayoutName;
+  /** Items side by side on a phone (grid, swipe and masonry). */
+  perPhone?: ItemsPerPhone;
+  /** On a tablet. */
+  perTablet?: ItemsPerTablet;
+  /** On a computer. */
+  perComputer?: ItemsPerComputer;
+  /** A swipe row shows part of the next item, so people see there's more. */
+  peek?: boolean;
+  /** A swipe row has previous and next buttons, where the browser draws them. */
+  arrows?: boolean;
+  /** A swipe row has a dot for each item, where the browser draws them. */
+  dots?: boolean;
+};
+
+/** A layout ready to draw: every part set. */
+export type ItemLayout = {
+  as: ItemLayoutName;
+  phone: ItemsPerPhone;
+  tablet: ItemsPerTablet;
+  computer: ItemsPerComputer;
+  peek: boolean;
+  arrows: boolean;
+  dots: boolean;
+};
+
+/** A section's own starting point, as its registry entry's defaults. */
+export type ItemLayoutDefaults = Partial<
+  Pick<ItemLayout, 'as' | 'phone' | 'tablet' | 'computer'>
+>;
+
+const BASE: ItemLayout = {
+  as: 'stack',
+  phone: 1,
+  tablet: 2,
+  computer: 3,
+  peek: true,
+  arrows: true,
+  dots: true,
+};
+
+const SIDE_BY_SIDE = ['grid', 'carousel', 'masonry'] as const;
+
+/**
+ * The settings, to spread into a section's own after its list. `defaults`
+ * is where a new section starts (stack, 1, 2, 3 unless it says otherwise).
+ * The names and options are the same everywhere, so the editor and agents
+ * learn them once.
+ */
+export function itemLayoutSettings(defaults: ItemLayoutDefaults = {}) {
+  const start = { ...BASE, ...defaults };
+  return [
+    {
+      name: 'itemLayout',
+      label: 'Layout',
+      type: 'choice',
+      options: ITEM_LAYOUTS,
+      optionLabels: {
+        stack: 'One under another',
+        grid: 'Grid',
+        carousel: 'Swipe sideways',
+        masonry: 'Masonry',
+      },
+      default: start.as,
+      help: 'Swipe sideways keeps a long list short. Masonry fits items of different heights together.',
+      icon: 'layout',
+      panel: 'style',
+      control: 'tiles',
+    },
+    {
+      name: 'perPhone',
+      label: 'Side by side on a phone',
+      type: 'choice',
+      options: ITEMS_PER_PHONE,
+      default: start.phone,
+      icon: 'layout',
+      panel: 'style',
+      control: 'segments',
+      when: { field: 'itemLayout', is: SIDE_BY_SIDE },
+    },
+    {
+      name: 'perTablet',
+      label: 'On a tablet',
+      type: 'choice',
+      options: ITEMS_PER_TABLET,
+      default: start.tablet,
+      icon: 'layout',
+      panel: 'style',
+      control: 'segments',
+      when: { field: 'itemLayout', is: SIDE_BY_SIDE },
+    },
+    {
+      name: 'perComputer',
+      label: 'On a computer',
+      type: 'choice',
+      options: ITEMS_PER_COMPUTER,
+      default: start.computer,
+      help: 'In a narrow section fewer show, so none is squashed.',
+      icon: 'layout',
+      panel: 'style',
+      control: 'segments',
+      when: { field: 'itemLayout', is: SIDE_BY_SIDE },
+    },
+    {
+      name: 'peek',
+      label: 'Show part of the next one',
+      type: 'toggle',
+      default: true,
+      help: 'So people see there’s more to swipe to.',
+      panel: 'style',
+      when: { field: 'itemLayout', is: ['carousel'] },
+    },
+    {
+      name: 'arrows',
+      label: 'Arrows',
+      type: 'toggle',
+      default: true,
+      help: 'Shown by browsers that draw them; people can always swipe.',
+      panel: 'style',
+      when: { field: 'itemLayout', is: ['carousel'] },
+    },
+    {
+      name: 'dots',
+      label: 'Dots',
+      type: 'toggle',
+      default: true,
+      panel: 'style',
+      when: { field: 'itemLayout', is: ['carousel'] },
+    },
+  ] as const satisfies readonly SettingField[];
+}
+
+/** The settings' names, as a section's props carry them. */
+export const ITEM_LAYOUT_NAMES = [
+  'itemLayout',
+  'perPhone',
+  'perTablet',
+  'perComputer',
+  'peek',
+  'arrows',
+  'dots',
+] as const;
+
+const pick = <T extends number | string>(
+  options: readonly T[],
+  value: unknown,
+  fallback: T
+): T => (options.includes(value as T) ? (value as T) : fallback);
+
+/**
+ * The layout to draw from a section's props: anything unset or unknown
+ * takes the section's default, so a saved page with a bad value still draws.
+ */
+export function itemLayout(
+  props: ItemLayoutProps,
+  defaults: ItemLayoutDefaults = {}
+): ItemLayout {
+  const start = { ...BASE, ...defaults };
+  return {
+    as: pick(ITEM_LAYOUTS, props.itemLayout, start.as),
+    phone: pick(ITEMS_PER_PHONE, props.perPhone, start.phone),
+    tablet: pick(ITEMS_PER_TABLET, props.perTablet, start.tablet),
+    computer: pick(ITEMS_PER_COMPUTER, props.perComputer, start.computer),
+    peek: props.peek !== false,
+    arrows: props.arrows !== false,
+    dots: props.dots !== false,
+  };
+}
+
+/**
+ * The settings that draw a section's old "to a row" count (`columns`, on a
+ * tablet and up) the same: a grid of that many from a tablet and `phone`
+ * on a phone, or the stack for one to a row. The app runs it (through
+ * withItemLayout) on a saved section that has `columns` and no
+ * `itemLayout`, before it reads the settings, so no live page changes when
+ * the old setting goes.
+ */
+export function itemLayoutFromColumns(
+  columns: unknown,
+  phone: ItemsPerPhone = 1
+): ItemLayoutProps {
+  if (typeof columns !== 'number' || !Number.isInteger(columns)) return {};
+  if (columns <= 1) return { itemLayout: 'stack' };
+  const n = Math.min(columns, 6) as ItemsPerComputer;
+  return {
+    itemLayout: 'grid',
+    perPhone: Math.min(phone, n, 3) as ItemsPerPhone,
+    perTablet: Math.min(n, 4) as ItemsPerTablet,
+    perComputer: n,
+  };
+}
+
+/**
+ * Sections whose old `columns` setting became the layout settings, with
+ * how many they showed side by side on a phone.
+ */
+export const COLUMNS_TO_LAYOUT: Readonly<Record<string, ItemsPerPhone>> = {
+  testimonials: 1,
+  'image-grid': 3,
+  'reel-grid': 3,
+  'pack-grid': 2,
+  'top-picks': 1,
+};
+
+/**
+ * A saved section's props with an old `columns` turned into the layout
+ * settings (itemLayoutFromColumns) and dropped, for the sections in
+ * COLUMNS_TO_LAYOUT. Anything else comes back as it was.
+ */
+export function withItemLayout(
+  type: string,
+  props: Record<string, unknown>
+): Record<string, unknown> {
+  const phone = Object.hasOwn(COLUMNS_TO_LAYOUT, type)
+    ? COLUMNS_TO_LAYOUT[type]
+    : undefined;
+  if (phone === undefined || !('columns' in props)) return props;
+  const { columns, ...rest } = props;
+  if (rest.itemLayout !== undefined) return rest;
+  return { ...itemLayoutFromColumns(columns, phone), ...rest };
+}
+
+/**
+ * The `sizes` of a picture that fills one item, for the browser to pick a
+ * file (see columnSizes): its share on a phone and of the column from a
+ * tablet up.
+ */
+export function itemPictureSizes(layout: ItemLayout): string {
+  if (layout.as === 'stack') return columnSizes();
+  return columnSizes(1 / layout.tablet, 1 / layout.phone);
+}
+
+/**
+ * A section's props split in two: the layout settings, and the rest, so a
+ * section can pass the rest on to its root without them.
+ */
+export function takeItemLayout<P extends ItemLayoutProps>(
+  props: P
+): [ItemLayoutProps, Omit<P, keyof ItemLayoutProps>] {
+  const {
+    itemLayout: as,
+    perPhone,
+    perTablet,
+    perComputer,
+    peek,
+    arrows,
+    dots,
+    ...rest
+  } = props;
+  return [
+    {
+      itemLayout: as,
+      perPhone,
+      perTablet,
+      perComputer,
+      peek,
+      arrows,
+      dots,
+    },
+    rest,
+  ];
+}

@@ -52,6 +52,39 @@ export const BUY_SUMMARY_STATES: readonly BuySummaryState[] = [
   'busy',
 ];
 
+/**
+ * A pay what you want price: the buyer types their own amount in a box
+ * that takes the price line's place. Every text is written by the app.
+ */
+export interface BuyAmount {
+  /** The currency in the box's label: "Your price (USD)". */
+  currencyLabel: string;
+  /** The currency's minor digits, 2 for USD and 0 for JPY: the box's step. */
+  decimals: number;
+  /** The least a buyer pays, written by the app, as "$5.00". */
+  minimumText: string;
+  /** The most, when there is one, as "$50.00". */
+  maximumText?: string;
+  /** The amount the box starts at, as a buyer types it: "10.00". */
+  suggested?: string;
+  /** What the buyer typed, to draw the form again. */
+  value?: string;
+}
+
+/**
+ * Why the app refused the buyer's amount: under the least, over the most,
+ * or not an amount at all (`true` reads as that too).
+ */
+export type BuyAmountProblem = 'too-low' | 'too-high' | 'not-an-amount';
+
+/** A number box's step for a currency's minor digits: "0.01", or "1". */
+export function amountStep(decimals: number): string {
+  const digits = Number.isInteger(decimals)
+    ? Math.min(Math.max(decimals, 0), 4)
+    : 2;
+  return digits ? (10 ** -digits).toFixed(digits) : '1';
+}
+
 /** Where an order stands: the payment is being confirmed, or it's paid. */
 export type OrderSummaryState = 'confirming' | 'paid';
 
@@ -174,6 +207,7 @@ export function BuySummary({
   image,
   imageAlt = '',
   price,
+  amount,
   seller,
   termsHref,
   refundHref,
@@ -198,6 +232,11 @@ export function BuySummary({
   imageAlt?: string;
   /** The price as it will be charged, written by the app, as "$9". */
   price?: string;
+  /**
+   * Pay what you want: a box for the buyer's own amount, posted as
+   * `amount`, in place of the price line. The app checks it.
+   */
+  amount?: BuyAmount;
   /** The creator, who sells it: "Sold by {seller}". */
   seller: string;
   /** The seller's Terms, Refund policy and Privacy policy. */
@@ -218,8 +257,13 @@ export function BuySummary({
   action?: string;
   /** What the buyer typed, to draw the form again. */
   values?: { name?: string; email?: string };
-  /** The fields the app's check refused. */
-  invalid?: { name?: boolean; email?: boolean; euConsent?: boolean };
+  /** The fields the app's check refused, and why it refused the amount. */
+  invalid?: {
+    name?: boolean;
+    email?: boolean;
+    euConsent?: boolean;
+    amount?: boolean | BuyAmountProblem;
+  };
   /** The creator's page, for Back to the page. */
   backHref?: string;
   /** The buy page again, for Try again when the app is busy. */
@@ -231,6 +275,7 @@ export function BuySummary({
 }) {
   const words = usePageWords('buySummary', labels);
   const consentError = useId();
+  const formId = useId();
   // A state the page doesn't know reads as not on sale, never as open.
   const closed =
     state === 'open'
@@ -275,7 +320,14 @@ export function BuySummary({
       className={cn('text-site-text flex flex-col gap-5', className)}
     >
       {head}
-      {filled(price) ? (
+      {amount ? (
+        <AmountBox
+          amount={amount}
+          problem={invalid.amount}
+          form={formId}
+          words={words}
+        />
+      ) : filled(price) ? (
         <p className="m-0 text-2xl font-bold tabular-nums" data-price="">
           {price}
         </p>
@@ -304,6 +356,7 @@ export function BuySummary({
         </SiteText>
       ) : null}
       <form
+        id={formId}
         method="post"
         action={sameSitePath(action)}
         className="flex flex-col gap-4"
@@ -360,6 +413,63 @@ export function BuySummary({
       </form>
       <BackLink href={backHref}>{words.back}</BackLink>
     </section>
+  );
+}
+
+/**
+ * The buyer's own price, where the price line would be: a labelled number
+ * box with the least and the most under it, and what to fix after the
+ * app's check. It belongs to the buy form by its id, so it can sit above
+ * the terms as the price does.
+ */
+function AmountBox({
+  amount,
+  problem,
+  form,
+  words,
+}: {
+  amount: BuyAmount;
+  problem?: boolean | BuyAmountProblem;
+  form: string;
+  words: BuySummaryLabels;
+}) {
+  const minimum = amount.minimumText;
+  const maximum = filled(amount.maximumText) ? amount.maximumText : undefined;
+  const error = !problem
+    ? undefined
+    : problem === 'too-low'
+      ? fill(words.amountTooLow, { minimum })
+      : problem === 'too-high' && maximum
+        ? fill(words.amountTooHigh, { maximum })
+        : words.amountError;
+  return (
+    <div data-buy-amount="">
+      <Field
+        label={fill(words.amount, { currency: amount.currencyLabel })}
+        name="amount"
+        type="number"
+        inputMode={amount.decimals > 0 ? 'decimal' : 'numeric'}
+        step={amountStep(amount.decimals)}
+        min="0"
+        autoComplete="transaction-amount"
+        required
+        form={form}
+        defaultValue={amount.value ?? amount.suggested}
+        hint={
+          <>
+            {fill(words.amountAtLeast, { minimum })}
+            {maximum ? (
+              <>
+                {' '}
+                <span aria-hidden="true">·</span>{' '}
+                {fill(words.amountUpTo, { maximum })}
+              </>
+            ) : null}
+          </>
+        }
+        error={error}
+      />
+    </div>
   );
 }
 

@@ -1,3 +1,4 @@
+import { itemLayoutFromColumns } from '../item-layout';
 import type {
   CategoryContent,
   ExampleBlock,
@@ -223,7 +224,7 @@ function testimonials(ctx: Ctx, count: number, columns = 1): ExampleBlock {
         ...item,
         rating: 5,
       })),
-      columns,
+      ...itemLayoutFromColumns(columns),
       cardTone: ctx.index % 2 ? 'outline' : 'filled',
     },
   };
@@ -283,7 +284,11 @@ function grid(ctx: Ctx, count: 4 | 6, columns: 2 | 3): ExampleBlock {
   }));
   return {
     type: 'image-grid',
-    props: { images: pictures, columns, ratio: 'square' },
+    props: {
+      images: pictures,
+      ...itemLayoutFromColumns(columns, 3),
+      ratio: 'square',
+    },
   };
 }
 

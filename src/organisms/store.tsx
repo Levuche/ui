@@ -10,10 +10,15 @@ import { ItemHead, type HeadingTag } from '../molecules/item-head';
 import { Price } from '../molecules/price';
 import { SellButton, type SellProps } from '../molecules/sell-button';
 import { sellJson } from '../system/sell';
-import { cn } from '../system/cn';
 import { editable, editPath } from '../system/edit';
 import type { LinkBehavior } from '../system/href';
 import type { ImageSrc } from '../system/image';
+import { ItemList } from '../molecules/item-list';
+import {
+  itemLayout,
+  takeItemLayout,
+  type ItemLayoutProps,
+} from '../system/item-layout';
 import { WORDS_EN } from '../system/words/en';
 import { usePageLocale, usePageWords } from '../system/page-words';
 import { filled } from '../system/filled';
@@ -182,33 +187,26 @@ export type TopPicksLabels = {
 
 export const TOP_PICKS_LABELS: TopPicksLabels = WORDS_EN.topPicks;
 
-const PICK_COLUMNS = {
-  1: '',
-  2: '@md:grid-cols-2',
-  3: '@md:grid-cols-2 @3xl:grid-cols-3',
-} as const;
-
 /**
  * Products the creator recommends, each with a picture, a short note and a
  * link. Affiliate links are marked on the card, sent with rel="sponsored",
  * and the list says so under it, as advertising rules ask.
  */
-export function TopPicks({
-  picks,
-  title,
-  columns = 1,
-  labels,
-  newTab = true,
-  headingAs = 'h2',
-  ...root
-}: BlockRootProps & {
-  picks: TopPick[];
-  title?: ReactNode;
-  columns?: 1 | 2 | 3;
-  labels?: Partial<TopPicksLabels>;
-  newTab?: boolean;
-  headingAs?: HeadingTag;
-}) {
+export function TopPicks(
+  props: BlockRootProps &
+    ItemLayoutProps & {
+      picks: TopPick[];
+      title?: ReactNode;
+      labels?: Partial<TopPicksLabels>;
+      newTab?: boolean;
+      headingAs?: HeadingTag;
+    }
+) {
+  const [
+    layoutProps,
+    { picks, title, labels, newTab = true, headingAs = 'h2', ...root },
+  ] = takeItemLayout(props);
+  const layout = itemLayout(layoutProps);
   const words = usePageWords('topPicks', labels);
   const anyAffiliate = picks.some((pick) => pick.affiliate);
   return (
@@ -220,68 +218,62 @@ export function TopPicks({
           edit={{ title: 'title' }}
         />
       ) : null}
-      <ul
-        className={cn(
-          '@container m-0 grid list-none gap-3 p-0',
-          PICK_COLUMNS[columns]
-        )}
-      >
+      <ItemList layout={layout} minWidth={15} className="[--items-gap:0.75rem]">
         {picks.map((pick, n) => (
-          <li key={n}>
-            <SiteLink
-              {...editable(editPath('picks', n, 'href'), 'link')}
-              href={pick.href}
-              newTab={newTab}
-              // The card draws its own Affiliate mark, so the link adds none.
-              sponsored={pick.affiliate ? 'hidden' : false}
-              action="pick_click"
-              className="bg-site-surface-2 rounded-block-inner flex items-center gap-3 p-2 no-underline transition-opacity hover:opacity-90 motion-reduce:transition-none"
-            >
-              {pick.image !== undefined ? (
-                <Thumb
-                  src={pick.image}
-                  alt={pick.imageAlt ?? ''}
-                  ratio="square"
-                  sizes="64px"
-                  className="w-16 flex-none"
-                  marks={editable(editPath('picks', n, 'image'), 'picture')}
+          <SiteLink
+            key={n}
+            {...editable(editPath('picks', n, 'href'), 'link')}
+            href={pick.href}
+            newTab={newTab}
+            // The card draws its own Affiliate mark, so the link adds none.
+            sponsored={pick.affiliate ? 'hidden' : false}
+            action="pick_click"
+            className="bg-site-surface-2 rounded-block-inner flex items-center gap-3 p-2 no-underline transition-opacity hover:opacity-90 motion-reduce:transition-none"
+          >
+            {pick.image !== undefined ? (
+              <Thumb
+                src={pick.image}
+                alt={pick.imageAlt ?? ''}
+                ratio="square"
+                sizes="64px"
+                className="w-16 flex-none"
+                marks={editable(editPath('picks', n, 'image'), 'picture')}
+              />
+            ) : null}
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span
+                {...editable(editPath('picks', n, 'name'))}
+                className="text-site-text font-semibold"
+              >
+                {pick.name}
+              </span>
+              {pick.note ? (
+                <span
+                  {...editable(editPath('picks', n, 'note'))}
+                  className="text-site-text-2 text-sm"
+                >
+                  {pick.note}
+                </span>
+              ) : null}
+            </span>
+            <span className="flex flex-none flex-col items-end gap-1">
+              {pick.price ? (
+                <Price
+                  value={pick.price}
+                  size="sm"
+                  className="text-site-text"
+                  edit={{ value: editPath('picks', n, 'price') }}
                 />
               ) : null}
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span
-                  {...editable(editPath('picks', n, 'name'))}
-                  className="text-site-text font-semibold"
-                >
-                  {pick.name}
-                </span>
-                {pick.note ? (
-                  <span
-                    {...editable(editPath('picks', n, 'note'))}
-                    className="text-site-text-2 text-sm"
-                  >
-                    {pick.note}
-                  </span>
-                ) : null}
-              </span>
-              <span className="flex flex-none flex-col items-end gap-1">
-                {pick.price ? (
-                  <Price
-                    value={pick.price}
-                    size="sm"
-                    className="text-site-text"
-                    edit={{ value: editPath('picks', n, 'price') }}
-                  />
-                ) : null}
-                {pick.affiliate ? (
-                  <Badge {...editable('labels.affiliate')} tone="outline">
-                    {words.affiliate}
-                  </Badge>
-                ) : null}
-              </span>
-            </SiteLink>
-          </li>
+              {pick.affiliate ? (
+                <Badge {...editable('labels.affiliate')} tone="outline">
+                  {words.affiliate}
+                </Badge>
+              ) : null}
+            </span>
+          </SiteLink>
         ))}
-      </ul>
+      </ItemList>
       {anyAffiliate ? (
         <p
           {...editable('labels.disclosure')}
