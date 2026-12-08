@@ -28,4 +28,11 @@ export const ThreeAcross: Story = {
   },
 };
 
-export const TwoAcross: Story = { args: { columns: 2 } };
+export const TwoAcross: Story = {
+  args: { itemLayout: 'grid', perPhone: 2, perTablet: 2, perComputer: 2 },
+};
+
+/** Pictures of any shape, packed in columns. */
+export const Masonry: Story = {
+  args: { itemLayout: 'masonry', ratio: 'auto' },
+};

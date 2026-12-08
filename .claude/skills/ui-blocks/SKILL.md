@@ -602,6 +602,30 @@ never auto-plays, and scrolls smoothly only under `motion-safe`. In
 badge.spec and surface.spec, "a page that sets none draws none" takes the
 items' own badge and card style off the samples.
 
+Item layouts (owner, 8 Dec 2026, `src/system/item-layout.ts`,
+`ItemList`): every list section offers the same seven settings, spread
+from `itemLayoutSettings(defaults)` after its list: `itemLayout` (stack,
+grid, carousel, masonry), `perPhone` 1-3, `perTablet` 1-4, `perComputer`
+1-6, `peek`, `arrows`, `dots`. Take them with `takeItemLayout(props)` (so
+they never reach the root as attributes), read with `itemLayout(layout,
+defaults)` and pass the item cards as children of `ItemList` (each gets
+its own `<li>`, so give each a key). Pictures pass `minWidth` 5 and
+`itemPictureSizes(layout)`. To give another section them: replace its
+`columns` setting, add it to `COLUMNS_TO_LAYOUT` with its old phone count
+so `withItemLayout` keeps saved pages the same, fix examples and stories
+that set `columns`, and add it to the list in `e2e/item-layout.spec.ts`.
+No script: a swipe row is a scroll-snap region; arrows and dots are CSS
+`::scroll-button` / `::scroll-marker` (Chrome and Edge only, named from
+`data-previous`, `data-next`, `data-item-label`). Counts follow the
+`site-screen` container on `[data-site]` (40rem tablet, 64rem computer),
+not the section, so a narrow tile on a computer still says 3 but shows
+fewer (min width). Traps: Chrome lets Tab reach scroll buttons and dots
+behind a modal sheet, so they're hidden under `:root:has(:modal)`
+(overlay-browser.spec caught it); `column-width` takes no percentage, so
+masonry uses `--items-col`; lightningcss warns on the scroll pseudo
+elements but keeps them. A stack FaqList keeps its old markup (details
+straight in the block). Story `System/Item layouts` measures each count.
+
 The `stars` pattern (#3) is a drawing (an SVG data URI in `--stars`), and a
 drawing can't take a theme colour, so it's a mask over a `::before` layer
 filled with the ink (`--block-ink` / `--page-ink`), at `z-index: -1` in an

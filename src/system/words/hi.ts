@@ -101,6 +101,12 @@ export const WORDS_HI: PageWords = {
     pause: 'स्लाइड रोकें',
     play: 'स्लाइड चलाएँ',
   },
+  itemList: {
+    previous: 'पिछला',
+    next: 'अगला',
+    item: '{total} में से {n}',
+    region: 'और देखने के लिए बगल में स्क्रॉल करें',
+  },
   beforeAfter: {
     before: 'पहले',
     after: 'बाद में',
