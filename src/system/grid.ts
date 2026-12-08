@@ -172,13 +172,41 @@ export function rowsFor(height: number) {
 }
 
 /**
+ * How the grid's rows are sized, as SiteGrid's `rows`: `auto` rows are as
+ * tall as what's in them, `even` rows are all one height, a share of the
+ * page's width (see site-grid.tsx).
+ */
+export type GridRowMode = 'auto' | 'even';
+
+/**
+ * About how tall one even row and its gap are on each screen, in rem: a
+ * sixth of the page's width on a phone and a tablet, a fifteenth on a
+ * desktop, as SiteGrid's `rows="even"` sets them.
+ */
+const evenRow = (screen: GridScreen) =>
+  (GRID_WIDTH[screen] + GRID_GAP) / (screen === 'desktop' ? 15 : 6);
+
+/**
+ * How many even rows a height in rem takes on a screen, at least 1. A row
+ * still grows to fit what's in it, so a height within a tenth of a row of
+ * fitting counts as fitting: a 7rem card is one 6.5rem row on a tablet, not
+ * two with half of the tile empty (ui#281).
+ */
+export function evenRowsFor(height: number, screen: GridScreen) {
+  return Math.max(1, Math.ceil((height + GRID_GAP) / evenRow(screen) - 0.1));
+}
+
+/**
  * A kind of block's size limits on a screen, in columns and rows. `own` is
  * one block's own sizes (GridBlockSpec.size), which go over its kind's.
+ * With `rows` "even" the smallest height is counted in that screen's real
+ * rows, never more than with rows that fit their content.
  */
 export function limitsFor(
   kind: BlockKind,
   screen: GridScreen,
-  own?: Partial<BlockSize>
+  own?: Partial<BlockSize>,
+  rows: GridRowMode = 'auto'
 ): GridLimits {
   const size = { ...BLOCK_SIZES[kind], ...own };
   const minW = columnsFor(size.minWidth, screen);
@@ -186,7 +214,10 @@ export function limitsFor(
     size.maxWidth === undefined
       ? GRID_COLUMNS
       : Math.max(minW, columnsFor(size.maxWidth, screen));
-  const minH = rowsFor(size.minHeight);
+  const minH =
+    rows === 'even'
+      ? Math.min(rowsFor(size.minHeight), evenRowsFor(size.minHeight, screen))
+      : rowsFor(size.minHeight);
   const maxH =
     size.maxHeight === undefined
       ? Number.POSITIVE_INFINITY
@@ -325,7 +356,8 @@ const overlaps = (a: GridItem, b: GridItem) =>
 export function fitLayout(
   layout: GridLayout,
   blocks: GridBlockSpec[],
-  screen: GridScreen
+  screen: GridScreen,
+  rows: GridRowMode = 'auto'
 ): GridLayout {
   const specs = new Map(blocks.map((block) => [block.i, block]));
   const seen = new Set<string>();
@@ -335,7 +367,7 @@ export function fitLayout(
     const spec = specs.get(saved.i);
     if (!spec || seen.has(saved.i)) continue;
     seen.add(saved.i);
-    const limits = limitsFor(spec.kind, screen, spec.size);
+    const limits = limitsFor(spec.kind, screen, spec.size, rows);
     const whole = (value: number, fallback: number) =>
       Number.isFinite(value) ? Math.round(value) : fallback;
     const w = clamp(whole(saved.w, GRID_COLUMNS), limits.minW, limits.maxW);
@@ -497,13 +529,14 @@ export function fitHeights(
 /** A page's arrangement on every screen: saved ones made safe, missing ones made. */
 export function pageLayouts(
   blocks: GridBlockSpec[],
-  saved: PageLayouts = {}
+  saved: PageLayouts = {},
+  rows: GridRowMode = 'auto'
 ): Record<GridScreen, GridLayout> {
   const layouts = {} as Record<GridScreen, GridLayout>;
   for (const screen of GRID_SCREENS) {
     const layout = saved[screen];
     layouts[screen] = layout
-      ? fitLayout(layout, blocks, screen)
+      ? fitLayout(layout, blocks, screen, rows)
       : defaultLayout(blocks, screen);
   }
   return layouts;

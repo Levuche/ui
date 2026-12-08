@@ -27,9 +27,18 @@ row to swipe `peek`, `arrows` and `dots`.
   words only screen readers get in an item past the edge no longer make
   the page scroll sideways; the dots have their own room under the row
   and no longer lie over what comes next.
+- With even rows a section's smallest height is counted in the screen's
+  real rows: `limitsFor`, `fitLayout` and `pageLayouts` take `rows`
+  (`'auto'` or `'even'`, type `GridRowMode`), and `evenRowsFor(height,
+screen)` is exported. A short card can be one row on a tablet, where it
+  was held at two with half of the tile empty (#281). Nothing changes
+  without the new argument.
 
 ### An app must change
 
+- Pass the page's `rows` to `fitLayout`, `pageLayouts` and `limitsFor`
+  wherever it passes the same value to `SiteGrid`, or a tablet's short
+  cards stay two rows tall.
 - Nothing new if it already runs `withItemLayout(type, props)` on saved
   sections: it now also turns a collection's saved `layout` and `columns`
   into the shared settings, so the editor shows what the page draws.
