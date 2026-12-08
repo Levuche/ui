@@ -4,6 +4,28 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## 0.20.1 (2026-12-08)
+
+Fixes only: tiles that fill their tile and narrow cards. Nothing for an
+app to change.
+
+- A Link card under 20rem wide puts its preview picture, or its own media,
+  above its words, which used to be squeezed to a few letters a line on a
+  narrow column (#268). Nothing for an app to change; levuche.com's layout
+  check can stop leaving `[data-block="link-card"]` out.
+- Pinned badges, statuses and marks (`data-place`) are placed only when
+  they also carry `data-place-overlap`, which `placementProps` always
+  writes, so an app's own element with a bare `data-place` is no longer
+  pulled out of its box (#267). Nothing for an app to change.
+- On even rows a QR code grows into a tile with room to spare, up to 20rem
+  and never wider than the tile, still square (#273).
+- A large social card's own pictures fill the room under the name whatever
+  their count: four go two by two, one to three stay side by side. Three
+  used to keep their shape and leave an empty band under them (#273).
+- `SiteGrid` passes its own `rows` to `pageLayouts`, so with even rows a
+  card saved one row tall on a tablet is drawn one row tall. 0.20.0 let
+  the editor and agents save it, but the page still drew two rows (#281).
+
 ## 0.20.0 (2026-12-08)
 
 The shared list layouts reach three more sections: Collection, Pricing

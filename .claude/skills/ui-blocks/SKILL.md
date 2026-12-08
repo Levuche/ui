@@ -222,6 +222,18 @@ Tests: e2e/page-state.spec.ts; story System/Page states.
 
 ## Look and size
 
+A global attribute rule in `tokens.css` must never match a bare attribute
+an app might use for its own markup: pair it with a second attribute only
+ui writes, or scope it inside `[data-site]`. `[data-place]` placed the
+app's Arrange tiles absolutely (#267); its rules now need
+`data-place-overlap` too, which `placementProps` always writes.
+
+A Link card is a named container (`@container/link-card`): under 20rem a
+wide preview picture or its own media takes a line above the words
+(`NARROW_WRAP`, `NARROW_ABOVE` in link-tile.tsx), so the words never get a
+few letters a line (#268, `e2e/link-card-narrow.spec.ts`). Name a
+container when a row's classes must only answer to one block.
+
 Look props write data attributes: `data-block-size` sm/md/lg (pad, gap,
 title, text), `data-radius`, `data-tone` (surface, muted, inset, accent,
 band, notice, outline, plain), `data-hover`, `data-cards`, `data-entrance`
@@ -318,7 +330,9 @@ and `pageLayouts` take `rows`; with `'even'` the smallest height is
 `evenRowsFor(height, screen)`, never more than before. Only the smallest
 changes: the largest stays in 3rem rows, or a square tile (3 even rows)
 would break its kind's largest. An app passes the page's `rows` to all
-three wherever it passes it to `SiteGrid`.
+three wherever it passes it to `SiteGrid`. `SiteGrid` passes its own
+`rows` to `pageLayouts` (forgotten in 0.20.0: saved one-row cards were
+still drawn two rows tall); a test in `e2e/grid-block-ids.spec.ts` holds it.
 
 Tiles that fill (ui#273 to #278, found on a page with every section as
 tiles): on even rows a tile is often taller than its block, so
@@ -328,7 +342,14 @@ part that should take the free room is marked, never sized by hand:
 `lv-tile-fill` on the box (it becomes a growing flex column) and
 `lv-tile-grow` on the picture or cover (`flex: 1 0 auto`, so its ratio is
 where it starts). The profile's picture grows through `data-profile-stack`
-and `data-avatar` (`--avatar-size` is its smallest). When you add a block
+and `data-avatar` (`--avatar-size` is its smallest). A QR code grows the
+same way through `data-qr-box` and `--qr-size`: a square thing that must
+stay square needs a box with `container-type: inline-size` and
+`max-height: min(cap, 100cqw)` on the thing, and the box needs
+`width: 100%` and no auto margins, or its width is 0 and so is `100cqw`
+(the code stayed at its smallest until then). A social card's own
+pictures fill the room under the name for any count (`fills` in
+`OwnPictures`): four go two by two, fewer stay in one row. When you add a block
 with a picture, a cover or one big thing, mark it the same way and add it
 to the story "Short content sits in the middle" in
 `stories/GridBento.stories.tsx`. Don't give a tile `container-type: size`:

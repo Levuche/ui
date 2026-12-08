@@ -137,3 +137,17 @@ test('blocks are written in the order a phone shows them (#278)', () => {
   );
   expect(html).toContain('[reading-flow:grid-rows]');
 });
+
+test('with even rows a card saved one row tall on a tablet is drawn one row tall (#281)', () => {
+  const blocks: SiteGridBlock[] = [
+    { id: 'call', kind: 'card', children: link('/book', 'Book a call') },
+  ];
+  const layouts: PageLayouts = {
+    tablet: [{ i: 'call', x: 0, y: 0, w: 5, h: 1 }],
+  };
+  const draw = (rows: 'auto' | 'even') =>
+    renderToStaticMarkup(createElement(SiteGrid, { blocks, layouts, rows }));
+  expect(draw('even')).toContain('--grid-t-row:1 / span 1');
+  // Rows as tall as their content keep a card's two rows.
+  expect(draw('auto')).toContain('--grid-t-row:1 / span 2');
+});

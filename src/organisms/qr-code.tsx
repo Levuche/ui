@@ -1,5 +1,5 @@
 import qrcode from 'qrcode-generator';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { Block, type BlockRootProps } from '../atoms/block';
 import { siteButtonClasses, type SiteButtonVariant } from '../atoms/button';
 import { DownloadIcon } from '../atoms/icons';
@@ -184,18 +184,29 @@ export function QrCode({
         </p>
       ) : null}
       {picture ? (
-        <img
-          {...(ownPicture
-            ? editable('src', 'picture')
-            : editable('value', 'link'))}
-          src={picture}
-          alt={name}
-          className={cn(
-            'rounded-block-inner mx-auto aspect-square h-auto',
-            width
-          )}
-          style={{ background: paper }}
-        />
+        // The box only matters in a tile with room to spare (even rows):
+        // there the code grows into it, see tokens.css.
+        <div data-qr-box="" className="mx-auto max-w-full">
+          <img
+            {...(ownPicture
+              ? editable('src', 'picture')
+              : editable('value', 'link'))}
+            src={picture}
+            alt={name}
+            className={cn(
+              'rounded-block-inner mx-auto aspect-square h-auto',
+              width
+            )}
+            style={
+              {
+                background: paper,
+                '--qr-size': { sm: '8rem', md: '11rem', lg: '15rem' }[
+                  size ?? 'md'
+                ],
+              } as CSSProperties
+            }
+          />
+        </div>
       ) : null}
       <p
         {...(caption === undefined || caption === null

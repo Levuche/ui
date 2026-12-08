@@ -376,7 +376,7 @@ export function SocialCard({
           className={
             own.length === 4 ? 'grid-cols-2 @sm:grid-cols-4' : 'grid-cols-3'
           }
-          fills={own.length === 4}
+          fills
         />
       ) : null}
       {tile === '2x2' && posts ? (
@@ -460,8 +460,9 @@ function OwnPictures({
   className: string;
   /**
    * On a grid with even rows (SiteGrid rows="even") the card is as tall as
-   * its tile, so four pictures go two by two and share the room left under
-   * the name, each cropped to its share. Anywhere else they keep their shape.
+   * its tile, so the pictures share the room left under the name, each
+   * cropped to its share: four go two by two, fewer stay side by side.
+   * Anywhere else they keep their shape.
    */
   fills?: boolean;
 }) {
@@ -477,7 +478,9 @@ function OwnPictures({
         'm-0 grid list-none gap-2 p-0',
         className,
         even(
-          'in-data-[rows=even]:min-h-24 in-data-[rows=even]:flex-auto in-data-[rows=even]:grid-cols-2 in-data-[rows=even]:grid-rows-2 in-data-[rows=even]:@sm:grid-cols-2'
+          items.length === 4
+            ? 'in-data-[rows=even]:min-h-24 in-data-[rows=even]:flex-auto in-data-[rows=even]:grid-cols-2 in-data-[rows=even]:grid-rows-2 in-data-[rows=even]:@sm:grid-cols-2'
+            : 'in-data-[rows=even]:min-h-24 in-data-[rows=even]:flex-auto in-data-[rows=even]:grid-rows-1'
         )
       )}
     >
