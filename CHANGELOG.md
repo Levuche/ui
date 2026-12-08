@@ -4,7 +4,10 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
-## Unreleased
+## 0.20.1 (2026-12-08)
+
+Fixes only: tiles that fill their tile and narrow cards. Nothing for an
+app to change.
 
 - A Link card under 20rem wide puts its preview picture, or its own media,
   above its words, which used to be squeezed to a few letters a line on a
