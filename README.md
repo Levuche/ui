@@ -1577,6 +1577,12 @@ page of tiles` is the whole thing: open it after any change to the grid
   is asked of a map site. It is only that small as a tile, so read its size
   with the section's settings: `blockGridSize('map-card', settings)`
   (registry `gridWhen`).
+- **Even rows count real rows:** with `rows="even"` pass the same value to
+  `fitLayout(layout, blocks, screen, rows)`, `pageLayouts(blocks, saved,
+rows)` and `limitsFor(kind, screen, size, rows)`. A tablet's even row is
+  about 6.5rem, so a card whose smallest height is 7rem is one row there,
+  not two (`evenRowsFor`). Without it the limits are those of rows that fit
+  their content.
 - **Saved layouts are checked:** `fitLayout` drops blocks that are gone, keeps
   each one inside the 10 columns and its size limits, moves a block down if it
   would cover another, and adds new blocks at the bottom. A block that had
