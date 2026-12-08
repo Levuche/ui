@@ -1021,7 +1021,13 @@ are drawn by the app with two organisms. Neither runs a script or writes
   the EU box when `euConsent` is given (required when shown), the small
   print and Continue to payment. It is a plain `<form method="post">` to a
   path on the site (`action`), with `name`, `email` and `euConsent=yes`.
-  `values` and `invalid` draw it again after the app's check. `state`
+  `values` and `invalid` draw it again after the app's check. For a pay
+  what you want price, `amount` (`currencyLabel`, `decimals`,
+  `minimumText`, `maximumText`, `suggested`, `value`) puts a number box,
+  "Your price (USD)", in place of the price line, with the least and most
+  under it; it posts as `amount`, and `invalid.amount` (`too-low`,
+  `too-high`, `not-an-amount`) says what to pay. The app checks the
+  amount; the box only steps by the currency's smallest unit. `state`
   (`sold-out`, `not-on-sale`, `not-taking-orders`, `busy`) shows why it
   can't be bought, with Back to the page, and Try again when busy.
 - `OrderSummary`, the body of `/order/<order>`: thanks (or "Confirming your

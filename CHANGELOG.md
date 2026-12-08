@@ -4,6 +4,31 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## Unreleased
+
+### An app must change
+
+Nothing is required: a buy page draws as before without `amount`. To sell
+a pay what you want price, an app passes `amount` to `BuySummary`, reads
+the form's `amount` field, and passes `invalid.amount` (`too-low`,
+`too-high` or `not-an-amount`) when its check refuses it.
+
+### Added
+
+- `BuySummary` takes `amount` (`BuyAmount`: `currencyLabel`, `decimals`,
+  `minimumText`, `maximumText`, `suggested`, `value`) for a pay what you
+  want price (#190). A labelled number box, "Your price (USD)", takes the
+  price line's place, with "At least {minimum}" and "Up to {maximum}"
+  under it. It posts as `amount` with the buy form, steps by the
+  currency's smallest unit (`amountStep`: "0.01", or "1" for yen) and
+  starts at `suggested`, or at what the buyer typed.
+- `invalid.amount` says what to pay: "Pay at least {minimum}.", "Pay at
+  most {maximum}." or "Enter an amount in numbers.".
+- The page words `buySummary.amount`, `amountAtLeast`, `amountUpTo`,
+  `amountTooLow`, `amountTooHigh` and `amountError`, in every page
+  language.
+- `Field` passes on `inputMode`, `step`, `min` and `form`.
+
 ## 0.19.0 (2026-12-08)
 
 Example pages of tiles, so an app can copy one with its arrangement.

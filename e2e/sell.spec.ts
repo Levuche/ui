@@ -7,6 +7,7 @@ import {
   CREATOR_SELLS,
   OrderSummary,
   SaleSplit,
+  amountStep,
   cleanItemSell,
   cleanSellRef,
   readSell,
@@ -260,6 +261,111 @@ test('a buy page that can’t sell says why, with no form', () => {
     expect(page, state).toContain('Back to the page');
     expect(page.includes('Try again'), state).toBe(state === 'busy');
   }
+});
+
+// Example amounts only: the app writes them from the price it confirmed.
+const AMOUNT = {
+  currencyLabel: 'USD',
+  decimals: 2,
+  minimumText: '$5.00',
+  maximumText: '$50.00',
+  suggested: '10.00',
+};
+
+test('a pay what you want buy page takes the buyer’s amount, with no script', () => {
+  const page = html(createElement(BuySummary, { ...PRODUCT, amount: AMOUNT }));
+  expect(page).not.toContain('<script');
+  // The box takes the price line's place, and posts with the form.
+  expect(page).not.toContain('data-price');
+  expect(page).toContain('data-buy-amount');
+  const box = /<input[^>]*name="amount"[^>]*>/.exec(page)?.[0] ?? '';
+  expect(box).toContain('type="number"');
+  expect(box).toContain('inputMode="decimal"');
+  expect(box).toContain('step="0.01"');
+  expect(box).toContain('value="10.00"');
+  expect(box).toContain('required');
+  const form = /<form[^>]*id="([^"]+)"/.exec(page)?.[1];
+  expect(form).toBeTruthy();
+  expect(box).toContain(`form="${form}"`);
+  expect(page).toContain('Your price (USD)');
+  expect(page).toContain('At least $5.00');
+  expect(page).toContain('Up to $50.00');
+  expect(page).toContain('Continue to payment');
+  // No most: no "Up to".
+  expect(
+    html(
+      createElement(BuySummary, {
+        ...PRODUCT,
+        amount: { ...AMOUNT, maximumText: undefined },
+      })
+    )
+  ).not.toContain('Up to');
+  // What the buyer typed comes back over the suggested amount.
+  expect(
+    html(
+      createElement(BuySummary, {
+        ...PRODUCT,
+        amount: { ...AMOUNT, value: '3' },
+      })
+    )
+  ).toContain('value="3"');
+});
+
+test('a refused amount says what to pay', () => {
+  const refused = {
+    'too-low': 'Pay at least $5.00.',
+    'too-high': 'Pay at most $50.00.',
+    'not-an-amount': 'Enter an amount in numbers.',
+  } as const;
+  for (const [problem, words] of Object.entries(refused)) {
+    const page = html(
+      createElement(BuySummary, {
+        ...PRODUCT,
+        amount: AMOUNT,
+        invalid: { amount: problem as keyof typeof refused },
+      })
+    );
+    expect(page, problem).toContain(words);
+    expect(page, problem).toMatch(
+      /name="amount"[^>]*aria-invalid="true"|aria-invalid="true"[^>]*name="amount"/
+    );
+  }
+  // Too high with no most can't say a most.
+  expect(
+    html(
+      createElement(BuySummary, {
+        ...PRODUCT,
+        amount: { ...AMOUNT, maximumText: undefined },
+        invalid: { amount: 'too-high' },
+      })
+    )
+  ).toContain('Enter an amount in numbers.');
+});
+
+test('the amount box steps by the currency’s smallest unit', () => {
+  expect(amountStep(2)).toBe('0.01');
+  expect(amountStep(3)).toBe('0.001');
+  expect(amountStep(0)).toBe('1');
+  // Anything odd reads as two decimals, or stays in range.
+  expect(amountStep(Number.NaN)).toBe('0.01');
+  expect(amountStep(-1)).toBe('1');
+  expect(amountStep(9)).toBe('0.0001');
+  const yen = html(
+    createElement(BuySummary, {
+      ...PRODUCT,
+      amount: {
+        ...AMOUNT,
+        currencyLabel: 'JPY',
+        decimals: 0,
+        minimumText: '¥500',
+        maximumText: undefined,
+        suggested: '1000',
+      },
+    })
+  );
+  const box = /<input[^>]*name="amount"[^>]*>/.exec(yen)?.[0] ?? '';
+  expect(box).toContain('step="1"');
+  expect(box).toContain('inputMode="numeric"');
 });
 
 test('the order page shows the download once paid, with no script', () => {
