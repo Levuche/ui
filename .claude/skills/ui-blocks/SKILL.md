@@ -222,6 +222,12 @@ Tests: e2e/page-state.spec.ts; story System/Page states.
 
 ## Look and size
 
+A global attribute rule in `tokens.css` must never match a bare attribute
+an app might use for its own markup: pair it with a second attribute only
+ui writes, or scope it inside `[data-site]`. `[data-place]` placed the
+app's Arrange tiles absolutely (#267); its rules now need
+`data-place-overlap` too, which `placementProps` always writes.
+
 Look props write data attributes: `data-block-size` sm/md/lg (pad, gap,
 title, text), `data-radius`, `data-tone` (surface, muted, inset, accent,
 band, notice, outline, plain), `data-hover`, `data-cards`, `data-entrance`

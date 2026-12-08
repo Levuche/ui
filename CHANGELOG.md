@@ -6,6 +6,10 @@ change when it moves to that version.
 
 ## Unreleased
 
+- Pinned badges, statuses and marks (`data-place`) are placed only when
+  they also carry `data-place-overlap`, which `placementProps` always
+  writes, so an app's own element with a bare `data-place` is no longer
+  pulled out of its box (#267). Nothing for an app to change.
 - On even rows a QR code grows into a tile with room to spare, up to 20rem
   and never wider than the tile, still square (#273).
 - A large social card's own pictures fill the room under the name whatever
