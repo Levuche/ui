@@ -4,7 +4,10 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
-## Unreleased
+## 0.19.0 (2026-12-08), merged just before the tag
+
+These changes reached `dev` after the release section below was written
+and are in the `v0.19.0` tag too.
 
 Layouts for list sections: one under another, a grid, a row to swipe or
 masonry, with how many sit side by side on a phone, a tablet and a
