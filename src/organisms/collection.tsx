@@ -9,10 +9,8 @@ import { cleanCardMedia } from '../system/card-media';
 import { cleanCardPrice } from '../system/card-price';
 import { cn } from '../system/cn';
 import {
-  collectionColumns,
   collectionEnd,
   collectionItems,
-  collectionLayout,
   type CollectionColumns,
   type CollectionEnd,
   type CollectionItem,
@@ -21,7 +19,14 @@ import {
 } from '../system/collection';
 import { editable, editPath } from '../system/edit';
 import { filled } from '../system/filled';
-import { columnSizes } from '../system/image';
+import {
+  COLLECTION_LAYOUT,
+  itemLayout,
+  itemLayoutFromCollection,
+  itemPictureSizes,
+  type ItemLayout,
+  type ItemLayoutProps,
+} from '../system/item-layout';
 import { usePageWords } from '../system/page-words';
 import { sellJson } from '../system/sell';
 import { surfaceProps } from '../system/surface';
@@ -30,6 +35,7 @@ import { CardActions } from '../molecules/card-actions';
 import { MediaBeside } from '../molecules/card-media';
 import { CardPriceView } from '../molecules/card-price';
 import type { HeadingTag } from '../molecules/item-head';
+import { ItemList } from '../molecules/item-list';
 import { SellButton, type SellProps } from '../molecules/sell-button';
 
 /** The words a collection shows. */
@@ -40,19 +46,14 @@ export type CollectionLabels = {
 
 export const COLLECTION_LABELS: CollectionLabels = WORDS_EN.collection;
 
-/** Each item's width in a row to scroll: most of a phone, then a share of the row. */
-const CAROUSEL_COLUMNS: Record<CollectionColumns, string> = {
-  2: 'md:auto-cols-[calc((100%-0.625rem)/2)]',
-  3: 'md:auto-cols-[calc((100%-1.25rem)/3)]',
-  4: 'md:auto-cols-[calc((100%-1.875rem)/4)]',
-};
+/** An item with a picture stays at least this wide, in rem. */
+const COLLECTION_MIN_WIDTH = 8;
 
 const CARD =
   'bg-site-surface text-site-text rounded-block relative flex h-full flex-col gap-2 p-3 no-underline';
 
 type ItemContext = {
-  layout: CollectionLayout;
-  columns: CollectionColumns;
+  layout: ItemLayout;
   ratio: ThumbRatio;
   buttonLabel: ReactNode;
 } & Pick<SellProps, 'sellLabels' | 'renderBuy'>;
@@ -66,7 +67,6 @@ type ItemContext = {
 function ItemCard({
   item,
   layout,
-  columns,
   ratio,
   buttonLabel,
   sellLabels,
@@ -131,17 +131,13 @@ function ItemCard({
   ) : (
     <Tag className="flex min-w-0 flex-1 flex-col gap-1">{words}</Tag>
   );
-  const list = layout === 'list';
+  const list = layout.as === 'stack';
   const picture = item.image ? (
     <Thumb
       src={item.image}
       alt={item.imageAlt ?? ''}
       ratio={list ? 'square' : ratio}
-      sizes={
-        list
-          ? '56px'
-          : columnSizes(1 / columns, layout === 'carousel' ? 0.85 : 1 / 2)
-      }
+      sizes={list ? '56px' : itemPictureSizes(layout)}
       className={list ? 'size-14' : 'w-full'}
       marks={editable(`${path}.image`, 'picture')}
     />
@@ -320,8 +316,15 @@ export function Collection({
   highlight,
   detail,
   items,
-  layout: layoutProp,
-  columns: columnsProp,
+  layout: oldLayout,
+  columns: oldColumns,
+  itemLayout: as,
+  perPhone,
+  perTablet,
+  perComputer,
+  peek,
+  arrows,
+  dots,
   ratio = 'square',
   end,
   buttonLabel: buttonLabelProp,
@@ -331,17 +334,21 @@ export function Collection({
   headingAs: Heading = 'h3',
   ...root
 }: BlockRootProps &
+  ItemLayoutProps &
   Pick<SellProps, 'sellLabels' | 'renderBuy'> & {
     title?: string;
     /** Words of the title to set apart (see HIGHLIGHT_SETTING). */
     highlight?: string;
     detail?: ReactNode;
     items: CollectionItem[];
-    /** One under another (the default), in a grid, or in a row to scroll. */
+    /**
+     * @deprecated Use `itemLayout` and the counts for each screen. Read
+     * only when `itemLayout` is left out (see itemLayoutFromCollection).
+     */
     layout?: CollectionLayout;
-    /** Items to a row from a tablet up, in a grid or a row to scroll. */
+    /** @deprecated As `layout`: use `perTablet` and `perComputer`. */
     columns?: CollectionColumns;
-    /** The shape of each item's picture in a grid or a row to scroll. */
+    /** The shape of each item's picture, unless one sits under another. */
     ratio?: ThumbRatio;
     /** A row after the items, as a bundle of them all. */
     end?: CollectionEnd;
@@ -357,23 +364,30 @@ export function Collection({
   const closing = collectionEnd(end);
   // Nothing to show takes no space (rule 12).
   if (!shown.length && !closing) return null;
-  const layout = collectionLayout(layoutProp);
-  const columns = collectionColumns(columnsProp);
+  // A page saved before the shared layouts draws as it did.
+  const layout = itemLayout(
+    {
+      ...(as === undefined
+        ? itemLayoutFromCollection(oldLayout, oldColumns)
+        : { itemLayout: as }),
+      ...(perPhone === undefined ? {} : { perPhone }),
+      ...(perTablet === undefined ? {} : { perTablet }),
+      ...(perComputer === undefined ? {} : { perComputer }),
+      peek,
+      arrows,
+      dots,
+    },
+    COLLECTION_LAYOUT
+  );
   const context: ItemContext = {
     layout,
-    columns,
     ratio,
     buttonLabel,
     sellLabels,
     renderBuy,
   };
   const cards = shown.map((item) => (
-    <li
-      key={`${item.index}-${item.title}`}
-      className={cn('m-0', layout === 'carousel' && 'snap-start')}
-    >
-      <ItemCard item={item} {...context} />
-    </li>
+    <ItemCard key={`${item.index}-${item.title}`} item={item} {...context} />
   ));
   const name = filled(title) ? title : words.name;
 
@@ -381,7 +395,7 @@ export function Collection({
     <Block
       name="collection"
       defaults={{ tone: 'plain' }}
-      data-layout={layout}
+      data-layout={layout.as}
       {...root}
     >
       {filled(title) ? (
@@ -400,42 +414,17 @@ export function Collection({
           {detail}
         </p>
       ) : null}
-      {!shown.length ? null : layout === 'carousel' ? (
-        // A scrolling area must be reachable with the keyboard (WCAG 2.1.1).
-        <div
-          role="region"
-          aria-label={name}
-          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-          tabIndex={0}
-          data-collection-track=""
-          className="rounded-block-inner -my-2 snap-x snap-mandatory [scrollbar-width:thin] overflow-x-auto overscroll-x-contain py-2 focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:scroll-smooth"
-        >
-          <ul
-            className={cn(
-              'm-0 grid list-none auto-cols-[85%] grid-flow-col gap-2.5 p-0',
-              CAROUSEL_COLUMNS[columns]
-            )}
-          >
-            {cards}
-          </ul>
-        </div>
-      ) : (
-        <ul
-          aria-label={filled(title) ? undefined : name}
-          className={cn(
-            'm-0 list-none p-0',
-            layout === 'list'
-              ? 'flex flex-col gap-2'
-              : cn(
-                  'grid grid-cols-2 gap-2.5',
-                  columns === 3 && 'md:grid-cols-3',
-                  columns === 4 && 'md:grid-cols-4'
-                )
-          )}
+      {shown.length ? (
+        <ItemList
+          layout={layout}
+          name={name}
+          label={filled(title) ? undefined : name}
+          gap={layout.as === 'stack' ? 0.5 : undefined}
+          minWidth={COLLECTION_MIN_WIDTH}
         >
           {cards}
-        </ul>
-      )}
+        </ItemList>
+      ) : null}
       {closing ? (
         <EndRow
           end={closing}

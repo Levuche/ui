@@ -311,6 +311,15 @@ A list item's prop that isn't optional in the type (`src`) must be
 `required` in its setting, or settings-check fails with "the block needs
 it, so it's required".
 
+Even rows have their own smallest heights (ui#281): `BLOCK_SIZES` is in rem
+and `rowsFor` counts 3rem rows, but an even row on a tablet is about 6.5rem,
+so a 7rem card was held at two rows, half empty. `limitsFor`, `fitLayout`
+and `pageLayouts` take `rows`; with `'even'` the smallest height is
+`evenRowsFor(height, screen)`, never more than before. Only the smallest
+changes: the largest stays in 3rem rows, or a square tile (3 even rows)
+would break its kind's largest. An app passes the page's `rows` to all
+three wherever it passes it to `SiteGrid`.
+
 Tiles that fill (ui#273 to #278, found on a page with every section as
 tiles): on even rows a tile is often taller than its block, so
 `tokens.css` centres a block's content in its tile
@@ -636,6 +645,25 @@ its own `<li>`, so give each a key). Pictures pass `minWidth` 5 and
 `columns` setting, add it to `COLUMNS_TO_LAYOUT` with its old phone count
 so `withItemLayout` keeps saved pages the same, fix examples and stories
 that set `columns`, and add it to the list in `e2e/item-layout.spec.ts`.
+A section whose old layout wasn't a plain `columns` gets its own
+converter beside `itemLayoutFromColumns` (Collection's `layout` and
+`columns`: `itemLayoutFromCollection`, run by `withItemLayout` and by the
+section itself when `itemLayout` is left out, so a page draws the same
+before the app upgrades it; keep the old props in the entry's `appOnly`).
+A section whose items are rows, not cards (Event list, Questions), keeps
+its old markup for `stack` and wraps each item in a card for the rest. A
+default that depends on the data (Pricing table: as many plans to a row on
+a computer as there are, 2 to 4) goes in the defaults passed to
+`itemLayout`, not the registry. `ItemList` takes `gap` (rem) when the
+shared 0.625rem doesn't suit and `label` for a list no heading names.
+Not moved yet: Link list (its icon and chip shapes have their own grids,
+and chips sit four to a row, more than `perPhone` allows) and Tech stack
+(chips that wrap). Traps found on the way: an absolutely placed part of an
+item (`sr-only` words, a badge) belongs to the page unless the item is
+positioned, so one in an item past a swipe row's edge made the whole page
+scroll sideways; `[data-items='carousel'] > li` is `position: relative`
+for that. Chrome gives the dots' group no height, so the frame keeps
+1.75rem under the row and the group is placed there.
 No script: a swipe row is a scroll-snap region; arrows and dots are CSS
 `::scroll-button` / `::scroll-marker` (Chrome and Edge only, named from
 `data-previous`, `data-next`, `data-item-label`). Counts follow the

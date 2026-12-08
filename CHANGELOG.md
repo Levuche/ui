@@ -4,7 +4,51 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
-## Unreleased
+## 0.20.0 (2026-12-08)
+
+The shared list layouts reach three more sections: Collection, Pricing
+table and Event list take `itemLayout`, a count for each screen, and for a
+row to swipe `peek`, `arrows` and `dots`.
+
+- **Collection**: `layout` (list, grid, carousel) and `columns` are
+  replaced by the shared settings, so it gains masonry, its own count on a
+  phone, a tablet and a computer, and arrows and dots on its row. The
+  section still reads the old two on a page saved with them
+  (`itemLayoutFromCollection`), and `data-layout` on its root is now
+  `stack`, `grid`, `carousel` or `masonry`.
+- **Pricing table**: plans sit in a grid as before (one on a phone, two on
+  a tablet, as many as there are plans on a computer, up to four) until a
+  creator picks otherwise. The plans are now a list (`ul` and `li`).
+- **Event list**: one under another draws the rows as before; a grid, a
+  row to swipe or masonry draws each event as a card.
+- `ItemList` takes `gap` (rem) and `label` (the list's name for screen
+  readers when no heading names it).
+- Fixes: an item in a row to swipe now holds its own positioned parts, so
+  words only screen readers get in an item past the edge no longer make
+  the page scroll sideways; the dots have their own room under the row
+  and no longer lie over what comes next.
+- With even rows a section's smallest height is counted in the screen's
+  real rows: `limitsFor`, `fitLayout` and `pageLayouts` take `rows`
+  (`'auto'` or `'even'`, type `GridRowMode`), and `evenRowsFor(height,
+screen)` is exported. A short card can be one row on a tablet, where it
+  was held at two with half of the tile empty (#281). Nothing changes
+  without the new argument.
+
+### An app must change
+
+- Pass the page's `rows` to `fitLayout`, `pageLayouts` and `limitsFor`
+  wherever it passes the same value to `SiteGrid`, or a tablet's short
+  cards stay two rows tall.
+- Nothing new if it already runs `withItemLayout(type, props)` on saved
+  sections: it now also turns a collection's saved `layout` and `columns`
+  into the shared settings, so the editor shows what the page draws.
+- A collection row to swipe is found by `[data-items-track]`, no longer
+  `[data-collection-track]`.
+
+## 0.19.0 (2026-12-08), merged just before the tag
+
+These changes reached `dev` after the release section below was written
+and are in the `v0.19.0` tag too.
 
 Layouts for list sections: one under another, a grid, a row to swipe or
 masonry, with how many sit side by side on a phone, a tablet and a

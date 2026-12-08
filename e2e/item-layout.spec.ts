@@ -40,9 +40,12 @@ const TAKERS = BLOCKS.filter((block) =>
 test('every section that takes them has all seven, under the same names and options', () => {
   expect(TAKERS.map((b) => b.id).sort()).toEqual(
     [
+      'collection',
+      'event-list',
       'faq-list',
       'image-grid',
       'pack-grid',
+      'pricing-table',
       'reel-grid',
       'testimonials',
       'top-picks',
@@ -214,6 +217,19 @@ test('every section that takes them draws its items with ItemList in each layout
       packs: [
         { title: 'One', price: '$5' },
         { title: 'Two', price: '$6' },
+      ],
+    },
+    collection: { items: [{ title: 'One' }, { title: 'Two' }] },
+    'event-list': {
+      data: [
+        { title: 'One', date: '1 May' },
+        { title: 'Two', date: '2 May' },
+      ],
+    },
+    'pricing-table': {
+      plans: [
+        { name: 'One', price: '$5', perks: ['A'] },
+        { name: 'Two', price: '$9', perks: ['B'] },
       ],
     },
     'top-picks': {

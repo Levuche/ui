@@ -37,6 +37,8 @@ export function ItemList({
   name,
   labels,
   minWidth,
+  gap,
+  label,
   className,
   children,
 }: {
@@ -49,6 +51,10 @@ export function ItemList({
    * Cards keep the default (ITEM_MIN_WIDTH); a grid of pictures goes lower.
    */
   minWidth?: number;
+  /** The space between items, in rem, when the shared one doesn't suit. */
+  gap?: number;
+  /** The list's own name for screen readers, when no heading names it. */
+  label?: string;
   className?: string;
   children: ReactNode;
 }) {
@@ -67,10 +73,16 @@ export function ItemList({
       : {}),
   } as CSSProperties;
   const swipe = layout.as === 'carousel';
+  // Set on the list itself: `[data-items]` sets the shared gap there.
+  const gapStyle =
+    gap !== undefined && Number.isFinite(gap) && gap >= 0
+      ? ({ '--items-gap': `${gap}rem` } as CSSProperties)
+      : undefined;
   const list = (
     <ul
       data-items={layout.as}
-      style={swipe ? undefined : style}
+      aria-label={swipe ? undefined : label}
+      style={swipe ? gapStyle : { ...style, ...gapStyle }}
       className={cn('m-0 list-none p-0', !swipe && className)}
     >
       {items.map((item, i) => (

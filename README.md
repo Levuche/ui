@@ -55,7 +55,7 @@ Install a released version straight from GitHub (no npm account or token
 needed):
 
 ```bash
-npm install github:Levuche/ui#v0.19.0
+npm install github:Levuche/ui#v0.20.0
 ```
 
 The package ships TypeScript source. In a Next.js app:
@@ -1362,7 +1362,8 @@ own.
 ### How a list section lays out its items
 
 A section that holds a list of items (quotes, questions, pictures, reels,
-products, picks) takes the same seven settings, from `itemLayoutSettings()`:
+products, picks, a collection's items, plans, events) takes the same seven
+settings, from `itemLayoutSettings()`:
 `itemLayout` (`stack` one under another, `grid`, `carousel` a row to swipe,
 `masonry`), how many sit side by side on each screen (`perPhone` 1 to 3,
 `perTablet` 1 to 4, `perComputer` 1 to 6), and for a row to swipe `peek`
@@ -1577,6 +1578,12 @@ page of tiles` is the whole thing: open it after any change to the grid
   is asked of a map site. It is only that small as a tile, so read its size
   with the section's settings: `blockGridSize('map-card', settings)`
   (registry `gridWhen`).
+- **Even rows count real rows:** with `rows="even"` pass the same value to
+  `fitLayout(layout, blocks, screen, rows)`, `pageLayouts(blocks, saved,
+rows)` and `limitsFor(kind, screen, size, rows)`. A tablet's even row is
+  about 6.5rem, so a card whose smallest height is 7rem is one row there,
+  not two (`evenRowsFor`). Without it the limits are those of rows that fit
+  their content.
 - **Saved layouts are checked:** `fitLayout` drops blocks that are gone, keeps
   each one inside the 10 columns and its size limits, moves a block down if it
   would cover another, and adds new blocks at the bottom. A block that had

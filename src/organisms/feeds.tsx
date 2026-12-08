@@ -10,6 +10,7 @@ import {
   type CalendarLabels,
 } from '../molecules/add-to-calendar';
 import { ItemHead, subHeading, type HeadingTag } from '../molecules/item-head';
+import { ItemList } from '../molecules/item-list';
 import { LiveData } from '../molecules/live-data';
 import { PlayFrame } from '../molecules/play-frame';
 import { Rating } from '../molecules/rating';
@@ -21,6 +22,11 @@ import { WORDS_EN } from '../system/words/en';
 import { usePageLocale, usePageWords } from '../system/page-words';
 import { OUTSIDE_SERVICES, type ConsentLabels } from '../system/privacy';
 import { filled } from '../system/filled';
+import {
+  EVENT_LAYOUT,
+  itemLayout,
+  type ItemLayoutProps,
+} from '../system/item-layout';
 
 /* ------------------------------------------------------------ LatestVideos */
 
@@ -419,8 +425,16 @@ export function EventList({
   calendar = true,
   labels,
   headingAs = 'h2',
+  itemLayout: as,
+  perPhone,
+  perTablet,
+  perComputer,
+  peek,
+  arrows,
+  dots,
   ...root
 }: BlockRootProps &
+  ItemLayoutProps &
   LiveProps<EventItem[]> & {
     title?: ReactNode;
     /** Show "Add to calendar" on each row with a `dateTime`. */
@@ -432,6 +446,82 @@ export function EventList({
   const Item = subHeading(headingAs);
   // Nothing to list and nothing on its way: no empty card on the page.
   if (!loading && !error && !data?.length && !filled(title)) return null;
+  const layout = itemLayout(
+    { itemLayout: as, perPhone, perTablet, perComputer, peek, arrows, dots },
+    EVENT_LAYOUT
+  );
+  /** One event's words and buttons, for a row or a card. */
+  const row = (event: EventItem, n: number) => (
+    <>
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <time
+          dateTime={event.dateTime}
+          className="inline-flex items-center gap-1.5 text-sm font-bold"
+        >
+          <CalendarIcon size={16} />
+          <span {...editable(editPath('data', n, 'date'))}>{event.date}</span>
+        </time>
+        <Item
+          {...editable(editPath('data', n, 'title'))}
+          className="m-0 text-base font-semibold"
+        >
+          {event.title}
+        </Item>
+        {event.venue || event.city ? (
+          <p className="text-site-text-2 m-0 inline-flex items-center gap-1.5 text-sm">
+            <MapPinIcon size={14} />
+            <span>
+              {filled(event.venue) ? (
+                <span {...editable(editPath('data', n, 'venue'))}>
+                  {event.venue}
+                </span>
+              ) : null}
+              {filled(event.venue) && event.city ? ', ' : null}
+              {filled(event.city) ? (
+                <span {...editable(editPath('data', n, 'city'))}>
+                  {event.city}
+                </span>
+              ) : null}
+            </span>
+          </p>
+        ) : null}
+      </div>
+      <div className="flex flex-wrap items-start gap-2">
+        {event.soldOut ? (
+          <Badge tone="outline" className="mt-2.5">
+            <span {...editable('labels.soldOut')}>{words.soldOut}</span>
+          </Badge>
+        ) : event.href ? (
+          <SiteLinkButton
+            {...editable(editPath('data', n, 'href'), 'link')}
+            href={event.href}
+            newTab
+            size="sm"
+            action="event_tickets"
+            aria-label={`${words.tickets}: ${event.title}, ${event.date}`}
+          >
+            <span {...editable('labels.tickets')}>{words.tickets}</span>
+          </SiteLinkButton>
+        ) : null}
+        {calendar && event.dateTime ? (
+          <AddToCalendar
+            event={{
+              title: event.title,
+              start: event.dateTime,
+              end: event.end,
+              timeZone: event.timeZone,
+              location:
+                [event.venue, event.city].filter(Boolean).join(', ') ||
+                undefined,
+              url: event.href,
+            }}
+            labels={words}
+            context={`${event.title}, ${event.date}`}
+          />
+        ) : null}
+      </div>
+    </>
+  );
   return (
     <Block name="event-list" {...root}>
       {filled(title) ? (
@@ -449,89 +539,33 @@ export function EventList({
       >
         {(events) =>
           events.length ? (
-            <ul className="m-0 flex list-none flex-col gap-3 p-0">
-              {events.map((event, n) => (
-                <li
-                  key={n}
-                  className="border-site-border flex flex-wrap items-start gap-3 border-b pb-3 last:border-0 last:pb-0"
-                >
-                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <time
-                      dateTime={event.dateTime}
-                      className="inline-flex items-center gap-1.5 text-sm font-bold"
-                    >
-                      <CalendarIcon size={16} />
-                      <span {...editable(editPath('data', n, 'date'))}>
-                        {event.date}
-                      </span>
-                    </time>
-                    <Item
-                      {...editable(editPath('data', n, 'title'))}
-                      className="m-0 text-base font-semibold"
-                    >
-                      {event.title}
-                    </Item>
-                    {event.venue || event.city ? (
-                      <p className="text-site-text-2 m-0 inline-flex items-center gap-1.5 text-sm">
-                        <MapPinIcon size={14} />
-                        <span>
-                          {filled(event.venue) ? (
-                            <span {...editable(editPath('data', n, 'venue'))}>
-                              {event.venue}
-                            </span>
-                          ) : null}
-                          {filled(event.venue) && event.city ? ', ' : null}
-                          {filled(event.city) ? (
-                            <span {...editable(editPath('data', n, 'city'))}>
-                              {event.city}
-                            </span>
-                          ) : null}
-                        </span>
-                      </p>
-                    ) : null}
+            layout.as === 'stack' ? (
+              // One under another, as before the layouts: rows with a rule.
+              <ul className="m-0 flex list-none flex-col gap-3 p-0">
+                {events.map((event, n) => (
+                  <li
+                    key={n}
+                    className="border-site-border flex flex-wrap items-start gap-3 border-b pb-3 last:border-0 last:pb-0"
+                  >
+                    {row(event, n)}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <ItemList
+                layout={layout}
+                name={typeof title === 'string' ? title : undefined}
+              >
+                {events.map((event, n) => (
+                  <div
+                    key={n}
+                    className="bg-site-surface-2 rounded-block-inner flex h-full flex-col gap-3 p-3"
+                  >
+                    {row(event, n)}
                   </div>
-                  <div className="flex flex-wrap items-start gap-2">
-                    {event.soldOut ? (
-                      <Badge tone="outline" className="mt-2.5">
-                        <span {...editable('labels.soldOut')}>
-                          {words.soldOut}
-                        </span>
-                      </Badge>
-                    ) : event.href ? (
-                      <SiteLinkButton
-                        {...editable(editPath('data', n, 'href'), 'link')}
-                        href={event.href}
-                        newTab
-                        size="sm"
-                        action="event_tickets"
-                        aria-label={`${words.tickets}: ${event.title}, ${event.date}`}
-                      >
-                        <span {...editable('labels.tickets')}>
-                          {words.tickets}
-                        </span>
-                      </SiteLinkButton>
-                    ) : null}
-                    {calendar && event.dateTime ? (
-                      <AddToCalendar
-                        event={{
-                          title: event.title,
-                          start: event.dateTime,
-                          end: event.end,
-                          timeZone: event.timeZone,
-                          location:
-                            [event.venue, event.city]
-                              .filter(Boolean)
-                              .join(', ') || undefined,
-                          url: event.href,
-                        }}
-                        labels={words}
-                        context={`${event.title}, ${event.date}`}
-                      />
-                    ) : null}
-                  </div>
-                </li>
-              ))}
-            </ul>
+                ))}
+              </ItemList>
+            )
           ) : null
         }
       </LiveData>

@@ -109,6 +109,26 @@ export const Pricing: StoryObj<typeof PricingTable> = {
   },
 };
 
+/** Plans in a row to swipe, one at a time on a phone. */
+export const PricingToSwipe: StoryObj<typeof PricingTable> = {
+  globals: onScreen('phone'),
+  render: () => (
+    <PricingTable
+      title="Support the channel"
+      plans={PLANS}
+      itemLayout="carousel"
+    />
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    await expect(
+      canvas.getByRole('region', { name: 'Support the channel' })
+    ).toHaveAttribute('tabindex', '0');
+    await expect(
+      canvasElement.querySelectorAll('[data-items="carousel"] > li')
+    ).toHaveLength(PLANS.length);
+  },
+};
+
 /** Two plans on a phone, with no switch when no plan has a yearly price. */
 export const PricingOnPhone: StoryObj<typeof PricingTable> = {
   globals: onScreen('phone'),

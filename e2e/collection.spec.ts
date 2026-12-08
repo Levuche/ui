@@ -10,7 +10,9 @@ import {
   collectionEnd,
   collectionItems,
   collectionLayout,
+  itemLayoutFromCollection,
   settingsToJsonSchema,
+  withItemLayout,
   type CollectionItem,
 } from '../src';
 import { LinkCard } from '../src';
@@ -97,41 +99,90 @@ test('a collection with nothing to show takes no space', () => {
   );
 });
 
-test('the list is the default; a grid and a row to scroll take columns', () => {
-  const list = html({ layout: 'nonsense' });
-  expect(list).toContain('data-layout="list"');
-  expect(list).toContain('flex flex-col gap-2');
+test('the list is the default; a grid, a row to swipe and masonry take a count per screen', () => {
+  const list = html({ itemLayout: 'nonsense' });
+  expect(list).toContain('data-layout="stack"');
+  expect(list).toContain('data-items="stack"');
+  expect(list).toContain('--items-gap:0.5rem');
   expect(list).not.toContain('role="region"');
 
-  const grid = html({ layout: 'grid', columns: 4 });
+  const grid = html({ itemLayout: 'grid', perPhone: 2, perComputer: 4 });
   expect(grid).toContain('data-layout="grid"');
-  expect(grid).toContain('grid-cols-2');
-  expect(grid).toContain('md:grid-cols-4');
+  expect(grid).toContain('data-items="grid"');
+  expect(grid).toContain('--items-phone:2');
+  expect(grid).toContain('--items-computer:4');
 
-  const row = html({ layout: 'carousel', columns: 3, title: 'Shop' });
-  expect(row).toContain('data-layout="carousel"');
-  expect(row).toContain('md:auto-cols-[calc((100%-1.25rem)/3)]');
-  expect(cards(row).every((card) => card.includes('snap-start'))).toBe(true);
+  const row = html({ itemLayout: 'carousel', perTablet: 3, title: 'Shop' });
+  expect(row).toContain('data-items="carousel"');
+  expect(row).toContain('--items-tablet:3');
+
+  expect(html({ itemLayout: 'masonry' })).toContain('data-items="masonry"');
 });
 
-test('the row to scroll is reached with Tab, named, and never moves by itself', () => {
-  const row = html({ layout: 'carousel', title: 'Presets and courses' });
+test('a page saved with the old layout and columns draws as it did', () => {
+  // The old settings: list, grid or carousel, with 2 to 4 from a tablet up.
+  expect(itemLayoutFromCollection('list', 3)).toEqual({ itemLayout: 'stack' });
+  expect(itemLayoutFromCollection(undefined, 3)).toEqual({});
+  expect(itemLayoutFromCollection('grid', 4)).toEqual({
+    itemLayout: 'grid',
+    perPhone: 2,
+    perTablet: 4,
+    perComputer: 4,
+  });
+  expect(itemLayoutFromCollection('carousel', 9)).toEqual({
+    itemLayout: 'carousel',
+    perPhone: 1,
+    perTablet: 2,
+    perComputer: 2,
+  });
+  // The section reads them when the new setting is left out.
+  const grid = html({ layout: 'grid', columns: 4 });
+  expect(grid).toContain('data-items="grid"');
+  expect(grid).toContain('--items-phone:2');
+  expect(grid).toContain('--items-tablet:4');
+  const row = html({ layout: 'carousel', columns: 3 });
+  expect(row).toContain('data-items="carousel"');
+  expect(row).toContain('--items-phone:1');
+  expect(row).toContain('--items-computer:3');
+  expect(html({ layout: 'list' })).toContain('data-items="stack"');
+  // The new setting wins over the old ones.
+  expect(html({ layout: 'grid', itemLayout: 'masonry' })).toContain(
+    'data-items="masonry"'
+  );
+  // The app upgrades the saved settings the same way, and drops the old.
+  expect(
+    withItemLayout('collection', { layout: 'grid', columns: 3, title: 'Shop' })
+  ).toEqual({
+    itemLayout: 'grid',
+    perPhone: 2,
+    perTablet: 3,
+    perComputer: 3,
+    title: 'Shop',
+  });
+  expect(
+    withItemLayout('collection', { layout: 'grid', itemLayout: 'stack' })
+  ).toEqual({ itemLayout: 'stack' });
+  const untouched = { title: 'Shop' };
+  expect(withItemLayout('collection', untouched)).toBe(untouched);
+});
+
+test('the row to swipe is reached with Tab, named, and never moves by itself', () => {
+  const row = html({ itemLayout: 'carousel', title: 'Presets and courses' });
   // A scrolling area must be reachable with the keyboard, and named.
   expect(row).toMatch(
-    /<div role="region" aria-label="Presets and courses" tabindex="0" data-collection-track=""/
+    /<div role="region" aria-label="Presets and courses" tabindex="0" data-items-track=""/
   );
-  expect(row).toContain('snap-x snap-mandatory');
-  // Smooth scrolling only for visitors who haven't asked for less motion.
-  expect(row).toContain('motion-safe:scroll-smooth');
-  expect(row).not.toMatch(/(^|\s)scroll-smooth/);
   // No script and no timer: nothing moves on its own.
   expect(row).not.toContain('<script');
   expect(row).not.toMatch(/autoplay|data-auto/i);
   // With no title, the region and the list take the section's name.
-  const untitled = html({ layout: 'carousel' });
+  const untitled = html({ itemLayout: 'carousel' });
   expect(untitled).toContain(`aria-label="${COLLECTION_LABELS.name}"`);
-  expect(html({ layout: 'grid' })).toContain(
-    `<ul aria-label="${COLLECTION_LABELS.name}"`
+  expect(html({ itemLayout: 'grid' })).toContain(
+    `aria-label="${COLLECTION_LABELS.name}"`
+  );
+  expect(html({ itemLayout: 'grid', title: 'Shop' })).not.toContain(
+    `aria-label="${COLLECTION_LABELS.name}"`
   );
 });
 
@@ -180,9 +231,9 @@ test('an item never puts a link inside a link', () => {
   }
   const [first, second] = cards(html({}));
   // With a link and no buttons, the whole card is the link.
-  expect(first.startsWith('<li class="m-0"><a')).toBe(true);
+  expect(first.startsWith('<li class="m-0 min-w-0"><a')).toBe(true);
   // With buttons, the card is not a link; its title is.
-  expect(second).toMatch(/<li class="m-0"><div data-item-card/);
+  expect(second).toMatch(/<li class="m-0 min-w-0"><div data-item-card/);
   expect(second).toMatch(
     /<a[^>]*href="\/course"[^>]*data-edit="items.1.title"|data-edit="items.1.title"[^>]*>/
   );
@@ -242,7 +293,14 @@ test('agents and the editor are told the same, in plain words', () => {
   };
   expect(schema.required).toContain('items');
   expect(schema.properties.items.maxItems).toBe(MAX_COLLECTION_ITEMS);
-  expect(schema.properties.layout.enum).toEqual(['list', 'grid', 'carousel']);
+  expect(schema.properties.itemLayout.enum).toEqual([
+    'stack',
+    'grid',
+    'carousel',
+    'masonry',
+  ]);
+  expect(schema.properties).not.toHaveProperty('layout');
+  expect(schema.properties).not.toHaveProperty('columns');
   const item = (
     schema.properties.items.items as {
       properties: Record<string, unknown>;
