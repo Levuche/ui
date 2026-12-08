@@ -311,6 +311,15 @@ A list item's prop that isn't optional in the type (`src`) must be
 `required` in its setting, or settings-check fails with "the block needs
 it, so it's required".
 
+Even rows have their own smallest heights (ui#281): `BLOCK_SIZES` is in rem
+and `rowsFor` counts 3rem rows, but an even row on a tablet is about 6.5rem,
+so a 7rem card was held at two rows, half empty. `limitsFor`, `fitLayout`
+and `pageLayouts` take `rows`; with `'even'` the smallest height is
+`evenRowsFor(height, screen)`, never more than before. Only the smallest
+changes: the largest stays in 3rem rows, or a square tile (3 even rows)
+would break its kind's largest. An app passes the page's `rows` to all
+three wherever it passes it to `SiteGrid`.
+
 Tiles that fill (ui#273 to #278, found on a page with every section as
 tiles): on even rows a tile is often taller than its block, so
 `tokens.css` centres a block's content in its tile

@@ -4,6 +4,21 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## Unreleased
+
+- With even rows a section's smallest height is counted in the screen's
+  real rows: `limitsFor`, `fitLayout` and `pageLayouts` take `rows`
+  (`'auto'` or `'even'`, type `GridRowMode`), and `evenRowsFor(height,
+screen)` is exported. A short card can be one row on a tablet, where it
+  was held at two with half of the tile empty (#281). Nothing changes
+  without the new argument.
+
+### An app must change
+
+- Pass the page's `rows` to `fitLayout`, `pageLayouts` and `limitsFor`
+  wherever it passes the same value to `SiteGrid`, or a tablet's short
+  cards stay two rows tall.
+
 ## 0.19.0 (2026-12-08), merged just before the tag
 
 These changes reached `dev` after the release section below was written

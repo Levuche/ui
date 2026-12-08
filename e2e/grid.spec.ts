@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import {
   GRID_COLUMNS,
   defaultLayout,
+  evenRowsFor,
   fitHeights,
   fitLayout,
   layoutBottom,
@@ -341,4 +342,32 @@ test('fits the default arrangement on every screen without overlaps', () => {
       expect(item.h, `${screen} ${item.i}`).toBeGreaterThanOrEqual(before.h);
     }
   }
+});
+
+test('with even rows a short card is one row on a tablet (ui#281)', () => {
+  // Rows that fit their content: a card's 7rem is two 3rem rows everywhere.
+  for (const screen of ['phone', 'tablet', 'desktop'] as const)
+    expect(limitsFor('card', screen).minH, screen).toBe(2);
+  // Even rows: a tablet's row is about 6.5rem, so one is enough there; a
+  // phone's and a desktop's rows are near 3rem, so nothing changes.
+  expect(limitsFor('card', 'tablet', undefined, 'even').minH).toBe(1);
+  expect(limitsFor('card', 'phone', undefined, 'even').minH).toBe(2);
+  expect(limitsFor('card', 'desktop', undefined, 'even').minH).toBe(2);
+  // A video still needs two rows on a tablet, and never more than before.
+  expect(limitsFor('media', 'tablet', undefined, 'even').minH).toBe(2);
+  expect(evenRowsFor(7, 'tablet')).toBe(1);
+  expect(evenRowsFor(11, 'tablet')).toBe(2);
+  for (const kind of ['profile', 'link', 'tile', 'chip', 'text'] as const)
+    for (const screen of ['phone', 'tablet', 'desktop'] as const)
+      expect(
+        limitsFor(kind, screen, undefined, 'even').minH,
+        `${kind} ${screen}`
+      ).toBeLessThanOrEqual(limitsFor(kind, screen).minH);
+
+  // A saved one-row card keeps its row with even rows, and grows without.
+  const blocks: GridBlockSpec[] = [{ i: 'save', kind: 'card' }];
+  const saved: GridLayout = [{ i: 'save', x: 0, y: 0, w: 5, h: 1 }];
+  expect(fitLayout(saved, blocks, 'tablet', 'even')[0]!.h).toBe(1);
+  expect(fitLayout(saved, blocks, 'tablet')[0]!.h).toBe(2);
+  expect(pageLayouts(blocks, { tablet: saved }, 'even').tablet[0]!.h).toBe(1);
 });

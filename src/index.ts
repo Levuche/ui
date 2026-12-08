@@ -681,6 +681,7 @@ export {
   layoutBottom,
   limitsFor,
   pageLayouts,
+  evenRowsFor,
   rowsFor,
   stackLayout,
   type BlockKind,
@@ -689,6 +690,7 @@ export {
   type GridItem,
   type GridLayout,
   type GridLimits,
+  type GridRowMode,
   type GridScreen,
   type PageLayouts,
 } from './system/grid';
