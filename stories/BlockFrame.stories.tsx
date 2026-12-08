@@ -6,6 +6,7 @@ import {
   CreatorHeader,
   EditMode,
   LinkList,
+  SiteGrid,
   SiteImage,
   SitePage,
   SocialIcons,
@@ -503,5 +504,171 @@ export const EveryBlockOneFrame: Story = {
         await expect(changes()).toHaveTextContent('Text text = Hi there');
       }
     );
+  },
+};
+
+/*
+ * Arranging on the page (app#551): on a SiteGrid, the same frame moves and
+ * resizes a block where it is, with its real content showing. The editor
+ * here keeps one arrangement and changes it as the frame reports.
+ */
+type Spot = { i: string; x: number; y: number; w: number; h: number };
+const START: Spot[] = [
+  { i: 'a', x: 0, y: 0, w: 5, h: 3 },
+  { i: 'b', x: 5, y: 0, w: 5, h: 3 },
+  { i: 'c', x: 0, y: 3, w: 10, h: 2 },
+];
+const SIZES = [
+  { id: 'small', label: 'Small', w: 5, h: 3 },
+  { id: 'wide', label: 'Wide', w: 10, h: 3 },
+];
+
+function ArrangeEditor() {
+  const [spots, setSpots] = useState(START);
+  const [selected, setSelected] = useState('a');
+  const [base, setBase] = useState<Spot[] | null>(null);
+  const [said, setSaid] = useState('');
+  const change = (id: string, to: (spot: Spot) => Spot, from = spots) =>
+    setSpots(from.map((spot) => (spot.i === id ? to(spot) : spot)));
+  const names: Record<string, string> = { a: 'First', b: 'Second', c: 'Third' };
+  return (
+    <div className="mx-auto max-w-3xl p-6">
+      <SiteGrid
+        rows="even"
+        layouts={{ phone: spots, tablet: spots, desktop: spots }}
+        blocks={spots.map((spot) => ({
+          id: spot.i,
+          kind: 'card' as const,
+          children: (
+            <BlockFrame
+              id={spot.i}
+              label={names[spot.i]}
+              selected={selected === spot.i}
+              onSelect={setSelected}
+              sizes={SIZES.map((size) => ({
+                id: size.id,
+                label: size.label,
+                pressed: size.w === spot.w && size.h === spot.h,
+              }))}
+              onSize={(id) => {
+                const size = SIZES.find((one) => one.id === id)!;
+                change(spot.i, (was) => ({
+                  ...was,
+                  w: size.w,
+                  h: size.h,
+                  x: Math.min(was.x, 10 - size.w),
+                }));
+                setSaid(`${names[spot.i]} is ${size.label}`);
+              }}
+              onNudge={(how) => {
+                const by = { wider: 1, narrower: -1 }[how as 'wider'] ?? 0;
+                const tall = { taller: 1, shorter: -1 }[how as 'taller'] ?? 0;
+                change(spot.i, (was) => ({
+                  ...was,
+                  w: Math.max(1, Math.min(10 - was.x, was.w + by)),
+                  h: Math.max(1, was.h + tall),
+                }));
+                setSaid(`${names[spot.i]} ${how}`);
+              }}
+              onArrange={(drag) => {
+                if (drag.phase === 'start') return setBase(spots);
+                const from = base ?? spots;
+                const was = from.find((one) => one.i === spot.i)!;
+                if (drag.how === 'size')
+                  change(
+                    spot.i,
+                    () => ({
+                      ...was,
+                      w: Math.max(
+                        1,
+                        Math.min(10 - was.x, was.w + Math.round(drag.cols))
+                      ),
+                      h: Math.max(1, was.h + Math.round(drag.rows)),
+                    }),
+                    from
+                  );
+                if (drag.phase === 'end') {
+                  setBase(null);
+                  setSaid(`${names[spot.i]} ${drag.how} ended`);
+                }
+              }}
+            >
+              <TextBlock text={`${names[spot.i]} block, real words.`} />
+            </BlockFrame>
+          ),
+        }))}
+      />
+      <p role="status" data-said="">
+        {said}
+      </p>
+      <output data-spots="">{JSON.stringify(spots)}</output>
+    </div>
+  );
+}
+
+export const ArrangeOnThePage: Story = {
+  render: () => <ArrangeEditor />,
+  play: async ({ canvasElement, step }) => {
+    const spots = () =>
+      JSON.parse(
+        canvasElement.querySelector('[data-spots]')!.textContent!
+      ) as Spot[];
+    const first = frames(canvasElement, 'First')[0];
+
+    await step('One-press sizes sit under the selected block', async () => {
+      const sizes = within(first).getByRole('group', { name: 'Size' });
+      await expect(
+        within(sizes).getByRole('button', { name: 'Small' })
+      ).toHaveAttribute('aria-pressed', 'true');
+      await userEvent.click(
+        within(sizes).getByRole('button', { name: 'Wide' })
+      );
+      await expect(spots()[0]).toMatchObject({ w: 10, h: 3 });
+      await userEvent.click(
+        within(sizes).getByRole('button', { name: 'Small' })
+      );
+      await expect(spots()[0]).toMatchObject({ w: 5, h: 3 });
+    });
+
+    await step('Shift with an arrow key resizes from the frame', async () => {
+      first.focus();
+      await userEvent.keyboard('{Shift>}{ArrowDown}{/Shift}');
+      await expect(spots()[0]).toMatchObject({ h: 4 });
+      await userEvent.keyboard('{Shift>}{ArrowUp}{/Shift}');
+      await expect(spots()[0]).toMatchObject({ h: 3 });
+    });
+
+    await step('The corner resizes by the grid’s own columns', async () => {
+      const corner = first.querySelector<HTMLElement>(
+        '[data-block-frame-resize]'
+      )!;
+      const grid =
+        canvasElement.querySelector<HTMLElement>('[data-site-grid]')!;
+      const column = (grid.getBoundingClientRect().width + 16) / 10;
+      const box = corner.getBoundingClientRect();
+      const at = { clientX: box.left + 4, clientY: box.top + 4 };
+      const fire = (type: string, x: number) =>
+        corner.dispatchEvent(
+          new PointerEvent(type, {
+            bubbles: true,
+            button: 0,
+            pointerId: 1,
+            clientX: x,
+            clientY: at.clientY,
+          })
+        );
+      // Two columns narrower, with the words still on the page.
+      corner.setPointerCapture = () => {};
+      fire('pointerdown', at.clientX);
+      fire('pointermove', at.clientX - column * 2);
+      await waitFor(() => expect(spots()[0]).toMatchObject({ w: 3 }));
+      await expect(first).toHaveTextContent('First block, real words.');
+      fire('pointerup', at.clientX - column * 2);
+      await waitFor(() =>
+        expect(canvasElement.querySelector('[data-said]')).toHaveTextContent(
+          'First size ended'
+        )
+      );
+    });
   },
 };

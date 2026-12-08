@@ -475,7 +475,10 @@ export { EditMode, type EditChange, type EditPick } from './system/edit-mode';
 export {
   BlockFrame,
   BLOCK_FRAME_LABELS,
+  type BlockArrangeDrag,
   type BlockDropPlace,
+  type BlockFrameSize,
+  type BlockNudge,
   type BlockFrameLabels,
 } from './system/block-frame';
 export {

@@ -630,7 +630,17 @@ kind)` (`text`, `longText` typed in place; `link`, `picture`, `setting`
   live page was right (2 Dec 2026; the `PartsKeepTheirShape` story).
 - `BlockFrame`: one per block from the editor (select, move, drop,
   duplicate, settings, delete, add); a button shows only if its callback is
-  given; uses kit `--lv-*` colours. Blocks never add their own editor
+  given; uses kit `--lv-*` colours. It also arranges a block on its
+  `SiteGrid` in place (app#551, the owner wanted no separate arranging
+  screen): `onArrange` gives the place handle and the resize corner and
+  reports a drag in the grid's columns and rows, which the frame measures
+  from the nearest `[data-site-grid]` (a column is a tenth of its width
+  and gap; a row is `SiteGrid`'s even row, a sixth of that under 896 px and
+  a fifteenth from it, or 40 px when rows fit their content: keep these in
+  step with `EVEN_ROWS`). `onNudge` is the arrow keys, `sizes` the
+  one-press sizes. The frame never works out an arrangement; the editor
+  does. Handlers are written on the elements, not spread from a helper:
+  the React refs lint refuses a ref read in a function made during render. Blocks never add their own editor
   buttons. The frame's `padding-bottom` is the add button's half that sits
   inside it, so the button never covers a block's last line (app#104: with
   0.7.0's snug grid a profile with only a name had the 44 px touch button
