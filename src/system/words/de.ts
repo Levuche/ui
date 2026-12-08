@@ -102,6 +102,12 @@ export const WORDS_DE: PageWords = {
     pause: 'Bilder anhalten',
     play: 'Bilder abspielen',
   },
+  itemList: {
+    previous: 'Zurück',
+    next: 'Weiter',
+    item: '{n} von {total}',
+    region: 'Seitlich scrollen für mehr',
+  },
   beforeAfter: {
     before: 'Vorher',
     after: 'Nachher',

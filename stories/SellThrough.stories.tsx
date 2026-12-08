@@ -130,7 +130,9 @@ export const Packs: Story = {
         buyHref="/buy/b2"
       />
       <PackGrid
-        columns={3}
+        itemLayout="grid"
+        perTablet={3}
+        perComputer={3}
         packs={[
           {
             title: 'Breads',

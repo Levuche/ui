@@ -1,35 +1,41 @@
 import { Block, type BlockRootProps } from '../atoms/block';
 import { SiteLink } from '../atoms/link';
 import { Thumb, type ThumbRatio } from '../atoms/thumb';
-import { cn } from '../system/cn';
 import { editable, editPath } from '../system/edit';
 import type { LinkBehavior } from '../system/href';
-import { columnSizes, type ImageSrc } from '../system/image';
+import type { ImageSrc } from '../system/image';
+import { ItemList } from '../molecules/item-list';
+import {
+  PICTURE_LAYOUT,
+  PICTURE_MIN_WIDTH,
+  itemLayout,
+  itemPictureSizes,
+  takeItemLayout,
+  type ItemLayoutProps,
+} from '../system/item-layout';
 
-/** Pictures in a grid of two to four, each one a link if given. */
-export function ImageGrid({
-  images,
-  columns = 3,
-  ratio = 'square',
-  ...root
-}: BlockRootProps & {
-  /** `alt` describes the picture; it also names the link. */
-  images: (LinkBehavior & {
-    src?: ImageSrc | null;
-    alt: string;
-    href?: string;
-  })[];
-  columns?: 2 | 3 | 4;
-  ratio?: ThumbRatio;
-}) {
+/** Pictures in a grid, three to a row unless set otherwise, each one a link if given. */
+export function ImageGrid(
+  props: BlockRootProps &
+    ItemLayoutProps & {
+      /** `alt` describes the picture; it also names the link. */
+      images: (LinkBehavior & {
+        src?: ImageSrc | null;
+        alt: string;
+        href?: string;
+      })[];
+      ratio?: ThumbRatio;
+    }
+) {
+  const [layoutProps, { images, ratio = 'square', ...root }] =
+    takeItemLayout(props);
+  const layout = itemLayout(layoutProps, PICTURE_LAYOUT);
   return (
     <Block name="image-grid" defaults={{ tone: 'plain' }} {...root}>
-      <ul
-        className={cn(
-          'm-0 grid list-none gap-2 p-0',
-          columns === 2 ? 'grid-cols-2' : 'grid-cols-3',
-          columns === 4 && 'md:grid-cols-4'
-        )}
+      <ItemList
+        layout={layout}
+        minWidth={PICTURE_MIN_WIDTH}
+        className="[--items-gap:0.5rem]"
       >
         {images.map(({ src, alt, href, ...link }, i) => {
           const picture = (
@@ -37,31 +43,28 @@ export function ImageGrid({
               src={src}
               alt={alt}
               ratio={ratio}
-              sizes={columnSizes(1 / columns, 1 / Math.min(columns, 3))}
+              sizes={itemPictureSizes(layout)}
               className="w-full"
               marks={editable(editPath('images', i, 'src'), 'picture')}
             />
           );
-          return (
-            <li key={`${i}-${alt}`} className="m-0">
-              {href ? (
-                <SiteLink
-                  href={href}
-                  action="image_click"
-                  data-lift=""
-                  className="rounded-block-inner block"
-                  {...link}
-                  {...editable(editPath('images', i, 'href'), 'link')}
-                >
-                  {picture}
-                </SiteLink>
-              ) : (
-                picture
-              )}
-            </li>
+          return href ? (
+            <SiteLink
+              key={`${i}-${alt}`}
+              href={href}
+              action="image_click"
+              data-lift=""
+              className="rounded-block-inner block"
+              {...link}
+              {...editable(editPath('images', i, 'href'), 'link')}
+            >
+              {picture}
+            </SiteLink>
+          ) : (
+            <div key={`${i}-${alt}`}>{picture}</div>
           );
         })}
-      </ul>
+      </ItemList>
     </Block>
   );
 }
