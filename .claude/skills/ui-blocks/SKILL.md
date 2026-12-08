@@ -745,6 +745,12 @@ PR; `storybook.levuche.com` follows `dev`.
   `data-block` (registry.spec fails on any unknown `data-block` in the
   gallery), take no settings and no edit marks, and run no script. Their
   form posts to a same-site `action`; the app decides every state.
+  `BuySummary`'s pay what you want box (`amount`, ui#190) sits where the
+  price line is, above the terms, outside the `<form>`: it joins the form
+  by `form={formId}`. Keep that link if the layout moves, or the amount
+  never posts. It is `type="number"`, so stories find it by the
+  `spinbutton` role, not `textbox`; and React writes `inputMode` with a
+  capital M in `renderToString`.
 - A selling block's sample needs its buy page: `appProps` gives `buyHref`
   to blocks whose `appOnly` has it, and `withBuyLinks(block, props)` (in
   `e2e/setting-samples.ts`) fills list items' `buyHref`/`yearlyBuyHref`.

@@ -8,7 +8,8 @@ change when it moves to that version.
 
 Layouts for list sections: one under another, a grid, a row to swipe or
 masonry, with how many sit side by side on a phone, a tablet and a
-computer.
+computer. And a box for the buyer's own price on a pay what you want buy
+page.
 
 ### An app must change
 
@@ -20,6 +21,11 @@ computer.
   hiding the counts for the stack and the swipe options for other layouts.
 - Builds print warnings for `::scroll-button` and `::scroll-marker`, which
   the CSS optimiser doesn't know yet. They are kept and work.
+- Nothing is required for a buy page: it draws as before without
+  `amount`. To sell a pay what you want price, an app passes `amount` to
+  `BuySummary`, reads the form's `amount` field, and passes
+  `invalid.amount` (`too-low`, `too-high` or `not-an-amount`) when its
+  check refuses it.
 
 ### Added
 
@@ -33,6 +39,19 @@ computer.
   follow the page's screen in an editor preview too.
 - `itemLayoutFromColumns`, `withItemLayout`, `COLUMNS_TO_LAYOUT`,
   `itemPictureSizes`.
+- `BuySummary` takes `amount` (`BuyAmount`: `currencyLabel`, `decimals`,
+  `minimumText`, `maximumText`, `suggested`, `value`) for a pay what you
+  want price (#190). A labelled number box, "Your price (USD)", takes the
+  price line's place, with "At least {minimum}" and "Up to {maximum}"
+  under it. It posts as `amount` with the buy form, steps by the
+  currency's smallest unit (`amountStep`: "0.01", or "1" for yen) and
+  starts at `suggested`, or at what the buyer typed.
+- `invalid.amount` says what to pay: "Pay at least {minimum}.", "Pay at
+  most {maximum}." or "Enter an amount in numbers.".
+- The page words `buySummary.amount`, `amountAtLeast`, `amountUpTo`,
+  `amountTooLow`, `amountTooHigh` and `amountError`, in every page
+  language.
+- `Field` passes on `inputMode`, `step`, `min` and `form`.
 
 ### Removed
 
