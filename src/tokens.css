@@ -81,6 +81,61 @@
   margin-bottom: var(--site-section-gap);
 }
 /*
+ * A page of tiles (SiteGrid with even rows): a tile is as tall as its rows,
+ * often taller than what's in it. What's in it sits in the middle of the
+ * tile, not at the top with an empty band under it (#273). A part that
+ * grows (a picture that fills, a cover tile, a map) still takes the room.
+ * Pages with rows as tall as their content have no room to share out.
+ */
+[data-site-grid][data-rows='even']
+  [data-grid-block]
+  [data-block]:not([data-block] [data-block]) {
+  justify-content: center;
+}
+/*
+ * The profile, picture over name, in a tile with room to spare: the picture
+ * grows into it, up to 14rem and never wider than the tile, and never
+ * smaller than its own size. So a tall profile tile is a big picture with
+ * the name under it, not a small one in an empty card. A picture with a
+ * word ring or a status on it keeps its size.
+ */
+[data-site-grid][data-rows='even']
+  [data-grid-block]
+  [data-block='creator-header']
+  > [data-profile-stack] {
+  flex: 1 1 auto;
+  align-self: stretch;
+  justify-content: center;
+  min-height: 0;
+  container-type: inline-size;
+}
+[data-site-grid][data-rows='even']
+  [data-grid-block]
+  [data-block='creator-header']
+  > [data-profile-stack]
+  > [data-avatar] {
+  flex: 1 1 var(--avatar-size);
+  width: auto !important;
+  height: auto !important;
+  aspect-ratio: 1;
+  min-height: var(--avatar-size);
+  max-height: min(14rem, 100cqw);
+}
+/*
+ * A picture or a video's cover in a tile taller than its card grows to the
+ * tile's height, cropped from the middle, in place of an empty band: its
+ * box is marked lv-tile-fill and the picture lv-tile-grow. Its shape is
+ * where it starts, so it's never smaller than the creator's ratio.
+ */
+[data-site-grid][data-rows='even'] [data-grid-block] .lv-tile-fill {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+[data-site-grid][data-rows='even'] [data-grid-block] .lv-tile-grow {
+  flex: 1 0 auto;
+}
+/*
  * Custom style (C19, custom-style.ts). A page or a section with its own CSS
  * is a stacking context and holds what it places absolutely, so its rules
  * can't lift anything over the editor or the page around it. In the base
@@ -678,6 +733,17 @@
   top: 50%;
   --place-y: -50%;
 }
+/*
+ * A tile's corner arrow (ArrowBadge) sits in the top end corner, where a
+ * badge or a status goes too when no corner is picked. With one pinned
+ * there, the arrow moves to the bottom end corner, so neither covers the
+ * other and "New episode" isn't cut to "New episo" (#274).
+ */
+[data-block]:has([data-place='top-end']) [data-arrow-badge] {
+  top: auto;
+  bottom: 0.5rem;
+}
+
 [data-place-round]:is([data-place^='top-']) {
   top: 14.6%;
   --place-y: -50%;
@@ -1615,6 +1681,7 @@
   gap: 0.125rem;
 }
 [data-block-frame-bar] button,
+[data-block-frame-place],
 [data-block-frame-grip] {
   display: grid;
   place-items: center;
@@ -1628,7 +1695,82 @@
 [data-block-frame-grip] {
   cursor: grab;
 }
+/* Arranging on the page (app#551): the handle that drags the block across
+   the grid, the corner that resizes it and the one-press sizes. */
+[data-block-frame-place] {
+  cursor: move;
+  touch-action: none;
+}
+[data-block-frame-resize] {
+  position: absolute;
+  z-index: 20;
+  right: -0.375rem;
+  bottom: -0.375rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid var(--block-frame-text);
+  border-radius: 0.375rem;
+  background: var(--block-frame-bar);
+  box-shadow: var(--block-frame-shadow);
+  cursor: nwse-resize;
+  touch-action: none;
+}
+/* A 44 px place to press, around the small corner. */
+[data-block-frame-resize]::after {
+  content: '';
+  position: absolute;
+  inset: -0.75rem;
+}
+[data-block-frame-sizes] {
+  position: absolute;
+  z-index: 20;
+  left: 0.5rem;
+  bottom: calc(var(--block-frame-button) / -2 - 0.25rem);
+  display: flex;
+  gap: 0.125rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: var(--block-frame-bar);
+  color: var(--block-frame-text);
+  font-family: var(--font-sora, var(--font-sans, system-ui)), sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: var(--block-frame-shadow);
+}
+[data-block-frame-sizes] button {
+  height: var(--block-frame-button);
+  padding: 0 0.625rem;
+  border-radius: 999px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+[data-block-frame-sizes] button:hover {
+  background: var(--block-frame-hover);
+}
+[data-block-frame-sizes] button[aria-pressed='true'] {
+  background: var(--block-frame-text);
+  color: var(--block-frame-bar);
+}
+[data-block-frame-sizes] button:focus-visible {
+  outline: 2px solid var(--lv-accent, #ffb627);
+  outline-offset: 1px;
+}
+[data-block-frame-resize],
+[data-block-frame-sizes] {
+  opacity: 0;
+  visibility: hidden;
+}
+[data-block-frame][data-selected]
+  > :is([data-block-frame-resize], [data-block-frame-sizes]),
+[data-block-frame]:focus-within
+  > :is([data-block-frame-resize], [data-block-frame-sizes]) {
+  opacity: 1;
+  visibility: visible;
+}
 [data-block-frame-bar] button:hover,
+[data-block-frame-place]:hover,
 [data-block-frame-grip]:hover {
   background: var(--block-frame-hover);
 }
@@ -1807,4 +1949,211 @@ html:has(dialog[data-overlay-kind]:popover-open) {
 [data-block='form-section'] [data-option]:has(:user-invalid),
 [data-block='form-section'] fieldset[data-invalid] [data-option] {
   border-color: var(--site-danger);
+}
+
+/*
+ * How a section lays out its items (item-layout.ts, ItemList): one under
+ * another, a grid, a row to swipe or masonry, with a count for each screen.
+ *
+ * The screen is the page's outer frame, `[data-site]`, so a page shown in a
+ * phone-wide editor preview takes the phone count however wide the window
+ * is: a phone below 40rem, a tablet from 40rem, a computer from 64rem (keep
+ * in step with ITEM_SCREENS). Every item stays at least --items-min wide, so
+ * a narrow section shows fewer side by side, never squashed ones.
+ */
+[data-site] {
+  container: site-screen / inline-size;
+}
+[data-items] {
+  --items-n: var(--items-phone, 1);
+  --items-gap: 0.625rem;
+  --items-min: min(100%, 12rem);
+  /* One item's width when --items-n sit side by side. */
+  --items-w: max(
+    var(--items-min),
+    calc((100% - (var(--items-n) - 1) * var(--items-gap)) / var(--items-n))
+  );
+}
+@container site-screen (min-width: 40rem) {
+  [data-items] {
+    --items-n: var(--items-tablet, 2);
+  }
+}
+@container site-screen (min-width: 64rem) {
+  [data-items] {
+    --items-n: var(--items-computer, 3);
+  }
+}
+[data-items='stack'] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--items-gap);
+}
+[data-items='grid'] {
+  display: grid;
+  gap: var(--items-gap);
+  grid-template-columns: repeat(auto-fill, minmax(var(--items-w), 1fr));
+}
+/* Masonry: CSS columns, each item whole; grid lanes where a browser has them. */
+[data-items='masonry'] {
+  /* A column is at least --items-col (a percentage can't go in column-width). */
+  columns: var(--items-n) var(--items-col, 12rem);
+  column-gap: var(--items-gap);
+}
+[data-items='masonry'] > li {
+  break-inside: avoid;
+  margin-block-end: var(--items-gap);
+}
+@supports (display: grid-lanes) {
+  [data-items='masonry'] {
+    display: grid-lanes;
+    columns: auto;
+    gap: var(--items-gap);
+    grid-template-columns: repeat(auto-fill, minmax(var(--items-w), 1fr));
+  }
+  [data-items='masonry'] > li {
+    margin-block-end: 0;
+  }
+}
+[data-items-frame] {
+  position: relative;
+}
+/* A row to swipe: snaps to each item, never moves by itself. */
+[data-items-track] {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  border-radius: var(--block-radius, 0.75rem);
+  /* Room for a card's shadow and the focus ring, inside the scroller. */
+  padding-block: 0.25rem;
+}
+[data-items-track]:focus-visible {
+  outline: 2px solid var(--site-accent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-items-track] {
+    scroll-behavior: smooth;
+  }
+}
+[data-items='carousel'] {
+  --items-peek: 0;
+  display: grid;
+  grid-auto-flow: column;
+  gap: var(--items-gap);
+  /* With a peek, about an eighth of the next item shows past the last whole one. */
+  grid-auto-columns: min(
+    100%,
+    max(
+      var(--items-min),
+      calc(
+        (
+            100% * (1 - 0.12 * var(--items-peek)) -
+              (var(--items-n) - 1 + var(--items-peek)) * var(--items-gap)
+          ) /
+          var(--items-n)
+      )
+    )
+  );
+}
+[data-peek] > [data-items='carousel'] {
+  --items-peek: 1;
+}
+[data-items='carousel'] > li {
+  scroll-snap-align: start;
+}
+[data-items='carousel'] > li > * {
+  height: 100%;
+}
+/*
+ * Arrows and dots, drawn by the browser from CSS where it can (Chrome and
+ * Edge 135+): real buttons and links in the tab order, named in the page's
+ * language from the track's data-previous, data-next and each item's
+ * data-item-label. Elsewhere the row still swipes and scrolls.
+ */
+[data-items-track][data-arrows]::scroll-button(*) {
+  position: absolute;
+  inset-block-start: calc(50% - 1.375rem);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border: 1px solid var(--site-border);
+  border-radius: 999px;
+  background: var(--site-surface);
+  color: var(--site-text);
+  font-size: 1.25rem;
+  line-height: 1;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.18);
+  cursor: pointer;
+}
+[data-items-track][data-arrows][data-dots]::scroll-button(*) {
+  /* Centred on the items, not the items and the dots under them. */
+  inset-block-start: calc(50% - 1.375rem - 0.875rem);
+}
+[data-items-track][data-arrows]::scroll-button(*):disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+[data-items-track][data-arrows]::scroll-button(*):focus-visible {
+  outline: 2px solid var(--site-accent);
+  outline-offset: 2px;
+}
+[data-items-track][data-arrows]::scroll-button(inline-start) {
+  content: '‹' / attr(data-previous);
+  inset-inline-start: -0.5rem;
+}
+[data-items-track][data-arrows]::scroll-button(inline-end) {
+  content: '›' / attr(data-next);
+  inset-inline-end: -0.5rem;
+}
+[data-items-track][data-dots] {
+  scroll-marker-group: after;
+}
+[data-items-track][data-dots]::scroll-marker-group {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem;
+  margin-block-start: 0.25rem;
+}
+[data-items-track][data-dots] [data-items='carousel'] > li::scroll-marker {
+  content: '' / attr(data-item-label);
+  /* A 24 px target (WCAG 2.5.8) round a small dot. */
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--site-text) 35%, transparent) 0 0.25rem,
+    transparent 0.3rem
+  );
+}
+[data-items-track][data-dots]
+  [data-items='carousel']
+  > li::scroll-marker:target-current {
+  background: radial-gradient(
+    circle,
+    var(--site-accent) 0 0.3125rem,
+    transparent 0.375rem
+  );
+}
+[data-items-track][data-dots]
+  [data-items='carousel']
+  > li::scroll-marker:focus-visible {
+  outline: 2px solid var(--site-accent);
+  outline-offset: -2px;
+}
+/*
+ * Chrome lets Tab reach a carousel's scroll buttons and dots behind a modal
+ * sheet or pop-up, though the page behind is inert, so they go while one is
+ * open (overlay-browser.spec.ts).
+ */
+:root:has(:modal) [data-items-track]::scroll-button(*) {
+  display: none;
+}
+:root:has(:modal) [data-items-track][data-dots] {
+  scroll-marker-group: none;
 }

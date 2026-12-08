@@ -1,4 +1,10 @@
 import type { BlockKind, BlockSize } from './grid';
+import {
+  PACK_LAYOUT,
+  PICTURE_LAYOUT,
+  REEL_LAYOUT,
+  itemLayoutSettings,
+} from './item-layout';
 import { BLOCK_TONES } from './look';
 import { CALENDAR_VIEWS, EMBED_SERVICES } from './embeds';
 import {
@@ -1360,15 +1366,7 @@ export const BLOCKS = [
         ],
         appOnly: ['sellState', 'buyHref'],
       },
-      {
-        name: 'columns',
-        label: 'Products to a row',
-        type: 'choice',
-        options: [2, 3, 4],
-        default: 2,
-        help: 'On a tablet and up; two on a phone.',
-        icon: 'layout',
-      },
+      ...itemLayoutSettings(PACK_LAYOUT),
       {
         name: 'buttonLabel',
         label: 'Words on each button',
@@ -2261,14 +2259,7 @@ export const BLOCKS = [
           },
         ],
       },
-      {
-        name: 'columns',
-        label: 'Quotes to a row',
-        type: 'choice',
-        options: [1, 2, 3],
-        default: 1,
-        icon: 'layout',
-      },
+      ...itemLayoutSettings(),
       {
         name: 'cardTone',
         label: 'Quote style',
@@ -2281,8 +2272,10 @@ export const BLOCKS = [
     appOnly: [],
     privacy: LOADS_NOTHING,
     accessibility: {
-      keyboard: 'Nothing to press, besides any links in the quotes.',
-      screenReader: 'Each quote, who said it and a star rating read as words.',
+      keyboard:
+        'Nothing to press, besides any links in the quotes. Laid out to swipe, the row is reached with Tab and moved with the arrow keys; where the browser draws them, its arrows and dots are buttons and links in the tab order.',
+      screenReader:
+        'Each quote, who said it and a star rating read as words, in a list. A row to swipe is a named region, and each dot says which quote it goes to.',
     },
   },
   {
@@ -2325,6 +2318,7 @@ export const BLOCKS = [
           },
         ],
       },
+      ...itemLayoutSettings(),
       {
         name: 'exclusive',
         label: 'One open at a time',
@@ -2440,14 +2434,7 @@ export const BLOCKS = [
           { name: 'href', label: 'Link', type: 'link' },
         ],
       },
-      {
-        name: 'columns',
-        label: 'Reels to a row',
-        type: 'choice',
-        options: [2, 3, 4],
-        default: 3,
-        icon: 'layout',
-      },
+      ...itemLayoutSettings(REEL_LAYOUT),
     ],
     appOnly: [],
     privacy: LOADS_NOTHING,
@@ -2485,14 +2472,7 @@ export const BLOCKS = [
           ...LINK_BEHAVIOR_SETTINGS,
         ],
       },
-      {
-        name: 'columns',
-        label: 'Pictures to a row',
-        type: 'choice',
-        options: [2, 3, 4],
-        default: 3,
-        icon: 'layout',
-      },
+      ...itemLayoutSettings(PICTURE_LAYOUT),
       {
         name: 'ratio',
         label: 'Picture shape',
@@ -4949,14 +4929,7 @@ export const BLOCKS = [
         type: 'text',
         maxLength: TEXT_LIMITS.title,
       },
-      {
-        name: 'columns',
-        label: 'Picks to a row',
-        type: 'choice',
-        options: [1, 2, 3],
-        default: 1,
-        icon: 'layout',
-      },
+      ...itemLayoutSettings(),
       {
         name: 'newTab',
         label: 'Open in a new tab',

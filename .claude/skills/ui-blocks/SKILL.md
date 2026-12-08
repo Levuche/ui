@@ -55,15 +55,20 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
   lacks, values that don't fit and every picture (even inside list items),
   so a pasted link never brings a stranger's picture. Keep the address
   shape stable: links people already copied must keep working.
-- Example pages (`src/system/examples/`): 200 made-up pages (`EXAMPLES`)
-  built from 8 layouts (`layouts.ts`) and 20 themes (`themes.ts`) with each
+- Example pages (`src/system/examples/`): 220 made-up pages (`EXAMPLES`)
+  built from 9 layouts (`layouts.ts`) and 20 themes (`themes.ts`) with each
   category's words (`content-a.ts`, `content-b.ts`). levuche.com draws them;
   the app starts a page from one with `exampleTheme` and `exampleStarter`,
   which keeps only design settings (choice, toggle, number, colour), empties
   lists, blanks required words and drops `verified`, `lat` and `lng`. A
   brand's slug is its address on levuche.com, so never rename a brand or
-  reorder a category's list. Changing a block's settings can break an
-  example: the Pages/Example pages story runs `exampleIssues` on all 200,
+  reorder a category's list. The 2 pages of tiles in each category
+  (`tiles.ts`, layout `tiles`) are built after its 20 for that reason, and
+  carry `grid`: each block's place on phone, tablet and desktop, in block
+  order, for even rows. The app keeps its own copy of nothing: it reads
+  `exampleBySlug` from here, so an example added only on levuche.com can't
+  be copied in the app (that happened with the first tile examples). Changing a block's settings can break an
+  example: the Pages/Example pages story runs `exampleIssues` on all 220,
   `contrastIssues` on every theme and checks starters keep no made-up words.
 
 ## The rules every block follows
@@ -305,6 +310,28 @@ SocialCard `pictures` (ui#252): the creator's own, up to four, on `2x1`
 A list item's prop that isn't optional in the type (`src`) must be
 `required` in its setting, or settings-check fails with "the block needs
 it, so it's required".
+
+Tiles that fill (ui#273 to #278, found on a page with every section as
+tiles): on even rows a tile is often taller than its block, so
+`tokens.css` centres a block's content in its tile
+(`[data-site-grid][data-rows='even'] [data-grid-block] [data-block]`). A
+part that should take the free room is marked, never sized by hand:
+`lv-tile-fill` on the box (it becomes a growing flex column) and
+`lv-tile-grow` on the picture or cover (`flex: 1 0 auto`, so its ratio is
+where it starts). The profile's picture grows through `data-profile-stack`
+and `data-avatar` (`--avatar-size` is its smallest). When you add a block
+with a picture, a cover or one big thing, mark it the same way and add it
+to the story "Short content sits in the middle" in
+`stories/GridBento.stories.tsx`. Don't give a tile `container-type: size`:
+rows must still grow so nothing is cut off. A tile's corner arrow
+(`data-arrow-badge`) gives way to a badge or status pinned top end (a
+`:has()` rule in `tokens.css`): don't pin anything else in that corner.
+`SiteGrid` writes blocks in the phone arrangement's order, with
+`reading-flow: grid-rows`; a test that reads block order must give a phone
+layout or expect the order of `blocks`. A block with its own surface that
+is itself one tile (LogoTile) draws the surface edge to edge with its link
+`plain`, or it reads as a frame. A `longText` setting promises rich text
+to creators and agents: draw it with `RichText`, never as `{text}`.
 
 Page background (`SiteTheme.background`, `src/system/background.ts`): a
 `glow` (corner, accent/band/link, strength ≤40) or any block background,
@@ -597,6 +624,30 @@ never auto-plays, and scrolls smoothly only under `motion-safe`. In
 badge.spec and surface.spec, "a page that sets none draws none" takes the
 items' own badge and card style off the samples.
 
+Item layouts (owner, 8 Dec 2026, `src/system/item-layout.ts`,
+`ItemList`): every list section offers the same seven settings, spread
+from `itemLayoutSettings(defaults)` after its list: `itemLayout` (stack,
+grid, carousel, masonry), `perPhone` 1-3, `perTablet` 1-4, `perComputer`
+1-6, `peek`, `arrows`, `dots`. Take them with `takeItemLayout(props)` (so
+they never reach the root as attributes), read with `itemLayout(layout,
+defaults)` and pass the item cards as children of `ItemList` (each gets
+its own `<li>`, so give each a key). Pictures pass `minWidth` 5 and
+`itemPictureSizes(layout)`. To give another section them: replace its
+`columns` setting, add it to `COLUMNS_TO_LAYOUT` with its old phone count
+so `withItemLayout` keeps saved pages the same, fix examples and stories
+that set `columns`, and add it to the list in `e2e/item-layout.spec.ts`.
+No script: a swipe row is a scroll-snap region; arrows and dots are CSS
+`::scroll-button` / `::scroll-marker` (Chrome and Edge only, named from
+`data-previous`, `data-next`, `data-item-label`). Counts follow the
+`site-screen` container on `[data-site]` (40rem tablet, 64rem computer),
+not the section, so a narrow tile on a computer still says 3 but shows
+fewer (min width). Traps: Chrome lets Tab reach scroll buttons and dots
+behind a modal sheet, so they're hidden under `:root:has(:modal)`
+(overlay-browser.spec caught it); `column-width` takes no percentage, so
+masonry uses `--items-col`; lightningcss warns on the scroll pseudo
+elements but keeps them. A stack FaqList keeps its old markup (details
+straight in the block). Story `System/Item layouts` measures each count.
+
 The `stars` pattern (#3) is a drawing (an SVG data URI in `--stars`), and a
 drawing can't take a theme colour, so it's a mask over a `::before` layer
 filled with the ink (`--block-ink` / `--page-ink`), at `z-index: -1` in an
@@ -625,7 +676,17 @@ kind)` (`text`, `longText` typed in place; `link`, `picture`, `setting`
   live page was right (2 Dec 2026; the `PartsKeepTheirShape` story).
 - `BlockFrame`: one per block from the editor (select, move, drop,
   duplicate, settings, delete, add); a button shows only if its callback is
-  given; uses kit `--lv-*` colours. Blocks never add their own editor
+  given; uses kit `--lv-*` colours. It also arranges a block on its
+  `SiteGrid` in place (app#551, the owner wanted no separate arranging
+  screen): `onArrange` gives the place handle and the resize corner and
+  reports a drag in the grid's columns and rows, which the frame measures
+  from the nearest `[data-site-grid]` (a column is a tenth of its width
+  and gap; a row is `SiteGrid`'s even row, a sixth of that under 896 px and
+  a fifteenth from it, or 40 px when rows fit their content: keep these in
+  step with `EVEN_ROWS`). `onNudge` is the arrow keys, `sizes` the
+  one-press sizes. The frame never works out an arrangement; the editor
+  does. Handlers are written on the elements, not spread from a helper:
+  the React refs lint refuses a ref read in a function made during render. Blocks never add their own editor
   buttons. The frame's `padding-bottom` is the add button's half that sits
   inside it, so the button never covers a block's last line (app#104: with
   0.7.0's snug grid a profile with only a name had the 44 px touch button
@@ -706,6 +767,12 @@ PR; `storybook.levuche.com` follows `dev`.
   `data-block` (registry.spec fails on any unknown `data-block` in the
   gallery), take no settings and no edit marks, and run no script. Their
   form posts to a same-site `action`; the app decides every state.
+  `BuySummary`'s pay what you want box (`amount`, ui#190) sits where the
+  price line is, above the terms, outside the `<form>`: it joins the form
+  by `form={formId}`. Keep that link if the layout moves, or the amount
+  never posts. It is `type="number"`, so stories find it by the
+  `spinbutton` role, not `textbox`; and React writes `inputMode` with a
+  capital M in `renderToString`.
 - A selling block's sample needs its buy page: `appProps` gives `buyHref`
   to blocks whose `appOnly` has it, and `withBuyLinks(block, props)` (in
   `e2e/setting-samples.ts`) fills list items' `buyHref`/`yearlyBuyHref`.

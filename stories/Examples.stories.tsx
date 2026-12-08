@@ -21,7 +21,7 @@ import { SAMPLE_PICTURE, blockComponent } from './block-samples';
 
 /*
  * The example pages levuche.com shows (EXAMPLES), a few drawn whole in their
- * brand themes, and checks on all 200: every section is a block in BLOCKS
+ * brand themes, and checks on all 220: every section is a block in BLOCKS
  * with settings it takes, every theme reads well, and a page started from an
  * example (exampleStarter) keeps none of its made-up words.
  */
@@ -122,7 +122,7 @@ export const EverySectionFits: Story = {
     </p>
   ),
   play: async () => {
-    await expect(EXAMPLES.length).toBe(200);
+    await expect(EXAMPLES.length).toBe(220);
     const slugs = new Set(EXAMPLES.map((e) => `${e.category}/${e.slug}`));
     await expect(slugs.size).toBe(EXAMPLES.length);
     for (const example of EXAMPLES) {

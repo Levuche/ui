@@ -193,12 +193,13 @@ export function QuoteBlock({
         >
           “
         </span>
-        <p
-          {...editable('quote', 'longText')}
-          className="text-block-title m-0 leading-snug font-semibold whitespace-pre-line"
-        >
-          {quote}
-        </p>
+        {/* Rich text, as the setting says: **bold**, *italic*, links and
+            lists are drawn, not shown as written (#275). */}
+        <RichText
+          text={quote}
+          marks={editable('quote', 'longText')}
+          className="text-block-title leading-snug font-semibold [&_strong]:font-extrabold"
+        />
       </blockquote>
       {filled(name) ? (
         <figcaption className="flex items-center gap-2.5 text-sm">

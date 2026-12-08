@@ -1,4 +1,9 @@
-import { useId, type ChangeEvent, type ReactNode } from 'react';
+import {
+  useId,
+  type ChangeEvent,
+  type HTMLAttributes,
+  type ReactNode,
+} from 'react';
 import { SiteInput, SiteTextarea } from '../atoms/input';
 import { cn } from '../system/cn';
 
@@ -37,6 +42,13 @@ export function Field({
   rows?: number;
   maxLength?: number;
   readOnly?: boolean;
+  /** The keyboard a phone shows, as `decimal` for an amount. */
+  inputMode?: HTMLAttributes<HTMLInputElement>['inputMode'];
+  /** A number box's step and least value, as "0.01" and "0". */
+  step?: string;
+  min?: string;
+  /** The form the box belongs to, when it sits outside it. */
+  form?: string;
   className?: string;
 }) {
   const auto = useId();

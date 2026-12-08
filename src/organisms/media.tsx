@@ -1,66 +1,69 @@
 import { Block, type BlockRootProps } from '../atoms/block';
 import { SiteLink } from '../atoms/link';
 import { Thumb } from '../atoms/thumb';
-import { cn } from '../system/cn';
 import { editable, editPath } from '../system/edit';
 import { PlayFrame } from '../molecules/play-frame';
 import { CardActions } from '../molecules/card-actions';
 import type { CardAction } from '../system/card-actions';
-import { columnSizes, type ImageSrc } from '../system/image';
+import type { ImageSrc } from '../system/image';
+import { ItemList } from '../molecules/item-list';
+import {
+  PICTURE_MIN_WIDTH,
+  REEL_LAYOUT,
+  itemLayout,
+  itemPictureSizes,
+  takeItemLayout,
+  type ItemLayoutProps,
+} from '../system/item-layout';
 import { OUTSIDE_SERVICES, type ConsentLabels } from '../system/privacy';
 import { usePageWords } from '../system/page-words';
 
-/** Reel thumbnails in a grid of three (9:14), each one a link if given. */
-export function ReelGrid({
-  reels,
-  columns = 3,
-  ...root
-}: BlockRootProps & {
-  reels: { image?: ImageSrc | null; label?: string; href?: string }[];
-  columns?: 2 | 3 | 4;
-}) {
+/** Reel thumbnails (9:14), three to a row unless set otherwise, each one a link if given. */
+export function ReelGrid(
+  props: BlockRootProps &
+    ItemLayoutProps & {
+      reels: { image?: ImageSrc | null; label?: string; href?: string }[];
+    }
+) {
+  const [layoutProps, { reels, ...root }] = takeItemLayout(props);
+  const layout = itemLayout(layoutProps, REEL_LAYOUT);
   const own = usePageWords('props');
   return (
     <Block name="reel-grid" defaults={{ tone: 'plain' }} {...root}>
-      <ul
-        className={cn(
-          'm-0 grid list-none gap-2 p-0',
-          columns === 2 ? 'grid-cols-2' : 'grid-cols-3',
-          columns === 4 && 'md:grid-cols-4'
-        )}
+      <ItemList
+        layout={layout}
+        minWidth={PICTURE_MIN_WIDTH}
+        className="[--items-gap:0.5rem]"
       >
         {reels.map((reel, i) => {
           const tile = (
             <Thumb
               src={reel.image}
               ratio="reel"
-              sizes={columnSizes(1 / columns, 1 / Math.min(columns, 3))}
+              sizes={itemPictureSizes(layout)}
               className="w-full"
               marks={editable(editPath('reels', i, 'image'), 'picture')}
             />
           );
-          return (
-            <li key={i} className="m-0">
-              {reel.href ? (
-                <SiteLink
-                  href={reel.href}
-                  newTab
-                  action="open_reel"
-                  {...editable(editPath('reels', i, 'href'), 'link')}
-                  aria-label={
-                    reel.label?.trim() || own.reel.replace('{n}', String(i + 1))
-                  }
-                  className="block"
-                >
-                  {tile}
-                </SiteLink>
-              ) : (
-                tile
-              )}
-            </li>
+          return reel.href ? (
+            <SiteLink
+              key={i}
+              href={reel.href}
+              newTab
+              action="open_reel"
+              {...editable(editPath('reels', i, 'href'), 'link')}
+              aria-label={
+                reel.label?.trim() || own.reel.replace('{n}', String(i + 1))
+              }
+              className="block"
+            >
+              {tile}
+            </SiteLink>
+          ) : (
+            <div key={i}>{tile}</div>
           );
         })}
-      </ul>
+      </ItemList>
     </Block>
   );
 }
@@ -160,8 +163,11 @@ export function YouTubeVideo({
   return (
     <Block name="youtube-video" defaults={{ tone: 'plain' }} {...root}>
       {/* The cover picture, or YouTube's own when it's left empty. */}
-      <div {...editable('poster', 'picture')}>
+      {/* In a tile taller than the video, the cover takes the room left
+          (tokens.css, #273). */}
+      <div {...editable('poster', 'picture')} className="lv-tile-fill">
         <PlayFrame
+          className="lv-tile-grow"
           src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0${from}`}
           title={title}
           playLabel={playLabel}

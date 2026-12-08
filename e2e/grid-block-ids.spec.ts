@@ -94,9 +94,10 @@ test('even rows are a choice: a page that doesn’t make it draws as before (ui#
   const draw = (rows?: 'auto' | 'even') =>
     renderToStaticMarkup(createElement(SiteGrid, { blocks: BLOCKS, rows }));
   const before = draw();
-  // The grid's classes as every page had them before even rows.
+  // The grid's classes as every page had them before even rows, with the
+  // reading order every grid follows (#278).
   expect(before).toContain(
-    '<div data-site-grid="" class="-mb-4 grid auto-rows-auto grid-cols-10 gap-x-4">'
+    '<div data-site-grid="" class="-mb-4 grid auto-rows-auto grid-cols-10 gap-x-4 [reading-flow:grid-rows]">'
   );
   expect(before).not.toContain('data-rows');
   expect(draw('auto')).toBe(before);
@@ -108,4 +109,31 @@ test('even rows are a choice: a page that doesn’t make it draws as before (ui#
   const blocksOf = (html: string) =>
     html.slice(html.indexOf('data-grid-block'));
   expect(blocksOf(even)).toBe(blocksOf(before));
+});
+
+test('blocks are written in the order a phone shows them (#278)', () => {
+  // The phone's arrangement puts the email first and the links last; the
+  // computer's own arrangement doesn't change what a screen reader reads.
+  const layouts: PageLayouts = {
+    phone: [
+      { i: 'b_sticky', x: 0, y: 0, w: 10, h: 1 },
+      { i: 'profile', x: 0, y: 1, w: 10, h: 2 },
+      { i: 'b_side', x: 5, y: 3, w: 5, h: 2 },
+      { i: 'b_7Kq2', x: 0, y: 3, w: 5, h: 2 },
+    ],
+    desktop: [
+      { i: 'b_7Kq2', x: 0, y: 0, w: 10, h: 2 },
+      { i: 'profile', x: 0, y: 2, w: 10, h: 2 },
+    ],
+  };
+  expect(drawn(BLOCKS, layouts)).toEqual([
+    'b_sticky',
+    'profile',
+    'b_7Kq2',
+    'b_side',
+  ]);
+  const html = renderToStaticMarkup(
+    createElement(SiteGrid, { blocks: BLOCKS, layouts })
+  );
+  expect(html).toContain('[reading-flow:grid-rows]');
 });

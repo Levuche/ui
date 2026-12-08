@@ -150,6 +150,166 @@ export const BuyChecked: Story = {
   },
 };
 
+/*
+ * Pay what you want: the buyer types their own amount in place of the price
+ * line. The currencies and amounts are examples only: the app writes them
+ * from the price the creator confirmed.
+ */
+const PAY_WHAT_YOU_WANT = {
+  usd: {
+    currencyLabel: 'USD',
+    decimals: 2,
+    minimumText: '$5.00',
+    maximumText: '$50.00',
+    suggested: '10.00',
+  },
+  eur: {
+    currencyLabel: 'EUR',
+    decimals: 2,
+    minimumText: '5,00 €',
+    suggested: '8.00',
+  },
+  inr: {
+    currencyLabel: 'INR',
+    decimals: 2,
+    minimumText: '₹199.00',
+    maximumText: '₹4,999.00',
+    suggested: '499.00',
+  },
+  jpy: {
+    currencyLabel: 'JPY',
+    decimals: 0,
+    minimumText: '¥500',
+    maximumText: '¥10,000',
+    suggested: '1000',
+  },
+} as const;
+
+/** The amount box, its label and hints, in place of the price line. */
+const amountStory = (
+  currency: keyof typeof PAY_WHAT_YOU_WANT,
+  step: string,
+  hint: string,
+  dark = false
+): Story => ({
+  globals: dark ? DARK : SMALL,
+  args: { price: undefined, amount: PAY_WHAT_YOU_WANT[currency] },
+  play: async ({ canvas, canvasElement }) => {
+    const amount = PAY_WHAT_YOU_WANT[currency];
+    await expectNoScript(canvasElement);
+    await expect(canvasElement.querySelector('[data-price]')).toBeNull();
+    const box = canvas.getByRole('spinbutton', {
+      name: `Your price (${amount.currencyLabel})`,
+    });
+    await expect(box).toBeVisible();
+    await expect(box).toBeRequired();
+    await expect(box).toHaveAttribute('name', 'amount');
+    await expect(box).toHaveAttribute('step', step);
+    await expect(box).toHaveValue(Number(amount.suggested));
+    await expect(box).toHaveAccessibleDescription(hint);
+    // It posts with the buy form, though it sits above the terms.
+    const pay = canvas.getByRole('button', { name: 'Continue to payment' });
+    await expect((box as HTMLInputElement).form).toBe(pay.closest('form'));
+    // Nothing runs off the side of the narrowest phone.
+    await expect(canvasElement.scrollWidth).toBeLessThanOrEqual(
+      canvasElement.clientWidth
+    );
+  },
+});
+
+export const PayWhatYouWantUsd = amountStory(
+  'usd',
+  '0.01',
+  'At least $5.00 Up to $50.00'
+);
+export const PayWhatYouWantEur = amountStory(
+  'eur',
+  '0.01',
+  'At least 5,00 €',
+  true
+);
+export const PayWhatYouWantInr = amountStory(
+  'inr',
+  '0.01',
+  'At least ₹199.00 Up to ₹4,999.00'
+);
+/** Yen has no decimals: the box steps by whole yen. */
+export const PayWhatYouWantJpy = amountStory(
+  'jpy',
+  '1',
+  'At least ¥500 Up to ¥10,000',
+  true
+);
+
+/** Drawn again after the app refused the amount: what was typed, and why. */
+const refusedStory = (
+  problem: 'too-low' | 'too-high' | 'not-an-amount',
+  value: string,
+  words: string,
+  dark = false
+): Story => ({
+  globals: dark ? DARK : SMALL,
+  args: {
+    price: undefined,
+    amount: { ...PAY_WHAT_YOU_WANT.usd, value },
+    values: { name: 'Asha', email: 'asha@example.com' },
+    invalid: { amount: problem },
+  },
+  play: async ({ canvas }) => {
+    const box = canvas.getByRole('spinbutton', { name: 'Your price (USD)' });
+    await expect(box).toHaveAttribute('aria-invalid', 'true');
+    await expect(box).toHaveAccessibleDescription(
+      `At least $5.00 Up to $50.00 ${words}`
+    );
+    await expect(canvas.getByText(words)).toBeVisible();
+    await expect(
+      canvas.getByRole('textbox', { name: 'Your name' })
+    ).toHaveValue('Asha');
+  },
+});
+
+export const PayWhatYouWantTooLow = refusedStory(
+  'too-low',
+  '2',
+  'Pay at least $5.00.'
+);
+export const PayWhatYouWantTooHigh = refusedStory(
+  'too-high',
+  '80',
+  'Pay at most $50.00.',
+  true
+);
+export const PayWhatYouWantNotAnAmount = refusedStory(
+  'not-an-amount',
+  '',
+  'Enter an amount in numbers.'
+);
+
+/** Right to left: the label, box and hints start from the right. */
+export const PayWhatYouWantRightToLeft: Story = {
+  globals: { ...SMALL, direction: 'rtl' },
+  args: {
+    price: undefined,
+    amount: PAY_WHAT_YOU_WANT.usd,
+    invalid: { amount: 'too-low' },
+  },
+  play: async ({ canvas, canvasElement }) => {
+    const box = canvas.getByRole('spinbutton', { name: 'Your price (USD)' });
+    await expect(getComputedStyle(box).direction).toBe('rtl');
+    const label = canvas.getByText('Your price (USD)');
+    // The label starts at the box's right edge, not its left.
+    await expect(
+      Math.abs(
+        label.getBoundingClientRect().right - box.getBoundingClientRect().right
+      )
+    ).toBeLessThan(2);
+    await expect(canvas.getByText('Pay at least $5.00.')).toBeVisible();
+    await expect(canvasElement.scrollWidth).toBeLessThanOrEqual(
+      canvasElement.clientWidth
+    );
+  },
+};
+
 /** Each state where it can't be bought: why, and the way back. */
 const closedStory = (
   state: 'sold-out' | 'not-on-sale' | 'not-taking-orders' | 'busy',
@@ -349,6 +509,13 @@ const languageStory = (language: PageLanguage): Story => ({
   render: (args) => (
     <div className="flex flex-col gap-10">
       <BuySummary {...args} headingAs="h2" euConsent="Start my download now." />
+      <BuySummary
+        {...args}
+        headingAs="h2"
+        price={undefined}
+        amount={PAY_WHAT_YOU_WANT.usd}
+        invalid={{ amount: 'too-low' }}
+      />
       <BuySummary {...args} headingAs="h2" state="sold-out" />
       <OrderSummary
         title={PRODUCT.title}
@@ -365,14 +532,24 @@ const languageStory = (language: PageLanguage): Story => ({
     const fill = (words: string, values: Record<string, string>) =>
       words.replace(/\{(\w+)\}/g, (all, key: string) => values[key] ?? all);
     await expect(
-      canvas.getByRole('button', { name: buy.continue })
-    ).toBeVisible();
-    await expect(canvas.getByRole('textbox', { name: buy.name })).toBeVisible();
+      canvas.getAllByRole('button', { name: buy.continue })
+    ).toHaveLength(2);
     await expect(
-      canvas.getByRole('textbox', { name: buy.email })
+      canvas.getByRole('spinbutton', {
+        name: fill(buy.amount, { currency: 'USD' }),
+      })
     ).toBeVisible();
     await expect(
-      canvas.getByRole('link', { name: buy.termsLink })
+      canvas.getByText(fill(buy.amountTooLow, { minimum: '$5.00' }))
+    ).toBeVisible();
+    await expect(
+      canvas.getAllByRole('textbox', { name: buy.name })[0]
+    ).toBeVisible();
+    await expect(
+      canvas.getAllByRole('textbox', { name: buy.email })[0]
+    ).toBeVisible();
+    await expect(
+      canvas.getAllByRole('link', { name: buy.termsLink })[0]
     ).toBeVisible();
     await expect(
       canvas.getByText(fill(buy.soldOut, { seller: SELLER }))

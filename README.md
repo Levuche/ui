@@ -55,7 +55,7 @@ Install a released version straight from GitHub (no npm account or token
 needed):
 
 ```bash
-npm install github:Levuche/ui#v0.18.0
+npm install github:Levuche/ui#v0.19.0
 ```
 
 The package ships TypeScript source. In a Next.js app:
@@ -870,6 +870,18 @@ the block itself needs no `data-edit-block`:
   (Cmd+D) duplicates it; in a text box these keys type as usual.
 - **Dragging.** The grip drags the block; a line shows where it will land,
   and `onDrop` hears the dragged block's id and `before` or `after`.
+- **Arranging on the page.** On a `SiteGrid` the frame also moves and
+  resizes the block where it is, with its real content showing, so an
+  editor needs no separate arranging screen. `onArrange` adds a handle in
+  the bar (drag to place) and a corner (drag to resize) and hears a
+  `BlockArrangeDrag`: `how` (`move` or `size`), `phase` (`start`, `move`,
+  `end`) and how far the pointer has gone in the grid's own `cols` and
+  `rows`, not rounded. `onNudge` hears the arrow keys on the block itself
+  (`left`, `right`, `up`, `down`) and Shift with them (`wider`, `narrower`,
+  `taller`, `shorter`). `sizes` and `onSize` show one-press sizes under the
+  selected block, as Small and Wide. The frame only measures and reports:
+  the editor works out the new arrangement (limits, what moves out of the
+  way), passes it to `SiteGrid` as `layouts` and saves it.
 - **Colours.** The frame is the editor's, not the creator's page, so it
   takes Levuche's product colours from `@levuche/kit`'s theme (`--lv-*`),
   light and dark: the line and the add button are the primary colour, the
@@ -1021,7 +1033,13 @@ are drawn by the app with two organisms. Neither runs a script or writes
   the EU box when `euConsent` is given (required when shown), the small
   print and Continue to payment. It is a plain `<form method="post">` to a
   path on the site (`action`), with `name`, `email` and `euConsent=yes`.
-  `values` and `invalid` draw it again after the app's check. `state`
+  `values` and `invalid` draw it again after the app's check. For a pay
+  what you want price, `amount` (`currencyLabel`, `decimals`,
+  `minimumText`, `maximumText`, `suggested`, `value`) puts a number box,
+  "Your price (USD)", in place of the price line, with the least and most
+  under it; it posts as `amount`, and `invalid.amount` (`too-low`,
+  `too-high`, `not-an-amount`) says what to pay. The app checks the
+  amount; the box only steps by the currency's smallest unit. `state`
   (`sold-out`, `not-on-sale`, `not-taking-orders`, `busy`) shows why it
   can't be bought, with Back to the page, and Try again when busy.
 - `OrderSummary`, the body of `/order/<order>`: thanks (or "Confirming your
@@ -1269,8 +1287,8 @@ and anything longer than `MAX_COMPONENT_LINK_LENGTH` is not a link.
 
 ### Example pages
 
-`EXAMPLES` are 200 whole example pages, 20 made-up brands in each of 10
-categories (`EXAMPLE_CATEGORIES`), each one of 8 layouts
+`EXAMPLES` are 220 whole example pages, 22 made-up brands in each of 10
+categories (`EXAMPLE_CATEGORIES`), each one of 9 layouts
 (`EXAMPLE_LAYOUTS`) in one of 20 brand themes (`EXAMPLE_THEMES`). They live
 in `src/system/examples/`, and levuche.com draws them at /examples. Every
 name, offer and quote is made up, links go to example.com, and pictures are
@@ -1293,8 +1311,17 @@ empty, required words blank, other words, links, pictures, dates, a verified
 tick and a map's place gone. So nothing made up goes live: the editor asks
 for what's missing, as on a new page. `exampleIssues(example)` lists any
 section that isn't in `BLOCKS` or has a setting its block doesn't take; the
-story Pages/Example pages runs it on all 200, checks every theme with
+story Pages/Example pages runs it on all 220, checks every theme with
 `contrastIssues` and checks that starters keep none of the words.
+
+The last two in each category are pages of tiles (layout `tiles`). Such an
+example has a `grid`: where each of its `blocks` sits, in their order, on a
+phone, a tablet and a computer, as `{ x, y, w, h }` on the 10-column grid
+with even rows. Draw it with `SiteGrid rows="even"` and each block's
+`blockGridSize`; an app that copies the example should save `grid` as the
+page's arrangement on each screen and turn even rows on, or the tiles go
+one under another. `exampleIssues` also says when a `grid` doesn't place
+every section.
 
 ## Size presets
 
@@ -1331,6 +1358,34 @@ An app that imports `@levuche/ui/tokens.css` gets the same presets, so its
 own buttons and fields can use `min-h-control` too, without defining it
 again. The widths are named `site` so an app's own `max-w-page` stays its
 own.
+
+### How a list section lays out its items
+
+A section that holds a list of items (quotes, questions, pictures, reels,
+products, picks) takes the same seven settings, from `itemLayoutSettings()`:
+`itemLayout` (`stack` one under another, `grid`, `carousel` a row to swipe,
+`masonry`), how many sit side by side on each screen (`perPhone` 1 to 3,
+`perTablet` 1 to 4, `perComputer` 1 to 6), and for a row to swipe `peek`
+(part of the next item shows), `arrows` and `dots`. The section reads them
+with `itemLayout(props, defaults)` and draws its items with `ItemList`,
+which wraps each child in an `<li>`.
+
+It runs no script. The row to swipe is a scroll-snap list in a focusable,
+named region; its arrows and dots are CSS scroll buttons and markers that
+Chrome and Edge draw (135+), named in the page's language, and other
+browsers leave out while the row still swipes and scrolls. Nothing moves by
+itself. Masonry is CSS columns, or grid lanes where a browser has them.
+
+The screen is measured on the page's outer frame (`[data-site]`, the
+`site-screen` container), so a page in a phone-wide editor preview takes
+the phone count: a phone below 40rem, a tablet from 40rem and a computer
+from 64rem (`ITEM_SCREENS`). An item stays at least 12rem wide (pictures
+5rem), so a narrow section shows fewer, never squashed ones.
+
+Old pages: `testimonials`, `image-grid`, `reel-grid`, `pack-grid` and
+`top-picks` had a `columns` setting. It is gone; `withItemLayout(type,
+props)` turns a saved `columns` into the same grid, so an app runs it on a
+saved section before it reads the settings. Story **System/Item layouts**.
 
 ### Pictures in the right size
 
@@ -1613,22 +1668,22 @@ Left empty, a title draws exactly as typed.
 
 ## What's in it
 
-| Group       | Blocks                                                                                                                                                                                                                                                                                                                             |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Theme, look | `CreatorTheme`, `siteThemeStyle`, `isSafeColor`, `isSafeFont`, `SITE_FONTS`, `siteFontStack`, `fontFaceCss`, `contrastIssues`, `fixContrast`, `Block`, `withBlockLook`, `BlockLook`                                                                                                                                                |
-| Atoms       | `SiteButton`, `SiteLinkButton`, `SiteLink`, `SiteHeading`, `SiteText`, `Badge`, `Ribbon`, `Thumb`, `Avatar`, `SiteInput`, `Skeleton`, `ProgressBar`, icons                                                                                                                                                                         |
-| Molecules   | `SiteSection`, `ItemHead`, `LinkTile`, `Price`, `Rating`, `CheckList`, `Field`, `EmailForm`, `CopyButton`, `PlayFrame`, `ConsentCover`, `SiteDialog`, `Segmented`, `ChoiceChips`, `CountUp`, `DaysLeft`, `StatList`, `Sparkline`, `LiveData`, `AudioBar`, `SellButton`, `BuyLink`, `SaleSplit`, `MessageComposer`, `AddToCalendar` |
-| Page        | `SitePage`, `SiteGrid`, `CreatorFooter`, `PolicyPage`, `MapCard`, `QrCode`, `TextStrip`                                                                                                                                                                                                                                            |
-| Profile     | `CreatorHeader`, `SocialIcons`, `SocialCard`, `SaveContact`, `LocalTime`                                                                                                                                                                                                                                                           |
-| Links       | `ActionCard`, `LinkList`, `FeaturedLink`, `LockedLink`, `LinkCard`, `LogoTile`, `LinkChip`, `AppBadges`                                                                                                                                                                                                                            |
-| Selling     | `FeaturedPack`, `PackRow`, `PackGrid`, `BuyButton`, `PackCheckout`, `CourseCard`, `PricingTable`, `CreditPack`, `SlotPicker`, `TopPicks`, `BuySummary`, `OrderSummary`                                                                                                                                                             |
-| Offers      | `BookingCard`, `BookingEmbed`, `MembershipCard`, `LeadMagnet`, `TipJar`, `DiscountCode`, `Countdown`, `EventCard`, `Collection`                                                                                                                                                                                                    |
-| Trust       | `Testimonials`, `FaqList`, `LogoStrip`, `MediaKit`, `StatsRow`, `Timeline`, `GoalTracker`, `ProgressList`                                                                                                                                                                                                                          |
-| Text        | `SectionHeading`, `TextBlock`, `QuoteBlock`, `Spacer`, `RichText`                                                                                                                                                                                                                                                                  |
-| Media       | `YouTubeVideo`, `ReelGrid`, `ImageGrid`, `SiteImage`, `ImageCarousel`, `TileGallery`, `VideoTile`, `BeforeAfter`, `SpotifyEmbed`, `SoundCloudEmbed`, `AppleMusicEmbed`, `DeezerEmbed`, `TikTokVideo`, `InstagramPost`, `LinkEmbed`, `AudioPlayer`, `PodcastEpisodes`                                                               |
-| Forms       | `NewsletterBand`, `ContactForm`, `FormSection`, `MessageCard`                                                                                                                                                                                                                                                                      |
-| Feeds       | `LatestVideos`, `LatestPosts`, `LiveStatus`, `EventList`, `ReviewSummary`, `NowPlaying`                                                                                                                                                                                                                                            |
-| Developer   | `GitHubProfile`, `ContributionGraph`, `RepoCard`, `RepoList`, `PackageStats`, `TechStack`                                                                                                                                                                                                                                          |
+| Group       | Blocks                                                                                                                                                                                                                                                                                                                                         |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Theme, look | `CreatorTheme`, `siteThemeStyle`, `isSafeColor`, `isSafeFont`, `SITE_FONTS`, `siteFontStack`, `fontFaceCss`, `contrastIssues`, `fixContrast`, `Block`, `withBlockLook`, `BlockLook`                                                                                                                                                            |
+| Atoms       | `SiteButton`, `SiteLinkButton`, `SiteLink`, `SiteHeading`, `SiteText`, `Badge`, `Ribbon`, `Thumb`, `Avatar`, `SiteInput`, `Skeleton`, `ProgressBar`, icons                                                                                                                                                                                     |
+| Molecules   | `SiteSection`, `ItemHead`, `LinkTile`, `Price`, `Rating`, `CheckList`, `Field`, `EmailForm`, `CopyButton`, `PlayFrame`, `ConsentCover`, `SiteDialog`, `Segmented`, `ChoiceChips`, `CountUp`, `DaysLeft`, `StatList`, `Sparkline`, `LiveData`, `AudioBar`, `SellButton`, `BuyLink`, `SaleSplit`, `MessageComposer`, `AddToCalendar`, `ItemList` |
+| Page        | `SitePage`, `SiteGrid`, `CreatorFooter`, `PolicyPage`, `MapCard`, `QrCode`, `TextStrip`                                                                                                                                                                                                                                                        |
+| Profile     | `CreatorHeader`, `SocialIcons`, `SocialCard`, `SaveContact`, `LocalTime`                                                                                                                                                                                                                                                                       |
+| Links       | `ActionCard`, `LinkList`, `FeaturedLink`, `LockedLink`, `LinkCard`, `LogoTile`, `LinkChip`, `AppBadges`                                                                                                                                                                                                                                        |
+| Selling     | `FeaturedPack`, `PackRow`, `PackGrid`, `BuyButton`, `PackCheckout`, `CourseCard`, `PricingTable`, `CreditPack`, `SlotPicker`, `TopPicks`, `BuySummary`, `OrderSummary`                                                                                                                                                                         |
+| Offers      | `BookingCard`, `BookingEmbed`, `MembershipCard`, `LeadMagnet`, `TipJar`, `DiscountCode`, `Countdown`, `EventCard`, `Collection`                                                                                                                                                                                                                |
+| Trust       | `Testimonials`, `FaqList`, `LogoStrip`, `MediaKit`, `StatsRow`, `Timeline`, `GoalTracker`, `ProgressList`                                                                                                                                                                                                                                      |
+| Text        | `SectionHeading`, `TextBlock`, `QuoteBlock`, `Spacer`, `RichText`                                                                                                                                                                                                                                                                              |
+| Media       | `YouTubeVideo`, `ReelGrid`, `ImageGrid`, `SiteImage`, `ImageCarousel`, `TileGallery`, `VideoTile`, `BeforeAfter`, `SpotifyEmbed`, `SoundCloudEmbed`, `AppleMusicEmbed`, `DeezerEmbed`, `TikTokVideo`, `InstagramPost`, `LinkEmbed`, `AudioPlayer`, `PodcastEpisodes`                                                                           |
+| Forms       | `NewsletterBand`, `ContactForm`, `FormSection`, `MessageCard`                                                                                                                                                                                                                                                                                  |
+| Feeds       | `LatestVideos`, `LatestPosts`, `LiveStatus`, `EventList`, `ReviewSummary`, `NowPlaying`                                                                                                                                                                                                                                                        |
+| Developer   | `GitHubProfile`, `ContributionGraph`, `RepoCard`, `RepoList`, `PackageStats`, `TechStack`                                                                                                                                                                                                                                                      |
 
 `BLOCKS` in the registry lists every block with its group, so this table
 is a summary; the registry is the full list.

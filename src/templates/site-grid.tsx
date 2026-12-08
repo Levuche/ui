@@ -61,7 +61,8 @@ function placeStyle(places: Record<GridScreen, GridItem | undefined>) {
  * under it, however many rows it spans. The kinds' heights in BLOCK_SIZES
  * only guide an editor. The screen is chosen by the page's own width: a tablet from
  * 42rem and a desktop from 56rem. Screen readers and the Tab key follow the
- * order of `blocks`, whatever the arrangement.
+ * phone's arrangement (the order of `blocks` when none is saved), and each
+ * screen's own rows in browsers that know reading-flow.
  *
  * It grows to 1152 px, or the theme's own width (SiteTheme.width, C18), and
  * the theme's sectionGap replaces the 16 px between its blocks, across and
@@ -110,6 +111,24 @@ export function SiteGrid({
   );
   const placeOf = (screen: GridScreen, id: string) =>
     fitted[screen].find((item) => item.i === id);
+  // Written in the order a phone shows them, top to bottom and start to
+  // end, so the Tab key and a screen reader follow the page as it's laid
+  // out and don't jump around a page of tiles (#278). With no arrangement
+  // saved that is the order of `blocks`. One document can only have one
+  // order: on a tablet and a computer, reading-flow (below) follows that
+  // screen's own rows where the browser knows it.
+  const rank = new Map(
+    blocks.map((block, index) => {
+      const place = placeOf('phone', block.id);
+      return [block.id, { y: place?.y ?? Infinity, x: place?.x ?? 0, index }];
+    })
+  );
+  const written = [...blocks].sort((a, b) => {
+    const [first, second] = [rank.get(a.id)!, rank.get(b.id)!];
+    return (
+      first.y - second.y || first.x - second.x || first.index - second.index
+    );
+  });
 
   return (
     <Tag
@@ -127,11 +146,14 @@ export function SiteGrid({
         {...(rows === 'even' ? { 'data-rows': 'even' } : {})}
         className={
           rows === 'even'
-            ? cn('-mb-4 grid grid-cols-10 gap-x-4', EVEN_ROWS)
-            : '-mb-4 grid auto-rows-auto grid-cols-10 gap-x-4'
+            ? cn(
+                '-mb-4 grid grid-cols-10 gap-x-4 [reading-flow:grid-rows]',
+                EVEN_ROWS
+              )
+            : '-mb-4 grid auto-rows-auto grid-cols-10 gap-x-4 [reading-flow:grid-rows]'
         }
       >
-        {blocks.map((block) => (
+        {written.map((block) => (
           <div
             key={block.id}
             // Read by the app's sites Worker to count link presses per

@@ -23,7 +23,15 @@ import {
   type SellProps,
 } from '../molecules/sell-button';
 import { sellJson, type ItemSell, type SellState } from '../system/sell';
-import { columnSizes, type ImageSrc } from '../system/image';
+import type { ImageSrc } from '../system/image';
+import { ItemList } from '../molecules/item-list';
+import {
+  PACK_LAYOUT,
+  itemLayout,
+  itemPictureSizes,
+  takeItemLayout,
+  type ItemLayoutProps,
+} from '../system/item-layout';
 import { WORDS_EN } from '../system/words/en';
 import { usePageLocale, usePageWords } from '../system/page-words';
 import { filled } from '../system/filled';
@@ -389,47 +397,46 @@ export function FeaturedPack({
   );
 }
 
-/** Smaller packs, two to a row on a phone and up to four on a desktop. */
-export function PackGrid({
-  packs,
-  columns = 2,
-  buttonLabel: buttonLabelProp,
-  sellLabels,
-  renderBuy,
-  saveLabel,
-  ...root
-}: BlockRootProps &
-  Pick<SellProps, 'sellLabels' | 'renderBuy'> & {
-    /** With `was`, what the visitor saves ("Save {amount}"); null hides it. */
-    saveLabel?: string | null;
-    packs: (LinkBehavior & {
-      title: string;
-      price: string;
-      was?: string;
-      image?: ImageSrc | null;
-      href?: string;
-      /** Sells the creator's item, with a buy link on the tile. */
-      sell?: ItemSell;
-      sellState?: SellState;
-      /** The item's buy page, from the app (see SellProps.buyHref). */
-      buyHref?: string;
-    })[];
-    /** The words on each buy button, for packs with `sell`. */
-    buttonLabel?: ReactNode;
-    /** Packs to a row from a tablet up; two on a phone. */
-    columns?: 2 | 3 | 4;
-  }) {
+/** Smaller packs, two to a row unless set otherwise. */
+export function PackGrid(
+  props: BlockRootProps &
+    ItemLayoutProps &
+    Pick<SellProps, 'sellLabels' | 'renderBuy'> & {
+      /** With `was`, what the visitor saves ("Save {amount}"); null hides it. */
+      saveLabel?: string | null;
+      packs: (LinkBehavior & {
+        title: string;
+        price: string;
+        was?: string;
+        image?: ImageSrc | null;
+        href?: string;
+        /** Sells the creator's item, with a buy link on the tile. */
+        sell?: ItemSell;
+        sellState?: SellState;
+        /** The item's buy page, from the app (see SellProps.buyHref). */
+        buyHref?: string;
+      })[];
+      /** The words on each buy button, for packs with `sell`. */
+      buttonLabel?: ReactNode;
+    }
+) {
+  const [
+    layoutProps,
+    {
+      packs,
+      buttonLabel: buttonLabelProp,
+      sellLabels,
+      renderBuy,
+      saveLabel,
+      ...root
+    },
+  ] = takeItemLayout(props);
+  const layout = itemLayout(layoutProps, PACK_LAYOUT);
   const own = usePageWords('props');
   const buttonLabel = buttonLabelProp === undefined ? own.buy : buttonLabelProp;
   return (
     <Block name="pack-grid" defaults={{ tone: 'plain' }} {...root}>
-      <ul
-        className={cn(
-          'm-0 grid list-none grid-cols-2 gap-2.5 p-0 text-sm',
-          columns === 3 && 'md:grid-cols-3',
-          columns === 4 && 'md:grid-cols-4'
-        )}
-      >
+      <ItemList layout={layout} minWidth={8} className="text-sm">
         {packs.map(
           ({ title, price, was, image, href, sell, sellState, ...link }, i) => {
             const selling = Boolean(sellJson(sell));
@@ -437,7 +444,7 @@ export function PackGrid({
               <>
                 <Thumb
                   src={image}
-                  sizes={columnSizes(1 / columns, 1 / 2)}
+                  sizes={itemPictureSizes(layout)}
                   className="h-15 w-full"
                   marks={editable(editPath('packs', i, 'image'), 'picture')}
                 />
@@ -460,45 +467,45 @@ export function PackGrid({
             );
             const tile =
               'bg-site-surface text-site-text rounded-block flex h-full flex-col gap-1.5 p-2.5 no-underline';
-            return (
-              <li key={`${i}-${title}`} className="m-0">
-                {selling ? (
-                  <div className={tile}>
-                    {body}
-                    <SellButton
-                      edit={{ sell: editPath('packs', i, 'sell') }}
-                      sell={sell}
-                      sellState={sellState}
-                      sellLabels={sellLabels}
-                      buyHref={link.buyHref}
-                      renderBuy={renderBuy}
-                      size="sm"
-                      className="mt-auto"
-                    >
-                      <span {...editable('buttonLabel')}>{buttonLabel}</span>
-                    </SellButton>
-                  </div>
-                ) : href ? (
-                  <SiteLink
-                    {...editable(editPath('packs', i, 'href'), 'link')}
-                    href={href}
-                    newTab={link.newTab}
-                    sponsored={link.sponsored}
-                    nofollow={link.nofollow}
-                    opens={link.opens}
-                    action="view_product"
-                    className={tile}
-                  >
-                    {body}
-                  </SiteLink>
-                ) : (
-                  <div className={tile}>{body}</div>
-                )}
-              </li>
+            const key = `${i}-${title}`;
+            return selling ? (
+              <div key={key} className={tile}>
+                {body}
+                <SellButton
+                  edit={{ sell: editPath('packs', i, 'sell') }}
+                  sell={sell}
+                  sellState={sellState}
+                  sellLabels={sellLabels}
+                  buyHref={link.buyHref}
+                  renderBuy={renderBuy}
+                  size="sm"
+                  className="mt-auto"
+                >
+                  <span {...editable('buttonLabel')}>{buttonLabel}</span>
+                </SellButton>
+              </div>
+            ) : href ? (
+              <SiteLink
+                key={key}
+                {...editable(editPath('packs', i, 'href'), 'link')}
+                href={href}
+                newTab={link.newTab}
+                sponsored={link.sponsored}
+                nofollow={link.nofollow}
+                opens={link.opens}
+                action="view_product"
+                className={tile}
+              >
+                {body}
+              </SiteLink>
+            ) : (
+              <div key={key} className={tile}>
+                {body}
+              </div>
             );
           }
         )}
-      </ul>
+      </ItemList>
     </Block>
   );
 }

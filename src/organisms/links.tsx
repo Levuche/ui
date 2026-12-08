@@ -293,7 +293,9 @@ export function FeaturedLink({
         opens={opens}
         action="link_click"
         {...editable('href', 'link')}
-        className="text-site-text relative flex flex-col no-underline"
+        // lv-tile-fill and lv-tile-grow: in a tile taller than the card the
+        // picture takes the room left (tokens.css, #273).
+        className="text-site-text lv-tile-fill relative flex flex-col no-underline"
         // On the card's top corner, on the card's own fill: after the
         // words it sat in the padding under them.
         paidLabelClassName="bg-site-surface text-site-text absolute end-2 top-2 ms-0 border-transparent"
@@ -302,7 +304,7 @@ export function FeaturedLink({
           src={image}
           alt={imageAlt}
           ratio={ratio}
-          className="w-full rounded-none"
+          className="lv-tile-grow w-full rounded-none"
           marks={editable('image', 'picture')}
         />
         {shownMedia ? (
