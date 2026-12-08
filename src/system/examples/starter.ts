@@ -104,11 +104,22 @@ export function exampleStarter(
  * What's wrong with an example's sections, as lines naming the section and
  * the setting: a block that isn't in BLOCKS, a setting the block doesn't
  * have (or one the app fills in), a value that doesn't fit its setting, or
- * a required setting left out. Empty when the example is a page the editor
+ * a required setting left out, or a page of tiles (`grid`) that doesn't
+ * place every section on a screen. Empty when the example is a page the editor
  * could have made.
  */
-export function exampleIssues(example: Pick<Example, 'blocks'>): string[] {
+export function exampleIssues(
+  example: Pick<Example, 'blocks' | 'grid'>
+): string[] {
   const issues: string[] = [];
+  // A page of tiles places every section, on every screen.
+  for (const [screen, places] of Object.entries(example.grid ?? {})) {
+    if (places.length !== example.blocks.length) {
+      issues.push(
+        `grid.${screen}: ${places.length} places for ${example.blocks.length} sections`
+      );
+    }
+  }
   example.blocks.forEach((block, index) => {
     const at = `${index + 1}. ${block.type}`;
     const info = blockInfo(block.type);

@@ -32,10 +32,30 @@ export type CategoryId =
   | 'travel';
 
 export type RecipeId =
-  'hub' | 'shop' | 'book' | 'portfolio' | 'video' | 'story' | 'club' | 'local';
+  | 'hub'
+  | 'shop'
+  | 'book'
+  | 'portfolio'
+  | 'video'
+  | 'story'
+  | 'club'
+  | 'local'
+  | 'tiles';
 
 /** One section of an example page: a block id and its settings. */
 export type ExampleBlock = { type: string; props: Record<string, unknown> };
+
+/** Where a section sits on the 10-column grid: columns and rows from 0. */
+export type ExamplePlace = { x: number; y: number; w: number; h: number };
+
+/**
+ * A page of tiles: where each of the example's sections sits on a phone, a
+ * tablet and a computer, in the order of its `blocks`, on even rows.
+ */
+export type ExampleGrid = Record<
+  'phone' | 'tablet' | 'desktop',
+  ExamplePlace[]
+>;
 
 export type Social =
   | 'instagram'
@@ -100,5 +120,7 @@ export type Example = {
   recipe: RecipeId;
   theme: string;
   goals: ExampleGoal[];
+  /** Set on a page of tiles; without it the sections go one under another. */
+  grid?: ExampleGrid;
   blocks: ExampleBlock[];
 };

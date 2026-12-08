@@ -4,6 +4,26 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## 0.19.0 (2026-12-08)
+
+Example pages of tiles, so an app can copy one with its arrangement.
+
+### An app must change
+
+Nothing is required. To copy a page of tiles as it is drawn, an app that
+starts a page from an example should save `example.grid`, when it has one,
+as the page's arrangement on each screen and turn even rows on.
+
+### Added
+
+- 20 more example pages, 2 in each category, with the new layout `tiles`
+  ("Page of tiles"): `EXAMPLES` is now 220. No earlier example's address,
+  layout or theme moves.
+- `Example.grid` (`ExampleGrid`, `ExamplePlace`): where each section of a
+  page of tiles sits on a phone, a tablet and a computer, for
+  `SiteGrid rows="even"`.
+- `exampleIssues` says when a `grid` doesn't place every section.
+
 ## 0.18.0 (2026-12-07)
 
 Pages of tiles: small, wide, tall and big tiles that line up on even rows,
