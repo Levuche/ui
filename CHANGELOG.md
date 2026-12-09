@@ -4,6 +4,19 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## Unreleased
+
+- Title and detail text styles (#306): Action card, Featured link and Link
+  card take `titleStyle` and `detailStyle`, and Collection gives each item
+  the same two. One shared group (`TEXT_STYLE_FIELDS`): font, size 10 to
+  48px, weight 400 to 900, letter spacing -3 to 6px, colour and opacity 40
+  to 100%. `textStyleCss` draws it, `cleanTextStyle` drops bad values and
+  `textStyleIssue` checks contrast against the card (large text only
+  warns). Pages look the same: with no style set no inline style is
+  written (`e2e/text-style.spec.ts`). An app must change: nothing; the
+  editor and `get_section_schema` pick the groups up from the registry.
+  It can show `textStyleIssue` beside the setting.
+
 ## 0.20.1 (2026-12-08)
 
 Fixes only: tiles that fill their tile and narrow cards. Nothing for an

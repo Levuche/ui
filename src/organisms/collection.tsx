@@ -1,5 +1,5 @@
 import { TitleWords } from '../molecules/highlighted-text';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { Block, type BlockRootProps } from '../atoms/block';
 import { SiteLink } from '../atoms/link';
 import { SectionBadge } from '../atoms/section-badge';
@@ -17,6 +17,7 @@ import {
   type CollectionLayout,
   type ShownCollectionItem,
 } from '../system/collection';
+import { textStyleCss, type TextStyle } from '../system/text-style';
 import { editable, editPath } from '../system/edit';
 import { filled } from '../system/filled';
 import {
@@ -56,6 +57,9 @@ type ItemContext = {
   layout: ItemLayout;
   ratio: ThumbRatio;
   buttonLabel: ReactNode;
+  /** Every item's title and detail line, as their own text style. */
+  titleCss?: CSSProperties;
+  detailCss?: CSSProperties;
 } & Pick<SellProps, 'sellLabels' | 'renderBuy'>;
 
 /**
@@ -71,6 +75,8 @@ function ItemCard({
   buttonLabel,
   sellLabels,
   renderBuy,
+  titleCss,
+  detailCss,
 }: ItemContext & { item: ShownCollectionItem }) {
   const path = editPath('items', item.index) ?? 'items';
   const selling = Boolean(sellJson(item.sell));
@@ -98,10 +104,16 @@ function ItemCard({
         action="view_item"
         className="text-site-text font-semibold underline-offset-2 hover:underline"
       >
-        <span {...editable(`${path}.title`)}>{item.title}</span>
+        <span {...editable(`${path}.title`)} style={titleCss}>
+          {item.title}
+        </span>
       </SiteLink>
     ) : (
-      <Tag {...editable(`${path}.title`)} className="font-semibold">
+      <Tag
+        {...editable(`${path}.title`)}
+        className="font-semibold"
+        style={titleCss}
+      >
         {item.title}
       </Tag>
     );
@@ -112,6 +124,7 @@ function ItemCard({
         <Tag
           {...editable(`${path}.detail`, 'longText')}
           className="text-site-text-2 text-sm whitespace-pre-line"
+          style={detailCss}
         >
           {item.detail}
         </Tag>
@@ -330,6 +343,8 @@ export function Collection({
   buttonLabel: buttonLabelProp,
   sellLabels,
   renderBuy,
+  titleStyle,
+  detailStyle,
   labels,
   headingAs: Heading = 'h3',
   ...root
@@ -354,6 +369,10 @@ export function Collection({
     end?: CollectionEnd;
     /** The words on each buy button, for items that sell a product. */
     buttonLabel?: ReactNode;
+    /** Every item's title, as its own text style (see text-style.ts). */
+    titleStyle?: TextStyle;
+    /** Every item's detail line, as its own text style. */
+    detailStyle?: TextStyle;
     labels?: Partial<CollectionLabels>;
     headingAs?: HeadingTag;
   }) {
@@ -385,6 +404,8 @@ export function Collection({
     buttonLabel,
     sellLabels,
     renderBuy,
+    titleCss: textStyleCss(titleStyle),
+    detailCss: textStyleCss(detailStyle),
   };
   const cards = shown.map((item) => (
     <ItemCard key={`${item.index}-${item.title}`} item={item} {...context} />

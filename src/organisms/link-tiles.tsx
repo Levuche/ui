@@ -22,6 +22,7 @@ import {
 import { cleanCardPrice, type CardPrice } from '../system/card-price';
 import { cn } from '../system/cn';
 import { linkMarker, type LinkMarker } from '../system/link-marker';
+import { textStyleCss, type TextStyle } from '../system/text-style';
 import { editable, editPath } from '../system/edit';
 import { isSafeHref, type LinkBehavior } from '../system/href';
 import { cssImageUrl, type ImageSrc } from '../system/image';
@@ -68,6 +69,8 @@ export function LinkCard({
   actions,
   media,
   price,
+  titleStyle,
+  detailStyle,
   newTab,
   sponsored,
   nofollow,
@@ -79,6 +82,10 @@ export function LinkCard({
     title: string;
     /** Words of the title to set apart (see HIGHLIGHT_SETTING). */
     highlight?: string;
+    /** The title's own font, size, weight, spacing and colour (text-style.ts). */
+    titleStyle?: TextStyle;
+    /** The detail line's own text style. */
+    detailStyle?: TextStyle;
     /** A second line, such as the site's own description. */
     detail?: ReactNode;
     /** The site's preview picture. */
@@ -124,7 +131,7 @@ export function LinkCard({
       look={look}
       detail={
         filled(detail) ? (
-          <span {...editable('detail')}>
+          <span {...editable('detail')} style={textStyleCss(detailStyle)}>
             <DetailWords text={detail} />
           </span>
         ) : (
@@ -148,7 +155,7 @@ export function LinkCard({
           }
         : {})}
     >
-      <span {...editable('title')}>
+      <span {...editable('title')} style={textStyleCss(titleStyle)}>
         <TitleWords text={title} highlight={highlight} />
       </span>
     </LinkTile>
