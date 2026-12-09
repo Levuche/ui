@@ -39,8 +39,30 @@
 
 /** The longest custom style for the whole site, in characters. */
 export const MAX_SITE_CSS = 10000;
-/** The longest custom style for one section, in characters. */
-export const MAX_SECTION_CSS = 2000;
+/**
+ * The longest custom style for one section, in characters. 6,000 since
+ * Levuche/app#728: a card styled in full (gradient, shadows, title, button
+ * and badge rules) came close to the old 2,000. The whole page's style
+ * (MAX_SITE_CSS) still caps what one page carries for shared rules.
+ */
+export const MAX_SECTION_CSS = 6000;
+
+/**
+ * What to say when a custom style is longer than its scope holds: how many
+ * characters over, and, for a section, that shared rules fit in the page's
+ * own style. The app's editor, its server and AI agents' tools all show it.
+ */
+export function customStyleTooLong(
+  length: number,
+  scope: CustomStyleScope
+): string {
+  const max = scope === 'site' ? MAX_SITE_CSS : MAX_SECTION_CSS;
+  const count = (n: number) => n.toLocaleString('en');
+  const over = `This custom style has ${count(length)} characters, ${count(length - max)} over the ${count(max)} ${scope === 'site' ? 'a page' : 'a section'} can hold.`;
+  return scope === 'site'
+    ? `${over} Move rules into the sections they style.`
+    : `${over} Rules several sections share can go in the page's custom style (up to ${count(MAX_SITE_CSS)}).`;
+}
 
 /** Whose custom style it is: the whole site's, or one section's. */
 export type CustomStyleScope = 'site' | 'section';
@@ -1459,7 +1481,7 @@ export function scopedCustomStyle(
       issues: [
         {
           line: 1,
-          message: `Keep custom style under ${max.toLocaleString('en')} characters (this one has ${text.length.toLocaleString('en')}).`,
+          message: customStyleTooLong(text.length, scope),
         },
       ],
     };

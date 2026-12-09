@@ -68,9 +68,12 @@ export function ItemHead({
   const words = (
     <div className="flex min-w-0 flex-1 flex-col gap-1">
       {filled(eyebrow) ? (
-        <Eyebrow {...editable(edit.eyebrow)}>{eyebrow}</Eyebrow>
+        <Eyebrow data-part="label" {...editable(edit.eyebrow)}>
+          {eyebrow}
+        </Eyebrow>
       ) : null}
       <Heading
+        data-part="title"
         {...editable(edit.title)}
         className="text-block-title m-0 leading-tight font-bold"
       >
@@ -78,6 +81,7 @@ export function ItemHead({
       </Heading>
       {filled(detail) ? (
         <p
+          data-part="detail"
           {...editable(edit.detail, 'longText')}
           className="text-site-text-2 m-0 text-sm whitespace-pre-line"
         >

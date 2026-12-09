@@ -61,6 +61,7 @@ export function Price({
   return (
     <span
       {...editable(locked, 'setting')}
+      data-part="price"
       className={cn(
         'inline-flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5',
         className

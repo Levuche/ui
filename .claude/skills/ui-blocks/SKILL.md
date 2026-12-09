@@ -444,8 +444,11 @@ e2e/sizing.spec.ts and the gallery's "sizing" group.
 
 Custom style (C19, 6 Dec 2026, `src/system/custom-style.ts`): creator CSS
 for the site (`SiteTheme.customCss`, `MAX_SITE_CSS` 10,000) or one section
-(`BlockLook.customCss` in LOOK_KEYS, `MAX_SECTION_CSS` 2,000, the most a
-text field may hold, TEXT_LIMITS.long). Never echoed: its own tokenizer and
+(`BlockLook.customCss` in LOOK_KEYS, `MAX_SECTION_CSS` 6,000 since
+app#728; it was 2,000 and a fully styled card nearly filled it). Over the
+cap, the issue is `customStyleTooLong(length, scope)`: how many over, and
+for a section that shared rules fit in the page's style; the app's editor,
+server and agents show that same sentence. Never echoed: its own tokenizer and
 parser read it, and only what passes is written out again. Allowlists, not
 blocklists: at-rules media, supports, container, keyframes; value functions
 `VALUE_FUNCTIONS` (no url, image-set, attr, paint, element, expression);
@@ -476,6 +479,27 @@ font-src) already allows it and blocks any fetch. Text kinds `sectionCss` /
 `siteCss` make `textProblem` say `not-safe-css`. Story
 `System/Custom style`, tests e2e/custom-style.spec.ts and the gallery's
 "custom-style" group.
+
+Part names (ui#305, 9 Dec 2026, `src/system/parts.ts`,
+`src/system/block-parts.ts`): every meaningful part carries `data-part`
+from `PARTS`, the same name in every section, so creators' custom CSS
+reaches `[data-part='title']`. They're a **public API**: never rename or
+remove one without a migration of saved custom styles and a CHANGELOG
+note; adding one is fine (add it to the list in `e2e/parts.spec.ts`).
+Atoms name themselves (`Thumb`/`Avatar` picture, buttons `button` and
+their arrow `button-icon`, `BadgeLabel` tag, `StatusMark` status, inputs
+`input`, `Field` field/label/detail/message, `Price` price, `RichText`
+text or its `part` prop); `LinkTile` is `link-row` unless the caller
+passes `data-part` (a Link card passes `card`). Words inside a button or
+a `link` get no name of their own: the button is the part. A box
+(`BOX_PARTS`: card, link-row, item, sheet, field, media) holds named
+parts; a leaf may only hold the pairs in `NESTED_PARTS`.
+`e2e/parts.spec.ts` renders every section with all settings filled and
+fails when an in-place-edited word or picture has no name, when a leaf
+holds a leaf, or when `BLOCK_PARTS` and the markup differ: after adding a
+part, update `BLOCK_PARTS` (its order is `PARTS`'). `tokens.css` must
+never read `data-part`: the names change no look. Story
+`System/Custom style/Part names`.
 
 Card surface (`BlockLook.surface`, `src/system/surface.ts`, C1 of the Gui
 Paulino clone test, 5 Dec 2026): one shared group on every block, not a
@@ -579,6 +603,43 @@ the preview picture and mark for it. `cleanCardMedia` drops any picture
 setting into its registry entry, take `media?: CardMedia`, wrap its words
 in `MediaBeside` when `cleanCardMedia(media)` isn't null, and add its id to
 `CARDS` in the spec.
+
+Text styles (`titleStyle`, `detailStyle`, `src/system/text-style.ts`,
+ui#306, 9 Dec 2026): one shared group `TEXT_STYLE_FIELDS` (`family`, `size`,
+`weight`, `spacing`, `color`, `opacity`) spread as `TITLE_STYLE_SETTING` and
+`DETAIL_STYLE_SETTING` into action-card, featured-link, link-card and
+collection (per item). The font field is `family`, not `font`: the
+setting-samples NAMED map gives any field called `font` a CSS stack, which
+the choice list refuses. Sizes are px in the setting and rem in the CSS
+(`textStyleCss`), opacity is `color-mix` on the colour so the element's own
+opacity (motion) stays free. No style means no `style` attribute, which
+`e2e/text-style.spec.ts` pins. `textStyleIssue` is the contrast check the
+editor shows; axe in the story fails on the test page's 85% white detail
+over the default amber accent (4.17:1), so the story uses 95%.
+
+Button style (`buttonStyle`, `src/system/button-style.ts`, ui#307, 9 Dec
+2026): a look key (BlockLook, splitLook) drawn by Block, but offered only by
+sections with buttons, so `settings-check.ts` lists it as `OwnLook` instead
+of putting it in LOOK_SETTINGS. Block writes a CSS variable per field and
+`data-button-style` words; `tokens.css` (unlayered, after everything)
+targets `:is(a, button).rounded-site-button` in that section, `.bg-site-button`
+for a filled one and `.border-site-button` for an outline, so nothing changes
+when a word is missing. The arrow: `thin` is CSS `stroke-width`, `chevron`
+hides the path and masks the svg, `none` hides it and the action card's
+`[data-button-arrow-box]`. Height can't go under 44 px (48 on touch):
+`expectTapSize` in stories holds every button to that, so the test page's
+40 px is drawn at 44.
+
+Card style details (ui#308, 9 Dec 2026, `surface.ts`): `exact` passes
+`exact` to `surfacePaint`, which then skips moving the fill for the words
+(only with an own colour; `surfaceIssue` is the warning). The top line is
+a background layer (`data-surface-line`, its own gradient rule so the
+fill's gradient stays the second layer); a card with `data-background`
+keeps its layers and has no line. The own shadow is
+`--surface-own-shadow` on `[data-surface][data-surface-own-shadow]`, later
+in tokens.css than the size rules so it wins. Corners and padding need no
+CSS: `surfaceProps` sets `--block-radius` and `--block-pad` inline, which
+beat the `data-radius` and `data-block-size` rules and reach what's inside.
 
 Card prices (`price`, `src/system/card-price.ts`, C5 of the clone test, 5
 Dec 2026): a block setting like media. One shared group

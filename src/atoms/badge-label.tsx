@@ -21,6 +21,7 @@ export function BadgeLabel({
     <span
       {...attributes}
       {...(ended ? { 'data-badge-ended': '' } : {})}
+      data-part="tag"
       style={style}
       className="inline-flex w-fit max-w-full items-center gap-1 rounded-full px-2.5 py-1 text-xs leading-tight font-bold"
     >

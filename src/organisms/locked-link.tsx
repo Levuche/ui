@@ -239,6 +239,7 @@ export function LockedLink({
         >
           <summary
             data-action="lock_open"
+            data-part="button"
             className={siteButtonClasses({
               variant: buttonVariant,
               fullWidth: true,
@@ -284,6 +285,7 @@ export function LockedLink({
                 </p>
                 {mode === 'warning' && filled(message) ? (
                   <div
+                    data-part="text"
                     {...editable('message', 'longText')}
                     className="text-site-text-2 whitespace-pre-line"
                   >
@@ -418,6 +420,7 @@ export function LockedLink({
           <>
             {filled(message) ? (
               <div
+                data-part="text"
                 {...editable('message', 'longText')}
                 className="text-site-text-2 whitespace-pre-line"
               >

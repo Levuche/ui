@@ -24,9 +24,9 @@ import { WORDS_PT } from '../src/system/words/pt';
 const html = (type: unknown, props: object) =>
   renderToStaticMarkup(createElement(type as never, props));
 
-/** The round arrow exactly as rows drew it before markers (ui 0.15.0). */
+/** The round arrow as rows drew it before markers (ui 0.15.0), with its part name (ui#305). */
 const OLD_ARROW =
-  '<span aria-hidden="true" class="bg-site-surface-2 flex size-8 flex-none items-center justify-center rounded-full"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="rtl:-scale-x-100"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>';
+  '<span aria-hidden="true" data-part="arrow-circle" class="bg-site-surface-2 flex size-8 flex-none items-center justify-center rounded-full"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="rtl:-scale-x-100"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>';
 
 test('the marker follows the setting, and the address for auto', () => {
   expect(linkMarker(undefined, 'https://a.com')).toBeNull();
