@@ -105,10 +105,13 @@ export function TextStrip({
           hidden && 'motion-reduce:hidden'
         )}
       >
-        <span {...editable(editPath('items', index))}>{text}</span>
+        <span data-part="text" {...editable(editPath('items', index))}>
+          {text}
+        </span>
         {separatorMark ? (
           <span
             aria-hidden="true"
+            data-part="meta"
             {...editable('separator')}
             // Full strength, as the separator can be a word (AA contrast).
             // Still, the last phrase needs no separator after it.

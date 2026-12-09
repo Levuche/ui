@@ -151,6 +151,7 @@ export function LinkList({
                         icon: (
                           <span
                             className="text-xl leading-none"
+                            data-part="icon"
                             {...editable(editPath('links', i, 'emoji'))}
                           >
                             {emoji}
@@ -173,7 +174,10 @@ export function LinkList({
                     !(
                       typeof trailing === 'string' && MARKER_WORDS.has(trailing)
                     ) ? (
-                      <span {...editable(editPath('links', i, 'trailing'))}>
+                      <span
+                        data-part="meta"
+                        {...editable(editPath('links', i, 'trailing'))}
+                      >
                         {trailing}
                       </span>
                     ) : (
@@ -186,7 +190,10 @@ export function LinkList({
                     'favicon',
                   ])}
                 >
-                  <span {...editable(editPath('links', i, 'label'))}>
+                  <span
+                    data-part="title"
+                    {...editable(editPath('links', i, 'label'))}
+                  >
                     {text}
                   </span>
                 </LinkTile>
@@ -251,11 +258,12 @@ export function FeaturedLink({
   const shownMarker = linkMarker(marker, href);
   const text = (
     <>
-      <span {...editable('title')} className="font-semibold">
+      <span data-part="title" {...editable('title')} className="font-semibold">
         <TitleWords text={title} highlight={highlight} />
       </span>
       {filled(detail) ? (
         <span
+          data-part="detail"
           {...editable('detail', 'longText')}
           className="text-site-text-2 text-sm whitespace-pre-line"
         >
@@ -292,6 +300,7 @@ export function FeaturedLink({
         nofollow={nofollow}
         opens={opens}
         action="link_click"
+        data-part="card"
         {...editable('href', 'link')}
         // lv-tile-fill and lv-tile-grow: in a tile taller than the card the
         // picture takes the room left (tokens.css, #273).
@@ -384,6 +393,7 @@ export function SocialIcons({
               title={name}
               action="social_click"
               data-lift=""
+              data-part="link"
               {...editable(editPath('links', i, 'href'), 'link')}
               {...link}
               className={cn(

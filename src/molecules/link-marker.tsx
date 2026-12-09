@@ -14,6 +14,7 @@ export function LinkMarkerView({ marker }: { marker: ShownLinkMarker }) {
     return (
       <span
         data-link-marker="external"
+        data-part="arrow-circle"
         className="text-site-text-2 flex size-8 flex-none items-center justify-center"
       >
         <ExternalIcon size={18} className="rtl:-scale-x-100" />
@@ -24,6 +25,7 @@ export function LinkMarkerView({ marker }: { marker: ShownLinkMarker }) {
   return (
     <span
       aria-hidden
+      data-part="arrow-circle"
       className="bg-site-surface-2 flex size-8 flex-none items-center justify-center rounded-full"
     >
       <ArrowRightIcon size={16} className="rtl:-scale-x-100" />

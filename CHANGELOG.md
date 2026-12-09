@@ -14,6 +14,19 @@ change when it moves to that version.
   exactly as before. An app must change: read `MAX_SECTION_CSS` (or the
   setting's `maxLength`), not a copy, and show this sentence when a paste
   is too long rather than cut it (Levuche/app#728).
+- Part names for custom styles (#305): every meaningful part of every
+  section carries a fixed `data-part` (`card`, `link-row`, `title`,
+  `detail`, `picture`, `row-icon-tile`, `arrow-circle`, `tag`, `button`,
+  `button-icon`, `price` and the rest of `PARTS`), the same name wherever
+  the part appears, so a creator's custom style reaches
+  `[data-part='title']` instead of `& > :last-child > :first-child`.
+  `BLOCK_PARTS` and `blockParts(id)` list each section's parts; a test
+  fails when a section draws a part it doesn't list or stops drawing one.
+  The names are a public API from now on: renaming or removing one needs a
+  migration of saved custom styles and a note here. Pages look the same:
+  the attributes only add hooks, and nothing in `tokens.css` reads them.
+  An app must change: nothing. It can show `blockParts(id)` beside the
+  custom style box and in `get_section_schema` (Levuche/app#735).
 
 ## 0.20.1 (2026-12-08)
 

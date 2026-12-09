@@ -107,7 +107,11 @@ export function DaysLeft({
         <>
           <span aria-hidden>·</span>
           <span className="sr-only">, </span>
-          <span {...editable(leftPath)} className="font-semibold">
+          <span
+            data-part="value"
+            {...editable(leftPath)}
+            className="font-semibold"
+          >
             {left}
           </span>
         </>

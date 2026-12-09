@@ -161,6 +161,16 @@ Every block reads only `--site-*` CSS variables. `<CreatorTheme>` sets them:
   `MAX_SITE_CSS` (10,000); a longer one is refused whole with
   `customStyleTooLong`'s sentence, which says how far over it is. See
   `src/system/custom-style.ts`.
+  A style reaches a part of a section by its **part name**, never by its
+  place in the markup: every meaningful part carries `data-part`
+  (`[data-part='title'] { letter-spacing: -0.02em }`). The same part has
+  the same name in every section (`title`, `detail`, `button`,
+  `button-icon`, `picture`, `link-row`, `row-icon-tile`, `arrow-circle`,
+  `tag`, `price` and the rest of `PARTS` in `src/system/parts.ts`), and
+  `BLOCK_PARTS` / `blockParts(id)` list what each section draws, for an
+  editor, an agent schema or docs. The names are a public API: renaming or
+  removing one needs a migration of saved custom styles and a CHANGELOG
+  note. Nothing in `tokens.css` reads them, so they change no look.
 - `font`: a CSS font-family list (the app loads the font). Every word on
   the page uses it, and headings too unless `headingFont` is set.
 - `headingFont`: the font for headings (`h1` to `h6`) and the creator's
