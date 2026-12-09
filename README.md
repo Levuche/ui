@@ -148,6 +148,11 @@ Every block reads only `--site-*` CSS variables. `<CreatorTheme>` sets them:
   chosen at the usual text size and grow with the visitor's own; phones
   always use their whole width. A number out of range is brought to the
   nearest end (`cleanSizing`), anything else is dropped.
+  A section can set its own `space` (`{ top, bottom }`, 0 to 96 px, in
+  rem) in place of the page's gap on that side, in a one-column page: the
+  first section's top is the space at the page's start, and where two
+  neighbours both set the space between them the lower one's top wins. A
+  page of tiles (`<SiteGrid>`) keeps its gap (`cleanSpace`, `spaceProps`).
   `PAGE_SIZING_SETTINGS` describes them for an editor.
 - `customCss` (C19): the creator's own CSS for the whole site, for what no
   setting covers. `<CreatorTheme>` checks it and puts every rule under the

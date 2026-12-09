@@ -424,6 +424,18 @@ serves the files and sets `font-src`. `SITE_FONTS` are device font stacks
 them in step. Story `System/Typography`, tests e2e/typography.spec.ts and
 the gallery's "type" group.
 
+A section's own space (#309, `src/system/space.ts`): the `space` look
+key (`{ top, bottom }`, px 0 to 96) writes `data-space-top/-bottom` and
+`--block-space-top/-bottom` in rem. tokens.css, in `[data-site-page]` only,
+sets a margin of the difference from `--page-gap` (which follows the
+`gap-4/6/8` class and the theme's sectionGap), so the side's space replaces
+the gap; first/last child take the space as it is; a lower neighbour's top
+beats an upper one's bottom (`:has(+ …)`). Keep the general rule's `:not()`
+inside `:where()`, or its specificity beats the first-child and neighbour
+rules. Grid pages ignore it. Tests `e2e/section-space.spec.ts`, story
+`System/Sizing › Section space`. A hidden section (hideOn, showWhen) still
+counts as first/last child.
+
 Sizing (C18, 6 Dec 2026, `src/system/sizing.ts`): `SiteTheme` takes
 `width`, `sectionGap`, `radius` and `buttonRadius`, each a number of px
 (`SiteSizing`), cleaned by `cleanSizing` (out of range brought to the

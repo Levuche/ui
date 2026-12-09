@@ -56,6 +56,7 @@ import {
   MAX_SECTION_GAP,
   MIN_PAGE_WIDTH,
 } from './sizing';
+import { MAX_SECTION_SPACE } from './space';
 import { STATE_NAME_MAX, STATE_SHOWS } from './page-state';
 import { TEXT_STYLE_FIELDS } from './text-style';
 import {
@@ -1898,6 +1899,34 @@ export const LOOK_SETTINGS = [
         default: 'after',
         control: 'segments',
         when: { field: 'state', filled: true },
+      },
+    ],
+  },
+  {
+    name: 'space',
+    label: 'Space around',
+    type: 'group',
+    help: 'Space above and below this section, in place of the page’s space between sections. Blank keeps the page’s. On a page of tiles beside a profile, tiles keep the page’s space.',
+    icon: 'layout',
+    panel: 'style',
+    fields: [
+      {
+        name: 'top',
+        label: 'Space above',
+        type: 'number',
+        min: 0,
+        max: MAX_SECTION_SPACE,
+        step: 2,
+        unit: 'px',
+      },
+      {
+        name: 'bottom',
+        label: 'Space below',
+        type: 'number',
+        min: 0,
+        max: MAX_SECTION_SPACE,
+        step: 2,
+        unit: 'px',
       },
     ],
   },

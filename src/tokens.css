@@ -81,6 +81,50 @@
   margin-bottom: var(--site-section-gap);
 }
 /*
+ * A section's own space above and below it (ui#309, space.ts), in the
+ * one-column page. The page puts its gap between sections; a side that is
+ * set replaces that gap with its own space, by a margin of the difference
+ * (which can be less than nothing). --page-gap follows the page's gap
+ * class and the theme's sectionGap. The first section has no gap above it
+ * and the last none below, so their outer sides take the space as it is.
+ * Where the section above sets its bottom and this one its top, this one
+ * wins. A section in a page of tiles (SiteGrid) keeps the page's gap.
+ * Only sections with data-space-* change, so other pages draw the same.
+ */
+[data-site-page] {
+  --page-gap: 1.5rem;
+}
+[data-site-page].gap-4 {
+  --page-gap: 1rem;
+}
+[data-site-page].gap-8 {
+  --page-gap: 2rem;
+}
+[data-site][data-section-gap] [data-site-page] {
+  --page-gap: var(--site-section-gap);
+}
+[data-site-page] [data-space-top]:where(:not([data-block] [data-block])) {
+  margin-top: calc(var(--block-space-top) - var(--page-gap));
+}
+[data-site-page] [data-space-bottom]:where(:not([data-block] [data-block])) {
+  margin-bottom: calc(var(--block-space-bottom) - var(--page-gap));
+}
+[data-site-page] > [data-space-top]:first-child,
+[data-site-page] > :first-child > [data-space-top] {
+  margin-top: var(--block-space-top);
+}
+[data-site-page] > [data-space-bottom]:last-child,
+[data-site-page] > :last-child > [data-space-bottom] {
+  margin-bottom: var(--block-space-bottom);
+}
+[data-site-page]
+  > [data-space-bottom]:has(+ [data-space-top], + * > [data-space-top]),
+[data-site-page]
+  > :has(+ [data-space-top], + * > [data-space-top])
+  > [data-space-bottom] {
+  margin-bottom: 0;
+}
+/*
  * A page of tiles (SiteGrid with even rows): a tile is as tall as its rows,
  * often taller than what's in it. What's in it sits in the middle of the
  * tile, not at the top with an empty band under it (#273). A part that

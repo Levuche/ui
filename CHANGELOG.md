@@ -6,6 +6,14 @@ change when it moves to that version.
 
 ## Unreleased
 
+- A section's own space above and below it (#309): every section's look
+  takes `space` (`{ top, bottom }`, 0 to 96 px, drawn in rem) in place of
+  the page's gap on that side, in a one-column page. Left out, the page's
+  gap applies as before and nothing new is written
+  (`e2e/section-space.spec.ts`). A page of tiles keeps its gap. New
+  exports `cleanSpace`, `spaceProps`, `MAX_SECTION_SPACE`, `BlockSpace`.
+  An app must change: nothing; the editor and `get_section_schema` get the
+  "Space around" group from `LOOK_SETTINGS`.
 - A Link card with only words (no picture, icon or own media) is as tall
   as its words, at least a tap target (44 px, 48 px on touch), not 56 px,
   so there is no empty band under one line (#301). With its round arrow
