@@ -1,5 +1,8 @@
+import type { CSSProperties } from 'react';
+import { colorHex } from './contrast';
 import { filled } from './filled';
 import { safeImageSource, type ImageSrc } from './image';
+import { isSafeColor } from './theme';
 
 /*
  * Something to look at beside a card's words (C4 of the Gui Paulino clone
@@ -46,6 +49,18 @@ export type CardMediaSize = (typeof CARD_MEDIA_SIZES)[number];
 /** The most pictures a stack or a fan takes. */
 export const MAX_CARD_MEDIA_PICTURES = 3;
 
+/**
+ * The limits of the media's own details (ui#311), each in px: its exact
+ * width (each picture's, in a stack or fan), the width of a line around it,
+ * its corners and how far the pictures of a stack or fan spread.
+ */
+export const CARD_MEDIA_LIMITS = {
+  width: { min: 24, max: 160 },
+  lineWidth: { min: 0, max: 6 },
+  radius: { min: 0, max: 80 },
+  spread: { min: 0, max: 64 },
+} as const;
+
 /** One picture in a stack or fan. */
 export type CardMediaPicture = {
   src: ImageSrc | null;
@@ -77,6 +92,27 @@ export type CardMedia = {
   place?: CardMediaPlace;
   /** Left out, medium. */
   size?: CardMediaSize;
+  /**
+   * Its own details (ui#311), each left out to keep the size's look: an
+   * exact width in px (24 to 160; each picture's in a stack or fan), a
+   * line around it in its own colour (the card's colour if left out) and
+   * width (0 to 6 px), its corners (0 to 80 px) and how far a stack's or
+   * fan's pictures spread (0 to 64 px). Drawn in rem.
+   */
+  width?: number;
+  line?: string;
+  lineWidth?: number;
+  radius?: number;
+  spread?: number;
+};
+
+/** The media's own details after cleanCardMedia: only those set. */
+export type CardMediaLook = {
+  width?: number;
+  line?: string;
+  lineWidth?: number;
+  radius?: number;
+  spread?: number;
 };
 
 /** What a card draws, worked out from the creator's setting. */
@@ -94,12 +130,64 @@ export type ShownCardMedia = {
   liveLabel?: string;
   place?: CardMediaPlace;
   size: CardMediaSize;
+  /** Its own details, when any is set. */
+  look?: CardMediaLook;
 };
 
 const oneOf = <T extends string>(options: readonly T[], value: unknown) =>
   options.includes(value as T) ? (value as T) : undefined;
 
 const text = (value: unknown) => (typeof value === 'string' ? value : '');
+
+/** A whole number of px in [min, max], or undefined. */
+const pixels = (value: unknown, { min, max }: { min: number; max: number }) =>
+  typeof value === 'number' && Number.isFinite(value)
+    ? Math.min(max, Math.max(min, Math.round(value)))
+    : undefined;
+
+/** The media's own details, checked, or undefined when none is set. */
+function mediaLook(set: Record<string, unknown>): CardMediaLook | undefined {
+  const line =
+    typeof set.line === 'string' && isSafeColor(set.line)
+      ? (colorHex(set.line) ?? undefined)
+      : undefined;
+  const look: CardMediaLook = {};
+  const width = pixels(set.width, CARD_MEDIA_LIMITS.width);
+  const lineWidth = pixels(set.lineWidth, CARD_MEDIA_LIMITS.lineWidth);
+  const radius = pixels(set.radius, CARD_MEDIA_LIMITS.radius);
+  const spread = pixels(set.spread, CARD_MEDIA_LIMITS.spread);
+  if (width !== undefined) look.width = width;
+  if (line) look.line = line;
+  if (lineWidth !== undefined) look.lineWidth = lineWidth;
+  if (radius !== undefined) look.radius = radius;
+  if (spread !== undefined) look.spread = spread;
+  return Object.keys(look).length ? look : undefined;
+}
+
+const rem = (px: number) => `${Math.round((px / 16) * 10000) / 10000}rem`;
+
+/**
+ * The style for one picture or tile of the media, from its own details:
+ * its width (and height, when it's square), its line and its corners.
+ * Empty with no details, so a card saved before draws the same.
+ */
+export function mediaPictureStyle(
+  look: CardMediaLook | undefined,
+  { square = true }: { square?: boolean } = {}
+): CSSProperties | undefined {
+  if (!look) return undefined;
+  const style: CSSProperties = {};
+  if (look.width !== undefined) {
+    style.width = rem(look.width);
+    if (square) style.height = rem(look.width);
+  }
+  if (look.line || look.lineWidth) {
+    style.border = `${look.lineWidth ?? 2}px solid ${look.line ?? 'var(--site-surface)'}`;
+    style.boxSizing = 'border-box';
+  }
+  if (look.radius !== undefined) style.borderRadius = rem(look.radius);
+  return Object.keys(style).length ? style : undefined;
+}
 
 /**
  * A picture as saved, when it's one a page may load: https or http, a path
@@ -158,6 +246,8 @@ export function cleanCardMedia(media: unknown): ShownCardMedia | null {
     place: oneOf(CARD_MEDIA_PLACES, set.place),
     size: oneOf(CARD_MEDIA_SIZES, set.size) ?? 'md',
   };
+  const look = mediaLook(set);
+  if (look) shown.look = look;
   if ((type === 'stack' || type === 'covers') && covers.length === 0) {
     return null;
   }

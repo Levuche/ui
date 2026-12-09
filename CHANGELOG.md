@@ -6,6 +6,13 @@ change when it moves to that version.
 
 ## Unreleased
 
+- Card media's own details (#311): `media` takes `width` (an exact size,
+  24 to 160 px, in rem), a `line` colour and `lineWidth`, `radius` and, for
+  a stack or fan, `spread` (`CARD_MEDIA_LIMITS`, `mediaPictureStyle`).
+  Pictures keep their alt text rules. A card without them draws as before
+  (`e2e/card-media-style.spec.ts`). An app must change: nothing; the
+  editor and `get_section_schema` get the new fields from
+  `CARD_MEDIA_SETTING`.
 - A badge's own details (#310): `tag` takes a `line` colour and
   `lineWidth`, its words' `size`, letter `spacing` and `caps`, and `x` and
   `y` to move it from its place (`BADGE_LIMITS`). Link list rows take a

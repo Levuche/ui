@@ -603,6 +603,16 @@ alone; a dot keeps its words in `sr-only` and `title`. The look test
 `e2e/status.spec.ts` covers unchanged pages, pictures, zones, midnight and
 clock changes.
 
+Card media details (#311): `width`, `line`, `lineWidth`, `radius`,
+`spread` (`CARD_MEDIA_LIMITS`) land in `ShownCardMedia.look` only when set;
+`mediaPictureStyle` turns them into an inline style on each img or tile
+(border-box line, rem sizes), and a fan's box and each cover's
+`inset-inline-start` are worked out from width and spread (`FAN_SPREAD`
+holds the sizes' own spreads). The round photo writes its size inline, so
+its line and corners go through `--media-line`/`--media-radius` on a
+`data-card-media-photo` box (tokens.css). No details, no style:
+`e2e/card-media-style.spec.ts`.
+
 Card media (`media`, `src/system/card-media.ts`, C4 of the clone test, 5
 Dec 2026): a block setting like card buttons, since each card places it.
 One shared group `CARD_MEDIA_SETTING` in action-card, featured-link,
