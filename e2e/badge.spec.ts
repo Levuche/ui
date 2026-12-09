@@ -300,6 +300,14 @@ test('agents and the editor are told the same, in plain words', () => {
     'place',
     'corner',
     'tilt',
+    // Its own details (ui#310, e2e/badge-style.spec.ts).
+    'line',
+    'lineWidth',
+    'size',
+    'spacing',
+    'caps',
+    'x',
+    'y',
     'until',
   ]);
   expect(tag.properties.place!.enum).toEqual(['above', 'inside', 'edge']);

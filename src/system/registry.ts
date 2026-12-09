@@ -597,6 +597,7 @@ export const BLOCKS = [
             help: 'A price, "arrow" for a round arrow or "external" for ↗. Left empty, the list’s own.',
           },
           ...LINK_BEHAVIOR_SETTINGS,
+          TAG_SETTING,
         ],
         appOnly: ['icon'],
       },

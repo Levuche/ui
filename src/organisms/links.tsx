@@ -1,6 +1,8 @@
 import { DetailWords, TitleWords } from '../molecules/highlighted-text';
 import type { ReactNode } from 'react';
 import { Block, type BlockRootProps } from '../atoms/block';
+import { SectionBadge } from '../atoms/section-badge';
+import type { BlockBadge } from '../system/badge';
 import { SocialPlatformIcon } from '../atoms/brand-icons';
 import { GlobeIcon } from '../atoms/icons';
 import { SiteLink } from '../atoms/link';
@@ -53,6 +55,11 @@ export type LinkItem = LinkBehavior & {
   emoji?: string;
   /** The colour of that tile, over the list's `iconColor` (see iconTileStyle). */
   iconColor?: string;
+  /**
+   * The row's own badge, as a section's (BlockLook.tag, see badge.ts):
+   * above the row, or pinned to a corner of it (ui#310).
+   */
+  tag?: BlockBadge;
 };
 
 /** A row's own end words: a marker keyword, or words such as a price. */
@@ -130,6 +137,7 @@ export function LinkList({
               trailing: ownTrailing,
               emoji,
               iconColor: ownIconColor,
+              tag,
               ...link
             },
             i
@@ -139,7 +147,19 @@ export function LinkList({
               : (linkMarker(marker, href) ?? ownTrailing);
             const tileColor = filled(ownIconColor) ? ownIconColor : iconColor;
             return (
-              <li key={`${i}-${href}`} className="m-0 min-w-0">
+              <li
+                key={`${i}-${href}`}
+                className={cn(
+                  'm-0 min-w-0',
+                  tag && 'relative flex flex-col gap-1.5'
+                )}
+              >
+                {tag ? (
+                  <SectionBadge
+                    badge={tag}
+                    edit={editPath('links', i, 'tag')}
+                  />
+                ) : null}
                 <LinkTile
                   href={href}
                   tileStyle={tileStyle}

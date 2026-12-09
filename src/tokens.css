@@ -911,6 +911,29 @@
 [data-badge][data-place-overlap='edge'] {
   filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.18));
 }
+/*
+ * A badge's own details (ui#310, badgeProps): a line around it, in its own
+ * colour or the badge's; its words' size, letter spacing and capitals; and
+ * a move from its place, towards the end side and down. Each only when
+ * set, so a badge without them draws as before.
+ */
+[data-badge][data-badge-line] {
+  border: var(--badge-line-width, 1px) solid
+    var(--badge-line, var(--badge-color, var(--site-button)));
+}
+[data-badge][data-badge-size] {
+  font-size: var(--badge-size);
+}
+[data-badge][data-badge-spacing] {
+  letter-spacing: var(--badge-spacing);
+}
+[data-badge][data-badge-caps] {
+  text-transform: uppercase;
+}
+[data-badge][data-badge-offset] {
+  translate: calc(var(--place-x, 0px) + var(--badge-x) * var(--place-flip))
+    calc(var(--place-y, 0px) + var(--badge-y));
+}
 /* A badge above the content of a section with no padding keeps clear of its edges. */
 .p-0 > [data-badge]:not([data-place]) {
   margin: var(--block-pad) var(--block-pad) 0;

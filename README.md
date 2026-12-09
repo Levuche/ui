@@ -556,6 +556,12 @@ corner or edge, or across the `edge`), a `corner` (`top-start`, `top`,
 `top-end`, `start`, `end`, `bottom-start`, `bottom`, `bottom-end`, mirrored
 in right-to-left text), a `tilt` from -10 to 10 degrees, and `until`, a date
 after which it hides itself (a date alone keeps it up all that day, UTC).
+Its own details, each left out to keep the usual look: a `line` colour and
+`lineWidth` (0 to 4 px; the badge's colour if no line colour), the words'
+`size` (10 to 16 px), letter `spacing` (-1 to 4 px) and `caps`, and `x`
+and `y` (-24 to 24 px) to move it from its place, x towards the end side.
+A filled badge's words still reach 4.5:1. Collection items and link list
+rows (`links[].tag`) take the same badge.
 
 ```tsx
 <LinkCard
