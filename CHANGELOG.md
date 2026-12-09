@@ -6,6 +6,14 @@ change when it moves to that version.
 
 ## Unreleased
 
+- Prices as pills and sheet details (#327): collections and link lists
+  take `priceStyle` (`shape: 'pill'` with `fill`, `ink`, `radius`; in a
+  collection list the pill sits at the row's end), collections take
+  `itemTitleWeight`, and a link's `opens` takes `titleWeight`, a sheet's
+  grab `handle` (decorative) and a `divider` under the heading. Lists and
+  sheets without them render as before, and overlays keep their ids
+  (`e2e/price-pill.spec.ts`). An app must change: nothing; the editor and
+  agents get the new fields from the registry and the `opens` group.
 - The creator header's own details (#314): `headerStyle` takes a ring
   around the photo with a gap of its own colour, the verified tick on the
   photo with its own size and line, and the name's exact size and letter

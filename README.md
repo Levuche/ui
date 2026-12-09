@@ -475,6 +475,12 @@ draws it in a card of your own (`cleanCardPrice` first, so a card with no
 price keeps its HTML). It's spans only, so it can sit inside a link. A card
 that sells a product shows the product's price instead.
 
+A collection and a link list take `priceStyle`: `shape` `line` (prices
+under the words, as before) or `pill` (a pill at the end of each list row,
+in its `fill`, `ink` and `radius`; the words turn light or dark to read on
+the fill). A link list draws a row's own end words (`trailing`) as the
+pill. A collection also takes `itemTitleWeight` (500 to 900).
+
 #### Title and detail text styles
 
 Action, featured link and link cards take `titleStyle` and `detailStyle`,
@@ -506,7 +512,9 @@ shows it beside the setting; nothing on the page refuses it.
 Any link or button can open over the page instead of going to its address.
 Its `opens` says how: `as` is `page` (left out, go to the link), `sheet`
 (slides up from the bottom) or `popup` (in the middle), with an optional
-`title` (left out, the link's words) and `subtitle`. The link's address says
+`title` (left out, the link's words) and `subtitle`, and its look:
+`titleWeight` (500 to 900), a grab `handle` at the top of a sheet (only a
+look, hidden from screen readers) and a `divider` under the heading. The link's address says
 what it opens: `#guides` opens the sections whose look `overlay` is
 `guides`, and those sections show only there, not on the page.
 

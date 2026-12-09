@@ -16,6 +16,7 @@ import { cleanCardMedia, type CardMedia } from '../system/card-media';
 import { cleanCardPrice, type CardPrice } from '../system/card-price';
 import { cn } from '../system/cn';
 import { rowStyleProps, type RowStyle } from '../system/row-style';
+import { priceStyleProps, type PriceStyle } from '../system/price-style';
 import { linkMarker, type LinkMarker } from '../system/link-marker';
 import { textStyleCss, type TextStyle } from '../system/text-style';
 import { editable, editPath, editPaths } from '../system/edit';
@@ -86,6 +87,7 @@ export function LinkList({
   marker,
   iconColor,
   rowStyle,
+  priceStyle,
   ...root
 }: BlockRootProps & {
   links: LinkItem[];
@@ -106,6 +108,11 @@ export function LinkList({
   /** The colour of every row's icon tile, as "#ffd9c2" (see iconTileStyle). */
   iconColor?: string;
   /**
+   * A row's own end words, such as a price, on their own or as a pill
+   * (see price-style.ts).
+   */
+  priceStyle?: PriceStyle;
+  /**
    * The rows' own fill, line, corners and height, icon and arrow (see
    * row-style.ts).
    */
@@ -113,6 +120,8 @@ export function LinkList({
 }) {
   const own = usePageWords('props');
   const label = labelProp === undefined ? own.links : labelProp;
+  const { style: pillVars, ...pillMark } = priceStyleProps(priceStyle);
+  const pill = 'data-price-pill' in pillMark;
   const { style: rowVars, ...rowMarks } = rowStyleProps(rowStyle, {
     tile: iconColor,
   });
@@ -123,9 +132,10 @@ export function LinkList({
       aria-label={label}
       defaults={{ tone: 'plain' }}
       {...root}
+      {...pillMark}
       {...rowMarks}
-      {...(rowMarks['data-row-style']
-        ? { style: { ...rowVars, ...root.style } }
+      {...(pill || rowMarks['data-row-style']
+        ? { style: { ...pillVars, ...rowVars, ...root.style } }
         : {})}
     >
       <ul
@@ -212,6 +222,7 @@ export function LinkList({
                       <span
                         data-part="meta"
                         {...editable(editPath('links', i, 'trailing'))}
+                        {...(pill ? { 'data-row-price': '' } : {})}
                       >
                         {trailing}
                       </span>
