@@ -1,11 +1,12 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { Avatar } from '../atoms/avatar';
 import { SectionStatus } from '../atoms/section-status';
 import { Thumb } from '../atoms/thumb';
-import type {
-  CardMediaPlace,
-  CardMediaSize,
-  ShownCardMedia,
+import {
+  mediaPictureStyle,
+  type CardMediaPlace,
+  type CardMediaSize,
+  type ShownCardMedia,
 } from '../system/card-media';
 import { cn } from '../system/cn';
 import { iconTileStyle } from '../system/link-marker';
@@ -71,6 +72,11 @@ const FAN: Record<
   },
 };
 
+/** How far apart a fan's covers sit, in px, at each size (start-3.5, -5, -7). */
+const FAN_SPREAD: Record<CardMediaSize, number> = { sm: 14, md: 20, lg: 28 };
+
+const rem = (px: number) => `${Math.round((px / 16) * 10000) / 10000}rem`;
+
 /** Each stacked picture's size and how far it tucks under the one before. */
 const STACK: Record<CardMediaSize, { size: string; tuck: string; px: number }> =
   {
@@ -112,15 +118,16 @@ export function CardMediaView({
       </span>
     );
   }
-  const { size } = media;
+  const { size, look } = media;
   if (media.type === 'picture') {
     return (
       <Thumb
         src={media.src}
         alt={media.alt}
         ratio="square"
-        sizes={`${PICTURE[size].px}px`}
+        sizes={`${look?.width ?? PICTURE[size].px}px`}
         className={cn(PICTURE[size].className, 'flex-none')}
+        style={mediaPictureStyle(look)}
         marks={editable(`${edit}.src`, 'picture')}
       />
     );
@@ -129,7 +136,19 @@ export function CardMediaView({
     return (
       <span
         data-card-media-icon=""
-        style={iconTileStyle(media.color)}
+        style={
+          look
+            ? {
+                ...iconTileStyle(media.color),
+                ...mediaPictureStyle(look),
+                ...(look.width !== undefined
+                  ? {
+                      fontSize: `${Math.round((look.width / 16) * 0.45 * 1000) / 1000}rem`,
+                    }
+                  : {}),
+              }
+            : iconTileStyle(media.color)
+        }
         className={cn(
           'rounded-block-inner flex flex-none items-center justify-center leading-none',
           'bg-[color-mix(in_oklab,var(--site-accent)_16%,var(--site-surface))]',
@@ -157,21 +176,46 @@ export function CardMediaView({
   if (media.type === 'covers') {
     const fan = FAN[size];
     const one = media.covers.length === 1;
+    // Its own width and spread replace the size's (ui#311): the box holds
+    // the covers spread out and leaned, as the size's boxes do.
+    const own = look && (look.width !== undefined || look.spread !== undefined);
+    const width = look?.width ?? fan.px;
+    const spread = look?.spread ?? FAN_SPREAD[size];
     return (
-      <span className={cn('relative isolate block', fan.box, 'flex-none')}>
+      <span
+        className={cn('relative isolate block', fan.box, 'flex-none')}
+        style={
+          own
+            ? {
+                width: rem(width + 2 * spread),
+                height: rem(Math.round(width * 1.55)),
+              }
+            : undefined
+        }
+      >
         {media.covers.map((cover, i) => (
           <Thumb
             key={cover.index}
             src={cover.src}
             alt={cover.alt ?? ''}
             ratio="portrait"
-            sizes={`${fan.px}px`}
+            sizes={`${width}px`}
             className={cn(
               'ring-site-surface absolute',
               fan.cover,
               'shadow-md ring-2',
               fan.at[one ? 1 : i]
             )}
+            style={
+              look
+                ? {
+                    ...mediaPictureStyle(look, { square: false }),
+                    ...(own
+                      ? { insetInlineStart: rem((one ? 1 : i) * spread) }
+                      : {}),
+                  }
+                : undefined
+            }
             marks={editable(
               editPath(`${edit}.covers`, cover.index, 'src'),
               'picture'
@@ -194,12 +238,22 @@ export function CardMediaView({
             src={cover.src}
             alt={cover.alt ?? ''}
             ratio="square"
-            sizes={`${stack.px}px`}
+            sizes={`${look?.width ?? stack.px}px`}
             className={cn(
               'ring-site-surface ring-2',
               stack.size,
               i > 0 && stack.tuck
             )}
+            style={
+              look
+                ? {
+                    ...mediaPictureStyle(look),
+                    ...(i > 0 && look.spread !== undefined
+                      ? { marginInlineStart: rem(-look.spread) }
+                      : {}),
+                  }
+                : undefined
+            }
             marks={editable(
               editPath(`${edit}.covers`, cover.index, 'src'),
               'picture'
@@ -209,13 +263,29 @@ export function CardMediaView({
       </span>
     );
   }
+  // A photo's line and corners reach its picture or initials through CSS
+  // (tokens.css), since the avatar writes its own size inline.
+  const photoLook = mediaPictureStyle(look && { ...look, width: undefined });
   return (
-    <span className="relative block flex-none">
+    <span
+      className="relative block flex-none"
+      {...(photoLook
+        ? {
+            'data-card-media-photo': '',
+            style: {
+              ...(photoLook.border ? { '--media-line': photoLook.border } : {}),
+              ...(photoLook.borderRadius !== undefined
+                ? { '--media-radius': photoLook.borderRadius }
+                : {}),
+            } as CSSProperties,
+          }
+        : {})}
+    >
       <Avatar
         name={media.name}
         src={media.src}
         alt={media.alt}
-        size={PHOTO[size]}
+        size={look?.width ?? PHOTO[size]}
         marks={editable(`${edit}.src`, 'picture')}
       />
       {media.live ? (

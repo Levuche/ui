@@ -2211,3 +2211,13 @@ html:has(dialog[data-overlay-kind]:popover-open) {
 :root:has(:modal) [data-items-track][data-dots] {
   scroll-marker-group: none;
 }
+/*
+ * A card's round photo with its own line or corners (ui#311, card-media.ts):
+ * the avatar writes its size inline, so its line and corners come from the
+ * variables on its box. Only a photo with them carries the mark.
+ */
+[data-card-media-photo] > :first-child {
+  box-sizing: border-box;
+  border: var(--media-line, 0 solid transparent);
+  border-radius: var(--media-radius, 9999px);
+}

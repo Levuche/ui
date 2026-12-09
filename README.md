@@ -342,6 +342,11 @@ pictures in `covers`, overlapping or fanned out). `place` is `start`
 (before the words, the left in English), `end` or `top`, and `size` is
 `sm`, `md` or `lg`. Left unset, it's medium, before the words, and after
 them on an action card, as that card always drew it.
+Its own details, each left out to keep the size's look: `width`, an exact
+size in px (24 to 160, each picture's in a stack or fan, drawn in rem), a
+`line` colour and `lineWidth` (0 to 6 px), `radius` (0 to 80 px; a photo is
+round unless set) and `spread` (0 to 64 px: how far a fan's covers sit
+apart, or how far a stack's pictures tuck under each other).
 
 ```tsx
 <LinkCard

@@ -286,6 +286,9 @@ export {
 export {
   CARD_MEDIA_PLACES,
   CARD_MEDIA_SIZES,
+  CARD_MEDIA_LIMITS,
+  mediaPictureStyle,
+  type CardMediaLook,
   CARD_MEDIA_TYPES,
   MAX_CARD_MEDIA_PICTURES,
   cleanCardMedia,
