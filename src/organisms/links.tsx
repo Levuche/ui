@@ -1,6 +1,8 @@
 import { DetailWords, TitleWords } from '../molecules/highlighted-text';
 import type { ReactNode } from 'react';
 import { Block, type BlockRootProps } from '../atoms/block';
+import { SectionBadge } from '../atoms/section-badge';
+import type { BlockBadge } from '../system/badge';
 import { SocialPlatformIcon } from '../atoms/brand-icons';
 import { GlobeIcon } from '../atoms/icons';
 import { SiteLink } from '../atoms/link';
@@ -13,7 +15,9 @@ import { cardActions, type CardAction } from '../system/card-actions';
 import { cleanCardMedia, type CardMedia } from '../system/card-media';
 import { cleanCardPrice, type CardPrice } from '../system/card-price';
 import { cn } from '../system/cn';
+import { rowStyleProps, type RowStyle } from '../system/row-style';
 import { linkMarker, type LinkMarker } from '../system/link-marker';
+import { textStyleCss, type TextStyle } from '../system/text-style';
 import { editable, editPath, editPaths } from '../system/edit';
 import type { LinkBehavior } from '../system/href';
 import {
@@ -52,6 +56,11 @@ export type LinkItem = LinkBehavior & {
   emoji?: string;
   /** The colour of that tile, over the list's `iconColor` (see iconTileStyle). */
   iconColor?: string;
+  /**
+   * The row's own badge, as a section's (BlockLook.tag, see badge.ts):
+   * above the row, or pinned to a corner of it (ui#310).
+   */
+  tag?: BlockBadge;
 };
 
 /** A row's own end words: a marker keyword, or words such as a price. */
@@ -76,6 +85,7 @@ export function LinkList({
   look,
   marker,
   iconColor,
+  rowStyle,
   ...root
 }: BlockRootProps & {
   links: LinkItem[];
@@ -95,9 +105,17 @@ export function LinkList({
   marker?: LinkMarker;
   /** The colour of every row's icon tile, as "#ffd9c2" (see iconTileStyle). */
   iconColor?: string;
+  /**
+   * The rows' own fill, line, corners and height, icon and arrow (see
+   * row-style.ts).
+   */
+  rowStyle?: RowStyle;
 }) {
   const own = usePageWords('props');
   const label = labelProp === undefined ? own.links : labelProp;
+  const { style: rowVars, ...rowMarks } = rowStyleProps(rowStyle, {
+    tile: iconColor,
+  });
   return (
     <Block
       as="nav"
@@ -105,6 +123,10 @@ export function LinkList({
       aria-label={label}
       defaults={{ tone: 'plain' }}
       {...root}
+      {...rowMarks}
+      {...(rowMarks['data-row-style']
+        ? { style: { ...rowVars, ...root.style } }
+        : {})}
     >
       <ul
         data-variant={variant}
@@ -129,6 +151,7 @@ export function LinkList({
               trailing: ownTrailing,
               emoji,
               iconColor: ownIconColor,
+              tag,
               ...link
             },
             i
@@ -138,7 +161,19 @@ export function LinkList({
               : (linkMarker(marker, href) ?? ownTrailing);
             const tileColor = filled(ownIconColor) ? ownIconColor : iconColor;
             return (
-              <li key={`${i}-${href}`} className="m-0 min-w-0">
+              <li
+                key={`${i}-${href}`}
+                className={cn(
+                  'm-0 min-w-0',
+                  tag && 'relative flex flex-col gap-1.5'
+                )}
+              >
+                {tag ? (
+                  <SectionBadge
+                    badge={tag}
+                    edit={editPath('links', i, 'tag')}
+                  />
+                ) : null}
                 <LinkTile
                   href={href}
                   tileStyle={tileStyle}
@@ -151,6 +186,7 @@ export function LinkList({
                         icon: (
                           <span
                             className="text-xl leading-none"
+                            data-part="icon"
                             {...editable(editPath('links', i, 'emoji'))}
                           >
                             {emoji}
@@ -173,7 +209,10 @@ export function LinkList({
                     !(
                       typeof trailing === 'string' && MARKER_WORDS.has(trailing)
                     ) ? (
-                      <span {...editable(editPath('links', i, 'trailing'))}>
+                      <span
+                        data-part="meta"
+                        {...editable(editPath('links', i, 'trailing'))}
+                      >
                         {trailing}
                       </span>
                     ) : (
@@ -186,7 +225,10 @@ export function LinkList({
                     'favicon',
                   ])}
                 >
-                  <span {...editable(editPath('links', i, 'label'))}>
+                  <span
+                    data-part="title"
+                    {...editable(editPath('links', i, 'label'))}
+                  >
                     {text}
                   </span>
                 </LinkTile>
@@ -214,6 +256,8 @@ export function FeaturedLink({
   actions,
   media,
   price,
+  titleStyle,
+  detailStyle,
   marker,
   newTab,
   sponsored,
@@ -237,6 +281,10 @@ export function FeaturedLink({
     media?: CardMedia;
     /** A price under the words, with the saving worked out (see card-price.ts). */
     price?: CardPrice;
+    /** The title's own font, size, weight, spacing and colour (text-style.ts). */
+    titleStyle?: TextStyle;
+    /** The detail line's own text style. */
+    detailStyle?: TextStyle;
     /**
      * A round arrow or ↗ beside the words (see link-marker.ts). Left out,
      * none.
@@ -251,13 +299,20 @@ export function FeaturedLink({
   const shownMarker = linkMarker(marker, href);
   const text = (
     <>
-      <span {...editable('title')} className="font-semibold">
+      <span
+        data-part="title"
+        {...editable('title')}
+        className="font-semibold"
+        style={textStyleCss(titleStyle)}
+      >
         <TitleWords text={title} highlight={highlight} />
       </span>
       {filled(detail) ? (
         <span
+          data-part="detail"
           {...editable('detail', 'longText')}
           className="text-site-text-2 text-sm whitespace-pre-line"
+          style={textStyleCss(detailStyle)}
         >
           <DetailWords text={detail} />
         </span>
@@ -292,6 +347,7 @@ export function FeaturedLink({
         nofollow={nofollow}
         opens={opens}
         action="link_click"
+        data-part="card"
         {...editable('href', 'link')}
         // lv-tile-fill and lv-tile-grow: in a tile taller than the card the
         // picture takes the room left (tokens.css, #273).
@@ -384,6 +440,7 @@ export function SocialIcons({
               title={name}
               action="social_click"
               data-lift=""
+              data-part="link"
               {...editable(editPath('links', i, 'href'), 'link')}
               {...link}
               className={cn(

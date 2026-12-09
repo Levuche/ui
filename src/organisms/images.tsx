@@ -56,6 +56,7 @@ export function ImageGrid(
               data-lift=""
               className="rounded-block-inner block"
               {...link}
+              data-part="link"
               {...editable(editPath('images', i, 'href'), 'link')}
             >
               {picture}

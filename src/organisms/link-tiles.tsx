@@ -22,12 +22,14 @@ import {
 import { cleanCardPrice, type CardPrice } from '../system/card-price';
 import { cn } from '../system/cn';
 import { linkMarker, type LinkMarker } from '../system/link-marker';
+import { textStyleCss, type TextStyle } from '../system/text-style';
 import { editable, editPath } from '../system/edit';
 import { isSafeHref, type LinkBehavior } from '../system/href';
 import { cssImageUrl, type ImageSrc } from '../system/image';
 import { WORDS_EN } from '../system/words/en';
 import { usePageWords } from '../system/page-words';
 import { filled } from '../system/filled';
+import { rowStyleProps, type RowStyle } from '../system/row-style';
 import { surfaceProps } from '../system/surface';
 
 /*
@@ -68,10 +70,13 @@ export function LinkCard({
   actions,
   media,
   price,
+  titleStyle,
+  detailStyle,
   newTab,
   sponsored,
   nofollow,
   opens,
+  rowStyle,
   ...root
 }: BlockRootProps &
   LinkBehavior & {
@@ -79,6 +84,10 @@ export function LinkCard({
     title: string;
     /** Words of the title to set apart (see HIGHLIGHT_SETTING). */
     highlight?: string;
+    /** The title's own font, size, weight, spacing and colour (text-style.ts). */
+    titleStyle?: TextStyle;
+    /** The detail line's own text style. */
+    detailStyle?: TextStyle;
     /** A second line, such as the site's own description. */
     detail?: ReactNode;
     /** The site's preview picture. */
@@ -109,7 +118,10 @@ export function LinkCard({
      * saving worked out (see card-price.ts).
      */
     price?: CardPrice;
+    /** The row's own fill, line, corners, height, icon and arrow (see row-style.ts). */
+    rowStyle?: RowStyle;
   }) {
+  const { style: rowVars, ...rowMarks } = rowStyleProps(rowStyle);
   // With buttons, the tile's box holds the link and the buttons beside it
   // (a link can't hold links), and the link inside it is drawn plain.
   const withActions = cardActions(actions).length > 0;
@@ -117,6 +129,7 @@ export function LinkCard({
   const shownPrice = cleanCardPrice(price);
   const tile = (
     <LinkTile
+      data-part="card"
       href={href}
       image={image}
       imageAlt={imageAlt}
@@ -124,7 +137,7 @@ export function LinkCard({
       look={look}
       detail={
         filled(detail) ? (
-          <span {...editable('detail')}>
+          <span {...editable('detail')} style={textStyleCss(detailStyle)}>
             <DetailWords text={detail} />
           </span>
         ) : (
@@ -148,7 +161,11 @@ export function LinkCard({
           }
         : {})}
     >
-      <span {...editable('title')}>
+      <span
+        data-part="title"
+        {...editable('title')}
+        style={textStyleCss(titleStyle)}
+      >
         <TitleWords text={title} highlight={highlight} />
       </span>
     </LinkTile>
@@ -159,6 +176,10 @@ export function LinkCard({
       defaults={{ tone: 'plain' }}
       presenceOnPicture={shownMedia !== null}
       {...root}
+      {...rowMarks}
+      {...(rowMarks['data-row-style']
+        ? { style: { ...rowVars, ...root.style } }
+        : {})}
       // A narrow card puts its picture above its words (link-tile.tsx).
       className={cn('@container/link-card', root.className)}
     >
@@ -259,7 +280,9 @@ export function LogoTile({
         opens={opens}
         edit={TILE_EDIT}
       >
-        <span {...editable('title')}>{title}</span>
+        <span data-part="title" {...editable('title')}>
+          {title}
+        </span>
       </LinkTile>
     </Block>
   );
@@ -316,7 +339,9 @@ export function LinkChip({
         opens={opens}
         edit={TILE_EDIT}
       >
-        <span {...editable('title')}>{title}</span>
+        <span data-part="title" {...editable('title')}>
+          {title}
+        </span>
       </LinkTile>
     </Block>
   );
@@ -431,6 +456,7 @@ export function AppBadges({
                 action="app_store_click"
                 data-store={store}
                 data-lift=""
+                data-part="button"
                 {...editable(editPath('apps', i, 'href'), 'link')}
                 {...link}
                 className={cn(

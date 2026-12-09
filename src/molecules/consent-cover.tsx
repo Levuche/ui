@@ -48,7 +48,12 @@ export function ConsentCover({
     >
       {cover}
       <div className="bg-site-surface text-site-text rounded-block-inner relative flex max-w-sm flex-col items-center gap-3 p-4 text-center">
-        <p {...editable(edit.notice)} id={noticeId} className="m-0 text-sm">
+        <p
+          data-part="text"
+          {...editable(edit.notice)}
+          id={noticeId}
+          className="m-0 text-sm"
+        >
           {notice}
         </p>
         <SiteButton

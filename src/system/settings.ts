@@ -1,3 +1,4 @@
+import { BUTTON_STYLE_FIELDS } from './button-style';
 import type { SourceKind } from './sources';
 import {
   BLOCK_ALIGNS,
@@ -33,6 +34,7 @@ import {
   SURFACE_FILLS,
   SURFACE_INKS,
   SURFACE_SHADOWS,
+  SURFACE_LIMITS,
 } from './surface';
 import {
   CARD_BUTTON_STYLES,
@@ -40,6 +42,7 @@ import {
   MAX_CARD_ACTIONS,
 } from './card-actions';
 import {
+  CARD_MEDIA_LIMITS,
   CARD_MEDIA_PLACES,
   CARD_MEDIA_SIZES,
   CARD_MEDIA_TYPES,
@@ -54,13 +57,21 @@ import {
   MAX_SECTION_GAP,
   MIN_PAGE_WIDTH,
 } from './sizing';
+import { MAX_SECTION_SPACE } from './space';
+import { ROW_STYLE_FIELDS } from './row-style';
 import { STATE_NAME_MAX, STATE_SHOWS } from './page-state';
+import { TEXT_STYLE_FIELDS } from './text-style';
 import {
   customStyleIssues,
   MAX_SECTION_CSS,
   MAX_SITE_CSS,
 } from './custom-style';
-import { BADGE_PLACES, BADGE_STYLES, MAX_BADGE_TILT } from './badge';
+import {
+  BADGE_LIMITS,
+  BADGE_PLACES,
+  BADGE_STYLES,
+  MAX_BADGE_TILT,
+} from './badge';
 import { PLACE_ANCHORS, PLACE_OVERLAPS } from './placement';
 import { LOCAL_TIME_DAYS } from './local-time';
 import {
@@ -1158,7 +1169,7 @@ export const SURFACE_SETTING = {
         dark: 'Dark',
       },
       default: 'auto',
-      help: 'The colour is made a little deeper or lighter if needed, so the words can be read.',
+      help: 'The colour is made a little deeper or lighter if needed, so the words can be read, unless you use your colours exactly.',
       when: { field: 'fill', is: ['solid', 'gradient'] },
       control: 'segments',
     },
@@ -1170,6 +1181,102 @@ export const SURFACE_SETTING = {
       optionLabels: { none: 'None', sm: 'Small', md: 'Medium', lg: 'Large' },
       help: 'Left unset, the section’s own shadow.',
       control: 'tiles',
+    },
+    {
+      name: 'exact',
+      label: 'Use my colours exactly',
+      type: 'toggle',
+      default: false,
+      help: 'Off, the colours are made a little deeper or lighter so the words can be read. On, they’re drawn as picked, and Levuche says if the words are hard to read.',
+      when: { field: 'fill', is: ['solid', 'gradient'] },
+    },
+    {
+      name: 'line',
+      label: 'Top line',
+      type: 'colour',
+      help: 'A thin line along the top edge, as a highlight. Left empty, none.',
+    },
+    {
+      name: 'lineWidth',
+      label: 'Top line width',
+      type: 'number',
+      min: SURFACE_LIMITS.lineWidth.min,
+      max: SURFACE_LIMITS.lineWidth.max,
+      step: 1,
+      unit: 'px',
+      default: 1,
+    },
+    {
+      name: 'shadowColor',
+      label: 'Own shadow colour',
+      type: 'colour',
+      help: 'Your own shadow, in place of the sizes above. Left empty, none.',
+    },
+    {
+      name: 'shadowOpacity',
+      label: 'Shadow strength',
+      type: 'number',
+      min: SURFACE_LIMITS.shadowOpacity.min,
+      max: SURFACE_LIMITS.shadowOpacity.max,
+      step: 1,
+      unit: '%',
+      default: 100,
+      control: 'slider',
+    },
+    {
+      name: 'shadowBlur',
+      label: 'Shadow blur',
+      type: 'number',
+      min: SURFACE_LIMITS.shadowBlur.min,
+      max: SURFACE_LIMITS.shadowBlur.max,
+      step: 1,
+      unit: 'px',
+      default: 0,
+      control: 'slider',
+    },
+    {
+      name: 'shadowX',
+      label: 'Shadow across',
+      type: 'number',
+      min: SURFACE_LIMITS.shadowX.min,
+      max: SURFACE_LIMITS.shadowX.max,
+      step: 1,
+      unit: 'px',
+      default: 0,
+      control: 'slider',
+    },
+    {
+      name: 'shadowY',
+      label: 'Shadow down',
+      type: 'number',
+      min: SURFACE_LIMITS.shadowY.min,
+      max: SURFACE_LIMITS.shadowY.max,
+      step: 1,
+      unit: 'px',
+      default: 0,
+      control: 'slider',
+    },
+    {
+      name: 'radius',
+      label: 'Corners',
+      type: 'number',
+      min: SURFACE_LIMITS.radius.min,
+      max: SURFACE_LIMITS.radius.max,
+      step: 1,
+      unit: 'px',
+      control: 'slider',
+      help: 'In px, over the section’s corners. Left unset, as the section has them.',
+    },
+    {
+      name: 'padding',
+      label: 'Space inside',
+      type: 'number',
+      min: SURFACE_LIMITS.padding.min,
+      max: SURFACE_LIMITS.padding.max,
+      step: 1,
+      unit: 'px',
+      control: 'slider',
+      help: 'In px, between the edge and what’s inside. Left unset, as the section’s size has it.',
     },
   ],
 } as const satisfies SettingField;
@@ -1259,6 +1366,65 @@ export const TAG_SETTING = {
       default: 0,
       help: 'A slight lean. Below 0 leans back, above 0 leans forward.',
       control: 'slider',
+    },
+    {
+      name: 'line',
+      label: 'Line colour',
+      type: 'colour',
+      help: 'A line around the badge. Left empty with a line width, the badge’s own colour.',
+    },
+    {
+      name: 'lineWidth',
+      label: 'Line width',
+      type: 'number',
+      min: BADGE_LIMITS.lineWidth.min,
+      max: BADGE_LIMITS.lineWidth.max,
+      step: 0.5,
+      unit: 'px',
+    },
+    {
+      name: 'size',
+      label: 'Text size',
+      type: 'number',
+      min: BADGE_LIMITS.size.min,
+      max: BADGE_LIMITS.size.max,
+      step: 1,
+      unit: 'px',
+      help: 'Blank keeps the usual 12.',
+    },
+    {
+      name: 'spacing',
+      label: 'Letter spacing',
+      type: 'number',
+      min: BADGE_LIMITS.spacing.min,
+      max: BADGE_LIMITS.spacing.max,
+      step: 0.1,
+      unit: 'px',
+    },
+    {
+      name: 'caps',
+      label: 'All capitals',
+      type: 'toggle',
+    },
+    {
+      name: 'x',
+      label: 'Move across',
+      type: 'number',
+      min: BADGE_LIMITS.offset.min,
+      max: BADGE_LIMITS.offset.max,
+      step: 1,
+      unit: 'px',
+      help: 'Above 0 moves it towards the end side: the right in English.',
+    },
+    {
+      name: 'y',
+      label: 'Move down',
+      type: 'number',
+      min: BADGE_LIMITS.offset.min,
+      max: BADGE_LIMITS.offset.max,
+      step: 1,
+      unit: 'px',
+      help: 'Below 0 moves it up.',
     },
     {
       name: 'until',
@@ -1803,6 +1969,34 @@ export const LOOK_SETTINGS = [
     ],
   },
   {
+    name: 'space',
+    label: 'Space around',
+    type: 'group',
+    help: 'Space above and below this section, in place of the page’s space between sections. Blank keeps the page’s. On a page of tiles beside a profile, tiles keep the page’s space.',
+    icon: 'layout',
+    panel: 'style',
+    fields: [
+      {
+        name: 'top',
+        label: 'Space above',
+        type: 'number',
+        min: 0,
+        max: MAX_SECTION_SPACE,
+        step: 2,
+        unit: 'px',
+      },
+      {
+        name: 'bottom',
+        label: 'Space below',
+        type: 'number',
+        min: 0,
+        max: MAX_SECTION_SPACE,
+        step: 2,
+        unit: 'px',
+      },
+    ],
+  },
+  {
     name: 'hideOn',
     label: 'Hide on',
     type: 'choice',
@@ -1922,6 +2116,21 @@ const BUTTON_ARROW_FIELD = {
 export const BUTTON_ARROW_SETTING = {
   ...BUTTON_ARROW_FIELD,
   name: 'buttonArrow',
+} as const satisfies SettingField;
+
+/**
+ * The section's buttons (ui#307, see button-style.ts): exact colours,
+ * height, corners, font, weight, text size and arrow. Left unset, buttons
+ * draw as the card and the page have them.
+ */
+export const BUTTON_STYLE_SETTING = {
+  name: 'buttonStyle',
+  label: 'Button style',
+  type: 'group',
+  icon: 'size',
+  panel: 'style',
+  help: 'The buttons’ own colours, height, corners, font and arrow. Left unset, they follow the card.',
+  fields: BUTTON_STYLE_FIELDS,
 } as const satisfies SettingField;
 
 /**
@@ -2101,7 +2310,68 @@ export const CARD_MEDIA_SETTING = {
       help: 'Left unset, medium.',
       control: 'segments',
     },
+    {
+      name: 'width',
+      label: 'Exact size',
+      type: 'number',
+      min: CARD_MEDIA_LIMITS.width.min,
+      max: CARD_MEDIA_LIMITS.width.max,
+      step: 2,
+      unit: 'px',
+      help: 'Its width, in place of the size above; each picture’s in a stack or fan.',
+    },
+    {
+      name: 'line',
+      label: 'Line colour',
+      type: 'colour',
+      help: 'A line around it. Left empty with a line width, the card’s colour.',
+    },
+    {
+      name: 'lineWidth',
+      label: 'Line width',
+      type: 'number',
+      min: CARD_MEDIA_LIMITS.lineWidth.min,
+      max: CARD_MEDIA_LIMITS.lineWidth.max,
+      step: 1,
+      unit: 'px',
+    },
+    {
+      name: 'radius',
+      label: 'Corners',
+      type: 'number',
+      min: CARD_MEDIA_LIMITS.radius.min,
+      max: CARD_MEDIA_LIMITS.radius.max,
+      step: 1,
+      unit: 'px',
+      help: 'How round its corners are, 0 for square. A photo is round unless you set this.',
+    },
+    {
+      name: 'spread',
+      label: 'Spread',
+      type: 'number',
+      min: CARD_MEDIA_LIMITS.spread.min,
+      max: CARD_MEDIA_LIMITS.spread.max,
+      step: 1,
+      unit: 'px',
+      help: 'How far apart the pictures sit: in a fan, from one to the next; in a stack, how far each tucks under the one before.',
+      when: { field: 'type', is: ['stack', 'covers'] },
+    },
   ],
+} as const satisfies SettingField;
+
+/**
+ * A link row's own style (ui#313, see row-style.ts): the rows' fill, line,
+ * corners and height, the icon tile's size, the icon, and the round arrow.
+ * On a link list and a link card.
+ */
+export const ROW_STYLE_SETTING = {
+  name: 'rowStyle',
+  label: 'Row style',
+  type: 'group',
+  help: 'The rows’ own colours, line, corners and height, and their icon and arrow. Left empty, the list’s usual look.',
+  icon: 'layout',
+  panel: 'style',
+  fields: ROW_STYLE_FIELDS,
 } as const satisfies SettingField;
 
 /**
@@ -2246,6 +2516,28 @@ export const CARD_PRICE_SETTING = {
       control: 'segments',
     },
   ],
+} as const satisfies SettingField;
+
+/**
+ * A card's title and detail line, each its own text style (ui#306): font,
+ * size, weight, letter spacing, colour and strength. Shared by every card
+ * that takes them; see text-style.ts.
+ */
+export const TITLE_STYLE_SETTING = {
+  name: 'titleStyle',
+  label: 'Title style',
+  type: 'group',
+  icon: 'text',
+  panel: 'style',
+  help: 'The title’s own font, size, weight, letter spacing and colour. Left unset, it keeps the card’s.',
+  fields: TEXT_STYLE_FIELDS,
+} as const satisfies SettingField;
+
+export const DETAIL_STYLE_SETTING = {
+  ...TITLE_STYLE_SETTING,
+  name: 'detailStyle',
+  label: 'Detail style',
+  help: 'The line under the title: its own font, size, weight, colour and strength. Left unset, it keeps the card’s.',
 } as const satisfies SettingField;
 
 /** Picture shapes (ThumbRatio). */

@@ -167,7 +167,9 @@ export function CreatorHeader({
         )}
         style={ownName ? { ...nameStyle.style, ...ownName } : nameStyle.style}
       >
-        <span {...editable('name')}>{name}</span>
+        <span data-part="name" {...editable('name')}>
+          {name}
+        </span>
         {tickOnPhoto ? null : tick}
         {filled(badge) ? (
           // A small pill, not words at the name's size, so a longer badge
@@ -177,6 +179,7 @@ export function CreatorHeader({
           <>
             {' '}
             <span
+              data-part="tag"
               {...editable('badge')}
               className="bg-site-surface-2 text-site-text-2 rounded-full px-2 py-0.5 text-xs leading-normal font-semibold"
             >
@@ -187,6 +190,7 @@ export function CreatorHeader({
       </Heading>
       {filled(tagline) ? (
         <p
+          data-part="detail"
           {...editable('tagline', 'longText')}
           className="text-site-text-2 m-0 text-sm whitespace-pre-line"
         >

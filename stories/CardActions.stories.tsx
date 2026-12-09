@@ -180,3 +180,49 @@ export const AcrossWithArrow: Story = {
     await expect(canvasElement.querySelector('s')?.textContent).toBe('$90');
   },
 };
+
+/**
+ * The card's own button style (ui#307), set to the customisation test's
+ * values with settings only: a pale fill and dark orange words used
+ * exactly, 44 px tall (the test's 40 px is under the least a button may be), 12 px corners, the heading font at 800 and 16 px,
+ * and a chevron for the arrow.
+ */
+export const WithItsOwnButtonStyle: Story = {
+  render: () => (
+    <LinkCard
+      href="https://example.com/presets"
+      title="Lightroom presets"
+      detail="12 warm film looks for travel photos"
+      tileStyle="plain"
+      arrow={false}
+      surface={{ fill: 'gradient', color: '#dc6530', ink: 'light' }}
+      buttonStyle={{
+        fill: '#FFF8F1',
+        ink: '#9A3D1A',
+        height: 44,
+        radius: 12,
+        family: 'heading',
+        weight: '800',
+        size: 16,
+        arrow: 'chevron',
+      }}
+      actions={[
+        {
+          label: 'Get the presets',
+          href: 'https://example.com/buy',
+          width: 'full',
+          arrow: true,
+        },
+      ]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const [button] = await checkButtons(canvasElement, 1);
+    const css = getComputedStyle(button);
+    await expect(css.backgroundColor).toBe('rgb(255, 248, 241)');
+    await expect(css.color).toBe('rgb(154, 61, 26)');
+    await expect(css.borderTopLeftRadius).toBe('12px');
+    await expect(css.fontWeight).toBe('800');
+    await expect(css.fontSize).toBe('16px');
+  },
+};

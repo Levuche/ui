@@ -234,6 +234,7 @@ export function ImageCarousel({
     >
       {filled(title) ? (
         <Heading
+          data-part="title"
           {...editable('title')}
           className="text-block-title m-0 font-bold"
         >
@@ -278,6 +279,7 @@ export function ImageCarousel({
               />
               {slide.caption ? (
                 <p
+                  data-part="caption"
                   {...editable(editPath('slides', i, 'caption'))}
                   className="text-site-text-2 m-0 text-sm"
                 >
