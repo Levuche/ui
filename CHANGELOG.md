@@ -4,6 +4,16 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## Unreleased
+
+- A Link card with only words (no picture, icon or own media) is as tall
+  as its words, at least a tap target (44 px, 48 px on touch), not 56 px,
+  so there is no empty band under one line (#301). With its round arrow
+  the arrow sets the height and the words stay centred. Cards with a
+  picture or icon keep their 56 px; featured links and action cards had
+  no minimum height and are unchanged (`e2e/text-card-height.spec.ts`).
+  An app must change: nothing.
+
 ## 0.20.1 (2026-12-08)
 
 Fixes only: tiles that fill their tile and narrow cards. Nothing for an

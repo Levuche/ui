@@ -449,7 +449,11 @@ export function LinkTile({
     <SiteLink
       {...link}
       className={cn(
-        'rounded-block flex min-h-14 items-center gap-3 p-3 font-semibold no-underline hover:opacity-90',
+        'rounded-block flex items-center gap-3 p-3 font-semibold no-underline hover:opacity-90',
+        // A row with a picture or icon stays as tall as it was; one with
+        // only words is as tall as they are, never under a tap target
+        // (ui#301: 56 px left a band under one line of words).
+        mark ? 'min-h-14' : 'min-h-control',
         wide && NARROW_WRAP,
         colours,
         className

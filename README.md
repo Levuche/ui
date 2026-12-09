@@ -520,7 +520,9 @@ already says so beside the link. `SiteLink` draws it, so every section
 that takes the setting shows it; `paidLinkLabel(sponsored)` says which. A link list,
 link card or featured link takes `marker` for its far end: a round arrow,
 ↗ for another site (read out as "(another site)"), `auto` for one or the
-other by the address, or `none`. Icon tiles take their own colour
+other by the address, or `none`. A link card with only words is as tall
+as they are (a tap target at least); one with a picture or icon is 56 px.
+Icon tiles take their own colour
 (`iconColor` on a link list and its links, `color` in a card's icon media),
 and the profile's tick takes `verifiedColor`; the icon and tick stay
 readable on it. Words a block
