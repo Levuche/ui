@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import * as ui from '../src';
 import { settingToJsonSchema } from '../src/system/json-schema';
+import { MAX_SECTION_CSS } from '../src/system/custom-style';
 import { BLOCKS as REGISTRY, type BlockInfo } from '../src/system/registry';
 import {
   EMAIL_MAX_LENGTH,
@@ -66,7 +67,11 @@ test('every text field, and every list of text, has a most-characters limit', ()
     if (field.type === 'text' || field.type === 'longText') {
       count += 1;
       expect(field.maxLength, at).toBeGreaterThan(0);
-      expect(field.maxLength!, at).toBeLessThanOrEqual(TEXT_LIMITS.long);
+      // Words stop at TEXT_LIMITS.long; a custom style is code, with its
+      // own cap (MAX_SECTION_CSS, Levuche/app#728).
+      expect(field.maxLength!, at).toBeLessThanOrEqual(
+        field.kind === 'sectionCss' ? MAX_SECTION_CSS : TEXT_LIMITS.long
+      );
       if (field.minLength !== undefined) {
         expect(field.minLength, at).toBeLessThanOrEqual(field.maxLength!);
       }

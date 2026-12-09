@@ -6,6 +6,14 @@ change when it moves to that version.
 
 ## Unreleased
 
+- A section's custom style holds 6,000 characters (`MAX_SECTION_CSS`, was
+  2,000), so a card styled in full fits (Levuche/app#728). Longer styles
+  are refused with one sentence, from `customStyleTooLong(length, scope)`:
+  how many characters over, and for a section that rules several sections
+  share can go in the page's custom style. Styles already saved draw
+  exactly as before. An app must change: read `MAX_SECTION_CSS` (or the
+  setting's `maxLength`), not a copy, and show this sentence when a paste
+  is too long rather than cut it (Levuche/app#728).
 - Part names for custom styles (#305): every meaningful part of every
   section carries a fixed `data-part` (`card`, `link-row`, `title`,
   `detail`, `picture`, `row-icon-tile`, `arrow-circle`, `tag`, `button`,

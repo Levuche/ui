@@ -156,7 +156,10 @@ Every block reads only `--site-*` CSS variables. `<CreatorTheme>` sets them:
   `<CreatorTheme sectionCss={blocks.map((b) => b.props.customCss)}>` draws
   those rules too. Never scripts or files: `url()`, `@import`, `@font-face`,
   `position: fixed` and more are refused (`customStyleIssues` says what and
-  where), and the editor's frame is always left out. See
+  where), and the editor's frame is always left out. A section's style
+  holds up to `MAX_SECTION_CSS` (6,000) characters and the site's
+  `MAX_SITE_CSS` (10,000); a longer one is refused whole with
+  `customStyleTooLong`'s sentence, which says how far over it is. See
   `src/system/custom-style.ts`.
   A style reaches a part of a section by its **part name**, never by its
   place in the markup: every meaningful part carries `data-part`

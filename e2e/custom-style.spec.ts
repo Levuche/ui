@@ -12,6 +12,7 @@ import {
   LinkCard,
   lookProps,
   MAX_SECTION_CSS,
+  customStyleTooLong,
   MAX_SITE_CSS,
   PAGE_CUSTOM_STYLE_SETTING,
   scopedCustomStyle,
@@ -224,10 +225,42 @@ test('too long is refused whole, with the limit', () => {
   const rule = 'h2 { color: red }\n';
   const section = rule.repeat(Math.ceil(MAX_SECTION_CSS / rule.length) + 1);
   expect(scoped(section).css).toBe('');
-  expect(scoped(section).issues[0]!.message).toContain('2,000');
+  expect(scoped(section).issues[0]!.message).toContain('6,000');
   expect(scoped(section, 'site').issues).toEqual([]);
   const site = rule.repeat(Math.ceil(MAX_SITE_CSS / rule.length) + 1);
   expect(scoped(site, 'site').issues[0]!.message).toContain('10,000');
+});
+
+test('a section holds 6,000 characters: at the limit, one over and a paste over', () => {
+  expect(MAX_SECTION_CSS).toBe(6000);
+  // A rule, then a comment that runs to the length asked for.
+  const fill = (length: number) =>
+    'h2 { color: red }\n/*' + 'x'.repeat(length - 22) + '*/';
+  // At the limit: drawn.
+  expect(scoped(fill(MAX_SECTION_CSS)).issues).toEqual([]);
+  expect(scoped(fill(MAX_SECTION_CSS)).css).toContain('color:red');
+  // One over: refused whole, saying how far over and where shared rules go.
+  expect(scoped(fill(MAX_SECTION_CSS + 1)).issues).toEqual([
+    {
+      line: 1,
+      message:
+        "This custom style has 6,001 characters, 1 over the 6,000 a section can hold. Rules several sections share can go in the page's custom style (up to 10,000).",
+    },
+  ]);
+  // A long paste: the same, with the count.
+  expect(customStyleTooLong(8450, 'section')).toContain('2,450 over');
+  expect(customStyleTooLong(10001, 'site')).toBe(
+    'This custom style has 10,001 characters, 1 over the 10,000 a page can hold. Move rules into the sections they style.'
+  );
+});
+
+test('a style saved under the old limit draws exactly as before', () => {
+  const old = 'h2 { letter-spacing: -0.02em }\n& { border-radius: 22px }';
+  expect(scoped(old).issues).toEqual([]);
+  // The same key and rules as under 0.20.1: only the cap moved.
+  expect(scoped(old).css).toBe(
+    `[data-section-style="${customStyleKey(old.trim())}"] h2:not(${EDIT_UI_EXCLUDED.slice(5, -1)}){letter-spacing:-0.02em}\n[data-section-style="${customStyleKey(old.trim())}"]{border-radius:22px}`
+  );
 });
 
 test('nothing set writes nothing: a page without custom style is unchanged', () => {

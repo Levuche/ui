@@ -72,6 +72,7 @@ export {
   customStyleIssues,
   customStyleKey,
   customStyleSheet,
+  customStyleTooLong,
   scopedCustomStyle,
   type CustomStyleIssue,
   type CustomStyleScope,

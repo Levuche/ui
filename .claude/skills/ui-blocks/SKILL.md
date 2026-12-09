@@ -438,8 +438,11 @@ e2e/sizing.spec.ts and the gallery's "sizing" group.
 
 Custom style (C19, 6 Dec 2026, `src/system/custom-style.ts`): creator CSS
 for the site (`SiteTheme.customCss`, `MAX_SITE_CSS` 10,000) or one section
-(`BlockLook.customCss` in LOOK_KEYS, `MAX_SECTION_CSS` 2,000, the most a
-text field may hold, TEXT_LIMITS.long). Never echoed: its own tokenizer and
+(`BlockLook.customCss` in LOOK_KEYS, `MAX_SECTION_CSS` 6,000 since
+app#728; it was 2,000 and a fully styled card nearly filled it). Over the
+cap, the issue is `customStyleTooLong(length, scope)`: how many over, and
+for a section that shared rules fit in the page's style; the app's editor,
+server and agents show that same sentence. Never echoed: its own tokenizer and
 parser read it, and only what passes is written out again. Allowlists, not
 blocklists: at-rules media, supports, container, keyframes; value functions
 `VALUE_FUNCTIONS` (no url, image-set, attr, paint, element, expression);
