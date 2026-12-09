@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { buttonStyleProps, type ButtonStyle } from './button-style';
 import {
   backgroundProps,
   type BackgroundPattern,
@@ -184,6 +185,12 @@ export type BlockLook = {
    * (CreatorTheme sectionCss); the block only writes data-section-style.
    */
   customCss?: string;
+  /**
+   * The section's buttons: exact fill and words colours, height, corners,
+   * font, weight, text size and arrow (ui#307, see button-style.ts). Drawn
+   * as CSS variables and data-button-style; nothing when empty.
+   */
+  buttonStyle?: ButtonStyle;
 };
 
 const LOOK_KEYS = [
@@ -207,6 +214,7 @@ const LOOK_KEYS = [
   'hideOn',
   'hover',
   'customCss',
+  'buttonStyle',
 ] as const satisfies readonly (keyof BlockLook)[];
 
 /**
@@ -294,6 +302,8 @@ export type LookProps = {
   'data-overlay'?: string;
   /** When the block shows, as "after answered" (see page-state.ts). */
   'data-show-when'?: string;
+  /** The button style's fields set, as words (see button-style.ts). */
+  'data-button-style'?: string;
   /** The key of the block's own custom style (see custom-style.ts). */
   'data-section-style'?: string;
 };
@@ -336,6 +346,9 @@ export function lookProps(
   const { style: surfaceStyle, ...surface } = surfaceProps(
     look.surface ?? defaults.surface
   );
+  const { style: buttonStyle, ...buttons } = buttonStyleProps(
+    look.buttonStyle ?? defaults.buttonStyle
+  );
   // A shadow in the card's colour takes the place of the block's own.
   const ownShadow = surface['data-surface']
     ? (oneOf(BLOCK_SHADOWS, (look.surface ?? defaults.surface)?.shadow) ??
@@ -365,6 +378,7 @@ export function lookProps(
       }),
       ...backgroundStyle,
       ...surfaceStyle,
+      ...buttonStyle,
     } as CSSProperties,
     'data-block': name,
     'data-tone': tone,
@@ -379,5 +393,6 @@ export function lookProps(
     ...(overlay ? { 'data-overlay': overlay } : {}),
     ...(showWhen ? { 'data-show-when': showWhen } : {}),
     ...customStyleAttributes(look.customCss ?? defaults.customCss, 'section'),
+    ...buttons,
   };
 }

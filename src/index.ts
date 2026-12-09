@@ -633,6 +633,7 @@ export {
 export {
   BACKGROUND_LAYERS_SETTING,
   BUTTON_ARROW_SETTING,
+  BUTTON_STYLE_SETTING,
   BUTTON_VARIANT_LABELS,
   BUTTON_VARIANT_OPTIONS,
   COLOUR_SETTINGS,
@@ -1436,3 +1437,21 @@ export {
   type WallTime,
 } from './system/calendar';
 export { filled } from './system/filled';
+
+// A section's button style (ui#307).
+export {
+  BUTTON_ARROWS,
+  BUTTON_STYLE_FIELDS,
+  BUTTON_STYLE_FONTS,
+  BUTTON_STYLE_WEIGHTS,
+  buttonStyleIssue,
+  buttonStyleProps,
+  cleanButtonStyle,
+  MAX_BUTTON_HEIGHT,
+  MAX_BUTTON_RADIUS,
+  MAX_BUTTON_TEXT,
+  MIN_BUTTON_HEIGHT,
+  MIN_BUTTON_TEXT,
+  type ButtonArrowIcon,
+  type ButtonStyle,
+} from './system/button-style';

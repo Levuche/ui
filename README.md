@@ -344,6 +344,34 @@ words or no link isn't drawn, and a card with none draws as before.
 The setting is one shared list, `CARD_ACTIONS_SETTINGS`, so every card
 offers it the same way, and `<CardActions>` draws it in a card of your own.
 
+#### A section's own button style
+
+Sections with buttons (link, featured, action, picture, video and text
+cards, Collection, Booking card and Form) take `buttonStyle`, one shared
+group (`BUTTON_STYLE_FIELDS` in `src/system/button-style.ts`) for every
+button in the section: `fill` and `ink` (a filled button's colour and words,
+used exactly, with no tint, also on a card that turns its buttons inside
+out; an outline button takes `fill` as its line), `height` (44 to 72 px; at
+least 48 px on touch screens), `radius` (0 to 32 px), `family` (`heading`,
+`text` or a page font), `weight`, `size` (12 to 22 px) and `arrow`
+(`arrow`, `thin`, `chevron` or `none`, for buttons that end in one; it
+turns in right-to-left text).
+
+```tsx
+<LinkCard
+  href="/presets"
+  title="Lightroom presets"
+  actions={[{ label: 'Get the presets', href: '/buy', arrow: true }]}
+  buttonStyle={{ fill: '#FFF8F1', ink: '#9A3D1A', radius: 12, weight: '800' }}
+/>
+```
+
+Block draws it: each field set becomes a CSS variable and a word in
+`data-button-style`, and `tokens.css` changes only what those words name.
+Left unset, nothing is written and buttons draw as before.
+`buttonStyleIssue(style, { fill, ink })` checks the words against the fill
+at 4.5:1, for the editor to show beside the setting.
+
 #### Media beside a card's words
 
 Action, featured link, link, booking, membership and text cards take

@@ -611,6 +611,19 @@ opacity (motion) stays free. No style means no `style` attribute, which
 editor shows; axe in the story fails on the test page's 85% white detail
 over the default amber accent (4.17:1), so the story uses 95%.
 
+Button style (`buttonStyle`, `src/system/button-style.ts`, ui#307, 9 Dec
+2026): a look key (BlockLook, splitLook) drawn by Block, but offered only by
+sections with buttons, so `settings-check.ts` lists it as `OwnLook` instead
+of putting it in LOOK_SETTINGS. Block writes a CSS variable per field and
+`data-button-style` words; `tokens.css` (unlayered, after everything)
+targets `:is(a, button).rounded-site-button` in that section, `.bg-site-button`
+for a filled one and `.border-site-button` for an outline, so nothing changes
+when a word is missing. The arrow: `thin` is CSS `stroke-width`, `chevron`
+hides the path and masks the svg, `none` hides it and the action card's
+`[data-button-arrow-box]`. Height can't go under 44 px (48 on touch):
+`expectTapSize` in stories holds every button to that, so the test page's
+40 px is drawn at 44.
+
 Card prices (`price`, `src/system/card-price.ts`, C5 of the clone test, 5
 Dec 2026): a block setting like media. One shared group
 `CARD_PRICE_SETTING` (`value`, `was`, `saveLabel`, `period`, `note`,

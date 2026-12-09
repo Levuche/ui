@@ -160,9 +160,14 @@ export function ActionCard({
           <span {...editable('buttonLabel')}>{buttonLabel}</span>
           <span
             aria-hidden
+            data-button-arrow-box=""
             className="bg-site-on-button text-site-button flex size-7 flex-none items-center justify-center rounded-full"
           >
-            <ArrowRightIcon size={16} className="rtl:-scale-x-100" />
+            <ArrowRightIcon
+              size={16}
+              data-button-arrow=""
+              className="rtl:-scale-x-100"
+            />
           </span>
         </span>
       </SellButton>
