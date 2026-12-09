@@ -402,6 +402,32 @@ draws it in a card of your own (`cleanCardPrice` first, so a card with no
 price keeps its HTML). It's spans only, so it can sit inside a link. A card
 that sells a product shows the product's price instead.
 
+#### Title and detail text styles
+
+Action, featured link and link cards take `titleStyle` and `detailStyle`,
+and a Collection gives the same two to each of its items. Each is one
+shared group, `TEXT_STYLE_FIELDS` in `src/system/text-style.ts`: `family`
+(`heading`, `text` or one of the page fonts), `size` in px (10 to 48),
+`weight` (`400` to `900`), `spacing` in px (-3 to 6), `color` and
+`opacity` in % (40 to 100). Left unset, a card draws exactly as before:
+no inline style is written at all.
+
+```tsx
+<ActionCard
+  title="Book a 1:1 call"
+  buttonLabel="Pick a time"
+  href="/book"
+  titleStyle={{ family: 'heading', size: 21, weight: '800', color: '#fff' }}
+  detailStyle={{ size: 14, color: '#fff', opacity: 85 }}
+/>
+```
+
+`textStyleCss(style)` turns a saved style into inline CSS (`cleanTextStyle`
+first, so bad values are dropped). `textStyleIssue(style, { fill, ink })`
+checks the colour against the card: under 4.5:1 is a problem, and large
+text (24px, or about 19px at 700 and up) that reaches 3:1 only warns. The editor
+shows it beside the setting; nothing on the page refuses it.
+
 #### Sheets and pop-ups
 
 Any link or button can open over the page instead of going to its address.

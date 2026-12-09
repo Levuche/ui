@@ -598,6 +598,19 @@ setting into its registry entry, take `media?: CardMedia`, wrap its words
 in `MediaBeside` when `cleanCardMedia(media)` isn't null, and add its id to
 `CARDS` in the spec.
 
+Text styles (`titleStyle`, `detailStyle`, `src/system/text-style.ts`,
+ui#306, 9 Dec 2026): one shared group `TEXT_STYLE_FIELDS` (`family`, `size`,
+`weight`, `spacing`, `color`, `opacity`) spread as `TITLE_STYLE_SETTING` and
+`DETAIL_STYLE_SETTING` into action-card, featured-link, link-card and
+collection (per item). The font field is `family`, not `font`: the
+setting-samples NAMED map gives any field called `font` a CSS stack, which
+the choice list refuses. Sizes are px in the setting and rem in the CSS
+(`textStyleCss`), opacity is `color-mix` on the colour so the element's own
+opacity (motion) stays free. No style means no `style` attribute, which
+`e2e/text-style.spec.ts` pins. `textStyleIssue` is the contrast check the
+editor shows; axe in the story fails on the test page's 85% white detail
+over the default amber accent (4.17:1), so the story uses 95%.
+
 Card prices (`price`, `src/system/card-price.ts`, C5 of the clone test, 5
 Dec 2026): a block setting like media. One shared group
 `CARD_PRICE_SETTING` (`value`, `was`, `saveLabel`, `period`, `note`,
