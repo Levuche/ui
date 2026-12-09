@@ -305,6 +305,14 @@ export {
   type ShownLinkMarker,
 } from './system/link-marker';
 export {
+  cleanHeaderStyle,
+  HEADER_STYLE_FIELDS,
+  HEADER_STYLE_LIMITS,
+  TICK_PLACES,
+  type HeaderStyle,
+  type TickPlace,
+} from './system/header-style';
+export {
   CARD_PRICE_SIZES,
   cleanCardPrice,
   type CardPrice,

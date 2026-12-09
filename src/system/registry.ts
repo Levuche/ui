@@ -1,4 +1,5 @@
 import type { BlockKind, BlockSize } from './grid';
+import { HEADER_STYLE_FIELDS } from './header-style';
 import {
   COLLECTION_LAYOUT,
   EVENT_LAYOUT,
@@ -341,6 +342,15 @@ export const BLOCKS = [
         type: 'toggle',
         default: false,
         panel: 'style',
+      },
+      {
+        name: 'headerStyle',
+        label: 'Photo, tick and name details',
+        type: 'group',
+        help: 'A ring around the photo with a gap, the tick on the photo and its size, and the name’s exact size and spacing. Left empty, the usual look.',
+        icon: 'person',
+        panel: 'style',
+        fields: HEADER_STYLE_FIELDS,
       },
       {
         name: 'initialsFont',

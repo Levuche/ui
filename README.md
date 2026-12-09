@@ -523,7 +523,11 @@ link card or featured link takes `marker` for its far end: a round arrow,
 other by the address, or `none`. Icon tiles take their own colour
 (`iconColor` on a link list and its links, `color` in a card's icon media),
 and the profile's tick takes `verifiedColor`; the icon and tick stay
-readable on it. Words a block
+readable on it. The profile also takes `headerStyle`: a ring around
+the photo (`ringColor`, `ringWidth`) with a gap of its own colour (`gap`,
+`gapColor`), the tick on the photo (`tickPlace: 'photo'`) at its own
+`tickSize` with a line (`tickLine`, `tickLineWidth`), and the name's exact
+`nameSize` and `nameSpacing` in px (`HEADER_STYLE_FIELDS`). Words a block
 shows take a `labels` prop, over the page's language (see "The page's
 language"). Forms take
 `status` (`idle`, `sending`, `sent`, `error`) from the app: the button spins

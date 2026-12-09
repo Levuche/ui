@@ -2211,3 +2211,37 @@ html:has(dialog[data-overlay-kind]:popover-open) {
 :root:has(:modal) [data-items-track][data-dots] {
   scroll-marker-group: none;
 }
+/*
+ * The creator header's own details (ui#314, header-style.ts). A ring around
+ * the photo with a gap of its own colour, drawn as two shadows so they
+ * follow its shape, with a margin on the photo's box as wide so nothing
+ * sits under them (the box stays the photo's size, so the tick and a live
+ * status still sit on the photo). The
+ * verified tick at its own size, its check scaled with it, and on the
+ * photo's bottom end corner when put there (a little in on a round photo,
+ * so it sits on the circle). Only headers with these marks change.
+ */
+[data-photo-ring] {
+  --photo-out: calc(var(--photo-gap-width) + var(--photo-ring-width));
+  margin: var(--photo-out);
+}
+[data-photo-ring] > [data-avatar] {
+  outline: none;
+  box-shadow:
+    0 0 0 var(--photo-gap-width) var(--photo-gap),
+    0 0 0 var(--photo-out) var(--photo-ring);
+}
+[data-tick-own] svg {
+  width: 55%;
+  height: 55%;
+}
+[data-tick-on-photo] {
+  position: absolute;
+  inset-inline-end: 0;
+  bottom: 0;
+  z-index: 1;
+}
+[data-avatar].rounded-full ~ [data-tick-on-photo] {
+  inset-inline-end: 4%;
+  bottom: 4%;
+}

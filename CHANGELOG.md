@@ -4,6 +4,16 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## Unreleased
+
+- The creator header's own details (#314): `headerStyle` takes a ring
+  around the photo with a gap of its own colour, the verified tick on the
+  photo with its own size and line, and the name's exact size and letter
+  spacing (`HEADER_STYLE_FIELDS`, `cleanHeaderStyle`). The tick keeps its
+  accessible name. A header without it renders as before
+  (`e2e/header-style.spec.ts`). An app must change: nothing; the editor
+  gets the "Photo, tick and name details" group from the registry.
+
 ## 0.20.1 (2026-12-08)
 
 Fixes only: tiles that fill their tile and narrow cards. Nothing for an
