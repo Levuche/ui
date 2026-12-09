@@ -471,6 +471,27 @@ font-src) already allows it and blocks any fetch. Text kinds `sectionCss` /
 `System/Custom style`, tests e2e/custom-style.spec.ts and the gallery's
 "custom-style" group.
 
+Part names (ui#305, 9 Dec 2026, `src/system/parts.ts`,
+`src/system/block-parts.ts`): every meaningful part carries `data-part`
+from `PARTS`, the same name in every section, so creators' custom CSS
+reaches `[data-part='title']`. They're a **public API**: never rename or
+remove one without a migration of saved custom styles and a CHANGELOG
+note; adding one is fine (add it to the list in `e2e/parts.spec.ts`).
+Atoms name themselves (`Thumb`/`Avatar` picture, buttons `button` and
+their arrow `button-icon`, `BadgeLabel` tag, `StatusMark` status, inputs
+`input`, `Field` field/label/detail/message, `Price` price, `RichText`
+text or its `part` prop); `LinkTile` is `link-row` unless the caller
+passes `data-part` (a Link card passes `card`). Words inside a button or
+a `link` get no name of their own: the button is the part. A box
+(`BOX_PARTS`: card, link-row, item, sheet, field, media) holds named
+parts; a leaf may only hold the pairs in `NESTED_PARTS`.
+`e2e/parts.spec.ts` renders every section with all settings filled and
+fails when an in-place-edited word or picture has no name, when a leaf
+holds a leaf, or when `BLOCK_PARTS` and the markup differ: after adding a
+part, update `BLOCK_PARTS` (its order is `PARTS`'). `tokens.css` must
+never read `data-part`: the names change no look. Story
+`System/Custom style/Part names`.
+
 Card surface (`BlockLook.surface`, `src/system/surface.ts`, C1 of the Gui
 Paulino clone test, 5 Dec 2026): one shared group on every block, not a
 field per block: `fill` (solid, gradient, soft, outline, glass), `color`,

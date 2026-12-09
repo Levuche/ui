@@ -122,7 +122,9 @@ export function BookingCard({
           {filled(duration) ? (
             <span className="text-site-text-2 inline-flex items-center gap-1.5">
               <ClockIcon size={16} />
-              <span {...editable('duration')}>{duration}</span>
+              <span data-part="meta" {...editable('duration')}>
+                {duration}
+              </span>
             </span>
           ) : null}
           {filled(price) ? (
@@ -259,13 +261,14 @@ export function MembershipTier({
     <>
       <div className="flex items-center justify-between gap-2">
         <Heading
+          data-part="title"
           {...editable(edit.title)}
           className="text-block-title m-0 font-bold"
         >
           <TitleWords text={title} highlight={highlight} />
         </Heading>
         {featured && featuredLabel ? (
-          <Badge {...editable(edit.featuredLabel)} tone="solid">
+          <Badge data-part="tag" {...editable(edit.featuredLabel)} tone="solid">
             {featuredLabel}
           </Badge>
         ) : null}
@@ -301,7 +304,9 @@ export function MembershipTier({
       )}
     >
       {filled(ribbon) ? (
-        <Ribbon {...editable(edit.ribbon)}>{ribbon}</Ribbon>
+        <Ribbon data-part="tag" {...editable(edit.ribbon)}>
+          {ribbon}
+        </Ribbon>
       ) : null}
       {shownMedia ? (
         <MediaBeside

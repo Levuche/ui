@@ -232,6 +232,7 @@ export function LocalTime({
     >
       {words.title ? (
         <p
+          data-part="title"
           {...editable('labels.title')}
           className="text-site-text-2 m-0 text-sm font-semibold"
         >
@@ -321,7 +322,10 @@ export function LocalTime({
                     open ? 'bg-site-accent' : 'bg-site-text-2'
                   )}
                 />
-                <span {...editable(open ? 'labels.open' : 'labels.away')}>
+                <span
+                  data-part="status"
+                  {...editable(open ? 'labels.open' : 'labels.away')}
+                >
                   {open ? words.open : words.away}
                 </span>
               </span>

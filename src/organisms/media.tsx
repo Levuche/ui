@@ -51,6 +51,7 @@ export function ReelGrid(
               href={reel.href}
               newTab
               action="open_reel"
+              data-part="card"
               {...editable(editPath('reels', i, 'href'), 'link')}
               aria-label={
                 reel.label?.trim() || own.reel.replace('{n}', String(i + 1))
@@ -165,7 +166,11 @@ export function YouTubeVideo({
       {/* The cover picture, or YouTube's own when it's left empty. */}
       {/* In a tile taller than the video, the cover takes the room left
           (tokens.css, #273). */}
-      <div {...editable('poster', 'picture')} className="lv-tile-fill">
+      <div
+        data-part="media"
+        {...editable('poster', 'picture')}
+        className="lv-tile-fill"
+      >
         <PlayFrame
           className="lv-tile-grow"
           src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0${from}`}

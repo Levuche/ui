@@ -2,6 +2,7 @@ import { Fragment, type ReactNode } from 'react';
 import { SiteLink } from '../atoms/link';
 import { SiteHeading } from '../atoms/text';
 import { cn } from '../system/cn';
+import type { PartName } from '../system/parts';
 import type { EditMarks } from '../system/edit';
 import {
   inlineWords,
@@ -76,6 +77,7 @@ export function RichText({
   markers = 'outside',
   className,
   marks,
+  part = 'text',
   headings = false,
   maxLength,
   highlight,
@@ -86,6 +88,8 @@ export function RichText({
   className?: string;
   /** Marks the text for edit mode, as editable(path, 'longText'). */
   marks?: EditMarks;
+  /** The text's part name, for custom styles (see parts.ts). */
+  part?: PartName;
   /**
    * Reads `## ` and `### ` lines as headings (h2 and h3, under the page's
    * h1), each with an id to link to. For policy pages; off for text blocks.
@@ -120,6 +124,7 @@ export function RichText({
   return (
     <div
       {...marks}
+      data-part={part}
       className={cn('flex flex-col gap-[0.75em] leading-relaxed', className)}
     >
       {blocks.map((block, i) => {

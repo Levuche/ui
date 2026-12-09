@@ -86,6 +86,7 @@ export function ActionCard({
   const words = (
     <>
       <Heading
+        data-part="title"
         {...editable('title')}
         className="text-block-title m-0 font-bold"
       >
@@ -93,6 +94,7 @@ export function ActionCard({
       </Heading>
       {filled(detail) ? (
         <p
+          data-part="detail"
           {...editable('detail', 'longText')}
           className="text-site-text-2 m-0 whitespace-pre-line"
         >
@@ -112,7 +114,9 @@ export function ActionCard({
       className={cn('relative', root.className)}
     >
       {filled(ribbon) ? (
-        <Ribbon {...editable('ribbon')}>{ribbon}</Ribbon>
+        <Ribbon data-part="tag" {...editable('ribbon')}>
+          {ribbon}
+        </Ribbon>
       ) : null}
       {shownMedia ? (
         <MediaBeside media={shownMedia} usual="end" presence={root.presence}>

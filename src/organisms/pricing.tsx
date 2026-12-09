@@ -170,7 +170,11 @@ export function PricingTable({
       ) : null}
       {hasYearly ? (
         <Segmented
-          legend={<span {...editable('labels.billing')}>{words.billing}</span>}
+          legend={
+            <span data-part="label" {...editable('labels.billing')}>
+              {words.billing}
+            </span>
+          }
           name={name}
           value={shown}
           onChange={setShown}
@@ -179,14 +183,22 @@ export function PricingTable({
             {
               value: 'monthly',
               label: (
-                <span {...editable('labels.monthly')}>{words.monthly}</span>
+                <span data-part="label" {...editable('labels.monthly')}>
+                  {words.monthly}
+                </span>
               ),
             },
             {
               value: 'yearly',
-              label: <span {...editable('labels.yearly')}>{words.yearly}</span>,
+              label: (
+                <span data-part="label" {...editable('labels.yearly')}>
+                  {words.yearly}
+                </span>
+              ),
               note: yearlyNote ? (
-                <span {...editable(noteEdit)}>{yearlyNote}</span>
+                <span data-part="detail" {...editable(noteEdit)}>
+                  {yearlyNote}
+                </span>
               ) : undefined,
             },
           ]}

@@ -58,8 +58,12 @@ export function Field({
   const described = [hintId, errorId].filter(Boolean).join(' ') || undefined;
   const invalid = error ? true : undefined;
   return (
-    <div className={cn('flex flex-col gap-1', className)}>
-      <label htmlFor={fieldId} className="text-sm font-semibold">
+    <div data-part="field" className={cn('flex flex-col gap-1', className)}>
+      <label
+        htmlFor={fieldId}
+        data-part="label"
+        className="text-sm font-semibold"
+      >
         {label}
       </label>
       {multiline ? (
@@ -78,12 +82,20 @@ export function Field({
         />
       )}
       {hint ? (
-        <p id={hintId} className="text-site-text-2 m-0 text-xs">
+        <p
+          id={hintId}
+          data-part="detail"
+          className="text-site-text-2 m-0 text-xs"
+        >
           {hint}
         </p>
       ) : null}
       {error ? (
-        <p id={errorId} className="m-0 text-sm font-semibold">
+        <p
+          id={errorId}
+          data-part="message"
+          className="m-0 text-sm font-semibold"
+        >
           {error}
         </p>
       ) : null}

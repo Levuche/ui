@@ -582,6 +582,7 @@ export function TechStack({
               {typeof item.logo === 'string' ? (
                 item.logo.trim() ? (
                   <img
+                    data-part="picture"
                     {...editable(editPath('items', n, 'logo'), 'picture')}
                     {...imageAttrs({ src: item.logo.trim() }, '20px')}
                     alt=""
@@ -591,7 +592,10 @@ export function TechStack({
               ) : (
                 item.logo
               )}
-              <span {...editable(editPath('items', n, 'name'))}>
+              <span
+                data-part="name"
+                {...editable(editPath('items', n, 'name'))}
+              >
                 {item.name}
               </span>
             </>
@@ -602,6 +606,7 @@ export function TechStack({
             <li key={item.name}>
               {item.href ? (
                 <SiteLink
+                  data-part="link"
                   {...editable(editPath('items', n, 'href'), 'link')}
                   href={item.href}
                   newTab
