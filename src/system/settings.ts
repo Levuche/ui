@@ -60,7 +60,12 @@ import {
   MAX_SECTION_CSS,
   MAX_SITE_CSS,
 } from './custom-style';
-import { BADGE_PLACES, BADGE_STYLES, MAX_BADGE_TILT } from './badge';
+import {
+  BADGE_LIMITS,
+  BADGE_PLACES,
+  BADGE_STYLES,
+  MAX_BADGE_TILT,
+} from './badge';
 import { PLACE_ANCHORS, PLACE_OVERLAPS } from './placement';
 import { LOCAL_TIME_DAYS } from './local-time';
 import {
@@ -1259,6 +1264,65 @@ export const TAG_SETTING = {
       default: 0,
       help: 'A slight lean. Below 0 leans back, above 0 leans forward.',
       control: 'slider',
+    },
+    {
+      name: 'line',
+      label: 'Line colour',
+      type: 'colour',
+      help: 'A line around the badge. Left empty with a line width, the badge’s own colour.',
+    },
+    {
+      name: 'lineWidth',
+      label: 'Line width',
+      type: 'number',
+      min: BADGE_LIMITS.lineWidth.min,
+      max: BADGE_LIMITS.lineWidth.max,
+      step: 0.5,
+      unit: 'px',
+    },
+    {
+      name: 'size',
+      label: 'Text size',
+      type: 'number',
+      min: BADGE_LIMITS.size.min,
+      max: BADGE_LIMITS.size.max,
+      step: 1,
+      unit: 'px',
+      help: 'Blank keeps the usual 12.',
+    },
+    {
+      name: 'spacing',
+      label: 'Letter spacing',
+      type: 'number',
+      min: BADGE_LIMITS.spacing.min,
+      max: BADGE_LIMITS.spacing.max,
+      step: 0.1,
+      unit: 'px',
+    },
+    {
+      name: 'caps',
+      label: 'All capitals',
+      type: 'toggle',
+    },
+    {
+      name: 'x',
+      label: 'Move across',
+      type: 'number',
+      min: BADGE_LIMITS.offset.min,
+      max: BADGE_LIMITS.offset.max,
+      step: 1,
+      unit: 'px',
+      help: 'Above 0 moves it towards the end side: the right in English.',
+    },
+    {
+      name: 'y',
+      label: 'Move down',
+      type: 'number',
+      min: BADGE_LIMITS.offset.min,
+      max: BADGE_LIMITS.offset.max,
+      step: 1,
+      unit: 'px',
+      help: 'Below 0 moves it up.',
     },
     {
       name: 'until',

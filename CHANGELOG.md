@@ -4,6 +4,16 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## Unreleased
+
+- A badge's own details (#310): `tag` takes a `line` colour and
+  `lineWidth`, its words' `size`, letter `spacing` and `caps`, and `x` and
+  `y` to move it from its place (`BADGE_LIMITS`). Link list rows take a
+  badge of their own (`links[].tag`), as collection items do. A badge or
+  row without them draws as before (`e2e/badge-style.spec.ts`). An app
+  must change: nothing; the editor and `get_section_schema` get the new
+  fields from `TAG_SETTING`.
+
 ## 0.20.1 (2026-12-08)
 
 Fixes only: tiles that fill their tile and narrow cards. Nothing for an

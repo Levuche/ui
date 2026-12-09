@@ -224,6 +224,7 @@ export {
 export {
   BADGE_PLACES,
   BADGE_STYLES,
+  BADGE_LIMITS,
   MAX_BADGE_TILT,
   badgeEnded,
   badgeEndsAt,

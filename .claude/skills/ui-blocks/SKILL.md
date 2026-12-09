@@ -530,6 +530,13 @@ passed (`Date.now()` in render, with an eslint reason) and the client
 (`PreviewMode`) keeps an ended badge, struck through but not faded so axe passes
 (`data-badge-ended`). The
 badge parts live in atoms because Block (an atom) draws them.
+Its own details (#310): `line`/`lineWidth`, `size`, `spacing`, `caps`,
+`x`/`y` (`BADGE_LIMITS`), each writing a `data-badge-*` mark and a CSS
+variable only when set, drawn after the badge rules in tokens.css. The move
+adds to the placement's `translate` (`calc(var(--place-x, 0px) + …)`: the
+fallback needs a unit inside calc). A link list row with a `tag` gets
+`relative flex flex-col` on its `<li>` and a `SectionBadge` before the
+link; a row without one keeps its class (`e2e/badge-style.spec.ts`).
 
 Live status (`BlockLook.presence`, `src/system/status.ts`, C9 of the clone
 test, 6 Dec 2026): a look group like the badge. The prop is `presence`,
