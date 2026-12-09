@@ -4,6 +4,21 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## Unreleased
+
+- A section's own button style (#307): link, featured, action, picture,
+  video and text cards, Collection, Booking card and Form take
+  `buttonStyle`: fill and words colours used exactly, height (44 to 72 px,
+  at least 48 px on touch), corners, font, weight, text size, and the arrow
+  as today's, a thin arrow, a chevron or none. One shared group
+  (`BUTTON_STYLE_FIELDS`, `BUTTON_STYLE_SETTING`); Block writes it as CSS
+  variables and `data-button-style`, read by `tokens.css`. Pages look the
+  same: with no style set nothing is written (`e2e/button-style.spec.ts`).
+  The action card's round arrow carries `data-button-arrow-box` and its
+  arrow `data-button-arrow`. An app must change: nothing; the editor and
+  `get_section_schema` pick the group up from the registry. It can show
+  `buttonStyleIssue` beside the setting.
+
 ## 0.20.1 (2026-12-08)
 
 Fixes only: tiles that fill their tile and narrow cards. Nothing for an

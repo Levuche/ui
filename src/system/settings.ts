@@ -1,3 +1,4 @@
+import { BUTTON_STYLE_FIELDS } from './button-style';
 import type { SourceKind } from './sources';
 import {
   BLOCK_ALIGNS,
@@ -1922,6 +1923,21 @@ const BUTTON_ARROW_FIELD = {
 export const BUTTON_ARROW_SETTING = {
   ...BUTTON_ARROW_FIELD,
   name: 'buttonArrow',
+} as const satisfies SettingField;
+
+/**
+ * The section's buttons (ui#307, see button-style.ts): exact colours,
+ * height, corners, font, weight, text size and arrow. Left unset, buttons
+ * draw as the card and the page have them.
+ */
+export const BUTTON_STYLE_SETTING = {
+  name: 'buttonStyle',
+  label: 'Button style',
+  type: 'group',
+  icon: 'size',
+  panel: 'style',
+  help: 'The buttons’ own colours, height, corners, font and arrow. Left unset, they follow the card.',
+  fields: BUTTON_STYLE_FIELDS,
 } as const satisfies SettingField;
 
 /**
