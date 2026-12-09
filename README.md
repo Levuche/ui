@@ -306,6 +306,41 @@ page's own background (`SiteTheme.background`) takes the same list.
   one that says something belongs in a picture block, with `alt` text.
 - **Nothing moves** for visitors who ask their device for less motion.
 
+#### A card style's own details
+
+`surface` (the card style) also takes, each only when set: `exact: true`
+(with a colour of its own) to draw `color` and `color2` exactly as given,
+not moved for the words; `line` and `lineWidth` (1 to 3 px) for a thin
+highlight along the top edge; `shadowColor` with `shadowOpacity` (%),
+`shadowBlur`, `shadowX` and `shadowY` (px) for its own shadow in place of
+`shadow`'s sizes; `radius` and `padding` in px (0 to 48), drawn in rem as
+the section's `--block-radius` and `--block-pad`, so what's inside follows.
+Collection items take the same.
+
+```tsx
+<LinkCard
+  href="/presets"
+  title="Lightroom presets"
+  surface={{
+    fill: 'gradient',
+    color: '#ED793E',
+    color2: '#DD6631',
+    exact: true,
+    line: '#F29F74',
+    shadowColor: '#AA4619',
+    shadowOpacity: 18,
+    shadowBlur: 18,
+    shadowY: 8,
+    radius: 22,
+    padding: 14,
+  }}
+/>
+```
+
+`surfaceIssue(surface)` checks exact colours against the words at both
+ends of a gradient (4.5:1), for the editor to show; the page draws the
+colours as picked. A card style saved before draws exactly as it did.
+
 #### Buttons inside a card
 
 Link, featured, picture, video (uploaded or YouTube) and text cards take

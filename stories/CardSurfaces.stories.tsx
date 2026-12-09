@@ -129,3 +129,48 @@ export const DarkWordsOnRed: Story = {
     await expect(getComputedStyle(card).color).toBe('rgb(20, 18, 28)');
   },
 };
+
+/*
+ * The card style's own details (ui#308), at the customisation test's
+ * values: the gradient #ED793E to #DD6631 drawn exactly, a 1px #F29F74
+ * line along the top, a shadow 0 8px 18px in #AA4619 at 18%, 22px corners
+ * and 14px inside. The test put white words on it, which reach only about
+ * 2.9:1, so surfaceIssue warns; here the words are dark, which read.
+ */
+export const ExactColoursLineAndShadow: Story = {
+  render: () => (
+    <LinkCard
+      href="https://example.com/presets"
+      title="Lightroom presets"
+      detail="12 warm film looks for travel photos"
+      look="text"
+      tileStyle="plain"
+      surface={{
+        fill: 'gradient',
+        color: '#ED793E',
+        color2: '#DD6631',
+        ink: 'dark',
+        exact: true,
+        line: '#F29F74',
+        shadowColor: '#AA4619',
+        shadowOpacity: 18,
+        shadowBlur: 18,
+        shadowY: 8,
+        radius: 22,
+        padding: 14,
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const card = canvasElement.querySelector<HTMLElement>(
+      '[data-block="link-card"]'
+    )!;
+    const css = getComputedStyle(card);
+    await expect(css.backgroundImage).toContain('rgb(237, 121, 62)');
+    await expect(css.backgroundImage).toContain('rgb(221, 102, 49)');
+    await expect(css.backgroundImage).toContain('rgb(242, 159, 116)');
+    await expect(css.borderTopLeftRadius).toBe('22px');
+    await expect(css.paddingTop).toBe('14px');
+    await expect(css.boxShadow).toMatch(/0px 8px 18px/);
+  },
+};

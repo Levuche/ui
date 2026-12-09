@@ -574,6 +574,17 @@ setting into its registry entry, take `media?: CardMedia`, wrap its words
 in `MediaBeside` when `cleanCardMedia(media)` isn't null, and add its id to
 `CARDS` in the spec.
 
+Card style details (ui#308, 9 Dec 2026, `surface.ts`): `exact` passes
+`exact` to `surfacePaint`, which then skips moving the fill for the words
+(only with an own colour; `surfaceIssue` is the warning). The top line is
+a background layer (`data-surface-line`, its own gradient rule so the
+fill's gradient stays the second layer); a card with `data-background`
+keeps its layers and has no line. The own shadow is
+`--surface-own-shadow` on `[data-surface][data-surface-own-shadow]`, later
+in tokens.css than the size rules so it wins. Corners and padding need no
+CSS: `surfaceProps` sets `--block-radius` and `--block-pad` inline, which
+beat the `data-radius` and `data-block-size` rules and reach what's inside.
+
 Card prices (`price`, `src/system/card-price.ts`, C5 of the clone test, 5
 Dec 2026): a block setting like media. One shared group
 `CARD_PRICE_SETTING` (`value`, `was`, `saveLabel`, `period`, `note`,
