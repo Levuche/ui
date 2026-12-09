@@ -2325,7 +2325,8 @@ html:has(dialog[data-overlay-kind]:popover-open) {
  */
 [data-row-style~='fill'] [data-variant='row']:not(ul) {
   --site-text: var(--row-ink);
-  --site-text-2: color-mix(in oklab, var(--row-ink) 75%, var(--row-fill));
+  /* Full strength: a quieter line can drop under 4.5:1 on a mid fill. */
+  --site-text-2: var(--row-ink);
   --site-surface-2: color-mix(in oklab, var(--row-ink) 8%, var(--row-fill));
   background-color: var(--row-fill);
   color: var(--row-ink);
