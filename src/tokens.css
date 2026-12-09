@@ -2211,3 +2211,21 @@ html:has(dialog[data-overlay-kind]:popover-open) {
 :root:has(:modal) [data-items-track][data-dots] {
   scroll-marker-group: none;
 }
+/*
+ * Prices as pills (ui#327, price-style.ts): a collection's item prices and
+ * a link list's own end words, in the pill's fill (the page's second
+ * surface if none), words and corners (fully round if none). The words
+ * inside take the pill's colour. Only lists with data-price-pill change.
+ */
+[data-price-pill] :is([data-card-price], [data-row-price]) {
+  --site-text: var(--pill-ink, var(--site-text));
+  --site-text-2: var(--pill-ink, var(--site-text-2));
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--pill-radius, 9999px);
+  background-color: var(--pill-fill, var(--site-surface-2));
+  color: var(--pill-ink, var(--site-text));
+  font-weight: 700;
+}

@@ -16,6 +16,8 @@ import {
   type CollectionItem,
   type CollectionLayout,
   type ShownCollectionItem,
+  ITEM_TITLE_WEIGHTS,
+  type ItemTitleWeight,
 } from '../system/collection';
 import { editable, editPath } from '../system/edit';
 import { filled } from '../system/filled';
@@ -34,6 +36,7 @@ import { WORDS_EN } from '../system/words/en';
 import { CardActions } from '../molecules/card-actions';
 import { MediaBeside } from '../molecules/card-media';
 import { CardPriceView } from '../molecules/card-price';
+import { priceStyleProps, type PriceStyle } from '../system/price-style';
 import type { HeadingTag } from '../molecules/item-head';
 import { ItemList } from '../molecules/item-list';
 import { SellButton, type SellProps } from '../molecules/sell-button';
@@ -56,6 +59,10 @@ type ItemContext = {
   layout: ItemLayout;
   ratio: ThumbRatio;
   buttonLabel: ReactNode;
+  /** Prices as pills, at the end of each row in a list (price-style.ts). */
+  pill?: boolean;
+  /** The items' titles at their own weight. */
+  titleWeight?: ItemTitleWeight;
 } & Pick<SellProps, 'sellLabels' | 'renderBuy'>;
 
 /**
@@ -71,7 +78,10 @@ function ItemCard({
   buttonLabel,
   sellLabels,
   renderBuy,
+  pill,
+  titleWeight,
 }: ItemContext & { item: ShownCollectionItem }) {
+  const weight = titleWeight ? { style: { fontWeight: titleWeight } } : {};
   const path = editPath('items', item.index) ?? 'items';
   const selling = Boolean(sellJson(item.sell));
   const media = cleanCardMedia(item.media);
@@ -80,6 +90,8 @@ function ItemCard({
   const buttons = cardActions(item.actions).length > 0;
   const href = filled(item.href) ? item.href : undefined;
   const whole = Boolean(href) && !selling && !buttons;
+  // In a list, a price drawn as a pill goes to the end of the row.
+  const priceAtEnd = Boolean(pill && price && layout.as === 'stack');
   const Tag = whole ? 'span' : 'div';
   const { style, ...surface } = surfaceProps(item.surface);
   const link = {
@@ -97,11 +109,12 @@ function ItemCard({
         {...link}
         action="view_item"
         className="text-site-text font-semibold underline-offset-2 hover:underline"
+        {...weight}
       >
         <span {...editable(`${path}.title`)}>{item.title}</span>
       </SiteLink>
     ) : (
-      <Tag {...editable(`${path}.title`)} className="font-semibold">
+      <Tag {...editable(`${path}.title`)} className="font-semibold" {...weight}>
         {item.title}
       </Tag>
     );
@@ -116,7 +129,9 @@ function ItemCard({
           {item.detail}
         </Tag>
       ) : null}
-      <CardPriceView price={price} edit={`${path}.price`} />
+      {priceAtEnd ? null : (
+        <CardPriceView price={price} edit={`${path}.price`} />
+      )}
     </>
   );
   const wordsBox = media ? (
@@ -149,6 +164,13 @@ function ItemCard({
         <Tag className="flex items-center gap-3">
           {picture}
           {wordsBox}
+          {priceAtEnd ? (
+            <CardPriceView
+              price={price}
+              edit={`${path}.price`}
+              className="flex-none"
+            />
+          ) : null}
         </Tag>
       ) : (
         <>
@@ -332,6 +354,8 @@ export function Collection({
   renderBuy,
   labels,
   headingAs: Heading = 'h3',
+  priceStyle,
+  itemTitleWeight,
   ...root
 }: BlockRootProps &
   ItemLayoutProps &
@@ -356,6 +380,10 @@ export function Collection({
     buttonLabel?: ReactNode;
     labels?: Partial<CollectionLabels>;
     headingAs?: HeadingTag;
+    /** Prices on a line under the words, or as pills (see price-style.ts). */
+    priceStyle?: PriceStyle;
+    /** How heavy each item's title is. Left out, semibold. */
+    itemTitleWeight?: ItemTitleWeight;
   }) {
   const words = usePageWords('collection', labels);
   const own = usePageWords('props');
@@ -379,12 +407,21 @@ export function Collection({
     },
     COLLECTION_LAYOUT
   );
+  const { style: pillVars, ...pillMark } = priceStyleProps(priceStyle);
+  const pill = 'data-price-pill' in pillMark;
+  const titleWeight = ITEM_TITLE_WEIGHTS.includes(
+    itemTitleWeight as ItemTitleWeight
+  )
+    ? itemTitleWeight
+    : undefined;
   const context: ItemContext = {
     layout,
     ratio,
     buttonLabel,
     sellLabels,
     renderBuy,
+    ...(pill ? { pill } : {}),
+    ...(titleWeight ? { titleWeight } : {}),
   };
   const cards = shown.map((item) => (
     <ItemCard key={`${item.index}-${item.title}`} item={item} {...context} />
@@ -397,6 +434,8 @@ export function Collection({
       defaults={{ tone: 'plain' }}
       data-layout={layout.as}
       {...root}
+      {...pillMark}
+      {...(pill ? { style: { ...pillVars, ...root.style } } : {})}
     >
       {filled(title) ? (
         <Heading

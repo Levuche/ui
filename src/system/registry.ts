@@ -1,4 +1,5 @@
 import type { BlockKind, BlockSize } from './grid';
+import { PRICE_STYLE_FIELDS } from './price-style';
 import {
   COLLECTION_LAYOUT,
   EVENT_LAYOUT,
@@ -82,7 +83,7 @@ import {
   MAX_FORM_FIELDS,
   MAX_FORM_OPTIONS,
 } from './form';
-import { MAX_COLLECTION_ITEMS } from './collection';
+import { ITEM_TITLE_WEIGHTS, MAX_COLLECTION_ITEMS } from './collection';
 
 /*
  * Every block in the package, once. The id is the block's data-block name,
@@ -652,6 +653,15 @@ export const BLOCKS = [
       {
         ...ICON_COLOUR_SETTING,
         help: 'The small tile behind each row’s icon or emoji, as a brand colour. The icon stays readable on it.',
+      },
+      {
+        name: 'priceStyle',
+        label: 'Prices at the end',
+        type: 'group',
+        help: 'A row’s own end words, such as a price, as they are or as a pill.',
+        icon: 'money',
+        panel: 'style',
+        fields: PRICE_STYLE_FIELDS,
       },
       {
         name: 'columns',
@@ -1470,6 +1480,31 @@ export const BLOCKS = [
         appOnly: ['sellState', 'buyHref'],
       },
       ...itemLayoutSettings(COLLECTION_LAYOUT),
+      {
+        name: 'priceStyle',
+        label: 'Prices',
+        type: 'group',
+        help: 'Prices on a line under the words, or as a pill at the end of each row.',
+        icon: 'money',
+        panel: 'style',
+        fields: PRICE_STYLE_FIELDS,
+      },
+      {
+        name: 'itemTitleWeight',
+        label: 'Item title weight',
+        type: 'choice',
+        options: ITEM_TITLE_WEIGHTS,
+        optionLabels: {
+          '500': 'Medium',
+          '600': 'Semibold',
+          '700': 'Bold',
+          '800': 'Extra bold',
+          '900': 'Black',
+        },
+        default: '600',
+        panel: 'style',
+        control: 'menu',
+      },
       {
         name: 'ratio',
         label: 'Picture shape',

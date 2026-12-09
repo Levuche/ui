@@ -4,6 +4,17 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## Unreleased
+
+- Prices as pills and sheet details (#327): collections and link lists
+  take `priceStyle` (`shape: 'pill'` with `fill`, `ink`, `radius`; in a
+  collection list the pill sits at the row's end), collections take
+  `itemTitleWeight`, and a link's `opens` takes `titleWeight`, a sheet's
+  grab `handle` (decorative) and a `divider` under the heading. Lists and
+  sheets without them render as before, and overlays keep their ids
+  (`e2e/price-pill.spec.ts`). An app must change: nothing; the editor and
+  agents get the new fields from the registry and the `opens` group.
+
 ## 0.20.1 (2026-12-08)
 
 Fixes only: tiles that fill their tile and narrow cards. Nothing for an

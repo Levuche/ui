@@ -46,7 +46,7 @@ import {
   MAX_CARD_MEDIA_PICTURES,
 } from './card-media';
 import { CARD_PRICE_SIZES } from './card-price';
-import { LINK_OPENS } from './overlay';
+import { LINK_OPENS, OVERLAY_TITLE_WEIGHTS } from './overlay';
 import { LINK_MARKERS } from './link-marker';
 import {
   MAX_CORNER_RADIUS,
@@ -1899,6 +1899,37 @@ export const LINK_BEHAVIOR_SETTINGS = [
         label: 'Line under the heading',
         type: 'text',
         maxLength: TEXT_LIMITS.short,
+        when: { field: 'as', is: ['sheet', 'popup'] },
+      },
+      {
+        name: 'titleWeight',
+        label: 'Heading weight',
+        type: 'choice',
+        options: OVERLAY_TITLE_WEIGHTS,
+        optionLabels: {
+          '500': 'Medium',
+          '600': 'Semibold',
+          '700': 'Bold',
+          '800': 'Extra bold',
+          '900': 'Black',
+        },
+        default: '700',
+        control: 'menu',
+        when: { field: 'as', is: ['sheet', 'popup'] },
+      },
+      {
+        name: 'handle',
+        label: 'Grab handle at the top',
+        type: 'toggle',
+        default: false,
+        help: 'A small bar that says the sheet slides. It’s only a look: close with the button, Escape or a tap outside.',
+        when: { field: 'as', is: ['sheet'] },
+      },
+      {
+        name: 'divider',
+        label: 'Line under the heading',
+        type: 'toggle',
+        default: false,
         when: { field: 'as', is: ['sheet', 'popup'] },
       },
     ],

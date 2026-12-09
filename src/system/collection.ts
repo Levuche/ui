@@ -124,3 +124,7 @@ export const collectionColumns = (columns: unknown): CollectionColumns =>
   COLLECTION_COLUMNS.includes(columns as CollectionColumns)
     ? (columns as CollectionColumns)
     : 2;
+
+/** How heavy an item's title is (ui#327); left out, semibold (600) as today. */
+export const ITEM_TITLE_WEIGHTS = ['500', '600', '700', '800', '900'] as const;
+export type ItemTitleWeight = (typeof ITEM_TITLE_WEIGHTS)[number];

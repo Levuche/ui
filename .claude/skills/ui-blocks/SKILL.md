@@ -554,6 +554,18 @@ alone; a dot keeps its words in `sr-only` and `title`. The look test
 `e2e/status.spec.ts` covers unchanged pages, pictures, zones, midnight and
 clock changes.
 
+Price pills (#327, `src/system/price-style.ts`): `priceStyle` on
+collection and link-list writes `data-price-pill` and `--pill-*` only for
+`shape: 'pill'`; tokens.css styles `[data-card-price]` and
+`[data-row-price]` inside it (the link list adds `data-row-price` to a
+row's own end words only then). A collection list (`itemLayout: 'stack'`)
+moves the price after the words box, so it sits at the row's end, mirrored
+in RTL. `itemTitleWeight` is an inline weight on item titles. A sheet's
+look (`opens.titleWeight`, `handle`, `divider`) joins the overlay's id key
+only when set, so overlays saved before keep their id; the handle is
+aria-hidden until swipe to close (#320) exists. Tests
+`e2e/price-pill.spec.ts`.
+
 Card media (`media`, `src/system/card-media.ts`, C4 of the clone test, 5
 Dec 2026): a block setting like card buttons, since each card places it.
 One shared group `CARD_MEDIA_SETTING` in action-card, featured-link,

@@ -376,7 +376,9 @@ export {
 export {
   COLLECTION_COLUMNS,
   COLLECTION_LAYOUTS,
+  ITEM_TITLE_WEIGHTS,
   MAX_COLLECTION_ITEMS,
+  type ItemTitleWeight,
   collectionColumns,
   collectionEnd,
   collectionItems,
@@ -388,7 +390,19 @@ export {
   type ShownCollectionItem,
 } from './system/collection';
 export {
+  cleanPriceStyle,
+  MAX_PRICE_RADIUS,
+  PRICE_SHAPES,
+  PRICE_STYLE_FIELDS,
+  priceStyleIssue,
+  priceStyleProps,
+  type PriceShape,
+  type PriceStyle,
+} from './system/price-style';
+export {
   LINK_OPENS,
+  OVERLAY_TITLE_WEIGHTS,
+  type OverlayTitleWeight,
   linkOverlay,
   overlayCloser,
   overlayName,
