@@ -22,6 +22,7 @@ import {
 import { cleanCardPrice, type CardPrice } from '../system/card-price';
 import { cn } from '../system/cn';
 import { linkMarker, type LinkMarker } from '../system/link-marker';
+import { textStyleCss, type TextStyle } from '../system/text-style';
 import { editable, editPath } from '../system/edit';
 import { isSafeHref, type LinkBehavior } from '../system/href';
 import { cssImageUrl, type ImageSrc } from '../system/image';
@@ -68,6 +69,8 @@ export function LinkCard({
   actions,
   media,
   price,
+  titleStyle,
+  detailStyle,
   newTab,
   sponsored,
   nofollow,
@@ -79,6 +82,10 @@ export function LinkCard({
     title: string;
     /** Words of the title to set apart (see HIGHLIGHT_SETTING). */
     highlight?: string;
+    /** The title's own font, size, weight, spacing and colour (text-style.ts). */
+    titleStyle?: TextStyle;
+    /** The detail line's own text style. */
+    detailStyle?: TextStyle;
     /** A second line, such as the site's own description. */
     detail?: ReactNode;
     /** The site's preview picture. */
@@ -117,6 +124,7 @@ export function LinkCard({
   const shownPrice = cleanCardPrice(price);
   const tile = (
     <LinkTile
+      data-part="card"
       href={href}
       image={image}
       imageAlt={imageAlt}
@@ -124,7 +132,7 @@ export function LinkCard({
       look={look}
       detail={
         filled(detail) ? (
-          <span {...editable('detail')}>
+          <span {...editable('detail')} style={textStyleCss(detailStyle)}>
             <DetailWords text={detail} />
           </span>
         ) : (
@@ -148,7 +156,11 @@ export function LinkCard({
           }
         : {})}
     >
-      <span {...editable('title')}>
+      <span
+        data-part="title"
+        {...editable('title')}
+        style={textStyleCss(titleStyle)}
+      >
         <TitleWords text={title} highlight={highlight} />
       </span>
     </LinkTile>
@@ -259,7 +271,9 @@ export function LogoTile({
         opens={opens}
         edit={TILE_EDIT}
       >
-        <span {...editable('title')}>{title}</span>
+        <span data-part="title" {...editable('title')}>
+          {title}
+        </span>
       </LinkTile>
     </Block>
   );
@@ -316,7 +330,9 @@ export function LinkChip({
         opens={opens}
         edit={TILE_EDIT}
       >
-        <span {...editable('title')}>{title}</span>
+        <span data-part="title" {...editable('title')}>
+          {title}
+        </span>
       </LinkTile>
     </Block>
   );
@@ -431,6 +447,7 @@ export function AppBadges({
                 action="app_store_click"
                 data-store={store}
                 data-lift=""
+                data-part="button"
                 {...editable(editPath('apps', i, 'href'), 'link')}
                 {...link}
                 className={cn(

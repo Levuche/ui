@@ -161,8 +161,21 @@ Every block reads only `--site-*` CSS variables. `<CreatorTheme>` sets them:
   `<CreatorTheme sectionCss={blocks.map((b) => b.props.customCss)}>` draws
   those rules too. Never scripts or files: `url()`, `@import`, `@font-face`,
   `position: fixed` and more are refused (`customStyleIssues` says what and
-  where), and the editor's frame is always left out. See
+  where), and the editor's frame is always left out. A section's style
+  holds up to `MAX_SECTION_CSS` (6,000) characters and the site's
+  `MAX_SITE_CSS` (10,000); a longer one is refused whole with
+  `customStyleTooLong`'s sentence, which says how far over it is. See
   `src/system/custom-style.ts`.
+  A style reaches a part of a section by its **part name**, never by its
+  place in the markup: every meaningful part carries `data-part`
+  (`[data-part='title'] { letter-spacing: -0.02em }`). The same part has
+  the same name in every section (`title`, `detail`, `button`,
+  `button-icon`, `picture`, `link-row`, `row-icon-tile`, `arrow-circle`,
+  `tag`, `price` and the rest of `PARTS` in `src/system/parts.ts`), and
+  `BLOCK_PARTS` / `blockParts(id)` list what each section draws, for an
+  editor, an agent schema or docs. The names are a public API: renaming or
+  removing one needs a migration of saved custom styles and a CHANGELOG
+  note. Nothing in `tokens.css` reads them, so they change no look.
 - `font`: a CSS font-family list (the app loads the font). Every word on
   the page uses it, and headings too unless `headingFont` is set.
 - `headingFont`: the font for headings (`h1` to `h6`) and the creator's
@@ -311,6 +324,41 @@ page's own background (`SiteTheme.background`) takes the same list.
   one that says something belongs in a picture block, with `alt` text.
 - **Nothing moves** for visitors who ask their device for less motion.
 
+#### A card style's own details
+
+`surface` (the card style) also takes, each only when set: `exact: true`
+(with a colour of its own) to draw `color` and `color2` exactly as given,
+not moved for the words; `line` and `lineWidth` (1 to 3 px) for a thin
+highlight along the top edge; `shadowColor` with `shadowOpacity` (%),
+`shadowBlur`, `shadowX` and `shadowY` (px) for its own shadow in place of
+`shadow`'s sizes; `radius` and `padding` in px (0 to 48), drawn in rem as
+the section's `--block-radius` and `--block-pad`, so what's inside follows.
+Collection items take the same.
+
+```tsx
+<LinkCard
+  href="/presets"
+  title="Lightroom presets"
+  surface={{
+    fill: 'gradient',
+    color: '#ED793E',
+    color2: '#DD6631',
+    exact: true,
+    line: '#F29F74',
+    shadowColor: '#AA4619',
+    shadowOpacity: 18,
+    shadowBlur: 18,
+    shadowY: 8,
+    radius: 22,
+    padding: 14,
+  }}
+/>
+```
+
+`surfaceIssue(surface)` checks exact colours against the words at both
+ends of a gradient (4.5:1), for the editor to show; the page draws the
+colours as picked. A card style saved before draws exactly as it did.
+
 #### Buttons inside a card
 
 Link, featured, picture, video (uploaded or YouTube) and text cards take
@@ -335,6 +383,34 @@ words or no link isn't drawn, and a card with none draws as before.
 
 The setting is one shared list, `CARD_ACTIONS_SETTINGS`, so every card
 offers it the same way, and `<CardActions>` draws it in a card of your own.
+
+#### A section's own button style
+
+Sections with buttons (link, featured, action, picture, video and text
+cards, Collection, Booking card and Form) take `buttonStyle`, one shared
+group (`BUTTON_STYLE_FIELDS` in `src/system/button-style.ts`) for every
+button in the section: `fill` and `ink` (a filled button's colour and words,
+used exactly, with no tint, also on a card that turns its buttons inside
+out; an outline button takes `fill` as its line), `height` (44 to 72 px; at
+least 48 px on touch screens), `radius` (0 to 32 px), `family` (`heading`,
+`text` or a page font), `weight`, `size` (12 to 22 px) and `arrow`
+(`arrow`, `thin`, `chevron` or `none`, for buttons that end in one; it
+turns in right-to-left text).
+
+```tsx
+<LinkCard
+  href="/presets"
+  title="Lightroom presets"
+  actions={[{ label: 'Get the presets', href: '/buy', arrow: true }]}
+  buttonStyle={{ fill: '#FFF8F1', ink: '#9A3D1A', radius: 12, weight: '800' }}
+/>
+```
+
+Block draws it: each field set becomes a CSS variable and a word in
+`data-button-style`, and `tokens.css` changes only what those words name.
+Left unset, nothing is written and buttons draw as before.
+`buttonStyleIssue(style, { fill, ink })` checks the words against the fill
+at 4.5:1, for the editor to show beside the setting.
 
 #### Media beside a card's words
 
@@ -393,6 +469,32 @@ The setting is one shared group, `CARD_PRICE_SETTING`, and `<CardPriceView>`
 draws it in a card of your own (`cleanCardPrice` first, so a card with no
 price keeps its HTML). It's spans only, so it can sit inside a link. A card
 that sells a product shows the product's price instead.
+
+#### Title and detail text styles
+
+Action, featured link and link cards take `titleStyle` and `detailStyle`,
+and a Collection gives the same two to each of its items. Each is one
+shared group, `TEXT_STYLE_FIELDS` in `src/system/text-style.ts`: `family`
+(`heading`, `text` or one of the page fonts), `size` in px (10 to 48),
+`weight` (`400` to `900`), `spacing` in px (-3 to 6), `color` and
+`opacity` in % (40 to 100). Left unset, a card draws exactly as before:
+no inline style is written at all.
+
+```tsx
+<ActionCard
+  title="Book a 1:1 call"
+  buttonLabel="Pick a time"
+  href="/book"
+  titleStyle={{ family: 'heading', size: 21, weight: '800', color: '#fff' }}
+  detailStyle={{ size: 14, color: '#fff', opacity: 85 }}
+/>
+```
+
+`textStyleCss(style)` turns a saved style into inline CSS (`cleanTextStyle`
+first, so bad values are dropped). `textStyleIssue(style, { fill, ink })`
+checks the colour against the card: under 4.5:1 is a problem, and large
+text (24px, or about 19px at 700 and up) that reaches 3:1 only warns. The editor
+shows it beside the setting; nothing on the page refuses it.
 
 #### Sheets and pop-ups
 
@@ -525,7 +627,9 @@ already says so beside the link. `SiteLink` draws it, so every section
 that takes the setting shows it; `paidLinkLabel(sponsored)` says which. A link list,
 link card or featured link takes `marker` for its far end: a round arrow,
 ↗ for another site (read out as "(another site)"), `auto` for one or the
-other by the address, or `none`. Icon tiles take their own colour
+other by the address, or `none`. A link card with only words is as tall
+as they are (a tap target at least); one with a picture or icon is 56 px.
+Icon tiles take their own colour
 (`iconColor` on a link list and its links, `color` in a card's icon media),
 and the profile's tick takes `verifiedColor`; the icon and tick stay
 readable on it. Words a block
