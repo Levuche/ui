@@ -4,6 +4,17 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## Unreleased
+
+- A section's own space above and below it (#309): every section's look
+  takes `space` (`{ top, bottom }`, 0 to 96 px, drawn in rem) in place of
+  the page's gap on that side, in a one-column page. Left out, the page's
+  gap applies as before and nothing new is written
+  (`e2e/section-space.spec.ts`). A page of tiles keeps its gap. New
+  exports `cleanSpace`, `spaceProps`, `MAX_SECTION_SPACE`, `BlockSpace`.
+  An app must change: nothing; the editor and `get_section_schema` get the
+  "Space around" group from `LOOK_SETTINGS`.
+
 ## 0.20.1 (2026-12-08)
 
 Fixes only: tiles that fill their tile and narrow cards. Nothing for an

@@ -64,6 +64,12 @@ export {
   type SiteWidthPreset,
 } from './system/sizing';
 export {
+  cleanSpace,
+  MAX_SECTION_SPACE,
+  spaceProps,
+  type BlockSpace,
+} from './system/space';
+export {
   CUSTOM_STYLE_ATTRIBUTES,
   EDIT_UI_EXCLUDED,
   MAX_SECTION_CSS,
