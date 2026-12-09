@@ -4,6 +4,18 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## Unreleased
+
+- A link row's style (#313): link lists and link cards take `rowStyle`
+  (row fill, line, corners, height, padding; icon tile size; icon colour
+  and size; the round arrow's size, fill and line). An icon colour is kept
+  at 3:1 on the list's icon tile. New exports `cleanRowStyle`,
+  `rowStyleProps`, `rowStyleIssue`, `ROW_STYLE_FIELDS`, `ROW_STYLE_LIMITS`,
+  `RowStyle` and `readableOn`. Rows' icon tiles now carry `data-row-tile`;
+  nothing else changes for a section without a row style (`e2e/row-style.spec.ts`). An app must
+  change: nothing; the editor gets the "Row style" group from the registry.
+  It can show `rowStyleIssue` beside it.
+
 ## 0.20.1 (2026-12-08)
 
 Fixes only: tiles that fill their tile and narrow cards. Nothing for an

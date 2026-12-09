@@ -471,6 +471,7 @@ export function LinkTile({
       ) : mark ? (
         <span
           aria-hidden
+          data-row-tile=""
           className="bg-site-surface-2 rounded-block-inner flex size-10 flex-none items-center justify-center"
           {...(iconTile ? { 'data-icon-tile': '', style: iconTile } : {})}
         >

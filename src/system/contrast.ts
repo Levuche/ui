@@ -252,6 +252,26 @@ export function contrastRatio(foreground: string, background: string) {
 }
 
 /**
+ * `color` as #rrggbb, moved in lightness (same hue) only as far as it must
+ * to reach `needed` against `against`: an icon in its own colour on its
+ * tile, say. Null when either isn't a plain colour.
+ */
+export function readableOn(
+  color: string,
+  against: string,
+  needed: number
+): string | null {
+  const fg = isSafeColor(color) ? parseColor(color) : null;
+  const bg = isSafeColor(against) ? parseColor(against) : null;
+  if (!fg || !bg) return null;
+  const back = over(bg, WHITE);
+  const front = over(fg, back);
+  return contrast(front, back) >= needed
+    ? toHex(front)
+    : nearestPassing(front, back, needed);
+}
+
+/**
  * A plain colour as #rrggbb, for a player that takes its colour as hex, or
  * null when it isn't one. A see-through colour is read as if over white.
  */

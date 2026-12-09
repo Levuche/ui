@@ -73,6 +73,7 @@ import {
   type LinkSetting,
   type SettingField,
   LINK_MARKER_SETTING,
+  ROW_STYLE_SETTING,
   ICON_COLOUR_SETTING,
 } from './settings';
 import {
@@ -653,6 +654,7 @@ export const BLOCKS = [
         ...ICON_COLOUR_SETTING,
         help: 'The small tile behind each row’s icon or emoji, as a brand colour. The icon stays readable on it.',
       },
+      ROW_STYLE_SETTING,
       {
         name: 'columns',
         label: 'Links to a row',
@@ -897,6 +899,7 @@ export const BLOCKS = [
         ...LINK_MARKER_SETTING,
         help: 'Over the round arrow setting: ↗ for another site, or nothing. ↗ is read out as "another site".',
       },
+      ROW_STYLE_SETTING,
       CARD_MEDIA_SETTING,
       CARD_PRICE_SETTING,
       ...LINK_BEHAVIOR_SETTINGS,

@@ -228,6 +228,18 @@ ui writes, or scope it inside `[data-site]`. `[data-place]` placed the
 app's Arrange tiles absolutely (#267); its rules now need
 `data-place-overlap` too, which `placementProps` always writes.
 
+Row style (#313, `src/system/row-style.ts`): a block setting
+`ROW_STYLE_SETTING` (`rowStyle`) on link-list and link-card, written like
+the button style: CSS variables plus words in `data-row-style`, applied by
+tokens.css to `[data-variant='row']:not(ul)` (the list's `<ul>` carries
+`data-variant` too), `[data-row-tile]` (the icon tile) and the round arrow, found by place
+(`> .rounded-full[aria-hidden]:last-child`), since link-marker.spec.ts
+keeps the arrow's HTML byte for byte. The icon colour goes on the tile's `svg`,
+since `iconTileStyle` writes the tile's own `color` inline; with the list's
+`iconColor`, `rowStyleProps` moves it to 3:1 with `readableOn`
+(contrast.ts). Borders under 2 px draw on whole device pixels in Chrome,
+so tests accept 1px for 1.5 (`e2e/row-style.spec.ts`).
+
 A Link card is a named container (`@container/link-card`): under 20rem a
 wide preview picture or its own media takes a line above the words
 (`NARROW_WRAP`, `NARROW_ABOVE` in link-tile.tsx), so the words never get a

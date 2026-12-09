@@ -13,6 +13,7 @@ import { cardActions, type CardAction } from '../system/card-actions';
 import { cleanCardMedia, type CardMedia } from '../system/card-media';
 import { cleanCardPrice, type CardPrice } from '../system/card-price';
 import { cn } from '../system/cn';
+import { rowStyleProps, type RowStyle } from '../system/row-style';
 import { linkMarker, type LinkMarker } from '../system/link-marker';
 import { editable, editPath, editPaths } from '../system/edit';
 import type { LinkBehavior } from '../system/href';
@@ -76,6 +77,7 @@ export function LinkList({
   look,
   marker,
   iconColor,
+  rowStyle,
   ...root
 }: BlockRootProps & {
   links: LinkItem[];
@@ -95,9 +97,17 @@ export function LinkList({
   marker?: LinkMarker;
   /** The colour of every row's icon tile, as "#ffd9c2" (see iconTileStyle). */
   iconColor?: string;
+  /**
+   * The rows' own fill, line, corners and height, icon and arrow (see
+   * row-style.ts).
+   */
+  rowStyle?: RowStyle;
 }) {
   const own = usePageWords('props');
   const label = labelProp === undefined ? own.links : labelProp;
+  const { style: rowVars, ...rowMarks } = rowStyleProps(rowStyle, {
+    tile: iconColor,
+  });
   return (
     <Block
       as="nav"
@@ -105,6 +115,10 @@ export function LinkList({
       aria-label={label}
       defaults={{ tone: 'plain' }}
       {...root}
+      {...rowMarks}
+      {...(rowMarks['data-row-style']
+        ? { style: { ...rowVars, ...root.style } }
+        : {})}
     >
       <ul
         data-variant={variant}
