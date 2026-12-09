@@ -640,7 +640,13 @@ link card or featured link takes `marker` for its far end: a round arrow,
 ↗ for another site (read out as "(another site)"), `auto` for one or the
 other by the address, or `none`. A link card with only words is as tall
 as they are (a tap target at least); one with a picture or icon is 56 px.
-Icon tiles take their own colour
+A link list and a link card take
+`rowStyle` for their rows (`ROW_STYLE_FIELDS`): `fill`, `line` and
+`lineWidth`, `radius`, `height` (44 to 96 px, 48 or more on touch),
+`padding`, `tileSize`, `icon` and `iconSize`, and the round arrow's
+`arrowSize`, `arrowFill`, `arrowLine` and `arrowLineWidth`. An icon colour
+under 3:1 on the list's `iconColor` tile is drawn a shade deeper or lighter;
+`rowStyleIssue` says so for the editor. Icon tiles take their own colour
 (`iconColor` on a link list and its links, `color` in a card's icon media),
 and the profile's tick takes `verifiedColor`; the icon and tick stay
 readable on it. Words a block

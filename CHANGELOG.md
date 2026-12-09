@@ -6,6 +6,15 @@ change when it moves to that version.
 
 ## Unreleased
 
+- A link row's style (#313): link lists and link cards take `rowStyle`
+  (row fill, line, corners, height, padding; icon tile size; icon colour
+  and size; the round arrow's size, fill and line). An icon colour is kept
+  at 3:1 on the list's icon tile. New exports `cleanRowStyle`,
+  `rowStyleProps`, `rowStyleIssue`, `ROW_STYLE_FIELDS`, `ROW_STYLE_LIMITS`,
+  `RowStyle` and `readableOn`. Rows' icon tiles now carry `data-row-tile`;
+  nothing else changes for a section without a row style (`e2e/row-style.spec.ts`). An app must
+  change: nothing; the editor gets the "Row style" group from the registry.
+  It can show `rowStyleIssue` beside it.
 - Card media's own details (#311): `media` takes `width` (an exact size,
   24 to 160 px, in rem), a `line` colour and `lineWidth`, `radius` and, for
   a stack or fan, `spread` (`CARD_MEDIA_LIMITS`, `mediaPictureStyle`).

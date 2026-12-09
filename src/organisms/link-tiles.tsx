@@ -29,6 +29,7 @@ import { cssImageUrl, type ImageSrc } from '../system/image';
 import { WORDS_EN } from '../system/words/en';
 import { usePageWords } from '../system/page-words';
 import { filled } from '../system/filled';
+import { rowStyleProps, type RowStyle } from '../system/row-style';
 import { surfaceProps } from '../system/surface';
 
 /*
@@ -75,6 +76,7 @@ export function LinkCard({
   sponsored,
   nofollow,
   opens,
+  rowStyle,
   ...root
 }: BlockRootProps &
   LinkBehavior & {
@@ -116,7 +118,10 @@ export function LinkCard({
      * saving worked out (see card-price.ts).
      */
     price?: CardPrice;
+    /** The row's own fill, line, corners, height, icon and arrow (see row-style.ts). */
+    rowStyle?: RowStyle;
   }) {
+  const { style: rowVars, ...rowMarks } = rowStyleProps(rowStyle);
   // With buttons, the tile's box holds the link and the buttons beside it
   // (a link can't hold links), and the link inside it is drawn plain.
   const withActions = cardActions(actions).length > 0;
@@ -171,6 +176,10 @@ export function LinkCard({
       defaults={{ tone: 'plain' }}
       presenceOnPicture={shownMedia !== null}
       {...root}
+      {...rowMarks}
+      {...(rowMarks['data-row-style']
+        ? { style: { ...rowVars, ...root.style } }
+        : {})}
       // A narrow card puts its picture above its words (link-tile.tsx).
       className={cn('@container/link-card', root.className)}
     >

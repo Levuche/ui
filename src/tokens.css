@@ -2315,6 +2315,75 @@ html:has(dialog[data-overlay-kind]:popover-open) {
   scroll-marker-group: none;
 }
 /*
+ * A link row's style (ui#313, row-style.ts): the section writes a word in
+ * data-row-style for each field set, and its value as a variable. Each rule
+ * applies one word to the section's rows, their icon tile and their round
+ * arrow, so a section without the attribute draws as before. The arrow is
+ * found by its place (the row's last part, round and hidden from screen
+ * readers), so rows keep their HTML byte for byte (link-marker.spec.ts). Unlayered, so
+ * it wins over the tile style's utilities.
+ */
+[data-row-style~='fill'] [data-variant='row']:not(ul) {
+  --site-text: var(--row-ink);
+  /* Full strength: a quieter line can drop under 4.5:1 on a mid fill. */
+  --site-text-2: var(--row-ink);
+  --site-surface-2: color-mix(in oklab, var(--row-ink) 8%, var(--row-fill));
+  background-color: var(--row-fill);
+  color: var(--row-ink);
+}
+[data-row-style~='line'] [data-variant='row']:not(ul) {
+  border: var(--row-line-width) solid var(--row-line, var(--site-border));
+}
+[data-row-style~='radius'] [data-variant='row']:not(ul) {
+  border-radius: var(--row-radius);
+}
+[data-row-style~='height'] [data-variant='row']:not(ul) {
+  min-height: var(--row-height);
+}
+[data-row-style~='padding'] [data-variant='row']:not(ul) {
+  padding: var(--row-padding);
+}
+@media (pointer: coarse) {
+  [data-row-style~='height'] [data-variant='row']:not(ul) {
+    min-height: max(var(--row-height), 3rem);
+  }
+}
+[data-row-style~='tile'] [data-variant='row']:not(ul) [data-row-tile] {
+  width: var(--row-tile);
+  height: var(--row-tile);
+}
+[data-row-style~='icon'] [data-variant='row']:not(ul) [data-row-tile] svg {
+  color: var(--row-icon);
+}
+[data-row-style~='icon-size'] [data-variant='row']:not(ul) [data-row-tile] svg {
+  width: var(--row-icon-size);
+  height: var(--row-icon-size);
+}
+[data-row-style~='icon-size']
+  [data-variant='row']:not(ul)
+  [data-row-tile]
+  > span {
+  font-size: var(--row-icon-size);
+}
+[data-row-style~='arrow']
+  [data-variant='row']:not(ul)
+  > .rounded-full[aria-hidden]:last-child {
+  width: var(--row-arrow);
+  height: var(--row-arrow);
+}
+[data-row-style~='arrow-fill']
+  [data-variant='row']:not(ul)
+  > .rounded-full[aria-hidden]:last-child {
+  background-color: var(--row-arrow-fill);
+}
+[data-row-style~='arrow-line']
+  [data-variant='row']:not(ul)
+  > .rounded-full[aria-hidden]:last-child {
+  border: var(--row-arrow-line-width) solid
+    var(--row-arrow-line, var(--site-border));
+}
+
+/*
  * A section's button style (ui#307, button-style.ts): Block writes a CSS
  * variable for each field set and its word in data-button-style, and only
  * those words change the section's buttons, so an empty style changes

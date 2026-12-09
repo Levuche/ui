@@ -58,6 +58,7 @@ import {
   MIN_PAGE_WIDTH,
 } from './sizing';
 import { MAX_SECTION_SPACE } from './space';
+import { ROW_STYLE_FIELDS } from './row-style';
 import { STATE_NAME_MAX, STATE_SHOWS } from './page-state';
 import { TEXT_STYLE_FIELDS } from './text-style';
 import {
@@ -2356,6 +2357,21 @@ export const CARD_MEDIA_SETTING = {
       when: { field: 'type', is: ['stack', 'covers'] },
     },
   ],
+} as const satisfies SettingField;
+
+/**
+ * A link row's own style (ui#313, see row-style.ts): the rows' fill, line,
+ * corners and height, the icon tile's size, the icon, and the round arrow.
+ * On a link list and a link card.
+ */
+export const ROW_STYLE_SETTING = {
+  name: 'rowStyle',
+  label: 'Row style',
+  type: 'group',
+  help: 'The rows’ own colours, line, corners and height, and their icon and arrow. Left empty, the list’s usual look.',
+  icon: 'layout',
+  panel: 'style',
+  fields: ROW_STYLE_FIELDS,
 } as const satisfies SettingField;
 
 /**
