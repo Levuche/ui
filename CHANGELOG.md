@@ -6,6 +6,17 @@ change when it moves to that version.
 
 ## Unreleased
 
+- The card style's own details (#308): `surface` takes `exact` (draw the
+  colour and gradient end exactly, not moved for the words), a top `line`
+  with `lineWidth` (1 to 3 px), its own shadow (`shadowColor`,
+  `shadowOpacity`, `shadowBlur`, `shadowX`, `shadowY`, in place of
+  `shadow`'s sizes), and `radius` and `padding` in px (drawn in rem as
+  `--block-radius` and `--block-pad`). Collection items take them too.
+  `surfaceIssue` checks exact colours against the words at both gradient
+  ends. A card style saved before draws exactly as it did
+  (`e2e/card-style-exact.spec.ts`). An app must change: nothing; the
+  editor and `get_section_schema` get the new fields from
+  `SURFACE_SETTING`. It can show `surfaceIssue` beside the card style.
 - A section's own button style (#307): link, featured, action, picture,
   video and text cards, Collection, Booking card and Form take
   `buttonStyle`: fill and words colours used exactly, height (44 to 72 px,

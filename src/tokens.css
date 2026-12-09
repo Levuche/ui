@@ -702,6 +702,42 @@
     0 22px 44px -12px color-mix(in oklab, var(--surface-color) 55%, transparent);
 }
 /*
+ * A card's own top line and shadow (ui#308). The line is a background layer
+ * one to three px tall along the top, over the fill (and its gradient);
+ * a card with its own background layers keeps those and has no line. The
+ * own shadow takes the place of the sizes above and the section's shadow.
+ * Corners and padding need no rule: surface.ts sets --block-radius and
+ * --block-pad on the card itself.
+ */
+:is([data-block], [data-item-card])[data-surface][data-surface-line]:not(
+    [data-background]
+  ) {
+  background-image: linear-gradient(var(--surface-line), var(--surface-line));
+  background-size: 100% var(--surface-line-width, 1px);
+  background-position: top;
+  background-repeat: no-repeat;
+}
+:is(
+    [data-block],
+    [data-item-card]
+  )[data-surface='gradient'][data-surface-line]:not([data-background]) {
+  background-image:
+    linear-gradient(var(--surface-line), var(--surface-line)),
+    linear-gradient(
+      var(--surface-angle, 135deg),
+      var(--surface-color),
+      var(--surface-color-2, var(--surface-color))
+    );
+  background-size:
+    100% var(--surface-line-width, 1px),
+    100% 100%;
+  background-position: top, center;
+  background-repeat: no-repeat;
+}
+:is([data-block], [data-item-card])[data-surface][data-surface-own-shadow] {
+  box-shadow: var(--surface-own-shadow);
+}
+/*
  * Pinning something small to a corner or an edge of its nearest positioned
  * box (src/system/placement.ts): data-place is the anchor, written with
  * start and end so a right-to-left page mirrors it, and data-place-overlap
