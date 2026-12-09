@@ -343,6 +343,7 @@ export {
   rowStyleProps,
   type RowStyle,
 } from './system/row-style';
+export {
   cleanHeaderStyle,
   HEADER_STYLE_FIELDS,
   HEADER_STYLE_LIMITS,
