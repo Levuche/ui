@@ -94,6 +94,7 @@ export function WordRing({
           <path id={pathId} d={shape.path} fill="none" />
         </defs>
         <text
+          data-part="caption"
           {...editable(edit)}
           fill="currentColor"
           fontSize={shape.fontSize}

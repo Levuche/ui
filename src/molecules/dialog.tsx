@@ -41,7 +41,7 @@ export function SiteDialog({
       )}
     >
       <div className="flex flex-col gap-4">
-        <p id={titleId} className="m-0 text-lg font-bold">
+        <p id={titleId} data-part="title" className="m-0 text-lg font-bold">
           {title}
         </p>
         {children}

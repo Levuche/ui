@@ -326,6 +326,7 @@ export function LiveStatus({
                     />
                   ) : null}
                   <span
+                    data-part="status"
                     {...editable(
                       status.live ? 'labels.live' : 'labels.offline'
                     )}
@@ -459,9 +460,12 @@ export function EventList({
           className="inline-flex items-center gap-1.5 text-sm font-bold"
         >
           <CalendarIcon size={16} />
-          <span {...editable(editPath('data', n, 'date'))}>{event.date}</span>
+          <span data-part="meta" {...editable(editPath('data', n, 'date'))}>
+            {event.date}
+          </span>
         </time>
         <Item
+          data-part="title"
           {...editable(editPath('data', n, 'title'))}
           className="m-0 text-base font-semibold"
         >
@@ -472,13 +476,19 @@ export function EventList({
             <MapPinIcon size={14} />
             <span>
               {filled(event.venue) ? (
-                <span {...editable(editPath('data', n, 'venue'))}>
+                <span
+                  data-part="meta"
+                  {...editable(editPath('data', n, 'venue'))}
+                >
                   {event.venue}
                 </span>
               ) : null}
               {filled(event.venue) && event.city ? ', ' : null}
               {filled(event.city) ? (
-                <span {...editable(editPath('data', n, 'city'))}>
+                <span
+                  data-part="meta"
+                  {...editable(editPath('data', n, 'city'))}
+                >
                   {event.city}
                 </span>
               ) : null}
@@ -489,7 +499,9 @@ export function EventList({
       <div className="flex flex-wrap items-start gap-2">
         {event.soldOut ? (
           <Badge tone="outline" className="mt-2.5">
-            <span {...editable('labels.soldOut')}>{words.soldOut}</span>
+            <span data-part="meta" {...editable('labels.soldOut')}>
+              {words.soldOut}
+            </span>
           </Badge>
         ) : event.href ? (
           <SiteLinkButton
@@ -677,8 +689,15 @@ export function ReviewSummary({
               ))}
             </ul>
             <p className="text-site-text-2 m-0 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span {...editable('attribution')}>{attribution}</span>
-              <SiteLink href={summary.url} newTab action="reviews_all">
+              <span data-part="meta" {...editable('attribution')}>
+                {attribution}
+              </span>
+              <SiteLink
+                data-part="link"
+                href={summary.url}
+                newTab
+                action="reviews_all"
+              >
                 <span {...editable('labels.all')}>{words.all}</span>
               </SiteLink>
             </p>
@@ -729,12 +748,14 @@ export function NowPlaying({
       ) : null}
       <span className="flex min-w-0 flex-col">
         <span
+          data-part="label"
           {...editable(`labels.${kind}`)}
           className="text-site-text-2 text-xs font-semibold"
         >
           {words[kind]}
         </span>
         <span
+          data-part="title"
           {...editable('title')}
           className="text-site-text truncate font-semibold"
         >
@@ -742,6 +763,7 @@ export function NowPlaying({
         </span>
         {filled(by) ? (
           <span
+            data-part="meta"
             {...editable('by')}
             className="text-site-text-2 truncate text-sm"
           >
@@ -755,6 +777,7 @@ export function NowPlaying({
     <Block name="now-playing" {...root}>
       {href ? (
         <SiteLink
+          data-part="link"
           {...editable('href', 'link')}
           href={href}
           newTab

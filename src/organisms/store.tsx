@@ -114,6 +114,7 @@ export function CourseCard({
             <span className="inline-flex items-center gap-1.5">
               <VideoIcon size={16} />
               <span
+                data-part="meta"
                 {...editable(
                   lessons === 1 ? 'labels.oneLesson' : 'labels.lessons'
                 )}
@@ -130,7 +131,9 @@ export function CourseCard({
           {filled(duration) ? (
             <span className="inline-flex items-center gap-1.5">
               <ClockIcon size={16} />
-              <span {...editable('duration')}>{duration}</span>
+              <span data-part="meta" {...editable('duration')}>
+                {duration}
+              </span>
             </span>
           ) : null}
         </span>
@@ -222,6 +225,7 @@ export function TopPicks(
         {picks.map((pick, n) => (
           <SiteLink
             key={n}
+            data-part="link-row"
             {...editable(editPath('picks', n, 'href'), 'link')}
             href={pick.href}
             newTab={newTab}
@@ -242,6 +246,7 @@ export function TopPicks(
             ) : null}
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span
+                data-part="name"
                 {...editable(editPath('picks', n, 'name'))}
                 className="text-site-text font-semibold"
               >
@@ -249,6 +254,7 @@ export function TopPicks(
               </span>
               {pick.note ? (
                 <span
+                  data-part="detail"
                   {...editable(editPath('picks', n, 'note'))}
                   className="text-site-text-2 text-sm"
                 >
@@ -266,7 +272,11 @@ export function TopPicks(
                 />
               ) : null}
               {pick.affiliate ? (
-                <Badge {...editable('labels.affiliate')} tone="outline">
+                <Badge
+                  data-part="tag"
+                  {...editable('labels.affiliate')}
+                  tone="outline"
+                >
                   {words.affiliate}
                 </Badge>
               ) : null}
@@ -276,6 +286,7 @@ export function TopPicks(
       </ItemList>
       {anyAffiliate ? (
         <p
+          data-part="detail"
           {...editable('labels.disclosure')}
           className="text-site-text-2 m-0 text-xs"
         >
