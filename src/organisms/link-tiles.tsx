@@ -124,6 +124,7 @@ export function LinkCard({
   const shownPrice = cleanCardPrice(price);
   const tile = (
     <LinkTile
+      data-part="card"
       href={href}
       image={image}
       imageAlt={imageAlt}
@@ -155,7 +156,11 @@ export function LinkCard({
           }
         : {})}
     >
-      <span {...editable('title')} style={textStyleCss(titleStyle)}>
+      <span
+        data-part="title"
+        {...editable('title')}
+        style={textStyleCss(titleStyle)}
+      >
         <TitleWords text={title} highlight={highlight} />
       </span>
     </LinkTile>
@@ -266,7 +271,9 @@ export function LogoTile({
         opens={opens}
         edit={TILE_EDIT}
       >
-        <span {...editable('title')}>{title}</span>
+        <span data-part="title" {...editable('title')}>
+          {title}
+        </span>
       </LinkTile>
     </Block>
   );
@@ -323,7 +330,9 @@ export function LinkChip({
         opens={opens}
         edit={TILE_EDIT}
       >
-        <span {...editable('title')}>{title}</span>
+        <span data-part="title" {...editable('title')}>
+          {title}
+        </span>
       </LinkTile>
     </Block>
   );
@@ -438,6 +447,7 @@ export function AppBadges({
                 action="app_store_click"
                 data-store={store}
                 data-lift=""
+                data-part="button"
                 {...editable(editPath('apps', i, 'href'), 'link')}
                 {...link}
                 className={cn(

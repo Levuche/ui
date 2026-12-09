@@ -156,8 +156,21 @@ Every block reads only `--site-*` CSS variables. `<CreatorTheme>` sets them:
   `<CreatorTheme sectionCss={blocks.map((b) => b.props.customCss)}>` draws
   those rules too. Never scripts or files: `url()`, `@import`, `@font-face`,
   `position: fixed` and more are refused (`customStyleIssues` says what and
-  where), and the editor's frame is always left out. See
+  where), and the editor's frame is always left out. A section's style
+  holds up to `MAX_SECTION_CSS` (6,000) characters and the site's
+  `MAX_SITE_CSS` (10,000); a longer one is refused whole with
+  `customStyleTooLong`'s sentence, which says how far over it is. See
   `src/system/custom-style.ts`.
+  A style reaches a part of a section by its **part name**, never by its
+  place in the markup: every meaningful part carries `data-part`
+  (`[data-part='title'] { letter-spacing: -0.02em }`). The same part has
+  the same name in every section (`title`, `detail`, `button`,
+  `button-icon`, `picture`, `link-row`, `row-icon-tile`, `arrow-circle`,
+  `tag`, `price` and the rest of `PARTS` in `src/system/parts.ts`), and
+  `BLOCK_PARTS` / `blockParts(id)` list what each section draws, for an
+  editor, an agent schema or docs. The names are a public API: renaming or
+  removing one needs a migration of saved custom styles and a CHANGELOG
+  note. Nothing in `tokens.css` reads them, so they change no look.
 - `font`: a CSS font-family list (the app loads the font). Every word on
   the page uses it, and headings too unless `headingFont` is set.
 - `headingFont`: the font for headings (`h1` to `h6`) and the creator's

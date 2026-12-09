@@ -438,8 +438,11 @@ e2e/sizing.spec.ts and the gallery's "sizing" group.
 
 Custom style (C19, 6 Dec 2026, `src/system/custom-style.ts`): creator CSS
 for the site (`SiteTheme.customCss`, `MAX_SITE_CSS` 10,000) or one section
-(`BlockLook.customCss` in LOOK_KEYS, `MAX_SECTION_CSS` 2,000, the most a
-text field may hold, TEXT_LIMITS.long). Never echoed: its own tokenizer and
+(`BlockLook.customCss` in LOOK_KEYS, `MAX_SECTION_CSS` 6,000 since
+app#728; it was 2,000 and a fully styled card nearly filled it). Over the
+cap, the issue is `customStyleTooLong(length, scope)`: how many over, and
+for a section that shared rules fit in the page's style; the app's editor,
+server and agents show that same sentence. Never echoed: its own tokenizer and
 parser read it, and only what passes is written out again. Allowlists, not
 blocklists: at-rules media, supports, container, keyframes; value functions
 `VALUE_FUNCTIONS` (no url, image-set, attr, paint, element, expression);
@@ -470,6 +473,27 @@ font-src) already allows it and blocks any fetch. Text kinds `sectionCss` /
 `siteCss` make `textProblem` say `not-safe-css`. Story
 `System/Custom style`, tests e2e/custom-style.spec.ts and the gallery's
 "custom-style" group.
+
+Part names (ui#305, 9 Dec 2026, `src/system/parts.ts`,
+`src/system/block-parts.ts`): every meaningful part carries `data-part`
+from `PARTS`, the same name in every section, so creators' custom CSS
+reaches `[data-part='title']`. They're a **public API**: never rename or
+remove one without a migration of saved custom styles and a CHANGELOG
+note; adding one is fine (add it to the list in `e2e/parts.spec.ts`).
+Atoms name themselves (`Thumb`/`Avatar` picture, buttons `button` and
+their arrow `button-icon`, `BadgeLabel` tag, `StatusMark` status, inputs
+`input`, `Field` field/label/detail/message, `Price` price, `RichText`
+text or its `part` prop); `LinkTile` is `link-row` unless the caller
+passes `data-part` (a Link card passes `card`). Words inside a button or
+a `link` get no name of their own: the button is the part. A box
+(`BOX_PARTS`: card, link-row, item, sheet, field, media) holds named
+parts; a leaf may only hold the pairs in `NESTED_PARTS`.
+`e2e/parts.spec.ts` renders every section with all settings filled and
+fails when an in-place-edited word or picture has no name, when a leaf
+holds a leaf, or when `BLOCK_PARTS` and the markup differ: after adding a
+part, update `BLOCK_PARTS` (its order is `PARTS`'). `tokens.css` must
+never read `data-part`: the names change no look. Story
+`System/Custom style/Part names`.
 
 Card surface (`BlockLook.surface`, `src/system/surface.ts`, C1 of the Gui
 Paulino clone test, 5 Dec 2026): one shared group on every block, not a

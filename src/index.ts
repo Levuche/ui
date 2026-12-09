@@ -72,6 +72,7 @@ export {
   customStyleIssues,
   customStyleKey,
   customStyleSheet,
+  customStyleTooLong,
   scopedCustomStyle,
   type CustomStyleIssue,
   type CustomStyleScope,
@@ -521,6 +522,18 @@ export {
   type EditPaths,
   type EditTarget,
 } from './system/edit';
+export {
+  BOX_PARTS,
+  isPartName,
+  NESTED_PARTS,
+  part,
+  PART_ATTR,
+  PART_NAMES,
+  PARTS,
+  type PartMark,
+  type PartName,
+} from './system/parts';
+export { BLOCK_PARTS, blockParts, LOOK_PARTS } from './system/block-parts';
 export { EditMode, type EditChange, type EditPick } from './system/edit-mode';
 export {
   BlockFrame,

@@ -104,12 +104,13 @@ function ItemCard({
         action="view_item"
         className="text-site-text font-semibold underline-offset-2 hover:underline"
       >
-        <span {...editable(`${path}.title`)} style={titleCss}>
+        <span data-part="title" {...editable(`${path}.title`)} style={titleCss}>
           {item.title}
         </span>
       </SiteLink>
     ) : (
       <Tag
+        data-part="title"
         {...editable(`${path}.title`)}
         className="font-semibold"
         style={titleCss}
@@ -122,6 +123,7 @@ function ItemCard({
       {title}
       {filled(item.detail) ? (
         <Tag
+          data-part="detail"
           {...editable(`${path}.detail`, 'longText')}
           className="text-site-text-2 text-sm whitespace-pre-line"
           style={detailCss}
@@ -173,6 +175,7 @@ function ItemCard({
   );
   const card = {
     'data-item-card': '',
+    'data-part': 'card' as const,
     ...surface,
     style,
   };
@@ -249,11 +252,12 @@ function EndRow({
   };
   const words = (
     <>
-      <Tag {...editable('end.title')} className="font-bold">
+      <Tag data-part="title" {...editable('end.title')} className="font-bold">
         {end.title}
       </Tag>
       {filled(end.detail) ? (
         <Tag
+          data-part="detail"
           {...editable('end.detail', 'longText')}
           className="text-site-text-2 text-sm whitespace-pre-line"
         >
@@ -421,6 +425,7 @@ export function Collection({
     >
       {filled(title) ? (
         <Heading
+          data-part="title"
           {...editable('title')}
           className="text-block-title m-0 font-bold"
         >
@@ -429,6 +434,7 @@ export function Collection({
       ) : null}
       {filled(detail) ? (
         <p
+          data-part="detail"
           {...editable('detail', 'longText')}
           className="text-site-text-2 m-0 whitespace-pre-line"
         >

@@ -11,6 +11,7 @@ import { SiteLink } from '../atoms/link';
 import { Thumb } from '../atoms/thumb';
 import { cn } from '../system/cn';
 import { editable, type EditPaths } from '../system/edit';
+import type { PartName } from '../system/parts';
 import type { LinkBehavior } from '../system/href';
 import { cssImageUrl, type ImageSrc } from '../system/image';
 import { isSafeColor } from '../system/theme';
@@ -141,6 +142,7 @@ export function ArrowBadge() {
     <span
       aria-hidden
       data-arrow-badge=""
+      data-part="arrow-circle"
       className="bg-site-surface text-site-text border-site-border absolute end-2 top-2 z-10 flex size-7 items-center justify-center rounded-full border"
     >
       <ArrowRightIcon
@@ -261,6 +263,7 @@ export function LinkTile({
   const mark = pickMark(shows, image, picture, safePicture(favicon), icon);
   const tinted = shape === 'chip' || (shape === 'icon' && Boolean(tint));
   const link = {
+    'data-part': 'link-row' as PartName,
     ...props,
     ...editable(edit.href, 'link'),
     href,
@@ -299,7 +302,10 @@ export function LinkTile({
           {top ? <span className="mb-1.5 flex">{beside}</span> : null}
           {children}
           {filled(detail) ? (
-            <span className="text-site-text-2 text-sm font-normal">
+            <span
+              data-part="detail"
+              className="text-site-text-2 text-sm font-normal"
+            >
               {detail}
             </span>
           ) : null}
@@ -350,7 +356,11 @@ export function LinkTile({
             className="size-6 rounded-none"
           />
         ) : mark ? (
-          <span aria-hidden className="flex size-6 items-center justify-center">
+          <span
+            aria-hidden
+            data-part="icon"
+            className="flex size-6 items-center justify-center"
+          >
             {icon}
           </span>
         ) : null}
@@ -416,6 +426,7 @@ export function LinkTile({
         ) : mark ? (
           <span
             aria-hidden
+            data-part="icon"
             className="flex items-center justify-center [&_svg]:size-12"
           >
             {icon}
@@ -471,6 +482,7 @@ export function LinkTile({
       ) : mark ? (
         <span
           aria-hidden
+          data-part="row-icon-tile"
           className="bg-site-surface-2 rounded-block-inner flex size-10 flex-none items-center justify-center"
           {...(iconTile ? { 'data-icon-tile': '', style: iconTile } : {})}
         >
@@ -496,7 +508,12 @@ export function LinkTile({
       >
         {children}
         {filled(detail) ? (
-          <span className="text-site-text-2 text-sm font-normal">{detail}</span>
+          <span
+            data-part="detail"
+            className="text-site-text-2 text-sm font-normal"
+          >
+            {detail}
+          </span>
         ) : null}
         {below}
       </span>

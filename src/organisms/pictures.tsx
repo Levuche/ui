@@ -119,6 +119,7 @@ export function SiteImage({
             fill ? 'flex min-h-0 flex-auto flex-col' : 'block',
             over && UNDER_CAPTION
           )}
+          data-part="link"
           {...editable('href', 'link')}
         >
           {picture}
@@ -203,6 +204,7 @@ export function LogoStrip({
     // Logos are at most 160 px wide (max-w-40).
     const image = source ? (
       <img
+        data-part="picture"
         {...editable(editPath(path, 'src'), 'picture')}
         {...imageAttrs(source, '160px')}
         alt={hidden ? '' : logo.alt}
@@ -215,6 +217,7 @@ export function LogoStrip({
       />
     ) : (
       <span
+        data-part="caption"
         {...editable(editPath(path, 'alt'))}
         className="text-site-text-2 font-bold"
       >
@@ -239,6 +242,7 @@ export function LogoStrip({
             opens={logo.opens}
             action="logo_click"
             className="flex items-center"
+            data-part="link"
             {...editable(editPath(path, 'href'), 'link')}
           >
             {image}
@@ -260,6 +264,7 @@ export function LogoStrip({
     >
       {filled(title) ? (
         <Heading
+          data-part="title"
           {...editable('title')}
           className="text-site-text-2 m-0 text-xs font-bold"
         >
