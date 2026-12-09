@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { buttonStyleProps, type ButtonStyle } from './button-style';
 import {
   backgroundProps,
   type BackgroundPattern,
@@ -11,6 +12,7 @@ import { cn } from './cn';
 import { customStyleAttributes } from './custom-style';
 import { overlayName } from './overlay';
 import { showWhenMark, type BlockShowWhen } from './page-state';
+import { spaceProps, type BlockSpace } from './space';
 import { surfaceProps, type BlockSurface, type SurfaceFill } from './surface';
 import {
   SITE_HOVERS,
@@ -170,6 +172,11 @@ export type BlockLook = {
    * the blocks leaves it out; the block itself only writes `data-show-when`.
    */
   showWhen?: BlockShowWhen;
+  /**
+   * This section's own space above and below it, in px (0 to 96), in place
+   * of the page's gap on that side (see space.ts). One-column pages only.
+   */
+  space?: BlockSpace;
   /** Hide the block on these screens. Grid pages place blocks per screen instead. */
   hideOn?: BlockScreen[];
   /**
@@ -184,6 +191,12 @@ export type BlockLook = {
    * (CreatorTheme sectionCss); the block only writes data-section-style.
    */
   customCss?: string;
+  /**
+   * The section's buttons: exact fill and words colours, height, corners,
+   * font, weight, text size and arrow (ui#307, see button-style.ts). Drawn
+   * as CSS variables and data-button-style; nothing when empty.
+   */
+  buttonStyle?: ButtonStyle;
 };
 
 const LOOK_KEYS = [
@@ -206,7 +219,9 @@ const LOOK_KEYS = [
   'showWhen',
   'hideOn',
   'hover',
+  'space',
   'customCss',
+  'buttonStyle',
 ] as const satisfies readonly (keyof BlockLook)[];
 
 /**
@@ -294,6 +309,11 @@ export type LookProps = {
   'data-overlay'?: string;
   /** When the block shows, as "after answered" (see page-state.ts). */
   'data-show-when'?: string;
+  /** The button style's fields set, as words (see button-style.ts). */
+  'data-button-style'?: string;
+  /** Set when the block has its own space above or below (see space.ts). */
+  'data-space-top'?: '';
+  'data-space-bottom'?: '';
   /** The key of the block's own custom style (see custom-style.ts). */
   'data-section-style'?: string;
 };
@@ -336,6 +356,12 @@ export function lookProps(
   const { style: surfaceStyle, ...surface } = surfaceProps(
     look.surface ?? defaults.surface
   );
+  const { style: spaceStyle, ...space } = spaceProps(
+    look.space ?? defaults.space
+  );
+  const { style: buttonStyle, ...buttons } = buttonStyleProps(
+    look.buttonStyle ?? defaults.buttonStyle
+  );
   // A shadow in the card's colour takes the place of the block's own.
   const ownShadow = surface['data-surface']
     ? (oneOf(BLOCK_SHADOWS, (look.surface ?? defaults.surface)?.shadow) ??
@@ -365,6 +391,8 @@ export function lookProps(
       }),
       ...backgroundStyle,
       ...surfaceStyle,
+      ...buttonStyle,
+      ...spaceStyle,
     } as CSSProperties,
     'data-block': name,
     'data-tone': tone,
@@ -376,8 +404,10 @@ export function lookProps(
     ...surface,
     ...background,
     ...(hover ? { 'data-hover': hover } : {}),
+    ...space,
     ...(overlay ? { 'data-overlay': overlay } : {}),
     ...(showWhen ? { 'data-show-when': showWhen } : {}),
     ...customStyleAttributes(look.customCss ?? defaults.customCss, 'section'),
+    ...buttons,
   };
 }

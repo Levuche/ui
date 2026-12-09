@@ -81,6 +81,50 @@
   margin-bottom: var(--site-section-gap);
 }
 /*
+ * A section's own space above and below it (ui#309, space.ts), in the
+ * one-column page. The page puts its gap between sections; a side that is
+ * set replaces that gap with its own space, by a margin of the difference
+ * (which can be less than nothing). --page-gap follows the page's gap
+ * class and the theme's sectionGap. The first section has no gap above it
+ * and the last none below, so their outer sides take the space as it is.
+ * Where the section above sets its bottom and this one its top, this one
+ * wins. A section in a page of tiles (SiteGrid) keeps the page's gap.
+ * Only sections with data-space-* change, so other pages draw the same.
+ */
+[data-site-page] {
+  --page-gap: 1.5rem;
+}
+[data-site-page].gap-4 {
+  --page-gap: 1rem;
+}
+[data-site-page].gap-8 {
+  --page-gap: 2rem;
+}
+[data-site][data-section-gap] [data-site-page] {
+  --page-gap: var(--site-section-gap);
+}
+[data-site-page] [data-space-top]:where(:not([data-block] [data-block])) {
+  margin-top: calc(var(--block-space-top) - var(--page-gap));
+}
+[data-site-page] [data-space-bottom]:where(:not([data-block] [data-block])) {
+  margin-bottom: calc(var(--block-space-bottom) - var(--page-gap));
+}
+[data-site-page] > [data-space-top]:first-child,
+[data-site-page] > :first-child > [data-space-top] {
+  margin-top: var(--block-space-top);
+}
+[data-site-page] > [data-space-bottom]:last-child,
+[data-site-page] > :last-child > [data-space-bottom] {
+  margin-bottom: var(--block-space-bottom);
+}
+[data-site-page]
+  > [data-space-bottom]:has(+ [data-space-top], + * > [data-space-top]),
+[data-site-page]
+  > :has(+ [data-space-top], + * > [data-space-top])
+  > [data-space-bottom] {
+  margin-bottom: 0;
+}
+/*
  * A page of tiles (SiteGrid with even rows): a tile is as tall as its rows,
  * often taller than what's in it. What's in it sits in the middle of the
  * tile, not at the top with an empty band under it (#273). A part that
@@ -702,6 +746,42 @@
     0 22px 44px -12px color-mix(in oklab, var(--surface-color) 55%, transparent);
 }
 /*
+ * A card's own top line and shadow (ui#308). The line is a background layer
+ * one to three px tall along the top, over the fill (and its gradient);
+ * a card with its own background layers keeps those and has no line. The
+ * own shadow takes the place of the sizes above and the section's shadow.
+ * Corners and padding need no rule: surface.ts sets --block-radius and
+ * --block-pad on the card itself.
+ */
+:is([data-block], [data-item-card])[data-surface][data-surface-line]:not(
+    [data-background]
+  ) {
+  background-image: linear-gradient(var(--surface-line), var(--surface-line));
+  background-size: 100% var(--surface-line-width, 1px);
+  background-position: top;
+  background-repeat: no-repeat;
+}
+:is(
+    [data-block],
+    [data-item-card]
+  )[data-surface='gradient'][data-surface-line]:not([data-background]) {
+  background-image:
+    linear-gradient(var(--surface-line), var(--surface-line)),
+    linear-gradient(
+      var(--surface-angle, 135deg),
+      var(--surface-color),
+      var(--surface-color-2, var(--surface-color))
+    );
+  background-size:
+    100% var(--surface-line-width, 1px),
+    100% 100%;
+  background-position: top, center;
+  background-repeat: no-repeat;
+}
+:is([data-block], [data-item-card])[data-surface][data-surface-own-shadow] {
+  box-shadow: var(--surface-own-shadow);
+}
+/*
  * Pinning something small to a corner or an edge of its nearest positioned
  * box (src/system/placement.ts): data-place is the anchor, written with
  * start and end so a right-to-left page mirrors it, and data-place-overlap
@@ -830,6 +910,29 @@
 }
 [data-badge][data-place-overlap='edge'] {
   filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.18));
+}
+/*
+ * A badge's own details (ui#310, badgeProps): a line around it, in its own
+ * colour or the badge's; its words' size, letter spacing and capitals; and
+ * a move from its place, towards the end side and down. Each only when
+ * set, so a badge without them draws as before.
+ */
+[data-badge][data-badge-line] {
+  border: var(--badge-line-width, 1px) solid
+    var(--badge-line, var(--badge-color, var(--site-button)));
+}
+[data-badge][data-badge-size] {
+  font-size: var(--badge-size);
+}
+[data-badge][data-badge-spacing] {
+  letter-spacing: var(--badge-spacing);
+}
+[data-badge][data-badge-caps] {
+  text-transform: uppercase;
+}
+[data-badge][data-badge-offset] {
+  translate: calc(var(--place-x, 0px) + var(--badge-x) * var(--place-flip))
+    calc(var(--place-y, 0px) + var(--badge-y));
 }
 /* A badge above the content of a section with no padding keeps clear of its edges. */
 .p-0 > [data-badge]:not([data-place]) {
@@ -2277,4 +2380,80 @@ html:has(dialog[data-overlay-kind]:popover-open) {
   > .rounded-full[aria-hidden]:last-child {
   border: var(--row-arrow-line-width) solid
     var(--row-arrow-line, var(--site-border));
+}
+
+/*
+ * A section's button style (ui#307, button-style.ts): Block writes a CSS
+ * variable for each field set and its word in data-button-style, and only
+ * those words change the section's buttons, so an empty style changes
+ * nothing. A site button is an `a` or `button` with rounded-site-button.
+ * Fill and words are used exactly, also where a card turns its buttons
+ * inside out. On a touch screen a button stays at least 48 px tall.
+ */
+[data-button-style~='fill'] :is(a, button).rounded-site-button.bg-site-button {
+  background-color: var(--button-fill);
+}
+[data-button-style~='fill']
+  :is(a, button).rounded-site-button.border-site-button {
+  border-color: var(--button-fill);
+}
+[data-button-style~='ink'] :is(a, button).rounded-site-button.bg-site-button {
+  color: var(--button-ink);
+}
+[data-button-style~='height'] :is(a, button).rounded-site-button {
+  min-height: var(--button-height);
+}
+@media (pointer: coarse) {
+  [data-button-style~='height'] :is(a, button).rounded-site-button {
+    min-height: max(var(--button-height), 3rem);
+  }
+}
+[data-button-style~='radius'] :is(a, button).rounded-site-button {
+  border-radius: var(--button-radius);
+}
+[data-button-style~='font'] :is(a, button).rounded-site-button {
+  font-family: var(--button-font);
+}
+[data-button-style~='weight'] :is(a, button).rounded-site-button {
+  font-weight: var(--button-weight);
+}
+[data-button-style~='size'] :is(a, button).rounded-site-button {
+  font-size: var(--button-text);
+  line-height: 1.25;
+}
+/* The arrow at a button's end: a thinner line, a chevron, or none. */
+[data-button-style~='arrow-thin'] [data-button-arrow] {
+  stroke-width: 1.25;
+}
+[data-button-style~='arrow-chevron'] [data-button-arrow] > * {
+  visibility: hidden;
+}
+[data-button-style~='arrow-chevron'] [data-button-arrow] {
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+[data-button-style~='arrow-none']
+  :is([data-button-arrow], [data-button-arrow-box]) {
+  display: none;
+}
+/* The action card's round arrow takes the colours the other way round. */
+[data-button-style~='ink'] [data-button-arrow-box] {
+  background-color: var(--button-ink);
+}
+[data-button-style~='fill'] [data-button-arrow-box] {
+  color: var(--button-fill);
+}
+
+/*
+ * A card's round photo with its own line or corners (ui#311, card-media.ts):
+ * the avatar writes its size inline, so its line and corners come from the
+ * variables on its box. Only a photo with them carries the mark.
+ */
+[data-card-media-photo] > :first-child {
+  box-sizing: border-box;
+  border: var(--media-line, 0 solid transparent);
+  border-radius: var(--media-radius, 9999px);
 }

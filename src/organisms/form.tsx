@@ -148,7 +148,10 @@ export function FormSection({
   const shownProblem = (field: ShownFormField) => {
     const problem = problems?.[field.name];
     return problem && PROBLEM_WORDS[problem] ? (
-      <span {...editable(`labels.${PROBLEM_WORDS[problem]}`)}>
+      <span
+        data-part="message"
+        {...editable(`labels.${PROBLEM_WORDS[problem]}`)}
+      >
         {words[PROBLEM_WORDS[problem]]}
       </span>
     ) : undefined;
@@ -273,6 +276,7 @@ export function FormSection({
           </SiteButton>
           {filled(buttonNote) ? (
             <p
+              data-part="detail"
               {...editable('buttonNote')}
               className="text-site-text-2 m-0 text-center text-xs"
             >
@@ -283,8 +287,16 @@ export function FormSection({
       )}
       <FormNotice
         status={status}
-        sent={<span {...editable('labels.sent')}>{words.sent}</span>}
-        error={<span {...editable('labels.error')}>{words.error}</span>}
+        sent={
+          <span data-part="message" {...editable('labels.sent')}>
+            {words.sent}
+          </span>
+        }
+        error={
+          <span data-part="message" {...editable('labels.error')}>
+            {words.error}
+          </span>
+        }
       />
     </Block>
   );
@@ -336,12 +348,14 @@ function PickQuestion({
         // A second, smaller line (gap 7), read with the option.
         <span className="flex min-w-0 flex-col">
           <span
+            data-part="label"
             {...editable(`fields.${field.index}.options.${item.index}.label`)}
             className="[overflow-wrap:anywhere]"
           >
             {item.label}
           </span>
           <span
+            data-part="detail"
             {...editable(`fields.${field.index}.options.${item.index}.hint`)}
             className="text-site-text-2 text-xs [overflow-wrap:anywhere]"
           >
@@ -350,6 +364,7 @@ function PickQuestion({
         </span>
       ) : (
         <span
+          data-part="label"
           {...editable(`fields.${field.index}.options.${item.index}.label`)}
           className="[overflow-wrap:anywhere]"
         >
@@ -380,6 +395,7 @@ function PickQuestion({
             className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0"
           >
             <legend
+              data-part="label"
               {...editable(
                 `fields.${field.index}.options.${group.options[0].index}.group`
               )}

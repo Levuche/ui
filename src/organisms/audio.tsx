@@ -168,6 +168,7 @@ export function PodcastEpisodes({
             />
             {allHref ? (
               <SiteLink
+                data-part="link"
                 {...editable('allHref', 'link')}
                 href={allHref}
                 newTab

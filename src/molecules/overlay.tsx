@@ -45,6 +45,7 @@ export function SiteOverlay({
       popover="auto"
       {...{ closedby: 'any' }}
       data-overlay-kind={overlay.kind}
+      data-part="sheet"
       data-overlay-target={overlay.target}
       {...(overlay.title
         ? { 'aria-labelledby': titleId }
@@ -60,13 +61,18 @@ export function SiteOverlay({
           {overlay.title ? (
             <h2
               id={titleId}
+              data-part="title"
               className="m-0 text-lg leading-snug font-bold text-balance"
             >
               {overlay.title}
             </h2>
           ) : null}
           {overlay.subtitle ? (
-            <p id={subtitleId} className="text-site-text-2 m-0 text-sm">
+            <p
+              id={subtitleId}
+              data-part="detail"
+              className="text-site-text-2 m-0 text-sm"
+            >
               {overlay.subtitle}
             </p>
           ) : null}
@@ -76,6 +82,7 @@ export function SiteOverlay({
           {...overlayCloser(overlay.id)}
           aria-label={words.close}
           data-action="overlay_close"
+          data-part="button"
           className="bg-site-surface text-site-text border-site-border size-control inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full border"
         >
           <CloseIcon size={20} />

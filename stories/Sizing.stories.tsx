@@ -6,6 +6,7 @@ import {
   SiteGrid,
   SitePage,
   SITE_WIDTH_PRESETS,
+  SectionHeading,
   TextBlock,
   type SiteTheme,
 } from '../src';
@@ -65,6 +66,45 @@ export const NarrowColumn: Story = {
       getComputedStyle(page.querySelector('[data-block] .rounded-block')!)
         .borderTopLeftRadius;
     await expect(corner(sized!)).toBe('22px');
+  },
+};
+
+/**
+ * A section's own space (#309): a heading that sits tight on the card under
+ * it, and a group set apart below, with settings only.
+ */
+export const SectionSpace: Story = {
+  render: () => (
+    <CreatorTheme theme={{}} className="p-6">
+      <SitePage>
+        <SectionHeading title="My presets" space={{ bottom: 4 }} />
+        <LinkCard
+          href="https://example.com/a"
+          title="Warm film"
+          space={{ top: 4 }}
+        />
+        <LinkCard
+          href="https://example.com/b"
+          title="Cold film"
+          space={{ bottom: 48 }}
+        />
+        <LinkCard
+          href="https://example.com/c"
+          title="Book a call"
+          tone="accent"
+        />
+      </SitePage>
+    </CreatorTheme>
+  ),
+  play: async ({ canvasElement }) => {
+    const boxes = [
+      ...canvasElement.querySelectorAll<HTMLElement>('[data-site-page] > *'),
+    ].map((el) => el.getBoundingClientRect());
+    const between = (i: number) =>
+      Math.round(boxes[i + 1]!.top - boxes[i]!.bottom);
+    await expect(between(0)).toBe(4);
+    await expect(between(1)).toBe(24);
+    await expect(between(2)).toBe(48);
   },
 };
 

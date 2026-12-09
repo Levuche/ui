@@ -136,7 +136,7 @@ test('every card draws each kind, read by its alt text or skipped', () => {
     const icon = render(id, { type: 'icon', icon: '📦' });
     expect(icon, id).toContain('data-card-media-icon=""');
     expect(icon, id).toMatch(
-      /<span aria-hidden="true" data-edit="media.icon" data-edit-kind="text">📦<\/span>/
+      /<span aria-hidden="true" data-part="icon" data-edit="media.icon" data-edit-kind="text">📦<\/span>/
     );
 
     const logo = render(id, {

@@ -104,6 +104,7 @@ export function TileGallery({
     <Block name="tile-gallery" defaults={{ tone: 'plain' }} {...root}>
       {filled(title) ? (
         <Heading
+          data-part="title"
           {...editable('title')}
           className="text-block-title m-0 font-bold"
         >
@@ -179,6 +180,7 @@ export function TileGallery({
                       opens={item.opens}
                       action="image_click"
                       className={cn('block min-h-0', UNDER_CAPTION)}
+                      data-part="link"
                       {...editable(editPath(path, 'href'), 'link')}
                     >
                       {picture}

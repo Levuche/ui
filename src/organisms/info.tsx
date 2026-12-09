@@ -79,6 +79,7 @@ export function StatsRow({
         {stats.map((stat, n) => (
           <div key={n} className="flex flex-col-reverse gap-1 text-center">
             <dt
+              data-part="label"
               {...editable(editPath('stats', n, 'label'))}
               className="text-site-text-2 text-sm"
             >
@@ -86,7 +87,10 @@ export function StatsRow({
             </dt>
             <dd className="text-block-title m-0 font-bold">
               {stat.prefix ? (
-                <span {...editable(editPath('stats', n, 'prefix'))}>
+                <span
+                  data-part="value"
+                  {...editable(editPath('stats', n, 'prefix'))}
+                >
                   {stat.prefix}
                 </span>
               ) : null}
@@ -98,7 +102,10 @@ export function StatsRow({
                 marks={editable(editPath('stats', n, 'value'), 'setting')}
               />
               {stat.suffix ? (
-                <span {...editable(editPath('stats', n, 'suffix'))}>
+                <span
+                  data-part="value"
+                  {...editable(editPath('stats', n, 'suffix'))}
+                >
                   {stat.suffix}
                 </span>
               ) : null}
@@ -151,6 +158,7 @@ export function Timeline({
       <ol className="m-0 flex list-none flex-col p-0">
         {items.map((item, n) => (
           <li
+            data-part="item"
             key={n}
             className="border-site-border relative ms-2 border-s-2 ps-6 pb-6 last:border-transparent last:pb-0"
           >
@@ -159,6 +167,7 @@ export function Timeline({
               className="bg-site-button border-site-surface absolute -start-[0.5625rem] top-1 size-4 rounded-full border-2"
             />
             <time
+              data-part="meta"
               {...editable(editPath('items', n, 'date'))}
               dateTime={item.dateTime}
               className="text-site-text-2 block text-sm font-semibold"
@@ -168,6 +177,7 @@ export function Timeline({
             <ItemHeading className="m-0 text-base font-bold">
               {item.href ? (
                 <SiteLink
+                  data-part="link"
                   {...editable(editPath('items', n, 'href'), 'link')}
                   href={item.href}
                   newTab={item.newTab}
@@ -176,18 +186,25 @@ export function Timeline({
                   opens={item.opens}
                   action="timeline_click"
                 >
-                  <span {...editable(editPath('items', n, 'title'))}>
+                  <span
+                    data-part="title"
+                    {...editable(editPath('items', n, 'title'))}
+                  >
                     {item.title}
                   </span>
                 </SiteLink>
               ) : (
-                <span {...editable(editPath('items', n, 'title'))}>
+                <span
+                  data-part="title"
+                  {...editable(editPath('items', n, 'title'))}
+                >
                   {item.title}
                 </span>
               )}
             </ItemHeading>
             {item.detail ? (
               <p
+                data-part="detail"
                 {...editable(editPath('items', n, 'detail'), 'longText')}
                 className="text-site-text-2 m-0 mt-1 whitespace-pre-line"
               >
@@ -407,6 +424,7 @@ export function MapCard({
         className={cn('@container', root.className)}
       >
         <SiteLink
+          data-part="link"
           {...editable('directionsHref', 'link')}
           href={directions}
           newTab
@@ -436,6 +454,7 @@ export function MapCard({
             <MapPinIcon size={18} />
           </span>
           <span
+            data-part="meta"
             {...editable('place')}
             className="bg-site-surface text-site-text relative z-10 max-w-full truncate rounded-full px-2.5 py-1 text-sm"
           >
@@ -472,6 +491,7 @@ export function MapCard({
           {mapCaption ? (
             // Over the map's corner; taps go through to the map under it.
             <p
+              data-part="caption"
               {...editable('mapCaption')}
               className="bg-site-surface text-site-text rounded-block-inner pointer-events-none absolute start-2 bottom-2 m-0 max-w-[calc(100%-1rem)] px-2.5 py-1 text-sm font-semibold shadow-md"
             >
@@ -493,6 +513,7 @@ export function MapCard({
         <address className="text-site-text-2 flex gap-2 not-italic">
           <MapPinIcon size={18} className="mt-0.5 flex-none" />
           <span
+            data-part="text"
             {...editable('address', 'longText')}
             className="whitespace-pre-line"
           >
@@ -510,12 +531,14 @@ export function MapCard({
             {hours.map((row, n) => (
               <div key={n} className="contents">
                 <dt
+                  data-part="meta"
                   {...editable(editPath('hours', n, 'days'))}
                   className="font-semibold"
                 >
                   {row.days}
                 </dt>
                 <dd
+                  data-part="meta"
                   {...editable(editPath('hours', n, 'time'))}
                   className="text-site-text-2 m-0"
                 >
@@ -528,6 +551,7 @@ export function MapCard({
       ) : null}
       {children}
       <SiteLinkButton
+        data-part="link"
         {...editable('directionsHref', 'link')}
         href={directions}
         newTab

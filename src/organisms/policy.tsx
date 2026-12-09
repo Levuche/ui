@@ -94,6 +94,7 @@ export function PolicyPage({
       {backHref && pageName ? (
         <SiteLink
           href={backHref}
+          data-part="link"
           {...editable('backHref', 'link')}
           className="text-site-link text-sm font-semibold"
         >
@@ -104,11 +105,16 @@ export function PolicyPage({
         </SiteLink>
       ) : null}
       <header className="flex flex-col gap-2">
-        <SiteHeading as={Heading} size="lg" {...editable('title')}>
+        <SiteHeading
+          as={Heading}
+          size="lg"
+          data-part="title"
+          {...editable('title')}
+        >
           {title}
         </SiteHeading>
         {filled(description) ? (
-          <SiteText muted {...editable('description')}>
+          <SiteText muted data-part="detail" {...editable('description')}>
             {description}
           </SiteText>
         ) : null}
