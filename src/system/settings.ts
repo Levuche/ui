@@ -1,3 +1,4 @@
+import { BUTTON_STYLE_FIELDS } from './button-style';
 import type { SourceKind } from './sources';
 import {
   BLOCK_ALIGNS,
@@ -33,6 +34,7 @@ import {
   SURFACE_FILLS,
   SURFACE_INKS,
   SURFACE_SHADOWS,
+  SURFACE_LIMITS,
 } from './surface';
 import {
   CARD_BUTTON_STYLES,
@@ -54,7 +56,9 @@ import {
   MAX_SECTION_GAP,
   MIN_PAGE_WIDTH,
 } from './sizing';
+import { MAX_SECTION_SPACE } from './space';
 import { STATE_NAME_MAX, STATE_SHOWS } from './page-state';
+import { TEXT_STYLE_FIELDS } from './text-style';
 import {
   customStyleIssues,
   MAX_SECTION_CSS,
@@ -1163,7 +1167,7 @@ export const SURFACE_SETTING = {
         dark: 'Dark',
       },
       default: 'auto',
-      help: 'The colour is made a little deeper or lighter if needed, so the words can be read.',
+      help: 'The colour is made a little deeper or lighter if needed, so the words can be read, unless you use your colours exactly.',
       when: { field: 'fill', is: ['solid', 'gradient'] },
       control: 'segments',
     },
@@ -1175,6 +1179,102 @@ export const SURFACE_SETTING = {
       optionLabels: { none: 'None', sm: 'Small', md: 'Medium', lg: 'Large' },
       help: 'Left unset, the section’s own shadow.',
       control: 'tiles',
+    },
+    {
+      name: 'exact',
+      label: 'Use my colours exactly',
+      type: 'toggle',
+      default: false,
+      help: 'Off, the colours are made a little deeper or lighter so the words can be read. On, they’re drawn as picked, and Levuche says if the words are hard to read.',
+      when: { field: 'fill', is: ['solid', 'gradient'] },
+    },
+    {
+      name: 'line',
+      label: 'Top line',
+      type: 'colour',
+      help: 'A thin line along the top edge, as a highlight. Left empty, none.',
+    },
+    {
+      name: 'lineWidth',
+      label: 'Top line width',
+      type: 'number',
+      min: SURFACE_LIMITS.lineWidth.min,
+      max: SURFACE_LIMITS.lineWidth.max,
+      step: 1,
+      unit: 'px',
+      default: 1,
+    },
+    {
+      name: 'shadowColor',
+      label: 'Own shadow colour',
+      type: 'colour',
+      help: 'Your own shadow, in place of the sizes above. Left empty, none.',
+    },
+    {
+      name: 'shadowOpacity',
+      label: 'Shadow strength',
+      type: 'number',
+      min: SURFACE_LIMITS.shadowOpacity.min,
+      max: SURFACE_LIMITS.shadowOpacity.max,
+      step: 1,
+      unit: '%',
+      default: 100,
+      control: 'slider',
+    },
+    {
+      name: 'shadowBlur',
+      label: 'Shadow blur',
+      type: 'number',
+      min: SURFACE_LIMITS.shadowBlur.min,
+      max: SURFACE_LIMITS.shadowBlur.max,
+      step: 1,
+      unit: 'px',
+      default: 0,
+      control: 'slider',
+    },
+    {
+      name: 'shadowX',
+      label: 'Shadow across',
+      type: 'number',
+      min: SURFACE_LIMITS.shadowX.min,
+      max: SURFACE_LIMITS.shadowX.max,
+      step: 1,
+      unit: 'px',
+      default: 0,
+      control: 'slider',
+    },
+    {
+      name: 'shadowY',
+      label: 'Shadow down',
+      type: 'number',
+      min: SURFACE_LIMITS.shadowY.min,
+      max: SURFACE_LIMITS.shadowY.max,
+      step: 1,
+      unit: 'px',
+      default: 0,
+      control: 'slider',
+    },
+    {
+      name: 'radius',
+      label: 'Corners',
+      type: 'number',
+      min: SURFACE_LIMITS.radius.min,
+      max: SURFACE_LIMITS.radius.max,
+      step: 1,
+      unit: 'px',
+      control: 'slider',
+      help: 'In px, over the section’s corners. Left unset, as the section has them.',
+    },
+    {
+      name: 'padding',
+      label: 'Space inside',
+      type: 'number',
+      min: SURFACE_LIMITS.padding.min,
+      max: SURFACE_LIMITS.padding.max,
+      step: 1,
+      unit: 'px',
+      control: 'slider',
+      help: 'In px, between the edge and what’s inside. Left unset, as the section’s size has it.',
     },
   ],
 } as const satisfies SettingField;
@@ -1867,6 +1967,34 @@ export const LOOK_SETTINGS = [
     ],
   },
   {
+    name: 'space',
+    label: 'Space around',
+    type: 'group',
+    help: 'Space above and below this section, in place of the page’s space between sections. Blank keeps the page’s. On a page of tiles beside a profile, tiles keep the page’s space.',
+    icon: 'layout',
+    panel: 'style',
+    fields: [
+      {
+        name: 'top',
+        label: 'Space above',
+        type: 'number',
+        min: 0,
+        max: MAX_SECTION_SPACE,
+        step: 2,
+        unit: 'px',
+      },
+      {
+        name: 'bottom',
+        label: 'Space below',
+        type: 'number',
+        min: 0,
+        max: MAX_SECTION_SPACE,
+        step: 2,
+        unit: 'px',
+      },
+    ],
+  },
+  {
     name: 'hideOn',
     label: 'Hide on',
     type: 'choice',
@@ -1986,6 +2114,21 @@ const BUTTON_ARROW_FIELD = {
 export const BUTTON_ARROW_SETTING = {
   ...BUTTON_ARROW_FIELD,
   name: 'buttonArrow',
+} as const satisfies SettingField;
+
+/**
+ * The section's buttons (ui#307, see button-style.ts): exact colours,
+ * height, corners, font, weight, text size and arrow. Left unset, buttons
+ * draw as the card and the page have them.
+ */
+export const BUTTON_STYLE_SETTING = {
+  name: 'buttonStyle',
+  label: 'Button style',
+  type: 'group',
+  icon: 'size',
+  panel: 'style',
+  help: 'The buttons’ own colours, height, corners, font and arrow. Left unset, they follow the card.',
+  fields: BUTTON_STYLE_FIELDS,
 } as const satisfies SettingField;
 
 /**
@@ -2310,6 +2453,28 @@ export const CARD_PRICE_SETTING = {
       control: 'segments',
     },
   ],
+} as const satisfies SettingField;
+
+/**
+ * A card's title and detail line, each its own text style (ui#306): font,
+ * size, weight, letter spacing, colour and strength. Shared by every card
+ * that takes them; see text-style.ts.
+ */
+export const TITLE_STYLE_SETTING = {
+  name: 'titleStyle',
+  label: 'Title style',
+  type: 'group',
+  icon: 'text',
+  panel: 'style',
+  help: 'The title’s own font, size, weight, letter spacing and colour. Left unset, it keeps the card’s.',
+  fields: TEXT_STYLE_FIELDS,
+} as const satisfies SettingField;
+
+export const DETAIL_STYLE_SETTING = {
+  ...TITLE_STYLE_SETTING,
+  name: 'detailStyle',
+  label: 'Detail style',
+  help: 'The line under the title: its own font, size, weight, colour and strength. Left unset, it keeps the card’s.',
 } as const satisfies SettingField;
 
 /** Picture shapes (ThumbRatio). */

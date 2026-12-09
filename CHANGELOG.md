@@ -13,6 +13,75 @@ change when it moves to that version.
   row without them draws as before (`e2e/badge-style.spec.ts`). An app
   must change: nothing; the editor and `get_section_schema` get the new
   fields from `TAG_SETTING`.
+- A section's own space above and below it (#309): every section's look
+  takes `space` (`{ top, bottom }`, 0 to 96 px, drawn in rem) in place of
+  the page's gap on that side, in a one-column page. Left out, the page's
+  gap applies as before and nothing new is written
+  (`e2e/section-space.spec.ts`). A page of tiles keeps its gap. New
+  exports `cleanSpace`, `spaceProps`, `MAX_SECTION_SPACE`, `BlockSpace`.
+  An app must change: nothing; the editor and `get_section_schema` get the
+  "Space around" group from `LOOK_SETTINGS`.
+- A Link card with only words (no picture, icon or own media) is as tall
+  as its words, at least a tap target (44 px, 48 px on touch), not 56 px,
+  so there is no empty band under one line (#301). With its round arrow
+  the arrow sets the height and the words stay centred. Cards with a
+  picture or icon keep their 56 px; featured links and action cards had
+  no minimum height and are unchanged (`e2e/text-card-height.spec.ts`).
+  An app must change: nothing.
+- The card style's own details (#308): `surface` takes `exact` (draw the
+  colour and gradient end exactly, not moved for the words), a top `line`
+  with `lineWidth` (1 to 3 px), its own shadow (`shadowColor`,
+  `shadowOpacity`, `shadowBlur`, `shadowX`, `shadowY`, in place of
+  `shadow`'s sizes), and `radius` and `padding` in px (drawn in rem as
+  `--block-radius` and `--block-pad`). Collection items take them too.
+  `surfaceIssue` checks exact colours against the words at both gradient
+  ends. A card style saved before draws exactly as it did
+  (`e2e/card-style-exact.spec.ts`). An app must change: nothing; the
+  editor and `get_section_schema` get the new fields from
+  `SURFACE_SETTING`. It can show `surfaceIssue` beside the card style.
+- A section's own button style (#307): link, featured, action, picture,
+  video and text cards, Collection, Booking card and Form take
+  `buttonStyle`: fill and words colours used exactly, height (44 to 72 px,
+  at least 48 px on touch), corners, font, weight, text size, and the arrow
+  as today's, a thin arrow, a chevron or none. One shared group
+  (`BUTTON_STYLE_FIELDS`, `BUTTON_STYLE_SETTING`); Block writes it as CSS
+  variables and `data-button-style`, read by `tokens.css`. Pages look the
+  same: with no style set nothing is written (`e2e/button-style.spec.ts`).
+  The action card's round arrow carries `data-button-arrow-box` and its
+  arrow `data-button-arrow`. An app must change: nothing; the editor and
+  `get_section_schema` pick the group up from the registry. It can show
+  `buttonStyleIssue` beside the setting.
+- Title and detail text styles (#306): Action card, Featured link and Link
+  card take `titleStyle` and `detailStyle`, and Collection gives each item
+  the same two. One shared group (`TEXT_STYLE_FIELDS`): font, size 10 to
+  48px, weight 400 to 900, letter spacing -3 to 6px, colour and opacity 40
+  to 100%. `textStyleCss` draws it, `cleanTextStyle` drops bad values and
+  `textStyleIssue` checks contrast against the card (large text only
+  warns). Pages look the same: with no style set no inline style is
+  written (`e2e/text-style.spec.ts`). An app must change: nothing; the
+  editor and `get_section_schema` pick the groups up from the registry.
+  It can show `textStyleIssue` beside the setting.
+- A section's custom style holds 6,000 characters (`MAX_SECTION_CSS`, was
+  2,000), so a card styled in full fits (Levuche/app#728). Longer styles
+  are refused with one sentence, from `customStyleTooLong(length, scope)`:
+  how many characters over, and for a section that rules several sections
+  share can go in the page's custom style. Styles already saved draw
+  exactly as before. An app must change: read `MAX_SECTION_CSS` (or the
+  setting's `maxLength`), not a copy, and show this sentence when a paste
+  is too long rather than cut it (Levuche/app#728).
+- Part names for custom styles (#305): every meaningful part of every
+  section carries a fixed `data-part` (`card`, `link-row`, `title`,
+  `detail`, `picture`, `row-icon-tile`, `arrow-circle`, `tag`, `button`,
+  `button-icon`, `price` and the rest of `PARTS`), the same name wherever
+  the part appears, so a creator's custom style reaches
+  `[data-part='title']` instead of `& > :last-child > :first-child`.
+  `BLOCK_PARTS` and `blockParts(id)` list each section's parts; a test
+  fails when a section draws a part it doesn't list or stops drawing one.
+  The names are a public API from now on: renaming or removing one needs a
+  migration of saved custom styles and a note here. Pages look the same:
+  the attributes only add hooks, and nothing in `tokens.css` reads them.
+  An app must change: nothing. It can show `blockParts(id)` beside the
+  custom style box and in `get_section_schema` (Levuche/app#735).
 
 ## 0.20.1 (2026-12-08)
 

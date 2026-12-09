@@ -1,4 +1,4 @@
-import { colorHex, surfacePaint } from './contrast';
+import { colorHex, contrastRatio, surfacePaint } from './contrast';
 import { isSafeColor } from './theme';
 
 /*
@@ -70,6 +70,29 @@ export type BlockSurface = {
   angle?: number;
   ink?: SurfaceInk;
   shadow?: SurfaceShadow;
+  /**
+   * The colours exactly as picked (ui#308): no deeper or lighter shade for
+   * the words. surfaceIssue says when the words don't reach 4.5:1.
+   */
+  exact?: boolean;
+  /** A thin line along the top edge, as a highlight: its colour. */
+  line?: string;
+  /** The line's width in px, 1 to 3; 1 if left out. */
+  lineWidth?: number;
+  /**
+   * The card's own shadow, over the sizes above: its colour (with
+   * `shadowOpacity` in percent), blur and x and y offsets in px. Only with
+   * a colour.
+   */
+  shadowColor?: string;
+  shadowOpacity?: number;
+  shadowBlur?: number;
+  shadowX?: number;
+  shadowY?: number;
+  /** Corner radius in px, over the section's corners; drawn in rem. */
+  radius?: number;
+  /** Space inside the card in px, over its size; drawn in rem. */
+  padding?: number;
 };
 
 export const DEFAULT_SURFACE_ANGLE = 135;
@@ -82,7 +105,36 @@ export type CleanSurface = {
   angle: number;
   ink: SurfaceInk;
   shadow?: SurfaceShadow;
+  exact?: true;
+  line?: string;
+  lineWidth?: number;
+  shadowColor?: string;
+  shadowOpacity?: number;
+  shadowBlur?: number;
+  shadowX?: number;
+  shadowY?: number;
+  radius?: number;
+  padding?: number;
 };
+
+/** The limits of a card's own line, shadow, corners and padding, in px. */
+export const SURFACE_LIMITS = {
+  lineWidth: { min: 1, max: 3 },
+  shadowOpacity: { min: 0, max: 100 },
+  shadowBlur: { min: 0, max: 64 },
+  shadowX: { min: -32, max: 32 },
+  shadowY: { min: -32, max: 64 },
+  radius: { min: 0, max: 48 },
+  padding: { min: 0, max: 48 },
+} as const;
+
+/** A number in range, or undefined for anything else. */
+function within(value: unknown, { min, max }: { min: number; max: number }) {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return undefined;
+  return Math.min(max, Math.max(min, value));
+}
+
+const rem = (px: number) => `${Math.round((px / 16) * 10000) / 10000}rem`;
 
 const oneOf = <T extends string>(list: readonly T[], value: unknown) =>
   list.includes(value as T) ? (value as T) : undefined;
@@ -107,6 +159,27 @@ export function cleanSurface(surface: unknown): CleanSurface | undefined {
       ? Math.min(360, Math.max(0, Math.round(raw.angle)))
       : DEFAULT_SURFACE_ANGLE;
   const shadow = oneOf(SURFACE_SHADOWS, raw.shadow);
+  // ui#308's own line, shadow, corners and padding: each only when set.
+  const extra: Partial<CleanSurface> = {};
+  if (raw.exact === true && color) extra.exact = true;
+  const line = safeColor(raw.line);
+  if (line) {
+    extra.line = line;
+    extra.lineWidth = within(raw.lineWidth, SURFACE_LIMITS.lineWidth) ?? 1;
+  }
+  const shadowColor = safeColor(raw.shadowColor);
+  if (shadowColor) {
+    extra.shadowColor = shadowColor;
+    extra.shadowOpacity =
+      within(raw.shadowOpacity, SURFACE_LIMITS.shadowOpacity) ?? 100;
+    extra.shadowBlur = within(raw.shadowBlur, SURFACE_LIMITS.shadowBlur) ?? 0;
+    extra.shadowX = within(raw.shadowX, SURFACE_LIMITS.shadowX) ?? 0;
+    extra.shadowY = within(raw.shadowY, SURFACE_LIMITS.shadowY) ?? 0;
+  }
+  const radius = within(raw.radius, SURFACE_LIMITS.radius);
+  if (radius !== undefined) extra.radius = radius;
+  const padding = within(raw.padding, SURFACE_LIMITS.padding);
+  if (padding !== undefined) extra.padding = padding;
   return {
     fill,
     ...(color ? { color } : {}),
@@ -114,6 +187,7 @@ export function cleanSurface(surface: unknown): CleanSurface | undefined {
     angle,
     ink: oneOf(SURFACE_INKS, raw.ink) ?? 'auto',
     ...(shadow ? { shadow } : {}),
+    ...extra,
   };
 }
 
@@ -125,6 +199,10 @@ export type SurfaceProps = {
   'data-surface-own'?: 'true';
   /** A shadow in the card's colour. */
   'data-surface-shadow'?: Exclude<SurfaceShadow, 'none'>;
+  /** The card's own top line (ui#308). */
+  'data-surface-line'?: '';
+  /** The card's own shadow (ui#308), over data-surface-shadow. */
+  'data-surface-own-shadow'?: '';
 };
 
 /** True when the fill puts its own words on the colour. */
@@ -158,6 +236,7 @@ export function surfaceProps(surface: unknown): SurfaceProps {
     const paint = surfacePaint(clean.color, {
       ...(clean.fill === 'gradient' ? { gradient: true } : {}),
       ...(clean.color2 ? { color2: clean.color2 } : {}),
+      ...(clean.exact ? { exact: true } : {}),
       // A tint, a line or glass keep the page's text: the ink is only for
       // a button drawn in the card's colour, whichever reads best on it.
       ink: strong ? clean.ink : 'auto',
@@ -175,10 +254,57 @@ export function surfaceProps(surface: unknown): SurfaceProps {
     }
   }
   const shadow = clean.shadow;
+  if (clean.line) {
+    style['--surface-line'] = clean.line;
+    style['--surface-line-width'] = `${clean.lineWidth ?? 1}px`;
+  }
+  if (clean.shadowColor) {
+    const color =
+      clean.shadowOpacity === 100
+        ? clean.shadowColor
+        : `color-mix(in srgb, ${clean.shadowColor} ${clean.shadowOpacity}%, transparent)`;
+    style['--surface-own-shadow'] =
+      `${clean.shadowX}px ${clean.shadowY}px ${clean.shadowBlur}px ${color}`;
+  }
+  // The section's own corner and padding variables, so what's inside the
+  // card (a picture's corners, a badge's margin) follows them too.
+  if (clean.radius !== undefined) style['--block-radius'] = rem(clean.radius);
+  if (clean.padding !== undefined) style['--block-pad'] = rem(clean.padding);
   return {
     style,
     'data-surface': clean.fill,
     ...(own ? { 'data-surface-own': 'true' as const } : {}),
     ...(shadow && shadow !== 'none' ? { 'data-surface-shadow': shadow } : {}),
+    ...(clean.line ? { 'data-surface-line': '' as const } : {}),
+    ...(clean.shadowColor ? { 'data-surface-own-shadow': '' as const } : {}),
+  };
+}
+
+/**
+ * Whether the words on a card in its exact colours (`exact`) can be read:
+ * null when they can, or the colours were moved for them as usual, else
+ * the worst contrast and what to change. A gradient is checked at both
+ * ends. For the editor to show; the page draws the colours as picked.
+ */
+export function surfaceIssue(
+  surface: unknown
+): { ratio: number; message: string } | null {
+  const clean = cleanSurface(surface);
+  if (!clean?.exact || !clean.color || !isStrongFill(clean.fill)) return null;
+  const paint = surfacePaint(clean.color, {
+    ...(clean.fill === 'gradient' ? { gradient: true } : {}),
+    ...(clean.color2 ? { color2: clean.color2 } : {}),
+    exact: true,
+    ink: clean.ink,
+  });
+  if (!paint) return null;
+  const ratios = [contrastRatio(paint.ink, paint.from)];
+  if (clean.fill === 'gradient')
+    ratios.push(contrastRatio(paint.ink, paint.to));
+  const worst = Math.min(...ratios.map((ratio) => ratio ?? Infinity));
+  if (!Number.isFinite(worst) || worst >= 4.5) return null;
+  return {
+    ratio: worst,
+    message: `The words reach only ${Math.floor(worst * 10) / 10}:1 on this card. Large titles can stay at 3:1, but smaller words need 4.5:1: pick deeper or lighter colours, or let Levuche adjust them.`,
   };
 }

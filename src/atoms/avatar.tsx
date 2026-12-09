@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { cn } from '../system/cn';
 import { imageAttrs, toImageSource, type ImageSrc } from '../system/image';
+import { part } from '../system/parts';
 import type { EditMarks } from '../system/edit';
 
 /**
@@ -73,6 +74,7 @@ export function Avatar({
     return (
       <img
         {...marks}
+        {...part('picture')}
         data-avatar=""
         {...imageAttrs(source, sizes ?? `${size}px`)}
         alt={alt}
@@ -86,6 +88,7 @@ export function Avatar({
   return (
     <span
       {...marks}
+      {...part('picture')}
       data-avatar=""
       {...(alt ? { role: 'img', 'aria-label': alt } : { 'aria-hidden': true })}
       style={style}

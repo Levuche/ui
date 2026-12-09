@@ -114,10 +114,13 @@ export function TipJar({
           ) : (
             icon
           )}
-          <span {...editable('title')}>{title}</span>
+          <span data-part="title" {...editable('title')}>
+            {title}
+          </span>
         </legend>
         {filled(detail) ? (
           <p
+            data-part="detail"
             {...editable('detail', 'longText')}
             className="text-site-text-2 m-0 text-sm whitespace-pre-line"
           >
@@ -185,8 +188,16 @@ export function TipJar({
       </SiteButton>
       <FormNotice
         status={status}
-        sent={<span {...editable('labels.sent')}>{words.sent}</span>}
-        error={<span {...editable('labels.error')}>{words.error}</span>}
+        sent={
+          <span data-part="message" {...editable('labels.sent')}>
+            {words.sent}
+          </span>
+        }
+        error={
+          <span data-part="message" {...editable('labels.error')}>
+            {words.error}
+          </span>
+        }
       />
     </Block>
   );

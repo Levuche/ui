@@ -64,6 +64,12 @@ export {
   type SiteWidthPreset,
 } from './system/sizing';
 export {
+  cleanSpace,
+  MAX_SECTION_SPACE,
+  spaceProps,
+  type BlockSpace,
+} from './system/space';
+export {
   CUSTOM_STYLE_ATTRIBUTES,
   EDIT_UI_EXCLUDED,
   MAX_SECTION_CSS,
@@ -72,10 +78,28 @@ export {
   customStyleIssues,
   customStyleKey,
   customStyleSheet,
+  customStyleTooLong,
   scopedCustomStyle,
   type CustomStyleIssue,
   type CustomStyleScope,
 } from './system/custom-style';
+export {
+  cleanTextStyle,
+  isLargeText,
+  MAX_LETTER_SPACING,
+  MAX_TEXT_SIZE,
+  MIN_LETTER_SPACING,
+  MIN_TEXT_OPACITY,
+  MIN_TEXT_SIZE,
+  TEXT_STYLE_FIELDS,
+  TEXT_STYLE_FONTS,
+  TEXT_STYLE_WEIGHTS,
+  textStyleCss,
+  textStyleIssue,
+  type TextStyle,
+  type TextStyleFont,
+  type TextStyleWeight,
+} from './system/text-style';
 export {
   CONTROL_CONTRAST,
   SCHEME_COLORS,
@@ -210,9 +234,11 @@ export {
   DEFAULT_SURFACE_ANGLE,
   SURFACE_FILLS,
   SURFACE_INKS,
+  SURFACE_LIMITS,
   SURFACE_SHADOWS,
   cleanSurface,
   isStrongFill,
+  surfaceIssue,
   surfaceProps,
   type BlockSurface,
   type CleanSurface,
@@ -505,6 +531,18 @@ export {
   type EditPaths,
   type EditTarget,
 } from './system/edit';
+export {
+  BOX_PARTS,
+  isPartName,
+  NESTED_PARTS,
+  part,
+  PART_ATTR,
+  PART_NAMES,
+  PARTS,
+  type PartMark,
+  type PartName,
+} from './system/parts';
+export { BLOCK_PARTS, blockParts, LOOK_PARTS } from './system/block-parts';
 export { EditMode, type EditChange, type EditPick } from './system/edit-mode';
 export {
   BlockFrame,
@@ -604,6 +642,7 @@ export {
 export {
   BACKGROUND_LAYERS_SETTING,
   BUTTON_ARROW_SETTING,
+  BUTTON_STYLE_SETTING,
   BUTTON_VARIANT_LABELS,
   BUTTON_VARIANT_OPTIONS,
   COLOUR_SETTINGS,
@@ -614,6 +653,8 @@ export {
   CARD_ACTIONS_SETTINGS,
   CARD_MEDIA_SETTING,
   CARD_PRICE_SETTING,
+  DETAIL_STYLE_SETTING,
+  TITLE_STYLE_SETTING,
   HIGHLIGHT_SETTING,
   TEXT_HIGHLIGHT_SETTING,
   LINK_BEHAVIOR_SETTINGS,
@@ -1405,3 +1446,21 @@ export {
   type WallTime,
 } from './system/calendar';
 export { filled } from './system/filled';
+
+// A section's button style (ui#307).
+export {
+  BUTTON_ARROWS,
+  BUTTON_STYLE_FIELDS,
+  BUTTON_STYLE_FONTS,
+  BUTTON_STYLE_WEIGHTS,
+  buttonStyleIssue,
+  buttonStyleProps,
+  cleanButtonStyle,
+  MAX_BUTTON_HEIGHT,
+  MAX_BUTTON_RADIUS,
+  MAX_BUTTON_TEXT,
+  MIN_BUTTON_HEIGHT,
+  MIN_BUTTON_TEXT,
+  type ButtonArrowIcon,
+  type ButtonStyle,
+} from './system/button-style';

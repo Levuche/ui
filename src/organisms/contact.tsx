@@ -154,8 +154,16 @@ export function ContactForm({
       )}
       <FormNotice
         status={status}
-        sent={<span {...editable('labels.sent')}>{words.sent}</span>}
-        error={<span {...editable('labels.error')}>{words.error}</span>}
+        sent={
+          <span data-part="message" {...editable('labels.sent')}>
+            {words.sent}
+          </span>
+        }
+        error={
+          <span data-part="message" {...editable('labels.error')}>
+            {words.error}
+          </span>
+        }
       />
     </Block>
   );
@@ -287,6 +295,7 @@ export function SaveContact({
         href={href}
         download={file}
         data-action="save_contact"
+        data-part="button"
         className={siteButtonClasses({
           variant: buttonVariant,
           fullWidth: true,
@@ -411,6 +420,7 @@ export function MessageCard({
           ) : null}
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <Heading
+              data-part="name"
               {...editable('name')}
               className="text-block-title m-0 leading-tight font-bold [overflow-wrap:anywhere]"
             >
@@ -418,6 +428,7 @@ export function MessageCard({
             </Heading>
             {filled(detail) ? (
               <p
+                data-part="detail"
                 {...editable('detail', 'longText')}
                 className="text-site-text-2 m-0 text-sm whitespace-pre-line"
               >
@@ -439,6 +450,7 @@ export function MessageCard({
             <p className="bg-site-surface-2 text-site-text rounded-block-inner m-0 max-w-[90%] self-start rounded-ss-sm px-3.5 py-2.5 text-start text-sm [overflow-wrap:anywhere] whitespace-pre-line">
               <span className="sr-only">{words.preview}: </span>
               <span
+                data-part="text"
                 {...editable('message', 'longText')}
                 className="whitespace-pre-line"
               >
@@ -456,7 +468,11 @@ export function MessageCard({
             fieldLabel={
               <span {...editable('labels.message')}>{words.message}</span>
             }
-            hint={<span {...editable('labels.hint')}>{words.hint}</span>}
+            hint={
+              <span data-part="detail" {...editable('labels.hint')}>
+                {words.hint}
+              </span>
+            }
             button={
               <span
                 {...editable(
