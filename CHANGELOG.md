@@ -6,6 +6,13 @@ change when it moves to that version.
 
 ## Unreleased
 
+- The creator header's own details (#314): `headerStyle` takes a ring
+  around the photo with a gap of its own colour, the verified tick on the
+  photo with its own size and line, and the name's exact size and letter
+  spacing (`HEADER_STYLE_FIELDS`, `cleanHeaderStyle`). The tick keeps its
+  accessible name. A header without it renders as before
+  (`e2e/header-style.spec.ts`). An app must change: nothing; the editor
+  gets the "Photo, tick and name details" group from the registry.
 - A link row's style (#313): link lists and link cards take `rowStyle`
   (row fill, line, corners, height, padding; icon tile size; icon colour
   and size; the round arrow's size, fill and line). An icon colour is kept

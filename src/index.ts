@@ -344,6 +344,14 @@ export {
   type RowStyle,
 } from './system/row-style';
 export {
+  cleanHeaderStyle,
+  HEADER_STYLE_FIELDS,
+  HEADER_STYLE_LIMITS,
+  TICK_PLACES,
+  type HeaderStyle,
+  type TickPlace,
+} from './system/header-style';
+export {
   CARD_PRICE_SIZES,
   cleanCardPrice,
   type CardPrice,

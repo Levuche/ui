@@ -209,6 +209,17 @@ the row's icon tile over the app's `icon` (the app gives every row one from
 its address) when there's no picture.
 Story `System/Link markers`; tests `e2e/link-marker.spec.ts`.
 
+Header details (#314, `src/system/header-style.ts`): creator-header's
+`headerStyle` group. The ring and gap are two box-shadows on the avatar,
+and the margin that keeps their room clear goes on the photo's box
+(`data-photo-ring`), not the avatar, so the box stays the photo's size and
+the tick or a live status pinned to it still sits on the photo. With
+`tickPlace: 'photo'` the tick leaves the heading (its label stays, so the
+heading's name is the creator's name alone) and is drawn in that box
+(`data-tick-on-photo`, 4% in on a round photo). Exact name size and
+spacing are inline styles over the size choice's classes. A header without
+it renders byte for byte as before (`e2e/header-style.spec.ts`).
+
 Page states (C14, 6 Dec 2026, `src/system/page-state.ts`): a look setting
 `showWhen` `{ state, show: after|before }`, like `overlay`: the block only
 writes `data-show-when` and the page drawer leaves it out
