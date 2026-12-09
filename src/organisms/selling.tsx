@@ -89,11 +89,16 @@ export function PackRow({
         marks={editable('image', 'picture')}
       />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span {...editable('title')} className="font-semibold">
+        <span
+          data-part="title"
+          {...editable('title')}
+          className="font-semibold"
+        >
           {title}
         </span>
         {filled(detail) ? (
           <span
+            data-part="detail"
             {...editable('detail', 'longText')}
             className="text-site-text-2 text-sm whitespace-pre-line"
           >
@@ -103,7 +108,9 @@ export function PackRow({
         {filled(duration) ? (
           <span className="text-site-text-2 inline-flex items-center gap-1.5 text-sm">
             <ClockIcon size={14} className="flex-none" />
-            <span {...editable('duration')}>{duration}</span>
+            <span data-part="meta" {...editable('duration')}>
+              {duration}
+            </span>
           </span>
         ) : null}
       </span>
@@ -244,6 +251,7 @@ export function PackCheckout({
           className="accent-site-button m-0 size-5.5 flex-none"
         />
         <span
+          data-part="text"
           {...editable('consent', 'longText')}
           className="whitespace-pre-line"
         >
@@ -261,8 +269,16 @@ export function PackCheckout({
       </BuyButton>
       <FormNotice
         status={status}
-        sent={<span {...editable('labels.sent')}>{words.sent}</span>}
-        error={<span {...editable('labels.error')}>{words.error}</span>}
+        sent={
+          <span data-part="message" {...editable('labels.sent')}>
+            {words.sent}
+          </span>
+        }
+        error={
+          <span data-part="message" {...editable('labels.error')}>
+            {words.error}
+          </span>
+        }
       />
     </Block>
   );
@@ -338,7 +354,9 @@ export function FeaturedPack({
       className={cn('relative', root.className)}
     >
       {filled(ribbon) ? (
-        <Ribbon {...editable('ribbon')}>{ribbon}</Ribbon>
+        <Ribbon data-part="tag" {...editable('ribbon')}>
+          {ribbon}
+        </Ribbon>
       ) : null}
       <ItemHead
         title={title}
@@ -353,7 +371,9 @@ export function FeaturedPack({
       {filled(duration) ? (
         <p className="text-site-text-2 m-0 inline-flex items-center gap-1.5 text-sm">
           <ClockIcon size={16} className="flex-none" />
-          <span {...editable('duration')}>{duration}</span>
+          <span data-part="meta" {...editable('duration')}>
+            {duration}
+          </span>
         </p>
       ) : null}
       <div className="flex items-center justify-between gap-3">
@@ -387,6 +407,7 @@ export function FeaturedPack({
           ) : (
             <span
               {...editable('buttonLabel')}
+              data-part="button"
               className={siteButtonClasses({ size: 'sm' })}
             >
               {buttonLabel}
@@ -448,7 +469,10 @@ export function PackGrid(
                   className="h-15 w-full"
                   marks={editable(editPath('packs', i, 'image'), 'picture')}
                 />
-                <strong {...editable(editPath('packs', i, 'title'))}>
+                <strong
+                  data-part="title"
+                  {...editable(editPath('packs', i, 'title'))}
+                >
                   {title}
                 </strong>
                 <Price
@@ -583,28 +607,34 @@ export function CreditPack({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Heading
+          data-part="value"
           {...editable('labels.credits')}
           className="text-block-title m-0 font-bold tabular-nums"
         >
           {words.credits.replace('{n}', count.format(credits))}
         </Heading>
         {featured && featuredLabel ? (
-          <Badge {...editable('featuredLabel')} tone="solid">
+          <Badge data-part="tag" {...editable('featuredLabel')} tone="solid">
             {featuredLabel}
           </Badge>
         ) : bonus ? (
-          <Badge {...editable('labels.bonus')} tone="outline">
+          <Badge data-part="tag" {...editable('labels.bonus')} tone="outline">
             {words.bonus.replace('{n}', count.format(bonus))}
           </Badge>
         ) : null}
       </div>
       {featured && featuredLabel && bonus ? (
-        <p {...editable('labels.bonus')} className="m-0 text-sm font-semibold">
+        <p
+          data-part="tag"
+          {...editable('labels.bonus')}
+          className="m-0 text-sm font-semibold"
+        >
           {words.bonus.replace('{n}', count.format(bonus))}
         </p>
       ) : null}
       {filled(detail) ? (
         <p
+          data-part="detail"
           {...editable('detail', 'longText')}
           className="text-site-text-2 m-0 text-sm whitespace-pre-line"
         >
@@ -622,7 +652,11 @@ export function CreditPack({
         />
       </p>
       {filled(expires) ? (
-        <p {...editable('expires')} className="text-site-text-2 m-0 text-sm">
+        <p
+          data-part="meta"
+          {...editable('expires')}
+          className="text-site-text-2 m-0 text-sm"
+        >
           {expires}
         </p>
       ) : null}

@@ -137,6 +137,7 @@ export function GoalTracker({
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <Heading
+          data-part="title"
           {...editable('title')}
           id={headingId}
           className="text-block-title m-0 min-w-0 leading-tight font-bold"
@@ -144,13 +145,14 @@ export function GoalTracker({
           {title}
         </Heading>
         {progress.done ? (
-          <Badge {...editable('labels.reached')} tone="solid">
+          <Badge data-part="value" {...editable('labels.reached')} tone="solid">
             {words.reached}
           </Badge>
         ) : null}
       </div>
       {filled(detail) ? (
         <p
+          data-part="detail"
           {...editable('detail', 'longText')}
           className="text-site-text-2 m-0 text-sm whitespace-pre-line"
         >
@@ -216,7 +218,10 @@ export function GoalTracker({
                 <span className="sr-only">
                   {item.done ? words.done : words.notDone}:{' '}
                 </span>
-                <span {...editable(editPath('items', n, 'label'))}>
+                <span
+                  data-part="label"
+                  {...editable(editPath('items', n, 'label'))}
+                >
                   {item.label}
                 </span>
               </span>
@@ -306,6 +311,7 @@ export function ProgressList({
             <li key={n} className="m-0 flex flex-col gap-1.5">
               <span className="flex items-baseline justify-between gap-3 text-sm">
                 <span
+                  data-part="label"
                   {...editable(editPath('items', n, 'label'))}
                   id={`${id}-${n}`}
                   className="min-w-0 font-semibold"

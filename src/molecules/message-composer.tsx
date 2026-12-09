@@ -103,7 +103,9 @@ export function MessageComposer({
     <>
       {field && edit.message ? (
         // Marks the box's words; the label and hint keep their own marks.
-        <div {...editable(edit.message, 'longText')}>{field}</div>
+        <div data-part="text" {...editable(edit.message, 'longText')}>
+          {field}
+        </div>
       ) : (
         field
       )}
@@ -113,6 +115,7 @@ export function MessageComposer({
           {...attrs}
           data-action="contact"
           data-href-private=""
+          data-part="button"
           className={classes}
         >
           {icon}
@@ -122,6 +125,7 @@ export function MessageComposer({
         // No link yet while the page starts, or none at all when the
         // creator's number or address isn't valid.
         <span
+          data-part="button"
           className={cn(classes, 'cursor-default hover:opacity-100')}
           data-unsafe-link={to ? undefined : ''}
         >

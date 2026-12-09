@@ -172,7 +172,11 @@ export function Countdown({
   return (
     <Block name="countdown" defaults={{ align: 'center' }} {...root}>
       {filled(title) ? (
-        <Heading {...editable('title')} className="m-0 font-bold">
+        <Heading
+          data-part="title"
+          {...editable('title')}
+          className="m-0 font-bold"
+        >
           {title}
         </Heading>
       ) : null}
@@ -182,11 +186,16 @@ export function Countdown({
         role="status"
         className="text-site-link m-0 text-xl font-bold empty:sr-only"
       >
-        {done ? <span {...editable('doneLabel')}>{doneLabel}</span> : null}
+        {done ? (
+          <span data-part="title" {...editable('doneLabel')}>
+            {doneLabel}
+          </span>
+        ) : null}
       </p>
       {done ? (
         doneContent ? (
           <div
+            data-part="text"
             {...editable('doneContent', 'longText')}
             className="whitespace-pre-line"
           >
@@ -214,6 +223,7 @@ export function Countdown({
                   : String(part.value).padStart(2, '0')}
               </span>
               <span
+                data-part="label"
                 {...editable(`labels.${part.label}`)}
                 className="text-site-text-2 text-xs"
               >

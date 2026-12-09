@@ -56,6 +56,7 @@ import {
   MIN_PAGE_WIDTH,
 } from './sizing';
 import { STATE_NAME_MAX, STATE_SHOWS } from './page-state';
+import { TEXT_STYLE_FIELDS } from './text-style';
 import {
   customStyleIssues,
   MAX_SECTION_CSS,
@@ -2262,6 +2263,28 @@ export const CARD_PRICE_SETTING = {
       control: 'segments',
     },
   ],
+} as const satisfies SettingField;
+
+/**
+ * A card's title and detail line, each its own text style (ui#306): font,
+ * size, weight, letter spacing, colour and strength. Shared by every card
+ * that takes them; see text-style.ts.
+ */
+export const TITLE_STYLE_SETTING = {
+  name: 'titleStyle',
+  label: 'Title style',
+  type: 'group',
+  icon: 'text',
+  panel: 'style',
+  help: 'The title’s own font, size, weight, letter spacing and colour. Left unset, it keeps the card’s.',
+  fields: TEXT_STYLE_FIELDS,
+} as const satisfies SettingField;
+
+export const DETAIL_STYLE_SETTING = {
+  ...TITLE_STYLE_SETTING,
+  name: 'detailStyle',
+  label: 'Detail style',
+  help: 'The line under the title: its own font, size, weight, colour and strength. Left unset, it keeps the card’s.',
 } as const satisfies SettingField;
 
 /** Picture shapes (ThumbRatio). */

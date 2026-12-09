@@ -34,11 +34,16 @@ export function StatList({
     <dl className={cn('m-0 flex flex-wrap gap-x-5 gap-y-2', className)}>
       {items.map((item, n) => (
         <div key={n} className="flex flex-col-reverse">
-          <dt className="text-site-text-2 inline-flex items-center gap-1 text-xs">
+          <dt
+            data-part="label"
+            className="text-site-text-2 inline-flex items-center gap-1 text-xs"
+          >
             {item.icon}
             <span {...editable(item.edit)}>{item.label}</span>
           </dt>
-          <dd className="m-0 font-bold tabular-nums">{write(item.value)}</dd>
+          <dd data-part="value" className="m-0 font-bold tabular-nums">
+            {write(item.value)}
+          </dd>
         </div>
       ))}
     </dl>

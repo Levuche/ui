@@ -177,6 +177,7 @@ export function QrCode({
         />
       ) : filled(detail) ? (
         <p
+          data-part="detail"
           {...editable('detail', 'longText')}
           className="text-site-text-2 m-0 text-sm whitespace-pre-line"
         >
@@ -188,6 +189,7 @@ export function QrCode({
         // there the code grows into it, see tokens.css.
         <div data-qr-box="" className="mx-auto max-w-full">
           <img
+            data-part="picture"
             {...(ownPicture
               ? editable('src', 'picture')
               : editable('value', 'link'))}
@@ -209,6 +211,7 @@ export function QrCode({
         </div>
       ) : null}
       <p
+        data-part="caption"
         {...(caption === undefined || caption === null
           ? editable('value', 'link')
           : editable('caption'))}
@@ -221,6 +224,7 @@ export function QrCode({
           href={picture}
           download={file}
           data-action="qr_download"
+          data-part="button"
           className={siteButtonClasses({
             variant: buttonVariant,
             fullWidth: true,
