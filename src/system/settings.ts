@@ -1,3 +1,4 @@
+import { BUTTON_STYLE_FIELDS } from './button-style';
 import type { SourceKind } from './sources';
 import {
   BLOCK_ALIGNS,
@@ -56,6 +57,7 @@ import {
   MIN_PAGE_WIDTH,
 } from './sizing';
 import { STATE_NAME_MAX, STATE_SHOWS } from './page-state';
+import { TEXT_STYLE_FIELDS } from './text-style';
 import {
   customStyleIssues,
   MAX_SECTION_CSS,
@@ -2022,6 +2024,21 @@ export const BUTTON_ARROW_SETTING = {
 } as const satisfies SettingField;
 
 /**
+ * The section's buttons (ui#307, see button-style.ts): exact colours,
+ * height, corners, font, weight, text size and arrow. Left unset, buttons
+ * draw as the card and the page have them.
+ */
+export const BUTTON_STYLE_SETTING = {
+  name: 'buttonStyle',
+  label: 'Button style',
+  type: 'group',
+  icon: 'size',
+  panel: 'style',
+  help: 'The buttons’ own colours, height, corners, font and arrow. Left unset, they follow the card.',
+  fields: BUTTON_STYLE_FIELDS,
+} as const satisfies SettingField;
+
+/**
  * Up to two buttons inside a card, under its words (see card-actions.ts):
  * shared by every card that takes them, so each one reads the same.
  */
@@ -2343,6 +2360,28 @@ export const CARD_PRICE_SETTING = {
       control: 'segments',
     },
   ],
+} as const satisfies SettingField;
+
+/**
+ * A card's title and detail line, each its own text style (ui#306): font,
+ * size, weight, letter spacing, colour and strength. Shared by every card
+ * that takes them; see text-style.ts.
+ */
+export const TITLE_STYLE_SETTING = {
+  name: 'titleStyle',
+  label: 'Title style',
+  type: 'group',
+  icon: 'text',
+  panel: 'style',
+  help: 'The title’s own font, size, weight, letter spacing and colour. Left unset, it keeps the card’s.',
+  fields: TEXT_STYLE_FIELDS,
+} as const satisfies SettingField;
+
+export const DETAIL_STYLE_SETTING = {
+  ...TITLE_STYLE_SETTING,
+  name: 'detailStyle',
+  label: 'Detail style',
+  help: 'The line under the title: its own font, size, weight, colour and strength. Left unset, it keeps the card’s.',
 } as const satisfies SettingField;
 
 /** Picture shapes (ThumbRatio). */

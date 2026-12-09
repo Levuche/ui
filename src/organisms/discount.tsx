@@ -46,11 +46,12 @@ export function DiscountCode({
     >
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         {filled(detail) ? (
-          <p {...editable('detail')} className="m-0 text-sm">
+          <p data-part="detail" {...editable('detail')} className="m-0 text-sm">
             {detail}
           </p>
         ) : null}
         <code
+          data-part="value"
           {...editable('code')}
           // One tap or click selects the whole code, to copy by hand on a
           // page that runs no script (where the Copy button stays hidden).

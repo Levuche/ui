@@ -274,6 +274,7 @@ export function SocialCard({
       <div className="flex w-full min-w-0 flex-col gap-0.5 @[11rem]:w-auto @[11rem]:flex-1">
         <Heading className="text-block-title m-0 inline-flex min-w-0 items-center gap-1.5 leading-tight font-bold">
           <span
+            data-part="title"
             {...editable(titlePath)}
             className="min-w-0 [overflow-wrap:anywhere]"
           >
@@ -292,7 +293,7 @@ export function SocialCard({
         <p className="text-site-text-2 m-0 text-sm [overflow-wrap:anywhere]">
           {at && at !== title ? (
             <>
-              <span {...editable('handle')} dir="ltr">
+              <span data-part="meta" {...editable('handle')} dir="ltr">
                 {at}
               </span>
               <span aria-hidden> · </span>
@@ -306,7 +307,11 @@ export function SocialCard({
   );
 
   const countLine = count ? (
-    <p {...editable(countPath)} className="text-site-text-2 m-0 text-sm">
+    <p
+      data-part="value"
+      {...editable(countPath)}
+      className="text-site-text-2 m-0 text-sm"
+    >
       {withCount(countLabel ?? words[info.count], count)}
     </p>
   ) : null;

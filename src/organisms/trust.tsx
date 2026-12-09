@@ -39,6 +39,7 @@ export function Testimonials(
       <ItemList layout={layout}>
         {items.map((item, i) => (
           <figure
+            data-part="item"
             key={`${i}-${item.name}`}
             className={cn(
               'text-site-text rounded-block m-0 flex h-full flex-col gap-2.5 p-3.5',
@@ -56,6 +57,7 @@ export function Testimonials(
               </p>
             ) : null}
             <blockquote
+              data-part="quote"
               {...editable(editPath('items', i, 'quote'), 'longText')}
               className="m-0 leading-relaxed whitespace-pre-line"
             >
@@ -70,6 +72,7 @@ export function Testimonials(
               />
               <span className="flex min-w-0 flex-col">
                 <span
+                  data-part="name"
                   {...editable(editPath('items', i, 'name'))}
                   className="font-semibold"
                 >
@@ -77,6 +80,7 @@ export function Testimonials(
                 </span>
                 {item.detail ? (
                   <span
+                    data-part="detail"
                     {...editable(editPath('items', i, 'detail'))}
                     className="text-site-text-2"
                   >
@@ -149,13 +153,14 @@ export function FaqList(
   const open = faqOpenAtFirst(items, exclusive, defaultOpen);
   const questions = items.map((item, i) => (
     <details
+      data-part="item"
       key={`${i}-${item.question}`}
       name={group}
       open={open[i] || undefined}
       className="bg-site-surface text-site-text rounded-block group"
     >
       <summary className="min-h-control-md flex cursor-pointer list-none items-center justify-between gap-3 p-3 font-semibold [&::-webkit-details-marker]:hidden">
-        <span {...editable(editPath('items', i, 'question'))}>
+        <span data-part="title" {...editable(editPath('items', i, 'question'))}>
           {item.question}
         </span>
         <ChevronDownIcon
@@ -172,6 +177,7 @@ export function FaqList(
         />
       ) : (
         <div
+          data-part="text"
           {...editable(editPath('items', i, 'answer'), 'longText')}
           className="text-site-text-2 px-3 pb-3 text-sm leading-relaxed whitespace-pre-line"
         >

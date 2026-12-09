@@ -70,6 +70,7 @@ export function DialogButton({
       <details data-opens="in-place" open={open} className="flex flex-col">
         <summary
           data-action={action}
+          data-part="button"
           className={siteButtonClasses({
             variant,
             fullWidth,

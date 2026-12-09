@@ -253,9 +253,17 @@ export function EventCard({
   const past = state === 'past';
   let chip: ReactNode = null;
   if (state === 'live') {
-    chip = <span {...editable('labels.live')}>{words.live}</span>;
+    chip = (
+      <span data-part="status" {...editable('labels.live')}>
+        {words.live}
+      </span>
+    );
   } else if (past) {
-    chip = <span {...editable('labels.ended')}>{words.ended}</span>;
+    chip = (
+      <span data-part="status" {...editable('labels.ended')}>
+        {words.ended}
+      </span>
+    );
   } else if (state === 'upcoming' && span && now !== null) {
     const far = howFar(span, now, clock?.zone);
     chip = capitalise(
@@ -269,7 +277,10 @@ export function EventCard({
 
   const name = event.title || words.untitled;
   const named = (
-    <span {...editable(event.title ? 'title' : 'labels.untitled')}>
+    <span
+      data-part="title"
+      {...editable(event.title ? 'title' : 'labels.untitled')}
+    >
       {event.title ? <TitleWords text={name} highlight={highlight} /> : name}
     </span>
   );
@@ -285,6 +296,7 @@ export function EventCard({
   if (soldOut && !sellJson(sell)) {
     tickets = (
       <Badge
+        data-part="meta"
         {...editable('labels.soldOut')}
         tone="outline"
         className="self-center"
@@ -437,7 +449,10 @@ export function EventCard({
             </p>
           ) : null}
           {place.length ? (
-            <p className="m-0 flex items-start gap-1.5 text-sm">
+            <p
+              data-part="meta"
+              className="m-0 flex items-start gap-1.5 text-sm"
+            >
               <MapPinIcon size={16} className="mt-0.5 flex-none" />
               <span className="[overflow-wrap:anywhere]">
                 {place.map((part, i) => (
@@ -454,6 +469,7 @@ export function EventCard({
 
       {tall && event.description ? (
         <p
+          data-part="detail"
           {...editable('description', 'longText')}
           className="text-site-text-2 m-0 line-clamp-4 text-sm whitespace-pre-line"
         >
