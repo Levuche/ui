@@ -4,6 +4,17 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## Unreleased
+
+- A section's custom style holds 6,000 characters (`MAX_SECTION_CSS`, was
+  2,000), so a card styled in full fits (Levuche/app#728). Longer styles
+  are refused with one sentence, from `customStyleTooLong(length, scope)`:
+  how many characters over, and for a section that rules several sections
+  share can go in the page's custom style. Styles already saved draw
+  exactly as before. An app must change: read `MAX_SECTION_CSS` (or the
+  setting's `maxLength`), not a copy, and show this sentence when a paste
+  is too long rather than cut it (Levuche/app#728).
+
 ## 0.20.1 (2026-12-08)
 
 Fixes only: tiles that fill their tile and narrow cards. Nothing for an
