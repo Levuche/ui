@@ -234,6 +234,12 @@ wide preview picture or its own media takes a line above the words
 few letters a line (#268, `e2e/link-card-narrow.spec.ts`). Name a
 container when a row's classes must only answer to one block.
 
+A Link card row with no picture or icon has `min-h-control`, not
+`min-h-14`: 56 px left a band under one line of words (#301). Never set
+`min-height: 0` on a card to remove space: the line box is shorter than
+the letters and clips them. Rows with a mark or own media keep `min-h-14`
+(`e2e/text-card-height.spec.ts`).
+
 Look props write data attributes: `data-block-size` sm/md/lg (pad, gap,
 title, text), `data-radius`, `data-tone` (surface, muted, inset, accent,
 band, notice, outline, plain), `data-hover`, `data-cards`, `data-entrance`
