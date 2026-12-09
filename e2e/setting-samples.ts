@@ -80,6 +80,11 @@ const GROUP_SAMPLES: Record<string, Record<string, unknown>> = {
     corner: 'top',
     overlap: 'edge',
   },
+  // A text style (#306) is checked against the card in the editor
+  // (textStyleIssue), so the sample keeps the card's colour: a fixed one
+  // can't be readable on every fill the other samples pick.
+  titleStyle: { family: 'heading', size: 18, weight: '700', spacing: 1 },
+  detailStyle: { size: 14, weight: '500' },
 };
 
 /** Text settings that take a code, not words. */

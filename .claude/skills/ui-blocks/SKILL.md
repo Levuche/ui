@@ -209,6 +209,17 @@ the row's icon tile over the app's `icon` (the app gives every row one from
 its address) when there's no picture.
 Story `System/Link markers`; tests `e2e/link-marker.spec.ts`.
 
+Header details (#314, `src/system/header-style.ts`): creator-header's
+`headerStyle` group. The ring and gap are two box-shadows on the avatar,
+and the margin that keeps their room clear goes on the photo's box
+(`data-photo-ring`), not the avatar, so the box stays the photo's size and
+the tick or a live status pinned to it still sits on the photo. With
+`tickPlace: 'photo'` the tick leaves the heading (its label stays, so the
+heading's name is the creator's name alone) and is drawn in that box
+(`data-tick-on-photo`, 4% in on a round photo). Exact name size and
+spacing are inline styles over the size choice's classes. A header without
+it renders byte for byte as before (`e2e/header-style.spec.ts`).
+
 Page states (C14, 6 Dec 2026, `src/system/page-state.ts`): a look setting
 `showWhen` `{ state, show: after|before }`, like `overlay`: the block only
 writes `data-show-when` and the page drawer leaves it out
@@ -228,11 +239,29 @@ ui writes, or scope it inside `[data-site]`. `[data-place]` placed the
 app's Arrange tiles absolutely (#267); its rules now need
 `data-place-overlap` too, which `placementProps` always writes.
 
+Row style (#313, `src/system/row-style.ts`): a block setting
+`ROW_STYLE_SETTING` (`rowStyle`) on link-list and link-card, written like
+the button style: CSS variables plus words in `data-row-style`, applied by
+tokens.css to `[data-variant='row']:not(ul)` (the list's `<ul>` carries
+`data-variant` too), `[data-row-tile]` (the icon tile) and the round arrow, found by place
+(`> .rounded-full[aria-hidden]:last-child`), since link-marker.spec.ts
+keeps the arrow's HTML byte for byte. The icon colour goes on the tile's `svg`,
+since `iconTileStyle` writes the tile's own `color` inline; with the list's
+`iconColor`, `rowStyleProps` moves it to 3:1 with `readableOn`
+(contrast.ts). Borders under 2 px draw on whole device pixels in Chrome,
+so tests accept 1px for 1.5 (`e2e/row-style.spec.ts`).
+
 A Link card is a named container (`@container/link-card`): under 20rem a
 wide preview picture or its own media takes a line above the words
 (`NARROW_WRAP`, `NARROW_ABOVE` in link-tile.tsx), so the words never get a
 few letters a line (#268, `e2e/link-card-narrow.spec.ts`). Name a
 container when a row's classes must only answer to one block.
+
+A Link card row with no picture or icon has `min-h-control`, not
+`min-h-14`: 56 px left a band under one line of words (#301). Never set
+`min-height: 0` on a card to remove space: the line box is shorter than
+the letters and clips them. Rows with a mark or own media keep `min-h-14`
+(`e2e/text-card-height.spec.ts`).
 
 Look props write data attributes: `data-block-size` sm/md/lg (pad, gap,
 title, text), `data-radius`, `data-tone` (surface, muted, inset, accent,
@@ -418,6 +447,18 @@ serves the files and sets `font-src`. `SITE_FONTS` are device font stacks
 them in step. Story `System/Typography`, tests e2e/typography.spec.ts and
 the gallery's "type" group.
 
+A section's own space (#309, `src/system/space.ts`): the `space` look
+key (`{ top, bottom }`, px 0 to 96) writes `data-space-top/-bottom` and
+`--block-space-top/-bottom` in rem. tokens.css, in `[data-site-page]` only,
+sets a margin of the difference from `--page-gap` (which follows the
+`gap-4/6/8` class and the theme's sectionGap), so the side's space replaces
+the gap; first/last child take the space as it is; a lower neighbour's top
+beats an upper one's bottom (`:has(+ …)`). Keep the general rule's `:not()`
+inside `:where()`, or its specificity beats the first-child and neighbour
+rules. Grid pages ignore it. Tests `e2e/section-space.spec.ts`, story
+`System/Sizing › Section space`. A hidden section (hideOn, showWhen) still
+counts as first/last child.
+
 Sizing (C18, 6 Dec 2026, `src/system/sizing.ts`): `SiteTheme` takes
 `width`, `sectionGap`, `radius` and `buttonRadius`, each a number of px
 (`SiteSizing`), cleaned by `cleanSizing` (out of range brought to the
@@ -438,8 +479,11 @@ e2e/sizing.spec.ts and the gallery's "sizing" group.
 
 Custom style (C19, 6 Dec 2026, `src/system/custom-style.ts`): creator CSS
 for the site (`SiteTheme.customCss`, `MAX_SITE_CSS` 10,000) or one section
-(`BlockLook.customCss` in LOOK_KEYS, `MAX_SECTION_CSS` 2,000, the most a
-text field may hold, TEXT_LIMITS.long). Never echoed: its own tokenizer and
+(`BlockLook.customCss` in LOOK_KEYS, `MAX_SECTION_CSS` 6,000 since
+app#728; it was 2,000 and a fully styled card nearly filled it). Over the
+cap, the issue is `customStyleTooLong(length, scope)`: how many over, and
+for a section that shared rules fit in the page's style; the app's editor,
+server and agents show that same sentence. Never echoed: its own tokenizer and
 parser read it, and only what passes is written out again. Allowlists, not
 blocklists: at-rules media, supports, container, keyframes; value functions
 `VALUE_FUNCTIONS` (no url, image-set, attr, paint, element, expression);
@@ -470,6 +514,27 @@ font-src) already allows it and blocks any fetch. Text kinds `sectionCss` /
 `siteCss` make `textProblem` say `not-safe-css`. Story
 `System/Custom style`, tests e2e/custom-style.spec.ts and the gallery's
 "custom-style" group.
+
+Part names (ui#305, 9 Dec 2026, `src/system/parts.ts`,
+`src/system/block-parts.ts`): every meaningful part carries `data-part`
+from `PARTS`, the same name in every section, so creators' custom CSS
+reaches `[data-part='title']`. They're a **public API**: never rename or
+remove one without a migration of saved custom styles and a CHANGELOG
+note; adding one is fine (add it to the list in `e2e/parts.spec.ts`).
+Atoms name themselves (`Thumb`/`Avatar` picture, buttons `button` and
+their arrow `button-icon`, `BadgeLabel` tag, `StatusMark` status, inputs
+`input`, `Field` field/label/detail/message, `Price` price, `RichText`
+text or its `part` prop); `LinkTile` is `link-row` unless the caller
+passes `data-part` (a Link card passes `card`). Words inside a button or
+a `link` get no name of their own: the button is the part. A box
+(`BOX_PARTS`: card, link-row, item, sheet, field, media) holds named
+parts; a leaf may only hold the pairs in `NESTED_PARTS`.
+`e2e/parts.spec.ts` renders every section with all settings filled and
+fails when an in-place-edited word or picture has no name, when a leaf
+holds a leaf, or when `BLOCK_PARTS` and the markup differ: after adding a
+part, update `BLOCK_PARTS` (its order is `PARTS`'). `tokens.css` must
+never read `data-part`: the names change no look. Story
+`System/Custom style/Part names`.
 
 Card surface (`BlockLook.surface`, `src/system/surface.ts`, C1 of the Gui
 Paulino clone test, 5 Dec 2026): one shared group on every block, not a
@@ -530,6 +595,13 @@ passed (`Date.now()` in render, with an eslint reason) and the client
 (`PreviewMode`) keeps an ended badge, struck through but not faded so axe passes
 (`data-badge-ended`). The
 badge parts live in atoms because Block (an atom) draws them.
+Its own details (#310): `line`/`lineWidth`, `size`, `spacing`, `caps`,
+`x`/`y` (`BADGE_LIMITS`), each writing a `data-badge-*` mark and a CSS
+variable only when set, drawn after the badge rules in tokens.css. The move
+adds to the placement's `translate` (`calc(var(--place-x, 0px) + …)`: the
+fallback needs a unit inside calc). A link list row with a `tag` gets
+`relative flex flex-col` on its `<li>` and a `SectionBadge` before the
+link; a row without one keeps its class (`e2e/badge-style.spec.ts`).
 
 Live status (`BlockLook.presence`, `src/system/status.ts`, C9 of the clone
 test, 6 Dec 2026): a look group like the badge. The prop is `presence`,
@@ -553,6 +625,16 @@ alone; a dot keeps its words in `sr-only` and `title`. The look test
 `GROUP_SAMPLES.presence` in `e2e/setting-samples.ts` gives it real hours.
 `e2e/status.spec.ts` covers unchanged pages, pictures, zones, midnight and
 clock changes.
+
+Card media details (#311): `width`, `line`, `lineWidth`, `radius`,
+`spread` (`CARD_MEDIA_LIMITS`) land in `ShownCardMedia.look` only when set;
+`mediaPictureStyle` turns them into an inline style on each img or tile
+(border-box line, rem sizes), and a fan's box and each cover's
+`inset-inline-start` are worked out from width and spread (`FAN_SPREAD`
+holds the sizes' own spreads). The round photo writes its size inline, so
+its line and corners go through `--media-line`/`--media-radius` on a
+`data-card-media-photo` box (tokens.css). No details, no style:
+`e2e/card-media-style.spec.ts`.
 
 Price pills (#327, `src/system/price-style.ts`): `priceStyle` on
 collection and link-list writes `data-price-pill` and `--pill-*` only for
@@ -585,6 +667,43 @@ the preview picture and mark for it. `cleanCardMedia` drops any picture
 setting into its registry entry, take `media?: CardMedia`, wrap its words
 in `MediaBeside` when `cleanCardMedia(media)` isn't null, and add its id to
 `CARDS` in the spec.
+
+Text styles (`titleStyle`, `detailStyle`, `src/system/text-style.ts`,
+ui#306, 9 Dec 2026): one shared group `TEXT_STYLE_FIELDS` (`family`, `size`,
+`weight`, `spacing`, `color`, `opacity`) spread as `TITLE_STYLE_SETTING` and
+`DETAIL_STYLE_SETTING` into action-card, featured-link, link-card and
+collection (per item). The font field is `family`, not `font`: the
+setting-samples NAMED map gives any field called `font` a CSS stack, which
+the choice list refuses. Sizes are px in the setting and rem in the CSS
+(`textStyleCss`), opacity is `color-mix` on the colour so the element's own
+opacity (motion) stays free. No style means no `style` attribute, which
+`e2e/text-style.spec.ts` pins. `textStyleIssue` is the contrast check the
+editor shows; axe in the story fails on the test page's 85% white detail
+over the default amber accent (4.17:1), so the story uses 95%.
+
+Button style (`buttonStyle`, `src/system/button-style.ts`, ui#307, 9 Dec
+2026): a look key (BlockLook, splitLook) drawn by Block, but offered only by
+sections with buttons, so `settings-check.ts` lists it as `OwnLook` instead
+of putting it in LOOK_SETTINGS. Block writes a CSS variable per field and
+`data-button-style` words; `tokens.css` (unlayered, after everything)
+targets `:is(a, button).rounded-site-button` in that section, `.bg-site-button`
+for a filled one and `.border-site-button` for an outline, so nothing changes
+when a word is missing. The arrow: `thin` is CSS `stroke-width`, `chevron`
+hides the path and masks the svg, `none` hides it and the action card's
+`[data-button-arrow-box]`. Height can't go under 44 px (48 on touch):
+`expectTapSize` in stories holds every button to that, so the test page's
+40 px is drawn at 44.
+
+Card style details (ui#308, 9 Dec 2026, `surface.ts`): `exact` passes
+`exact` to `surfacePaint`, which then skips moving the fill for the words
+(only with an own colour; `surfaceIssue` is the warning). The top line is
+a background layer (`data-surface-line`, its own gradient rule so the
+fill's gradient stays the second layer); a card with `data-background`
+keeps its layers and has no line. The own shadow is
+`--surface-own-shadow` on `[data-surface][data-surface-own-shadow]`, later
+in tokens.css than the size rules so it wins. Corners and padding need no
+CSS: `surfaceProps` sets `--block-radius` and `--block-pad` inline, which
+beat the `data-radius` and `data-block-size` rules and reach what's inside.
 
 Card prices (`price`, `src/system/card-price.ts`, C5 of the clone test, 5
 Dec 2026): a block setting like media. One shared group
