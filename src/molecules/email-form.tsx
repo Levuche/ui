@@ -110,8 +110,16 @@ export function EmailForm({
       )}
       <FormNotice
         status={status}
-        sent={<span {...editable(edit.sent)}>{words.sent}</span>}
-        error={<span {...editable(edit.error)}>{words.error}</span>}
+        sent={
+          <span data-part="message" {...editable(edit.sent)}>
+            {words.sent}
+          </span>
+        }
+        error={
+          <span data-part="message" {...editable(edit.error)}>
+            {words.error}
+          </span>
+        }
       />
     </form>
   );

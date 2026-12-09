@@ -136,6 +136,7 @@ export function CardMediaView({
     return (
       <span
         data-card-media-icon=""
+        data-part="row-icon-tile"
         style={
           look
             ? {
@@ -166,7 +167,11 @@ export function CardMediaView({
             marks={editable(`${edit}.src`, 'picture')}
           />
         ) : (
-          <span aria-hidden="true" {...editable(`${edit}.icon`)}>
+          <span
+            aria-hidden="true"
+            data-part="icon"
+            {...editable(`${edit}.icon`)}
+          >
             {media.icon}
           </span>
         )}

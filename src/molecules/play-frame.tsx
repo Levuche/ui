@@ -224,6 +224,7 @@ export function PlayFrame({
         }}
         aria-label={label}
         className={cn(frame, 'cursor-pointer')}
+        data-part="media"
         {...editable(hrefEdit, 'link')}
       >
         {face}

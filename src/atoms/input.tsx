@@ -18,7 +18,13 @@ export function SiteInput({
   className,
   ...props
 }: InputHTMLAttributes<HTMLInputElement> & { ref?: Ref<HTMLInputElement> }) {
-  return <input className={siteInputClasses(className)} {...props} />;
+  return (
+    <input
+      data-part="input"
+      className={siteInputClasses(className)}
+      {...props}
+    />
+  );
 }
 
 /** A bigger text box, for a message. */
@@ -31,6 +37,7 @@ export function SiteTextarea({
 }) {
   return (
     <textarea
+      data-part="input"
       rows={rows}
       className={siteInputClasses(cn('rounded-block-inner py-2.5', className))}
       {...props}

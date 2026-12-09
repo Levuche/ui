@@ -806,6 +806,8 @@ export function surfacePaint(
     color2?: string;
     ink?: 'auto' | 'light' | 'dark';
     needed?: number;
+    /** The colours as given, not moved for the words (ui#308). */
+    exact?: boolean;
   } = {}
 ): SurfacePaint | null {
   const read = (value: string | undefined) =>
@@ -838,7 +840,7 @@ export function surfacePaint(
   const away = chosen === 'light' ? 0 : 1;
   const needed = (options.needed ?? TEXT_CONTRAST) + 0.05;
   const readable = (fill: Rgba) =>
-    contrast(ink, fill) >= needed
+    options.exact || contrast(ink, fill) >= needed
       ? fill
       : moveLightness(fill, away, (l) => {
           const { C, h } = toOklch(fill);

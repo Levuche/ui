@@ -68,3 +68,49 @@ export const SiteAndSection: Story = {
     ).toHaveLength(1);
   },
 };
+
+const PARTS_CSS =
+  "[data-part='title'] { letter-spacing: -0.02em; font-weight: 800 }\n[data-part='detail'] { opacity: 0.85 }\n[data-part='arrow-circle'] { background: #FFF8F1 }";
+
+/**
+ * Part names (ui#305): a style reaches a card's title, detail line and
+ * arrow by name, not by their place in the markup.
+ */
+export const PartNames: Story = {
+  render: () => (
+    <CreatorTheme sectionCss={[PARTS_CSS]} className="p-6">
+      <SitePage>
+        <div>
+          <LinkCard
+            data-named=""
+            href="https://example.com"
+            title="Shop my presets"
+            detail="New pack every month"
+            look="text"
+            customCss={PARTS_CSS}
+          />
+        </div>
+        <div>
+          <LinkCard
+            data-plain=""
+            href="https://example.com"
+            title="Untouched"
+            detail="Same words"
+            look="text"
+          />
+        </div>
+      </SitePage>
+    </CreatorTheme>
+  ),
+  play: async ({ canvasElement }) => {
+    const named = canvasElement.querySelector('[data-named]')!;
+    const plain = canvasElement.querySelector('[data-plain]')!;
+    const title = named.querySelector<HTMLElement>("[data-part='title']")!;
+    const detail = named.querySelector<HTMLElement>("[data-part='detail']")!;
+    await expect(getComputedStyle(title).fontWeight).toBe('800');
+    await expect(getComputedStyle(detail).opacity).toBe('0.85');
+    await expect(
+      getComputedStyle(plain.querySelector("[data-part='title']")!).fontWeight
+    ).not.toBe('800');
+  },
+};

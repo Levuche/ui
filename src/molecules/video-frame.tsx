@@ -230,6 +230,7 @@ export function VideoFrame({
     >
       {/* A click on the play button over the cover picks the video. */}
       <div
+        data-part="media"
         {...editable(edit.src, 'link')}
         ref={frame}
         data-video-mode={mode}
@@ -242,6 +243,7 @@ export function VideoFrame({
         {/* Captions come from `tracks`; a creator may have none to give. */}
         {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
         <video
+          data-part="picture"
           {...editable(edit.poster, 'picture')}
           ref={video}
           src={cover || waits ? src : firstFrame(src)}

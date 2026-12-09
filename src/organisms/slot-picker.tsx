@@ -160,6 +160,7 @@ export function SlotPicker({
         {() =>
           days.length === 0 ? (
             <p
+              data-part="message"
               {...editable('labels.none')}
               className="text-site-text-2 m-0 text-sm"
             >
@@ -170,7 +171,9 @@ export function SlotPicker({
               <ChoiceChips
                 legend={
                   words.day ? (
-                    <span {...editable('labels.day')}>{words.day}</span>
+                    <span data-part="meta" {...editable('labels.day')}>
+                      {words.day}
+                    </span>
                   ) : null
                 }
                 name={`${id}-day`}
@@ -188,7 +191,9 @@ export function SlotPicker({
               <ChoiceChips
                 legend={
                   words.time ? (
-                    <span {...editable('labels.time')}>{words.time}</span>
+                    <span data-part="meta" {...editable('labels.time')}>
+                      {words.time}
+                    </span>
                   ) : null
                 }
                 name={`${id}-time`}
@@ -197,6 +202,7 @@ export function SlotPicker({
                 options={pickedDay?.times ?? []}
               />
               <p
+                data-part="meta"
                 {...editable('labels.zone')}
                 className="text-site-text-2 m-0 text-sm"
               >

@@ -44,6 +44,7 @@ export function StatusMark({
         round,
       })}
       data-status={face.state}
+      data-part="status"
       data-status-style={status.style}
       {...(face.color
         ? { style: { '--status-color': face.color } as CSSProperties }
