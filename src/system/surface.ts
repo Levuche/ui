@@ -1,5 +1,12 @@
-import { colorHex, contrastRatio, surfacePaint } from './contrast';
-import { isSafeColor } from './theme';
+import {
+  colorHex,
+  contrastRatio,
+  mixHex,
+  surfacePaint,
+  tonePaint,
+} from './contrast';
+import type { BlockLook } from './look';
+import { isSafeColor, type SiteTheme } from './theme';
 
 /*
  * A card's own surface: how it's filled, in which colour, with a shadow in
@@ -307,4 +314,77 @@ export function surfaceIssue(
     ratio: worst,
     message: `The words reach only ${Math.floor(worst * 10) / 10}:1 on this card. Large titles can stay at 3:1, but smaller words need 4.5:1: pick deeper or lighter colours, or let Levuche adjust them.`,
   };
+}
+
+/** The colours a block is drawn in: see blockPaint. */
+export type BlockPaint = {
+  /** The colour behind the words: two for a gradient, its ends. */
+  fills: string[];
+  /** The words, and the softer words, on it. */
+  text: string;
+  text2: string;
+};
+
+/** Black or white, away from `ink`: where the accent's gradient heads. */
+const awayFrom = (ink: string) =>
+  (contrastRatio(ink, '#000000') ?? 0) > (contrastRatio(ink, '#ffffff') ?? 0)
+    ? '#ffffff'
+    : '#000000';
+
+/**
+ * The colours a block is drawn in, for one version of the theme (see
+ * schemeTheme), as tokens.css draws them: its tone, then its own surface
+ * over that. All #rrggbb, laid over the page. For the editor to check a
+ * part's own colours against (a title's colour, a button's), not for
+ * drawing: color-mix is worked out in sRGB, near enough for a check. A
+ * background picture or pattern isn't counted; their own checks are.
+ */
+export function blockPaint(
+  theme: SiteTheme,
+  look: Pick<BlockLook, 'tone' | 'colors' | 'surface'> = {}
+): BlockPaint {
+  const tone = tonePaint(theme, look);
+  const plain = {
+    fills: [tone.fill],
+    text: tone.text,
+    text2: tone.text2,
+  };
+  const surface = cleanSurface(look.surface);
+  if (!surface) return plain;
+  // Soft, outline and glass keep the page's own words (tokens.css).
+  const page = tonePaint(theme, { colors: look.colors });
+  const pageWords = { text: page.text, text2: page.text2 };
+  const color = surface.color ?? page.accent;
+  if (isStrongFill(surface.fill)) {
+    const gradient = surface.fill === 'gradient';
+    if (surface.color) {
+      const paint = surfacePaint(surface.color, {
+        gradient,
+        ...(surface.color2 ? { color2: surface.color2 } : {}),
+        ink: surface.ink,
+        ...(surface.exact ? { exact: true } : {}),
+      });
+      if (!paint) return plain;
+      return {
+        fills: gradient ? [paint.from, paint.to] : [paint.from],
+        text: paint.ink,
+        text2: paint.ink,
+      };
+    }
+    // No colour of its own: the page's accent, and the words on it.
+    const end = mixHex(page.accent, 0.76, awayFrom(page.onAccent));
+    return {
+      fills: gradient && end ? [page.accent, end] : [page.accent],
+      text: page.onAccent,
+      text2: page.onAccent,
+    };
+  }
+  const bg = tonePaint(theme, { tone: 'plain', colors: look.colors }).fill;
+  const fill =
+    surface.fill === 'soft'
+      ? mixHex(color, 0.14, page.fill)
+      : surface.fill === 'glass'
+        ? mixHex(color, 0.14, mixHex(page.fill, 0.68, bg) ?? page.fill)
+        : bg;
+  return { fills: [fill ?? page.fill], ...pageWords };
 }
