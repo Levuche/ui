@@ -6,6 +6,15 @@ change when it moves to that version.
 
 ## Unreleased
 
+- Footer line on or off (#316): `CreatorFooter` and a site's footer
+  (`FooterContent`) take `divider`; `false` leaves out the line above the
+  footer, in both its one-row and column layouts, and marks it
+  `data-footer-divider="off"`. `FOOTER_SETTINGS` offers it as **Line above**,
+  on by default, and `cleanFooter` keeps only `false`. Policy links stay.
+  Footers that never set it draw exactly as before. An app must change:
+  pass `divider` from the site's saved footer to `CreatorFooter` if it picks
+  the footer's props by name.
+
 - Press-down on tap, and hovers per part (#318): the page theme and every
   section take `tap` (`auto`, the default, follows the hover as before;
   `press` presses down a little on tap and click, visible on phones; `none`
