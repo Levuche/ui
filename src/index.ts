@@ -74,6 +74,20 @@ export {
   type BlockSpace,
 } from './system/space';
 export {
+  ATTENTION_EFFECTS,
+  ATTENTION_PER_PAGE,
+  DEFAULT_ATTENTION_PLAYS,
+  MAX_ATTENTION_PLAYS,
+  SITE_ATTENTIONS,
+  attentionKeeper,
+  attentionPlays,
+  attentionProps,
+  cleanAttention,
+  type AttentionEffect,
+  type BlockAttention,
+  type SiteAttention,
+} from './system/attention';
+export {
   CUSTOM_STYLE_ATTRIBUTES,
   EDIT_UI_EXCLUDED,
   MAX_SECTION_CSS,

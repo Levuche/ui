@@ -230,6 +230,93 @@ export const Tilt: StoryObj<typeof EffectCards> = {
   },
 };
 
+function AttentionCards({ off = false }: { off?: boolean }) {
+  const root = useRef<HTMLDivElement>(null);
+  useBlockEffects(root);
+  return (
+    <CreatorTheme theme={{ attention: off ? 'off' : undefined }}>
+      <div ref={root} className="flex flex-col gap-4">
+        <BookingCard
+          title="Bundle offer: three calls"
+          detail="Shines across twice."
+          duration="3 × 30 min"
+          price="$100"
+          href="https://example.com/bundle"
+          attention={{ effect: 'shine' }}
+        />
+        <BookingCard
+          title="One call"
+          detail="Wiggles three times."
+          duration="30 min"
+          price="$40"
+          href="https://example.com/book"
+          attention={{ effect: 'wiggle', plays: 3 }}
+          motion="rise"
+        />
+      </div>
+    </CreatorTheme>
+  );
+}
+
+const attentionMotion = (el: Element) =>
+  [
+    ...el.getAnimations(),
+    ...(el.ownerDocument.getAnimations() as CSSAnimation[]).filter(
+      (a) =>
+        (a.effect as KeyframeEffect | null)?.pseudoElement === '::before' &&
+        (a.effect as KeyframeEffect | null)?.target === el
+    ),
+  ] as CSSAnimation[];
+
+/**
+ * Catch the eye (ui#319): a shine across one card, or a short wiggle, that
+ * plays a few times and then stays still, all within five seconds. A page
+ * keeps it on one section; here both show side by side.
+ */
+export const Attention: StoryObj<typeof AttentionCards> = {
+  render: () => <AttentionCards />,
+  play: async ({ canvasElement }) => {
+    const [shine, wiggle] = [
+      ...canvasElement.querySelectorAll<HTMLElement>('[data-attention]'),
+    ];
+    await expect(shine?.dataset.attention).toBe('shine');
+    await expect(wiggle?.dataset.attention).toBe('wiggle');
+    for (const card of [shine!, wiggle!]) {
+      const motion = attentionMotion(card);
+      if (lessMotion()) {
+        await expect(motion).toHaveLength(0);
+        continue;
+      }
+      for (const one of motion) {
+        await expect(
+          Number(one.effect?.getComputedTiming().endTime)
+        ).toBeLessThanOrEqual(5_000);
+      }
+    }
+    if (!lessMotion()) {
+      await expect(attentionMotion(shine!).map((a) => a.animationName)).toEqual(
+        ['levuche-shine']
+      );
+      // The wiggle comes after the card rises into place, not instead of it.
+      await expect(
+        attentionMotion(wiggle!).map((a) => a.animationName)
+      ).toEqual(['levuche-rise', 'levuche-wiggle']);
+    }
+  },
+};
+
+/** The page switched off: every section stays still. */
+export const AttentionOff: StoryObj<typeof AttentionCards> = {
+  render: () => <AttentionCards off />,
+  play: async ({ canvasElement }) => {
+    for (const card of canvasElement.querySelectorAll('[data-attention]')) {
+      const names = attentionMotion(card).map((a) => a.animationName);
+      await expect(names).not.toContain('levuche-shine');
+      await expect(names).not.toContain('levuche-wiggle');
+    }
+  },
+};
+
 function EntrancePages({ entrances }: { entrances: readonly SiteEntrance[] }) {
   return (
     <div className="flex flex-col gap-8">

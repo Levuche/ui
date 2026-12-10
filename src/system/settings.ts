@@ -1,3 +1,9 @@
+import {
+  ATTENTION_EFFECTS,
+  DEFAULT_ATTENTION_PLAYS,
+  MAX_ATTENTION_PLAYS,
+  SITE_ATTENTIONS,
+} from './attention';
 import { BUTTON_STYLE_FIELDS } from './button-style';
 import type { SourceKind } from './sources';
 import { BADGE_LOOK_KEYS, type SectionDefaults } from './section-defaults';
@@ -820,6 +826,15 @@ export const PAGE_MOTION_SETTINGS = [
     },
     default: 'auto',
     help: 'What links and linked cards do when tapped or clicked, so a tap on a phone shows. A section can pick its own. Always still for visitors who ask for less motion.',
+  },
+  {
+    name: 'attention',
+    label: 'Catch the eye',
+    type: 'choice',
+    options: SITE_ATTENTIONS,
+    optionLabels: { on: 'On', off: 'Off' },
+    default: 'on',
+    help: 'Off keeps every section still, even one set to shine or wiggle once.',
   },
 ] as const satisfies readonly (SettingField & { name: keyof SiteTheme })[];
 
@@ -1932,6 +1947,34 @@ export const LOOK_SETTINGS = [
     help: 'A short loop once the section is on the page. Always still for visitors who ask for less motion.',
     icon: 'eye',
     panel: 'style',
+  },
+  {
+    name: 'attention',
+    label: 'Catch the eye',
+    type: 'group',
+    help: 'A shine or a wiggle that plays a few times as the section comes into view, then stays still. One section per page: picking it here takes it off any other. It takes the place of the gentle movement. Always still for visitors who ask for less motion.',
+    icon: 'eye',
+    panel: 'style',
+    fields: [
+      {
+        name: 'effect',
+        label: 'Effect',
+        type: 'choice',
+        options: ATTENTION_EFFECTS,
+        optionLabels: { none: 'None', shine: 'Shine across', wiggle: 'Wiggle' },
+        default: 'none',
+      },
+      {
+        name: 'plays',
+        label: 'Times it plays',
+        type: 'number',
+        min: 1,
+        max: MAX_ATTENTION_PLAYS,
+        step: 1,
+        default: DEFAULT_ATTENTION_PLAYS,
+        when: { field: 'effect', is: ['shine', 'wiggle'] },
+      },
+    ],
   },
   {
     name: 'hover',

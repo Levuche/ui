@@ -13,6 +13,7 @@ import { customStyleAttributes } from './custom-style';
 import { overlayName } from './overlay';
 import { showWhenMark, type BlockShowWhen } from './page-state';
 import { spaceProps, type BlockSpace } from './space';
+import { attentionProps, type BlockAttention } from './attention';
 import { given, hasSectionDefaults } from './section-defaults';
 import { surfaceProps, type BlockSurface, type SurfaceFill } from './surface';
 import {
@@ -141,6 +142,12 @@ export type BlockLook = {
   itemEntrance?: BlockItemEntrance;
   /** A small loop the block keeps doing; see BlockEffect. */
   effect?: BlockEffect;
+  /**
+   * A shine or a short wiggle that plays a few times to catch the eye, on
+   * one section per page (ui#319, attention.ts). It takes the place of
+   * `effect`. Left out, nothing plays.
+   */
+  attention?: BlockAttention;
   /** This block's own colours, over the page theme's. Same keys as a theme. */
   colors?: SiteColors;
   /**
@@ -241,6 +248,7 @@ const LOOK_KEYS = [
   'motion',
   'itemEntrance',
   'effect',
+  'attention',
   'colors',
   'font',
   'headingFont',
@@ -332,6 +340,8 @@ export type LookProps = {
   'data-motion'?: BlockMotion;
   'data-items-entrance'?: 'one-by-one';
   'data-effect'?: BlockEffect;
+  /** Set when the block catches the eye once (attention.ts). */
+  'data-attention'?: 'shine' | 'wiggle';
   /** Set when the block picks its own shadow, which wins over the card style. */
   'data-shadow'?: BlockShadow;
   /** Set when the block has its own surface (see surface.ts). */
@@ -412,6 +422,9 @@ export function lookProps(
   const { style: buttonStyle, ...buttons } = buttonStyleProps(
     look.buttonStyle ?? defaults.buttonStyle
   );
+  const { style: attentionStyle, ...attention } = attentionProps(
+    look.attention ?? defaults.attention
+  );
   // A shadow in the card's colour takes the place of the block's own.
   const ownShadow = surface['data-surface']
     ? (oneOf(BLOCK_SHADOWS, (look.surface ?? defaults.surface)?.shadow) ??
@@ -443,6 +456,7 @@ export function lookProps(
       ...surfaceStyle,
       ...buttonStyle,
       ...spaceStyle,
+      ...attentionStyle,
     } as CSSProperties,
     'data-block': name,
     'data-tone': tone,
@@ -450,7 +464,11 @@ export function lookProps(
     'data-radius': radius,
     ...(motion && motion !== 'none' ? { 'data-motion': motion } : {}),
     ...(items === 'one-by-one' ? { 'data-items-entrance': items } : {}),
-    ...(effect && effect !== 'none' ? { 'data-effect': effect } : {}),
+    // An attention effect takes the place of the gentle movement.
+    ...(effect && effect !== 'none' && !attention['data-attention']
+      ? { 'data-effect': effect }
+      : {}),
+    ...attention,
     ...(ownShadow ? { 'data-shadow': ownShadow } : {}),
     ...surface,
     ...background,

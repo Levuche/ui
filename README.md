@@ -255,6 +255,7 @@ creator can change one block without touching the others:
 | `motion`                               | `none` (as the page), `fade`, `rise`, `scale`, `still`; off for less motion |
 | `itemEntrance`                         | `together`, `one-by-one`: a list's link rows or cards, within a second      |
 | `effect`                               | `none`, `float`, `pulse`, `shimmer`, `tilt` (a small loop)                  |
+| `attention`                            | `{ effect: 'shine' \| 'wiggle', plays }`: catches the eye once (see below)  |
 | `colors`                               | this block's own colours, the same keys as the theme                        |
 | `font`                                 | this block's own font, for its headings too unless `headingFont` is set     |
 | `headingFont`                          | this block's own font for its headings                                      |
@@ -273,6 +274,15 @@ button, and `tilt` leans towards the mouse. None of them flashes or moves for
 visitors who ask for less motion. Put `<BlockEffects />` (or call
 `useBlockEffects()`) once on the page so loops hold still while a block is
 off screen and `tilt` follows the pointer; without it the loops still play.
+
+`attention` makes one section catch the eye: `shine` sweeps a light across
+it and `wiggle` rocks it a little. It plays `plays` times (1 to 3, 2 when
+left out) from 0.6s in and is over within five seconds, then stays still. It
+takes the place of `effect` on that section, moves only by transform, waits
+while the section is off screen (with `<BlockEffects />`), and never plays
+for visitors who ask for less motion. A page keeps it on one section:
+`attentionKeeper(looks, chosen)` says which, so an editor can take it off the
+others and say so. `SiteTheme` `attention: 'off'` stills them all.
 
 A tone swaps the colours inside the block, so text, links and buttons stay
 readable: in an `accent` block, solid buttons turn inside out. Text boxes keep
