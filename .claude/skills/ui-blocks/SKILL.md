@@ -283,6 +283,11 @@ Controls `min-h-control` 44/48, `-md` 48/52, `-lg` 52/56 (same names as
 kit; change both). `src/system/cn.ts` must know every custom utility.
 Theme: `SiteTheme`, `isSafeColor`, `contrastIssues`, `fixContrast`; looks
 `SITE_LOOKS`; languages en, hi, es, de, fr, pt; RTL via logical start/end.
+Page-wide section defaults (ui#323, `SiteTheme.sectionDefaults`,
+`src/system/section-defaults.ts`): shadow, surface, buttonStyle and badge
+reach every block through the page settings (`usePage`), laid in by
+`withSectionDefaults` in `<Block>` and `withBadgeLook` in `<SectionBadge>`.
+A block built on `<Block>` gets them free; never read them in a block.
 
 Light, dark or the device (`SiteTheme.scheme`, `SITE_SCHEMES`): `auto`
 draws `data-site="auto"`; `colors` are the light version's and `darkColors`

@@ -410,3 +410,39 @@ export function HoverPartsDemo({ theme }: { theme: SiteTheme }) {
     </CreatorTheme>
   );
 }
+
+/**
+ * What every section takes from the page (ui#323): a medium shadow, a soft
+ * card style, dark buttons and outlined capital badges, set once on the
+ * page. The last card sets its own corners and keeps the page's fill.
+ */
+export function SectionDefaultsDemo({ theme }: { theme: SiteTheme }) {
+  return (
+    <CreatorTheme
+      data-testid="section-defaults-page"
+      theme={{
+        ...theme,
+        sectionDefaults: {
+          shadow: 'md',
+          surface: { fill: 'soft', color: '#2563eb' },
+          buttonStyle: { fill: '#111827', ink: '#ffffff' },
+          badge: { style: 'outline', caps: true },
+        },
+      }}
+    >
+      <SitePage gap="sm">
+        <SectionHeading title="Every section, one look" />
+        <TextBlock
+          text="A card in the page's card style."
+          tag={{ text: 'New' }}
+        />
+        <ActionCard
+          title="Book a call"
+          buttonLabel="Book"
+          href="#book"
+          buttonStyle={{ radius: 4 }}
+        />
+      </SitePage>
+    </CreatorTheme>
+  );
+}

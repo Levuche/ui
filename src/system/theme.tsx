@@ -5,6 +5,7 @@ import { customStyleAttributes, customStyleSheet } from './custom-style';
 import { safeLanguage, type PageWordsInput } from './language';
 import { PageProvider, type PageSettings } from './page-context';
 import { rememberPage } from './page-words';
+import { hasSectionDefaults, type SectionDefaults } from './section-defaults';
 import { sizingAttributes, sizingStyle, type SiteSizing } from './sizing';
 import {
   fontFaceCss,
@@ -183,6 +184,13 @@ export type SiteTheme = SiteSizing & {
   highlightColor?: string;
   /** How cards look; see SiteCardStyle. */
   cards?: SiteCardStyle;
+  /**
+   * A shadow, card style, button style and badge style every section takes
+   * unless it sets its own (ui#323, section-defaults.ts). A page shadow or
+   * card style takes the place of `cards`' line or shadow, as a section's
+   * own does. Left out, every section draws as before.
+   */
+  sectionDefaults?: SectionDefaults;
   /** What links do under the pointer; see SiteHover. */
   hover?: SiteHover;
   /** What links do on tap and click; see SiteTap. */
@@ -476,8 +484,13 @@ export function CreatorTheme({
   // A version of an auto theme, or the theme as it is.
   const drawn = theme && wanted !== 'auto' ? schemeTheme(theme, wanted) : theme;
   const language = safeLanguage(theme?.language);
+  const sectionDefaults = hasSectionDefaults(theme?.sectionDefaults)
+    ? theme.sectionDefaults
+    : undefined;
   const page: PageSettings | null =
-    language || words ? { language, words } : null;
+    language || words || sectionDefaults
+      ? { language, words, ...(sectionDefaults ? { sectionDefaults } : {}) }
+      : null;
   if (page) rememberPage(page);
   const faces = fontFaceCss(theme?.fonts);
   const custom = customStyleSheet(theme?.customCss, sectionCss);

@@ -158,6 +158,7 @@ export {
   BLOCK_TONES,
   lookProps,
   splitLook,
+  withSectionDefaults,
   type BlockAlign,
   type BlockEffect,
   type BlockLook,
@@ -170,6 +171,13 @@ export {
   type BlockTone,
   type LookProps,
 } from './system/look';
+export {
+  BADGE_LOOK_KEYS,
+  hasSectionDefaults,
+  withBadgeLook,
+  type BadgeLook,
+  type SectionDefaults,
+} from './system/section-defaults';
 export { BlockEffects, useBlockEffects, useOnScreen } from './system/effects';
 export {
   MAX_STRIP_REPEATS,
@@ -710,6 +718,7 @@ export {
   PAGE_MOTION_SETTINGS,
   PAGE_SETTINGS,
   PAGE_SIZING_SETTINGS,
+  PAGE_SECTION_DEFAULT_SETTINGS,
   PAGE_CUSTOM_STYLE_SETTING,
   RATIO_LABELS,
   RATIO_OPTIONS,

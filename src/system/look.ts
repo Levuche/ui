@@ -13,6 +13,7 @@ import { customStyleAttributes } from './custom-style';
 import { overlayName } from './overlay';
 import { showWhenMark, type BlockShowWhen } from './page-state';
 import { spaceProps, type BlockSpace } from './space';
+import { given, hasSectionDefaults } from './section-defaults';
 import { surfaceProps, type BlockSurface, type SurfaceFill } from './surface';
 import {
   SITE_HOVERS,
@@ -463,5 +464,43 @@ export function lookProps(
     ...(showWhen ? { 'data-show-when': showWhen } : {}),
     ...customStyleAttributes(look.customCss ?? defaults.customCss, 'section'),
     ...buttons,
+  };
+}
+
+const isLookRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/**
+ * A section's look and the block's defaults, with the page's section
+ * defaults laid in as described above. Returns the same objects when the
+ * page sets nothing, so a page without them draws exactly as before.
+ */
+export function withSectionDefaults(
+  look: BlockLook,
+  defaults: BlockLook | undefined,
+  page: unknown
+): { look: BlockLook; defaults: BlockLook | undefined } {
+  if (!hasSectionDefaults(page)) return { look, defaults };
+  const tone =
+    BLOCK_TONES.find((value) => value === look.tone) ??
+    defaults?.tone ??
+    'surface';
+  const fromPage: BlockLook = {};
+  const shadow = BLOCK_SHADOWS.find((value) => value === page.shadow);
+  if (shadow && tone !== 'plain') fromPage.shadow = shadow;
+  if (isLookRecord(page.surface) && tone === 'surface' && !look.surface) {
+    fromPage.surface = page.surface as BlockSurface;
+  }
+  const nextLook: BlockLook = { ...look };
+  if (isLookRecord(page.buttonStyle)) {
+    const own = look.buttonStyle ?? defaults?.buttonStyle;
+    nextLook.buttonStyle = {
+      ...(page.buttonStyle as ButtonStyle),
+      ...(isLookRecord(own) ? given(own) : {}),
+    };
+  }
+  return {
+    look: nextLook,
+    defaults: { ...defaults, ...fromPage },
   };
 }
