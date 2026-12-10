@@ -343,7 +343,9 @@ A section that is only small in one form (ui#253, MapCard `form: 'tile'`)
 says so with `gridWhen` in the registry, not `grid`, or its full card could
 be squeezed to 2 columns; `blockGridSize(id, settings)` reads it. Don't
 name a prop `size`: every block already takes the look prop `size`, and
-TypeScript turns the clash into `never`. A compact form that is one link
+TypeScript turns the clash into `never`. The same goes for a new look
+prop: `items` broke FAQ and collection, so the list entrance is
+`itemEntrance` (ui#317); grep the blocks' props before naming one. A compact form that is one link
 needs its own word for the link's name with the visible label inside it
 (`directionsTo`: "Get directions to {place}").
 SocialCard `pictures` (ui#252): the creator's own, up to four, on `2x1`

@@ -1320,6 +1320,97 @@
     animation-delay: calc(var(--entrance-step) * 8);
   }
 }
+/*
+ * The items of a list section, one after another (BlockLook.itemEntrance,
+ * data-items-entrance on the block, ui#317): its link rows and cards, each
+ * a list item (a lifted link or an item card). A short step apart, the ninth and later all together, so
+ * the last is in place within about a second.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-items-entrance='one-by-one']
+    li:has(> :is([data-lift], [data-item-card])) {
+    --entrance-step: 0.06s;
+    animation-name: levuche-item-rise;
+    animation-duration: 0.45s;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+    animation-fill-mode: backwards;
+    animation-delay: calc(var(--entrance-step) * 8);
+  }
+  [data-items-entrance='one-by-one']
+    li:has(> :is([data-lift], [data-item-card])):nth-child(1) {
+    animation-delay: 0s;
+  }
+  [data-items-entrance='one-by-one']
+    li:has(> :is([data-lift], [data-item-card])):nth-child(2) {
+    animation-delay: var(--entrance-step);
+  }
+  [data-items-entrance='one-by-one']
+    li:has(> :is([data-lift], [data-item-card])):nth-child(3) {
+    animation-delay: calc(var(--entrance-step) * 2);
+  }
+  [data-items-entrance='one-by-one']
+    li:has(> :is([data-lift], [data-item-card])):nth-child(4) {
+    animation-delay: calc(var(--entrance-step) * 3);
+  }
+  [data-items-entrance='one-by-one']
+    li:has(> :is([data-lift], [data-item-card])):nth-child(5) {
+    animation-delay: calc(var(--entrance-step) * 4);
+  }
+  [data-items-entrance='one-by-one']
+    li:has(> :is([data-lift], [data-item-card])):nth-child(6) {
+    animation-delay: calc(var(--entrance-step) * 5);
+  }
+  [data-items-entrance='one-by-one']
+    li:has(> :is([data-lift], [data-item-card])):nth-child(7) {
+    animation-delay: calc(var(--entrance-step) * 6);
+  }
+  [data-items-entrance='one-by-one']
+    li:has(> :is([data-lift], [data-item-card])):nth-child(8) {
+    animation-delay: calc(var(--entrance-step) * 7);
+  }
+}
+/*
+ * Entrances as each section scrolls into view (SiteTheme.entranceWhen,
+ * data-entrance-when on the page, ui#317): the page's entrance, a section's
+ * own and its items play on the view timeline instead of the clock, done
+ * once the section is fully in, or 10rem in for a tall one. Each comes in
+ * as it reaches the screen, so time steps are dropped. In a browser that
+ * can't run scroll-driven animation they are simply there, never hidden.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    [data-site][data-entrance-when='scroll']
+      :is(
+        [data-site-page]
+          > :not([data-motion], [data-effect], :has([data-motion])),
+        [data-grid-block]:not(
+          [data-motion],
+          [data-effect],
+          :has([data-motion])
+        ),
+        [data-motion]:not([data-motion='still']),
+        [data-items-entrance='one-by-one']
+          li:has(> :is([data-lift], [data-item-card]))
+      ) {
+      animation-delay: 0s;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+      animation-range: entry 0% entry min(100%, 10rem);
+    }
+  }
+  @supports not (animation-timeline: view()) {
+    [data-site][data-entrance-when='scroll']
+      :is(
+        [data-site-page] > *,
+        [data-grid-block],
+        [data-motion],
+        [data-items-entrance] li
+      ) {
+      animation-name: none;
+    }
+  }
+}
 @keyframes levuche-page-fade {
   from {
     opacity: 0;
@@ -1329,6 +1420,12 @@
   from {
     opacity: 0;
     translate: 0 1rem;
+  }
+}
+@keyframes levuche-item-rise {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
   }
 }
 /* The same as rise, under its own name, so a switch between them replays. */

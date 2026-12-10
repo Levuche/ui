@@ -4,6 +4,7 @@ import {
   BLOCK_ALIGNS,
   BLOCK_EFFECTS,
   BLOCK_MOTIONS,
+  BLOCK_ITEM_ENTRANCES,
   BLOCK_RADII,
   BLOCK_SCALES,
   BLOCK_SCREENS,
@@ -104,6 +105,7 @@ import type { CreatorSellKind } from './sell';
 import { PAGE_LANGUAGES, type PageLanguage } from './language';
 import {
   SITE_ENTRANCES,
+  SITE_ENTRANCE_TRIGGERS,
   SITE_HOVERS,
   isSafeColor,
   type SiteTheme,
@@ -776,6 +778,18 @@ export const PAGE_MOTION_SETTINGS = [
     },
     default: 'none',
     help: 'As the page opens, in under a second and a half. A section with its own entrance keeps it. Always still for visitors who ask for less motion.',
+  },
+  {
+    name: 'entranceWhen',
+    label: 'When sections appear',
+    type: 'choice',
+    options: SITE_ENTRANCE_TRIGGERS,
+    optionLabels: {
+      open: 'As the page opens',
+      scroll: 'As each scrolls into view',
+    },
+    default: 'open',
+    help: 'For the page’s entrance and each section’s own. Scrolling into view, sections already on screen are simply there, and so is every section in a browser that can’t play it.',
   },
   {
     name: 'hover',
@@ -1860,9 +1874,23 @@ export const LOOK_SETTINGS = [
       fade: 'Fade in',
       rise: 'Rise',
       scale: 'Grow',
+      still: 'Already there',
     },
     default: 'none',
-    help: 'Left as the page, the section appears as the page’s sections do. Always still for visitors who ask for less motion.',
+    help: 'Left as the page, the section appears as the page’s sections do. Already there keeps it still whatever the page does. Always still for visitors who ask for less motion.',
+    panel: 'style',
+  },
+  {
+    name: 'itemEntrance',
+    label: 'How its items appear',
+    type: 'choice',
+    options: BLOCK_ITEM_ENTRANCES,
+    optionLabels: {
+      together: 'Together',
+      'one-by-one': 'One after another',
+    },
+    default: 'together',
+    help: 'In a list of links or cards, the items can come in one after another, all in place within about a second. Always still for visitors who ask for less motion.',
     panel: 'style',
   },
   {

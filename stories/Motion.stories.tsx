@@ -8,6 +8,7 @@ import {
   SITE_ENTRANCES,
   SitePage,
   TextBlock,
+  LinkList,
   TextStrip,
   useBlockEffects,
   type BlockEffect,
@@ -303,5 +304,56 @@ export const PageEntrance: StoryObj<typeof EntrancePages> = {
         await expect(delays).toEqual([0, 0, 0, 0]);
       }
     }
+  },
+};
+
+/**
+ * A list's links one after another (ui#317): each a short step after the
+ * one above, all in place within a second, and a section kept still
+ * whatever the page does.
+ */
+export const ItemsOneByOne: Story = {
+  render: () => (
+    <CreatorTheme theme={{ entrance: 'rise' }} className="p-4">
+      <SitePage gap="sm">
+        <div>
+          <TextBlock text="Already there." motion="still" />
+        </div>
+        <div>
+          <LinkList
+            itemEntrance="one-by-one"
+            links={['Portfolio', 'Shop', 'Newsletter', 'Book a call'].map(
+              (label) => ({ label, href: `#${label}` })
+            )}
+          />
+        </div>
+      </SitePage>
+    </CreatorTheme>
+  ),
+  play: async ({ canvasElement, canvas }) => {
+    const [still] = [
+      ...canvasElement.querySelectorAll<HTMLElement>('[data-site-page] > *'),
+    ];
+    await expect(names(still!)).toEqual([]);
+    const rows = [...canvasElement.querySelectorAll<HTMLElement>('li')];
+    await expect(rows).toHaveLength(4);
+    if (lessMotion()) {
+      for (const row of rows) await expect(names(row)).toEqual([]);
+      return;
+    }
+    const timings = rows.map((row) =>
+      row.getAnimations()[0]!.effect!.getComputedTiming()
+    );
+    for (let i = 1; i < timings.length; i++) {
+      await expect(Number(timings[i]!.delay)).toBeGreaterThan(
+        Number(timings[i - 1]!.delay)
+      );
+    }
+    for (const timing of timings) {
+      await expect(Number(timing.endTime)).toBeLessThanOrEqual(1_000);
+    }
+    // The links still work with a keyboard as they come in.
+    await userEvent.tab();
+    await expect(canvas.getByRole('link', { name: 'Portfolio' })).toHaveFocus();
   },
 };

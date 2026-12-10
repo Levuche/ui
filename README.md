@@ -214,7 +214,13 @@ Every block reads only `--site-*` CSS variables. `<CreatorTheme>` sets them:
   `<SiteGrid>`. It's CSS only, plays once in under a second and a half,
   leaves nothing moved once it ends and never plays for visitors who ask for
   less motion. A section whose block picks its own `motion` keeps that
-  one. `PAGE_MOTION_SETTINGS` describes `entrance` and `hover` for an editor.
+  one. `PAGE_MOTION_SETTINGS` describes `entrance`, `entranceWhen` and
+  `hover` for an editor.
+- `entranceWhen`: when the entrances play. `open` (the default) as the page
+  opens; `scroll` as each section scrolls into view, on CSS scroll-driven
+  animation, done once the section is in. It covers a section's own
+  `motion` and its items too. Sections already on screen, and every section
+  in a browser that can't play it, are simply there.
 - `language`: the page's language, as a tag such as `hi`, `es` or `pt-BR`.
   See "The page's language" below.
 
@@ -226,24 +232,25 @@ Buttons also take `variant` (`solid`, `outline`, `soft`, `text`) and `size`
 Every block also takes the same look props, on top of the page theme, so a
 creator can change one block without touching the others:
 
-| Prop          | Values                                                                      |
-| ------------- | --------------------------------------------------------------------------- |
-| `tone`        | `surface`, `muted`, `inset`, `accent`, `band`, `notice`, `outline`, `plain` |
-| `size`        | `sm`, `md`, `lg`: padding, gaps and type together                           |
-| `radius`      | `theme` (the page's corners), `none`, `sm`, `md`, `lg`, `full`              |
-| `align`       | `start`, `center`, `end`                                                    |
-| `shadow`      | `none`, `sm`, `md`, `lg`                                                    |
-| `motion`      | `none` (as the page), `fade`, `rise`, `scale`; off for less motion          |
-| `effect`      | `none`, `float`, `pulse`, `shimmer`, `tilt` (a small loop)                  |
-| `colors`      | this block's own colours, the same keys as the theme                        |
-| `font`        | this block's own font, for its headings too unless `headingFont` is set     |
-| `headingFont` | this block's own font for its headings                                      |
-| `background`  | a gradient, a faint pattern or a picture behind the words (see below)       |
-| `surface`     | the card's own fill, colour and shadow, its words kept readable             |
-| `tag`         | a badge: short words, colour, place, tilt, hide-after date (see Badges)     |
-| `presence`    | a live status on the picture or card, by hand or hours (see Live status)    |
-| `hideOn`      | screens to hide it on: `phone`, `tablet`, `desktop`                         |
-| `hover`       | its links' hover: `lift`, `tint`, `zoom`, `glow`, `none`                    |
+| Prop           | Values                                                                      |
+| -------------- | --------------------------------------------------------------------------- |
+| `tone`         | `surface`, `muted`, `inset`, `accent`, `band`, `notice`, `outline`, `plain` |
+| `size`         | `sm`, `md`, `lg`: padding, gaps and type together                           |
+| `radius`       | `theme` (the page's corners), `none`, `sm`, `md`, `lg`, `full`              |
+| `align`        | `start`, `center`, `end`                                                    |
+| `shadow`       | `none`, `sm`, `md`, `lg`                                                    |
+| `motion`       | `none` (as the page), `fade`, `rise`, `scale`, `still`; off for less motion |
+| `itemEntrance` | `together`, `one-by-one`: a list's link rows or cards, within a second      |
+| `effect`       | `none`, `float`, `pulse`, `shimmer`, `tilt` (a small loop)                  |
+| `colors`       | this block's own colours, the same keys as the theme                        |
+| `font`         | this block's own font, for its headings too unless `headingFont` is set     |
+| `headingFont`  | this block's own font for its headings                                      |
+| `background`   | a gradient, a faint pattern or a picture behind the words (see below)       |
+| `surface`      | the card's own fill, colour and shadow, its words kept readable             |
+| `tag`          | a badge: short words, colour, place, tilt, hide-after date (see Badges)     |
+| `presence`     | a live status on the picture or card, by hand or hours (see Live status)    |
+| `hideOn`       | screens to hide it on: `phone`, `tablet`, `desktop`                         |
+| `hover`        | its links' hover: `lift`, `tint`, `zoom`, `glow`, `none`                    |
 
 `effect` keeps a block moving a little once it's on the page: `float`,
 `pulse` and `shimmer` each play for under five seconds, so they need no pause
