@@ -6,6 +6,17 @@ change when it moves to that version.
 
 ## Unreleased
 
+- Press-down on tap, and hovers per part (#318): the page theme and every
+  section take `tap` (`auto`, the default, follows the hover as before;
+  `press` presses down a little on tap and click, visible on phones; `none`
+  stays still). A section takes `cardHover`, `buttonHover` and `rowHover`
+  for its linked card, its buttons and its list rows, each falling back to
+  the section's `hover` and then the page's; buttons take an effect only
+  when `buttonHover` is set. Keyboard rings stay, and nothing moves for
+  visitors who ask for less motion. Pages that set none of these draw
+  exactly as before. An app must change: nothing, since the editor and
+  agents get the fields from `PAGE_MOTION_SETTINGS` and the look settings.
+
 - Name and email side by side (#315): a form question takes `width`
   (`full`, the default, or `half`). Two half questions next to each other
   share a row once the form is at least 28rem wide and stack on a phone;

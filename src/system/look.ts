@@ -16,9 +16,11 @@ import { spaceProps, type BlockSpace } from './space';
 import { surfaceProps, type BlockSurface, type SurfaceFill } from './surface';
 import {
   SITE_HOVERS,
+  SITE_TAPS,
   siteThemeStyle,
   type SiteColors,
   type SiteHover,
+  type SiteTap,
 } from './theme';
 
 /*
@@ -205,6 +207,16 @@ export type BlockLook = {
    */
   hover?: SiteHover;
   /**
+   * This section's card, its buttons and its rows under the pointer, each
+   * over the section's `hover` and then the page's (ui#318). Buttons only
+   * take an effect when `buttonHover` is set.
+   */
+  cardHover?: SiteHover;
+  buttonHover?: SiteHover;
+  rowHover?: SiteHover;
+  /** What this section's links do on tap and click (see SiteTap). */
+  tap?: SiteTap;
+  /**
    * This section's own CSS (C19, see custom-style.ts), for the last details
    * no setting covers. Checked and scoped to the section: it can't reach the
    * rest of the page, load files or run anything. The page draws the rules
@@ -240,6 +252,10 @@ const LOOK_KEYS = [
   'showWhen',
   'hideOn',
   'hover',
+  'cardHover',
+  'buttonHover',
+  'rowHover',
+  'tap',
   'space',
   'customCss',
   'buttonStyle',
@@ -327,6 +343,10 @@ export type LookProps = {
   'data-background-move'?: 'true';
   /** Set when the block picks its own hover, which wins over the theme's. */
   'data-hover'?: SiteHover;
+  'data-card-hover'?: SiteHover;
+  'data-button-hover'?: SiteHover;
+  'data-row-hover'?: SiteHover;
+  'data-tap'?: SiteTap;
   /** The sheet or pop-up the block shows in (see overlay.ts). */
   'data-overlay'?: string;
   /** When the block shows, as "after answered" (see page-state.ts). */
@@ -369,6 +389,11 @@ export function lookProps(
     oneOf(BLOCK_ITEM_ENTRANCES, look.itemEntrance) ?? defaults.itemEntrance;
   const effect = oneOf(BLOCK_EFFECTS, look.effect) ?? defaults.effect;
   const hover = oneOf(SITE_HOVERS, look.hover) ?? defaults.hover;
+  const cardHover = oneOf(SITE_HOVERS, look.cardHover) ?? defaults.cardHover;
+  const buttonHover =
+    oneOf(SITE_HOVERS, look.buttonHover) ?? defaults.buttonHover;
+  const rowHover = oneOf(SITE_HOVERS, look.rowHover) ?? defaults.rowHover;
+  const tap = oneOf(SITE_TAPS, look.tap) ?? defaults.tap;
   const overlay = overlayName(look.overlay ?? defaults.overlay);
   const showWhen = showWhenMark(look.showWhen ?? defaults.showWhen);
   const hideOn = (look.hideOn ?? defaults.hideOn ?? []).filter((screen) =>
@@ -429,6 +454,10 @@ export function lookProps(
     ...surface,
     ...background,
     ...(hover ? { 'data-hover': hover } : {}),
+    ...(cardHover ? { 'data-card-hover': cardHover } : {}),
+    ...(buttonHover ? { 'data-button-hover': buttonHover } : {}),
+    ...(rowHover ? { 'data-row-hover': rowHover } : {}),
+    ...(tap && tap !== 'auto' ? { 'data-tap': tap } : {}),
     ...space,
     ...(overlay ? { 'data-overlay': overlay } : {}),
     ...(showWhen ? { 'data-show-when': showWhen } : {}),
