@@ -6,6 +6,17 @@ change when it moves to that version.
 
 ## Unreleased
 
+## 0.21.0 (2026-12-10)
+
+Settings that used to need custom CSS: part names on every section, text,
+button, card, badge, picture, link row and header styles, a section's own
+space, price pills and sheet details, and a longer custom style (6,000
+characters). Pages saved before draw exactly as they did. An app must
+change: read `MAX_SECTION_CSS` rather than a copy and show
+`customStyleTooLong` when a paste is too long (done in Levuche/app#746);
+nothing else is required, since the editor and agents get the new fields
+from the registry.
+
 - Prices as pills and sheet details (#327): collections and link lists
   take `priceStyle` (`shape: 'pill'` with `fill`, `ink`, `radius`; in a
   collection list the pill sits at the row's end), collections take
