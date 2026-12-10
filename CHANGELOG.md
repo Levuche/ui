@@ -12,6 +12,16 @@ change when it moves to that version.
   a half question with no half neighbour keeps the whole row. Forms that
   never set `width` draw exactly as before. An app must change: nothing,
   since the editor and agents get the field from the registry.
+- Entrances as sections scroll into view, and items one after another
+  (#317): the page theme takes `entranceWhen` (`open`, the default, or
+  `scroll`), played with CSS scroll-driven animation and simply there where
+  a browser can't run it. A section's `motion` takes `still`, which keeps
+  it still whatever the page does, and its new `itemEntrance`
+  (`together`, the default, or `one-by-one`) brings a list's link rows or
+  cards in a short step apart, all in place within a second. Never for
+  visitors who ask for less motion. Pages that set none of these draw
+  exactly as before. An app must change: nothing, since the editor and
+  agents get the fields from `PAGE_MOTION_SETTINGS` and the look settings.
 
 ## 0.21.0 (2026-12-10)
 

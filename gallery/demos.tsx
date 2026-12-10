@@ -4,6 +4,7 @@ import {
   CreatorTheme,
   LeadMagnet,
   LinkCard,
+  LinkList,
   LockedLink,
   NewsletterBand,
   PackCheckout,
@@ -189,7 +190,9 @@ export function TypographyDemo({ theme }: { theme: SiteTheme }) {
 /**
  * A page whose sections rise in one after another (C12), as a column
  * (SitePage) and as a grid (SiteGrid), for the tests. The last section's
- * block has its own entrance, which it keeps.
+ * block has its own entrance, which it keeps. Then a page whose entrances
+ * play as sections scroll into view, with a still section and a list whose
+ * links come in one after another, and that list alone (ui#317).
  */
 export function EntranceDemo({ theme }: { theme: SiteTheme }) {
   const words = ['One', 'Two', 'Three'];
@@ -221,6 +224,50 @@ export function EntranceDemo({ theme }: { theme: SiteTheme }) {
             children: <TextBlock text={`${word}: fades in.`} />,
           }))}
         />
+      </CreatorTheme>
+      <CreatorTheme
+        data-testid="entrance-scroll"
+        theme={{ ...theme, entrance: 'rise', entranceWhen: 'scroll' }}
+      >
+        <SitePage gap="sm">
+          <div>
+            <TextBlock text="Rises in as it scrolls into view." />
+          </div>
+          <div>
+            <TextBlock
+              text="Already there, whatever the page does."
+              motion="still"
+            />
+          </div>
+          <div>
+            <LinkList
+              itemEntrance="one-by-one"
+              links={['Portfolio', 'Shop', 'Newsletter'].map((label) => ({
+                label,
+                href: `#${label.toLowerCase()}`,
+              }))}
+            />
+          </div>
+        </SitePage>
+      </CreatorTheme>
+      <CreatorTheme data-testid="entrance-items" theme={theme}>
+        <SitePage gap="sm">
+          <LinkList
+            itemEntrance="one-by-one"
+            links={[
+              'One',
+              'Two',
+              'Three',
+              'Four',
+              'Five',
+              'Six',
+              'Seven',
+              'Eight',
+              'Nine',
+              'Ten',
+            ].map((label) => ({ label, href: `#item-${label.toLowerCase()}` }))}
+          />
+        </SitePage>
       </CreatorTheme>
     </>
   );

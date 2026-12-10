@@ -76,11 +76,29 @@ export type BlockShadow = (typeof BLOCK_SHADOWS)[number];
 /**
  * How the block appears when the page loads. `none` leaves it to the page's
  * entrance (SiteTheme.entrance), which is still unless the page picks one;
- * any other choice replaces the page's for this block. Always off for
- * visitors who ask their device for less motion.
+ * `still` keeps this block still whatever the page picks (ui#317); any
+ * other choice replaces the page's for this block. Always off for visitors
+ * who ask their device for less motion.
  */
-export const BLOCK_MOTIONS = ['none', 'fade', 'rise', 'scale'] as const;
+export const BLOCK_MOTIONS = [
+  'none',
+  'fade',
+  'rise',
+  'scale',
+  'still',
+] as const;
 export type BlockMotion = (typeof BLOCK_MOTIONS)[number];
+
+/**
+ * How the items of a list section (its link rows or cards) appear
+ * (ui#317): `together` with the section (the default, as before), or
+ * `one-by-one`, a short step apart, so the last is in place within about a
+ * second. On a page whose entrances play as sections scroll into view, each
+ * item comes in as it does. Always still for visitors who ask their device
+ * for less motion.
+ */
+export const BLOCK_ITEM_ENTRANCES = ['together', 'one-by-one'] as const;
+export type BlockItemEntrance = (typeof BLOCK_ITEM_ENTRANCES)[number];
 
 /**
  * A small loop the block keeps doing once it's on the page:
@@ -116,6 +134,8 @@ export type BlockLook = {
   align?: BlockAlign;
   shadow?: BlockShadow;
   motion?: BlockMotion;
+  /** How the items of a list section appear; see BlockItemEntrance. */
+  itemEntrance?: BlockItemEntrance;
   /** A small loop the block keeps doing; see BlockEffect. */
   effect?: BlockEffect;
   /** This block's own colours, over the page theme's. Same keys as a theme. */
@@ -206,6 +226,7 @@ const LOOK_KEYS = [
   'align',
   'shadow',
   'motion',
+  'itemEntrance',
   'effect',
   'colors',
   'font',
@@ -292,6 +313,7 @@ export type LookProps = {
   'data-block-size': BlockScale;
   'data-radius': BlockRadius;
   'data-motion'?: BlockMotion;
+  'data-items-entrance'?: 'one-by-one';
   'data-effect'?: BlockEffect;
   /** Set when the block picks its own shadow, which wins over the card style. */
   'data-shadow'?: BlockShadow;
@@ -343,6 +365,8 @@ export function lookProps(
   const align = oneOf(BLOCK_ALIGNS, look.align) ?? defaults.align;
   const shadow = oneOf(BLOCK_SHADOWS, look.shadow) ?? defaults.shadow;
   const motion = oneOf(BLOCK_MOTIONS, look.motion) ?? defaults.motion;
+  const items =
+    oneOf(BLOCK_ITEM_ENTRANCES, look.itemEntrance) ?? defaults.itemEntrance;
   const effect = oneOf(BLOCK_EFFECTS, look.effect) ?? defaults.effect;
   const hover = oneOf(SITE_HOVERS, look.hover) ?? defaults.hover;
   const overlay = overlayName(look.overlay ?? defaults.overlay);
@@ -399,6 +423,7 @@ export function lookProps(
     'data-block-size': size,
     'data-radius': radius,
     ...(motion && motion !== 'none' ? { 'data-motion': motion } : {}),
+    ...(items === 'one-by-one' ? { 'data-items-entrance': items } : {}),
     ...(effect && effect !== 'none' ? { 'data-effect': effect } : {}),
     ...(ownShadow ? { 'data-shadow': ownShadow } : {}),
     ...surface,

@@ -86,6 +86,20 @@ export const SITE_ENTRANCES = ['none', 'fade', 'rise', 'stagger'] as const;
 export type SiteEntrance = (typeof SITE_ENTRANCES)[number];
 
 /**
+ * When the page's entrance, and each section's own, plays (ui#317):
+ *
+ * - open: as the page opens (the default, as before)
+ * - scroll: as each section scrolls into view, done once it's in. Sections
+ *   already in view when the page opens are simply there.
+ *
+ * CSS scroll-driven animation, so it needs no script. Where the browser
+ * can't run it, the sections are simply there. Never for visitors who ask
+ * for less motion.
+ */
+export const SITE_ENTRANCE_TRIGGERS = ['open', 'scroll'] as const;
+export type SiteEntranceTrigger = (typeof SITE_ENTRANCE_TRIGGERS)[number];
+
+/**
  * Light, dark, or `auto`: whichever the visitor's device is set to, with a
  * version of the page for each (SiteTheme.darkColors).
  */
@@ -159,6 +173,11 @@ export type SiteTheme = SiteSizing & {
   hover?: SiteHover;
   /** How the page's sections appear when it opens; see SiteEntrance. */
   entrance?: SiteEntrance;
+  /**
+   * When the entrances play: as the page opens, or as each section scrolls
+   * into view; see SiteEntranceTrigger.
+   */
+  entranceWhen?: SiteEntranceTrigger;
   /**
    * The page's own background behind every block: a glow of the accent from
    * a corner, a gradient, a faint pattern or a dimmed picture, over the
@@ -376,6 +395,9 @@ export function siteThemeAttributes(theme: SiteTheme = {}) {
   const cards = SITE_CARD_STYLES.find((value) => value === theme.cards);
   const hover = SITE_HOVERS.find((value) => value === theme.hover);
   const entrance = SITE_ENTRANCES.find((value) => value === theme.entrance);
+  const entranceWhen = SITE_ENTRANCE_TRIGGERS.find(
+    (value) => value === theme.entranceWhen
+  );
   const page = pageBackgroundProps(theme.background);
   const textSize = SITE_TEXT_SIZES.find((value) => value === theme.textSize);
   return {
@@ -385,6 +407,7 @@ export function siteThemeAttributes(theme: SiteTheme = {}) {
       : {}),
     ...(hover && hover !== 'lift' ? { 'data-hover': hover } : {}),
     ...(entrance && entrance !== 'none' ? { 'data-entrance': entrance } : {}),
+    ...(entranceWhen === 'scroll' ? { 'data-entrance-when': 'scroll' } : {}),
     ...sizingAttributes(theme),
     'data-page-background': page['data-page-background'],
     'data-page-pattern': page['data-page-pattern'],
