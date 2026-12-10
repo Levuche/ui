@@ -6,6 +6,21 @@ change when it moves to that version.
 
 ## Unreleased
 
+## 0.22.0 (2026-12-10)
+
+Motion, page-wide looks and a few details creators asked for: press-down on
+tap and hovers per part, entrances as sections scroll into view, page-wide
+section defaults, half-width form questions, a footer line that can be
+turned off, a live status ring and pulse, a "catch the eye" shine or wiggle
+on one section, and `blockPaint` for an editor's colour checks. Every new
+motion respects less motion and the page's off switch. Pages saved before
+draw exactly as they did. An app must change: show the page's
+`attention` and `PAGE_SECTION_DEFAULT_SETTINGS` in its design panel and
+accept `sectionDefaults` where an agent sets the design, add `attention` to
+the look settings and keep it on one section (`attentionKeeper`), and pass
+the footer's `divider` to `CreatorFooter` if it picks props by name; the
+rest reaches the editor and agents from the registry.
+
 - Live status pulse (#322): a status's `presence` takes `pulse`: `auto`
   (the default, as before), `none`, or `few`, a ring that spreads from any
   state's dot four times, within five seconds. A live dot that stays still
