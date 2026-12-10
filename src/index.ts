@@ -299,6 +299,7 @@ export {
 export {
   MAX_STATUS_HOURS,
   MAX_STATUS_RING,
+  STATUS_PULSES,
   STATUS_OFF_STATES,
   STATUS_SOURCES,
   STATUS_RINGS,
@@ -322,6 +323,7 @@ export {
   type StatusOffState,
   type StatusSource,
   type StatusState,
+  type StatusPulse,
   type StatusRing,
   type StatusStyle,
   type StatusTarget,

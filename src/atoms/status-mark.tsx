@@ -59,6 +59,7 @@ export function StatusMark({
       {...(!pill && status.ringWidth === 0
         ? { 'data-status-ring': 'none' }
         : {})}
+      {...(status.pulse ? { 'data-status-pulse': status.pulse } : {})}
       {...(Object.keys(paint).length ? { style: paint as CSSProperties } : {})}
       {...(pill ? {} : { title: label })}
       className={

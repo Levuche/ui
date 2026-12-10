@@ -85,6 +85,7 @@ import { LOCAL_TIME_DAYS } from './local-time';
 import {
   MAX_STATUS_HOURS,
   MAX_STATUS_RING,
+  STATUS_PULSES,
   STATUS_OFF_STATES,
   STATUS_SOURCES,
   STATUS_STATES,
@@ -836,7 +837,7 @@ export const PAGE_MOTION_SETTINGS = [
     options: SITE_ATTENTIONS,
     optionLabels: { on: 'On', off: 'Off' },
     default: 'on',
-    help: 'Off keeps every section still, even one set to shine or wiggle once.',
+    help: 'Off keeps every section still, even one set to shine or wiggle once, and every live status dot.',
   },
 ] as const satisfies readonly (SettingField & { name: keyof SiteTheme })[];
 
@@ -1662,6 +1663,20 @@ export const STATUS_SETTING = {
       step: 1,
       unit: 'px',
       help: 'Left empty, 2px. No ring takes none.',
+    },
+    {
+      name: 'pulse',
+      label: 'Pulse',
+      type: 'choice',
+      options: STATUS_PULSES,
+      optionLabels: {
+        auto: 'As the status',
+        none: 'None',
+        few: 'A few times',
+      },
+      default: 'auto',
+      help: 'As the status, only Live now pulses. A few times, any status does, then rests. Always still for visitors who ask for less motion.',
+      control: 'segments',
     },
     {
       name: 'on',

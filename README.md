@@ -647,6 +647,11 @@ the same `corner` and `overlap` as a badge. A dot has a thin `ring` so it
 stands apart from what it sits on: `card` (its colour, the default), `color`
 with `ringColor`, or `none`, and `ringWidth` from 0 to 4 px (2 if left out).
 A pill has its own edge and takes none.
+`pulse` is `auto` (as before: only a live dot spreads, a few times),
+`none`, or `few`, a ring that spreads from any dot four times and rests,
+all within five seconds. A live dot that stays still shows a small hole in
+its middle, so it keeps a shape of its own. No pulse plays for visitors who
+ask for less motion, or on a page whose theme sets `attention: 'off'`.
 
 ```tsx
 <BookingCard

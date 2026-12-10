@@ -280,6 +280,90 @@ test('a pill has its own edge, so it takes no ring', () => {
   ).not.toContain('data-status-ring');
 });
 
+/* ---------- A dot's pulse (ui#322) ---------- */
+
+const tokens = readFileSync(
+  new URL('../src/tokens.css', import.meta.url),
+  'utf8'
+);
+
+test('a dot pulses as its state did until a creator picks a pulse', () => {
+  for (const state of ['online', 'live', 'away']) {
+    const before = dotHtml({ state });
+    expect(before).not.toContain('data-status-pulse');
+    for (const same of [{ pulse: 'auto' }, { pulse: 'always' }, { pulse: 3 }])
+      expect(dotHtml({ state, ...same }), JSON.stringify(same)).toBe(before);
+  }
+  expect(cleanStatus({ state: 'live' })).not.toHaveProperty('pulse');
+  // Live's own ping is still there, as before.
+  expect(tokens).toContain(
+    "[data-status='live'] [data-status-dot]::after {\n    animation: levuche-live-ping 1s cubic-bezier(0, 0, 0.2, 1) 4;"
+  );
+});
+
+test('none or a few times, for any state', () => {
+  expect(dotHtml({ state: 'online', pulse: 'few' })).toContain(
+    'data-status-pulse="few"'
+  );
+  expect(dotHtml({ state: 'live', pulse: 'none' })).toContain(
+    'data-status-pulse="none"'
+  );
+  expect(dotHtml({ state: 'open', style: 'pill', pulse: 'few' })).toContain(
+    'data-status-pulse="few"'
+  );
+  expect(cleanStatus({ state: 'busy', pulse: 'few' })?.pulse).toBe('few');
+  // Four spreads of a second each: over within five seconds (WCAG 2.2.2).
+  expect(tokens).toContain(
+    'animation: levuche-status-ring 1s cubic-bezier(0, 0, 0.2, 1) 4;'
+  );
+});
+
+test('a pulse is still for less motion and on a page with attention off', () => {
+  const motion = tokens.indexOf(
+    "@media (prefers-reduced-motion: no-preference) {\n  [data-status-pulse='few'] [data-status-dot]::before"
+  );
+  expect(motion).toBeGreaterThan(0);
+  expect(tokens).toMatch(
+    /\[data-attention-off\] \[data-status-pulse='few'\] \[data-status-dot\]::before \{\s*content: none;/
+  );
+  expect(tokens).toMatch(
+    /\[data-attention-off\] \[data-status='live'\] \[data-status-dot\]::after \{\s*content: none;/
+  );
+  const frames = tokens.slice(tokens.indexOf('@keyframes levuche-status-ring'));
+  const body = frames.slice(0, frames.indexOf('\n}\n'));
+  for (const [, prop] of body.matchAll(/^\s+([a-z-]+):/gm))
+    expect(['transform', 'opacity']).toContain(prop);
+  const page = html(
+    createElement(
+      CreatorTheme,
+      { theme: { attention: 'off' } } as never,
+      createElement(Block, {
+        name: 'link-card',
+        presence: loose({ state: 'live' }),
+      })
+    )
+  );
+  expect(page).toContain('data-attention-off');
+});
+
+test('a live dot that stays still keeps a shape of its own', () => {
+  // A hole in its middle, so still live isn't online's filled dot.
+  const hole = /var\(--site-surface\) 0 22%,\s*transparent 26%/;
+  for (const selector of [
+    "[data-status='live'][data-status-pulse='none'] [data-status-dot]",
+    "[data-attention-off] [data-status='live'] [data-status-dot]",
+  ]) {
+    const at = tokens.indexOf(selector);
+    expect(at, selector).toBeGreaterThan(0);
+    expect(tokens.slice(at, at + 400)).toMatch(hole);
+  }
+  const reduce = tokens.indexOf(
+    "@media (prefers-reduced-motion: reduce) {\n  [data-status='live'][data-status-pulse] [data-status-dot]"
+  );
+  expect(reduce).toBeGreaterThan(0);
+  expect(tokens.slice(reduce, reduce + 300)).toMatch(hole);
+});
+
 /* ---------- On a picture ---------- */
 
 test('on the profile photo, round, at its bottom end', () => {
@@ -622,11 +706,13 @@ test('agents are told the status settings, the same as the editor', () => {
     'ring',
     'ringColor',
     'ringWidth',
+    'pulse',
     'on',
     'corner',
     'overlap',
   ]);
   expect(presence.properties.ring!.enum).toEqual(['card', 'color', 'none']);
+  expect(presence.properties.pulse!.enum).toEqual(['auto', 'none', 'few']);
   expect(presence.properties.state!.enum).toEqual([
     'online',
     'open',
