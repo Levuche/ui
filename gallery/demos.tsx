@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import {
+  ActionCard,
   BlockFrame,
   CreatorTheme,
   LeadMagnet,
   LinkCard,
+  LinkList,
   LockedLink,
   NewsletterBand,
   PackCheckout,
@@ -189,7 +191,9 @@ export function TypographyDemo({ theme }: { theme: SiteTheme }) {
 /**
  * A page whose sections rise in one after another (C12), as a column
  * (SitePage) and as a grid (SiteGrid), for the tests. The last section's
- * block has its own entrance, which it keeps.
+ * block has its own entrance, which it keeps. Then a page whose entrances
+ * play as sections scroll into view, with a still section and a list whose
+ * links come in one after another, and that list alone (ui#317).
  */
 export function EntranceDemo({ theme }: { theme: SiteTheme }) {
   const words = ['One', 'Two', 'Three'];
@@ -221,6 +225,50 @@ export function EntranceDemo({ theme }: { theme: SiteTheme }) {
             children: <TextBlock text={`${word}: fades in.`} />,
           }))}
         />
+      </CreatorTheme>
+      <CreatorTheme
+        data-testid="entrance-scroll"
+        theme={{ ...theme, entrance: 'rise', entranceWhen: 'scroll' }}
+      >
+        <SitePage gap="sm">
+          <div>
+            <TextBlock text="Rises in as it scrolls into view." />
+          </div>
+          <div>
+            <TextBlock
+              text="Already there, whatever the page does."
+              motion="still"
+            />
+          </div>
+          <div>
+            <LinkList
+              itemEntrance="one-by-one"
+              links={['Portfolio', 'Shop', 'Newsletter'].map((label) => ({
+                label,
+                href: `#${label.toLowerCase()}`,
+              }))}
+            />
+          </div>
+        </SitePage>
+      </CreatorTheme>
+      <CreatorTheme data-testid="entrance-items" theme={theme}>
+        <SitePage gap="sm">
+          <LinkList
+            itemEntrance="one-by-one"
+            links={[
+              'One',
+              'Two',
+              'Three',
+              'Four',
+              'Five',
+              'Six',
+              'Seven',
+              'Eight',
+              'Nine',
+              'Ten',
+            ].map((label) => ({ label, href: `#item-${label.toLowerCase()}` }))}
+          />
+        </SitePage>
       </CreatorTheme>
     </>
   );
@@ -323,6 +371,77 @@ export function CustomStyleDemo({ theme }: { theme: SiteTheme }) {
             title="Plain card"
           />
         </div>
+      </SitePage>
+    </CreatorTheme>
+  );
+}
+
+/**
+ * Tap and hover per part (ui#318), for the tests: a page that presses down
+ * on tap, a list whose rows deepen while the section lifts, a card whose
+ * button glows, and a section that stays still.
+ */
+export function HoverPartsDemo({ theme }: { theme: SiteTheme }) {
+  return (
+    <CreatorTheme data-testid="hover-parts" theme={{ ...theme, tap: 'press' }}>
+      <SitePage gap="sm">
+        <LinkList
+          data-testid="hover-rows"
+          rowHover="tint"
+          links={[
+            { label: 'Portfolio', href: '#portfolio' },
+            { label: 'Shop', href: '#shop' },
+          ]}
+        />
+        <ActionCard
+          data-testid="hover-button"
+          buttonHover="glow"
+          title="Book a free call"
+          buttonLabel="Book a call"
+          href="#book"
+        />
+        <LinkList
+          data-testid="hover-still"
+          hover="none"
+          tap="none"
+          links={[{ label: 'Newsletter', href: '#newsletter' }]}
+        />
+      </SitePage>
+    </CreatorTheme>
+  );
+}
+
+/**
+ * What every section takes from the page (ui#323): a medium shadow, a soft
+ * card style, dark buttons and outlined capital badges, set once on the
+ * page. The last card sets its own corners and keeps the page's fill.
+ */
+export function SectionDefaultsDemo({ theme }: { theme: SiteTheme }) {
+  return (
+    <CreatorTheme
+      data-testid="section-defaults-page"
+      theme={{
+        ...theme,
+        sectionDefaults: {
+          shadow: 'md',
+          surface: { fill: 'soft', color: '#2563eb' },
+          buttonStyle: { fill: '#111827', ink: '#ffffff' },
+          badge: { style: 'outline', caps: true },
+        },
+      }}
+    >
+      <SitePage gap="sm">
+        <SectionHeading title="Every section, one look" />
+        <TextBlock
+          text="A card in the page's card style."
+          tag={{ text: 'New' }}
+        />
+        <ActionCard
+          title="Book a call"
+          buttonLabel="Book"
+          href="#book"
+          buttonStyle={{ radius: 4 }}
+        />
       </SitePage>
     </CreatorTheme>
   );

@@ -1,10 +1,12 @@
 import type { CSSProperties, HTMLAttributes } from 'react';
 import { pageBackgroundProps, type PageBackground } from './background';
+import type { SiteAttention } from './attention';
 import { cn } from './cn';
 import { customStyleAttributes, customStyleSheet } from './custom-style';
 import { safeLanguage, type PageWordsInput } from './language';
 import { PageProvider, type PageSettings } from './page-context';
 import { rememberPage } from './page-words';
+import { hasSectionDefaults, type SectionDefaults } from './section-defaults';
 import { sizingAttributes, sizingStyle, type SiteSizing } from './sizing';
 import {
   fontFaceCss,
@@ -69,6 +71,20 @@ export const SITE_HOVERS = ['lift', 'tint', 'zoom', 'glow', 'none'] as const;
 export type SiteHover = (typeof SITE_HOVERS)[number];
 
 /**
+ * What links, linked cards and chosen buttons do on tap and click (ui#318):
+ *
+ * - auto: as the hover choice, as before (lift and zoom press a little,
+ *   the others stay still)
+ * - press: press down, so a tap on a phone shows
+ * - none: stay still
+ *
+ * A block can pick its own (BlockLook.tap). Never for visitors who ask for
+ * less motion.
+ */
+export const SITE_TAPS = ['auto', 'press', 'none'] as const;
+export type SiteTap = (typeof SITE_TAPS)[number];
+
+/**
  * How the page's sections appear when it opens (C12):
  *
  * - none: they are simply there (the default)
@@ -84,6 +100,20 @@ export type SiteHover = (typeof SITE_HOVERS)[number];
  */
 export const SITE_ENTRANCES = ['none', 'fade', 'rise', 'stagger'] as const;
 export type SiteEntrance = (typeof SITE_ENTRANCES)[number];
+
+/**
+ * When the page's entrance, and each section's own, plays (ui#317):
+ *
+ * - open: as the page opens (the default, as before)
+ * - scroll: as each section scrolls into view, done once it's in. Sections
+ *   already in view when the page opens are simply there.
+ *
+ * CSS scroll-driven animation, so it needs no script. Where the browser
+ * can't run it, the sections are simply there. Never for visitors who ask
+ * for less motion.
+ */
+export const SITE_ENTRANCE_TRIGGERS = ['open', 'scroll'] as const;
+export type SiteEntranceTrigger = (typeof SITE_ENTRANCE_TRIGGERS)[number];
 
 /**
  * Light, dark, or `auto`: whichever the visitor's device is set to, with a
@@ -155,10 +185,29 @@ export type SiteTheme = SiteSizing & {
   highlightColor?: string;
   /** How cards look; see SiteCardStyle. */
   cards?: SiteCardStyle;
+  /**
+   * A shadow, card style, button style and badge style every section takes
+   * unless it sets its own (ui#323, section-defaults.ts). A page shadow or
+   * card style takes the place of `cards`' line or shadow, as a section's
+   * own does. Left out, every section draws as before.
+   */
+  sectionDefaults?: SectionDefaults;
   /** What links do under the pointer; see SiteHover. */
   hover?: SiteHover;
+  /** What links do on tap and click; see SiteTap. */
+  tap?: SiteTap;
   /** How the page's sections appear when it opens; see SiteEntrance. */
   entrance?: SiteEntrance;
+  /**
+   * When the entrances play: as the page opens, or as each section scrolls
+   * into view; see SiteEntranceTrigger.
+   */
+  entranceWhen?: SiteEntranceTrigger;
+  /**
+   * Whether sections may catch the eye with a shine or a wiggle (ui#319,
+   * BlockLook `attention`). Off keeps them all still. Left out, on.
+   */
+  attention?: SiteAttention;
   /**
    * The page's own background behind every block: a glow of the accent from
    * a corner, a gradient, a faint pattern or a dimmed picture, over the
@@ -375,7 +424,11 @@ export function siteThemeStyle(theme: SiteTheme = {}): CSSProperties {
 export function siteThemeAttributes(theme: SiteTheme = {}) {
   const cards = SITE_CARD_STYLES.find((value) => value === theme.cards);
   const hover = SITE_HOVERS.find((value) => value === theme.hover);
+  const tap = SITE_TAPS.find((value) => value === theme.tap);
   const entrance = SITE_ENTRANCES.find((value) => value === theme.entrance);
+  const entranceWhen = SITE_ENTRANCE_TRIGGERS.find(
+    (value) => value === theme.entranceWhen
+  );
   const page = pageBackgroundProps(theme.background);
   const textSize = SITE_TEXT_SIZES.find((value) => value === theme.textSize);
   return {
@@ -384,7 +437,10 @@ export function siteThemeAttributes(theme: SiteTheme = {}) {
       ? { 'data-text-size': textSize }
       : {}),
     ...(hover && hover !== 'lift' ? { 'data-hover': hover } : {}),
+    ...(tap && tap !== 'auto' ? { 'data-tap': tap } : {}),
     ...(entrance && entrance !== 'none' ? { 'data-entrance': entrance } : {}),
+    ...(entranceWhen === 'scroll' ? { 'data-entrance-when': 'scroll' } : {}),
+    ...(theme.attention === 'off' ? { 'data-attention-off': '' } : {}),
     ...sizingAttributes(theme),
     'data-page-background': page['data-page-background'],
     'data-page-pattern': page['data-page-pattern'],
@@ -435,8 +491,13 @@ export function CreatorTheme({
   // A version of an auto theme, or the theme as it is.
   const drawn = theme && wanted !== 'auto' ? schemeTheme(theme, wanted) : theme;
   const language = safeLanguage(theme?.language);
+  const sectionDefaults = hasSectionDefaults(theme?.sectionDefaults)
+    ? theme.sectionDefaults
+    : undefined;
   const page: PageSettings | null =
-    language || words ? { language, words } : null;
+    language || words || sectionDefaults
+      ? { language, words, ...(sectionDefaults ? { sectionDefaults } : {}) }
+      : null;
   if (page) rememberPage(page);
   const faces = fontFaceCss(theme?.fonts);
   const custom = customStyleSheet(theme?.customCss, sectionCss);

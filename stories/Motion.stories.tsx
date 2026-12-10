@@ -2,12 +2,14 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useRef } from 'react';
 import { expect, userEvent, waitFor } from 'storybook/test';
 import {
+  ActionCard,
   BLOCK_EFFECTS,
   BookingCard,
   CreatorTheme,
   SITE_ENTRANCES,
   SitePage,
   TextBlock,
+  LinkList,
   TextStrip,
   useBlockEffects,
   type BlockEffect,
@@ -228,6 +230,93 @@ export const Tilt: StoryObj<typeof EffectCards> = {
   },
 };
 
+function AttentionCards({ off = false }: { off?: boolean }) {
+  const root = useRef<HTMLDivElement>(null);
+  useBlockEffects(root);
+  return (
+    <CreatorTheme theme={{ attention: off ? 'off' : undefined }}>
+      <div ref={root} className="flex flex-col gap-4">
+        <BookingCard
+          title="Bundle offer: three calls"
+          detail="Shines across twice."
+          duration="3 × 30 min"
+          price="$100"
+          href="https://example.com/bundle"
+          attention={{ effect: 'shine' }}
+        />
+        <BookingCard
+          title="One call"
+          detail="Wiggles three times."
+          duration="30 min"
+          price="$40"
+          href="https://example.com/book"
+          attention={{ effect: 'wiggle', plays: 3 }}
+          motion="rise"
+        />
+      </div>
+    </CreatorTheme>
+  );
+}
+
+const attentionMotion = (el: Element) =>
+  [
+    ...el.getAnimations(),
+    ...(el.ownerDocument.getAnimations() as CSSAnimation[]).filter(
+      (a) =>
+        (a.effect as KeyframeEffect | null)?.pseudoElement === '::before' &&
+        (a.effect as KeyframeEffect | null)?.target === el
+    ),
+  ] as CSSAnimation[];
+
+/**
+ * Catch the eye (ui#319): a shine across one card, or a short wiggle, that
+ * plays a few times and then stays still, all within five seconds. A page
+ * keeps it on one section; here both show side by side.
+ */
+export const Attention: StoryObj<typeof AttentionCards> = {
+  render: () => <AttentionCards />,
+  play: async ({ canvasElement }) => {
+    const [shine, wiggle] = [
+      ...canvasElement.querySelectorAll<HTMLElement>('[data-attention]'),
+    ];
+    await expect(shine?.dataset.attention).toBe('shine');
+    await expect(wiggle?.dataset.attention).toBe('wiggle');
+    for (const card of [shine!, wiggle!]) {
+      const motion = attentionMotion(card);
+      if (lessMotion()) {
+        await expect(motion).toHaveLength(0);
+        continue;
+      }
+      for (const one of motion) {
+        await expect(
+          Number(one.effect?.getComputedTiming().endTime)
+        ).toBeLessThanOrEqual(5_000);
+      }
+    }
+    if (!lessMotion()) {
+      await expect(attentionMotion(shine!).map((a) => a.animationName)).toEqual(
+        ['levuche-shine']
+      );
+      // The wiggle comes after the card rises into place, not instead of it.
+      await expect(
+        attentionMotion(wiggle!).map((a) => a.animationName)
+      ).toEqual(['levuche-rise', 'levuche-wiggle']);
+    }
+  },
+};
+
+/** The page switched off: every section stays still. */
+export const AttentionOff: StoryObj<typeof AttentionCards> = {
+  render: () => <AttentionCards off />,
+  play: async ({ canvasElement }) => {
+    for (const card of canvasElement.querySelectorAll('[data-attention]')) {
+      const names = attentionMotion(card).map((a) => a.animationName);
+      await expect(names).not.toContain('levuche-shine');
+      await expect(names).not.toContain('levuche-wiggle');
+    }
+  },
+};
+
 function EntrancePages({ entrances }: { entrances: readonly SiteEntrance[] }) {
   return (
     <div className="flex flex-col gap-8">
@@ -303,5 +392,96 @@ export const PageEntrance: StoryObj<typeof EntrancePages> = {
         await expect(delays).toEqual([0, 0, 0, 0]);
       }
     }
+  },
+};
+
+/**
+ * A list's links one after another (ui#317): each a short step after the
+ * one above, all in place within a second, and a section kept still
+ * whatever the page does.
+ */
+export const ItemsOneByOne: Story = {
+  render: () => (
+    <CreatorTheme theme={{ entrance: 'rise' }} className="p-4">
+      <SitePage gap="sm">
+        <div>
+          <TextBlock text="Already there." motion="still" />
+        </div>
+        <div>
+          <LinkList
+            itemEntrance="one-by-one"
+            links={['Portfolio', 'Shop', 'Newsletter', 'Book a call'].map(
+              (label) => ({ label, href: `#${label}` })
+            )}
+          />
+        </div>
+      </SitePage>
+    </CreatorTheme>
+  ),
+  play: async ({ canvasElement, canvas }) => {
+    const [still] = [
+      ...canvasElement.querySelectorAll<HTMLElement>('[data-site-page] > *'),
+    ];
+    await expect(names(still!)).toEqual([]);
+    const rows = [...canvasElement.querySelectorAll<HTMLElement>('li')];
+    await expect(rows).toHaveLength(4);
+    if (lessMotion()) {
+      for (const row of rows) await expect(names(row)).toEqual([]);
+      return;
+    }
+    const timings = rows.map((row) =>
+      row.getAnimations()[0]!.effect!.getComputedTiming()
+    );
+    for (let i = 1; i < timings.length; i++) {
+      await expect(Number(timings[i]!.delay)).toBeGreaterThan(
+        Number(timings[i - 1]!.delay)
+      );
+    }
+    for (const timing of timings) {
+      await expect(Number(timing.endTime)).toBeLessThanOrEqual(1_000);
+    }
+    // The links still work with a keyboard as they come in.
+    await userEvent.tab();
+    await expect(canvas.getByRole('link', { name: 'Portfolio' })).toHaveFocus();
+  },
+};
+
+/**
+ * Tap and hover per part (ui#318): the page presses down on tap, a list's
+ * rows deepen while its section lifts, a card's button glows, and every
+ * link still shows a keyboard ring.
+ */
+export const TapAndPartHovers: Story = {
+  render: () => (
+    <CreatorTheme theme={{ tap: 'press' }} className="p-4">
+      <SitePage gap="sm">
+        <LinkList
+          rowHover="tint"
+          links={[
+            { label: 'Portfolio', href: '#portfolio' },
+            { label: 'Shop', href: '#shop' },
+          ]}
+        />
+        <ActionCard
+          buttonHover="glow"
+          title="Book a free call"
+          buttonLabel="Book a call"
+          href="#book"
+        />
+      </SitePage>
+    </CreatorTheme>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const row = canvas.getByRole('link', { name: 'Portfolio' });
+    const style = (el: Element, name: string) =>
+      getComputedStyle(el).getPropertyValue(name).trim();
+    await expect(style(row, '--block-hover-tint')).toBe('8%');
+    const button = canvasElement.querySelector('[data-part="button"]')!;
+    await expect(style(button, '--block-hover-line')).toBe('2px');
+    await expect(style(row, '--block-tap-press')).toBe('0.96');
+    await userEvent.tab();
+    await expect(row).toHaveFocus();
+    await expect(getComputedStyle(row).outlineStyle).toBe('solid');
+    await expectTapSize(row, 'Portfolio');
   },
 };

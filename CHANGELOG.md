@@ -6,6 +6,100 @@ change when it moves to that version.
 
 ## Unreleased
 
+## 0.22.0 (2026-12-10)
+
+Motion, page-wide looks and a few details creators asked for: press-down on
+tap and hovers per part, entrances as sections scroll into view, page-wide
+section defaults, half-width form questions, a footer line that can be
+turned off, a live status ring and pulse, a "catch the eye" shine or wiggle
+on one section, and `blockPaint` for an editor's colour checks. Every new
+motion respects less motion and the page's off switch. Pages saved before
+draw exactly as they did. An app must change: show the page's
+`attention` and `PAGE_SECTION_DEFAULT_SETTINGS` in its design panel and
+accept `sectionDefaults` where an agent sets the design, add `attention` to
+the look settings and keep it on one section (`attentionKeeper`), and pass
+the footer's `divider` to `CreatorFooter` if it picks props by name; the
+rest reaches the editor and agents from the registry.
+
+- Live status pulse (#322): a status's `presence` takes `pulse`: `auto`
+  (the default, as before), `none`, or `few`, a ring that spreads from any
+  state's dot four times, within five seconds. A live dot that stays still
+  (pulse `none`, less motion asked for with a pulse set, or the page's
+  `attention: 'off'`) shows a small hole in its middle so it keeps its own
+  shape. The page's `attention: 'off'` now stills status pulses too. Statuses
+  that set no pulse draw as before. An app must change: nothing for the
+  setting, which is in the **Live status** group.
+- Catch the eye (#319): every section's look takes `attention`
+  (`{ effect: 'shine' | 'wiggle', plays }`, plays 1 to 3, 2 if left out). It
+  plays a few times from 0.6s in, all within five seconds, then stays still;
+  it takes the place of `effect`, moves by transform only, waits off screen
+  and never plays for less motion. `attentionKeeper` says which one section
+  of a page keeps it, and the page theme's `attention: 'off'` stills them
+  all (`PAGE_MOTION_SETTINGS`). Pages that set neither draw exactly as
+  before. An app must change: add `attention` to the look settings it shows
+  and the page's `attention` to its design panel, and keep it on one section
+  (move it with `attentionKeeper` and say so in the editor).
+- Live status ring (#312): a status's `presence` takes `ring` (`card`, the
+  default, as before; `color` with `ringColor`; `none`) and `ringWidth`
+  (0 to 4 px, 2 if left out) for the thin ring around a dot. A pill takes
+  none. They show in the **Live status** group and the agent schema, and a
+  dot with no ring is marked `data-status-ring="none"`; each state keeps its
+  own shape without it. Statuses that never set them draw exactly as before.
+  An app must change: nothing, as the group's new fields come from
+  `LOOK_SETTINGS`.
+- Footer line on or off (#316): `CreatorFooter` and a site's footer
+  (`FooterContent`) take `divider`; `false` leaves out the line above the
+  footer, in both its one-row and column layouts, and marks it
+  `data-footer-divider="off"`. `FOOTER_SETTINGS` offers it as **Line above**,
+  on by default, and `cleanFooter` keeps only `false`. Policy links stay.
+  Footers that never set it draw exactly as before. An app must change:
+  pass `divider` from the site's saved footer to `CreatorFooter` if it picks
+  the footer's props by name.
+- The colours a section is drawn in, for an editor's checks (app#748):
+  `blockPaint(theme, look)` gives the fill (both ends of a gradient) and the
+  words' colours for one version of the theme, from its tone and its own
+  surface, as `tokens.css` draws them. `tonePaint` gives a tone's colours
+  alone and `mixHex` mixes two colours the way `tokens.css` does, worked out
+  in sRGB. Pass `schemeTheme(theme, 'light')` and `'dark'` to check both.
+  Nothing a page draws changes. An app must change: nothing; an editor can
+  pass `blockPaint(...).fills` to `textStyleIssue` and the other checks.
+
+- Press-down on tap, and hovers per part (#318): the page theme and every
+  section take `tap` (`auto`, the default, follows the hover as before;
+  `press` presses down a little on tap and click, visible on phones; `none`
+  stays still). A section takes `cardHover`, `buttonHover` and `rowHover`
+  for its linked card, its buttons and its list rows, each falling back to
+  the section's `hover` and then the page's; buttons take an effect only
+  when `buttonHover` is set. Keyboard rings stay, and nothing moves for
+  visitors who ask for less motion. Pages that set none of these draw
+  exactly as before. An app must change: nothing, since the editor and
+  agents get the fields from `PAGE_MOTION_SETTINGS` and the look settings.
+
+- Name and email side by side (#315): a form question takes `width`
+  (`full`, the default, or `half`). Two half questions next to each other
+  share a row once the form is at least 28rem wide and stack on a phone;
+  a half question with no half neighbour keeps the whole row. Forms that
+  never set `width` draw exactly as before. An app must change: nothing,
+  since the editor and agents get the field from the registry.
+- Entrances as sections scroll into view, and items one after another
+  (#317): the page theme takes `entranceWhen` (`open`, the default, or
+  `scroll`), played with CSS scroll-driven animation and simply there where
+  a browser can't run it. A section's `motion` takes `still`, which keeps
+  it still whatever the page does, and its new `itemEntrance`
+  (`together`, the default, or `one-by-one`) brings a list's link rows or
+  cards in a short step apart, all in place within a second. Never for
+  visitors who ask for less motion. Pages that set none of these draw
+  exactly as before. An app must change: nothing, since the editor and
+  agents get the fields from `PAGE_MOTION_SETTINGS` and the look settings.
+- Page-wide section defaults (#323): the page theme takes
+  `sectionDefaults`, with a `shadow`, a card style (`surface`), a
+  `buttonStyle` and a `badge` look that every section takes unless it sets
+  its own. A section's own setting wins, field by field for buttons and
+  badges, and clearing it goes back to the page's. Pages that set none
+  draw exactly as before. An app must change: show
+  `PAGE_SECTION_DEFAULT_SETTINGS` in the page's design panel and accept
+  `sectionDefaults` where the agent sets the design.
+
 ## 0.21.0 (2026-12-10)
 
 Settings that used to need custom CSS: part names on every section, text,

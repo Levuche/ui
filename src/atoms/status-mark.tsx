@@ -36,6 +36,16 @@ export function StatusMark({
   const words = usePageWords('status');
   const label = statusLabel(face, words);
   const pill = status.style === 'pill';
+  // Only what was set, so a status with the card's 2px ring draws as before.
+  const paint: Record<string, string> = {
+    ...(face.color ? { '--status-color': face.color } : {}),
+    ...(!pill && status.ringColor
+      ? { '--status-ring-color': status.ringColor }
+      : {}),
+    ...(!pill && status.ringWidth !== undefined
+      ? { '--status-ring-width': `${status.ringWidth}px` }
+      : {}),
+  };
   return (
     <span
       {...placementProps({
@@ -46,9 +56,11 @@ export function StatusMark({
       data-status={face.state}
       data-part="status"
       data-status-style={status.style}
-      {...(face.color
-        ? { style: { '--status-color': face.color } as CSSProperties }
+      {...(!pill && status.ringWidth === 0
+        ? { 'data-status-ring': 'none' }
         : {})}
+      {...(status.pulse ? { 'data-status-pulse': status.pulse } : {})}
+      {...(Object.keys(paint).length ? { style: paint as CSSProperties } : {})}
       {...(pill ? {} : { title: label })}
       className={
         pill

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
@@ -192,6 +193,175 @@ test('a colour that isn’t a plain colour is left out', () => {
   );
   expect(out).not.toContain('--status-color');
   expect(out).not.toContain('javascript');
+});
+
+/* ---------- A dot's ring (ui#312) ---------- */
+
+const dotHtml = (presence: Record<string, unknown>) =>
+  html(createElement(Block, { name: 'link-card', presence: loose(presence) }));
+
+test('a dot keeps the card-coloured 2px ring until a creator changes it', () => {
+  const before = dotHtml({ state: 'online' });
+  expect(before).not.toContain('--status-ring');
+  expect(before).not.toContain('data-status-ring');
+  // The default, or anything that isn't a ring setting: the same HTML.
+  for (const same of [
+    { ring: 'card' },
+    { ring: 'gold' },
+    { ring: 'color' },
+    { ring: 'color', ringColor: 'red; background:url(x)' },
+    { ringWidth: 'thick' },
+    { ringWidth: Number.NaN },
+  ])
+    expect(dotHtml({ state: 'online', ...same }), JSON.stringify(same)).toBe(
+      before
+    );
+  expect(cleanStatus({ state: 'online' })).not.toHaveProperty('ringWidth');
+});
+
+test('a ring in its own colour, a width from 0 to 4, or none', () => {
+  const own = dotHtml({ state: 'live', ring: 'color', ringColor: '#EA580C' });
+  expect(own).toContain('--status-ring-color:#ea580c');
+  expect(own).not.toContain('--status-ring-width');
+
+  const none = dotHtml({ state: 'online', ring: 'none', ringWidth: 3 });
+  expect(none).toContain('data-status-ring="none"');
+  expect(none).toContain('--status-ring-width:0px');
+  expect(none).not.toContain('--status-ring-color');
+
+  for (const [set, width] of [
+    [3, 3],
+    [9, 4],
+    [-1, 0],
+    [2.6, 3],
+  ] as const)
+    expect(cleanStatus({ state: 'online', ringWidth: set })?.ringWidth).toBe(
+      width
+    );
+  // An own colour left empty keeps the card's colour, at its own width.
+  expect(
+    cleanStatus({ state: 'online', ring: 'color', ringWidth: 1 })
+  ).toMatchObject({ ringWidth: 1 });
+  expect(
+    cleanStatus({ state: 'online', ring: 'color', ringWidth: 1 })
+  ).not.toHaveProperty('ringColor');
+});
+
+test('without a ring, each state still has its own shape', () => {
+  // The shapes are drawn inside the dot, not by its ring.
+  const css = readFileSync(
+    new URL('../src/tokens.css', import.meta.url),
+    'utf8'
+  );
+  expect(css).toContain(
+    'box-shadow: 0 0 0 var(--status-ring-width, 2px)\n    var(--status-ring-color, var(--site-surface));'
+  );
+  expect(css).toContain(
+    'inset 0 0 0 2px var(--status-color, var(--status-default))'
+  );
+  expect(css).toMatch(/\[data-status='busy'\] \[data-status-dot\]::after/);
+  for (const state of ['online', 'busy', 'live', 'away'])
+    expect(dotHtml({ state, ring: 'none' })).toContain(
+      `data-status="${state}"`
+    );
+});
+
+test('a pill has its own edge, so it takes no ring', () => {
+  const pill = dotHtml({
+    state: 'online',
+    style: 'pill',
+    ring: 'color',
+    ringColor: '#ea580c',
+    ringWidth: 4,
+  });
+  expect(pill).not.toContain('--status-ring');
+  expect(
+    dotHtml({ state: 'online', style: 'pill', ring: 'none' })
+  ).not.toContain('data-status-ring');
+});
+
+/* ---------- A dot's pulse (ui#322) ---------- */
+
+const tokens = readFileSync(
+  new URL('../src/tokens.css', import.meta.url),
+  'utf8'
+);
+
+test('a dot pulses as its state did until a creator picks a pulse', () => {
+  for (const state of ['online', 'live', 'away']) {
+    const before = dotHtml({ state });
+    expect(before).not.toContain('data-status-pulse');
+    for (const same of [{ pulse: 'auto' }, { pulse: 'always' }, { pulse: 3 }])
+      expect(dotHtml({ state, ...same }), JSON.stringify(same)).toBe(before);
+  }
+  expect(cleanStatus({ state: 'live' })).not.toHaveProperty('pulse');
+  // Live's own ping is still there, as before.
+  expect(tokens).toContain(
+    "[data-status='live'] [data-status-dot]::after {\n    animation: levuche-live-ping 1s cubic-bezier(0, 0, 0.2, 1) 4;"
+  );
+});
+
+test('none or a few times, for any state', () => {
+  expect(dotHtml({ state: 'online', pulse: 'few' })).toContain(
+    'data-status-pulse="few"'
+  );
+  expect(dotHtml({ state: 'live', pulse: 'none' })).toContain(
+    'data-status-pulse="none"'
+  );
+  expect(dotHtml({ state: 'open', style: 'pill', pulse: 'few' })).toContain(
+    'data-status-pulse="few"'
+  );
+  expect(cleanStatus({ state: 'busy', pulse: 'few' })?.pulse).toBe('few');
+  // Four spreads of a second each: over within five seconds (WCAG 2.2.2).
+  expect(tokens).toContain(
+    'animation: levuche-status-ring 1s cubic-bezier(0, 0, 0.2, 1) 4;'
+  );
+});
+
+test('a pulse is still for less motion and on a page with attention off', () => {
+  const motion = tokens.indexOf(
+    "@media (prefers-reduced-motion: no-preference) {\n  [data-status-pulse='few'] [data-status-dot]::before"
+  );
+  expect(motion).toBeGreaterThan(0);
+  expect(tokens).toMatch(
+    /\[data-attention-off\] \[data-status-pulse='few'\] \[data-status-dot\]::before \{\s*content: none;/
+  );
+  expect(tokens).toMatch(
+    /\[data-attention-off\] \[data-status='live'\] \[data-status-dot\]::after \{\s*content: none;/
+  );
+  const frames = tokens.slice(tokens.indexOf('@keyframes levuche-status-ring'));
+  const body = frames.slice(0, frames.indexOf('\n}\n'));
+  for (const [, prop] of body.matchAll(/^\s+([a-z-]+):/gm))
+    expect(['transform', 'opacity']).toContain(prop);
+  const page = html(
+    createElement(
+      CreatorTheme,
+      { theme: { attention: 'off' } } as never,
+      createElement(Block, {
+        name: 'link-card',
+        presence: loose({ state: 'live' }),
+      })
+    )
+  );
+  expect(page).toContain('data-attention-off');
+});
+
+test('a live dot that stays still keeps a shape of its own', () => {
+  // A hole in its middle, so still live isn't online's filled dot.
+  const hole = /var\(--site-surface\) 0 22%,\s*transparent 26%/;
+  for (const selector of [
+    "[data-status='live'][data-status-pulse='none'] [data-status-dot]",
+    "[data-attention-off] [data-status='live'] [data-status-dot]",
+  ]) {
+    const at = tokens.indexOf(selector);
+    expect(at, selector).toBeGreaterThan(0);
+    expect(tokens.slice(at, at + 400)).toMatch(hole);
+  }
+  const reduce = tokens.indexOf(
+    "@media (prefers-reduced-motion: reduce) {\n  [data-status='live'][data-status-pulse] [data-status-dot]"
+  );
+  expect(reduce).toBeGreaterThan(0);
+  expect(tokens.slice(reduce, reduce + 300)).toMatch(hole);
 });
 
 /* ---------- On a picture ---------- */
@@ -533,10 +703,16 @@ test('agents are told the status settings, the same as the editor', () => {
     'offLabel',
     'offColor',
     'style',
+    'ring',
+    'ringColor',
+    'ringWidth',
+    'pulse',
     'on',
     'corner',
     'overlap',
   ]);
+  expect(presence.properties.ring!.enum).toEqual(['card', 'color', 'none']);
+  expect(presence.properties.pulse!.enum).toEqual(['auto', 'none', 'few']);
   expect(presence.properties.state!.enum).toEqual([
     'online',
     'open',

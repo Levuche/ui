@@ -13,12 +13,16 @@ import { customStyleAttributes } from './custom-style';
 import { overlayName } from './overlay';
 import { showWhenMark, type BlockShowWhen } from './page-state';
 import { spaceProps, type BlockSpace } from './space';
+import { attentionProps, type BlockAttention } from './attention';
+import { given, hasSectionDefaults } from './section-defaults';
 import { surfaceProps, type BlockSurface, type SurfaceFill } from './surface';
 import {
   SITE_HOVERS,
+  SITE_TAPS,
   siteThemeStyle,
   type SiteColors,
   type SiteHover,
+  type SiteTap,
 } from './theme';
 
 /*
@@ -76,11 +80,29 @@ export type BlockShadow = (typeof BLOCK_SHADOWS)[number];
 /**
  * How the block appears when the page loads. `none` leaves it to the page's
  * entrance (SiteTheme.entrance), which is still unless the page picks one;
- * any other choice replaces the page's for this block. Always off for
- * visitors who ask their device for less motion.
+ * `still` keeps this block still whatever the page picks (ui#317); any
+ * other choice replaces the page's for this block. Always off for visitors
+ * who ask their device for less motion.
  */
-export const BLOCK_MOTIONS = ['none', 'fade', 'rise', 'scale'] as const;
+export const BLOCK_MOTIONS = [
+  'none',
+  'fade',
+  'rise',
+  'scale',
+  'still',
+] as const;
 export type BlockMotion = (typeof BLOCK_MOTIONS)[number];
+
+/**
+ * How the items of a list section (its link rows or cards) appear
+ * (ui#317): `together` with the section (the default, as before), or
+ * `one-by-one`, a short step apart, so the last is in place within about a
+ * second. On a page whose entrances play as sections scroll into view, each
+ * item comes in as it does. Always still for visitors who ask their device
+ * for less motion.
+ */
+export const BLOCK_ITEM_ENTRANCES = ['together', 'one-by-one'] as const;
+export type BlockItemEntrance = (typeof BLOCK_ITEM_ENTRANCES)[number];
 
 /**
  * A small loop the block keeps doing once it's on the page:
@@ -116,8 +138,16 @@ export type BlockLook = {
   align?: BlockAlign;
   shadow?: BlockShadow;
   motion?: BlockMotion;
+  /** How the items of a list section appear; see BlockItemEntrance. */
+  itemEntrance?: BlockItemEntrance;
   /** A small loop the block keeps doing; see BlockEffect. */
   effect?: BlockEffect;
+  /**
+   * A shine or a short wiggle that plays a few times to catch the eye, on
+   * one section per page (ui#319, attention.ts). It takes the place of
+   * `effect`. Left out, nothing plays.
+   */
+  attention?: BlockAttention;
   /** This block's own colours, over the page theme's. Same keys as a theme. */
   colors?: SiteColors;
   /**
@@ -185,6 +215,16 @@ export type BlockLook = {
    */
   hover?: SiteHover;
   /**
+   * This section's card, its buttons and its rows under the pointer, each
+   * over the section's `hover` and then the page's (ui#318). Buttons only
+   * take an effect when `buttonHover` is set.
+   */
+  cardHover?: SiteHover;
+  buttonHover?: SiteHover;
+  rowHover?: SiteHover;
+  /** What this section's links do on tap and click (see SiteTap). */
+  tap?: SiteTap;
+  /**
    * This section's own CSS (C19, see custom-style.ts), for the last details
    * no setting covers. Checked and scoped to the section: it can't reach the
    * rest of the page, load files or run anything. The page draws the rules
@@ -206,7 +246,9 @@ const LOOK_KEYS = [
   'align',
   'shadow',
   'motion',
+  'itemEntrance',
   'effect',
+  'attention',
   'colors',
   'font',
   'headingFont',
@@ -219,6 +261,10 @@ const LOOK_KEYS = [
   'showWhen',
   'hideOn',
   'hover',
+  'cardHover',
+  'buttonHover',
+  'rowHover',
+  'tap',
   'space',
   'customCss',
   'buttonStyle',
@@ -292,7 +338,10 @@ export type LookProps = {
   'data-block-size': BlockScale;
   'data-radius': BlockRadius;
   'data-motion'?: BlockMotion;
+  'data-items-entrance'?: 'one-by-one';
   'data-effect'?: BlockEffect;
+  /** Set when the block catches the eye once (attention.ts). */
+  'data-attention'?: 'shine' | 'wiggle';
   /** Set when the block picks its own shadow, which wins over the card style. */
   'data-shadow'?: BlockShadow;
   /** Set when the block has its own surface (see surface.ts). */
@@ -305,6 +354,10 @@ export type LookProps = {
   'data-background-move'?: 'true';
   /** Set when the block picks its own hover, which wins over the theme's. */
   'data-hover'?: SiteHover;
+  'data-card-hover'?: SiteHover;
+  'data-button-hover'?: SiteHover;
+  'data-row-hover'?: SiteHover;
+  'data-tap'?: SiteTap;
   /** The sheet or pop-up the block shows in (see overlay.ts). */
   'data-overlay'?: string;
   /** When the block shows, as "after answered" (see page-state.ts). */
@@ -343,8 +396,15 @@ export function lookProps(
   const align = oneOf(BLOCK_ALIGNS, look.align) ?? defaults.align;
   const shadow = oneOf(BLOCK_SHADOWS, look.shadow) ?? defaults.shadow;
   const motion = oneOf(BLOCK_MOTIONS, look.motion) ?? defaults.motion;
+  const items =
+    oneOf(BLOCK_ITEM_ENTRANCES, look.itemEntrance) ?? defaults.itemEntrance;
   const effect = oneOf(BLOCK_EFFECTS, look.effect) ?? defaults.effect;
   const hover = oneOf(SITE_HOVERS, look.hover) ?? defaults.hover;
+  const cardHover = oneOf(SITE_HOVERS, look.cardHover) ?? defaults.cardHover;
+  const buttonHover =
+    oneOf(SITE_HOVERS, look.buttonHover) ?? defaults.buttonHover;
+  const rowHover = oneOf(SITE_HOVERS, look.rowHover) ?? defaults.rowHover;
+  const tap = oneOf(SITE_TAPS, look.tap) ?? defaults.tap;
   const overlay = overlayName(look.overlay ?? defaults.overlay);
   const showWhen = showWhenMark(look.showWhen ?? defaults.showWhen);
   const hideOn = (look.hideOn ?? defaults.hideOn ?? []).filter((screen) =>
@@ -361,6 +421,9 @@ export function lookProps(
   );
   const { style: buttonStyle, ...buttons } = buttonStyleProps(
     look.buttonStyle ?? defaults.buttonStyle
+  );
+  const { style: attentionStyle, ...attention } = attentionProps(
+    look.attention ?? defaults.attention
   );
   // A shadow in the card's colour takes the place of the block's own.
   const ownShadow = surface['data-surface']
@@ -393,21 +456,69 @@ export function lookProps(
       ...surfaceStyle,
       ...buttonStyle,
       ...spaceStyle,
+      ...attentionStyle,
     } as CSSProperties,
     'data-block': name,
     'data-tone': tone,
     'data-block-size': size,
     'data-radius': radius,
     ...(motion && motion !== 'none' ? { 'data-motion': motion } : {}),
-    ...(effect && effect !== 'none' ? { 'data-effect': effect } : {}),
+    ...(items === 'one-by-one' ? { 'data-items-entrance': items } : {}),
+    // An attention effect takes the place of the gentle movement.
+    ...(effect && effect !== 'none' && !attention['data-attention']
+      ? { 'data-effect': effect }
+      : {}),
+    ...attention,
     ...(ownShadow ? { 'data-shadow': ownShadow } : {}),
     ...surface,
     ...background,
     ...(hover ? { 'data-hover': hover } : {}),
+    ...(cardHover ? { 'data-card-hover': cardHover } : {}),
+    ...(buttonHover ? { 'data-button-hover': buttonHover } : {}),
+    ...(rowHover ? { 'data-row-hover': rowHover } : {}),
+    ...(tap && tap !== 'auto' ? { 'data-tap': tap } : {}),
     ...space,
     ...(overlay ? { 'data-overlay': overlay } : {}),
     ...(showWhen ? { 'data-show-when': showWhen } : {}),
     ...customStyleAttributes(look.customCss ?? defaults.customCss, 'section'),
     ...buttons,
+  };
+}
+
+const isLookRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/**
+ * A section's look and the block's defaults, with the page's section
+ * defaults laid in as described above. Returns the same objects when the
+ * page sets nothing, so a page without them draws exactly as before.
+ */
+export function withSectionDefaults(
+  look: BlockLook,
+  defaults: BlockLook | undefined,
+  page: unknown
+): { look: BlockLook; defaults: BlockLook | undefined } {
+  if (!hasSectionDefaults(page)) return { look, defaults };
+  const tone =
+    BLOCK_TONES.find((value) => value === look.tone) ??
+    defaults?.tone ??
+    'surface';
+  const fromPage: BlockLook = {};
+  const shadow = BLOCK_SHADOWS.find((value) => value === page.shadow);
+  if (shadow && tone !== 'plain') fromPage.shadow = shadow;
+  if (isLookRecord(page.surface) && tone === 'surface' && !look.surface) {
+    fromPage.surface = page.surface as BlockSurface;
+  }
+  const nextLook: BlockLook = { ...look };
+  if (isLookRecord(page.buttonStyle)) {
+    const own = look.buttonStyle ?? defaults?.buttonStyle;
+    nextLook.buttonStyle = {
+      ...(page.buttonStyle as ButtonStyle),
+      ...(isLookRecord(own) ? given(own) : {}),
+    };
+  }
+  return {
+    look: nextLook,
+    defaults: { ...defaults, ...fromPage },
   };
 }

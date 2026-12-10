@@ -283,6 +283,11 @@ Controls `min-h-control` 44/48, `-md` 48/52, `-lg` 52/56 (same names as
 kit; change both). `src/system/cn.ts` must know every custom utility.
 Theme: `SiteTheme`, `isSafeColor`, `contrastIssues`, `fixContrast`; looks
 `SITE_LOOKS`; languages en, hi, es, de, fr, pt; RTL via logical start/end.
+Page-wide section defaults (ui#323, `SiteTheme.sectionDefaults`,
+`src/system/section-defaults.ts`): shadow, surface, buttonStyle and badge
+reach every block through the page settings (`usePage`), laid in by
+`withSectionDefaults` in `<Block>` and `withBadgeLook` in `<SectionBadge>`.
+A block built on `<Block>` gets them free; never read them in a block.
 
 Light, dark or the device (`SiteTheme.scheme`, `SITE_SCHEMES`): `auto`
 draws `data-site="auto"`; `colors` are the light version's and `darkColors`
@@ -343,7 +348,9 @@ A section that is only small in one form (ui#253, MapCard `form: 'tile'`)
 says so with `gridWhen` in the registry, not `grid`, or its full card could
 be squeezed to 2 columns; `blockGridSize(id, settings)` reads it. Don't
 name a prop `size`: every block already takes the look prop `size`, and
-TypeScript turns the clash into `never`. A compact form that is one link
+TypeScript turns the clash into `never`. The same goes for a new look
+prop: `items` broke FAQ and collection, so the list entrance is
+`itemEntrance` (ui#317); grep the blocks' props before naming one. A compact form that is one link
 needs its own word for the link's name with the visible label inside it
 (`directionsTo`: "Get directions to {place}").
 SocialCard `pictures` (ui#252): the creator's own, up to four, on `2x1`
@@ -458,6 +465,19 @@ inside `:where()`, or its specificity beats the first-child and neighbour
 rules. Grid pages ignore it. Tests `e2e/section-space.spec.ts`, story
 `System/Sizing › Section space`. A hidden section (hideOn, showWhen) still
 counts as first/last child.
+
+Catch the eye (#319, `src/system/attention.ts`): the `attention` look key
+(`{ effect, plays }`) writes `data-attention` and `--attention-plays`, and
+drops `data-effect` on that section. Wiggle animates `rotate` on the
+section (so it's left out of the page entrance like `[data-effect]`, and
+combines with its own `data-motion`); shine is a `::before` moved by
+transform in a card that clips (`overflow: clip` in the base layer), an
+opacity glint where a badge or status sits across the edge, and a stars
+twinkle on the stars pattern (that pattern owns `::before`). Keep delay plus
+plays × duration under 5s. `SiteTheme.attention: 'off'` writes
+`data-attention-off`. One per page is the app's job, with
+`attentionKeeper`. Tests `e2e/attention.spec.ts`, story `Blocks/Motion ›
+Attention`.
 
 Sizing (C18, 6 Dec 2026, `src/system/sizing.ts`): `SiteTheme` takes
 `width`, `sectionGap`, `radius` and `buttonRadius`, each a number of px
@@ -937,7 +957,8 @@ PR; `storybook.levuche.com` follows `dev`.
 - Check the registry for an existing block before adding one: `QuoteBlock`
   (`quote-block`) and `Testimonials` already show quotes; `ContactForm`
   is a fixed name, email and message, `FormSection` the creator's own
-  questions; `PackGrid` and `PackRow` show packs,
+  questions (a question's `width: 'half'` pairs it with the next half one
+  through `formRows`, ui#315); `PackGrid` and `PackRow` show packs,
   `Collection` any items, typed or tied to a product.
 - The shared look already has `align` (start, centre, end). Check it covers
   the need before adding a block's own alignment (`tileAlign` on links is

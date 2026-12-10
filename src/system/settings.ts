@@ -1,9 +1,17 @@
+import {
+  ATTENTION_EFFECTS,
+  DEFAULT_ATTENTION_PLAYS,
+  MAX_ATTENTION_PLAYS,
+  SITE_ATTENTIONS,
+} from './attention';
 import { BUTTON_STYLE_FIELDS } from './button-style';
 import type { SourceKind } from './sources';
+import { BADGE_LOOK_KEYS, type SectionDefaults } from './section-defaults';
 import {
   BLOCK_ALIGNS,
   BLOCK_EFFECTS,
   BLOCK_MOTIONS,
+  BLOCK_ITEM_ENTRANCES,
   BLOCK_RADII,
   BLOCK_SCALES,
   BLOCK_SCREENS,
@@ -76,9 +84,12 @@ import { PLACE_ANCHORS, PLACE_OVERLAPS } from './placement';
 import { LOCAL_TIME_DAYS } from './local-time';
 import {
   MAX_STATUS_HOURS,
+  MAX_STATUS_RING,
+  STATUS_PULSES,
   STATUS_OFF_STATES,
   STATUS_SOURCES,
   STATUS_STATES,
+  STATUS_RINGS,
   STATUS_STYLES,
   STATUS_TARGETS,
 } from './status';
@@ -104,7 +115,9 @@ import type { CreatorSellKind } from './sell';
 import { PAGE_LANGUAGES, type PageLanguage } from './language';
 import {
   SITE_ENTRANCES,
+  SITE_ENTRANCE_TRIGGERS,
   SITE_HOVERS,
+  SITE_TAPS,
   isSafeColor,
   type SiteTheme,
 } from './theme';
@@ -778,6 +791,18 @@ export const PAGE_MOTION_SETTINGS = [
     help: 'As the page opens, in under a second and a half. A section with its own entrance keeps it. Always still for visitors who ask for less motion.',
   },
   {
+    name: 'entranceWhen',
+    label: 'When sections appear',
+    type: 'choice',
+    options: SITE_ENTRANCE_TRIGGERS,
+    optionLabels: {
+      open: 'As the page opens',
+      scroll: 'As each scrolls into view',
+    },
+    default: 'open',
+    help: 'For the page’s entrance and each section’s own. Scrolling into view, sections already on screen are simply there, and so is every section in a browser that can’t play it.',
+  },
+  {
     name: 'hover',
     label: 'Under the pointer',
     type: 'choice',
@@ -791,6 +816,28 @@ export const PAGE_MOTION_SETTINGS = [
     },
     default: 'lift',
     help: 'What links and linked cards do on hover and tap. A section can pick its own.',
+  },
+  {
+    name: 'tap',
+    label: 'On tap and click',
+    type: 'choice',
+    options: SITE_TAPS,
+    optionLabels: {
+      auto: 'As under the pointer',
+      press: 'Press down',
+      none: 'Stay still',
+    },
+    default: 'auto',
+    help: 'What links and linked cards do when tapped or clicked, so a tap on a phone shows. A section can pick its own. Always still for visitors who ask for less motion.',
+  },
+  {
+    name: 'attention',
+    label: 'Catch the eye',
+    type: 'choice',
+    options: SITE_ATTENTIONS,
+    optionLabels: { on: 'On', off: 'Off' },
+    default: 'on',
+    help: 'Off keeps every section still, even one set to shine or wiggle once, and every live status dot.',
   },
 ] as const satisfies readonly (SettingField & { name: keyof SiteTheme })[];
 
@@ -859,7 +906,8 @@ export const PAGE_CUSTOM_STYLE_SETTING = {
 
 /**
  * A footer's own words and links (C13, FooterContent in footer.ts): small
- * links, a copyright line and the creator's credits. CreatorFooter takes
+ * links, a copyright line, the creator's credits and whether the line above
+ * it shows (ui#316). CreatorFooter takes
  * the same names as props; the app keeps one for the whole site and shows
  * it at the foot of every page, with FOOTER_LAYOUT_SETTING. Each is
  * optional, and a footer with none of them looks as it always has.
@@ -896,6 +944,13 @@ export const FOOTER_SETTINGS = [
     type: 'text',
     maxLength: FOOTER_TEXT_LIMIT,
     help: 'Thanks or credits of your own, such as Photos by Ana. “Made with Levuche” stays beside them.',
+  },
+  {
+    name: 'divider',
+    label: 'Line above',
+    type: 'toggle',
+    default: true,
+    help: 'A thin line between your page and its footer. Turn it off and the page runs into the footer. Your policy links stay either way.',
   },
 ] as const satisfies readonly (SettingField & { name: keyof FooterContent })[];
 
@@ -1583,6 +1638,47 @@ export const STATUS_SETTING = {
       control: 'segments',
     },
     {
+      name: 'ring',
+      label: 'Ring',
+      type: 'choice',
+      options: STATUS_RINGS,
+      optionLabels: { card: 'Card colour', color: 'Own colour', none: 'None' },
+      default: 'card',
+      help: 'The thin ring around a dot, so it stands apart from the picture. Its shape still tells the status apart without it.',
+      control: 'segments',
+    },
+    {
+      name: 'ringColor',
+      label: 'Ring colour',
+      type: 'colour',
+      help: 'As the border around your picture.',
+      when: { field: 'ring', is: ['color'] },
+    },
+    {
+      name: 'ringWidth',
+      label: 'Ring width',
+      type: 'number',
+      min: 0,
+      max: MAX_STATUS_RING,
+      step: 1,
+      unit: 'px',
+      help: 'Left empty, 2px. No ring takes none.',
+    },
+    {
+      name: 'pulse',
+      label: 'Pulse',
+      type: 'choice',
+      options: STATUS_PULSES,
+      optionLabels: {
+        auto: 'As the status',
+        none: 'None',
+        few: 'A few times',
+      },
+      default: 'auto',
+      help: 'As the status, only Live now pulses. A few times, any status does, then rests. Always still for visitors who ask for less motion.',
+      control: 'segments',
+    },
+    {
       name: 'on',
       label: 'On',
       type: 'choice',
@@ -1860,9 +1956,23 @@ export const LOOK_SETTINGS = [
       fade: 'Fade in',
       rise: 'Rise',
       scale: 'Grow',
+      still: 'Already there',
     },
     default: 'none',
-    help: 'Left as the page, the section appears as the page’s sections do. Always still for visitors who ask for less motion.',
+    help: 'Left as the page, the section appears as the page’s sections do. Already there keeps it still whatever the page does. Always still for visitors who ask for less motion.',
+    panel: 'style',
+  },
+  {
+    name: 'itemEntrance',
+    label: 'How its items appear',
+    type: 'choice',
+    options: BLOCK_ITEM_ENTRANCES,
+    optionLabels: {
+      together: 'Together',
+      'one-by-one': 'One after another',
+    },
+    default: 'together',
+    help: 'In a list of links or cards, the items can come in one after another, all in place within about a second. Always still for visitors who ask for less motion.',
     panel: 'style',
   },
   {
@@ -1883,6 +1993,34 @@ export const LOOK_SETTINGS = [
     panel: 'style',
   },
   {
+    name: 'attention',
+    label: 'Catch the eye',
+    type: 'group',
+    help: 'A shine or a wiggle that plays a few times as the section comes into view, then stays still. One section per page: picking it here takes it off any other. It takes the place of the gentle movement. Always still for visitors who ask for less motion.',
+    icon: 'eye',
+    panel: 'style',
+    fields: [
+      {
+        name: 'effect',
+        label: 'Effect',
+        type: 'choice',
+        options: ATTENTION_EFFECTS,
+        optionLabels: { none: 'None', shine: 'Shine across', wiggle: 'Wiggle' },
+        default: 'none',
+      },
+      {
+        name: 'plays',
+        label: 'Times it plays',
+        type: 'number',
+        min: 1,
+        max: MAX_ATTENTION_PLAYS,
+        step: 1,
+        default: DEFAULT_ATTENTION_PLAYS,
+        when: { field: 'effect', is: ['shine', 'wiggle'] },
+      },
+    ],
+  },
+  {
     name: 'hover',
     label: 'Under the pointer',
     type: 'choice',
@@ -1895,6 +2033,68 @@ export const LOOK_SETTINGS = [
       none: 'Stay still',
     },
     help: 'What its links do on hover and tap. Left unset, the page’s hover.',
+    icon: 'eye',
+    panel: 'style',
+  },
+  {
+    name: 'cardHover',
+    label: 'Its card under the pointer',
+    type: 'choice',
+    options: SITE_HOVERS,
+    optionLabels: {
+      lift: 'Lift',
+      tint: 'Deepen the colour',
+      zoom: 'Zoom the picture',
+      glow: 'Glow',
+      none: 'Stay still',
+    },
+    help: 'Its linked card. Left unset, as the section’s.',
+    icon: 'eye',
+    panel: 'style',
+  },
+  {
+    name: 'buttonHover',
+    label: 'Its buttons under the pointer',
+    type: 'choice',
+    options: SITE_HOVERS,
+    optionLabels: {
+      lift: 'Lift',
+      tint: 'Deepen the colour',
+      zoom: 'Zoom the picture',
+      glow: 'Glow',
+      none: 'Stay still',
+    },
+    help: 'Its buttons. Left unset, they keep their own look.',
+    icon: 'eye',
+    panel: 'style',
+  },
+  {
+    name: 'rowHover',
+    label: 'Its rows under the pointer',
+    type: 'choice',
+    options: SITE_HOVERS,
+    optionLabels: {
+      lift: 'Lift',
+      tint: 'Deepen the colour',
+      zoom: 'Zoom the picture',
+      glow: 'Glow',
+      none: 'Stay still',
+    },
+    help: 'The rows of its list. Left unset, as the section’s.',
+    icon: 'eye',
+    panel: 'style',
+  },
+  {
+    name: 'tap',
+    label: 'On tap and click',
+    type: 'choice',
+    options: SITE_TAPS,
+    optionLabels: {
+      auto: 'As the page',
+      press: 'Press down',
+      none: 'Stay still',
+    },
+    help: 'What its links, card and chosen buttons do when tapped or clicked. Always still for visitors who ask for less motion.',
     icon: 'eye',
     panel: 'style',
   },
@@ -2163,6 +2363,46 @@ export const BUTTON_STYLE_SETTING = {
   help: 'The buttons’ own colours, height, corners, font and arrow. Left unset, they follow the card.',
   fields: BUTTON_STYLE_FIELDS,
 } as const satisfies SettingField;
+
+/**
+ * What every section takes from the page unless it sets its own (ui#323,
+ * SiteTheme.sectionDefaults, see section-defaults.ts): a shadow, a card
+ * style, a button style and a badge's look. Each name is a key of
+ * SectionDefaults, and each field is the section's own, so the page and a
+ * section are set the same way. None has a default: left unset, every
+ * section draws as it does today.
+ */
+export const PAGE_SECTION_DEFAULT_SETTINGS = [
+  {
+    name: 'shadow',
+    label: 'Shadow',
+    type: 'choice',
+    options: BLOCK_SHADOWS,
+    optionLabels: { none: 'None', sm: 'Small', md: 'Medium', lg: 'Large' },
+    help: 'On every section that’s a card. Takes the place of the card style’s line or shadow. A section with its own shadow keeps it.',
+    control: 'tiles',
+  },
+  {
+    ...SURFACE_SETTING,
+    help: 'The fill, colour and shadow of every section in the usual card colour. A section with its own card style keeps it.',
+  },
+  {
+    ...BUTTON_STYLE_SETTING,
+    help: 'Colours, height, corners, font and arrow for every section’s buttons. A section can change any of them for itself.',
+  },
+  {
+    name: 'badge',
+    label: 'Badge style',
+    type: 'group',
+    icon: 'tag',
+    help: 'How every badge looks: colour, style, place, tilt, line and text. Each badge keeps its own words and can change any of these.',
+    fields: TAG_SETTING.fields.filter((field) =>
+      (BADGE_LOOK_KEYS as readonly string[]).includes(field.name)
+    ),
+  },
+] as const satisfies readonly (SettingField & {
+  name: keyof SectionDefaults;
+})[];
 
 /**
  * Up to two buttons inside a card, under its words (see card-actions.ts):

@@ -9,6 +9,7 @@ import {
   cleanFormSendTo,
   formCollects,
   formNextHref,
+  formRows,
   FormSection,
   type FormField,
 } from '../src';
@@ -247,4 +248,36 @@ test('no other block takes the form’s outlines', () => {
   for (const selector of selectors.split(/,\s*\n/)) {
     expect(selector.trim()).toMatch(/^\[data-block='form-section'\] /);
   }
+});
+
+test('half-width questions pair up, and a form without them draws as before', () => {
+  const before = html({});
+  expect(before).not.toContain('data-field-row');
+  // Saying "full" out loud changes nothing either.
+  const full = renderToStaticMarkup(
+    createElement(FormSection, {
+      fields: QUESTIONS.map((field) => ({ ...field, width: 'full' })),
+    } as Parameters<typeof FormSection>[0])
+  );
+  expect(full).toBe(before);
+
+  const fields: FormField[] = [
+    { label: 'Your name', width: 'half' },
+    { label: 'Email', type: 'email', width: 'half' },
+    { label: 'Phone', type: 'phone', width: 'half' },
+    { label: 'Anything else?', type: 'longText' },
+  ];
+  const shown = cleanFormFields(fields);
+  expect(formRows(shown).map((row) => row.map((field) => field.label))).toEqual(
+    [['Your name', 'Email'], ['Phone'], ['Anything else?']]
+  );
+  const page = renderToStaticMarkup(
+    createElement(FormSection, { fields } as Parameters<typeof FormSection>[0])
+  );
+  expect(page.match(/data-field-row/g)).toHaveLength(1);
+  // The pair keeps reading order: name, then email, then the lone phone.
+  const order = ['Your name', 'Email', 'Phone'].map((label) =>
+    page.indexOf(label)
+  );
+  expect(order).toEqual([...order].sort((a, b) => a - b));
 });

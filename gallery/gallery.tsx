@@ -60,6 +60,8 @@ import {
   TypographyDemo,
   TipJarDemo,
   EntranceDemo,
+  HoverPartsDemo,
+  SectionDefaultsDemo,
   SizingDemo,
   CustomStyleDemo,
 } from './demos';
@@ -405,6 +407,14 @@ export function Panel({
 
         <Group id={id} name="entrance" title="How sections appear">
           <EntranceDemo theme={theme} />
+        </Group>
+
+        <Group id={id} name="hover-parts" title="Tap and hover per part">
+          <HoverPartsDemo theme={theme} />
+        </Group>
+
+        <Group id={id} name="section-defaults" title="Every section’s look">
+          <SectionDefaultsDemo theme={theme} />
         </Group>
 
         <Group id={id} name="sizing" title="Width, spacing and corners">

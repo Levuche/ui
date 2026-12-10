@@ -55,7 +55,7 @@ Install a released version straight from GitHub (no npm account or token
 needed):
 
 ```bash
-npm install github:Levuche/ui#v0.21.0
+npm install github:Levuche/ui#v0.22.0
 ```
 
 The package ships TypeScript source. In a Next.js app:
@@ -206,6 +206,10 @@ Every block reads only `--site-*` CSS variables. `<CreatorTheme>` sets them:
   own linked card joins in with a `data-lift` attribute, and the page editor
   can show a hover without the pointer with `data-hover-preview` (`press` for
   the tap) on the card or anything around it.
+- `tap`: what links, linked cards and chosen buttons do on tap and click.
+  `auto` (the default) follows `hover`, as before; `press` presses down a
+  little, so a tap on a phone shows; `none` stays still. A block can pick its
+  own `tap`. Never for visitors who ask for less motion.
 - `entrance`: how the page's sections appear as it opens. `none` (the
   default) draws them as they are; `fade` fades every section in; `rise`
   fades them in as they rise a little; `stagger` brings them in one after
@@ -214,7 +218,22 @@ Every block reads only `--site-*` CSS variables. `<CreatorTheme>` sets them:
   `<SiteGrid>`. It's CSS only, plays once in under a second and a half,
   leaves nothing moved once it ends and never plays for visitors who ask for
   less motion. A section whose block picks its own `motion` keeps that
-  one. `PAGE_MOTION_SETTINGS` describes `entrance` and `hover` for an editor.
+  one. `PAGE_MOTION_SETTINGS` describes `entrance`, `entranceWhen` and
+  `hover` for an editor.
+- `entranceWhen`: when the entrances play. `open` (the default) as the page
+  opens; `scroll` as each section scrolls into view, on CSS scroll-driven
+  animation, done once the section is in. It covers a section's own
+  `motion` and its items too. Sections already on screen, and every section
+  in a browser that can't play it, are simply there.
+- `sectionDefaults`: what every section takes unless it sets its own, set
+  once instead of on each section: `shadow` (on every section that's a
+  card), `surface` (the card style of every section in the usual card
+  colour), `buttonStyle` (every section's buttons, field by field, so a
+  section that changes only its corners keeps the page's colours) and
+  `badge` (every badge's look; each keeps its own words and date). Each
+  takes the same values, and the same checks, as a section's own.
+  `PAGE_SECTION_DEFAULT_SETTINGS` describes them for an editor. Left out,
+  every section draws as before.
 - `language`: the page's language, as a tag such as `hi`, `es` or `pt-BR`.
   See "The page's language" below.
 
@@ -226,24 +245,28 @@ Buttons also take `variant` (`solid`, `outline`, `soft`, `text`) and `size`
 Every block also takes the same look props, on top of the page theme, so a
 creator can change one block without touching the others:
 
-| Prop          | Values                                                                      |
-| ------------- | --------------------------------------------------------------------------- |
-| `tone`        | `surface`, `muted`, `inset`, `accent`, `band`, `notice`, `outline`, `plain` |
-| `size`        | `sm`, `md`, `lg`: padding, gaps and type together                           |
-| `radius`      | `theme` (the page's corners), `none`, `sm`, `md`, `lg`, `full`              |
-| `align`       | `start`, `center`, `end`                                                    |
-| `shadow`      | `none`, `sm`, `md`, `lg`                                                    |
-| `motion`      | `none` (as the page), `fade`, `rise`, `scale`; off for less motion          |
-| `effect`      | `none`, `float`, `pulse`, `shimmer`, `tilt` (a small loop)                  |
-| `colors`      | this block's own colours, the same keys as the theme                        |
-| `font`        | this block's own font, for its headings too unless `headingFont` is set     |
-| `headingFont` | this block's own font for its headings                                      |
-| `background`  | a gradient, a faint pattern or a picture behind the words (see below)       |
-| `surface`     | the card's own fill, colour and shadow, its words kept readable             |
-| `tag`         | a badge: short words, colour, place, tilt, hide-after date (see Badges)     |
-| `presence`    | a live status on the picture or card, by hand or hours (see Live status)    |
-| `hideOn`      | screens to hide it on: `phone`, `tablet`, `desktop`                         |
-| `hover`       | its links' hover: `lift`, `tint`, `zoom`, `glow`, `none`                    |
+| Prop                                   | Values                                                                      |
+| -------------------------------------- | --------------------------------------------------------------------------- |
+| `tone`                                 | `surface`, `muted`, `inset`, `accent`, `band`, `notice`, `outline`, `plain` |
+| `size`                                 | `sm`, `md`, `lg`: padding, gaps and type together                           |
+| `radius`                               | `theme` (the page's corners), `none`, `sm`, `md`, `lg`, `full`              |
+| `align`                                | `start`, `center`, `end`                                                    |
+| `shadow`                               | `none`, `sm`, `md`, `lg`                                                    |
+| `motion`                               | `none` (as the page), `fade`, `rise`, `scale`, `still`; off for less motion |
+| `itemEntrance`                         | `together`, `one-by-one`: a list's link rows or cards, within a second      |
+| `effect`                               | `none`, `float`, `pulse`, `shimmer`, `tilt` (a small loop)                  |
+| `attention`                            | `{ effect: 'shine' \| 'wiggle', plays }`: catches the eye once (see below)  |
+| `colors`                               | this block's own colours, the same keys as the theme                        |
+| `font`                                 | this block's own font, for its headings too unless `headingFont` is set     |
+| `headingFont`                          | this block's own font for its headings                                      |
+| `background`                           | a gradient, a faint pattern or a picture behind the words (see below)       |
+| `surface`                              | the card's own fill, colour and shadow, its words kept readable             |
+| `tag`                                  | a badge: short words, colour, place, tilt, hide-after date (see Badges)     |
+| `presence`                             | a live status on the picture or card, by hand or hours (see Live status)    |
+| `hideOn`                               | screens to hide it on: `phone`, `tablet`, `desktop`                         |
+| `hover`                                | its links' hover: `lift`, `tint`, `zoom`, `glow`, `none`                    |
+| `cardHover`, `buttonHover`, `rowHover` | its card, buttons and list rows under the pointer, over `hover`             |
+| `tap`                                  | `auto` (as the page), `press`, `none`                                       |
 
 `effect` keeps a block moving a little once it's on the page: `float`,
 `pulse` and `shimmer` each play for under five seconds, so they need no pause
@@ -251,6 +274,15 @@ button, and `tilt` leans towards the mouse. None of them flashes or moves for
 visitors who ask for less motion. Put `<BlockEffects />` (or call
 `useBlockEffects()`) once on the page so loops hold still while a block is
 off screen and `tilt` follows the pointer; without it the loops still play.
+
+`attention` makes one section catch the eye: `shine` sweeps a light across
+it and `wiggle` rocks it a little. It plays `plays` times (1 to 3, 2 when
+left out) from 0.6s in and is over within five seconds, then stays still. It
+takes the place of `effect` on that section, moves only by transform, waits
+while the section is off screen (with `<BlockEffects />`), and never plays
+for visitors who ask for less motion. A page keeps it on one section:
+`attentionKeeper(looks, chosen)` says which, so an editor can take it off the
+others and say so. `SiteTheme` `attention: 'off'` stills them all.
 
 A tone swaps the colours inside the block, so text, links and buttons stay
 readable: in an `accent` block, solid buttons turn inside out. Text boxes keep
@@ -611,7 +643,15 @@ in `zone`, an IANA time zone (UTC if left out), and shows `offState`,
 nothing). `style` is a `dot`, whose words screen readers read and a pointer
 shows, or a `pill` with the words shown; `on` is the section's `picture`
 (the profile photo or the photo beside a card's words) or the `card`, with
-the same `corner` and `overlap` as a badge.
+the same `corner` and `overlap` as a badge. A dot has a thin `ring` so it
+stands apart from what it sits on: `card` (its colour, the default), `color`
+with `ringColor`, or `none`, and `ringWidth` from 0 to 4 px (2 if left out).
+A pill has its own edge and takes none.
+`pulse` is `auto` (as before: only a live dot spreads, a few times),
+`none`, or `few`, a ring that spreads from any dot four times and rests,
+all within five seconds. A live dot that stays still shows a small hole in
+its middle, so it keeps a shape of its own. No pulse plays for visitors who
+ask for less motion, or on a page whose theme sets `attention: 'off'`.
 
 ```tsx
 <BookingCard
@@ -1775,7 +1815,11 @@ policy row, then the copyright and credits, laid out by the block's
 />
 ```
 
-`FOOTER_SETTINGS` describes the three for an editor, and
+`divider={false}` leaves out the thin line above the footer; it's drawn
+otherwise, so a footer saved before keeps it. The policy links stay either
+way.
+
+`FOOTER_SETTINGS` describes these for an editor, and
 `FOOTER_LAYOUT_SETTING` the layout of a footer kept for the whole site;
 `cleanFooter` reads a saved one, keeping only safe links.
 

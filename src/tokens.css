@@ -984,7 +984,9 @@
   height: 0.875rem;
   border-radius: 9999px;
   background-color: var(--status-color, var(--status-default));
-  box-shadow: 0 0 0 2px var(--site-surface);
+  /* Its ring (ui#312): the card's colour and 2px unless the status sets them. */
+  box-shadow: 0 0 0 var(--status-ring-width, 2px)
+    var(--status-ring-color, var(--site-surface));
 }
 [data-status-style='pill'] [data-status-dot] {
   width: 0.5rem;
@@ -1000,7 +1002,8 @@
   background-color: var(--site-surface);
   box-shadow:
     inset 0 0 0 2px var(--status-color, var(--status-default)),
-    0 0 0 2px var(--site-surface);
+    0 0 0 var(--status-ring-width, 2px)
+      var(--status-ring-color, var(--site-surface));
 }
 [data-status-style='pill']:is([data-status='away'], [data-status='closed'])
   [data-status-dot] {
@@ -1026,6 +1029,50 @@
 @media (prefers-reduced-motion: no-preference) {
   [data-status='live'] [data-status-dot]::after {
     animation: levuche-live-ping 1s cubic-bezier(0, 0, 0.2, 1) 4;
+  }
+}
+/*
+ * A status's own pulse (ui#322, data-status-pulse). With one set, live's
+ * own ping gives way to it: none keeps the dot still, and few spreads a
+ * ring from any dot four times, in four seconds, then rests. A live dot
+ * that doesn't move (pulse none, a pulse set and less motion asked for, or
+ * the page's attention effects off) shows a small hole in its middle, so
+ * live keeps a shape of its own beside online's filled dot. A dot whose
+ * status sets no pulse draws as before.
+ */
+[data-status='live'][data-status-pulse] [data-status-dot]::after,
+[data-attention-off] [data-status='live'] [data-status-dot]::after {
+  content: none;
+}
+[data-status='live'][data-status-pulse='none'] [data-status-dot],
+[data-attention-off] [data-status='live'] [data-status-dot] {
+  background-image: radial-gradient(
+    circle,
+    var(--site-surface) 0 22%,
+    transparent 26%
+  );
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-status='live'][data-status-pulse] [data-status-dot] {
+    background-image: radial-gradient(
+      circle,
+      var(--site-surface) 0 22%,
+      transparent 26%
+    );
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-status-pulse='few'] [data-status-dot]::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 0 2px var(--status-color, var(--status-default));
+    opacity: 0;
+    animation: levuche-status-ring 1s cubic-bezier(0, 0, 0.2, 1) 4;
+  }
+  [data-attention-off] [data-status-pulse='few'] [data-status-dot]::before {
+    content: none;
   }
 }
 /* A section that clips what's inside it would cut off a status across its edge. */
@@ -1196,6 +1243,16 @@
     opacity: 0;
   }
 }
+@keyframes levuche-status-ring {
+  from {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
 @keyframes levuche-drift {
   from {
     background-position: 0% 50%;
@@ -1250,6 +1307,7 @@
     :is([data-site-page] > *, [data-grid-block]):not(
       [data-motion],
       [data-effect],
+      [data-attention='wiggle'],
       :has([data-motion])
     ) {
     --entrance-step: 0.065s;
@@ -1262,6 +1320,7 @@
     :is([data-site-page] > *, [data-grid-block]):not(
       [data-motion],
       [data-effect],
+      [data-attention='wiggle'],
       :has([data-motion])
     ) {
     animation-name: levuche-page-fade;
@@ -1270,6 +1329,7 @@
     :is([data-site-page] > *, [data-grid-block]):not(
       [data-motion],
       [data-effect],
+      [data-attention='wiggle'],
       :has([data-motion])
     ) {
     animation-name: levuche-page-rise;
@@ -1278,6 +1338,7 @@
     :is([data-site-page] > *, [data-grid-block]):not(
       [data-motion],
       [data-effect],
+      [data-attention='wiggle'],
       :has([data-motion])
     ) {
     animation-name: levuche-page-stagger;
@@ -1320,6 +1381,103 @@
     animation-delay: calc(var(--entrance-step) * 8);
   }
 }
+/*
+ * The items of a list section, one after another (BlockLook.itemEntrance,
+ * data-items-entrance on the block, ui#317): its link rows and cards, each
+ * a list item (a lifted link or an item card). A short step apart, the ninth and later all together, so
+ * the last is in place within about a second.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-items-entrance='one-by-one']
+    li:has(> :is([data-lift], [data-item-card])) {
+    --entrance-step: 0.06s;
+    animation-name: levuche-item-rise;
+    animation-duration: 0.45s;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+    animation-fill-mode: backwards;
+    animation-delay: calc(var(--entrance-step) * 8);
+  }
+  [data-items-entrance='one-by-one']
+    li:has(> :is([data-lift], [data-item-card])):nth-child(1) {
+    animation-delay: 0s;
+  }
+  [data-items-entrance='one-by-one']
+    li:has(> :is([data-lift], [data-item-card])):nth-child(2) {
+    animation-delay: var(--entrance-step);
+  }
+  [data-items-entrance='one-by-one']
+    li:has(> :is([data-lift], [data-item-card])):nth-child(3) {
+    animation-delay: calc(var(--entrance-step) * 2);
+  }
+  [data-items-entrance='one-by-one']
+    li:has(> :is([data-lift], [data-item-card])):nth-child(4) {
+    animation-delay: calc(var(--entrance-step) * 3);
+  }
+  [data-items-entrance='one-by-one']
+    li:has(> :is([data-lift], [data-item-card])):nth-child(5) {
+    animation-delay: calc(var(--entrance-step) * 4);
+  }
+  [data-items-entrance='one-by-one']
+    li:has(> :is([data-lift], [data-item-card])):nth-child(6) {
+    animation-delay: calc(var(--entrance-step) * 5);
+  }
+  [data-items-entrance='one-by-one']
+    li:has(> :is([data-lift], [data-item-card])):nth-child(7) {
+    animation-delay: calc(var(--entrance-step) * 6);
+  }
+  [data-items-entrance='one-by-one']
+    li:has(> :is([data-lift], [data-item-card])):nth-child(8) {
+    animation-delay: calc(var(--entrance-step) * 7);
+  }
+}
+/*
+ * Entrances as each section scrolls into view (SiteTheme.entranceWhen,
+ * data-entrance-when on the page, ui#317): the page's entrance, a section's
+ * own and its items play on the view timeline instead of the clock, done
+ * once the section is fully in, or 10rem in for a tall one. Each comes in
+ * as it reaches the screen, so time steps are dropped. In a browser that
+ * can't run scroll-driven animation they are simply there, never hidden.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    [data-site][data-entrance-when='scroll']
+      :is(
+        [data-site-page]
+          > :not(
+            [data-motion],
+            [data-effect],
+            [data-attention='wiggle'],
+            :has([data-motion])
+          ),
+        [data-grid-block]:not(
+          [data-motion],
+          [data-effect],
+          [data-attention='wiggle'],
+          :has([data-motion])
+        ),
+        [data-motion]:not([data-motion='still']),
+        [data-items-entrance='one-by-one']
+          li:has(> :is([data-lift], [data-item-card]))
+      ) {
+      animation-delay: 0s;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+      animation-range: entry 0% entry min(100%, 10rem);
+    }
+  }
+  @supports not (animation-timeline: view()) {
+    [data-site][data-entrance-when='scroll']
+      :is(
+        [data-site-page] > *,
+        [data-grid-block],
+        [data-motion],
+        [data-items-entrance] li
+      ) {
+      animation-name: none;
+    }
+  }
+}
 @keyframes levuche-page-fade {
   from {
     opacity: 0;
@@ -1329,6 +1487,12 @@
   from {
     opacity: 0;
     translate: 0 1rem;
+  }
+}
+@keyframes levuche-item-rise {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
   }
 }
 /* The same as rise, under its own name, so a switch between them replays. */
@@ -1392,11 +1556,20 @@
  *   glow  a line and a soft glow in the button colour, inside the edge
  *   none  stays still
  *
+ * A section can pick one for its card, its buttons and its rows apart
+ * (cardHover, buttonHover, rowHover, data-card-hover and the like on the
+ * block, ui#318); each falls back to the section's and then the page's.
+ * Buttons only take an effect when their own is picked.
+ *
  * Movement (rise, zoom, press) is only for visitors who haven't asked for
  * less motion. For those who have, colour changes stay and zoom tints.
  */
 [data-site],
-:is([data-site], [data-block])[data-hover] {
+:is([data-site], [data-block])[data-hover],
+[data-card-hover][data-lift],
+[data-card-hover] [data-lift]:not([data-variant]),
+[data-row-hover] [data-lift][data-variant],
+[data-button-hover] :is(a, button).rounded-site-button {
   --block-hover-y: 0px;
   --block-hover-press: 1;
   --block-hover-tint: 0%;
@@ -1406,25 +1579,45 @@
   --block-hover-glow: 0%;
 }
 [data-site]:not([data-hover]),
-:is([data-site], [data-block])[data-hover='lift'] {
+:is([data-site], [data-block])[data-hover='lift'],
+[data-card-hover='lift'][data-lift],
+[data-card-hover='lift'] [data-lift]:not([data-variant]),
+[data-row-hover='lift'] [data-lift][data-variant],
+[data-button-hover='lift'] :is(a, button).rounded-site-button {
   --block-hover-y: -2px;
   --block-hover-press: 0.98;
 }
-:is([data-site], [data-block])[data-hover='tint'] {
+:is([data-site], [data-block])[data-hover='tint'],
+[data-card-hover='tint'][data-lift],
+[data-card-hover='tint'] [data-lift]:not([data-variant]),
+[data-row-hover='tint'] [data-lift][data-variant],
+[data-button-hover='tint'] :is(a, button).rounded-site-button {
   --block-hover-tint: 8%;
   --block-hover-bare: 8%;
 }
-:is([data-site], [data-block])[data-hover='zoom'] {
+:is([data-site], [data-block])[data-hover='zoom'],
+[data-card-hover='zoom'][data-lift],
+[data-card-hover='zoom'] [data-lift]:not([data-variant]),
+[data-row-hover='zoom'] [data-lift][data-variant],
+[data-button-hover='zoom'] :is(a, button).rounded-site-button {
   --block-hover-bare: 8%;
   --block-hover-zoom: 1.06;
   --block-hover-press: 0.98;
 }
-:is([data-site], [data-block])[data-hover='glow'] {
+:is([data-site], [data-block])[data-hover='glow'],
+[data-card-hover='glow'][data-lift],
+[data-card-hover='glow'] [data-lift]:not([data-variant]),
+[data-row-hover='glow'] [data-lift][data-variant],
+[data-button-hover='glow'] :is(a, button).rounded-site-button {
   --block-hover-line: 2px;
   --block-hover-glow: 40%;
 }
 @media (prefers-reduced-motion: reduce) {
-  :is([data-site], [data-block])[data-hover='zoom'] {
+  :is([data-site], [data-block])[data-hover='zoom'],
+  [data-card-hover='zoom'][data-lift],
+  [data-card-hover='zoom'] [data-lift]:not([data-variant]),
+  [data-row-hover='zoom'] [data-lift][data-variant],
+  [data-button-hover='zoom'] :is(a, button).rounded-site-button {
     --block-hover-tint: 8%;
   }
 }
@@ -1435,18 +1628,23 @@
  * the base layer, so a block's own position or overflow class still wins.
  */
 @layer base {
-  [data-lift] {
+  :is([data-lift], [data-button-hover] :is(a, button).rounded-site-button) {
     position: relative;
     overflow: clip;
   }
 }
-[data-lift] {
+:is([data-lift], [data-button-hover] :is(a, button).rounded-site-button) {
   --block-hover-fill: var(--block-hover-tint);
 }
-[data-lift]:not(:has(img)) {
+:is([data-lift], [data-button-hover] :is(a, button).rounded-site-button):not(
+  :has(img)
+) {
   --block-hover-fill: var(--block-hover-bare);
 }
-[data-lift]::after {
+:is(
+  [data-lift],
+  [data-button-hover] :is(a, button).rounded-site-button
+)::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -1470,11 +1668,14 @@
  * anything around it, "press" for the tap).
  */
 @media (hover: hover) {
-  [data-lift]:hover::after {
+  :is(
+      [data-lift],
+      [data-button-hover] :is(a, button).rounded-site-button
+    ):hover::after {
     opacity: 1;
   }
 }
-[data-lift]:is(
+:is([data-lift], [data-button-hover] :is(a, button).rounded-site-button):is(
     :active,
     :focus-visible,
     :has(:focus-visible),
@@ -1484,25 +1685,35 @@
   opacity: 1;
 }
 @media (prefers-reduced-motion: no-preference) {
-  [data-lift],
-  [data-lift] img {
+  :is([data-lift], [data-button-hover] :is(a, button).rounded-site-button),
+  :is([data-lift], [data-button-hover] :is(a, button).rounded-site-button) img {
     transition:
       translate 0.15s ease-out,
       scale 0.2s ease-out,
       opacity 0.15s ease-out;
   }
-  [data-lift]::after {
+  :is(
+    [data-lift],
+    [data-button-hover] :is(a, button).rounded-site-button
+  )::after {
     transition: opacity 0.15s ease-out;
   }
   @media (hover: hover) {
-    [data-lift]:hover {
+    :is(
+      [data-lift],
+      [data-button-hover] :is(a, button).rounded-site-button
+    ):hover {
       translate: 0 var(--block-hover-y);
     }
-    [data-lift]:hover img {
+    :is(
+        [data-lift],
+        [data-button-hover] :is(a, button).rounded-site-button
+      ):hover
+      img {
       scale: var(--block-hover-zoom);
     }
   }
-  [data-lift]:is(
+  :is([data-lift], [data-button-hover] :is(a, button).rounded-site-button):is(
     :focus-visible,
     :has(:focus-visible),
     [data-hover-preview],
@@ -1510,7 +1721,7 @@
   ) {
     translate: 0 var(--block-hover-y);
   }
-  [data-lift]:is(
+  :is([data-lift], [data-button-hover] :is(a, button).rounded-site-button):is(
       :focus-visible,
       :has(:focus-visible),
       [data-hover-preview],
@@ -1519,14 +1730,27 @@
     img {
     scale: var(--block-hover-zoom);
   }
-  [data-lift]:is(
+  :is([data-lift], [data-button-hover] :is(a, button).rounded-site-button):is(
     :active,
     [data-hover-preview='press'],
     [data-hover-preview='press'] *
   ) {
     translate: 0 0;
-    scale: var(--block-hover-press);
+    scale: var(--block-tap-press, var(--block-hover-press));
   }
+}
+/*
+ * The tap (ui#318): every linked card, row and chosen button presses down a
+ * little on tap and click (SiteTheme.tap, BlockLook.tap, data-tap), or
+ * not at all. Left unset, it follows the hover choice, as before: lift and
+ * zoom press, the others stay still. Never for visitors who ask for less
+ * motion.
+ */
+:is([data-site], [data-block])[data-tap='press'] {
+  --block-tap-press: 0.96;
+}
+:is([data-site], [data-block])[data-tap='none'] {
+  --block-tap-press: 1;
 }
 /*
  * A keyboard always shows where it is. A linked card draws the ring on
@@ -1633,6 +1857,145 @@
       transform: perspective(60rem) rotateX(var(--tilt-y, 0deg))
         rotateY(var(--tilt-x, 0deg));
     }
+  }
+}
+/*
+ * The attention effect (BlockLook.attention, attention.ts): one section that
+ * shines or wiggles a few times (--attention-plays, 2 when unset) once it is
+ * on the page, then stays still. It starts 0.6s in, each play is 1.4s and
+ * the most is 3, so it is all over in under five seconds (WCAG 2.2.2). It
+ * waits while useBlockEffects marks the section off screen, and the page's
+ * data-attention-off stills every one. Wiggle turns the section with
+ * `rotate`, so it adds to how the section appears (translate, scale) and to
+ * its hover (transform). Shine is a light sweeping across a layer of its
+ * own (::before) by transform, inside the card, which clips it. Where the
+ * card can't clip (a badge or status across its edge) the light only fades
+ * in and out, and on the stars pattern, which has that layer already, the
+ * stars brighten instead. Never for visitors who ask for less motion.
+ */
+@layer base {
+  [data-attention='shine'] {
+    position: relative;
+    overflow: clip;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-attention='wiggle'] {
+    --levuche-attention: levuche-wiggle 1.4s ease-in-out 0.6s
+      var(--attention-plays, 2);
+    animation: var(--levuche-attention);
+  }
+  [data-motion='fade'][data-attention='wiggle'] {
+    animation:
+      levuche-fade 0.5s ease-out both,
+      var(--levuche-attention);
+  }
+  [data-motion='rise'][data-attention='wiggle'] {
+    animation:
+      levuche-rise 0.5s ease-out both,
+      var(--levuche-attention);
+  }
+  [data-motion='scale'][data-attention='wiggle'] {
+    animation:
+      levuche-scale 0.4s ease-out both,
+      var(--levuche-attention);
+  }
+  [data-attention='shine']:not([data-pattern='stars'])::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(
+      105deg,
+      transparent 30%,
+      color-mix(in oklab, #fff 38%, transparent) 50%,
+      transparent 70%
+    );
+    transform: translateX(-100%);
+    animation: levuche-shine 1.4s ease-in-out 0.6s var(--attention-plays, 2)
+      both;
+  }
+  [data-attention='shine']:is(
+      [data-badge-place='edge'],
+      [data-status-place='edge']
+    ):not([data-pattern='stars'])::before {
+    transform: none;
+    opacity: 0;
+    background: color-mix(in oklab, #fff 22%, transparent);
+    animation-name: levuche-glint;
+  }
+  [data-attention='shine'][data-pattern='stars']::before {
+    animation: levuche-twinkle 1.4s ease-in-out 0.6s var(--attention-plays, 2);
+  }
+  [data-attention][data-offscreen],
+  [data-attention][data-offscreen]::before {
+    animation-play-state: paused;
+  }
+  [data-attention-off] [data-attention='wiggle'] {
+    animation: none;
+  }
+  [data-attention-off] [data-motion='fade'][data-attention='wiggle'] {
+    animation: levuche-fade 0.5s ease-out both;
+  }
+  [data-attention-off] [data-motion='rise'][data-attention='wiggle'] {
+    animation: levuche-rise 0.5s ease-out both;
+  }
+  [data-attention-off] [data-motion='scale'][data-attention='wiggle'] {
+    animation: levuche-scale 0.4s ease-out both;
+  }
+  [data-attention-off] [data-attention='shine']::before {
+    animation: none;
+    opacity: 0;
+  }
+  [data-attention-off] [data-attention='shine'][data-pattern='stars']::before {
+    opacity: 1;
+  }
+}
+@keyframes levuche-wiggle {
+  0%,
+  50%,
+  100% {
+    rotate: 0deg;
+  }
+  10% {
+    rotate: -1.5deg;
+  }
+  20% {
+    rotate: 1.5deg;
+  }
+  30% {
+    rotate: -1deg;
+  }
+  40% {
+    rotate: 0.5deg;
+  }
+}
+@keyframes levuche-shine {
+  0% {
+    transform: translateX(-100%);
+  }
+  60%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+@keyframes levuche-glint {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+@keyframes levuche-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 0.35;
   }
 }
 @keyframes levuche-float {
