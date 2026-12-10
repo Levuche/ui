@@ -164,6 +164,40 @@ export const DotRing: Story = {
   },
 };
 
+/**
+ * A dot's pulse (ui#322): as its state (only live pulses), none, or a few
+ * times for any state. A live dot that stays still has a hole in its middle.
+ */
+export const DotPulse: Story = {
+  render: () => (
+    <div className="flex flex-col gap-10 p-6">
+      <CreatorHeader
+        name="Online, a few times"
+        presence={{ state: 'online', pulse: 'few' }}
+      />
+      <CreatorHeader name="Live, as before" presence={{ state: 'live' }} />
+      <CreatorHeader
+        name="Live, still"
+        presence={{ state: 'live', pulse: 'none' }}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const dots = [
+      ...canvasElement.querySelectorAll<HTMLElement>('[data-status-dot]'),
+    ];
+    await expect(dots).toHaveLength(3);
+    const less = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const spread = getComputedStyle(dots[0]!, '::before').animationName;
+    await expect(spread).toBe(less ? 'none' : 'levuche-status-ring');
+    // Still live keeps a shape of its own: a hole in its middle.
+    await expect(getComputedStyle(dots[2]!).backgroundImage).toContain(
+      'radial-gradient'
+    );
+    await expect(getComputedStyle(dots[1]!).backgroundImage).toBe('none');
+  },
+};
+
 /** Worked out from opening hours in a time zone. */
 export const FromHours: Story = {
   render: () => (

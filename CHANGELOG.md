@@ -6,6 +6,14 @@ change when it moves to that version.
 
 ## Unreleased
 
+- Live status pulse (#322): a status's `presence` takes `pulse`: `auto`
+  (the default, as before), `none`, or `few`, a ring that spreads from any
+  state's dot four times, within five seconds. A live dot that stays still
+  (pulse `none`, less motion asked for with a pulse set, or the page's
+  `attention: 'off'`) shows a small hole in its middle so it keeps its own
+  shape. The page's `attention: 'off'` now stills status pulses too. Statuses
+  that set no pulse draw as before. An app must change: nothing for the
+  setting, which is in the **Live status** group.
 - Catch the eye (#319): every section's look takes `attention`
   (`{ effect: 'shine' | 'wiggle', plays }`, plays 1 to 3, 2 if left out). It
   plays a few times from 0.6s in, all within five seconds, then stays still;

@@ -78,6 +78,18 @@ export type StatusStyle = (typeof STATUS_STYLES)[number];
 export const STATUS_RINGS = ['card', 'color', 'none'] as const;
 export type StatusRing = (typeof STATUS_RINGS)[number];
 
+/**
+ * Whether its dot pulses (ui#322): as its state does (the default: a live
+ * dot's ring spreads a few times, the others stay still), not at all, or a
+ * few times whatever the state. Either way it's over within five seconds
+ * (WCAG 2.2.2), and it never moves for visitors who ask for less motion or
+ * on a page whose attention effects are off (SiteTheme `attention`). A
+ * live dot that doesn't move shows a small hole in its middle, so live
+ * still has a shape of its own.
+ */
+export const STATUS_PULSES = ['auto', 'none', 'few'] as const;
+export type StatusPulse = (typeof STATUS_PULSES)[number];
+
 /** The widest ring around a dot, in px; it's 2px unless set. */
 export const MAX_STATUS_RING = 4;
 
@@ -115,6 +127,7 @@ export type StatusHours = {
  * - style: dot (the default) or pill
  * - ring, ringColor, ringWidth: a dot's ring, in the card's colour (the
  *   default), its own colour or none, 0 to 4px wide (2 if left out)
+ * - pulse: as the state (the default), none, or a few times
  * - on: picture (the default) or card
  * - corner: where it's pinned; the bottom end corner of a picture, the top
  *   end corner of a card, if left out
@@ -134,6 +147,7 @@ export type BlockStatus = {
   ring?: StatusRing;
   ringColor?: string;
   ringWidth?: number;
+  pulse?: StatusPulse;
   on?: StatusTarget;
   corner?: PlaceAnchor;
   overlap?: (typeof PLACE_OVERLAPS)[number];
@@ -173,6 +187,8 @@ export type CleanStatus = {
   ringColor?: string;
   /** A dot's ring width in px, 0 for none; left out, 2. */
   ringWidth?: number;
+  /** none or few when set; left out, as the state. */
+  pulse?: Exclude<StatusPulse, 'auto'>;
   target: StatusTarget;
   /** Left out, where the target puts it (see statusCorner). */
   corner?: PlaceAnchor;
@@ -272,6 +288,7 @@ export function cleanStatus(status: unknown): CleanStatus | undefined {
       : 'none';
   const corner = oneOf(PLACE_ANCHORS, raw.corner);
   const ring = statusRing(raw);
+  const pulse = oneOf(STATUS_PULSES, raw.pulse);
   return {
     source,
     on: face(state, raw.label, raw.color, 'label'),
@@ -283,6 +300,7 @@ export function cleanStatus(status: unknown): CleanStatus | undefined {
     zone: localTimeZone(undefined, raw.zone as string | undefined),
     style: oneOf(STATUS_STYLES, raw.style) ?? 'dot',
     ...ring,
+    ...(pulse && pulse !== 'auto' ? { pulse } : {}),
     target: oneOf(STATUS_TARGETS, raw.on) ?? 'picture',
     ...(corner ? { corner } : {}),
     overlap: oneOf(PLACE_OVERLAPS, raw.overlap) ?? 'inside',

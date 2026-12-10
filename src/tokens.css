@@ -1031,6 +1031,50 @@
     animation: levuche-live-ping 1s cubic-bezier(0, 0, 0.2, 1) 4;
   }
 }
+/*
+ * A status's own pulse (ui#322, data-status-pulse). With one set, live's
+ * own ping gives way to it: none keeps the dot still, and few spreads a
+ * ring from any dot four times, in four seconds, then rests. A live dot
+ * that doesn't move (pulse none, a pulse set and less motion asked for, or
+ * the page's attention effects off) shows a small hole in its middle, so
+ * live keeps a shape of its own beside online's filled dot. A dot whose
+ * status sets no pulse draws as before.
+ */
+[data-status='live'][data-status-pulse] [data-status-dot]::after,
+[data-attention-off] [data-status='live'] [data-status-dot]::after {
+  content: none;
+}
+[data-status='live'][data-status-pulse='none'] [data-status-dot],
+[data-attention-off] [data-status='live'] [data-status-dot] {
+  background-image: radial-gradient(
+    circle,
+    var(--site-surface) 0 22%,
+    transparent 26%
+  );
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-status='live'][data-status-pulse] [data-status-dot] {
+    background-image: radial-gradient(
+      circle,
+      var(--site-surface) 0 22%,
+      transparent 26%
+    );
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-status-pulse='few'] [data-status-dot]::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 0 2px var(--status-color, var(--status-default));
+    opacity: 0;
+    animation: levuche-status-ring 1s cubic-bezier(0, 0, 0.2, 1) 4;
+  }
+  [data-attention-off] [data-status-pulse='few'] [data-status-dot]::before {
+    content: none;
+  }
+}
 /* A section that clips what's inside it would cut off a status across its edge. */
 [data-status-place='edge']:is([data-lift], .overflow-hidden) {
   overflow: visible;
@@ -1195,6 +1239,16 @@
 @keyframes levuche-live-ping {
   75%,
   100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+@keyframes levuche-status-ring {
+  from {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  to {
     transform: scale(2);
     opacity: 0;
   }
