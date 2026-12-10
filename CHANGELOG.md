@@ -6,6 +6,13 @@ change when it moves to that version.
 
 ## Unreleased
 
+- Name and email side by side (#315): a form question takes `width`
+  (`full`, the default, or `half`). Two half questions next to each other
+  share a row once the form is at least 28rem wide and stack on a phone;
+  a half question with no half neighbour keeps the whole row. Forms that
+  never set `width` draw exactly as before. An app must change: nothing,
+  since the editor and agents get the field from the registry.
+
 ## 0.21.0 (2026-12-10)
 
 Settings that used to need custom CSS: part names on every section, text,

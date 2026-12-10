@@ -83,6 +83,7 @@ import {
 } from './settings';
 import {
   FORM_FIELD_TYPES,
+  FORM_FIELD_WIDTHS,
   FORM_QUESTION_STYLES,
   FORM_KEY_MAX,
   MAX_FORM_FIELDS,
@@ -3476,6 +3477,18 @@ export const BLOCKS = [
             label: 'Must be answered',
             type: 'toggle',
             default: false,
+          },
+          {
+            name: 'width',
+            label: 'Width',
+            type: 'choice',
+            options: FORM_FIELD_WIDTHS,
+            optionLabels: {
+              full: 'Whole row',
+              half: 'Half, beside the next half question',
+            },
+            default: 'full',
+            help: 'Two half questions next to each other share a row on a tablet or computer, and stack on a phone.',
           },
           {
             name: 'help',

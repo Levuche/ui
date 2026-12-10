@@ -168,3 +168,33 @@ export const OwnWords: Story = {
     );
   },
 };
+
+/**
+ * Name and email side by side (ui#315): two half questions share a row once
+ * the form is wide enough, stack on a phone, and Tab still goes name, email,
+ * phone.
+ */
+export const HalfWidth: Story = {
+  args: {
+    fields: [
+      { label: 'Your name', required: true, width: 'half' },
+      { label: 'Email', type: 'email', required: true, width: 'half' },
+      ...QUESTIONS.slice(2),
+    ],
+  },
+  play: async ({ canvas, canvasElement }) => {
+    const name = canvas.getByLabelText(/Your name/);
+    const email = canvas.getByLabelText(/^Email/);
+    const wide =
+      (canvasElement.querySelector('[data-field-row]')?.clientWidth ?? 0) >=
+      28 * 16;
+    const top = (input: HTMLElement) => input.getBoundingClientRect().top;
+    if (wide) await expect(top(email)).toBe(top(name));
+    else await expect(top(email)).toBeGreaterThan(top(name));
+    await userEvent.click(name);
+    await userEvent.tab();
+    await expect(email).toHaveFocus();
+    await userEvent.tab();
+    await expect(canvas.getByLabelText(/Phone/)).toHaveFocus();
+  },
+};
