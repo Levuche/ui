@@ -1,5 +1,6 @@
 import { BUTTON_STYLE_FIELDS } from './button-style';
 import type { SourceKind } from './sources';
+import { BADGE_LOOK_KEYS, type SectionDefaults } from './section-defaults';
 import {
   BLOCK_ALIGNS,
   BLOCK_EFFECTS,
@@ -2267,6 +2268,46 @@ export const BUTTON_STYLE_SETTING = {
   help: 'The buttons’ own colours, height, corners, font and arrow. Left unset, they follow the card.',
   fields: BUTTON_STYLE_FIELDS,
 } as const satisfies SettingField;
+
+/**
+ * What every section takes from the page unless it sets its own (ui#323,
+ * SiteTheme.sectionDefaults, see section-defaults.ts): a shadow, a card
+ * style, a button style and a badge's look. Each name is a key of
+ * SectionDefaults, and each field is the section's own, so the page and a
+ * section are set the same way. None has a default: left unset, every
+ * section draws as it does today.
+ */
+export const PAGE_SECTION_DEFAULT_SETTINGS = [
+  {
+    name: 'shadow',
+    label: 'Shadow',
+    type: 'choice',
+    options: BLOCK_SHADOWS,
+    optionLabels: { none: 'None', sm: 'Small', md: 'Medium', lg: 'Large' },
+    help: 'On every section that’s a card. Takes the place of the card style’s line or shadow. A section with its own shadow keeps it.',
+    control: 'tiles',
+  },
+  {
+    ...SURFACE_SETTING,
+    help: 'The fill, colour and shadow of every section in the usual card colour. A section with its own card style keeps it.',
+  },
+  {
+    ...BUTTON_STYLE_SETTING,
+    help: 'Colours, height, corners, font and arrow for every section’s buttons. A section can change any of them for itself.',
+  },
+  {
+    name: 'badge',
+    label: 'Badge style',
+    type: 'group',
+    icon: 'tag',
+    help: 'How every badge looks: colour, style, place, tilt, line and text. Each badge keeps its own words and can change any of these.',
+    fields: TAG_SETTING.fields.filter((field) =>
+      (BADGE_LOOK_KEYS as readonly string[]).includes(field.name)
+    ),
+  },
+] as const satisfies readonly (SettingField & {
+  name: keyof SectionDefaults;
+})[];
 
 /**
  * Up to two buttons inside a card, under its words (see card-actions.ts):

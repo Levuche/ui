@@ -225,6 +225,15 @@ Every block reads only `--site-*` CSS variables. `<CreatorTheme>` sets them:
   animation, done once the section is in. It covers a section's own
   `motion` and its items too. Sections already on screen, and every section
   in a browser that can't play it, are simply there.
+- `sectionDefaults`: what every section takes unless it sets its own, set
+  once instead of on each section: `shadow` (on every section that's a
+  card), `surface` (the card style of every section in the usual card
+  colour), `buttonStyle` (every section's buttons, field by field, so a
+  section that changes only its corners keeps the page's colours) and
+  `badge` (every badge's look; each keeps its own words and date). Each
+  takes the same values, and the same checks, as a section's own.
+  `PAGE_SECTION_DEFAULT_SETTINGS` describes them for an editor. Left out,
+  every section draws as before.
 - `language`: the page's language, as a tag such as `hi`, `es` or `pt-BR`.
   See "The page's language" below.
 

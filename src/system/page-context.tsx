@@ -2,12 +2,15 @@
 
 import { createContext, type ReactNode } from 'react';
 import type { PageWordsInput } from './language';
+import type { SectionDefaults } from './section-defaults';
 
 /** What <CreatorTheme> tells the blocks inside it about the page. */
 export type PageSettings = {
   /** A safe language tag (see safeLanguage). */
   language?: string;
   words?: PageWordsInput;
+  /** What every section takes unless it sets its own (ui#323). */
+  sectionDefaults?: SectionDefaults;
 };
 
 /* Only in the browser and in server rendering of client components; React

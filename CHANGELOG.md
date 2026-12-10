@@ -33,6 +33,14 @@ change when it moves to that version.
   visitors who ask for less motion. Pages that set none of these draw
   exactly as before. An app must change: nothing, since the editor and
   agents get the fields from `PAGE_MOTION_SETTINGS` and the look settings.
+- Page-wide section defaults (#323): the page theme takes
+  `sectionDefaults`, with a `shadow`, a card style (`surface`), a
+  `buttonStyle` and a `badge` look that every section takes unless it sets
+  its own. A section's own setting wins, field by field for buttons and
+  badges, and clearing it goes back to the page's. Pages that set none
+  draw exactly as before. An app must change: show
+  `PAGE_SECTION_DEFAULT_SETTINGS` in the page's design panel and accept
+  `sectionDefaults` where the agent sets the design.
 
 ## 0.21.0 (2026-12-10)
 
