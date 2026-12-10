@@ -1797,7 +1797,11 @@ policy row, then the copyright and credits, laid out by the block's
 />
 ```
 
-`FOOTER_SETTINGS` describes the three for an editor, and
+`divider={false}` leaves out the thin line above the footer; it's drawn
+otherwise, so a footer saved before keeps it. The policy links stay either
+way.
+
+`FOOTER_SETTINGS` describes these for an editor, and
 `FOOTER_LAYOUT_SETTING` the layout of a footer kept for the whole site;
 `cleanFooter` reads a saved one, keeping only safe links.
 

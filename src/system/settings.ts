@@ -888,7 +888,8 @@ export const PAGE_CUSTOM_STYLE_SETTING = {
 
 /**
  * A footer's own words and links (C13, FooterContent in footer.ts): small
- * links, a copyright line and the creator's credits. CreatorFooter takes
+ * links, a copyright line, the creator's credits and whether the line above
+ * it shows (ui#316). CreatorFooter takes
  * the same names as props; the app keeps one for the whole site and shows
  * it at the foot of every page, with FOOTER_LAYOUT_SETTING. Each is
  * optional, and a footer with none of them looks as it always has.
@@ -925,6 +926,13 @@ export const FOOTER_SETTINGS = [
     type: 'text',
     maxLength: FOOTER_TEXT_LIMIT,
     help: 'Thanks or credits of your own, such as Photos by Ana. “Made with Levuche” stays beside them.',
+  },
+  {
+    name: 'divider',
+    label: 'Line above',
+    type: 'toggle',
+    default: true,
+    help: 'A thin line between your page and its footer. Turn it off and the page runs into the footer. Your policy links stay either way.',
   },
 ] as const satisfies readonly (SettingField & { name: keyof FooterContent })[];
 

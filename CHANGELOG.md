@@ -6,6 +6,14 @@ change when it moves to that version.
 
 ## Unreleased
 
+- Footer line on or off (#316): `CreatorFooter` and a site's footer
+  (`FooterContent`) take `divider`; `false` leaves out the line above the
+  footer, in both its one-row and column layouts, and marks it
+  `data-footer-divider="off"`. `FOOTER_SETTINGS` offers it as **Line above**,
+  on by default, and `cleanFooter` keeps only `false`. Policy links stay.
+  Footers that never set it draw exactly as before. An app must change:
+  pass `divider` from the site's saved footer to `CreatorFooter` if it picks
+  the footer's props by name.
 - The colours a section is drawn in, for an editor's checks (app#748):
   `blockPaint(theme, look)` gives the fill (both ends of a gradient) and the
   words' colours for one version of the theme, from its tone and its own
