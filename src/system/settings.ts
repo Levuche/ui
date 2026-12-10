@@ -78,9 +78,11 @@ import { PLACE_ANCHORS, PLACE_OVERLAPS } from './placement';
 import { LOCAL_TIME_DAYS } from './local-time';
 import {
   MAX_STATUS_HOURS,
+  MAX_STATUS_RING,
   STATUS_OFF_STATES,
   STATUS_SOURCES,
   STATUS_STATES,
+  STATUS_RINGS,
   STATUS_STYLES,
   STATUS_TARGETS,
 } from './status';
@@ -1618,6 +1620,33 @@ export const STATUS_SETTING = {
       default: 'dot',
       help: 'A dot’s words are read out by screen readers and shown on hover.',
       control: 'segments',
+    },
+    {
+      name: 'ring',
+      label: 'Ring',
+      type: 'choice',
+      options: STATUS_RINGS,
+      optionLabels: { card: 'Card colour', color: 'Own colour', none: 'None' },
+      default: 'card',
+      help: 'The thin ring around a dot, so it stands apart from the picture. Its shape still tells the status apart without it.',
+      control: 'segments',
+    },
+    {
+      name: 'ringColor',
+      label: 'Ring colour',
+      type: 'colour',
+      help: 'As the border around your picture.',
+      when: { field: 'ring', is: ['color'] },
+    },
+    {
+      name: 'ringWidth',
+      label: 'Ring width',
+      type: 'number',
+      min: 0,
+      max: MAX_STATUS_RING,
+      step: 1,
+      unit: 'px',
+      help: 'Left empty, 2px. No ring takes none.',
     },
     {
       name: 'on',

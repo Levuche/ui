@@ -128,6 +128,42 @@ export const OnAPicture: Story = {
   },
 };
 
+/**
+ * A dot's ring (ui#312): the card's colour (as before), its own colour to
+ * match a picture's border, or none. Each state keeps its shape without it.
+ */
+export const DotRing: Story = {
+  render: () => (
+    <div className="flex flex-col gap-10 p-6">
+      <CreatorHeader name="Card colour" presence={{ state: 'online' }} />
+      <CreatorHeader
+        name="Own colour"
+        presence={{
+          state: 'live',
+          ring: 'color',
+          ringColor: '#ea580c',
+          ringWidth: 3,
+        }}
+      />
+      <CreatorHeader
+        name="No ring"
+        presence={{ state: 'away', ring: 'none' }}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const dots = [
+      ...canvasElement.querySelectorAll<HTMLElement>('[data-status-dot]'),
+    ].map((dot) => getComputedStyle(dot).boxShadow);
+    await expect(dots).toHaveLength(3);
+    await expect(dots[0]).toContain('0px 0px 0px 2px');
+    await expect(dots[1]).toContain('rgb(234, 88, 12) 0px 0px 0px 3px');
+    // Away keeps its hollow ring inside, with nothing around it.
+    await expect(dots[2]).toContain('inset');
+    await expect(dots[2]).toContain('0px 0px 0px 0px');
+  },
+};
+
 /** Worked out from opening hours in a time zone. */
 export const FromHours: Story = {
   render: () => (

@@ -71,6 +71,17 @@ export const STATUS_STYLES = ['dot', 'pill'] as const;
 export type StatusStyle = (typeof STATUS_STYLES)[number];
 
 /**
+ * The thin ring around a dot (ui#312), so it stands apart from what it sits
+ * on: in the card's colour (the default, as before), in its own colour, or
+ * none. A pill has its own edge and takes no ring.
+ */
+export const STATUS_RINGS = ['card', 'color', 'none'] as const;
+export type StatusRing = (typeof STATUS_RINGS)[number];
+
+/** The widest ring around a dot, in px; it's 2px unless set. */
+export const MAX_STATUS_RING = 4;
+
+/**
  * Where it goes: on the section's picture (its profile photo, or the photo
  * beside a card's words), or in a corner of the card. A section with no
  * picture puts it on the card.
@@ -102,6 +113,8 @@ export type StatusHours = {
  * - offState, offLabel, offColor: outside the hours (closed if left out,
  *   or none to show nothing)
  * - style: dot (the default) or pill
+ * - ring, ringColor, ringWidth: a dot's ring, in the card's colour (the
+ *   default), its own colour or none, 0 to 4px wide (2 if left out)
  * - on: picture (the default) or card
  * - corner: where it's pinned; the bottom end corner of a picture, the top
  *   end corner of a card, if left out
@@ -118,6 +131,9 @@ export type BlockStatus = {
   offLabel?: string;
   offColor?: string;
   style?: StatusStyle;
+  ring?: StatusRing;
+  ringColor?: string;
+  ringWidth?: number;
   on?: StatusTarget;
   corner?: PlaceAnchor;
   overlap?: (typeof PLACE_OVERLAPS)[number];
@@ -153,6 +169,10 @@ export type CleanStatus = {
   /** The IANA time zone the hours are in. */
   zone: string;
   style: StatusStyle;
+  /** A dot's ring in its own colour, as #rrggbb; left out, the card's. */
+  ringColor?: string;
+  /** A dot's ring width in px, 0 for none; left out, 2. */
+  ringWidth?: number;
   target: StatusTarget;
   /** Left out, where the target puts it (see statusCorner). */
   corner?: PlaceAnchor;
@@ -211,6 +231,28 @@ export function cleanStatusHours(hours: unknown): CleanStatusHours[] {
 }
 
 /**
+ * A dot's ring as set (ui#312), only what differs from the card-coloured
+ * 2px ring every dot had before: none is a width of 0; an own colour that
+ * isn't a plain colour, or is left empty, keeps the card's; a width is a
+ * whole number of px from 0 to 4.
+ */
+function statusRing(
+  raw: Record<string, unknown>
+): Pick<CleanStatus, 'ringColor' | 'ringWidth'> {
+  const ring = oneOf(STATUS_RINGS, raw.ring) ?? 'card';
+  if (ring === 'none') return { ringWidth: 0 };
+  const width =
+    typeof raw.ringWidth === 'number' && Number.isFinite(raw.ringWidth)
+      ? Math.min(MAX_STATUS_RING, Math.max(0, Math.round(raw.ringWidth)))
+      : undefined;
+  const color = ring === 'color' ? hex(raw.ringColor) : undefined;
+  return {
+    ...(color ? { ringColor: color } : {}),
+    ...(width !== undefined ? { ringWidth: width } : {}),
+  };
+}
+
+/**
  * The status with anything unknown dropped, or undefined when there's none
  * to show: no known state, or opening hours with not one stretch that can
  * be read (then neither open nor closed is shown, rather than a wrong one).
@@ -229,6 +271,7 @@ export function cleanStatus(status: unknown): CleanStatus | undefined {
       ? (oneOf(STATUS_OFF_STATES, raw.offState) ?? 'closed')
       : 'none';
   const corner = oneOf(PLACE_ANCHORS, raw.corner);
+  const ring = statusRing(raw);
   return {
     source,
     on: face(state, raw.label, raw.color, 'label'),
@@ -239,6 +282,7 @@ export function cleanStatus(status: unknown): CleanStatus | undefined {
     hours,
     zone: localTimeZone(undefined, raw.zone as string | undefined),
     style: oneOf(STATUS_STYLES, raw.style) ?? 'dot',
+    ...ring,
     target: oneOf(STATUS_TARGETS, raw.on) ?? 'picture',
     ...(corner ? { corner } : {}),
     overlap: oneOf(PLACE_OVERLAPS, raw.overlap) ?? 'inside',

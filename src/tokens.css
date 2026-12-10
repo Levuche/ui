@@ -984,7 +984,9 @@
   height: 0.875rem;
   border-radius: 9999px;
   background-color: var(--status-color, var(--status-default));
-  box-shadow: 0 0 0 2px var(--site-surface);
+  /* Its ring (ui#312): the card's colour and 2px unless the status sets them. */
+  box-shadow: 0 0 0 var(--status-ring-width, 2px)
+    var(--status-ring-color, var(--site-surface));
 }
 [data-status-style='pill'] [data-status-dot] {
   width: 0.5rem;
@@ -1000,7 +1002,8 @@
   background-color: var(--site-surface);
   box-shadow:
     inset 0 0 0 2px var(--status-color, var(--status-default)),
-    0 0 0 2px var(--site-surface);
+    0 0 0 var(--status-ring-width, 2px)
+      var(--status-ring-color, var(--site-surface));
 }
 [data-status-style='pill']:is([data-status='away'], [data-status='closed'])
   [data-status-dot] {
