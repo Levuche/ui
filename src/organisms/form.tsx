@@ -6,6 +6,7 @@ import { editable } from '../system/edit';
 import { filled } from '../system/filled';
 import {
   cleanFormFields,
+  formRows,
   FORM_LONG_MAX,
   FORM_SHORT_MAX,
   FORM_TRAP,
@@ -183,6 +184,51 @@ export function FormSection({
       ) : null}
     </>
   );
+  /** One question, drawn on its own or as one of a row’s two halves. */
+  const question = (field: ShownFormField) => {
+    const problem = shownProblem(field);
+    const help = field.help ? (
+      <span {...editable(`fields.${field.index}.help`)}>{field.help}</span>
+    ) : undefined;
+    if (field.type === 'choice' || field.type === 'choices') {
+      return (
+        <PickQuestion
+          key={field.index}
+          field={field}
+          legend={label(field)}
+          help={help}
+          problem={problem}
+          picked={given(field)}
+          busy={busy}
+        />
+      );
+    }
+    return (
+      <Field
+        key={field.index}
+        label={label(field)}
+        hint={help}
+        error={problem}
+        name={field.name}
+        type={
+          field.type === 'email'
+            ? 'email'
+            : field.type === 'phone'
+              ? 'tel'
+              : undefined
+        }
+        multiline={field.type === 'longText'}
+        rows={field.type === 'longText' ? 4 : undefined}
+        maxLength={field.type === 'longText' ? FORM_LONG_MAX : FORM_SHORT_MAX}
+        autoComplete={autoCompleteFor(field)}
+        placeholder={field.placeholder}
+        required={field.required}
+        defaultValue={given(field)[0]}
+        readOnly={busy}
+      />
+    );
+  };
+
   return (
     <Block
       as="form"
@@ -204,53 +250,20 @@ export function FormSection({
       ) : null}
       {sent ? null : (
         <>
-          {questions.map((field) => {
-            const problem = shownProblem(field);
-            const help = field.help ? (
-              <span {...editable(`fields.${field.index}.help`)}>
-                {field.help}
-              </span>
-            ) : undefined;
-            if (field.type === 'choice' || field.type === 'choices') {
-              return (
-                <PickQuestion
-                  key={field.index}
-                  field={field}
-                  legend={label(field)}
-                  help={help}
-                  problem={problem}
-                  picked={given(field)}
-                  busy={busy}
-                />
-              );
-            }
-            return (
-              <Field
-                key={field.index}
-                label={label(field)}
-                hint={help}
-                error={problem}
-                name={field.name}
-                type={
-                  field.type === 'email'
-                    ? 'email'
-                    : field.type === 'phone'
-                      ? 'tel'
-                      : undefined
-                }
-                multiline={field.type === 'longText'}
-                rows={field.type === 'longText' ? 4 : undefined}
-                maxLength={
-                  field.type === 'longText' ? FORM_LONG_MAX : FORM_SHORT_MAX
-                }
-                autoComplete={autoCompleteFor(field)}
-                placeholder={field.placeholder}
-                required={field.required}
-                defaultValue={given(field)[0]}
-                readOnly={busy}
-              />
-            );
-          })}
+          {formRows(questions).map((row) =>
+            row.length === 1 ? (
+              question(row[0])
+            ) : (
+              // Two half questions (ui#315): side by side once the form is
+              // 28rem wide, stacked on a phone. Order and tab order are the
+              // list's; with no half questions this wrapper is never drawn.
+              <div key={row[0].index} data-field-row className="@container">
+                <div className="gap-block-gap grid items-start @md:grid-cols-2 [&>*]:min-w-0">
+                  {row.map(question)}
+                </div>
+              </div>
+            )
+          )}
           {/* Only bots see and fill this. */}
           <input
             type="text"

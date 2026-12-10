@@ -937,7 +937,8 @@ PR; `storybook.levuche.com` follows `dev`.
 - Check the registry for an existing block before adding one: `QuoteBlock`
   (`quote-block`) and `Testimonials` already show quotes; `ContactForm`
   is a fixed name, email and message, `FormSection` the creator's own
-  questions; `PackGrid` and `PackRow` show packs,
+  questions (a question's `width: 'half'` pairs it with the next half one
+  through `formRows`, ui#315); `PackGrid` and `PackRow` show packs,
   `Collection` any items, typed or tied to a product.
 - The shared look already has `align` (start, centre, end). Check it covers
   the need before adding a block's own alignment (`tileAlign` on links is

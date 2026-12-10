@@ -360,6 +360,8 @@ export {
 } from './system/card-price';
 export {
   FORM_FIELD_TYPES,
+  FORM_FIELD_WIDTHS,
+  formRows,
   FORM_QUESTION_STYLES,
   type FormQuestionStyle,
   FORM_KEY_MAX,
@@ -380,6 +382,7 @@ export {
   type FormAnswerProblem,
   type FormField,
   type FormFieldType,
+  type FormFieldWidth,
   type FormOption,
   type FormSendTo,
   type FormSent,

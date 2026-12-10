@@ -28,6 +28,14 @@ export const FORM_FIELD_TYPES = [
 ] as const;
 export type FormFieldType = (typeof FORM_FIELD_TYPES)[number];
 
+/**
+ * How wide a question is (ui#315): the whole row, or half, so two half
+ * questions in a row sit side by side once the form is at least 28rem wide
+ * (a tablet or a computer) and stack on a phone. Left out, the whole row.
+ */
+export const FORM_FIELD_WIDTHS = ['full', 'half'] as const;
+export type FormFieldWidth = (typeof FORM_FIELD_WIDTHS)[number];
+
 /** The kinds of question a visitor answers by picking. */
 export const FORM_PICK_TYPES = ['choice', 'choices'] as const;
 
@@ -86,6 +94,11 @@ export type FormField = {
    * "a1". Letters, digits, `_` and `-` only.
    */
   key?: string;
+  /**
+   * `half` puts it beside the next half question on wider screens
+   * (FORM_FIELD_WIDTHS). Left out, the whole row, as before.
+   */
+  width?: FormFieldWidth;
 };
 
 /** Where the creator gets the answers, read by the app's server. */
@@ -121,6 +134,8 @@ export type ShownFormField = {
   /** For pick questions: the options, in groups in the order they first show. */
   groups: ShownFormGroup[];
   key?: string;
+  /** Set when the creator made it a half question (see FORM_FIELD_WIDTHS). */
+  half?: true;
 };
 
 /** Why an answer can't be taken. */
@@ -209,6 +224,7 @@ export function cleanFormFields(fields: unknown): ShownFormField[] {
       item.placeholder = placeholder;
     const key = cleanFormKey(field.key);
     if (key) item.key = key;
+    if (field.width === 'half') item.half = true;
     shown.push(item);
   });
   return shown;
@@ -377,4 +393,23 @@ export function cleanFormSendTo(sendTo: unknown): {
  */
 export function formCollects(fields: unknown) {
   return cleanFormFields(fields).length > 0;
+}
+
+/**
+ * The questions as the form lays them out (ui#315): one question to a row,
+ * except two half questions next to each other, which share a row. A half
+ * question with no half neighbour keeps the whole row. The order never
+ * changes, so reading and tab order stay the list's.
+ */
+export function formRows(questions: ShownFormField[]): ShownFormField[][] {
+  const rows: ShownFormField[][] = [];
+  for (let at = 0; at < questions.length; at += 1) {
+    const field = questions[at];
+    const next = questions[at + 1];
+    if (field.half && next?.half) {
+      rows.push([field, next]);
+      at += 1;
+    } else rows.push([field]);
+  }
+  return rows;
 }
