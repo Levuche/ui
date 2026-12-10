@@ -298,8 +298,10 @@ export {
 } from './system/badge';
 export {
   MAX_STATUS_HOURS,
+  MAX_STATUS_RING,
   STATUS_OFF_STATES,
   STATUS_SOURCES,
+  STATUS_RINGS,
   STATUS_STATES,
   STATUS_STYLES,
   STATUS_TARGETS,
@@ -320,6 +322,7 @@ export {
   type StatusOffState,
   type StatusSource,
   type StatusState,
+  type StatusRing,
   type StatusStyle,
   type StatusTarget,
   type StatusWords,

@@ -643,7 +643,10 @@ in `zone`, an IANA time zone (UTC if left out), and shows `offState`,
 nothing). `style` is a `dot`, whose words screen readers read and a pointer
 shows, or a `pill` with the words shown; `on` is the section's `picture`
 (the profile photo or the photo beside a card's words) or the `card`, with
-the same `corner` and `overlap` as a badge.
+the same `corner` and `overlap` as a badge. A dot has a thin `ring` so it
+stands apart from what it sits on: `card` (its colour, the default), `color`
+with `ringColor`, or `none`, and `ringWidth` from 0 to 4 px (2 if left out).
+A pill has its own edge and takes none.
 
 ```tsx
 <BookingCard
