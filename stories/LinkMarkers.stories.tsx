@@ -1,6 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
-import { CreatorHeader, FeaturedLink, LinkCard, LinkList } from '../src';
+import {
+  CreatorHeader,
+  FeaturedLink,
+  GlobeIcon,
+  LinkCard,
+  LinkList,
+} from '../src';
 
 /*
  * Icons and markers (C16): what a link shows at its far end (a round arrow,
@@ -27,6 +33,51 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+/**
+ * The rows' own style (#313), the test's rows with settings only: a cream
+ * fill, a 1 px orange line, 18 px corners, 67 px tall, 50 px tiles, orange
+ * icons at 19 px (a shade deeper, so they reach 3:1 on the tile) and a
+ * 40 px arrow circle with a line.
+ */
+export const RowStyle: Story = {
+  args: {
+    tileStyle: 'filled',
+    tileAlign: 'start',
+    marker: 'arrow',
+    iconColor: '#FBE3D3',
+    links: [
+      { label: 'My site', href: '/site', icon: <GlobeIcon /> },
+      { label: 'Book a call', href: '/call', icon: <GlobeIcon /> },
+    ],
+    rowStyle: {
+      fill: '#FFFCF7',
+      line: '#DC6530',
+      lineWidth: 1,
+      radius: 18,
+      height: 67,
+      padding: 7,
+      tileSize: 50,
+      icon: '#DC6530',
+      iconSize: 19,
+      arrowSize: 40,
+      arrowLineWidth: 1.5,
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const row = canvasElement.querySelector<HTMLElement>(
+      'a[data-variant="row"]'
+    )!;
+    await expect(row.offsetHeight).toBeGreaterThanOrEqual(67);
+    await expect(getComputedStyle(row).borderTopLeftRadius).toBe('18px');
+    const tile = row.querySelector<HTMLElement>('[data-row-tile]')!;
+    await expect(tile.offsetWidth).toBe(50);
+    const arrow = row.querySelector<HTMLElement>(
+      ':scope > .rounded-full:last-child'
+    )!;
+    await expect(arrow.offsetWidth).toBe(40);
+  },
+};
 
 /** The clone test's rows: peach icon tiles, an arrow or ↗ by the address. */
 export const Rows: Story = {

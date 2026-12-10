@@ -43,6 +43,40 @@ export const Header: Story = {
   },
 };
 
+/**
+ * Its own details (#314), the test's header with settings only: a 96 px
+ * photo with a 4 px cream gap and a 3 px orange ring, a 26 px blue tick
+ * with a 3 px cream line on the photo, and the name at 27 px, drawn tight.
+ */
+export const OwnPhotoTickAndName: Story = {
+  args: {
+    avatarSize: 96,
+    verified: true,
+    verifiedColor: '#0B99F6',
+    nameWeight: 'black',
+    headerStyle: {
+      ringColor: '#DC6530',
+      ringWidth: 3,
+      gap: 4,
+      gapColor: '#FFF4E0',
+      tickPlace: 'photo',
+      tickSize: 26,
+      tickLine: '#FFF4E0',
+      tickLineWidth: 3,
+      nameSize: 27,
+      nameSpacing: -1.1,
+    },
+  },
+  play: async ({ canvas }) => {
+    // The tick keeps its name, on the photo now, not in the heading.
+    const tick = canvas.getByRole('img', { name: 'Verified' });
+    await expect(tick.getBoundingClientRect().width).toBe(26);
+    const heading = canvas.getByRole('heading', { level: 1 });
+    await expect(heading).toHaveAccessibleName('Desi Origins');
+    await expect(getComputedStyle(heading).fontSize).toBe('27px');
+  },
+};
+
 /** Lined up on the start side, as in a row of blocks. */
 export const AlignedStart: Story = {
   args: { align: 'start' },

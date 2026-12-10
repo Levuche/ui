@@ -88,7 +88,7 @@ function EmbedBody({
       {embed ? (
         // The cover picture shows until play is pressed: a click on it
         // changes the picture.
-        <div {...editable('poster', 'picture')}>
+        <div data-part="media" {...editable('poster', 'picture')}>
           <PlayFrame
             src={embed.src}
             title={title}
@@ -112,18 +112,23 @@ function EmbedBody({
           icon={<LinkIcon size={20} />}
           detail={
             filled(detail) ? (
-              <span {...editable('detail', 'longText')}>{detail}</span>
+              <span data-part="detail" {...editable('detail', 'longText')}>
+                {detail}
+              </span>
             ) : undefined
           }
           tileStyle="soft"
           edit={{ href: 'url' }}
         >
-          <span {...editable('title')}>{title}</span>
+          <span data-part="title" {...editable('title')}>
+            {title}
+          </span>
         </LinkTile>
       )}
       {/* Without the title above the player, its detail sits under it. */}
       {embed && !showTitle && filled(detail) ? (
         <p
+          data-part="detail"
           {...editable('detail', 'longText')}
           className="text-site-text-2 m-0 text-sm whitespace-pre-line"
         >

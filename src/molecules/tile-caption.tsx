@@ -42,6 +42,7 @@ export function TileCaption({
 }) {
   return (
     <figcaption
+      data-part="caption"
       {...editable(edit)}
       className={cn('m-0', STYLES[captionStyle], className)}
     >

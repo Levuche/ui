@@ -67,6 +67,39 @@ export const FannedOut: Story = {
   },
 };
 
+/**
+ * Its own details (#311), the test's picture with settings only: 64 px,
+ * a 3 px cream line and 14 px corners; and a wider fan.
+ */
+export const ItsOwnDetails: Story = {
+  render: (args) => (
+    <div className="flex flex-col gap-4">
+      <FeaturedLink
+        href="https://example.com/presets"
+        title="Lightroom presets"
+        media={{
+          type: 'picture',
+          src: swatch('#c2410c'),
+          alt: 'A warm film look',
+          width: 64,
+          line: '#FFF4E0',
+          lineWidth: 3,
+          radius: 14,
+        }}
+      />
+      <LinkCard {...args} media={{ ...GUIDES, width: 44, spread: 26 }} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const picture = canvasElement.querySelector<HTMLImageElement>(
+      'img[alt="A warm film look"]'
+    )!;
+    await expect(picture.getBoundingClientRect().width).toBe(64);
+    await expect(getComputedStyle(picture).borderTopWidth).toBe('3px');
+    await expect(getComputedStyle(picture).borderTopLeftRadius).toBe('14px');
+  },
+};
+
 /** Each kind, on each card that takes it. */
 export const EveryKind: Story = {
   render: () => (

@@ -1,4 +1,6 @@
 import type { BlockKind, BlockSize } from './grid';
+import { HEADER_STYLE_FIELDS } from './header-style';
+import { PRICE_STYLE_FIELDS } from './price-style';
 import {
   COLLECTION_LAYOUT,
   EVENT_LAYOUT,
@@ -52,9 +54,12 @@ import {
   FORM_APP_ONLY,
   FOOTER_SETTINGS,
   BUTTON_ARROW_SETTING,
+  BUTTON_STYLE_SETTING,
   CARD_ACTIONS_SETTINGS,
   CARD_MEDIA_SETTING,
   CARD_PRICE_SETTING,
+  DETAIL_STYLE_SETTING,
+  TITLE_STYLE_SETTING,
   HIGHLIGHT_SETTING,
   TEXT_HIGHLIGHT_SETTING,
   LINK_BEHAVIOR_SETTINGS,
@@ -73,6 +78,7 @@ import {
   type LinkSetting,
   type SettingField,
   LINK_MARKER_SETTING,
+  ROW_STYLE_SETTING,
   ICON_COLOUR_SETTING,
 } from './settings';
 import {
@@ -82,7 +88,7 @@ import {
   MAX_FORM_FIELDS,
   MAX_FORM_OPTIONS,
 } from './form';
-import { MAX_COLLECTION_ITEMS } from './collection';
+import { ITEM_TITLE_WEIGHTS, MAX_COLLECTION_ITEMS } from './collection';
 
 /*
  * Every block in the package, once. The id is the block's data-block name,
@@ -343,6 +349,15 @@ export const BLOCKS = [
         panel: 'style',
       },
       {
+        name: 'headerStyle',
+        label: 'Photo, tick and name details',
+        type: 'group',
+        help: 'A ring around the photo with a gap, the tick on the photo and its size, and the name’s exact size and spacing. Left empty, the usual look.',
+        icon: 'person',
+        panel: 'style',
+        fields: HEADER_STYLE_FIELDS,
+      },
+      {
         name: 'initialsFont',
         label: 'Initials font',
         type: 'choice',
@@ -594,6 +609,7 @@ export const BLOCKS = [
             help: 'A price, "arrow" for a round arrow or "external" for ↗. Left empty, the list’s own.',
           },
           ...LINK_BEHAVIOR_SETTINGS,
+          TAG_SETTING,
         ],
         appOnly: ['icon'],
       },
@@ -652,6 +668,16 @@ export const BLOCKS = [
       {
         ...ICON_COLOUR_SETTING,
         help: 'The small tile behind each row’s icon or emoji, as a brand colour. The icon stays readable on it.',
+      },
+      ROW_STYLE_SETTING,
+      {
+        name: 'priceStyle',
+        label: 'Prices at the end',
+        type: 'group',
+        help: 'A row’s own end words, such as a price, as they are or as a pill.',
+        icon: 'money',
+        panel: 'style',
+        fields: PRICE_STYLE_FIELDS,
       },
       {
         name: 'columns',
@@ -717,6 +743,9 @@ export const BLOCKS = [
       },
       CARD_MEDIA_SETTING,
       CARD_PRICE_SETTING,
+      TITLE_STYLE_SETTING,
+      DETAIL_STYLE_SETTING,
+      BUTTON_STYLE_SETTING,
       {
         name: 'ribbon',
         label: 'Ribbon',
@@ -793,8 +822,11 @@ export const BLOCKS = [
       },
       CARD_MEDIA_SETTING,
       CARD_PRICE_SETTING,
+      TITLE_STYLE_SETTING,
+      DETAIL_STYLE_SETTING,
       ...LINK_BEHAVIOR_SETTINGS,
       ...CARD_ACTIONS_SETTINGS,
+      BUTTON_STYLE_SETTING,
     ],
     appOnly: [],
     privacy: SERVER_FETCHED,
@@ -897,10 +929,14 @@ export const BLOCKS = [
         ...LINK_MARKER_SETTING,
         help: 'Over the round arrow setting: ↗ for another site, or nothing. ↗ is read out as "another site".',
       },
+      ROW_STYLE_SETTING,
       CARD_MEDIA_SETTING,
       CARD_PRICE_SETTING,
+      TITLE_STYLE_SETTING,
+      DETAIL_STYLE_SETTING,
       ...LINK_BEHAVIOR_SETTINGS,
       ...CARD_ACTIONS_SETTINGS,
+      BUTTON_STYLE_SETTING,
     ],
     appOnly: [],
     privacy: SERVER_FETCHED,
@@ -1471,6 +1507,31 @@ export const BLOCKS = [
       },
       ...itemLayoutSettings(COLLECTION_LAYOUT),
       {
+        name: 'priceStyle',
+        label: 'Prices',
+        type: 'group',
+        help: 'Prices on a line under the words, or as a pill at the end of each row.',
+        icon: 'money',
+        panel: 'style',
+        fields: PRICE_STYLE_FIELDS,
+      },
+      {
+        name: 'itemTitleWeight',
+        label: 'Item title weight',
+        type: 'choice',
+        options: ITEM_TITLE_WEIGHTS,
+        optionLabels: {
+          '500': 'Medium',
+          '600': 'Semibold',
+          '700': 'Bold',
+          '800': 'Extra bold',
+          '900': 'Black',
+        },
+        default: '600',
+        panel: 'style',
+        control: 'menu',
+      },
+      {
         name: 'ratio',
         label: 'Picture shape',
         type: 'choice',
@@ -1527,6 +1588,16 @@ export const BLOCKS = [
         appOnly: ['sellState', 'buyHref'],
       },
       {
+        ...TITLE_STYLE_SETTING,
+        label: 'Each item’s title style',
+        help: 'Every item’s title: its own font, size, weight, letter spacing and colour. Left unset, as the items have it.',
+      },
+      {
+        ...DETAIL_STYLE_SETTING,
+        label: 'Each item’s detail style',
+        help: 'The line under every item’s title: its own font, size, weight, colour and strength.',
+      },
+      {
         name: 'buttonLabel',
         label: 'Words on each buy button',
         type: 'text',
@@ -1545,6 +1616,7 @@ export const BLOCKS = [
         type: 'words',
         from: 'COLLECTION_LABELS',
       },
+      BUTTON_STYLE_SETTING,
     ],
     // `layout` and `columns` are the old settings, read on saved pages only.
     appOnly: ['renderBuy', 'headingAs', 'layout', 'columns'],
@@ -1846,6 +1918,7 @@ export const BLOCKS = [
         default: 'solid',
       },
       BUTTON_ARROW_SETTING,
+      BUTTON_STYLE_SETTING,
       CARD_MEDIA_SETTING,
       ...SELL_SETTINGS,
       ...LINK_BEHAVIOR_SETTINGS,
@@ -2368,6 +2441,7 @@ export const BLOCKS = [
       },
       CONSENT_LABELS_SETTING,
       ...CARD_ACTIONS_SETTINGS,
+      BUTTON_STYLE_SETTING,
     ],
     appOnly: ['consent'],
     privacy: {
@@ -2711,6 +2785,7 @@ export const BLOCKS = [
       },
       ...LINK_BEHAVIOR_SETTINGS,
       ...CARD_ACTIONS_SETTINGS,
+      BUTTON_STYLE_SETTING,
     ],
     appOnly: [],
     privacy: LOADS_NOTHING,
@@ -3005,6 +3080,7 @@ export const BLOCKS = [
       },
       CONSENT_LABELS_SETTING,
       ...CARD_ACTIONS_SETTINGS,
+      BUTTON_STYLE_SETTING,
     ],
     appOnly: ['consent'],
     privacy: {
@@ -3525,6 +3601,7 @@ export const BLOCKS = [
         help: 'As "Pick a time". Left empty, "Send" in the page’s language.',
       },
       BUTTON_ARROW_SETTING,
+      BUTTON_STYLE_SETTING,
       {
         name: 'buttonNote',
         label: 'Line under the button',
@@ -4153,6 +4230,7 @@ export const BLOCKS = [
       CARD_MEDIA_SETTING,
       CARD_PRICE_SETTING,
       ...CARD_ACTIONS_SETTINGS,
+      BUTTON_STYLE_SETTING,
     ],
     appOnly: [],
     privacy: LOADS_NOTHING,

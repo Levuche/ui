@@ -43,7 +43,23 @@ export type LinkOpens = {
   title?: string;
   /** A line under the heading. */
   subtitle?: string;
+  /** How heavy the heading is (ui#327). Left out, bold (700). */
+  titleWeight?: OverlayTitleWeight;
+  /** A small bar at the top of a sheet that says it can be dragged. */
+  handle?: boolean;
+  /** A line under the heading. */
+  divider?: boolean;
 };
+
+/** How heavy a sheet's heading is; left out, bold (700) as today. */
+export const OVERLAY_TITLE_WEIGHTS = [
+  '500',
+  '600',
+  '700',
+  '800',
+  '900',
+] as const;
+export type OverlayTitleWeight = (typeof OVERLAY_TITLE_WEIGHTS)[number];
 
 /** A link's sheet or pop-up, worked out and ready to draw. */
 export type LinkOverlay = {
@@ -52,6 +68,10 @@ export type LinkOverlay = {
   kind: OverlayKind;
   title?: string;
   subtitle?: string;
+  titleWeight?: OverlayTitleWeight;
+  /** A sheet's grab handle; only sheets have one. */
+  handle?: true;
+  divider?: true;
   /** The <dialog>'s id, the same wherever the same overlay is asked for. */
   id: string;
 };
@@ -105,18 +125,38 @@ export function linkOverlay(
   opens: unknown
 ): LinkOverlay | null {
   if (!opens || typeof opens !== 'object') return null;
-  const { as, title, subtitle } = opens as Record<string, unknown>;
+  const { as, title, subtitle, titleWeight, handle, divider } = opens as Record<
+    string,
+    unknown
+  >;
   if (as !== 'sheet' && as !== 'popup') return null;
   const target = overlayTarget(href);
   if (!target) return null;
   const shown = { title: words(title), subtitle: words(subtitle) };
-  const key = [target, as, shown.title ?? '', shown.subtitle ?? ''].join('\n');
+  // Its look (ui#327), each only when set, so an overlay saved before keeps
+  // its id and its HTML.
+  const look = {
+    ...(OVERLAY_TITLE_WEIGHTS.includes(titleWeight as OverlayTitleWeight) &&
+    titleWeight !== '700'
+      ? { titleWeight: titleWeight as OverlayTitleWeight }
+      : {}),
+    ...(handle === true && as === 'sheet' ? { handle: true as const } : {}),
+    ...(divider === true ? { divider: true as const } : {}),
+  };
+  const key = [
+    target,
+    as,
+    shown.title ?? '',
+    shown.subtitle ?? '',
+    ...(Object.keys(look).length ? [JSON.stringify(look)] : []),
+  ].join('\n');
   const name = anchorId(target.replace(/^[#/]+/, '')) || 'page';
   return {
     target,
     kind: as,
     ...(shown.title ? { title: shown.title } : {}),
     ...(shown.subtitle ? { subtitle: shown.subtitle } : {}),
+    ...look,
     id: `overlay-${name}-${hash(key)}`,
   };
 }

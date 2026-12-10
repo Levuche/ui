@@ -77,6 +77,7 @@ export function NewsletterBand({
   };
   const about = filled(detail) ? (
     <p
+      data-part="detail"
       {...editable('detail', 'longText')}
       className="text-site-text-2 m-0 text-sm whitespace-pre-line"
     >
@@ -85,7 +86,11 @@ export function NewsletterBand({
   ) : null;
   const heading = (
     <div className="flex flex-col gap-1">
-      <Heading {...editable('title')} className="m-0 font-bold">
+      <Heading
+        data-part="title"
+        {...editable('title')}
+        className="m-0 font-bold"
+      >
         <TitleWords text={title} highlight={highlight} />
       </Heading>
       {about}
@@ -104,7 +109,7 @@ export function NewsletterBand({
         <DialogButton
           label={<span {...editable('tileLabels.open')}>{words.open}</span>}
           title={
-            <span {...editable('title')}>
+            <span data-part="title" {...editable('title')}>
               <TitleWords text={title} highlight={highlight} />
             </span>
           }

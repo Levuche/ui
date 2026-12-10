@@ -45,6 +45,7 @@ export function SiteOverlay({
       popover="auto"
       {...{ closedby: 'any' }}
       data-overlay-kind={overlay.kind}
+      data-part="sheet"
       data-overlay-target={overlay.target}
       {...(overlay.title
         ? { 'aria-labelledby': titleId }
@@ -55,18 +56,45 @@ export function SiteOverlay({
         className
       )}
     >
-      <div className="bg-site-bg sticky top-0 z-10 flex items-start gap-3 px-4 pt-4 pb-3">
+      {overlay.handle ? (
+        // Only a look: the sheet closes with its button, Escape or a press
+        // outside, so screen readers aren't told about it (ui#320 would
+        // make it swipe).
+        <div
+          aria-hidden="true"
+          data-overlay-handle=""
+          className="bg-site-bg sticky top-0 z-10 flex justify-center pt-2"
+        >
+          <span className="bg-site-border block h-1.5 w-10 rounded-full" />
+        </div>
+      ) : null}
+      <div
+        className={cn(
+          'bg-site-bg sticky top-0 z-10 flex items-start gap-3 px-4 pt-4 pb-3',
+          overlay.handle && 'top-3.5 pt-2',
+          overlay.divider && 'border-site-border mb-3 border-b'
+        )}
+        {...(overlay.divider ? { 'data-overlay-divider': '' } : {})}
+      >
         <div className="flex min-w-0 flex-1 flex-col gap-1 self-center">
           {overlay.title ? (
             <h2
               id={titleId}
+              data-part="title"
               className="m-0 text-lg leading-snug font-bold text-balance"
+              {...(overlay.titleWeight
+                ? { style: { fontWeight: Number(overlay.titleWeight) } }
+                : {})}
             >
               {overlay.title}
             </h2>
           ) : null}
           {overlay.subtitle ? (
-            <p id={subtitleId} className="text-site-text-2 m-0 text-sm">
+            <p
+              id={subtitleId}
+              data-part="detail"
+              className="text-site-text-2 m-0 text-sm"
+            >
               {overlay.subtitle}
             </p>
           ) : null}
@@ -76,6 +104,7 @@ export function SiteOverlay({
           {...overlayCloser(overlay.id)}
           aria-label={words.close}
           data-action="overlay_close"
+          data-part="button"
           className="bg-site-surface text-site-text border-site-border size-control inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full border"
         >
           <CloseIcon size={20} />

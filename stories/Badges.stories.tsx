@@ -4,6 +4,7 @@ import {
   BADGE_STYLES,
   FeaturedLink,
   LinkCard,
+  LinkList,
   PLACE_ANCHORS,
   PreviewMode,
   SectionBadge,
@@ -182,6 +183,55 @@ export const RightToLeft: Story = {
       card.right
     );
     await expect(getComputedStyle(badge).rotate).toBe('4deg');
+  },
+};
+
+/**
+ * Its own details (#310), the test's badge with settings only: a green
+ * fill, a 2 px cream line, 11 px capitals with letter spacing, moved a
+ * little off its corner; and the same badge on a link list row.
+ */
+export const ItsOwnDetails: Story = {
+  render: (args) => {
+    const badge = {
+      text: 'New',
+      color: '#2E8B4E',
+      line: '#FFF4E0',
+      lineWidth: 2,
+      size: 11,
+      spacing: 1.3,
+      caps: true,
+    };
+    return (
+      <div className="flex flex-col gap-8 p-6">
+        <LinkCard
+          {...args}
+          tag={{ ...badge, place: 'edge', corner: 'top-end', x: -12, y: 2 }}
+        />
+        <LinkList
+          links={[
+            { label: 'Lightroom presets', href: 'https://example.com/a' },
+            {
+              label: 'Film guide',
+              href: 'https://example.com/b',
+              tag: { ...badge, place: 'inside', corner: 'end' },
+            },
+          ]}
+        />
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const badges = [
+      ...canvasElement.querySelectorAll<HTMLElement>('[data-badge]'),
+    ];
+    await expect(badges).toHaveLength(2);
+    for (const badge of badges) {
+      const style = getComputedStyle(badge);
+      await expect(style.borderTopWidth).toBe('2px');
+      await expect(style.fontSize).toBe('11px');
+      await expect(style.textTransform).toBe('uppercase');
+    }
   },
 };
 

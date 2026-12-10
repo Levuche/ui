@@ -1,6 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
-import { ActionCard, FeaturedLink, LinkCard, TextBlock } from '../src';
+import {
+  ActionCard,
+  Collection,
+  FeaturedLink,
+  LinkCard,
+  LinkList,
+  TextBlock,
+} from '../src';
 
 /*
  * A price on any card (C5): the price, an old price struck through with the
@@ -93,5 +100,37 @@ export const NoPrice: Story = {
   args: { price: undefined },
   play: async ({ canvasElement }) => {
     await expect(prices(canvasElement)).toHaveLength(0);
+  },
+};
+
+/**
+ * Prices as pills at the end of each row (#327), in a collection list with
+ * bold titles and in a link list, with settings only.
+ */
+export const AsPills: Story = {
+  render: () => (
+    <div className="flex flex-col gap-6">
+      <Collection
+        itemLayout="stack"
+        itemTitleWeight="800"
+        priceStyle={{ shape: 'pill', fill: '#FBE3D3' }}
+        items={[
+          { title: 'Brand guide', price: { value: '$12' }, href: '/brand' },
+          { title: 'Ads guide', price: { value: '$12' }, href: '/ads' },
+        ]}
+      />
+      <LinkList
+        priceStyle={{ shape: 'pill' }}
+        links={[{ label: 'Course', href: '/course', trailing: '$49' }]}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const pills = canvasElement.querySelectorAll<HTMLElement>(
+      '[data-price-pill] :is([data-card-price], [data-row-price])'
+    );
+    await expect(pills).toHaveLength(3);
+    for (const pill of pills)
+      await expect(getComputedStyle(pill).borderTopLeftRadius).toBe('9999px');
   },
 };
