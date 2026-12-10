@@ -6,6 +6,15 @@ change when it moves to that version.
 
 ## Unreleased
 
+- The colours a section is drawn in, for an editor's checks (app#748):
+  `blockPaint(theme, look)` gives the fill (both ends of a gradient) and the
+  words' colours for one version of the theme, from its tone and its own
+  surface, as `tokens.css` draws them. `tonePaint` gives a tone's colours
+  alone and `mixHex` mixes two colours the way `tokens.css` does, worked out
+  in sRGB. Pass `schemeTheme(theme, 'light')` and `'dark'` to check both.
+  Nothing a page draws changes. An app must change: nothing; an editor can
+  pass `blockPaint(...).fills` to `textStyleIssue` and the other checks.
+
 - Press-down on tap, and hovers per part (#318): the page theme and every
   section take `tap` (`auto`, the default, follows the hover as before;
   `press` presses down a little on tap and click, visible on phones; `none`

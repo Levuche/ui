@@ -318,7 +318,7 @@ type BlockPalette = {
   /** The block's text colours, each with a name for the creator. */
   texts: [string, Rgba][];
   /** A theme colour as it reads inside the block's tone. */
-  color: (key: BackgroundFill | BackgroundInk) => Rgba;
+  color: (key: BackgroundFill | BackgroundInk | 'onAccent') => Rgba;
 };
 
 /** `share` of `top` laid over `under`. */
@@ -361,7 +361,7 @@ function blockPalette(
   const strong = (fill: Rgba, on: Rgba, line: number, panel: number) => ({
     fill,
     texts: [['Text', on]] as [string, Rgba][],
-    color: (key: BackgroundFill | BackgroundInk) =>
+    color: (key: BackgroundFill | BackgroundInk | 'onAccent') =>
       key === 'surface'
         ? fill
         : key === 'text' || key === 'text2' || key === 'link'
@@ -394,6 +394,51 @@ function blockPalette(
     default:
       return plain(c.surface);
   }
+}
+
+/**
+ * `share` (0 to 1) of colour `top` over `under`, as #rrggbb: tokens.css's
+ * color-mix, worked out in sRGB, which is near enough for a contrast check.
+ * Null when either isn't a plain colour.
+ */
+export function mixHex(top: string, share: number, under: string) {
+  const a = isSafeColor(top) ? parseColor(top) : null;
+  const b = isSafeColor(under) ? parseColor(under) : null;
+  if (!a || !b) return null;
+  return toHex(mix(over(a, WHITE), share, over(b, WHITE)));
+}
+
+/** A tone's colours, as #rrggbb: what `blockPaint` (surface.ts) starts from. */
+export type TonePaint = {
+  /** The colour behind the words. */
+  fill: string;
+  /** The words. */
+  text: string;
+  /** The softer words: the same as `text` on a strong tone. */
+  text2: string;
+  /** The page's accent and the words on it, inside this block. */
+  accent: string;
+  onAccent: string;
+};
+
+/**
+ * The colours a block's tone draws it in, for one version of the theme
+ * (see schemeTheme): as tokens.css swaps them, with the block's own colours
+ * over the theme's. For the editor's checks; see blockPaint.
+ */
+export function tonePaint(
+  theme: SiteTheme,
+  look: Pick<BlockLook, 'tone' | 'colors'> = {}
+): TonePaint {
+  const block = blockPalette(theme, look);
+  const [text, text2] = block.texts;
+  return {
+    fill: toHex(block.fill),
+    text: toHex(text[1]),
+    text2: toHex((text2 ?? text)[1]),
+    accent: toHex(block.color('accent')),
+    onAccent: toHex(block.color('onAccent')),
+  };
 }
 
 /**
