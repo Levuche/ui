@@ -69,6 +69,20 @@ export const SITE_HOVERS = ['lift', 'tint', 'zoom', 'glow', 'none'] as const;
 export type SiteHover = (typeof SITE_HOVERS)[number];
 
 /**
+ * What links, linked cards and chosen buttons do on tap and click (ui#318):
+ *
+ * - auto: as the hover choice, as before (lift and zoom press a little,
+ *   the others stay still)
+ * - press: press down, so a tap on a phone shows
+ * - none: stay still
+ *
+ * A block can pick its own (BlockLook.tap). Never for visitors who ask for
+ * less motion.
+ */
+export const SITE_TAPS = ['auto', 'press', 'none'] as const;
+export type SiteTap = (typeof SITE_TAPS)[number];
+
+/**
  * How the page's sections appear when it opens (C12):
  *
  * - none: they are simply there (the default)
@@ -171,6 +185,8 @@ export type SiteTheme = SiteSizing & {
   cards?: SiteCardStyle;
   /** What links do under the pointer; see SiteHover. */
   hover?: SiteHover;
+  /** What links do on tap and click; see SiteTap. */
+  tap?: SiteTap;
   /** How the page's sections appear when it opens; see SiteEntrance. */
   entrance?: SiteEntrance;
   /**
@@ -394,6 +410,7 @@ export function siteThemeStyle(theme: SiteTheme = {}): CSSProperties {
 export function siteThemeAttributes(theme: SiteTheme = {}) {
   const cards = SITE_CARD_STYLES.find((value) => value === theme.cards);
   const hover = SITE_HOVERS.find((value) => value === theme.hover);
+  const tap = SITE_TAPS.find((value) => value === theme.tap);
   const entrance = SITE_ENTRANCES.find((value) => value === theme.entrance);
   const entranceWhen = SITE_ENTRANCE_TRIGGERS.find(
     (value) => value === theme.entranceWhen
@@ -406,6 +423,7 @@ export function siteThemeAttributes(theme: SiteTheme = {}) {
       ? { 'data-text-size': textSize }
       : {}),
     ...(hover && hover !== 'lift' ? { 'data-hover': hover } : {}),
+    ...(tap && tap !== 'auto' ? { 'data-tap': tap } : {}),
     ...(entrance && entrance !== 'none' ? { 'data-entrance': entrance } : {}),
     ...(entranceWhen === 'scroll' ? { 'data-entrance-when': 'scroll' } : {}),
     ...sizingAttributes(theme),

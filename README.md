@@ -206,6 +206,10 @@ Every block reads only `--site-*` CSS variables. `<CreatorTheme>` sets them:
   own linked card joins in with a `data-lift` attribute, and the page editor
   can show a hover without the pointer with `data-hover-preview` (`press` for
   the tap) on the card or anything around it.
+- `tap`: what links, linked cards and chosen buttons do on tap and click.
+  `auto` (the default) follows `hover`, as before; `press` presses down a
+  little, so a tap on a phone shows; `none` stays still. A block can pick its
+  own `tap`. Never for visitors who ask for less motion.
 - `entrance`: how the page's sections appear as it opens. `none` (the
   default) draws them as they are; `fade` fades every section in; `rise`
   fades them in as they rise a little; `stagger` brings them in one after
@@ -232,25 +236,27 @@ Buttons also take `variant` (`solid`, `outline`, `soft`, `text`) and `size`
 Every block also takes the same look props, on top of the page theme, so a
 creator can change one block without touching the others:
 
-| Prop           | Values                                                                      |
-| -------------- | --------------------------------------------------------------------------- |
-| `tone`         | `surface`, `muted`, `inset`, `accent`, `band`, `notice`, `outline`, `plain` |
-| `size`         | `sm`, `md`, `lg`: padding, gaps and type together                           |
-| `radius`       | `theme` (the page's corners), `none`, `sm`, `md`, `lg`, `full`              |
-| `align`        | `start`, `center`, `end`                                                    |
-| `shadow`       | `none`, `sm`, `md`, `lg`                                                    |
-| `motion`       | `none` (as the page), `fade`, `rise`, `scale`, `still`; off for less motion |
-| `itemEntrance` | `together`, `one-by-one`: a list's link rows or cards, within a second      |
-| `effect`       | `none`, `float`, `pulse`, `shimmer`, `tilt` (a small loop)                  |
-| `colors`       | this block's own colours, the same keys as the theme                        |
-| `font`         | this block's own font, for its headings too unless `headingFont` is set     |
-| `headingFont`  | this block's own font for its headings                                      |
-| `background`   | a gradient, a faint pattern or a picture behind the words (see below)       |
-| `surface`      | the card's own fill, colour and shadow, its words kept readable             |
-| `tag`          | a badge: short words, colour, place, tilt, hide-after date (see Badges)     |
-| `presence`     | a live status on the picture or card, by hand or hours (see Live status)    |
-| `hideOn`       | screens to hide it on: `phone`, `tablet`, `desktop`                         |
-| `hover`        | its links' hover: `lift`, `tint`, `zoom`, `glow`, `none`                    |
+| Prop                                   | Values                                                                      |
+| -------------------------------------- | --------------------------------------------------------------------------- |
+| `tone`                                 | `surface`, `muted`, `inset`, `accent`, `band`, `notice`, `outline`, `plain` |
+| `size`                                 | `sm`, `md`, `lg`: padding, gaps and type together                           |
+| `radius`                               | `theme` (the page's corners), `none`, `sm`, `md`, `lg`, `full`              |
+| `align`                                | `start`, `center`, `end`                                                    |
+| `shadow`                               | `none`, `sm`, `md`, `lg`                                                    |
+| `motion`                               | `none` (as the page), `fade`, `rise`, `scale`, `still`; off for less motion |
+| `itemEntrance`                         | `together`, `one-by-one`: a list's link rows or cards, within a second      |
+| `effect`                               | `none`, `float`, `pulse`, `shimmer`, `tilt` (a small loop)                  |
+| `colors`                               | this block's own colours, the same keys as the theme                        |
+| `font`                                 | this block's own font, for its headings too unless `headingFont` is set     |
+| `headingFont`                          | this block's own font for its headings                                      |
+| `background`                           | a gradient, a faint pattern or a picture behind the words (see below)       |
+| `surface`                              | the card's own fill, colour and shadow, its words kept readable             |
+| `tag`                                  | a badge: short words, colour, place, tilt, hide-after date (see Badges)     |
+| `presence`                             | a live status on the picture or card, by hand or hours (see Live status)    |
+| `hideOn`                               | screens to hide it on: `phone`, `tablet`, `desktop`                         |
+| `hover`                                | its links' hover: `lift`, `tint`, `zoom`, `glow`, `none`                    |
+| `cardHover`, `buttonHover`, `rowHover` | its card, buttons and list rows under the pointer, over `hover`             |
+| `tap`                                  | `auto` (as the page), `press`, `none`                                       |
 
 `effect` keeps a block moving a little once it's on the page: `float`,
 `pulse` and `shimmer` each play for under five seconds, so they need no pause

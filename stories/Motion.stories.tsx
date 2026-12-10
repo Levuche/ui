@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useRef } from 'react';
 import { expect, userEvent, waitFor } from 'storybook/test';
 import {
+  ActionCard,
   BLOCK_EFFECTS,
   BookingCard,
   CreatorTheme,
@@ -355,5 +356,45 @@ export const ItemsOneByOne: Story = {
     // The links still work with a keyboard as they come in.
     await userEvent.tab();
     await expect(canvas.getByRole('link', { name: 'Portfolio' })).toHaveFocus();
+  },
+};
+
+/**
+ * Tap and hover per part (ui#318): the page presses down on tap, a list's
+ * rows deepen while its section lifts, a card's button glows, and every
+ * link still shows a keyboard ring.
+ */
+export const TapAndPartHovers: Story = {
+  render: () => (
+    <CreatorTheme theme={{ tap: 'press' }} className="p-4">
+      <SitePage gap="sm">
+        <LinkList
+          rowHover="tint"
+          links={[
+            { label: 'Portfolio', href: '#portfolio' },
+            { label: 'Shop', href: '#shop' },
+          ]}
+        />
+        <ActionCard
+          buttonHover="glow"
+          title="Book a free call"
+          buttonLabel="Book a call"
+          href="#book"
+        />
+      </SitePage>
+    </CreatorTheme>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const row = canvas.getByRole('link', { name: 'Portfolio' });
+    const style = (el: Element, name: string) =>
+      getComputedStyle(el).getPropertyValue(name).trim();
+    await expect(style(row, '--block-hover-tint')).toBe('8%');
+    const button = canvasElement.querySelector('[data-part="button"]')!;
+    await expect(style(button, '--block-hover-line')).toBe('2px');
+    await expect(style(row, '--block-tap-press')).toBe('0.96');
+    await userEvent.tab();
+    await expect(row).toHaveFocus();
+    await expect(getComputedStyle(row).outlineStyle).toBe('solid');
+    await expectTapSize(row, 'Portfolio');
   },
 };

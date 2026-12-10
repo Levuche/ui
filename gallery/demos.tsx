@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  ActionCard,
   BlockFrame,
   CreatorTheme,
   LeadMagnet,
@@ -370,6 +371,41 @@ export function CustomStyleDemo({ theme }: { theme: SiteTheme }) {
             title="Plain card"
           />
         </div>
+      </SitePage>
+    </CreatorTheme>
+  );
+}
+
+/**
+ * Tap and hover per part (ui#318), for the tests: a page that presses down
+ * on tap, a list whose rows deepen while the section lifts, a card whose
+ * button glows, and a section that stays still.
+ */
+export function HoverPartsDemo({ theme }: { theme: SiteTheme }) {
+  return (
+    <CreatorTheme data-testid="hover-parts" theme={{ ...theme, tap: 'press' }}>
+      <SitePage gap="sm">
+        <LinkList
+          data-testid="hover-rows"
+          rowHover="tint"
+          links={[
+            { label: 'Portfolio', href: '#portfolio' },
+            { label: 'Shop', href: '#shop' },
+          ]}
+        />
+        <ActionCard
+          data-testid="hover-button"
+          buttonHover="glow"
+          title="Book a free call"
+          buttonLabel="Book a call"
+          href="#book"
+        />
+        <LinkList
+          data-testid="hover-still"
+          hover="none"
+          tap="none"
+          links={[{ label: 'Newsletter', href: '#newsletter' }]}
+        />
       </SitePage>
     </CreatorTheme>
   );

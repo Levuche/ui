@@ -1489,11 +1489,20 @@
  *   glow  a line and a soft glow in the button colour, inside the edge
  *   none  stays still
  *
+ * A section can pick one for its card, its buttons and its rows apart
+ * (cardHover, buttonHover, rowHover, data-card-hover and the like on the
+ * block, ui#318); each falls back to the section's and then the page's.
+ * Buttons only take an effect when their own is picked.
+ *
  * Movement (rise, zoom, press) is only for visitors who haven't asked for
  * less motion. For those who have, colour changes stay and zoom tints.
  */
 [data-site],
-:is([data-site], [data-block])[data-hover] {
+:is([data-site], [data-block])[data-hover],
+[data-card-hover][data-lift],
+[data-card-hover] [data-lift]:not([data-variant]),
+[data-row-hover] [data-lift][data-variant],
+[data-button-hover] :is(a, button).rounded-site-button {
   --block-hover-y: 0px;
   --block-hover-press: 1;
   --block-hover-tint: 0%;
@@ -1503,25 +1512,45 @@
   --block-hover-glow: 0%;
 }
 [data-site]:not([data-hover]),
-:is([data-site], [data-block])[data-hover='lift'] {
+:is([data-site], [data-block])[data-hover='lift'],
+[data-card-hover='lift'][data-lift],
+[data-card-hover='lift'] [data-lift]:not([data-variant]),
+[data-row-hover='lift'] [data-lift][data-variant],
+[data-button-hover='lift'] :is(a, button).rounded-site-button {
   --block-hover-y: -2px;
   --block-hover-press: 0.98;
 }
-:is([data-site], [data-block])[data-hover='tint'] {
+:is([data-site], [data-block])[data-hover='tint'],
+[data-card-hover='tint'][data-lift],
+[data-card-hover='tint'] [data-lift]:not([data-variant]),
+[data-row-hover='tint'] [data-lift][data-variant],
+[data-button-hover='tint'] :is(a, button).rounded-site-button {
   --block-hover-tint: 8%;
   --block-hover-bare: 8%;
 }
-:is([data-site], [data-block])[data-hover='zoom'] {
+:is([data-site], [data-block])[data-hover='zoom'],
+[data-card-hover='zoom'][data-lift],
+[data-card-hover='zoom'] [data-lift]:not([data-variant]),
+[data-row-hover='zoom'] [data-lift][data-variant],
+[data-button-hover='zoom'] :is(a, button).rounded-site-button {
   --block-hover-bare: 8%;
   --block-hover-zoom: 1.06;
   --block-hover-press: 0.98;
 }
-:is([data-site], [data-block])[data-hover='glow'] {
+:is([data-site], [data-block])[data-hover='glow'],
+[data-card-hover='glow'][data-lift],
+[data-card-hover='glow'] [data-lift]:not([data-variant]),
+[data-row-hover='glow'] [data-lift][data-variant],
+[data-button-hover='glow'] :is(a, button).rounded-site-button {
   --block-hover-line: 2px;
   --block-hover-glow: 40%;
 }
 @media (prefers-reduced-motion: reduce) {
-  :is([data-site], [data-block])[data-hover='zoom'] {
+  :is([data-site], [data-block])[data-hover='zoom'],
+  [data-card-hover='zoom'][data-lift],
+  [data-card-hover='zoom'] [data-lift]:not([data-variant]),
+  [data-row-hover='zoom'] [data-lift][data-variant],
+  [data-button-hover='zoom'] :is(a, button).rounded-site-button {
     --block-hover-tint: 8%;
   }
 }
@@ -1532,18 +1561,23 @@
  * the base layer, so a block's own position or overflow class still wins.
  */
 @layer base {
-  [data-lift] {
+  :is([data-lift], [data-button-hover] :is(a, button).rounded-site-button) {
     position: relative;
     overflow: clip;
   }
 }
-[data-lift] {
+:is([data-lift], [data-button-hover] :is(a, button).rounded-site-button) {
   --block-hover-fill: var(--block-hover-tint);
 }
-[data-lift]:not(:has(img)) {
+:is([data-lift], [data-button-hover] :is(a, button).rounded-site-button):not(
+  :has(img)
+) {
   --block-hover-fill: var(--block-hover-bare);
 }
-[data-lift]::after {
+:is(
+  [data-lift],
+  [data-button-hover] :is(a, button).rounded-site-button
+)::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -1567,11 +1601,14 @@
  * anything around it, "press" for the tap).
  */
 @media (hover: hover) {
-  [data-lift]:hover::after {
+  :is(
+      [data-lift],
+      [data-button-hover] :is(a, button).rounded-site-button
+    ):hover::after {
     opacity: 1;
   }
 }
-[data-lift]:is(
+:is([data-lift], [data-button-hover] :is(a, button).rounded-site-button):is(
     :active,
     :focus-visible,
     :has(:focus-visible),
@@ -1581,25 +1618,35 @@
   opacity: 1;
 }
 @media (prefers-reduced-motion: no-preference) {
-  [data-lift],
-  [data-lift] img {
+  :is([data-lift], [data-button-hover] :is(a, button).rounded-site-button),
+  :is([data-lift], [data-button-hover] :is(a, button).rounded-site-button) img {
     transition:
       translate 0.15s ease-out,
       scale 0.2s ease-out,
       opacity 0.15s ease-out;
   }
-  [data-lift]::after {
+  :is(
+    [data-lift],
+    [data-button-hover] :is(a, button).rounded-site-button
+  )::after {
     transition: opacity 0.15s ease-out;
   }
   @media (hover: hover) {
-    [data-lift]:hover {
+    :is(
+      [data-lift],
+      [data-button-hover] :is(a, button).rounded-site-button
+    ):hover {
       translate: 0 var(--block-hover-y);
     }
-    [data-lift]:hover img {
+    :is(
+        [data-lift],
+        [data-button-hover] :is(a, button).rounded-site-button
+      ):hover
+      img {
       scale: var(--block-hover-zoom);
     }
   }
-  [data-lift]:is(
+  :is([data-lift], [data-button-hover] :is(a, button).rounded-site-button):is(
     :focus-visible,
     :has(:focus-visible),
     [data-hover-preview],
@@ -1607,7 +1654,7 @@
   ) {
     translate: 0 var(--block-hover-y);
   }
-  [data-lift]:is(
+  :is([data-lift], [data-button-hover] :is(a, button).rounded-site-button):is(
       :focus-visible,
       :has(:focus-visible),
       [data-hover-preview],
@@ -1616,14 +1663,27 @@
     img {
     scale: var(--block-hover-zoom);
   }
-  [data-lift]:is(
+  :is([data-lift], [data-button-hover] :is(a, button).rounded-site-button):is(
     :active,
     [data-hover-preview='press'],
     [data-hover-preview='press'] *
   ) {
     translate: 0 0;
-    scale: var(--block-hover-press);
+    scale: var(--block-tap-press, var(--block-hover-press));
   }
+}
+/*
+ * The tap (ui#318): every linked card, row and chosen button presses down a
+ * little on tap and click (SiteTheme.tap, BlockLook.tap, data-tap), or
+ * not at all. Left unset, it follows the hover choice, as before: lift and
+ * zoom press, the others stay still. Never for visitors who ask for less
+ * motion.
+ */
+:is([data-site], [data-block])[data-tap='press'] {
+  --block-tap-press: 0.96;
+}
+:is([data-site], [data-block])[data-tap='none'] {
+  --block-tap-press: 1;
 }
 /*
  * A keyboard always shows where it is. A linked card draws the ring on

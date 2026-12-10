@@ -17,6 +17,7 @@ export {
   SITE_ENTRANCES,
   SITE_ENTRANCE_TRIGGERS,
   SITE_HOVERS,
+  SITE_TAPS,
   SITE_SCHEMES,
   schemeTheme,
   siteThemeAttributes,
@@ -28,6 +29,7 @@ export {
   type SiteEntrance,
   type SiteEntranceTrigger,
   type SiteHover,
+  type SiteTap,
   type SiteScheme,
   type SiteTheme,
 } from './system/theme';
