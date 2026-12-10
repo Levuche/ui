@@ -1323,12 +1323,12 @@
 /*
  * The items of a list section, one after another (BlockLook.itemEntrance,
  * data-items-entrance on the block, ui#317): its link rows and cards, each
- * a list item. A short step apart, the ninth and later all together, so
+ * a list item (a lifted link or an item card). A short step apart, the ninth and later all together, so
  * the last is in place within about a second.
  */
 @media (prefers-reduced-motion: no-preference) {
   [data-items-entrance='one-by-one']
-    li:has(> :is([data-part='link-row'], [data-part='card'])) {
+    li:has(> :is([data-lift], [data-item-card])) {
     --entrance-step: 0.06s;
     animation-name: levuche-item-rise;
     animation-duration: 0.45s;
@@ -1337,35 +1337,35 @@
     animation-delay: calc(var(--entrance-step) * 8);
   }
   [data-items-entrance='one-by-one']
-    li:has(> :is([data-part='link-row'], [data-part='card'])):nth-child(1) {
+    li:has(> :is([data-lift], [data-item-card])):nth-child(1) {
     animation-delay: 0s;
   }
   [data-items-entrance='one-by-one']
-    li:has(> :is([data-part='link-row'], [data-part='card'])):nth-child(2) {
+    li:has(> :is([data-lift], [data-item-card])):nth-child(2) {
     animation-delay: var(--entrance-step);
   }
   [data-items-entrance='one-by-one']
-    li:has(> :is([data-part='link-row'], [data-part='card'])):nth-child(3) {
+    li:has(> :is([data-lift], [data-item-card])):nth-child(3) {
     animation-delay: calc(var(--entrance-step) * 2);
   }
   [data-items-entrance='one-by-one']
-    li:has(> :is([data-part='link-row'], [data-part='card'])):nth-child(4) {
+    li:has(> :is([data-lift], [data-item-card])):nth-child(4) {
     animation-delay: calc(var(--entrance-step) * 3);
   }
   [data-items-entrance='one-by-one']
-    li:has(> :is([data-part='link-row'], [data-part='card'])):nth-child(5) {
+    li:has(> :is([data-lift], [data-item-card])):nth-child(5) {
     animation-delay: calc(var(--entrance-step) * 4);
   }
   [data-items-entrance='one-by-one']
-    li:has(> :is([data-part='link-row'], [data-part='card'])):nth-child(6) {
+    li:has(> :is([data-lift], [data-item-card])):nth-child(6) {
     animation-delay: calc(var(--entrance-step) * 5);
   }
   [data-items-entrance='one-by-one']
-    li:has(> :is([data-part='link-row'], [data-part='card'])):nth-child(7) {
+    li:has(> :is([data-lift], [data-item-card])):nth-child(7) {
     animation-delay: calc(var(--entrance-step) * 6);
   }
   [data-items-entrance='one-by-one']
-    li:has(> :is([data-part='link-row'], [data-part='card'])):nth-child(8) {
+    li:has(> :is([data-lift], [data-item-card])):nth-child(8) {
     animation-delay: calc(var(--entrance-step) * 7);
   }
 }
@@ -1390,7 +1390,7 @@
         ),
         [data-motion]:not([data-motion='still']),
         [data-items-entrance='one-by-one']
-          li:has(> :is([data-part='link-row'], [data-part='card']))
+          li:has(> :is([data-lift], [data-item-card]))
       ) {
       animation-delay: 0s;
       animation-fill-mode: both;
