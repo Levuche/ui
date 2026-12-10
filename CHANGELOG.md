@@ -6,6 +6,14 @@ change when it moves to that version.
 
 ## Unreleased
 
+- Live status ring (#312): a status's `presence` takes `ring` (`card`, the
+  default, as before; `color` with `ringColor`; `none`) and `ringWidth`
+  (0 to 4 px, 2 if left out) for the thin ring around a dot. A pill takes
+  none. They show in the **Live status** group and the agent schema, and a
+  dot with no ring is marked `data-status-ring="none"`; each state keeps its
+  own shape without it. Statuses that never set them draw exactly as before.
+  An app must change: nothing, as the group's new fields come from
+  `LOOK_SETTINGS`.
 - Footer line on or off (#316): `CreatorFooter` and a site's footer
   (`FooterContent`) take `divider`; `false` leaves out the line above the
   footer, in both its one-row and column layouts, and marks it
