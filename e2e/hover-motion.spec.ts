@@ -70,13 +70,14 @@ test('rows take their own hover, and a button its own (ui#318)', async ({
   expect((await vars(row)).y).toBe('0px');
   const button = parts(page, 'hover-button').locator('[data-part="button"]');
   expect((await vars(button)).line).toBe('2px');
-  // A button with no choice of its own keeps its look.
+  // A button with no choice of its own keeps its look: no line, as the
+  // page's own 0px reaches it.
   const plain = page
     .locator(
       '[data-block="action-card"]:not([data-button-hover]) [data-part="button"]'
     )
     .first();
-  expect((await vars(plain)).line).toBe('');
+  expect((await vars(plain)).line).toBe('0px');
 });
 
 test('a tap presses down, and a still section stays still (ui#318)', async ({
