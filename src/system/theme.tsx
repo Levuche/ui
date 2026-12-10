@@ -1,5 +1,6 @@
 import type { CSSProperties, HTMLAttributes } from 'react';
 import { pageBackgroundProps, type PageBackground } from './background';
+import type { SiteAttention } from './attention';
 import { cn } from './cn';
 import { customStyleAttributes, customStyleSheet } from './custom-style';
 import { safeLanguage, type PageWordsInput } from './language';
@@ -202,6 +203,11 @@ export type SiteTheme = SiteSizing & {
    * into view; see SiteEntranceTrigger.
    */
   entranceWhen?: SiteEntranceTrigger;
+  /**
+   * Whether sections may catch the eye with a shine or a wiggle (ui#319,
+   * BlockLook `attention`). Off keeps them all still. Left out, on.
+   */
+  attention?: SiteAttention;
   /**
    * The page's own background behind every block: a glow of the accent from
    * a corner, a gradient, a faint pattern or a dimmed picture, over the
@@ -434,6 +440,7 @@ export function siteThemeAttributes(theme: SiteTheme = {}) {
     ...(tap && tap !== 'auto' ? { 'data-tap': tap } : {}),
     ...(entrance && entrance !== 'none' ? { 'data-entrance': entrance } : {}),
     ...(entranceWhen === 'scroll' ? { 'data-entrance-when': 'scroll' } : {}),
+    ...(theme.attention === 'off' ? { 'data-attention-off': '' } : {}),
     ...sizingAttributes(theme),
     'data-page-background': page['data-page-background'],
     'data-page-pattern': page['data-page-pattern'],

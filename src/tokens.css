@@ -1253,6 +1253,7 @@
     :is([data-site-page] > *, [data-grid-block]):not(
       [data-motion],
       [data-effect],
+      [data-attention='wiggle'],
       :has([data-motion])
     ) {
     --entrance-step: 0.065s;
@@ -1265,6 +1266,7 @@
     :is([data-site-page] > *, [data-grid-block]):not(
       [data-motion],
       [data-effect],
+      [data-attention='wiggle'],
       :has([data-motion])
     ) {
     animation-name: levuche-page-fade;
@@ -1273,6 +1275,7 @@
     :is([data-site-page] > *, [data-grid-block]):not(
       [data-motion],
       [data-effect],
+      [data-attention='wiggle'],
       :has([data-motion])
     ) {
     animation-name: levuche-page-rise;
@@ -1281,6 +1284,7 @@
     :is([data-site-page] > *, [data-grid-block]):not(
       [data-motion],
       [data-effect],
+      [data-attention='wiggle'],
       :has([data-motion])
     ) {
     animation-name: levuche-page-stagger;
@@ -1385,10 +1389,16 @@
     [data-site][data-entrance-when='scroll']
       :is(
         [data-site-page]
-          > :not([data-motion], [data-effect], :has([data-motion])),
+          > :not(
+            [data-motion],
+            [data-effect],
+            [data-attention='wiggle'],
+            :has([data-motion])
+          ),
         [data-grid-block]:not(
           [data-motion],
           [data-effect],
+          [data-attention='wiggle'],
           :has([data-motion])
         ),
         [data-motion]:not([data-motion='still']),
@@ -1793,6 +1803,145 @@
       transform: perspective(60rem) rotateX(var(--tilt-y, 0deg))
         rotateY(var(--tilt-x, 0deg));
     }
+  }
+}
+/*
+ * The attention effect (BlockLook.attention, attention.ts): one section that
+ * shines or wiggles a few times (--attention-plays, 2 when unset) once it is
+ * on the page, then stays still. It starts 0.6s in, each play is 1.4s and
+ * the most is 3, so it is all over in under five seconds (WCAG 2.2.2). It
+ * waits while useBlockEffects marks the section off screen, and the page's
+ * data-attention-off stills every one. Wiggle turns the section with
+ * `rotate`, so it adds to how the section appears (translate, scale) and to
+ * its hover (transform). Shine is a light sweeping across a layer of its
+ * own (::before) by transform, inside the card, which clips it. Where the
+ * card can't clip (a badge or status across its edge) the light only fades
+ * in and out, and on the stars pattern, which has that layer already, the
+ * stars brighten instead. Never for visitors who ask for less motion.
+ */
+@layer base {
+  [data-attention='shine'] {
+    position: relative;
+    overflow: clip;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-attention='wiggle'] {
+    --levuche-attention: levuche-wiggle 1.4s ease-in-out 0.6s
+      var(--attention-plays, 2);
+    animation: var(--levuche-attention);
+  }
+  [data-motion='fade'][data-attention='wiggle'] {
+    animation:
+      levuche-fade 0.5s ease-out both,
+      var(--levuche-attention);
+  }
+  [data-motion='rise'][data-attention='wiggle'] {
+    animation:
+      levuche-rise 0.5s ease-out both,
+      var(--levuche-attention);
+  }
+  [data-motion='scale'][data-attention='wiggle'] {
+    animation:
+      levuche-scale 0.4s ease-out both,
+      var(--levuche-attention);
+  }
+  [data-attention='shine']:not([data-pattern='stars'])::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(
+      105deg,
+      transparent 30%,
+      color-mix(in oklab, #fff 38%, transparent) 50%,
+      transparent 70%
+    );
+    transform: translateX(-100%);
+    animation: levuche-shine 1.4s ease-in-out 0.6s var(--attention-plays, 2)
+      both;
+  }
+  [data-attention='shine']:is(
+      [data-badge-place='edge'],
+      [data-status-place='edge']
+    ):not([data-pattern='stars'])::before {
+    transform: none;
+    opacity: 0;
+    background: color-mix(in oklab, #fff 22%, transparent);
+    animation-name: levuche-glint;
+  }
+  [data-attention='shine'][data-pattern='stars']::before {
+    animation: levuche-twinkle 1.4s ease-in-out 0.6s var(--attention-plays, 2);
+  }
+  [data-attention][data-offscreen],
+  [data-attention][data-offscreen]::before {
+    animation-play-state: paused;
+  }
+  [data-attention-off] [data-attention='wiggle'] {
+    animation: none;
+  }
+  [data-attention-off] [data-motion='fade'][data-attention='wiggle'] {
+    animation: levuche-fade 0.5s ease-out both;
+  }
+  [data-attention-off] [data-motion='rise'][data-attention='wiggle'] {
+    animation: levuche-rise 0.5s ease-out both;
+  }
+  [data-attention-off] [data-motion='scale'][data-attention='wiggle'] {
+    animation: levuche-scale 0.4s ease-out both;
+  }
+  [data-attention-off] [data-attention='shine']::before {
+    animation: none;
+    opacity: 0;
+  }
+  [data-attention-off] [data-attention='shine'][data-pattern='stars']::before {
+    opacity: 1;
+  }
+}
+@keyframes levuche-wiggle {
+  0%,
+  50%,
+  100% {
+    rotate: 0deg;
+  }
+  10% {
+    rotate: -1.5deg;
+  }
+  20% {
+    rotate: 1.5deg;
+  }
+  30% {
+    rotate: -1deg;
+  }
+  40% {
+    rotate: 0.5deg;
+  }
+}
+@keyframes levuche-shine {
+  0% {
+    transform: translateX(-100%);
+  }
+  60%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+@keyframes levuche-glint {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+@keyframes levuche-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 0.35;
   }
 }
 @keyframes levuche-float {

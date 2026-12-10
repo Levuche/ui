@@ -6,6 +6,16 @@ change when it moves to that version.
 
 ## Unreleased
 
+- Catch the eye (#319): every section's look takes `attention`
+  (`{ effect: 'shine' | 'wiggle', plays }`, plays 1 to 3, 2 if left out). It
+  plays a few times from 0.6s in, all within five seconds, then stays still;
+  it takes the place of `effect`, moves by transform only, waits off screen
+  and never plays for less motion. `attentionKeeper` says which one section
+  of a page keeps it, and the page theme's `attention: 'off'` stills them
+  all (`PAGE_MOTION_SETTINGS`). Pages that set neither draw exactly as
+  before. An app must change: add `attention` to the look settings it shows
+  and the page's `attention` to its design panel, and keep it on one section
+  (move it with `attentionKeeper` and say so in the editor).
 - Live status ring (#312): a status's `presence` takes `ring` (`card`, the
   default, as before; `color` with `ringColor`; `none`) and `ringWidth`
   (0 to 4 px, 2 if left out) for the thin ring around a dot. A pill takes

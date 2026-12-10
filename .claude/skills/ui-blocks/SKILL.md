@@ -466,6 +466,19 @@ rules. Grid pages ignore it. Tests `e2e/section-space.spec.ts`, story
 `System/Sizing › Section space`. A hidden section (hideOn, showWhen) still
 counts as first/last child.
 
+Catch the eye (#319, `src/system/attention.ts`): the `attention` look key
+(`{ effect, plays }`) writes `data-attention` and `--attention-plays`, and
+drops `data-effect` on that section. Wiggle animates `rotate` on the
+section (so it's left out of the page entrance like `[data-effect]`, and
+combines with its own `data-motion`); shine is a `::before` moved by
+transform in a card that clips (`overflow: clip` in the base layer), an
+opacity glint where a badge or status sits across the edge, and a stars
+twinkle on the stars pattern (that pattern owns `::before`). Keep delay plus
+plays × duration under 5s. `SiteTheme.attention: 'off'` writes
+`data-attention-off`. One per page is the app's job, with
+`attentionKeeper`. Tests `e2e/attention.spec.ts`, story `Blocks/Motion ›
+Attention`.
+
 Sizing (C18, 6 Dec 2026, `src/system/sizing.ts`): `SiteTheme` takes
 `width`, `sectionGap`, `radius` and `buttonRadius`, each a number of px
 (`SiteSizing`), cleaned by `cleanSizing` (out of range brought to the

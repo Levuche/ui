@@ -85,6 +85,8 @@ const GROUP_SAMPLES: Record<string, Record<string, unknown>> = {
   // can't be readable on every fill the other samples pick.
   titleStyle: { family: 'heading', size: 18, weight: '700', spacing: 1 },
   detailStyle: { size: 14, weight: '500' },
+  // Plays only count with an effect (ui#319).
+  attention: { effect: 'wiggle', plays: 3 },
 };
 
 /** Text settings that take a code, not words. */
