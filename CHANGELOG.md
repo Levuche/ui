@@ -6,6 +6,12 @@ change when it moves to that version.
 
 ## Unreleased
 
+### Fixed
+
+- A form question's "Required" mark is now a word of its own in the
+  field's accessible name, so screen readers say "Your email Required", not
+  "Your emailRequired" (ui#297). It looks the same. An app needn't change.
+
 ## 0.22.0 (2026-12-10)
 
 Motion, page-wide looks and a few details creators asked for: press-down on

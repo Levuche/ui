@@ -178,9 +178,15 @@ export function FormSection({
         {field.label}
       </span>
       {field.required ? (
-        <span className="text-site-text-2 ms-2 text-xs font-normal">
-          <span {...editable('labels.required')}>{words.required}</span>
-        </span>
+        // The space keeps "Required" a word of its own in the field's
+        // accessible name ("Your email Required", not "Your emailRequired",
+        // ui#297); a margin alone doesn't count as one.
+        <>
+          {' '}
+          <span className="text-site-text-2 ms-1 text-xs font-normal">
+            <span {...editable('labels.required')}>{words.required}</span>
+          </span>
+        </>
       ) : null}
     </>
   );
