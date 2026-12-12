@@ -670,5 +670,41 @@ export const ArrangeOnThePage: Story = {
         )
       );
     });
+
+    await step(
+      'Zoomed down to fit, it still resizes by whole columns',
+      async () => {
+        // An editor may draw the page at a computer's true width and zoom it
+        // down to fit (app's Computer preview): the pointer then moves in
+        // zoomed pixels, and a column is drawn at half its width.
+        const grid =
+          canvasElement.querySelector<HTMLElement>('[data-site-grid]')!;
+        const page = grid.parentElement!;
+        page.style.zoom = '0.5';
+        const corner = first.querySelector<HTMLElement>(
+          '[data-block-frame-resize]'
+        )!;
+        const column = ((grid.offsetWidth + 16) / 10) * 0.5;
+        const box = corner.getBoundingClientRect();
+        const at = { clientX: box.left + 2, clientY: box.top + 2 };
+        const fire = (type: string, x: number) =>
+          corner.dispatchEvent(
+            new PointerEvent(type, {
+              bubbles: true,
+              button: 0,
+              pointerId: 1,
+              clientX: x,
+              clientY: at.clientY,
+            })
+          );
+        corner.setPointerCapture = () => {};
+        fire('pointerdown', at.clientX);
+        fire('pointermove', at.clientX + column * 2);
+        await waitFor(() => expect(spots()[0]).toMatchObject({ w: 5 }));
+        fire('pointerup', at.clientX + column * 2);
+        await waitFor(() => expect(spots()[0]).toMatchObject({ w: 5, h: 3 }));
+        page.style.zoom = '';
+      }
+    );
   },
 };
