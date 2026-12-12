@@ -5,6 +5,11 @@ import storybook from 'eslint-plugin-storybook';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+// App-only names from @levuche/kit (the compact app scale, its fonts and the
+// product colour classes). Blocks never use them.
+const APP_ONLY =
+  '/(^|[\\s:"\'])(text-app-|font-app|rounded-app-|shadow-app-|[hw]-app-|max-w-app-|ease-app-|(bg|text|border)-lv-)|--lv-app-|--font-inter|--font-app/';
+
 export default tseslint.config(
   {
     ignores: [
@@ -28,7 +33,23 @@ export default tseslint.config(
   ...storybook.configs['flat/recommended'],
   // Atomic levels: each level uses only the levels below it, so a block's
   // building pieces never depend on the blocks built from them.
-  ...levels()
+  ...levels(),
+  // Creator blocks stay the creator's (Levuche/ui#356): the app's own compact
+  // scale, fonts and product colours never reach a block, so the app's
+  // redesign can't change how a creator's page looks.
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...['Literal', 'TemplateElement'].map((node) => ({
+          selector: `${node}[${node === 'Literal' ? 'value' : 'value.raw'}=${APP_ONLY}]`,
+          message:
+            "That's a Levuche app token. Blocks use only --site-* tokens and the creator's theme.",
+        })),
+      ],
+    },
+  }
 );
 
 function levels() {
