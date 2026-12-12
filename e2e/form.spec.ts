@@ -201,6 +201,9 @@ test('each question is a labelled field the browser can check', () => {
   expect(page).toContain('>Weekend</legend>');
   // "Required" beside the required questions only.
   expect(page.match(/>Required</g)).toHaveLength(4);
+  // A space, not only a margin, sets "Required" apart in the field's name,
+  // so it isn't read as "Your nameRequired" (ui#297).
+  expect(page).toMatch(/>Your name<\/span> <span[^>]*><span[^>]*>Required</);
   expect(page).toContain('name="website"');
 });
 
