@@ -5,6 +5,11 @@ import storybook from 'eslint-plugin-storybook';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+// App-only names from @levuche/kit (the compact app scale, its fonts and the
+// product colour classes). Blocks never use them.
+const APP_ONLY =
+  '/(^|[\\s:"\'])(text-app-|font-app|rounded-app-|shadow-app-|[hw]-app-|max-w-app-|ease-app-|(bg|text|border)-lv-)|--lv-app-|--font-inter|--font-app/';
+
 export default tseslint.config(
   {
     ignores: [
@@ -46,11 +51,6 @@ export default tseslint.config(
     },
   }
 );
-
-// App-only names from @levuche/kit (the compact app scale, its fonts and the
-// product colour classes). Blocks never use them.
-const APP_ONLY =
-  '/(^|[\\s:"\'])(text-app-|font-app|rounded-app-|shadow-app-|[hw]-app-|max-w-app-|ease-app-|(bg|text|border)-lv-)|--lv-app-|--font-inter|--font-app/';
 
 function levels() {
   const order = ['system', 'atoms', 'molecules', 'organisms', 'templates'];
