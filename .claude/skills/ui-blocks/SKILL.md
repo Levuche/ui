@@ -883,7 +883,12 @@ kind)` (`text`, `longText` typed in place; `link`, `picture`, `setting`
   from the nearest `[data-site-grid]` (a column is a tenth of its width
   and gap; a row is `SiteGrid`'s even row, a sixth of that under 896 px and
   a fifteenth from it, or 40 px when rows fit their content: keep these in
-  step with `EVEN_ROWS`). `onNudge` is the arrow keys, `sizes` the
+  step with `EVEN_ROWS`). It measures the grid's laid-out `offsetWidth`,
+  never its `getBoundingClientRect` width, and scales a column and row by
+  the page's zoom: an editor may draw the page at a computer's true width
+  and CSS-`zoom` it down to fit (app's Computer preview), where the pointer
+  moves in zoomed pixels (the `ArrangeOnThePage` story's zoomed step).
+  `onNudge` is the arrow keys, `sizes` the
   one-press sizes. The frame never works out an arrangement; the editor
   does. Handlers are written on the elements, not spread from a helper:
   the React refs lint refuses a ref read in a function made during render. Blocks never add their own editor

@@ -6,6 +6,15 @@ change when it moves to that version.
 
 ## Unreleased
 
+### Fixed
+
+- Arranging on the page (`BlockFrame`'s place handle and resize corner) now
+  moves a section by whole columns and rows when an editor draws the page
+  at a screen's true width and zooms it down to fit, as app's Computer
+  preview does: the frame measures the grid's laid-out width and turns the
+  pointer's zoomed pixels back. Unzoomed pages behave as before. An app
+  must change: nothing.
+
 ## 0.22.0 (2026-12-10)
 
 Motion, page-wide looks and a few details creators asked for: press-down on
