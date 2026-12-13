@@ -33,6 +33,15 @@ change when it moves to that version.
   for less motion. Swiping a sheet down to close it needs a script, which a
   live page doesn't run yet, so it waits on the app.
 
+- A picture's focal point (ui#326). A cropped picture (a profile photo, a
+  thumbnail, a player's or video's cover) keeps `focus: { x, y }`, in
+  percent from its left and top, in view instead of its middle: give it in
+  an `ImageSource`, or save a picture setting as `{ src, focus }` in place
+  of the address (`isSavedPicture` checks one). `pictureFocus` and
+  `focusStyle` give the CSS. Nothing changes for a picture with no focus or
+  for a saved page. Cropping is not part of this. The agent's schema still
+  takes a picture as an address.
+
 - A player in a sheet or pop-up plays in the page, with no script
   (ui#364). Put a YouTube, Vimeo, Loom, TikTok, Instagram, Spotify,
   SoundCloud, Apple Music or Deezer section in a sheet (`overlay`) and open

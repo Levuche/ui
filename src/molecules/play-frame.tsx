@@ -9,6 +9,7 @@ import { playsInPage, tintedSrc } from '../system/embeds';
 import { consentNotice, siteName, type ConsentLabels } from '../system/privacy';
 import { ConsentCover } from './consent-cover';
 import {
+  focusStyle,
   columnSizes,
   imageAttrs,
   toImageSource,
@@ -229,6 +230,7 @@ export function PlayFrame({
             <img
               {...imageAttrs(cover, columnSizes())}
               alt=""
+              style={focusStyle(cover)}
               className="rounded-block-inner absolute inset-0 size-full object-cover"
             />
           ) : null
@@ -243,6 +245,7 @@ export function PlayFrame({
         <img
           {...imageAttrs(cover, columnSizes())}
           alt=""
+          style={focusStyle(cover)}
           className="absolute inset-0 size-full object-cover"
         />
       ) : null}

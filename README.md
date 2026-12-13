@@ -1642,6 +1642,23 @@ with the other sizes it comes in, so a phone downloads a small copy:
   are only workspace and profile pictures, so creator media needs an image
   service that resizes by address.
 
+### Keeping the face in view
+
+A picture cropped to fit its frame (a profile photo, a card, a video's
+cover) keeps its middle in view. Give it a `focus`, in percent from its left
+and top, to keep another point in view at every size (ui#326):
+
+```tsx
+<Avatar
+  src={{ src: 'https://cdn.example.com/me.jpg', focus: { x: 30, y: 20 } }}
+/>
+```
+
+A page saves a picture setting as its address, or as `{ src, focus }`
+(`isSavedPicture` checks one), and pages saved before draw the same. The
+editor sets the point when the creator taps the picture. A page or section
+background and a picture shown whole (`fit: 'contain'`) ignore it.
+
 ### The page's language
 
 A creator picks the page's language once, and every block's own words

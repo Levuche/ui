@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { cn } from '../system/cn';
 import {
+  focusStyle,
   columnSizes,
   imageAttrs,
   toImageSource,
@@ -70,7 +71,13 @@ export function Thumb({
         {...part('picture')}
         {...imageAttrs(source, sizes)}
         alt={alt}
-        style={shape ? { ...shape, ...style } : style}
+        style={
+          fit === 'contain'
+            ? shape
+              ? { ...shape, ...style }
+              : style
+            : focusStyle(source, shape ? { ...shape, ...style } : style)
+        }
         className={cn(
           fit === 'contain' ? 'object-contain' : 'object-cover',
           classes

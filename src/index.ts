@@ -1443,10 +1443,15 @@ export {
   columnSizes,
   cssImageUrl,
   safeImageSource,
+  focusStyle,
   imageAttrs,
+  isSavedPicture,
+  pictureFocus,
   toImageSource,
   type ImageSource,
   type ImageSrc,
+  type PictureFocus,
+  type SavedPicture,
 } from './system/image';
 export {
   SOCIAL_CARD_LABELS,
