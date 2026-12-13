@@ -8,6 +8,16 @@ change when it moves to that version.
 
 ### Added
 
+- Icons from a built-in set for link rows (ui#325, first step). A link's
+  `iconName` (one of `SITE_ICON_NAMES`: link, globe, mail, phone, music,
+  shop and about 25 more) draws a line icon in its small tile, in the
+  tile's colours, so on a tile of its own colour it reads at 3:1 as the
+  emoji does. They're inline SVG in this package, so a page loads nothing
+  more. An emoji wins over the icon, and a name not in the set draws
+  nothing, so saved pages are unchanged. The link list's links have a new
+  `iconName` choice. `<SiteIcon>` draws one anywhere. Icons for card
+  buttons, and uploading an icon of one's own, come later.
+
 - A tech stack can lay out its chips as a grid, one under another, a row to
   swipe or masonry (ui#284), each chip the same width. Left out, or `wrap`,
   the chips wrap as before and draw the same HTML. `chipLayoutSettings()`

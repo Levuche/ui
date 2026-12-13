@@ -199,3 +199,44 @@ export const EveryPlatformIconDark: StoryObj<typeof SocialIcons> = {
   ...EveryPlatformIcon,
   globals: { theme: 'dark' },
 };
+
+/**
+ * Icons from the built-in set (ui#325) in each row's small tile, plain and
+ * in a tile of the row's own colour, drawn so they read on it.
+ */
+export const IconsFromTheSet: Story = {
+  args: {
+    label: 'Desi Origins links',
+    links: [
+      {
+        label: 'New songs',
+        href: 'https://example.com/music',
+        iconName: 'music',
+      },
+      {
+        label: 'Book a call',
+        href: 'https://example.com/call',
+        iconName: 'calendar',
+      },
+      {
+        label: 'The shop',
+        href: 'https://example.com/shop',
+        iconName: 'shop',
+        iconColor: '#facc15',
+      },
+      {
+        label: 'Newsletter',
+        href: 'mailto:hello@example.com',
+        iconName: 'mail',
+        iconColor: '#1d4ed8',
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const icons = canvasElement.querySelectorAll('[data-site-icon]');
+    await expect(icons).toHaveLength(4);
+    for (const icon of icons) {
+      await expect(icon).toHaveAttribute('aria-hidden', 'true');
+    }
+  },
+};

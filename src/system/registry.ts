@@ -1,4 +1,5 @@
 import type { BlockKind, BlockSize } from './grid';
+import { SITE_ICON_LABELS, SITE_ICON_NAMES } from './site-icons';
 import { HEADER_STYLE_FIELDS } from './header-style';
 import { PRICE_STYLE_FIELDS } from './price-style';
 import {
@@ -600,6 +601,14 @@ export const BLOCKS = [
             type: 'text',
             maxLength: TEXT_LIMITS.label,
             help: 'An emoji, as "📘", in a small tile before the words when there’s no picture.',
+          },
+          {
+            name: 'iconName',
+            label: 'Icon from the set',
+            type: 'choice',
+            options: SITE_ICON_NAMES,
+            optionLabels: SITE_ICON_LABELS,
+            help: 'A line icon in the small tile before the words, in the tile’s colours. An emoji above wins over it.',
           },
           {
             ...ICON_COLOUR_SETTING,

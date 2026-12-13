@@ -705,7 +705,10 @@ under 3:1 on the list's `iconColor` tile is drawn a shade deeper or lighter;
 `rowStyleIssue` says so for the editor. Icon tiles take their own colour
 (`iconColor` on a link list and its links, `color` in a card's icon media),
 and the profile's tick takes `verifiedColor`; the icon and tick stay
-readable on it. The profile also takes `headerStyle`: a ring around
+readable on it. A link's `iconName` picks a line icon from the built-in set
+(`SITE_ICON_NAMES`, about 30, inline SVG with nothing to load; ui#325) for
+its tile, drawn in the tile's colours; an `emoji` wins over it, and
+`<SiteIcon name="music" />` draws one anywhere. The profile also takes `headerStyle`: a ring around
 the photo (`ringColor`, `ringWidth`) with a gap of its own colour (`gap`,
 `gapColor`), the tick on the photo (`tickPlace: 'photo'`) at its own
 `tickSize` with a line (`tickLine`, `tickLineWidth`), and the name's exact
