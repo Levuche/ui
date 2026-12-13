@@ -345,6 +345,93 @@ export function chipLayout(
   return itemLayout(props as ItemLayoutProps, defaults);
 }
 
+/**
+ * A link list's layouts (ui#284): `shape` (the default) keeps each shape
+ * as it always was (rows one under another, or `columns` to a row from a
+ * tablet; square tiles two or three to a row; small chips four), so a saved
+ * list draws the same HTML. The shared four work for every shape, each
+ * starting from its own counts, since four chips fit a phone where four
+ * rows don't.
+ */
+export const LINK_LAYOUTS = ['shape', ...ITEM_LAYOUTS] as const;
+export type LinkLayoutName = (typeof LINK_LAYOUTS)[number];
+
+/** A link list's shapes (LinkTileVariant). */
+type LinkShape = 'row' | 'icon' | 'chip';
+
+/** Where each shape starts once it's laid out, and how narrow one gets. */
+export const LINK_SHAPE_LAYOUTS: Readonly<
+  Record<LinkShape, ItemLayoutDefaults & { minWidth: number }>
+> = {
+  row: { as: 'stack', phone: 1, tablet: 2, computer: 3, minWidth: 12 },
+  icon: { as: 'grid', phone: 2, tablet: 3, computer: 4, minWidth: 7 },
+  chip: { as: 'grid', phone: 3, tablet: 4, computer: 6, minWidth: 5 },
+};
+
+/** A setting without its default. */
+function withoutDefault<T extends { default?: unknown }>(
+  field: T
+): Omit<T, 'default'> {
+  const rest: Partial<T> = { ...field };
+  delete rest.default;
+  return rest as Omit<T, 'default'>;
+}
+
+/**
+ * The layout settings for a link list: `shape` first and the default.
+ * The counts have no default of their own: left unset, they're the
+ * shape's (LINK_SHAPE_LAYOUTS).
+ */
+export function linkLayoutSettings() {
+  const [layout, phone, tablet, computer, ...rest] = itemLayoutSettings(
+    LINK_SHAPE_LAYOUTS.row
+  );
+  return [
+    {
+      ...layout,
+      options: LINK_LAYOUTS,
+      optionLabels: { shape: 'As the shape has it', ...layout.optionLabels },
+      default: 'shape',
+      help: 'As the shape has it: rows one under another, square tiles two or three to a row, chips four. The others work for any shape.',
+    },
+    {
+      ...withoutDefault(phone),
+      help: 'Left unset, one row, two square tiles or three chips.',
+    },
+    {
+      ...withoutDefault(tablet),
+      help: 'Left unset, two rows, three square tiles or four chips.',
+    },
+    {
+      ...withoutDefault(computer),
+      help: 'Left unset, three rows, four square tiles or six chips. In a narrow section fewer show, so none is squashed.',
+    },
+    ...rest,
+  ] as const;
+}
+
+/**
+ * A link list's layout and how narrow a link gets, or null to draw the
+ * shape as before: when the layout is left out, `shape`, or a value the
+ * list doesn't know.
+ */
+export function linkLayout(
+  props: Omit<ItemLayoutProps, 'itemLayout'> & { itemLayout?: unknown },
+  shape: unknown
+): { layout: ItemLayout; minWidth: number } | null {
+  if (!ITEM_LAYOUTS.includes(props.itemLayout as ItemLayoutName)) return null;
+  const { minWidth, ...defaults } =
+    LINK_SHAPE_LAYOUTS[
+      typeof shape === 'string' && Object.hasOwn(LINK_SHAPE_LAYOUTS, shape)
+        ? (shape as LinkShape)
+        : 'row'
+    ];
+  return {
+    layout: itemLayout(props as ItemLayoutProps, defaults),
+    minWidth,
+  };
+}
+
 /** Where a list of events starts: one under another, as rows. */
 export const EVENT_LAYOUT: ItemLayoutDefaults = { as: 'stack' };
 

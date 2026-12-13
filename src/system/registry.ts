@@ -11,6 +11,7 @@ import {
   REEL_LAYOUT,
   chipLayoutSettings,
   itemLayoutSettings,
+  linkLayoutSettings,
 } from './item-layout';
 import { BLOCK_TONES } from './look';
 import { CALENDAR_VIEWS, EMBED_SERVICES } from './embeds';
@@ -700,7 +701,9 @@ export const BLOCKS = [
         default: 1,
         help: 'On a tablet and up.',
         icon: 'layout',
+        when: { field: 'itemLayout', is: ['shape'] },
       },
+      ...linkLayoutSettings(),
       {
         name: 'label',
         label: 'Name for screen readers',

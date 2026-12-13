@@ -1693,7 +1693,16 @@ settings with `wrap` first and the default, the chips side by side and
 wrapping, each as wide as its words, as before. Any of the four layouts
 gives every chip the same width (`chipLayout(props)`, which is `null` for
 `wrap`), starting two, three and four to a row, each at least 8rem wide.
-The link list's shapes are still to come (ui#284).
+
+The link list takes `linkLayoutSettings()`: the same settings with
+`shape` first and the default, which draws each shape exactly as before
+(rows one under another, square tiles two or three to a row, chips four),
+`columns` included. Any of the four layouts works for every shape and
+starts from the shape's own counts (`LINK_SHAPE_LAYOUTS`): rows 1, 2 and 3,
+square tiles 2, 3 and 4, chips 3, 4 and 6, each link at least 12, 7 or 5rem
+wide. The counts have no default, so a creator who leaves them unset gets
+the shape's. `linkLayout(props, shape)` gives the layout, or `null` for
+`shape`. Stories **Blocks/Links OnTheSharedLayouts** and **RowsToSwipe**.
 
 ### Pictures in the right size
 

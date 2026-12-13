@@ -28,6 +28,12 @@ import {
   type LinkTileVariant,
 } from '../molecules/link-tile';
 import type { ImageSrc } from '../system/image';
+import { ItemList } from '../molecules/item-list';
+import {
+  linkLayout,
+  type ItemLayoutProps,
+  type LinkLayoutName,
+} from '../system/item-layout';
 import { usePageWords } from '../system/page-words';
 import { socialPlatformFromHref } from '../system/social';
 import { filled } from '../system/filled';
@@ -96,36 +102,53 @@ export function LinkList({
   iconColor,
   rowStyle,
   priceStyle,
+  itemLayout,
+  perPhone,
+  perTablet,
+  perComputer,
+  peek,
+  arrows,
+  dots,
   ...root
-}: BlockRootProps & {
-  links: LinkItem[];
-  /** Accessible name for the list. */
-  label?: string;
-  tileStyle?: LinkTileStyle;
-  tileAlign?: 'start' | 'center';
-  /** Links to a row from a tablet up. Rows and square tiles. */
-  columns?: 1 | 2 | 3;
-  variant?: LinkTileVariant;
-  look?: LinkTileLook;
-  /**
-   * What every row shows at its far end when it has nothing of its own: a
-   * round arrow, ↗ for another site, or `auto` for one or the other by its
-   * address (see link-marker.ts). Left out, nothing.
-   */
-  marker?: LinkMarker;
-  /** The colour of every row's icon tile, as "#ffd9c2" (see iconTileStyle). */
-  iconColor?: string;
-  /**
-   * A row's own end words, such as a price, on their own or as a pill
-   * (see price-style.ts).
-   */
-  priceStyle?: PriceStyle;
-  /**
-   * The rows' own fill, line, corners and height, icon and arrow (see
-   * row-style.ts).
-   */
-  rowStyle?: RowStyle;
-}) {
+}: BlockRootProps &
+  Omit<ItemLayoutProps, 'itemLayout'> & {
+    /**
+     * How the links sit (ui#284): `shape` (or left out) as the shape has
+     * them, or one of the shared layouts, which start from the shape's own
+     * counts (LINK_SHAPE_LAYOUTS).
+     */
+    itemLayout?: LinkLayoutName;
+    links: LinkItem[];
+    /** Accessible name for the list. */
+    label?: string;
+    tileStyle?: LinkTileStyle;
+    tileAlign?: 'start' | 'center';
+    /**
+     * Links to a row from a tablet up, for rows and square tiles as the
+     * shape has them. A shared layout's counts take its place.
+     */
+    columns?: 1 | 2 | 3;
+    variant?: LinkTileVariant;
+    look?: LinkTileLook;
+    /**
+     * What every row shows at its far end when it has nothing of its own: a
+     * round arrow, ↗ for another site, or `auto` for one or the other by its
+     * address (see link-marker.ts). Left out, nothing.
+     */
+    marker?: LinkMarker;
+    /** The colour of every row's icon tile, as "#ffd9c2" (see iconTileStyle). */
+    iconColor?: string;
+    /**
+     * A row's own end words, such as a price, on their own or as a pill
+     * (see price-style.ts).
+     */
+    priceStyle?: PriceStyle;
+    /**
+     * The rows' own fill, line, corners and height, icon and arrow (see
+     * row-style.ts).
+     */
+    rowStyle?: RowStyle;
+  }) {
   const own = usePageWords('props');
   const label = labelProp === undefined ? own.links : labelProp;
   const { style: pillVars, ...pillMark } = priceStyleProps(priceStyle);
@@ -133,6 +156,111 @@ export function LinkList({
   const { style: rowVars, ...rowMarks } = rowStyleProps(rowStyle, {
     tile: iconColor,
   });
+  const laid = linkLayout(
+    { itemLayout, perPhone, perTablet, perComputer, peek, arrows, dots },
+    variant
+  );
+  const Item = laid ? 'div' : 'li';
+  const rows = links.map(
+    (
+      {
+        label: text,
+        href,
+        detail,
+        trailing: ownTrailing,
+        emoji,
+        iconName,
+        iconColor: ownIconColor,
+        tag,
+        ...link
+      },
+      i
+    ) => {
+      const trailing = filled(ownTrailing)
+        ? ownTrailing
+        : (linkMarker(marker, href) ?? ownTrailing);
+      const tileColor = filled(ownIconColor) ? ownIconColor : iconColor;
+      return (
+        <Item
+          key={`${i}-${href}`}
+          className={cn(
+            laid ? 'flex h-full flex-col' : 'm-0 min-w-0',
+            tag && 'relative flex flex-col gap-1.5'
+          )}
+        >
+          {tag ? (
+            <SectionBadge badge={tag} edit={editPath('links', i, 'tag')} />
+          ) : null}
+          <LinkTile
+            href={href}
+            tileStyle={tileStyle}
+            align={tileAlign}
+            variant={variant}
+            {...(laid ? { className: 'flex-1' } : {})}
+            look={look}
+            {...link}
+            {...(filled(emoji)
+              ? {
+                  icon: (
+                    <span
+                      className="text-xl leading-none"
+                      data-part="icon"
+                      {...editable(editPath('links', i, 'emoji'))}
+                    >
+                      {emoji}
+                    </span>
+                  ),
+                }
+              : isSiteIconName(iconName)
+                ? {
+                    icon: (
+                      <span
+                        className="inline-flex leading-none"
+                        data-part="icon"
+                        {...editable(editPath('links', i, 'iconName'))}
+                      >
+                        <SiteIcon name={iconName} />
+                      </span>
+                    ),
+                  }
+                : {})}
+            {...(tileColor ? { markColor: tileColor } : {})}
+            detail={
+              detail ? (
+                <span {...editable(editPath('links', i, 'detail'))}>
+                  <DetailWords text={detail} />
+                </span>
+              ) : (
+                detail
+              )
+            }
+            trailing={
+              trailing &&
+              !(typeof trailing === 'string' && MARKER_WORDS.has(trailing)) ? (
+                <span
+                  data-part="meta"
+                  {...editable(editPath('links', i, 'trailing'))}
+                  {...(pill ? { 'data-row-price': '' } : {})}
+                >
+                  {trailing}
+                </span>
+              ) : (
+                trailing
+              )
+            }
+            edit={editPaths(editPath('links', i), ['href', 'image', 'favicon'])}
+          >
+            <span
+              data-part="title"
+              {...editable(editPath('links', i, 'label'))}
+            >
+              {text}
+            </span>
+          </LinkTile>
+        </Item>
+      );
+    }
+  );
   return (
     <Block
       as="nav"
@@ -146,129 +274,34 @@ export function LinkList({
         ? { style: { ...pillVars, ...rowVars, ...root.style } }
         : {})}
     >
-      <ul
-        data-variant={variant}
-        className={cn(
-          'm-0 grid list-none gap-2.5 p-0',
-          variant === 'chip'
-            ? 'grid-cols-4 gap-2'
-            : variant === 'icon'
-              ? cn('grid-cols-2', columns === 3 && 'md:grid-cols-3')
-              : cn(
-                  columns === 2 && 'md:grid-cols-2',
-                  columns === 3 && 'md:grid-cols-3'
-                )
-        )}
-      >
-        {links.map(
-          (
-            {
-              label: text,
-              href,
-              detail,
-              trailing: ownTrailing,
-              emoji,
-              iconName,
-              iconColor: ownIconColor,
-              tag,
-              ...link
-            },
-            i
-          ) => {
-            const trailing = filled(ownTrailing)
-              ? ownTrailing
-              : (linkMarker(marker, href) ?? ownTrailing);
-            const tileColor = filled(ownIconColor) ? ownIconColor : iconColor;
-            return (
-              <li
-                key={`${i}-${href}`}
-                className={cn(
-                  'm-0 min-w-0',
-                  tag && 'relative flex flex-col gap-1.5'
-                )}
-              >
-                {tag ? (
-                  <SectionBadge
-                    badge={tag}
-                    edit={editPath('links', i, 'tag')}
-                  />
-                ) : null}
-                <LinkTile
-                  href={href}
-                  tileStyle={tileStyle}
-                  align={tileAlign}
-                  variant={variant}
-                  look={look}
-                  {...link}
-                  {...(filled(emoji)
-                    ? {
-                        icon: (
-                          <span
-                            className="text-xl leading-none"
-                            data-part="icon"
-                            {...editable(editPath('links', i, 'emoji'))}
-                          >
-                            {emoji}
-                          </span>
-                        ),
-                      }
-                    : isSiteIconName(iconName)
-                      ? {
-                          icon: (
-                            <span
-                              className="inline-flex leading-none"
-                              data-part="icon"
-                              {...editable(editPath('links', i, 'iconName'))}
-                            >
-                              <SiteIcon name={iconName} />
-                            </span>
-                          ),
-                        }
-                      : {})}
-                  {...(tileColor ? { markColor: tileColor } : {})}
-                  detail={
-                    detail ? (
-                      <span {...editable(editPath('links', i, 'detail'))}>
-                        <DetailWords text={detail} />
-                      </span>
-                    ) : (
-                      detail
-                    )
-                  }
-                  trailing={
-                    trailing &&
-                    !(
-                      typeof trailing === 'string' && MARKER_WORDS.has(trailing)
-                    ) ? (
-                      <span
-                        data-part="meta"
-                        {...editable(editPath('links', i, 'trailing'))}
-                        {...(pill ? { 'data-row-price': '' } : {})}
-                      >
-                        {trailing}
-                      </span>
-                    ) : (
-                      trailing
-                    )
-                  }
-                  edit={editPaths(editPath('links', i), [
-                    'href',
-                    'image',
-                    'favicon',
-                  ])}
-                >
-                  <span
-                    data-part="title"
-                    {...editable(editPath('links', i, 'label'))}
-                  >
-                    {text}
-                  </span>
-                </LinkTile>
-              </li>
-            );
-          }
-        )}
-      </ul>
+      {laid ? (
+        <ItemList
+          layout={laid.layout}
+          minWidth={laid.minWidth}
+          gap={variant === 'chip' ? 0.5 : 0.625}
+          name={label}
+          label={label}
+        >
+          {rows}
+        </ItemList>
+      ) : (
+        <ul
+          data-variant={variant}
+          className={cn(
+            'm-0 grid list-none gap-2.5 p-0',
+            variant === 'chip'
+              ? 'grid-cols-4 gap-2'
+              : variant === 'icon'
+                ? cn('grid-cols-2', columns === 3 && 'md:grid-cols-3')
+                : cn(
+                    columns === 2 && 'md:grid-cols-2',
+                    columns === 3 && 'md:grid-cols-3'
+                  )
+          )}
+        >
+          {rows}
+        </ul>
+      )}
     </Block>
   );
 }
