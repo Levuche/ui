@@ -18,7 +18,7 @@ import {
 import type { FormStatus } from '../system/state';
 import { usePageWords } from '../system/page-words';
 import { WORDS_EN } from '../system/words/en';
-import { Field } from '../molecules/field';
+import { Field, RequiredMark } from '../molecules/field';
 import { SpamTrap } from '../molecules/spam-trap';
 import { FormNotice } from '../molecules/form-notice';
 import { ItemHead, type HeadingTag } from '../molecules/item-head';
@@ -178,15 +178,9 @@ export function FormSection({
         {field.label}
       </span>
       {field.required ? (
-        // The space keeps "Required" a word of its own in the field's
-        // accessible name ("Your email Required", not "Your emailRequired",
-        // ui#297); a margin alone doesn't count as one.
-        <>
-          {' '}
-          <span className="text-site-text-2 ms-1 text-xs font-normal">
-            <span {...editable('labels.required')}>{words.required}</span>
-          </span>
-        </>
+        <RequiredMark>
+          <span {...editable('labels.required')}>{words.required}</span>
+        </RequiredMark>
       ) : null}
     </>
   );

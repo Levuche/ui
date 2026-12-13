@@ -149,6 +149,7 @@ export const WORDS_EN = {
     name: 'Your name',
     email: 'Your email',
     message: 'Message',
+    required: 'Required',
     button: 'Send message',
     sent: 'Thanks! I’ll get back to you soon.',
     error: 'That didn’t go through. Please try again.',

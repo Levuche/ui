@@ -145,6 +145,7 @@ export const WORDS_DE: PageWords = {
     name: 'Dein Name',
     email: 'Deine E-Mail',
     message: 'Nachricht',
+    required: 'Pflichtfeld',
     button: 'Nachricht senden',
     sent: 'Danke! Ich melde mich bald.',
     error: 'Das hat nicht geklappt. Bitte versuch es noch einmal.',

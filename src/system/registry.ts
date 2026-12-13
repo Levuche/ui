@@ -8,6 +8,7 @@ import {
   PLAN_LAYOUT,
   PICTURE_LAYOUT,
   REEL_LAYOUT,
+  chipLayoutSettings,
   itemLayoutSettings,
 } from './item-layout';
 import { BLOCK_TONES } from './look';
@@ -5863,6 +5864,7 @@ export const BLOCKS = [
         type: 'text',
         maxLength: TEXT_LIMITS.title,
       },
+      ...chipLayoutSettings(),
     ],
     appOnly: ['headingAs'],
     privacy: LOADS_NOTHING,

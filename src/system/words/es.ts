@@ -144,6 +144,7 @@ export const WORDS_ES: PageWords = {
     name: 'Tu nombre',
     email: 'Tu correo',
     message: 'Mensaje',
+    required: 'Obligatorio',
     button: 'Enviar mensaje',
     sent: '¡Gracias! Te responderé pronto.',
     error: 'No se pudo enviar. Inténtalo de nuevo.',

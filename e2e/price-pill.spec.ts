@@ -155,6 +155,61 @@ test.describe('in a browser', () => {
     });
   }
 
+  test('the "Save" words show on a pill filled with the link colour (ui#360)', async ({
+    page,
+  }) => {
+    const sale = [
+      { title: 'Course', price: { value: '₹999', was: '₹1499' }, href: '/c' },
+    ];
+    // The page's own link colour, as a creator would pick it for the pill.
+    await show(page, collection({ items: sale }));
+    const link = await page.evaluate(() =>
+      getComputedStyle(document.querySelector('[data-site]')!)
+        .getPropertyValue('--site-link')
+        .trim()
+    );
+    expect(link).not.toBe('');
+    await show(
+      page,
+      collection({ items: sale, priceStyle: { shape: 'pill', fill: link } })
+    );
+    const save = page.locator('[data-price-save]');
+    await expect(save).toHaveText('Save ₹500');
+    const ratio = await save.evaluate((el) => {
+      const rgb = (css: string) =>
+        (css.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
+      const lum = ([r, g, b]: number[]) =>
+        [r, g, b]
+          .map((c) => c / 255)
+          .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+          .reduce((sum, c, n) => sum + c * [0.2126, 0.7152, 0.0722][n], 0);
+      const pill = el.closest('[data-card-price]')!;
+      const a = lum(rgb(getComputedStyle(el).color));
+      const b = lum(rgb(getComputedStyle(pill).backgroundColor));
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    });
+    expect(ratio).toBeGreaterThanOrEqual(4.5);
+  });
+
+  test('a pill with no colours of its own keeps "Save" in the link colour', async ({
+    page,
+  }) => {
+    const sale = [
+      { title: 'Course', price: { value: '$9', was: '$19' }, href: '/c' },
+    ];
+    await show(
+      page,
+      collection({ items: sale, priceStyle: { shape: 'pill' } })
+    );
+    const got = await page.locator('[data-price-save]').evaluate((el) => {
+      const probe = document.createElement('span');
+      probe.style.color = 'var(--site-link)';
+      el.parentElement!.append(probe);
+      return [getComputedStyle(el).color, getComputedStyle(probe).color];
+    });
+    expect(got[0]).toBe(got[1]);
+  });
+
   test('a link list draws a row’s own end words as a pill', async ({
     page,
   }) => {

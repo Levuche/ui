@@ -295,6 +295,56 @@ export function withItemLayout(
   return { ...itemLayoutFromColumns(columns, phone), ...rest };
 }
 
+/**
+ * Chips that wrap (ui#284): a section of small chips, such as a tech stack,
+ * starts as chips side by side that wrap onto the next line, as it always
+ * did. Picking any other layout draws each chip filling its place in that
+ * layout. `wrap` is the section's own choice, beside the shared four.
+ */
+export const CHIP_LAYOUTS = ['wrap', ...ITEM_LAYOUTS] as const;
+export type ChipLayoutName = (typeof CHIP_LAYOUTS)[number];
+
+/** Where chips start once they're laid out: two, three, then four to a row. */
+export const CHIP_LAYOUT: ItemLayoutDefaults = {
+  as: 'grid',
+  phone: 2,
+  tablet: 3,
+  computer: 4,
+};
+
+/** A chip stays at least this wide, in rem (128 px), before fewer sit side by side. */
+export const CHIP_MIN_WIDTH = 8;
+
+/**
+ * The layout settings for a section of chips: the shared ones, with `wrap`
+ * first and the default, so a saved section draws as before.
+ */
+export function chipLayoutSettings(defaults: ItemLayoutDefaults = CHIP_LAYOUT) {
+  const [layout, ...rest] = itemLayoutSettings(defaults);
+  return [
+    {
+      ...layout,
+      options: CHIP_LAYOUTS,
+      optionLabels: { wrap: 'Wrap onto the next line', ...layout.optionLabels },
+      default: 'wrap',
+      help: 'Wrap keeps each chip as wide as its words. The others give every chip the same width.',
+    },
+    ...rest,
+  ] as const;
+}
+
+/**
+ * A chip section's layout, or null to wrap the chips as before: when it's
+ * left out, `wrap`, or a value the section doesn't know.
+ */
+export function chipLayout(
+  props: Omit<ItemLayoutProps, 'itemLayout'> & { itemLayout?: unknown },
+  defaults: ItemLayoutDefaults = CHIP_LAYOUT
+): ItemLayout | null {
+  if (!ITEM_LAYOUTS.includes(props.itemLayout as ItemLayoutName)) return null;
+  return itemLayout(props as ItemLayoutProps, defaults);
+}
+
 /** Where a list of events starts: one under another, as rows. */
 export const EVENT_LAYOUT: ItemLayoutDefaults = { as: 'stack' };
 

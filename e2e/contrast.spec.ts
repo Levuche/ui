@@ -1,10 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import {
+  CONTROL_CONTRAST,
   SCHEME_COLORS,
   contrastIssues,
   contrastRatio,
   fixContrast,
+  mixHex,
 } from '../src/system/contrast';
 import { THEMES } from '../stories/themes';
 
@@ -177,5 +179,40 @@ test('fixes every faint pair at once, changing only what it must', () => {
 test('the story themes can all be read', () => {
   for (const { theme } of Object.values(THEMES)) {
     expect(contrastIssues(theme)).toEqual([]);
+  }
+});
+
+test('a text box’s edge is at least 3:1 against the box (ui#297)', () => {
+  const css = readFileSync(
+    new URL('../src/tokens.css', import.meta.url),
+    'utf8'
+  );
+  // The edge is the box's text mixed over the box, and inputs use it, not
+  // the page's card border (pale mint on white in the creator theme).
+  const share = Number(
+    /--site-field-border: color-mix\(\s*in srgb,\s*var\(--site-on-field\) (\d+)%,\s*var\(--site-field\)\s*\)/.exec(
+      css
+    )?.[1]
+  );
+  expect(share).toBeGreaterThan(0);
+  const input = readFileSync(
+    new URL('../src/atoms/input.tsx', import.meta.url),
+    'utf8'
+  );
+  expect(input).toContain('border-site-field-border');
+  expect(input).not.toContain('border-site-border');
+  for (const [name, { theme }] of Object.entries(THEMES)) {
+    const base = SCHEME_COLORS[theme.scheme === 'dark' ? 'dark' : 'light'];
+    const colors = { ...base, ...theme.colors };
+    const edge = mixHex(colors.text, share / 100, colors.bg)!;
+    expect(contrastRatio(edge, colors.bg)!, name).toBeGreaterThanOrEqual(
+      CONTROL_CONTRAST
+    );
+    // The old edge, the card border, didn't reach it in the light themes.
+    if (name !== 'dark') {
+      expect(contrastRatio(colors.border, colors.bg)!, name).toBeLessThan(
+        CONTROL_CONTRAST
+      );
+    }
   }
 });
