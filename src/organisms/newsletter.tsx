@@ -107,7 +107,18 @@ export function NewsletterBand({
       >
         {heading}
         <DialogButton
-          label={<span {...editable('tileLabels.open')}>{words.open}</span>}
+          // The title goes with the button's words for a screen reader, so
+          // "Sign up" says what it signs up for in a list of buttons (ui#298).
+          label={
+            <>
+              <span {...editable('tileLabels.open')}>{words.open}</span>
+              {filled(title) ? (
+                <span className="sr-only">
+                  : <TitleWords text={title} highlight={highlight} />
+                </span>
+              ) : null}
+            </>
+          }
           title={
             <span data-part="title" {...editable('title')}>
               <TitleWords text={title} highlight={highlight} />

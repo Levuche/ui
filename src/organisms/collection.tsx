@@ -19,7 +19,11 @@ import {
   ITEM_TITLE_WEIGHTS,
   type ItemTitleWeight,
 } from '../system/collection';
-import { textStyleCss, type TextStyle } from '../system/text-style';
+import {
+  cleanTextStyle,
+  textStyleCss,
+  type TextStyle,
+} from '../system/text-style';
 import { editable, editPath } from '../system/edit';
 import { filled } from '../system/filled';
 import {
@@ -117,7 +121,12 @@ function ItemCard({
         className="text-site-text font-semibold underline-offset-2 hover:underline"
         {...weight}
       >
-        <span data-part="title" {...editable(`${path}.title`)} style={titleCss}>
+        <span
+          data-part="title"
+          {...editable(`${path}.title`)}
+          className={TITLE_WRAP}
+          style={titleCss}
+        >
           {item.title}
         </span>
       </SiteLink>
@@ -125,7 +134,7 @@ function ItemCard({
       <Tag
         data-part="title"
         {...editable(`${path}.title`)}
-        className="font-semibold"
+        className={cn('font-semibold', TITLE_WRAP)}
         style={
           titleWeight ? { ...titleCss, fontWeight: titleWeight } : titleCss
         }
@@ -352,6 +361,31 @@ function EndRow({
  * scroll runs no script and never moves by itself: Tab reaches it, the arrow
  * keys scroll it, and each item snaps into place.
  */
+/**
+ * A card's title keeps its words whole and only breaks a word too long for
+ * the whole line (ui#361). With the block's `anywhere` a title beside a
+ * price or in a two-up grid on a phone could be squeezed until ordinary
+ * words split.
+ */
+const TITLE_WRAP = '[overflow-wrap:break-word]';
+
+/**
+ * A card's title at its own size, but never so big on a narrow card that
+ * ordinary words break in the middle (ui#361). Above 24 px it shrinks with
+ * the card, to a ninth of one item's share of the width (`--items-n` side
+ * by side), and never below 18 px. A wide card keeps the size it was given,
+ * and so does every title of 24 px or less, as on pages saved before.
+ */
+export function cardTitleCss(style: unknown): CSSProperties | undefined {
+  const css = textStyleCss(style);
+  const size = cleanTextStyle(style)?.size;
+  if (!css || size === undefined || size <= 24) return css;
+  return {
+    ...css,
+    fontSize: `min(${String(css.fontSize)}, max(1.125rem, calc(100cqi / var(--items-n, 1) / 9)))`,
+  };
+}
+
 export function Collection({
   title,
   highlight,
@@ -445,7 +479,7 @@ export function Collection({
     buttonLabel,
     sellLabels,
     renderBuy,
-    titleCss: textStyleCss(titleStyle),
+    titleCss: cardTitleCss(titleStyle),
     detailCss: textStyleCss(detailStyle),
     ...(pill ? { pill } : {}),
     ...(titleWeight ? { titleWeight } : {}),

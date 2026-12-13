@@ -29,10 +29,30 @@ change when it moves to that version.
   `when` hints say when each shows), and passes the page or section colour
   as `behind` to the contrast checks.
 
+- A section's own dark colours (ui#324, first step). On an Auto page, a
+  section's `darkColors`, the same keys as its `colors`, are what it uses
+  when the visitor's device is dark, and in an editor's preview of the dark
+  version, which `<CreatorTheme scheme="dark">` now marks with
+  `data-site-version="dark"` for an Auto theme. A key left out keeps its
+  light colour. Light and dark pages, and every section without dark
+  colours, draw exactly as before. The look settings have a new
+  `darkColors` group beside `colors`, and `schemeLook(look, scheme)` gives
+  each version for contrast checks. Card style, badge and highlight colours
+  come in a later step.
+
 - A tech stack can lay out its chips as a grid, one under another, a row to
   swipe or masonry (ui#284), each chip the same width. Left out, or `wrap`,
   the chips wrap as before and draw the same HTML. `chipLayoutSettings()`
   and `chipLayout()` are for any section of chips.
+
+- Sheets and pop-ups can slide away as they close (ui#320). The page's
+  `sheetMotion` (`in`, `in-out` or `none`, in PAGE_MOTION_SETTINGS) and one
+  sheet's `opens.motion` (which wins) choose how it moves: `in-out` slides
+  a sheet down, and fades a pop-up and its backdrop, as it closes, with no
+  script; `none` keeps it still. Left out, every sheet comes in and goes
+  at once as before, with the same id and HTML. Still for visitors who ask
+  for less motion. Swiping a sheet down to close it needs a script, which a
+  live page doesn't run yet, so it waits on the app.
 
 - A player in a sheet or pop-up plays in the page, with no script
   (ui#364). Put a YouTube, Vimeo, Loom, TikTok, Instagram, Spotify,
@@ -108,6 +128,16 @@ change when it moves to that version.
 
 ### Fixed
 
+- Form buttons say what they do (ui#298). The contact form's button now
+  reads "Send message" and a form section's "Send answers", in all six
+  languages, so a page with both no longer has two buttons that say only
+  "Send". The newsletter tile's "Sign up" reads with the section's title
+  for a screen reader ("Sign up: The Friday letter"); what's seen doesn't
+  change. The editor's help for the button words and the tile asks for
+  words like "Get the Friday letter", and says the form in the section
+  asks for the email in one step. A creator's own words still win. An app
+  must change: nothing; pages with no button words of their own show the
+  new ones once it moves to this version.
 - Form questions read whole and text boxes have an edge you can see
   (ui#297). The contact form's name, email and message now say "Required"
   beside them, as a form section's required questions do, with a space so
@@ -131,6 +161,17 @@ change when it moves to that version.
   (ui#360). In a pill they take the pill's own words colour; a pill with
   no colours of its own keeps them in the link colour. The words carry
   `data-price-save`.
+
+- A collection's card titles keep their words whole on a phone (ui#361).
+  A title over 24 px shrinks with a narrow card, to a ninth of one card's
+  share of the width and never below 18 px, and breaks only a word longer
+  than the whole line. Before, a two-up grid at 26 px split "coordination"
+  and "Nachtblume" in the middle. `cardTitleCss` draws the size.
+
+- A social card's handle and platform are joined with nothing stray
+  (ui#299). The dot between them is drawn by CSS (`data-meta-sep`), seen
+  as " · " and heard as a short pause, so copied text reads "@example
+  YouTube" with no lone comma. With no handle there's no separator.
 
 - A buy or order page whose title, seller or policy is one long word with no
   place to break (or an email) wraps inside a phone screen, as blocks do,

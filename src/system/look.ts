@@ -19,6 +19,7 @@ import { surfaceProps, type BlockSurface, type SurfaceFill } from './surface';
 import {
   SITE_HOVERS,
   SITE_TAPS,
+  sectionDarkStyle,
   siteThemeStyle,
   type SiteColors,
   type SiteHover,
@@ -151,6 +152,12 @@ export type BlockLook = {
   /** This block's own colours, over the page theme's. Same keys as a theme. */
   colors?: SiteColors;
   /**
+   * The colours this block uses on an Auto page when the visitor's device
+   * is dark (ui#324), same keys. A key left out keeps its colour from
+   * `colors`, or the page's dark version's. Ignored on light and dark pages.
+   */
+  darkColors?: SiteColors;
+  /**
    * This block's own font, as a CSS font-family list. Its headings take it
    * too, unless `headingFont` is set.
    */
@@ -250,6 +257,7 @@ const LOOK_KEYS = [
   'effect',
   'attention',
   'colors',
+  'darkColors',
   'font',
   'headingFont',
   'highlightColor',
@@ -342,6 +350,8 @@ export type LookProps = {
   'data-effect'?: BlockEffect;
   /** Set when the block catches the eye once (attention.ts). */
   'data-attention'?: 'shine' | 'wiggle';
+  /** The colours this block sets for an Auto page's dark version (ui#324). */
+  'data-dark-colors'?: string;
   /** Set when the block picks its own shadow, which wins over the card style. */
   'data-shadow'?: BlockShadow;
   /** Set when the block has its own surface (see surface.ts). */
@@ -425,6 +435,10 @@ export function lookProps(
   const { style: attentionStyle, ...attention } = attentionProps(
     look.attention ?? defaults.attention
   );
+  const { style: darkStyle, keys: darkKeys } = sectionDarkStyle(
+    look.colors ?? defaults.colors,
+    look.darkColors ?? defaults.darkColors
+  );
   // A shadow in the card's colour takes the place of the block's own.
   const ownShadow = surface['data-surface']
     ? (oneOf(BLOCK_SHADOWS, (look.surface ?? defaults.surface)?.shadow) ??
@@ -452,6 +466,7 @@ export function lookProps(
           defaults.font,
         highlightColor: look.highlightColor ?? defaults.highlightColor,
       }),
+      ...darkStyle,
       ...backgroundStyle,
       ...surfaceStyle,
       ...buttonStyle,
@@ -480,9 +495,29 @@ export function lookProps(
     ...space,
     ...(overlay ? { 'data-overlay': overlay } : {}),
     ...(showWhen ? { 'data-show-when': showWhen } : {}),
+    ...(darkKeys ? { 'data-dark-colors': darkKeys } : {}),
     ...customStyleAttributes(look.customCss ?? defaults.customCss, 'section'),
     ...buttons,
   };
+}
+
+/**
+ * One version of a section's look on an Auto page, for contrast checks and
+ * an editor's preview of each (ui#324), as schemeTheme gives the page's:
+ * for `dark`, its dark colours over its own; for `light`, its own. Run the
+ * checks with the matching schemeTheme. Without dark colours the look comes
+ * back as it is.
+ */
+export function schemeLook<T extends Pick<BlockLook, 'colors' | 'darkColors'>>(
+  look: T,
+  scheme: 'light' | 'dark'
+): T {
+  if (!('darkColors' in look)) return look;
+  const { darkColors, ...version } = look;
+  if (scheme === 'dark' && darkColors && Object.keys(darkColors).length) {
+    return { ...version, colors: { ...look.colors, ...darkColors } } as T;
+  }
+  return version as T;
 }
 
 const isLookRecord = (value: unknown): value is Record<string, unknown> =>
