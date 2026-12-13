@@ -82,6 +82,14 @@ change when it moves to that version.
 
 ### Fixed
 
+- A social card's name and handle are a line of text, not a heading
+  (ui#296). A live page made every social card an h2, so its outline was a
+  list of handles ("@example", "Nova") while real sections had none.
+  `SocialCard` no longer takes `headingAs`, and it has left the
+  registry's `appOnly`, so the app no longer passes `h2`. The look is the
+  same. An app must change: nothing; once it moves to this version its
+  live pages draw the name as a paragraph. To keep the outline whole, put a
+  Section heading above a list of FAQs, quotes, links or pictures.
 - A buy or order page whose title, seller or policy is one long word with no
   place to break (or an email) wraps inside a phone screen, as blocks do,
   instead of running off the side (ui#187).
