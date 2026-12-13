@@ -82,6 +82,14 @@ change when it moves to that version.
 
 ### Fixed
 
+- A map tile shows the place's address and opening hours as words over its
+  map (ui#300). Before, a tile showed only the place's name, so a visitor
+  had to open a map to learn where or when. Now a panel at the tile's foot
+  holds the name, the address (two lines at most) and every row of hours,
+  and the directions link reads them: "Get directions to The studio, 12 High
+  Street, Opening hours: Mon–Fri 10 am – 7 pm". A square tile grows taller
+  to fit them; a tile with neither looks as it did. An app must change:
+  nothing; LocalBusiness data for search engines is its own follow-up.
 - A social card's name and handle are a line of text, not a heading
   (ui#296). A live page made every social card an h2, so its outline was a
   list of handles ("@example", "Nova") while real sections had none.

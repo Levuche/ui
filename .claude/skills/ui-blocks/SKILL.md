@@ -118,7 +118,12 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
    `LINK_ONLY_HOSTS` in `e2e/privacy.spec.ts`; a setting that shows only
    once the page runs (a consent cover's `consentLabels`) goes in
    `BROWSER_ONLY` with the story that tests it.
-10. Accessibility note per entry, matching behaviour.
+10. Accessibility note per entry, matching behaviour. A tile drawn as
+    one link shows the facts a visitor came for as words (a map tile its
+    address and hours, ui#300), and its link reads them: no `aria-label`
+    that hides them, an `sr-only` lead such as "Get directions to" in its
+    place. A square tile with words takes `overflow-clip min-h-fit` so it
+    grows to fit them instead of cutting them (`e2e/map-tile.spec.ts`).
 11. Blocks never fetch: live data comes in as `LiveProps` from the app.
 12. A blank field takes no space (owner, 30 Nov 2026). Show an optional
     field's element only when `filled(value)` (`src/system/filled.ts`: not
