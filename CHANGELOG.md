@@ -8,6 +8,27 @@ change when it moves to that version.
 
 ### Added
 
+- A tech stack can lay out its chips as a grid, one under another, a row to
+  swipe or masonry (ui#284), each chip the same width. Left out, or `wrap`,
+  the chips wrap as before and draw the same HTML. `chipLayoutSettings()`
+  and `chipLayout()` are for any section of chips.
+
+- A player in a sheet or pop-up plays in the page, with no script
+  (ui#364). Put a YouTube, Vimeo, Loom, TikTok, Instagram, Spotify,
+  SoundCloud, Apple Music or Deezer section in a sheet (`overlay`) and open
+  it from any link: the player is an `<object>` in the page's HTML
+  (`data-player="in-page"`). A closed sheet isn't drawn, so nothing loads
+  from the other site until the visitor opens it. The visitor presses play
+  inside the player. Closing the sheet doesn't stop it: in Chrome a
+  playing song or video goes on until the visitor opens the sheet again
+  and pauses it.
+  Outside a sheet, in the editor's preview and while a player waits for
+  consent, nothing changes. `IN_PAGE_PLAYER_ORIGINS` lists where these
+  players load from and `playsInPage(src)` checks one; a player from
+  anywhere else keeps its link out. An app must change: let these origins
+  load on a live page, in its security rules' `object-src` and
+  `frame-src`, or the sheet shows the link out instead of the player.
+
 - A page or section picture at any strength, with a fade and a blur
   (ui#363). `ImageBackground.dim`, the cover of the page colour over the
   picture, now goes from 0 (the photo as it is) to 100; it could not go
@@ -65,6 +86,20 @@ change when it moves to that version.
   `invoiceHref` in place of drawing them itself.
 
 ### Fixed
+
+- A social card's name and handle are a line of text, not a heading
+  (ui#296). A live page made every social card an h2, so its outline was a
+  list of handles ("@example", "Nova") while real sections had none.
+  `SocialCard` no longer takes `headingAs`, and it has left the
+  registry's `appOnly`, so the app no longer passes `h2`. The look is the
+  same. An app must change: nothing; once it moves to this version its
+  live pages draw the name as a paragraph. To keep the outline whole, put a
+  Section heading above a list of FAQs, quotes, links or pictures.
+
+- A price's "Save …" words show on a pill filled with the link colour
+  (ui#360). In a pill they take the pill's own words colour; a pill with
+  no colours of its own keeps them in the link colour. The words carry
+  `data-price-save`.
 
 - A collection's card titles keep their words whole on a phone (ui#361).
   A title over 24 px shrinks with a narrow card, to a ninth of one card's

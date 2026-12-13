@@ -117,7 +117,7 @@ test('a wide card keeps the title size it was given', async ({ page }) => {
   // Two cards to a row on a computer: each one is over 500 px wide.
   const block = await drawAt(page, 1100, 2);
   const size = await block
-    .locator('[data-part="title"]')
+    .locator('[data-item-card] [data-part="title"]')
     .first()
     .evaluate((el) => getComputedStyle(el).fontSize);
   expect(size).toBe('26px');

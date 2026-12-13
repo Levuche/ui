@@ -8,6 +8,7 @@ import {
   PLAN_LAYOUT,
   PICTURE_LAYOUT,
   REEL_LAYOUT,
+  chipLayoutSettings,
   itemLayoutSettings,
 } from './item-layout';
 import { BLOCK_TONES } from './look';
@@ -5862,6 +5863,7 @@ export const BLOCKS = [
         type: 'text',
         maxLength: TEXT_LIMITS.title,
       },
+      ...chipLayoutSettings(),
     ],
     appOnly: ['headingAs'],
     privacy: LOADS_NOTHING,
@@ -6658,13 +6660,15 @@ export const BLOCKS = [
         from: 'SOCIAL_CARD_LABELS',
       },
     ],
-    appOnly: ['posts', 'icon', 'locale', 'headingAs'],
+    // No headingAs: the name is a line of text, never one of the page's
+    // headings, so the app doesn't make it an h2 (ui#296).
+    appOnly: ['posts', 'icon', 'locale'],
     privacy: SERVER_FETCHED,
     accessibility: {
       keyboard:
         'Tab reaches the follow button, then each post; Enter opens it.',
       screenReader:
-        'The name as a heading with the tick in words, the handle and platform, the follower count, the button, and a labelled list of posts, each named by its alt text or number with its views in words.',
+        'The name as a line of text, not a heading (the tick beside it is skipped), the handle and platform, the follower count, the button, and a labelled list of posts, each named by its alt text or number with its views in words.',
     },
   },
   {

@@ -565,6 +565,14 @@ focus stays inside, Escape, its close button and a press outside close it,
 and focus goes back to the link. A desktop browser's back button needs
 script, so it doesn't close it.
 
+A player section (YouTube, Vimeo, Loom, TikTok, Instagram, Spotify,
+SoundCloud, Apple Music, Deezer) in a sheet or pop-up plays right there,
+with no script: nothing loads from the other site until the sheet opens.
+Closing the sheet doesn't stop it: in Chrome a playing song or video goes
+on until the visitor opens the sheet again and pauses it. The live page must let
+`IN_PAGE_PLAYER_ORIGINS` load in its `object-src` and `frame-src`; where it
+doesn't, the sheet shows a link to the thing on the other site.
+
 #### Page states
 
 Sections can show or hide once a visitor has done something: a thank-you
@@ -1582,6 +1590,13 @@ Old pages: `testimonials`, `image-grid`, `reel-grid`, `pack-grid` and
 `top-picks` had a `columns` setting. It is gone; `withItemLayout(type,
 props)` turns a saved `columns` into the same grid, so an app runs it on a
 saved section before it reads the settings. Story **System/Item layouts**.
+
+A section of chips (the tech stack) takes `chipLayoutSettings()`: the same
+settings with `wrap` first and the default, the chips side by side and
+wrapping, each as wide as its words, as before. Any of the four layouts
+gives every chip the same width (`chipLayout(props)`, which is `null` for
+`wrap`), starting two, three and four to a row, each at least 8rem wide.
+The link list's shapes are still to come (ui#284).
 
 ### Pictures in the right size
 

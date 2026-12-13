@@ -47,6 +47,7 @@ test('every section that takes them has all seven, under the same names and opti
       'pack-grid',
       'pricing-table',
       'reel-grid',
+      'tech-stack',
       'testimonials',
       'top-picks',
     ].sort()
@@ -62,9 +63,14 @@ test('every section that takes them has all seven, under the same names and opti
       own.map((f) => f.name),
       block.id
     ).toEqual([...ITEM_LAYOUT_NAMES]);
-    // Only the defaults may differ.
+    // Only the defaults may differ, and a section of chips adds `wrap`
+    // (ui#284, e2e/chip-layouts.spec.ts) to the layouts.
     const strip = (fields: typeof own) =>
-      fields.map((field) => ({ ...field, default: undefined }));
+      fields.map((field) =>
+        field.name === 'itemLayout'
+          ? { name: field.name, label: field.label, type: field.type }
+          : { ...field, default: undefined }
+      );
     expect(strip(own), block.id).toEqual(strip(first));
     expect(
       block.settings.some((f) => f.name === 'columns'),
@@ -232,6 +238,7 @@ test('every section that takes them draws its items with ItemList in each layout
         { name: 'Two', price: '$9', perks: ['B'] },
       ],
     },
+    'tech-stack': { items: [{ name: 'One' }, { name: 'Two' }] },
     'top-picks': {
       picks: [
         { name: 'One', href: 'https://example.com/1' },

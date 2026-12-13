@@ -95,6 +95,7 @@ export function Price({
         <span
           {...editable(edit.save)}
           {...(edit.save ? { [EDIT_START_ATTR]: saveLabel } : {})}
+          data-price-save=""
           className="text-site-link text-sm font-semibold"
         >
           {saving}
