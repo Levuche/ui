@@ -383,6 +383,35 @@ function colorVars(
 }
 
 /**
+ * A section's dark colours (BlockLook.darkColors, ui#324), for tokens.css to
+ * use on an Auto page when the visitor's device is dark. Each colour the
+ * section sets, light or dark, gets a `--block-dark-bg` and so on: its dark
+ * value, or its light value when it has no dark one, so an empty dark
+ * version keeps the section as it is today. `keys` names them ("bg
+ * text-2") for the data-dark-colors attribute, so a colour the section
+ * doesn't set keeps following the page and the section's tone. Empty when
+ * there's no valid dark colour, so nothing changes.
+ */
+export function sectionDarkStyle(
+  colors: SiteColors | undefined,
+  darkColors: SiteColors | undefined
+): { style: Record<string, string>; keys: string } {
+  const dark: Record<string, string> = {};
+  colorVars(dark, darkColors, '');
+  if (!Object.keys(dark).length) return { style: {}, keys: '' };
+  const both: Record<string, string> = {};
+  colorVars(both, colors, '');
+  Object.assign(both, dark);
+  const names = Object.keys(both).map((name) => name.slice('--site-'.length));
+  return {
+    style: Object.fromEntries(
+      names.map((name) => [`--block-dark-${name}`, both[`--site-${name}`]])
+    ),
+    keys: names.join(' '),
+  };
+}
+
+/**
  * The CSS variables for a theme, for a style attribute. For scheme `auto`,
  * each version's colours go in --site-light-* and --site-dark-*, and
  * tokens.css picks one by the visitor's device.
@@ -523,6 +552,11 @@ export function CreatorTheme({
   return (
     <div
       data-site={SITE_SCHEMES.includes(wanted) ? wanted : 'light'}
+      // The dark version of an auto theme, shown alone: sections draw their
+      // own dark colours in it, as on a dark device (ui#324).
+      {...(theme?.scheme === 'auto' && wanted === 'dark'
+        ? { 'data-site-version': 'dark' }
+        : {})}
       className={cn('bg-site-bg text-site-text', className)}
       style={{ ...siteThemeStyle(drawn), ...style }}
       lang={language}

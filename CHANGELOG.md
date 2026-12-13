@@ -8,6 +8,17 @@ change when it moves to that version.
 
 ### Added
 
+- A section's own dark colours (ui#324, first step). On an Auto page, a
+  section's `darkColors`, the same keys as its `colors`, are what it uses
+  when the visitor's device is dark, and in an editor's preview of the dark
+  version, which `<CreatorTheme scheme="dark">` now marks with
+  `data-site-version="dark"` for an Auto theme. A key left out keeps its
+  light colour. Light and dark pages, and every section without dark
+  colours, draw exactly as before. The look settings have a new
+  `darkColors` group beside `colors`, and `schemeLook(look, scheme)` gives
+  each version for contrast checks. Card style, badge and highlight colours
+  come in a later step.
+
 - A tech stack can lay out its chips as a grid, one under another, a row to
   swipe or masonry (ui#284), each chip the same width. Left out, or `wrap`,
   the chips wrap as before and draw the same HTML. `chipLayoutSettings()`

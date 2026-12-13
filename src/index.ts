@@ -174,6 +174,7 @@ export {
   BLOCK_SHADOWS,
   BLOCK_TONES,
   lookProps,
+  schemeLook,
   splitLook,
   withSectionDefaults,
   type BlockAlign,
