@@ -156,6 +156,11 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
     `<SpamTrap />` (ui#294): an `inert`, `aria-hidden` wrapper, off screen
     and never `hidden` (bots skip hidden fields), so no screen reader or
     keyboard meets it; never draw a bare trap input (`e2e/spam-trap.spec.ts`).
+    A button says what it does, never a bare "Send" or "Sign up" (ui#298):
+    a default names what goes ("Send message", "Send answers"), and a
+    button that opens a pop-up reads with the section's title in an
+    `sr-only` span after its words ("Sign up: The Friday letter"), so the
+    seen words still start its name (`e2e/button-words.spec.ts`).
 16. Mark every creator-set visible part with `editable(path, kind)`.
 17. Survive bad settings: empty lists, unreadable dates, unknown time
     zones, NaN, broken emoji.

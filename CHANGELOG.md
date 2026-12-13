@@ -82,6 +82,16 @@ change when it moves to that version.
 
 ### Fixed
 
+- Form buttons say what they do (ui#298). The contact form's button now
+  reads "Send message" and a form section's "Send answers", in all six
+  languages, so a page with both no longer has two buttons that say only
+  "Send". The newsletter tile's "Sign up" reads with the section's title
+  for a screen reader ("Sign up: The Friday letter"); what's seen doesn't
+  change. The editor's help for the button words and the tile asks for
+  words like "Get the Friday letter", and says the form in the section
+  asks for the email in one step. A creator's own words still win. An app
+  must change: nothing; pages with no button words of their own show the
+  new ones once it moves to this version.
 - A social card's name and handle are a line of text, not a heading
   (ui#296). A live page made every social card an h2, so its outline was a
   list of handles ("@example", "Nova") while real sections had none.

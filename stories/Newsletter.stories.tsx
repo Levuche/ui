@@ -47,7 +47,10 @@ export const Tile: Story = {
   play: async ({ canvas, canvasElement, userEvent, args }) => {
     // No email box on the tile itself, only the button.
     await expect(canvas.queryByRole('textbox')).toBeNull();
-    const open = canvas.getByRole('button', { name: 'Sign up' });
+    // The title goes with "Sign up" for a screen reader (ui#298).
+    const open = canvas.getByRole('button', {
+      name: 'Sign up: One origin story every Friday',
+    });
     await expect(open).toHaveAttribute('aria-haspopup', 'dialog');
     await expectTapSize(open, 'sign-up button');
     await userEvent.click(open);
