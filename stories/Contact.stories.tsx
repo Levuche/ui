@@ -37,8 +37,8 @@ export const Form: Story = {
       'asha@example.com'
     );
     await userEvent.type(canvas.getByLabelText(/^Message/), 'Hello!');
-    const send = canvas.getByRole('button', { name: 'Send' });
-    await expectTapSize(send, 'Send');
+    const send = canvas.getByRole('button', { name: 'Send message' });
+    await expectTapSize(send, 'Send message');
     await userEvent.click(send);
     await expect(args.onSubmit).toHaveBeenCalled();
   },

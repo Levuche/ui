@@ -182,7 +182,7 @@ test('5: a colour for words set apart has to read', () => {
 test('6: a form takes its own button words and a line under the button', () => {
   const fields = [{ label: 'Your name' }];
   const plain = html(FormSection, { fields });
-  expect(plain).toContain('Send');
+  expect(plain).toContain('>Send answers<');
   const own = html(FormSection, {
     fields,
     buttonLabel: 'Pick a time',
@@ -190,7 +190,7 @@ test('6: a form takes its own button words and a line under the button', () => {
     buttonNote: 'Your answers go into the booking.',
   });
   expect(own).toContain('Pick a time');
-  expect(own).not.toContain('>Send<');
+  expect(own).not.toContain('>Send answers<');
   expect(own).toContain('data-button-arrow');
   expect(own).toContain('Your answers go into the booking.');
 });
