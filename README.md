@@ -565,6 +565,12 @@ focus stays inside, Escape, its close button and a press outside close it,
 and focus goes back to the link. A desktop browser's back button needs
 script, so it doesn't close it.
 
+A sheet slides up, and a pop-up fades in, as it opens. The page's
+`sheetMotion` (or one sheet's `opens.motion`, which wins) can also slide
+it down as it closes (`in-out`), or keep it still (`none`); left out, it
+goes at once as before (`in`). Both are still for visitors who ask for
+less motion, and a browser that can't animate a close simply closes it.
+
 A player section (YouTube, Vimeo, Loom, TikTok, Instagram, Spotify,
 SoundCloud, Apple Music, Deezer) in a sheet or pop-up plays right there,
 with no script: nothing loads from the other site until the sheet opens.
