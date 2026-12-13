@@ -149,7 +149,10 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
     already saved keep their look (B3, 5 Dec 2026: an agent read the old
     help as "Save" being added and sent `$132`).
 15. Forms: `status` idle/sending/sent/error, disabled button with spinner
-    while sending, result announced.
+    while sending, result announced. The box only bots fill is
+    `<SpamTrap />` (ui#294): an `inert`, `aria-hidden` wrapper, off screen
+    and never `hidden` (bots skip hidden fields), so no screen reader or
+    keyboard meets it; never draw a bare trap input (`e2e/spam-trap.spec.ts`).
 16. Mark every creator-set visible part with `editable(path, kind)`.
 17. Survive bad settings: empty lists, unreadable dates, unknown time
     zones, NaN, broken emoji.
@@ -919,6 +922,32 @@ kind)` (`text`, `longText` typed in place; `link`, `picture`, `setting`
   pill (`text-xs`, `bg-site-surface-2`, `rounded-full`) in a `flex-wrap`
   heading, never words at the heading's size: at that size a longer badge
   squeezed the name onto several lines (gallery, 2 Dec 2026).
+
+## Test every scenario in ui
+
+`levuche-new-section` "Test every scenario" is the list (owner, 13 Dec
+2026); this is where each row is checked here. Copy the table into the pull
+request and the issue with the test or story that covers each row.
+
+| Scenario                     | Here                                                                                                                                                   |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Data: empty, one, many       | `e2e/empty-fields.spec.ts` covers every optional field; add a story with `[]` and the longest list the setting allows                                  |
+| Words: short, long, unbroken | a story on `SCREENS.small` with the longest real words, a 40-letter word and an email; `wholeText` to find split words                                 |
+| Sizes                        | look `size` sm, md, lg (`data-block-size`), `System/Sizing`; one story or spec that draws all three                                                    |
+| Screens                      | `SCREENS` (320, 390, 820, 1180 sideways, 1440) with `onScreen`; on the grid as a full row and its smallest tile (`Pages/Grid page`, `GridBento`)       |
+| Buttons and links            | `expectTapSize` in the play function; `e2e/blocks.spec.ts` checks tap size and axe; every press `SiteLink`, `BuyLink` or a form button                 |
+| Loading and states           | a story per state: skeleton, sending, sent, error, closed, past and upcoming, no live data; live regions in the DOM from the start                     |
+| Motion                       | `page.emulateMedia({ reducedMotion: 'reduce' })` (see `blocks.spec`, `entrance.spec`); endless movers need `MotionToggle` (rule 7)                     |
+| Themes                       | `THEMES` (light, dark, a creator's own), `SITE_LOOKS` in `e2e/looks.spec.ts`, `e2e/contrast.spec.ts`, `e2e/scheme.spec.ts` for auto, `SectionDefaults` |
+| Languages and direction      | `LANGUAGES` in the story toolbar, `e2e/words.spec.ts` for the labels group, the `Direction` story for right to left                                    |
+| No script                    | `e2e/no-script.spec.ts` draws every block as a string, as a live page does; a block that can't work says `needsScript` in the registry                 |
+| Accessibility                | `e2e/a11y.ts` (axe), names read whole, nothing hidden read out, headings in order (rule 6)                                                             |
+| Editing                      | `e2e/edit.spec.ts` (every part marked), `e2e/json-schema.spec.ts`, `e2e/component-link.spec.ts`                                                        |
+| Bad input                    | `e2e/every-setting.spec.ts` and samples in `e2e/setting-samples.ts` (rule 17)                                                                          |
+| Old pages                    | a spec that draws the old settings and expects the old HTML                                                                                            |
+
+Where the browser can't start (see Checking), run the string specs here and
+say in the pull request which rows wait on CI's browser and story runs.
 
 ## Checking
 
