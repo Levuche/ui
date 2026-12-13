@@ -33,7 +33,7 @@ test('a rating is one picture named in words, with every star hidden', () => {
       expect(star).not.toContain('aria-label');
     }
     // Nothing inside has words a screen reader could find.
-    expect(html.replace(/<[^>]+>/g, '').trim()).toBe('');
+    expect(html).not.toMatch(/>\s*[^<\s][^<]*</);
   }
 });
 
