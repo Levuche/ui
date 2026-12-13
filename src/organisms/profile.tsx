@@ -22,7 +22,6 @@ import {
   type NameColor,
   type NameWeight,
 } from '../system/name-style';
-import { usePageWords } from '../system/page-words';
 import { filled } from '../system/filled';
 import { cleanStatus } from '../system/status';
 
@@ -73,9 +72,16 @@ export function CreatorHeader({
   initialsFont?: 'body' | 'display';
   /** Beside the name, after the verified tick. */
   badge?: ReactNode;
-  /** A tick in the button colour beside the name. */
+  /**
+   * A tick in the button colour beside the name. The creator switches it on
+   * and Levuche doesn't check anything, so it's a plain mark: no "Verified"
+   * word is shown, and screen readers skip it unless `verifiedLabel` is set.
+   */
   verified?: boolean;
-  /** What a screen reader says for the tick. */
+  /**
+   * What a screen reader says for the tick, as the creator typed it. Left
+   * out or blank, the tick is decorative and screen readers skip it.
+   */
   verifiedLabel?: string;
   /**
    * The tick's own colour, as "#1d9bf0" for a blue tick. Left out, the
@@ -124,15 +130,15 @@ export function CreatorHeader({
   headerStyle?: HeaderStyle;
   children?: ReactNode;
 }) {
-  const own = usePageWords('props');
   const nameStyle = nameLook({
     color: nameColor,
     tint: nameTint,
     case: nameCase,
     weight: nameWeight,
   });
-  const verifiedLabel =
-    verifiedLabelProp === undefined ? own.verified : verifiedLabelProp;
+  // Only the creator's own words name the tick: Levuche checks nothing, so
+  // it never says "Verified" for them (issue #295).
+  const verifiedLabel = verifiedLabelProp?.trim() || undefined;
   const look = cleanHeaderStyle(headerStyle);
   const ownName = nameSizeStyle(look);
   const ownTick = tickStyle(look);
@@ -140,8 +146,10 @@ export function CreatorHeader({
   const tickOnPhoto = verified && look?.tickPlace === 'photo';
   const tick = verified ? (
     <span
-      role="img"
-      aria-label={verifiedLabel}
+      {...(verifiedLabel
+        ? { role: 'img', 'aria-label': verifiedLabel }
+        : { 'aria-hidden': true })}
+      data-tick=""
       className="bg-site-button text-site-on-button inline-flex size-5 flex-none items-center justify-center rounded-full"
       {...(ownTick ? { 'data-tick-own': '' } : {})}
       {...(tickOnPhoto ? { 'data-tick-on-photo': '' } : {})}

@@ -19,7 +19,7 @@ import { isSafeColor } from './theme';
  * colour and capitals stay their own settings.
  */
 
-/** Where the verified tick sits: after the name (today), or on the photo. */
+/** Where the tick sits: after the name (today), or on the photo. */
 export const TICK_PLACES = ['name', 'photo'] as const;
 export type TickPlace = (typeof TICK_PLACES)[number];
 
@@ -98,7 +98,7 @@ export const HEADER_STYLE_FIELDS = [
   },
   {
     name: 'tickPlace',
-    label: 'Verified tick',
+    label: 'Where the tick sits',
     type: 'choice',
     options: TICK_PLACES,
     optionLabels: { name: 'After the name', photo: 'On the photo' },
