@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent } from 'storybook/test';
 import { Collection, type CollectionItem } from '../src';
 import { expectTapSize } from './expect-tap-size';
+import { onScreen } from './screens';
 
 /*
  * The collection section (C8 of the Gui Paulino clone test): many items as
@@ -115,6 +116,38 @@ export const SaleOnALinkColouredPill: Story = {
     await expect(getComputedStyle(save!).color).not.toBe(
       getComputedStyle(pill).backgroundColor
     );
+  },
+};
+
+/**
+ * Big titles in a two-up grid on a phone keep their words whole: the title
+ * shrinks with the card, never below 18 px, and breaks only a word longer
+ * than the whole line (ui#361).
+ */
+export const BigTitlesOnAPhone: Story = {
+  args: {
+    itemLayout: 'grid',
+    perPhone: 2,
+    titleStyle: { size: 26 },
+    items: [
+      'Nachtblume',
+      'Three-video bundle',
+      'Pocket to-do',
+      'coordination',
+    ].map((title, n) => ({
+      title,
+      price: { value: '$19', was: '$29' },
+      href: `#big-${n}`,
+    })),
+    end: undefined,
+  },
+  globals: onScreen('phone'),
+  play: async ({ canvasElement }) => {
+    const title = canvasElement.querySelector<HTMLElement>(
+      '[data-item-card] [data-part="title"]'
+    );
+    await expect(title).not.toBeNull();
+    await expect(getComputedStyle(title!).overflowWrap).toBe('break-word');
   },
 };
 
