@@ -8,6 +8,13 @@ change when it moves to that version.
 
 ### Added
 
+- A badge's own colour in dark mode (ui#324). `tag.darkColor`, kept only
+  with a `color`, is the badge's colour on an Auto page when the device is
+  dark and in the editor's dark preview. A filled badge's words are worked
+  out to reach 4.5:1 on it; a tint or a line keeps the page's words. The
+  page-wide badge look (`sectionDefaults.badge`) takes it too, and the
+  editor and agents get it as a colour just after the badge's colour.
+  Without it, a badge draws as before.
 - Shadows, see-through and frosted fills, and shaped edges on link rows
   and buttons (ui#365, ui#366). `rowStyle` (link list and link card rows)
   and `buttonStyle` (every section's buttons) take `shadowColor`,

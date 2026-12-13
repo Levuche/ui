@@ -1026,6 +1026,22 @@
   color: var(--site-text);
   box-shadow: inset 0 0 0 1.5px var(--badge-color, var(--site-button));
 }
+/*
+ * A badge's own colour in dark mode (ui#324, badgeProps): on a page that
+ * follows the visitor's device when it's dark, and in the editor's dark
+ * preview. Over its inline light colours, so these need !important. A
+ * tint or a line has no ink of its own, so --badge-ink falls back as before.
+ */
+@media (prefers-color-scheme: dark) {
+  [data-site='auto'] [data-badge-dark] {
+    --badge-color: var(--badge-dark-color) !important;
+    --badge-ink: var(--badge-dark-ink) !important;
+  }
+}
+[data-site-version='dark'] [data-badge-dark] {
+  --badge-color: var(--badge-dark-color) !important;
+  --badge-ink: var(--badge-dark-ink) !important;
+}
 [data-badge][data-place-overlap='edge'] {
   filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.18));
 }

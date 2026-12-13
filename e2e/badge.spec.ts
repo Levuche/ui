@@ -296,6 +296,8 @@ test('agents and the editor are told the same, in plain words', () => {
   expect(Object.keys(tag.properties)).toEqual([
     'text',
     'color',
+    // Its colour in dark mode (ui#324, e2e/badge-dark-colors.spec.ts).
+    'darkColor',
     'style',
     'place',
     'corner',
