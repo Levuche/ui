@@ -22,6 +22,7 @@ import {
 } from '../system/message';
 import type { FormStatus } from '../system/state';
 import { Field } from '../molecules/field';
+import { SpamTrap } from '../molecules/spam-trap';
 import { FormNotice } from '../molecules/form-notice';
 import { ItemHead, type HeadingTag } from '../molecules/item-head';
 import { WORDS_EN } from '../system/words/en';
@@ -131,15 +132,8 @@ export function ContactForm({
             required
             readOnly={busy}
           />
-          {/* Only bots see and fill this. */}
-          <input
-            type="text"
-            name="website"
-            tabIndex={-1}
-            autoComplete="off"
-            aria-hidden
-            className="absolute -start-[9999px] size-px opacity-0"
-          />
+          {/* Only bots fill this (ui#294). */}
+          <SpamTrap />
           {children}
           <SiteButton
             type="submit"
