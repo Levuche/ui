@@ -31,6 +31,8 @@ import type { ImageSrc } from '../system/image';
 import { usePageWords } from '../system/page-words';
 import { socialPlatformFromHref } from '../system/social';
 import { filled } from '../system/filled';
+import { SiteIcon } from '../atoms/site-icon';
+import { isSiteIconName, type SiteIconName } from '../system/site-icons';
 
 /** One link in a list. */
 export type LinkItem = LinkBehavior & {
@@ -55,6 +57,12 @@ export type LinkItem = LinkBehavior & {
    * picture. The creator's own, so it's drawn over the app's `icon`.
    */
   emoji?: string;
+  /**
+   * An icon from the built-in set (SITE_ICON_NAMES, ui#325), as "music", in
+   * the same small tile, drawn in the tile's colours. An emoji wins over it;
+   * it wins over the app's `icon`. A name not in the set draws nothing.
+   */
+  iconName?: SiteIconName;
   /** The colour of that tile, over the list's `iconColor` (see iconTileStyle). */
   iconColor?: string;
   /**
@@ -160,6 +168,7 @@ export function LinkList({
               detail,
               trailing: ownTrailing,
               emoji,
+              iconName,
               iconColor: ownIconColor,
               tag,
               ...link
@@ -203,7 +212,19 @@ export function LinkList({
                           </span>
                         ),
                       }
-                    : {})}
+                    : isSiteIconName(iconName)
+                      ? {
+                          icon: (
+                            <span
+                              className="inline-flex leading-none"
+                              data-part="icon"
+                              {...editable(editPath('links', i, 'iconName'))}
+                            >
+                              <SiteIcon name={iconName} />
+                            </span>
+                          ),
+                        }
+                      : {})}
                   {...(tileColor ? { markColor: tileColor } : {})}
                   detail={
                     detail ? (

@@ -392,6 +392,19 @@ export {
   type RowStyle,
 } from './system/row-style';
 export {
+  atStrength,
+  cleanFillEffects,
+  DEFAULT_EDGE_DEPTH,
+  EDGE_SHAPES,
+  FILL_EFFECT_LIMITS,
+  fillAsSeen,
+  fillEffectFields,
+  fillEffectVars,
+  SEE_THROUGH_INK_FROM,
+  type EdgeShape,
+  type FillEffects,
+} from './system/fill-effects';
+export {
   cleanHeaderStyle,
   HEADER_STYLE_FIELDS,
   HEADER_STYLE_LIMITS,
@@ -1444,10 +1457,15 @@ export {
   columnSizes,
   cssImageUrl,
   safeImageSource,
+  focusStyle,
   imageAttrs,
+  isSavedPicture,
+  pictureFocus,
   toImageSource,
   type ImageSource,
   type ImageSrc,
+  type PictureFocus,
+  type SavedPicture,
 } from './system/image';
 export {
   SOCIAL_CARD_LABELS,
@@ -1574,3 +1592,12 @@ export {
   type ButtonArrowIcon,
   type ButtonStyle,
 } from './system/button-style';
+
+// The icon set a creator picks from for a link row (ui#325).
+export { SiteIcon } from './atoms/site-icon';
+export {
+  SITE_ICON_LABELS,
+  SITE_ICON_NAMES,
+  isSiteIconName,
+  type SiteIconName,
+} from './system/site-icons';

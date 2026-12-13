@@ -99,6 +99,33 @@ export const AvatarSizes: StoryObj<typeof Avatar> = {
   ),
 };
 
+/** A wide photo: the left third is the face, the rest is the background. */
+const WIDE_PHOTO =
+  'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 1"%3E%3Crect width="3" height="1" fill="%23d6d3d1"/%3E%3Crect width="1" height="1" fill="%23c2410c"/%3E%3C/svg%3E';
+
+/**
+ * The same wide photo cropped to a circle (ui#326): in the middle, as
+ * before, and with its focal point on the face at the left, which keeps the
+ * face in view at every size.
+ */
+export const PictureFocalPoint: StoryObj<typeof Avatar> = {
+  render: () => (
+    <div className="flex items-end gap-3">
+      <Avatar name="Middle" src={WIDE_PHOTO} size={76} />
+      <Avatar
+        name="On the face"
+        src={{ src: WIDE_PHOTO, focus: { x: 0, y: 50 } }}
+        size={76}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const [middle, face] = canvasElement.querySelectorAll('img');
+    await expect(middle.style.objectPosition).toBe('');
+    await expect(face.style.objectPosition).toBe('0% 50%');
+  },
+};
+
 /** A bigger name with a tick, a ringed photo and a highlight. */
 export const Polished: Story = {
   args: {

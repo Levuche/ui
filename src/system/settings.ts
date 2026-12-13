@@ -113,7 +113,7 @@ import {
   phoneProblem,
 } from './message';
 import { cleanUsername, isSocialPlatform } from './social';
-import { safeImageSource } from './image';
+import { isSavedPicture, safeImageSource } from './image';
 import type { CreatorSellKind } from './sell';
 import { PAGE_LANGUAGES, type PageLanguage } from './language';
 import {
@@ -653,11 +653,11 @@ export function fitsSetting(
     // Left empty means none; anything else has to be an address a page uses.
     case 'link':
       return typeof value === 'string' && (value === '' || isSafeHref(value));
+    // An address, or an address with a focal point (ui#326, SavedPicture).
     case 'picture':
-      return (
-        typeof value === 'string' &&
-        (value === '' || safeImageSource(value) !== null)
-      );
+      return typeof value === 'string'
+        ? value === '' || safeImageSource(value) !== null
+        : isSavedPicture(value);
     case 'toggle':
       return typeof value === 'boolean';
     case 'number':

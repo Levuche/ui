@@ -5,6 +5,15 @@ import {
   surfacePaint,
   SURFACE_INK_COLORS,
 } from './contrast';
+import {
+  atStrength,
+  cleanFillEffects,
+  fillAsSeen,
+  fillEffectFields,
+  fillEffectVars,
+  SEE_THROUGH_INK_FROM,
+  type FillEffects,
+} from './fill-effects';
 import { isSafeColor } from './theme';
 
 /*
@@ -38,7 +47,7 @@ export const ROW_STYLE_LIMITS = {
   arrowLineWidth: { min: 0, max: 3 },
 } as const;
 
-export type RowStyle = {
+export type RowStyle = FillEffects & {
   /** The row's fill, exactly. */
   fill?: string;
   /** A line around the row, in this colour. */
@@ -79,6 +88,9 @@ const SIZES = [
   'arrowLineWidth',
 ] as const;
 
+const [FILL_OPACITY_FIELD, FROST_FIELD, ...LOOK_FIELDS] =
+  fillEffectFields('row');
+
 /** The fields of a row style, in the order an editor shows them. */
 export const ROW_STYLE_FIELDS = [
   {
@@ -87,6 +99,10 @@ export const ROW_STYLE_FIELDS = [
     type: 'colour',
     help: 'The rows’ colour, exactly as picked. Check the words still read on it.',
   },
+  // A see-through or frosted fill, a shadow and an edge shape (ui#365,
+  // ui#366, fill-effects.ts).
+  FILL_OPACITY_FIELD,
+  FROST_FIELD,
   {
     name: 'line',
     label: 'Row line colour',
@@ -184,6 +200,7 @@ export const ROW_STYLE_FIELDS = [
     step: 0.5,
     unit: 'px',
   },
+  ...LOOK_FIELDS,
 ] as const;
 
 function within(value: unknown, { min, max }: { min: number; max: number }) {
@@ -207,6 +224,7 @@ export function cleanRowStyle(style: unknown): RowStyle | null {
     const value = within(raw[key], ROW_STYLE_LIMITS[key]);
     if (value !== undefined) clean[key] = value;
   }
+  Object.assign(clean, cleanFillEffects(raw, { hasFill: !!clean.fill }));
   return Object.keys(clean).length ? clean : null;
 }
 
@@ -233,15 +251,21 @@ export function rowStyleProps(
   const vars: Record<string, string> = {};
   const words: string[] = [];
   if (clean.fill) {
-    vars['--row-fill'] = clean.fill;
-    // The fill is used exactly, so the words take whichever of the light
-    // and dark ink reads better on it, as on a card with its own colour,
-    // whatever the page's scheme.
-    const light = contrastRatio(SURFACE_INK_COLORS.light, clean.fill) ?? 0;
-    const dark = contrastRatio(SURFACE_INK_COLORS.dark, clean.fill) ?? 0;
-    vars['--row-ink'] =
-      light >= dark ? SURFACE_INK_COLORS.light : SURFACE_INK_COLORS.dark;
-    words.push('fill');
+    vars['--row-fill'] = atStrength(clean.fill, clean.fillOpacity);
+    if ((clean.fillOpacity ?? 100) >= SEE_THROUGH_INK_FROM) {
+      // The fill is used exactly, so the words take whichever of the light
+      // and dark ink reads better on it, as on a card with its own colour,
+      // whatever the page's scheme.
+      const light = contrastRatio(SURFACE_INK_COLORS.light, clean.fill) ?? 0;
+      const dark = contrastRatio(SURFACE_INK_COLORS.dark, clean.fill) ?? 0;
+      vars['--row-ink'] =
+        light >= dark ? SURFACE_INK_COLORS.light : SURFACE_INK_COLORS.dark;
+      words.push('fill');
+    } else {
+      // Mostly see-through (ui#365): the words keep the page's own
+      // colours, made to read on what shows through.
+      words.push('see-through');
+    }
   }
   if (clean.line || clean.lineWidth) {
     if (clean.line) vars['--row-line'] = clean.line;
@@ -290,6 +314,9 @@ export function rowStyleProps(
     vars['--row-arrow-line-width'] = `${clean.arrowLineWidth ?? 1}px`;
     words.push('arrow-line');
   }
+  const effects = fillEffectVars(clean, '--row');
+  Object.assign(vars, effects.vars);
+  words.push(...effects.words);
   return {
     style: vars as CSSProperties,
     'data-row-style': words.join(' '),
@@ -304,7 +331,7 @@ export function rowStyleProps(
  */
 export function rowStyleIssue(
   style: unknown,
-  { tile }: { tile?: string } = {}
+  { tile, behind }: { tile?: string; behind?: string } = {}
 ): string | null {
   const clean = cleanRowStyle(style);
   if (!clean) return null;
@@ -314,12 +341,17 @@ export function rowStyleIssue(
       return `The icon is ${ratio.toFixed(1)}:1 on its tile; it needs 3:1, so it’s drawn a shade deeper or lighter.`;
   }
   if (clean.fill) {
+    // A see-through fill is read over what's behind it (`behind`, the
+    // page's or the section's colour), as a visitor sees it (ui#365).
+    const seen = fillAsSeen(clean.fill, clean.fillOpacity, behind);
     const ratio = Math.max(
-      contrastRatio(SURFACE_INK_COLORS.light, clean.fill) ?? 21,
-      contrastRatio(SURFACE_INK_COLORS.dark, clean.fill) ?? 21
+      contrastRatio(SURFACE_INK_COLORS.light, seen) ?? 21,
+      contrastRatio(SURFACE_INK_COLORS.dark, seen) ?? 21
     );
     if (ratio < 4.5)
-      return `The words are ${ratio.toFixed(1)}:1 on the row’s fill; they need 4.5:1. Pick a lighter or darker fill.`;
+      return clean.fillOpacity !== undefined && behind
+        ? `The words are ${ratio.toFixed(1)}:1 on the see-through fill over the background; they need 4.5:1. Raise the fill’s strength or pick a lighter or darker fill.`
+        : `The words are ${ratio.toFixed(1)}:1 on the row’s fill; they need 4.5:1. Pick a lighter or darker fill.`;
   }
   return null;
 }

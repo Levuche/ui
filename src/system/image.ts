@@ -1,4 +1,4 @@
-import type { ImgHTMLAttributes } from 'react';
+import type { CSSProperties, ImgHTMLAttributes } from 'react';
 
 /**
  * A picture with the sizes it comes in, so a phone downloads a small copy
@@ -31,7 +31,72 @@ export type ImageSource = {
    * picture waits until it's near the screen.
    */
   priority?: boolean;
+  /**
+   * The point to keep in view when the picture is cropped to fit its frame
+   * (ui#326), in percent from the left (`x`) and the top (`y`), each 0 to
+   * 100. Left out, the middle, as before. Set in the editor by tapping the
+   * picture; used at every size the picture is drawn.
+   */
+  focus?: PictureFocus;
 };
+
+/** A picture's focal point, in percent from its left and top edges. */
+export type PictureFocus = { x: number; y: number };
+
+/**
+ * The focal point as CSS `object-position` ("30% 20%"), or undefined when
+ * it's left out, the middle, or not a pair of numbers (a saved page could
+ * hold anything), so the picture draws exactly as before. Numbers outside
+ * 0 to 100 are brought inside.
+ */
+export function pictureFocus(
+  src: ImageSrc | null | undefined
+): string | undefined {
+  if (!src || typeof src !== 'object') return undefined;
+  const focus: unknown = src.focus;
+  if (!focus || typeof focus !== 'object') return undefined;
+  const { x, y } = focus as Record<string, unknown>;
+  if (typeof x !== 'number' || typeof y !== 'number') return undefined;
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return undefined;
+  const at = (n: number) => Math.round(Math.min(100, Math.max(0, n)) * 10) / 10;
+  if (at(x) === 50 && at(y) === 50) return undefined;
+  return `${at(x)}% ${at(y)}%`;
+}
+
+/**
+ * A picture setting as a page saves it: a plain address, or the address
+ * with the point to keep in view (ui#326). Pages saved before hold the
+ * address alone and draw the same.
+ */
+export type SavedPicture = string | { src: string; focus?: PictureFocus };
+
+const inPercent = (n: unknown) =>
+  typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= 100;
+
+/**
+ * Whether `value` is a picture with a focal point that a page may save:
+ * `{ src, focus: { x, y } }` with a safe address, each of x and y 0 to 100,
+ * and nothing else. A plain address is checked as an address.
+ */
+export function isSavedPicture(value: unknown): boolean {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const { src, focus, ...rest } = value as Record<string, unknown>;
+  if (Object.keys(rest).length) return false;
+  if (typeof src !== 'string' || !safeImageSource(src)) return false;
+  if (focus === undefined) return true;
+  if (!focus || typeof focus !== 'object' || Array.isArray(focus)) return false;
+  const { x, y, ...more } = focus as Record<string, unknown>;
+  return !Object.keys(more).length && inPercent(x) && inPercent(y);
+}
+
+/** The style a cropped picture takes for its focal point, merged into `style`. */
+export function focusStyle(
+  src: ImageSrc | null | undefined,
+  style?: CSSProperties
+): CSSProperties | undefined {
+  const objectPosition = pictureFocus(src);
+  return objectPosition ? { ...style, objectPosition } : style;
+}
 
 /** A picture: its address, or its address with other sizes. */
 export type ImageSrc = string | ImageSource;
