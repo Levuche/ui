@@ -8,6 +8,17 @@ change when it moves to that version.
 
 ### Fixed
 
+- Block summaries for players and embeds say what a visitor gets on a live
+  page, which runs no script (Levuche/website#434). They no longer promise
+  playing in place or a pop-up. YouTube, Spotify, SoundCloud, Apple Music,
+  Deezer, TikTok, Instagram and the Player (link-embed) show a cover that
+  opens the service. The booking page, tickets and a public calendar are a
+  button that opens them in a new tab. Live or offline has a link to watch
+  while live. `e2e/no-script.spec.ts` now fails when a summary promises
+  playing where the live drawing has no `<video>` or `<audio>`. Words
+  only: blocks draw as before. An app must change nothing, but its own
+  hints for these sections (the editor's paste-a-link "Plays in your
+  page") should match.
 - The tick beside a creator's name (creator-header and social-card
   `verified`) is now a plain mark: Levuche doesn't check anything, so it no
   longer says "Verified". Screen readers skip it (`aria-hidden`) unless the

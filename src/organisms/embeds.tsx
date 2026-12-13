@@ -188,7 +188,10 @@ export function DeezerEmbed(props: EmbedProps) {
   );
 }
 
-/** One TikTok video, played in place. */
+/**
+ * One TikTok video. On a live page (no script) visitors see its cover, and
+ * tapping it opens the video on TikTok; with script it plays in place.
+ */
 export function TikTokVideo(props: EmbedProps) {
   return (
     <EmbedBody name="tiktok-video" embed={tiktokEmbed(props.url)} {...props} />
@@ -208,8 +211,10 @@ export function InstagramPost(props: EmbedProps) {
 
 /**
  * Any link from a service on the list (YouTube, Spotify, TikTok, Instagram,
- * Vimeo, SoundCloud, Loom, Apple Music and Deezer) plays in place. Anything
- * else is shown as a link. `services` narrows the list; empty allows all.
+ * Vimeo, SoundCloud, Loom, Apple Music and Deezer) shows a cover. With
+ * script it plays in place; on a live page (no script) the cover opens it on
+ * the service in a new tab. Anything else is shown as a link. `services`
+ * narrows the list; empty allows all.
  */
 export function LinkEmbed({
   services,
