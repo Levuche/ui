@@ -8,6 +8,12 @@ change when it moves to that version.
 
 ### Fixed
 
+- The box only bots fill on the form section and the contact form is now
+  out of reach of screen readers, the keyboard and password managers
+  (ui#294): it sits in an `inert`, `aria-hidden` wrapper (`SpamTrap`,
+  `data-spam-trap`), still off screen rather than hidden, so bots fill it
+  and a send with it filled is still dropped. Its name stays `website`.
+  An app must change: nothing.
 - Setting labels say the everyday name for what they set (ui#293): "Under
   the pointer" is "Hover effect", "Words to set apart" is "Highlighted
   words", "Line under the title" is "Description", "Line up" is

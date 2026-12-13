@@ -149,7 +149,10 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
     already saved keep their look (B3, 5 Dec 2026: an agent read the old
     help as "Save" being added and sent `$132`).
 15. Forms: `status` idle/sending/sent/error, disabled button with spinner
-    while sending, result announced.
+    while sending, result announced. The box only bots fill is
+    `<SpamTrap />` (ui#294): an `inert`, `aria-hidden` wrapper, off screen
+    and never `hidden` (bots skip hidden fields), so no screen reader or
+    keyboard meets it; never draw a bare trap input (`e2e/spam-trap.spec.ts`).
 16. Mark every creator-set visible part with `editable(path, kind)`.
 17. Survive bad settings: empty lists, unreadable dates, unknown time
     zones, NaN, broken emoji.
