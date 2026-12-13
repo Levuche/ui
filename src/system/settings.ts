@@ -2169,6 +2169,14 @@ export const LOOK_SETTINGS = [
     panel: 'style',
   },
   {
+    name: 'darkColors',
+    label: 'Own colours in dark mode',
+    type: 'group',
+    fields: COLOUR_SETTINGS,
+    help: 'On a page that follows the visitor’s device, the colours this section uses when the device is dark. Left empty, its own colours above, or the page’s dark ones.',
+    panel: 'style',
+  },
+  {
     name: 'font',
     label: 'Own font',
     type: 'text',
