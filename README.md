@@ -407,8 +407,10 @@ an optional `style` (`solid`, `outline`, `soft`, `text`) and the usual
 `newTab`, `sponsored` and `nofollow`. Left unset, the first is filled and
 the second an outline. They're plain links, drawn beside the card's own
 link, never inside it, and they take the card's colours, so on a card with
-its own surface they turn inside out like any button. A button with no
-words or no link isn't drawn, and a card with none draws as before.
+its own surface they turn inside out like any button. A button's `icon`
+(one of `SITE_ICON_NAMES`, ui#325) starts it with a line icon in the
+button's own text colour; a name not in the set draws nothing. A button with
+no words or no link isn't drawn, and a card with none draws as before.
 
 ```tsx
 <FeaturedLink
@@ -416,7 +418,7 @@ words or no link isn't drawn, and a card with none draws as before.
   title="Chai Festival, 14 March"
   actions={[
     { label: 'Watch trailer', href: 'https://example.com/trailer' },
-    { label: 'Buy ticket', href: '/tickets' },
+    { label: 'Buy ticket', href: '/tickets', icon: 'ticket' },
   ]}
 />
 ```
