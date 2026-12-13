@@ -1030,6 +1030,12 @@ PR; `storybook.levuche.com` follows `dev`.
   counts have no plural helper in ui: use a `…One` word for 1 beside the
   `{n}` word (`refundWindowOne`), or a sentence that needs no plural
   ("Downloads left: {n}").
+  On the order page a file is a form, never a link: a link's address can
+  be shared and fetched ahead, a form's button makes the app mint the
+  download only when pressed (and a form needs no script). Its `action` is
+  `sameSitePath`, and hidden `fields` keep names to `[\w.-]`. A state the
+  page doesn't know reads as `paid`, and a refunded order gives nothing but
+  the invoice.
 - A selling block's sample needs its buy page: `appProps` gives `buyHref`
   to blocks whose `appOnly` has it, and `withBuyLinks(block, props)` (in
   `e2e/setting-samples.ts`) fills list items' `buyHref`/`yearlyBuyHref`.

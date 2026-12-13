@@ -81,6 +81,18 @@ export const WORDS_DE: PageWords = {
     download: '{name} herunterladen',
     receipt: 'Deine Quittung ist per E-Mail unterwegs.',
     back: 'Zurück zur Seite',
+    refunded: 'Diese Bestellung wurde erstattet',
+    refundedHint: 'Das Geld ging an deine Zahlungsart zurück.',
+    items: 'Was du gekauft hast',
+    version: 'Version {version}',
+    released: 'Veröffentlicht am {date}',
+    latest: 'Neueste',
+    downloadsLeft: 'Verbleibende Downloads: {n}',
+    downloadsUsed:
+      'Du hast alle Downloads genutzt. Frag den Verkäufer, wenn du sie noch einmal brauchst.',
+    open: '{title} öffnen',
+    key: 'Dein Schlüssel',
+    invoice: 'Rechnung herunterladen',
   },
   creditPack: {
     credits: '{n} Credits',

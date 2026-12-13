@@ -9,8 +9,9 @@ import { cn } from '../system/cn';
 import { filled } from '../system/filled';
 import { safeHref, sameSitePath } from '../system/href';
 import type { ImageSrc } from '../system/image';
-import { usePageWords } from '../system/page-words';
+import { usePageLocale, usePageWords } from '../system/page-words';
 import { WORDS_EN } from '../system/words/en';
+import { policyDate } from './policy';
 
 /*
  * The two pages a buyer sees between a creator's page and their download,
@@ -134,8 +135,148 @@ export function amountStep(decimals: number): string {
   return digits ? (10 ** -digits).toFixed(digits) : '1';
 }
 
-/** Where an order stands: the payment is being confirmed, or it's paid. */
-export type OrderSummaryState = 'confirming' | 'paid';
+/**
+ * Where an order stands: the payment is being confirmed, it's paid, or it
+ * was refunded.
+ */
+export type OrderSummaryState = 'confirming' | 'paid' | 'refunded';
+
+/** Every state the order page draws, in the order a buyer meets them. */
+export const ORDER_SUMMARY_STATES: readonly OrderSummaryState[] = [
+  'confirming',
+  'paid',
+  'refunded',
+];
+
+/**
+ * A file the order gives: a button in a small form that posts to the page
+ * itself, so the app makes the download address only when it's pressed.
+ * `fields` go in the form as hidden inputs (such as the file's id).
+ */
+export interface OrderFile {
+  kind: 'file';
+  /** The file's name, as "Weeknight dinners.pdf". */
+  name: string;
+  /** Its size, written by the app, as "12 MB". */
+  size?: string;
+  /** The version it belongs to, as "2.1". Files group by version. */
+  version?: string;
+  /** When that version came out, as an ISO date: newest shows first. */
+  versionDate?: string;
+  /** What's in it or what changed, as rich text. */
+  notes?: string;
+  /** Where the form goes: a path on this same site. */
+  action: string;
+  /** Hidden inputs the form sends. */
+  fields?: Readonly<Record<string, string>>;
+  /** `post` (the default), or `get` for an app that serves files by link. */
+  method?: 'post' | 'get';
+}
+
+/** A private link the order gives, such as a course or a community. */
+export interface OrderLinkDelivery {
+  kind: 'link';
+  title: string;
+  href: string;
+}
+
+/** A licence key, shown as text the buyer can select and copy. */
+export interface OrderKey {
+  kind: 'key';
+  /** What the key is for; "Your key" when there's none. */
+  title?: string;
+  key: string;
+  /** How many places it works, written by the app, as "Works on 3 devices". */
+  activations?: string;
+}
+
+/** A message from the seller, as rich text. */
+export interface OrderMessage {
+  kind: 'message';
+  title?: string;
+  text: string;
+}
+
+/** Something the buyer gets with the order. */
+export type OrderDelivery =
+  OrderFile | OrderLinkDelivery | OrderKey | OrderMessage;
+
+/** A version's files, with the version's name and date. */
+export interface OrderFileGroup {
+  version?: string;
+  /** The newest date among its files, as given. */
+  versionDate?: string;
+  files: OrderFile[];
+}
+
+const FIELD_NAME = /^[\w.-]{1,64}$/;
+
+/**
+ * The deliveries a buyer can use, in the order given: a file needs a name
+ * and a path on this site, a link a title and a safe address, a key the
+ * key, and a message its text. Anything else is left out.
+ */
+export function cleanDeliveries(deliveries: unknown): OrderDelivery[] {
+  if (!Array.isArray(deliveries)) return [];
+  return deliveries.filter((item): item is OrderDelivery => {
+    if (!item || typeof item !== 'object') return false;
+    const d = item as Partial<Record<string, unknown>>;
+    switch (d.kind) {
+      case 'file':
+        return filled(d.name as string) && !!sameSitePath(d.action as string);
+      case 'link':
+        return filled(d.title as string) && !!safeHref(d.href as string);
+      case 'key':
+        return filled(d.key as string);
+      case 'message':
+        return filled(d.text as string);
+      default:
+        return false;
+    }
+  });
+}
+
+/** An ISO date's time, or NaN when it isn't one. */
+const dateTime = (date: string | undefined) =>
+  filled(date) ? new Date(date).getTime() : NaN;
+
+/**
+ * Files grouped by version, the newest version first: by `versionDate`,
+ * and versions with no date after those with one, in the order given.
+ * Files with no version make one group of their own.
+ */
+export function orderFileGroups(files: readonly OrderFile[]): OrderFileGroup[] {
+  const groups: OrderFileGroup[] = [];
+  for (const file of files) {
+    const version = filled(file.version) ? file.version.trim() : undefined;
+    let group = groups.find((g) => g.version === version);
+    if (!group) {
+      group = { version, files: [] };
+      groups.push(group);
+    }
+    group.files.push(file);
+    if (dateTime(file.versionDate) > (dateTime(group.versionDate) || -Infinity))
+      group.versionDate = file.versionDate;
+  }
+  return groups
+    .map((group, order) => ({ group, order }))
+    .sort((a, b) => {
+      const at = dateTime(a.group.versionDate);
+      const bt = dateTime(b.group.versionDate);
+      if (Number.isNaN(at) !== Number.isNaN(bt))
+        return Number.isNaN(at) ? 1 : -1;
+      if (!Number.isNaN(at) && at !== bt) return bt - at;
+      return a.order - b.order;
+    })
+    .map(({ group }) => group);
+}
+
+/** Downloads left as a whole number of 0 or more, or undefined. */
+export function downloadsLeftCount(left: unknown): number | undefined {
+  return typeof left === 'number' && Number.isInteger(left) && left >= 0
+    ? left
+    : undefined;
+}
 
 /** Each closed state's words. */
 const CLOSED = {
@@ -614,12 +755,15 @@ function AmountBox({
 
 /**
  * The order page's body: thanks (or "Confirming your payment" while the
- * payment isn't confirmed yet), the product and "Sold by {seller}", a
- * download link for each file once it's paid, the receipt line, and the
- * consent line when the buyer ticked the EU box.
+ * payment isn't confirmed yet, or "This order was refunded"), the product
+ * and "Sold by {seller}", then once it's paid what the buyer bought: each
+ * file as a download button grouped by version, newest first, and each
+ * link, licence key and message; the downloads left, the receipt line, the
+ * invoice and the consent line when the buyer ticked the EU box.
  *
- * It runs no script: while it's `confirming` the app's page refreshes
- * itself (a Refresh header) until the order is paid.
+ * It runs no script: each file is a small form that posts to the page
+ * itself, and while it's `confirming` the app's page refreshes itself (a
+ * Refresh header) until the order is paid.
  */
 export function OrderSummary({
   title,
@@ -628,11 +772,15 @@ export function OrderSummary({
   price,
   seller,
   state = 'paid',
+  deliveries = [],
   downloads = [],
+  downloadsLeft,
+  invoiceHref,
   consentLine,
   backHref,
   headingAs = 'h1',
   labels,
+  locale,
   className,
 }: {
   /** The product's name. */
@@ -644,8 +792,17 @@ export function OrderSummary({
   /** The creator, who sold it. */
   seller: string;
   state?: OrderSummaryState;
-  /** Each file the buyer gets: its name and its download address. */
-  downloads?: { name: string; href: string }[];
+  /** What the buyer gets: files, links, licence keys and messages. */
+  deliveries?: readonly OrderDelivery[];
+  /** Files as plain download links, as before `deliveries`. */
+  downloads?: readonly { name: string; href: string }[];
+  /**
+   * How many more downloads the buyer has. At 0 the files are hidden and
+   * the page says every download is used.
+   */
+  downloadsLeft?: number;
+  /** The invoice's address, for "Download the invoice". */
+  invoiceHref?: string;
   /** What the buyer agreed to with the EU box, when they ticked it. */
   consentLine?: ReactNode;
   /** The creator's page, for Back to the page. */
@@ -653,26 +810,52 @@ export function OrderSummary({
   /** The page heading's level: `h1` on a page of its own. */
   headingAs?: 'h1' | 'h2';
   labels?: Partial<OrderSummaryLabels>;
+  /** The locale for version dates; the page's language when unset. */
+  locale?: string;
   className?: string;
 }) {
   const words = usePageWords('orderSummary', labels);
-  const paid = state === 'paid';
-  const files = paid
-    ? downloads.filter((file) => filled(file.name) && safeHref(file.href))
-    : [];
+  const shownLocale = usePageLocale(locale);
+  const shown: OrderSummaryState = ORDER_SUMMARY_STATES.includes(state)
+    ? state
+    : 'paid';
+  const paid = shown === 'paid';
+  const left = downloadsLeftCount(downloadsLeft);
+  const usedUp = left === 0;
+  const items = paid ? cleanDeliveries(deliveries) : [];
+  const files = items.filter((item): item is OrderFile => item.kind === 'file');
+  const groups = usedUp ? [] : orderFileGroups(files);
+  const others = items.filter((item) => item.kind !== 'file');
+  const links =
+    paid && !usedUp && Array.isArray(downloads)
+      ? downloads.filter((file) => filled(file?.name) && safeHref(file.href))
+      : [];
+  const hadFiles =
+    files.length > 0 ||
+    (paid && Array.isArray(downloads) && downloads.length > 0);
+  const subHeading = headingAs === 'h1' ? 'h2' : 'h3';
+  const showItems =
+    groups.length > 0 ||
+    links.length > 0 ||
+    others.length > 0 ||
+    (left !== undefined && hadFiles);
   return (
     <section
       data-checkout="order"
-      data-order-state={paid ? 'paid' : 'confirming'}
+      data-order-state={shown}
       className={cn('text-site-text flex flex-col gap-5', className)}
     >
       <div className="flex flex-col gap-1">
         <SiteHeading as={headingAs} size="lg">
-          {paid ? words.thanks : words.confirming}
+          {paid
+            ? words.thanks
+            : shown === 'refunded'
+              ? words.refunded
+              : words.confirming}
         </SiteHeading>
         {paid ? null : (
           <SiteText muted className="text-sm">
-            {words.confirmingHint}
+            {shown === 'refunded' ? words.refundedHint : words.confirmingHint}
           </SiteText>
         )}
       </div>
@@ -696,33 +879,198 @@ export function OrderSummary({
           ) : null}
         </div>
       </div>
-      {files.length > 0 ? (
-        <ul className="m-0 flex list-none flex-col gap-2 p-0">
-          {files.map((file, i) => (
-            <li key={i}>
-              <SiteLinkButton
-                href={file.href}
-                newTab={false}
-                fullWidth
-                action="download"
-              >
-                {fill(words.download, { name: file.name })}
-              </SiteLinkButton>
-            </li>
+      {showItems ? (
+        <div className="flex flex-col gap-4" data-order-items="">
+          <SiteHeading as={subHeading} size="sm">
+            {words.items}
+          </SiteHeading>
+          {left !== undefined && hadFiles ? (
+            <SiteText muted className="text-sm" data-downloads-left={left}>
+              {usedUp
+                ? words.downloadsUsed
+                : fill(words.downloadsLeft, { n: left })}
+            </SiteText>
+          ) : null}
+          {groups.map((group, i) => (
+            <FileGroup
+              key={group.version ?? `group-${i}`}
+              group={group}
+              latest={i === 0 && groups.length > 1}
+              words={words}
+              locale={shownLocale}
+            />
           ))}
-        </ul>
+          {links.length > 0 ? (
+            <ul className="m-0 flex list-none flex-col gap-2 p-0">
+              {links.map((file, i) => (
+                <li key={i}>
+                  <SiteLinkButton
+                    href={file.href}
+                    newTab={false}
+                    fullWidth
+                    action="download"
+                  >
+                    {fill(words.download, { name: file.name })}
+                  </SiteLinkButton>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {others.map((item, i) => (
+            <Delivery key={i} item={item} words={words} />
+          ))}
+        </div>
       ) : null}
       {paid ? (
         <SiteText muted className="text-sm">
           {words.receipt}
         </SiteText>
       ) : null}
-      {filled(consentLine) ? (
+      {shown !== 'confirming' && safeHref(invoiceHref) ? (
+        <SiteLink
+          href={invoiceHref}
+          newTab={false}
+          className="text-site-link self-start text-sm font-semibold underline underline-offset-2"
+          data-order-invoice=""
+        >
+          {words.invoice}
+        </SiteLink>
+      ) : null}
+      {shown !== 'refunded' && filled(consentLine) ? (
         <SiteText muted className="text-sm" data-consent-line="">
           {consentLine}
         </SiteText>
       ) : null}
       <BackLink href={backHref}>{words.back}</BackLink>
     </section>
+  );
+}
+
+/**
+ * One version's files: "Version 2.1 · Latest", when it came out, then a
+ * download button for each, with its size and notes.
+ */
+function FileGroup({
+  group,
+  latest,
+  words,
+  locale,
+}: {
+  group: OrderFileGroup;
+  latest: boolean;
+  words: OrderSummaryLabels;
+  locale?: string;
+}) {
+  const date = policyDate(group.versionDate, locale);
+  return (
+    <div
+      className="flex flex-col gap-2"
+      data-order-version={group.version ?? ''}
+    >
+      {group.version || date ? (
+        <p className="m-0 flex flex-wrap items-baseline gap-x-2 text-sm">
+          {group.version ? (
+            <span className="font-semibold">
+              {fill(words.version, { version: group.version })}
+            </span>
+          ) : null}
+          {latest ? (
+            <span
+              className="bg-site-surface-2 rounded-full px-2 text-xs font-semibold"
+              data-order-latest=""
+            >
+              {words.latest}
+            </span>
+          ) : null}
+          {date ? (
+            <span className="text-site-text-2">
+              {fill(words.released, {
+                date: <time dateTime={group.versionDate}>{date}</time>,
+              })}
+            </span>
+          ) : null}
+        </p>
+      ) : null}
+      <ul className="m-0 flex list-none flex-col gap-3 p-0">
+        {group.files.map((file, i) => (
+          <li key={i} className="flex flex-col gap-1">
+            <form
+              method={file.method === 'get' ? 'get' : 'post'}
+              action={sameSitePath(file.action)}
+              data-order-file=""
+            >
+              {Object.entries(file.fields ?? {})
+                .filter(
+                  ([name, value]) =>
+                    FIELD_NAME.test(name) && typeof value === 'string'
+                )
+                .map(([name, value]) => (
+                  <input key={name} type="hidden" name={name} value={value} />
+                ))}
+              <SiteButton type="submit" fullWidth action="download">
+                {fill(words.download, { name: file.name })}
+              </SiteButton>
+            </form>
+            {filled(file.size) ? (
+              <SiteText muted className="text-sm tabular-nums">
+                {file.size}
+              </SiteText>
+            ) : null}
+            {filled(file.notes) ? (
+              <RichText text={file.notes} className="text-sm" />
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** A link, a licence key or a message the order gives. */
+function Delivery({
+  item,
+  words,
+}: {
+  item: Exclude<OrderDelivery, OrderFile>;
+  words: OrderSummaryLabels;
+}) {
+  if (item.kind === 'link')
+    return (
+      <div className="flex flex-col gap-2" data-order-link="">
+        <p className="m-0 font-semibold">{item.title}</p>
+        <SiteLinkButton
+          href={item.href}
+          newTab={false}
+          variant="outline"
+          fullWidth
+          action="open"
+        >
+          {fill(words.open, { title: item.title })}
+        </SiteLinkButton>
+      </div>
+    );
+  if (item.kind === 'key')
+    return (
+      <div className="flex flex-col gap-1" data-order-key="">
+        <p className="m-0 font-semibold">
+          {filled(item.title) ? item.title : words.key}
+        </p>
+        <code className="bg-site-surface-2 rounded-block-inner block px-3 py-2 font-mono text-sm break-all select-all">
+          {item.key}
+        </code>
+        {filled(item.activations) ? (
+          <SiteText muted className="text-sm">
+            {item.activations}
+          </SiteText>
+        ) : null}
+      </div>
+    );
+  return (
+    <div className="flex flex-col gap-1" data-order-message="">
+      {filled(item.title) ? (
+        <p className="m-0 font-semibold">{item.title}</p>
+      ) : null}
+      <RichText text={item.text} className="text-sm" />
+    </div>
   );
 }
