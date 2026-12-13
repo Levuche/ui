@@ -21,16 +21,36 @@ const tile = (props: Partial<Parameters<typeof MapCard>[0]> = {}) =>
     })
   );
 
-/** The words a screen reader hears, tags and hidden parts taken out. */
-const heard = (markup: string) =>
-  markup
-    .replace(/<[^>]*aria-hidden="true"[^>]*>[^<]*<\/[^>]+>/g, '')
-    .replace(/<svg[\s\S]*?<\/svg>/g, '')
-    .split(/<[^>]*>/)
-    .join(' ')
-    .replace(/\s+/g, ' ')
-    .replace(/ ,/g, ',')
-    .trim();
+/**
+ * The words a screen reader hears: the text outside any tag, skipping
+ * everything inside an `aria-hidden` element or an `svg`. It walks the tags
+ * one by one and never edits the markup, so nothing is half taken out.
+ */
+const heard = (markup: string) => {
+  const words: string[] = [];
+  // How deep inside a hidden element the walk is; 0 means read.
+  let hidden = 0;
+  for (const piece of markup.split(/(<[^>]*>)/)) {
+    if (!piece.startsWith('<')) {
+      if (!hidden) words.push(piece);
+      continue;
+    }
+    const closing = piece.startsWith('</');
+    const selfClosing = piece.endsWith('/>');
+    if (hidden) {
+      if (closing) hidden -= 1;
+      else if (!selfClosing) hidden += 1;
+    } else if (
+      !closing &&
+      !selfClosing &&
+      (piece.includes('aria-hidden="true"') || piece.startsWith('<svg'))
+    ) {
+      hidden = 1;
+    }
+    words.push(' ');
+  }
+  return words.join('').replace(/\s+/g, ' ').replace(/ ,/g, ',').trim();
+};
 
 const HOURS = [
   { days: 'Mon–Fri', time: '10 am – 7 pm' },

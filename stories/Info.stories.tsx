@@ -180,7 +180,7 @@ export const MapTile: Story = {
   play: async ({ canvas, canvasElement }) => {
     // The link reads its words: where, then when.
     const link = canvas.getByRole('link', {
-      name: /^Get directions to Fort Kochi, .*12 Princess Street, Fort Kochi, Kerala.*Opening hours:\s*Mon–Fri 10 am – 7 pm,\s*Sat 11 am – 4 pm$/,
+      name: /^Get directions to Fort Kochi, .*12 Princess Street, Fort Kochi, Kerala.*Opening hours:\s*Mon–Fri 10 am – 7 pm\s*,\s*Sat 11 am – 4 pm$/,
     });
     await expect(link).toHaveAttribute('data-action', 'directions');
     await expect(link).toHaveAttribute('target', '_blank');
