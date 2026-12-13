@@ -41,7 +41,6 @@ export const RELEASE_ONE: Record<string, Props> = {
     highlight: 'New book',
     avatar: SAMPLE_PICTURE,
     verified: true,
-    verifiedLabel: 'Verified creator',
     badge: 'Home cook',
     wordRing: 'cook · write · share · ',
   },

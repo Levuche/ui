@@ -120,12 +120,13 @@ test.describe('in a browser', () => {
         tick: t.width,
         tickLine: getComputedStyle(tick).borderTopWidth,
         tickLabel: tick.getAttribute('aria-label'),
+        tickHidden: tick.getAttribute('aria-hidden'),
         // The tick sits on the photo's bottom end corner.
         tickOnPhoto:
           t.right <= p.right + 1 &&
           t.bottom <= p.bottom + 1 &&
           t.left > p.left + p.width / 2,
-        tickInName: name.querySelector('[role="img"]') !== null,
+        tickInName: name.querySelector('[data-tick]') !== null,
         nameSize: getComputedStyle(name).fontSize,
         nameSpacing: parseFloat(getComputedStyle(name).letterSpacing),
         // The ring's room is kept clear: the name starts under it.
@@ -136,7 +137,9 @@ test.describe('in a browser', () => {
       photo: 96,
       tick: 26,
       tickLine: '3px',
-      tickLabel: 'Verified',
+      // A plain mark: screen readers skip it, nothing says "Verified" (#295).
+      tickLabel: null,
+      tickHidden: 'true',
       tickOnPhoto: true,
       tickInName: false,
       nameSize: '27px',

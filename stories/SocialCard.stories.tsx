@@ -121,8 +121,12 @@ export const TwoByTwo: Story = {
     postLimit: 4,
     postRatio: 'portrait',
   },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole('img', { name: 'Verified' })).toBeVisible();
+  play: async ({ canvas, canvasElement }) => {
+    // The tick shows, but it's a plain mark: nobody hears "Verified" (#295).
+    const tick = canvasElement.querySelector<HTMLElement>('[data-tick]')!;
+    await expect(tick).toBeVisible();
+    await expect(tick).toHaveAttribute('aria-hidden', 'true');
+    await expect(canvas.queryByRole('img', { name: /verified/i })).toBeNull();
     const list = canvas.getByRole('list', { name: 'Latest posts' });
     const posts = within(list).getAllByRole('link');
     await expect(posts).toHaveLength(4);

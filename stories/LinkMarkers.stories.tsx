@@ -151,7 +151,7 @@ export const BlueTick: Story = {
     <CreatorHeader name="Gui Paulino" verified verifiedColor="#1d9bf0" />
   ),
   play: async ({ canvasElement }) => {
-    const tick = canvasElement.querySelector<HTMLElement>('[role="img"]')!;
+    const tick = canvasElement.querySelector<HTMLElement>('[data-tick]')!;
     await expect(getComputedStyle(tick).color).toBe('rgb(255, 255, 255)');
   },
 };

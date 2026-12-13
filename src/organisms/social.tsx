@@ -61,8 +61,13 @@ export type SocialCardLabels = Record<SocialAction, string> &
   Record<SocialCount, string> & {
     /** Read out after a post's view count, as "12K views". */
     views: string;
-    /** What a screen reader says for the tick. */
-    verified: string;
+    /**
+     * No longer read: the tick is a plain mark screen readers skip, since
+     * Levuche doesn't check the account (issue #295). Kept so older labels
+     * still type-check.
+     * @deprecated
+     */
+    verified?: string;
     /** Names the list of latest posts. */
     posts: string;
     /** Names the list of the creator's own pictures. */
@@ -180,7 +185,11 @@ export function SocialCard({
   /** undefined: the platform's mark; null: their initials. */
   avatar?: ImageSrc | null;
   followers?: number | null;
-  /** A tick beside the name, for a profile the platform has verified. */
+  /**
+   * A plain tick beside the name, switched on by the creator. Levuche doesn't
+   * check the account, so it carries no "Verified" word and screen readers
+   * skip it.
+   */
   verified?: boolean;
   /** The profile's address; made from the handle when left out. */
   href?: string;
@@ -281,9 +290,12 @@ export function SocialCard({
             {title}
           </span>
           {verified ? (
+            // A plain mark the creator switches on: Levuche doesn't check the
+            // account, so screen readers skip it rather than hear "Verified"
+            // (issue #295).
             <span
-              role="img"
-              aria-label={words.verified}
+              aria-hidden
+              data-tick=""
               className="bg-site-button text-site-on-button inline-flex size-5 flex-none items-center justify-center rounded-full"
             >
               <CheckIcon size={13} strokeWidth={3} />

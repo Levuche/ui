@@ -67,9 +67,11 @@ export const OwnPhotoTickAndName: Story = {
       nameSpacing: -1.1,
     },
   },
-  play: async ({ canvas }) => {
-    // The tick keeps its name, on the photo now, not in the heading.
-    const tick = canvas.getByRole('img', { name: 'Verified' });
+  play: async ({ canvas, canvasElement }) => {
+    // The tick sits on the photo now, not in the heading, and is still a
+    // plain mark screen readers skip (#295).
+    const tick = canvasElement.querySelector<HTMLElement>('[data-tick]')!;
+    await expect(tick).toHaveAttribute('aria-hidden', 'true');
     await expect(tick.getBoundingClientRect().width).toBe(26);
     const heading = canvas.getByRole('heading', { level: 1 });
     await expect(heading).toHaveAccessibleName('Desi Origins');
@@ -97,7 +99,7 @@ export const AvatarSizes: StoryObj<typeof Avatar> = {
   ),
 };
 
-/** A bigger name with a verified tick, a ringed photo and a highlight. */
+/** A bigger name with a tick, a ringed photo and a highlight. */
 export const Polished: Story = {
   args: {
     nameSize: 'xl',
@@ -107,7 +109,11 @@ export const Polished: Story = {
     highlight: 'everyday things',
   },
   play: async ({ canvas, canvasElement }) => {
-    await expect(canvas.getByRole('img', { name: 'Verified' })).toBeVisible();
+    // The tick shows, but it's a plain mark: nobody hears "Verified" (#295).
+    const tick = canvasElement.querySelector<HTMLElement>('[data-tick]')!;
+    await expect(tick).toBeVisible();
+    await expect(tick).toHaveAttribute('aria-hidden', 'true');
+    await expect(canvas.queryByRole('img', { name: /verified/i })).toBeNull();
     const words = canvas.getByText('everyday things');
     await expect(words.tagName).toBe('EM');
     // The ring leaves a see-through gap: an outline, not a filled offset.
