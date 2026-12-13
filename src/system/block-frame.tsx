@@ -207,7 +207,11 @@ export function BlockFrame({
     if (!grid) return;
     const style = getComputedStyle(grid);
     const gap = parseFloat(style.columnGap) || 0;
-    const width = grid.getBoundingClientRect().width;
+    // The grid's own width, as laid out: an editor may draw the page at a
+    // screen's true width and zoom it down to fit (app's Computer preview),
+    // where the pointer moves in zoomed pixels. `zoom` turns them back.
+    const width = grid.offsetWidth;
+    const zoom = width ? grid.getBoundingClientRect().width / width || 1 : 1;
     // Even rows (SiteGrid's EVEN_ROWS): a sixth of the grid and its gap,
     // a fifteenth from 56rem, where a small tile is 2 columns.
     const even = grid.hasAttribute('data-rows')
@@ -219,8 +223,8 @@ export function BlockFrame({
       how,
       x: event.clientX,
       y: event.clientY,
-      col: (width + gap) / 10,
-      row: even || AUTO_ROW,
+      col: ((width + gap) / 10) * zoom,
+      row: (even || AUTO_ROW) * zoom,
     };
     onArrange({ how, phase: 'start', cols: 0, rows: 0 });
   };
