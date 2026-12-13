@@ -7,6 +7,7 @@ import { expect, type Page } from '@playwright/test';
  * read or a control with no name.
  */
 export async function expectNoA11yViolations(page: Page, include?: string) {
+  await entrancesDone(page);
   let builder = new AxeBuilder({ page }).withTags([
     'wcag2a',
     'wcag2aa',
@@ -24,4 +25,27 @@ export async function expectNoA11yViolations(page: Page, include?: string) {
       nodes: v.nodes.slice(0, 5).map((n) => n.target.join(' ')),
     }));
   expect(serious, JSON.stringify(serious, null, 2)).toEqual([]);
+}
+
+/**
+ * Waits for things moving in on the clock (an entrance, a list's items one
+ * by one) to settle, so axe reads their colours as they stay, not half faded
+ * in. Endless motion, paused motion and motion that follows the scroll are
+ * left alone, since they never finish on their own.
+ */
+async function entrancesDone(page: Page) {
+  await page.evaluate(async () => {
+    const settling = document.getAnimations().filter((animation) => {
+      const iterations = animation.effect?.getComputedTiming().iterations;
+      return (
+        animation.playState === 'running' &&
+        animation.timeline === document.timeline &&
+        iterations !== Infinity
+      );
+    });
+    await Promise.race([
+      Promise.allSettled(settling.map((animation) => animation.finished)),
+      new Promise((done) => setTimeout(done, 3000)),
+    ]);
+  });
 }

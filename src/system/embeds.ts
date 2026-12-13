@@ -40,6 +40,35 @@ export const EMBED_SERVICES = [
 ] as const;
 export type EmbedService = (typeof EMBED_SERVICES)[number];
 
+/**
+ * Where the players above load from. A player in a sheet or pop-up plays in
+ * the page on a live page that runs no script (ui#364), so the live page's
+ * security rules must let these, and only these, load there: the app adds
+ * them to the live page's object-src and frame-src. A player from anywhere
+ * else in a sheet keeps its plain link out.
+ */
+export const IN_PAGE_PLAYER_ORIGINS = [
+  'https://www.youtube-nocookie.com',
+  'https://open.spotify.com',
+  'https://www.tiktok.com',
+  'https://www.instagram.com',
+  'https://player.vimeo.com',
+  'https://w.soundcloud.com',
+  'https://www.loom.com',
+  'https://embed.music.apple.com',
+  'https://widget.deezer.com',
+] as const;
+
+/** Whether a player's address may play in the page; see above. */
+export function playsInPage(src: string): boolean {
+  try {
+    const url = new URL(src);
+    return (IN_PAGE_PLAYER_ORIGINS as readonly string[]).includes(url.origin);
+  } catch {
+    return false;
+  }
+}
+
 const parse = (input: string) => {
   try {
     const url = new URL(input.trim());
