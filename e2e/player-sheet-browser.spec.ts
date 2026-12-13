@@ -45,8 +45,10 @@ test('the player loads only when the sheet opens, and closing hides it', async (
   expect(asked[0]).toContain('/embed/M7lc1UVf-VE');
   await expect.poll(() => playerFrames(page).length).toBe(1);
 
-  // The player fills the sheet's width at the video's shape.
-  const player = open.locator('object');
+  // The player fills the sheet's width at the video's shape. Found from the
+  // demo, not the open dialog, so it can still be found once the sheet closes.
+  const player = demo.locator('object');
+  await expect(player).toBeVisible();
   const box = await player.boundingBox();
   expect(box?.width ?? 0).toBeGreaterThan(200);
   expect((box?.width ?? 0) / (box?.height ?? 1)).toBeCloseTo(16 / 9, 1);
@@ -55,12 +57,12 @@ test('the player loads only when the sheet opens, and closing hides it', async (
   await page.keyboard.press('Escape');
   await expect(open).toHaveCount(0);
   // Closed, the player isn't drawn and nothing new loads.
-  expect(await player.boundingBox()).toBeNull();
+  await expect(player).toBeHidden();
   expect(asked).toHaveLength(1);
 
   // Opening again shows the same player, where the visitor left it.
   await demo.getByRole('button', { name: /Watch the trailer/ }).click();
-  await expect(page.locator('dialog[open] object')).toBeVisible();
+  await expect(player).toBeVisible();
   expect(playerFrames(page)).toHaveLength(1);
   expect(asked).toHaveLength(1);
 });
