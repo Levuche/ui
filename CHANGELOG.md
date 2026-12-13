@@ -8,6 +8,15 @@ change when it moves to that version.
 
 ### Added
 
+- A card style can have its own colour in dark mode (ui#324, third step).
+  `surface.darkColor` (and `darkColor2` for a gradient's end) is what the
+  card uses on an Auto page when the visitor's device is dark, and in an
+  editor's preview of the dark version. It's worked out like `color`, so
+  the words stay readable, and with `exact` on, `surfaceIssue` checks it
+  and says "in dark mode". It needs a `color`; left out, or not a plain
+  colour, the card draws the same HTML as before. The card style group has
+  the two new colour fields after the gradient end.
+
 - A section's own dark colours (ui#324, first step). On an Auto page, a
   section's `darkColors`, the same keys as its `colors`, are what it uses
   when the visitor's device is dark, and in an editor's preview of the dark

@@ -1246,6 +1246,19 @@ export const SURFACE_SETTING = {
       when: { field: 'fill', is: ['gradient'] },
     },
     {
+      name: 'darkColor',
+      label: 'Colour in dark mode',
+      type: 'colour',
+      help: 'On a page that follows the visitor’s device, when it’s set to dark. Needs a colour above. Left empty, the same colour.',
+    },
+    {
+      name: 'darkColor2',
+      label: 'Gradient end in dark mode',
+      type: 'colour',
+      help: 'Needs a dark mode colour above. Left empty, a deeper shade of it.',
+      when: { field: 'fill', is: ['gradient'] },
+    },
+    {
       name: 'angle',
       label: 'Gradient angle',
       type: 'number',
