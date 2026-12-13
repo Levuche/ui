@@ -154,8 +154,8 @@ export function OverlayDemo({ id }: { id: string }) {
 
 /**
  * A link that opens a sheet with a video in it (ui#364): the video plays in
- * the sheet with no script, loads only once the sheet opens and stops when
- * it closes. For the tests.
+ * the sheet with no script and loads only once the sheet opens. For the
+ * tests.
  */
 export function PlayerSheetDemo({ id }: { id: string }) {
   const link = {

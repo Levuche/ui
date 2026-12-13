@@ -567,8 +567,9 @@ script, so it doesn't close it.
 
 A player section (YouTube, Vimeo, Loom, TikTok, Instagram, Spotify,
 SoundCloud, Apple Music, Deezer) in a sheet or pop-up plays right there,
-with no script: nothing loads from the other site until the sheet opens,
-and closing it stops the player. The live page must let
+with no script: nothing loads from the other site until the sheet opens.
+Closing the sheet doesn't stop it: in Chrome a playing song or video goes
+on until the visitor opens the sheet again and pauses it. The live page must let
 `IN_PAGE_PLAYER_ORIGINS` load in its `object-src` and `frame-src`; where it
 doesn't, the sheet shows a link to the thing on the other site.
 

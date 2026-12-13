@@ -13,8 +13,10 @@ change when it moves to that version.
   SoundCloud, Apple Music or Deezer section in a sheet (`overlay`) and open
   it from any link: the player is an `<object>` in the page's HTML
   (`data-player="in-page"`). A closed sheet isn't drawn, so nothing loads
-  from the other site until the visitor opens it, and closing it unloads
-  the player, which stops it. The visitor presses play inside the player.
+  from the other site until the visitor opens it. The visitor presses play
+  inside the player. Closing the sheet doesn't stop it: in Chrome a
+  playing song or video goes on until the visitor opens the sheet again
+  and pauses it.
   Outside a sheet, in the editor's preview and while a player waits for
   consent, nothing changes. `IN_PAGE_PLAYER_ORIGINS` lists where these
   players load from and `playsInPage(src)` checks one; a player from

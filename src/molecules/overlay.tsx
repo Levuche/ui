@@ -25,8 +25,7 @@ export const OVERLAY_LABELS: OverlayLabels = WORDS_EN.overlay;
  * from the bottom and a pop-up sits in the middle, both still for visitors
  * who ask for less motion (tokens.css). The page behind can't scroll while
  * it's open. A player inside plays in the sheet on a page that runs no
- * script, loads only when the sheet opens and stops when it closes (see
- * PlayFrame).
+ * script, and loads only when the sheet first opens (see PlayFrame).
  */
 export function SiteOverlay({
   overlay,

@@ -53,12 +53,16 @@ const COVER_RATIOS: Record<FrameRatio, string> = {
  * With `href` (the thing's own page at the other site) the play button is a
  * link to that page: with script the press plays here, and on a page that
  * runs no script, such as a live levuche.page, it opens the other site, so
- * the button is never dead. *
+ * the button is never dead.
+ *
  * In a sheet or pop-up (SiteOverlay) it plays in the page with no script
  * (ui#364): the player is an <object> in the page's HTML. A closed sheet
- * isn't drawn, and an <object> that isn't drawn has no page inside it, so
- * nothing loads from the other site until the visitor opens the sheet, and
- * closing it unloads the player, which stops it. A link to the thing's own
+ * isn't drawn, and an <object> that hasn't been drawn hasn't loaded, so
+ * nothing loads from the other site until the visitor opens the sheet.
+ * Closing the sheet doesn't stop it: Chrome keeps a hidden <object>'s page
+ * running, so a playing song or video goes on until the visitor opens the
+ * sheet again and pauses it (chosen over reloading the page on
+ * close; ui#364). A link to the thing's own
  * page is inside, for a browser that can't load it. An <object> takes no
  * sandbox or allow list, so the visitor presses play in the player, and
  * full screen stays on the other site; only the fixed players in embeds.ts

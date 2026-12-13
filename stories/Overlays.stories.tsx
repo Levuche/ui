@@ -198,8 +198,8 @@ const trailer = {
 /**
  * A video in a sheet (ui#364) plays in the page with no script: the player
  * is in the page's HTML, but a closed sheet isn't drawn, so nothing loads
- * from YouTube until the visitor opens it, and closing it stops the video.
- * Loading and stopping are tested in e2e/player-sheet-browser.spec.ts, away
+ * from YouTube until the visitor opens it. Closing it doesn't stop the video
+ * (see PlayFrame). Loading and closing are tested in e2e/player-sheet-browser.spec.ts, away
  * from the real YouTube.
  */
 export const PlayerInASheet: Story = {
