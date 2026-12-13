@@ -186,7 +186,7 @@ test('the verified tick takes its own colour and stays readable', () => {
   expect(verifiedTickStyle('nope')).toBeUndefined();
 
   const tick = (props: object) =>
-    /<span role="img"[^>]*>/.exec(
+    /<span[^>]*data-tick=""[^>]*>/.exec(
       html(CreatorHeader, { name: 'Gui', verified: true, ...props })
     )?.[0];
   expect(tick({})).not.toContain('style=');
