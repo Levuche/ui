@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 import {
   BuyLink,
+  BUY_SUMMARY_STATES,
   BuySummary,
   CreatorTheme,
   OrderSummary,
@@ -609,6 +610,60 @@ export const BuyNotSoldHere = closedStory(
   'not-sold-here',
   'Not sold where you are.'
 );
+
+/**
+ * Every state side by side, so each one is seen in dark on a computer and
+ * right to left on a phone: open, refused, and each closed state.
+ */
+const everyState = (globals: Story['globals']): Story => ({
+  globals,
+  render: (args) => (
+    <div className="flex flex-col gap-10">
+      <BuySummary {...args} {...FULL} headingAs="h2" />
+      <BuySummary
+        {...args}
+        headingAs="h2"
+        invalid={{ email: true }}
+        values={{ name: 'Mia', email: 'mia@' }}
+      />
+      {BUY_SUMMARY_STATES.filter((state) => state !== 'open').map((state) => (
+        <BuySummary key={state} {...args} headingAs="h2" state={state} />
+      ))}
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    await expectNoScript(canvasElement);
+    await expect(
+      canvasElement.querySelectorAll('[data-checkout="buy"]')
+    ).toHaveLength(BUY_SUMMARY_STATES.length + 1);
+    await expect(
+      canvas.getAllByRole('button', { name: 'Continue to payment' })
+    ).toHaveLength(2);
+    await expect(
+      canvasElement.querySelector('input[type="email"][aria-invalid="true"]')
+    ).toBeVisible();
+    for (const words of [
+      `Sold out. ${SELLER} hasn’t added more yet.`,
+      'Not on sale right now.',
+      'Not taking orders right now.',
+      'Lots of people are buying right now. Try again in a minute.',
+      'Not sold where you are.',
+    ])
+      await expect(canvas.getByText(words)).toBeVisible();
+    await expect(canvasElement.scrollWidth).toBeLessThanOrEqual(
+      canvasElement.clientWidth
+    );
+  },
+});
+
+export const BuyEveryStateDesktopDark = everyState({
+  ...onScreen('desktop'),
+  theme: 'dark',
+});
+export const BuyEveryStateRightToLeft = everyState({
+  ...SMALL,
+  direction: 'rtl',
+});
 
 /** The order page while the payment is confirmed: it refreshes by itself. */
 export const OrderConfirming: Story = {
