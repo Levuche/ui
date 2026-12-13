@@ -1333,6 +1333,8 @@ export {
   tiktokEmbed,
   tintedSrc,
   vimeoEmbed,
+  IN_PAGE_PLAYER_ORIGINS,
+  playsInPage,
   type CalendarPage,
   type CalendarService,
   type CalendarView,

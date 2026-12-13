@@ -6,6 +6,22 @@ change when it moves to that version.
 
 ## Unreleased
 
+### Added
+
+- A player in a sheet or pop-up plays in the page, with no script
+  (ui#364). Put a YouTube, Vimeo, Loom, TikTok, Instagram, Spotify,
+  SoundCloud, Apple Music or Deezer section in a sheet (`overlay`) and open
+  it from any link: the player is an `<object>` in the page's HTML
+  (`data-player="in-page"`). A closed sheet isn't drawn, so nothing loads
+  from the other site until the visitor opens it, and closing it unloads
+  the player, which stops it. The visitor presses play inside the player.
+  Outside a sheet, in the editor's preview and while a player waits for
+  consent, nothing changes. `IN_PAGE_PLAYER_ORIGINS` lists where these
+  players load from and `playsInPage(src)` checks one; a player from
+  anywhere else keeps its link out. An app must change: let these origins
+  load on a live page, in its security rules' `object-src` and
+  `frame-src`, or the sheet shows the link out instead of the player.
+
 ### Fixed
 
 - The box only bots fill on the form section and the contact form is now
