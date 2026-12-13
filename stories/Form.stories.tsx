@@ -56,8 +56,8 @@ export const Questions: Story = {
     await expect(
       canvas.getByRole('group', { name: 'Weekend' })
     ).toBeInTheDocument();
-    const send = canvas.getByRole('button', { name: 'Send' });
-    await expectTapSize(send, 'Send');
+    const send = canvas.getByRole('button', { name: 'Send answers' });
+    await expectTapSize(send, 'Send answers');
     await userEvent.click(send);
     await expect(args.onSubmit).toHaveBeenCalled();
   },
@@ -69,7 +69,7 @@ export const Questions: Story = {
  */
 export const MissingOutlined: Story = {
   play: async ({ canvas, args }) => {
-    await userEvent.click(canvas.getByRole('button', { name: 'Send' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Send answers' }));
     await expect(args.onSubmit).not.toHaveBeenCalled();
     const name = canvas.getByLabelText(/Your name/);
     await expect(name).toHaveFocus();
@@ -93,7 +93,9 @@ export const Keyboard: Story = {
     await userEvent.tab();
     await expect(canvas.getByLabelText(/^Email/)).toHaveFocus();
     await userEvent.tab();
-    await expect(canvas.getByRole('button', { name: 'Send' })).toHaveFocus();
+    await expect(
+      canvas.getByRole('button', { name: 'Send answers' })
+    ).toHaveFocus();
   },
 };
 
@@ -120,7 +122,9 @@ export const Sent: Story = {
   args: { status: 'sent' },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('status')).toHaveTextContent(/Thanks/);
-    await expect(canvas.queryByRole('button', { name: 'Send' })).toBeNull();
+    await expect(
+      canvas.queryByRole('button', { name: 'Send answers' })
+    ).toBeNull();
   },
 };
 
