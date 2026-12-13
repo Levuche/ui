@@ -1591,3 +1591,12 @@ export {
   type ButtonArrowIcon,
   type ButtonStyle,
 } from './system/button-style';
+
+// The icon set a creator picks from for a link row (ui#325).
+export { SiteIcon } from './atoms/site-icon';
+export {
+  SITE_ICON_LABELS,
+  SITE_ICON_NAMES,
+  isSiteIconName,
+  type SiteIconName,
+} from './system/site-icons';
