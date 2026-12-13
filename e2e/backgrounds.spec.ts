@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import {
   BLOCK_TONES,
   DEFAULT_DIM,
+  MIN_COVER,
   MIN_DIM,
   MIN_GRADIENT_STRENGTH,
   SITE_LOOK_NAMES,
@@ -240,7 +241,7 @@ test('a picture’s address is checked and can’t end its url() early', () => {
   }
 });
 
-test('a picture gets a dim layer that’s never too faint', () => {
+test('a picture gets a cover from none to full, 80 if left out', () => {
   expect(
     backgroundProps({
       type: 'image',
@@ -263,7 +264,22 @@ test('a picture gets a dim layer that’s never too faint', () => {
       position: 'top; color: red',
     })
   );
-  expect(faint.style['--block-dim']).toBe(`${MIN_DIM}%`);
+  // Since ui#363 a cover can be as faint as none (MIN_COVER).
+  expect(faint.style['--block-dim']).toBe('5%');
+  for (const [dim, drawn] of [
+    [-10, `${MIN_COVER}%`],
+    [0, '0%'],
+    [MIN_DIM, `${MIN_DIM}%`],
+    [140, '100%'],
+  ] as const) {
+    expect(
+      backgroundProps({
+        type: 'image',
+        src: 'https://cdn.example.com/a.jpg',
+        dim,
+      }).style['--block-dim']
+    ).toBe(drawn);
+  }
   expect(faint.style['--block-picture-position']).toBe('center');
   expect(
     backgroundProps({ type: 'image', src: 'javascript:alert(1)' })

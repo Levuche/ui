@@ -445,6 +445,12 @@ export function siteThemeAttributes(theme: SiteTheme = {}) {
     'data-page-background': page['data-page-background'],
     'data-page-pattern': page['data-page-pattern'],
     'data-page-background-move': page['data-page-background-move'],
+    ...(page['data-page-picture-fade']
+      ? { 'data-page-picture-fade': page['data-page-picture-fade'] }
+      : {}),
+    ...(page['data-page-picture-blur'] !== undefined
+      ? { 'data-page-picture-blur': '' }
+      : {}),
   };
 }
 

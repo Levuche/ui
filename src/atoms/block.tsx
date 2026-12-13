@@ -120,9 +120,13 @@ export function Block({
       style={{ ...looks.style, ...style }}
     >
       {/*
-       * With no badge and no status the tree is the one it always was, ids
-       * included; with a badge alone, the one it was before statuses.
+       * A blurred picture gets a layer that blurs it (see tokens.css). With
+       * no blur, no badge and no status the tree is the one it always was,
+       * ids included; with a badge alone, the one it was before statuses.
        */}
+      {'data-picture-blur' in looks ? (
+        <span aria-hidden="true" data-picture-blur-layer="" />
+      ) : null}
       {status ? (
         <>
           {badge ? <SectionBadge badge={rawBadge} /> : null}

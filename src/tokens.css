@@ -528,6 +528,35 @@
   background-position: var(--block-picture-position, center);
   background-repeat: no-repeat;
 }
+/*
+ * A cover that fades from one side (ImageBackground.fade): background.ts
+ * writes the whole fade, from theme variables and numbers, as --block-cover.
+ * Only a block that says it fades reads it, so a block inside never does.
+ */
+[data-block][data-background='image'][data-picture-fade] {
+  background-image: var(--block-cover), var(--block-picture);
+}
+/*
+ * A blurred picture (ImageBackground.blur): Block puts a layer of its own
+ * first in the block, under the words, that blurs what's behind it, the
+ * picture and its cover. CSS alone, so it works on a live page with no
+ * script. In the base layer, so a block's own position classes still win.
+ */
+@layer base {
+  [data-block][data-picture-blur] {
+    position: relative;
+    isolation: isolate;
+  }
+}
+[data-picture-blur-layer] {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(var(--block-blur, 0px));
+  backdrop-filter: blur(var(--block-blur, 0px));
+}
 /* Patterns: thin lines in --block-ink, a theme colour at a low strength. */
 [data-block][data-pattern='lines'] {
   background-image: repeating-linear-gradient(
@@ -1127,6 +1156,27 @@
   background-position: var(--page-picture-position, center);
   background-repeat: no-repeat;
   background-attachment: fixed;
+}
+/* A page picture whose cover fades from one side (see the block rule). */
+[data-site][data-page-background='image'][data-page-picture-fade] {
+  background-image: var(--page-cover), var(--page-picture);
+}
+/*
+ * A blurred page picture: a layer of the page's own (::after, which the page
+ * uses for nothing else), under every section, blurs the picture behind it.
+ */
+[data-site][data-page-picture-blur] {
+  position: relative;
+  isolation: isolate;
+}
+[data-site][data-page-picture-blur]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(var(--page-blur, 0px));
+  backdrop-filter: blur(var(--page-blur, 0px));
 }
 /*
  * Layers on the page, as on a block (see the layers rule above). A picture

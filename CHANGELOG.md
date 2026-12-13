@@ -6,6 +6,28 @@ change when it moves to that version.
 
 ## Unreleased
 
+### Added
+
+- A page or section picture at any strength, with a fade and a blur
+  (ui#363). `ImageBackground.dim`, the cover of the page colour over the
+  picture, now goes from 0 (the photo as it is) to 100; it could not go
+  under 50 before. `fade` (`top`, `bottom`, `left` or `right`) runs the
+  cover as a gradient from that side, `fadeStrength` percent there (100 if
+  left out) easing to `dim` at the other. `blur` softens the picture by up
+  to 24 px with CSS alone, on a section and on the page, not in layers. A
+  picture layer takes `dim` from 0 and a fade. The contrast check measures
+  words at the faintest part of the cover over the darkest and lightest
+  picture there could be, so a faint cover over a photo still fails and
+  `fixBackground` / `fixPageBackground` raise it (and the fade's strength).
+  New exports: `MIN_COVER`, `MAX_BLUR`, `DEFAULT_FADE_STRENGTH`,
+  `PICTURE_SIDES`, `weakestCover`, `CleanImageBackground`, `PictureLayer`,
+  `PictureSide`. A picture saved before cleans and draws exactly as it did.
+  An app must change: nothing to keep pages as they are. `MIN_DIM` is still
+  50, so the app's lightest picture choice is unchanged; to offer fainter
+  covers, a fade and a blur, the design panel uses the new fields, and
+  `CreatorTheme` already writes the page's `data-page-picture-fade` and
+  `data-page-picture-blur`.
+
 ### Fixed
 
 - Setting labels say the everyday name for what they set (ui#293): "Under

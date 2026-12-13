@@ -2,9 +2,11 @@ import {
   cleanBackground,
   cleanPageBackground,
   MIN_GRADIENT_STRENGTH,
+  weakestCover,
   type BackgroundFill,
   type BackgroundInk,
   type BlockBackground,
+  type CleanImageBackground,
   type CleanLayer,
   type CleanLayeredBackground,
   type PageBackground,
@@ -455,6 +457,23 @@ function pictureRatio(text: Rgba, fill: Rgba, dim: number) {
   return Math.min(contrast(text, dark), contrast(text, light));
 }
 
+/**
+ * A picture's cover raised so its faintest part is at least `value`
+ * percent: the dim, and the fade's strength when it has one.
+ */
+function strongerCover(
+  clean: CleanImageBackground,
+  value: number
+): CleanImageBackground {
+  return {
+    ...clean,
+    dim: Math.max(clean.dim, value),
+    ...(clean.fade
+      ? { fadeStrength: Math.max(clean.fadeStrength ?? 100, value) }
+      : {}),
+  };
+}
+
 /** Text on a pattern's lines: the ink at `opacity` percent over the fill. */
 function patternRatio(
   text: Rgba,
@@ -486,8 +505,9 @@ function layersRatio(text: Rgba, block: BlockPalette, layers: CleanLayer[]) {
           : block.color(stop)
       );
     } else if (layer.type === 'image') {
-      const dark = mix(block.fill, layer.dim / 100, { r: 0, g: 0, b: 0, a: 1 });
-      const light = mix(block.fill, layer.dim / 100, WHITE);
+      const cover = weakestCover(layer) / 100;
+      const dark = mix(block.fill, cover, { r: 0, g: 0, b: 0, a: 1 });
+      const light = mix(block.fill, cover, WHITE);
       const lum = luminance(text);
       if (lum >= luminance(dark) && lum <= luminance(light)) return 1;
       colors = [dark, light];
@@ -523,9 +543,14 @@ function gentlerLayers(
           ...layer,
           strength: less(layer.strength, MIN_GRADIENT_STRENGTH),
         };
+      const stronger = (value: number) =>
+        Math.round(value + ((100 - value) * step) / 20);
       return {
         ...layer,
-        dim: Math.round(layer.dim + ((100 - layer.dim) * step) / 20),
+        dim: stronger(layer.dim),
+        ...(layer.fade
+          ? { fadeStrength: stronger(layer.fadeStrength ?? 100) }
+          : {}),
       };
     }),
   };
@@ -626,10 +651,12 @@ function oneBackgroundIssues(
     clean.type === 'pattern'
       ? patternRatio(text, block, block.color(clean.color), value)
       : pictureRatio(text, block.fill, value);
+  // A picture is measured at the faintest part of its cover.
   const passes = (value: number) =>
     block.texts.every(([, text]) => ratioAt(text, value) >= TEXT_CONTRAST);
   // A picture needs a stronger layer; a pattern, fainter lines.
-  const current = clean.type === 'pattern' ? clean.opacity : clean.dim;
+  const current =
+    clean.type === 'pattern' ? clean.opacity : weakestCover(clean);
   const steps =
     clean.type === 'pattern'
       ? Array.from({ length: current }, (_, i) => current - i)
@@ -640,7 +667,7 @@ function oneBackgroundIssues(
       ? undefined
       : clean.type === 'pattern'
         ? { ...clean, opacity: value }
-        : { ...clean, dim: value };
+        : strongerCover(clean, value);
   const where = clean.type === 'pattern' ? 'the pattern' : 'the picture';
   for (const [label, text] of block.texts) {
     const ratio = ratioAt(text, current);
