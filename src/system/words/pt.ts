@@ -281,7 +281,6 @@ export const WORDS_PT: PageWords = {
     members: '{n} membros',
     connections: '{n} conexões',
     views: '{n} visualizações',
-    verified: 'Verificado',
     posts: 'Publicações recentes',
     pictures: 'Imagens',
     post: 'Publicação {n}',
@@ -452,7 +451,6 @@ export const WORDS_PT: PageWords = {
   props: {
     highlights: 'Destaques',
     qrFor: 'Código QR de {address}',
-    verified: 'Verificado',
     links: 'Links',
     socialAccounts: 'Redes sociais',
     brands: 'Marcas',

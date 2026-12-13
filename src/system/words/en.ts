@@ -291,7 +291,6 @@ export const WORDS_EN = {
     members: '{n} members',
     connections: '{n} connections',
     views: '{n} views',
-    verified: 'Verified',
     posts: 'Latest posts',
     pictures: 'Pictures',
     post: 'Post {n}',
@@ -467,8 +466,6 @@ export const WORDS_EN = {
     highlights: 'Highlights',
     /** QrCode's picture name. */
     qrFor: 'QR code for {address}',
-    /** CreatorHeader `verifiedLabel`. */
-    verified: 'Verified',
     /** LinkList `label`. */
     links: 'Links',
     /** SocialIcons `label`. */

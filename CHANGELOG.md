@@ -17,6 +17,18 @@ change when it moves to that version.
   `highlight`, `detail`, `align`, `tileAlign`, `wordRingSpeed`) are
   unchanged. An app must change: nothing, but an editor test or help page
   that finds a setting by its old label must use the new one.
+- The tick beside a creator's name (creator-header and social-card
+  `verified`) is now a plain mark: Levuche doesn't check anything, so it no
+  longer says "Verified". Screen readers skip it (`aria-hidden`) unless the
+  creator typed their own `verifiedLabel` on the header, which is then its
+  name as before. The setting is now labelled "Tick beside the name", with
+  help saying Levuche doesn't check it, and the header style's "Verified
+  tick" place setting is "Where the tick sits" (ui#295). It looks the same,
+  and saved keys (`verified`, `verifiedLabel`, `verifiedColor`, `tickPlace`)
+  are unchanged. The `verified` word is gone from the page words in all six
+  languages; social-card's `labels.verified` is still accepted but no longer
+  read. An app must change: nothing, but its editor and help should stop
+  calling it a verified tick.
 
 - A form question's "Required" mark is now a word of its own in the
   field's accessible name, so screen readers say "Your email Required", not

@@ -280,7 +280,6 @@ export const WORDS_HI: PageWords = {
     members: '{n} सदस्य',
     connections: '{n} कनेक्शन',
     views: '{n} व्यू',
-    verified: 'वेरिफ़ाइड',
     posts: 'नई पोस्ट',
     pictures: 'तस्वीरें',
     post: 'पोस्ट {n}',
@@ -451,7 +450,6 @@ export const WORDS_HI: PageWords = {
   props: {
     highlights: 'मुख्य बातें',
     qrFor: '{address} के लिए QR कोड',
-    verified: 'सत्यापित',
     links: 'लिंक',
     socialAccounts: 'सोशल अकाउंट',
     brands: 'ब्रांड',

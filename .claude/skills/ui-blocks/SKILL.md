@@ -209,13 +209,19 @@ the row's icon tile over the app's `icon` (the app gives every row one from
 its address) when there's no picture.
 Story `System/Link markers`; tests `e2e/link-marker.spec.ts`.
 
+The tick (creator-header and social-card `verified`) is a plain mark the
+creator switches on; Levuche checks nothing (#295). Never call it
+"Verified" in a label, a help line or a screen-reader name: it's "Tick
+beside the name", drawn `aria-hidden` with `data-tick`, and named only by
+the creator's own `verifiedLabel` on the header. Keep the stored keys.
+
 Header details (#314, `src/system/header-style.ts`): creator-header's
 `headerStyle` group. The ring and gap are two box-shadows on the avatar,
 and the margin that keeps their room clear goes on the photo's box
 (`data-photo-ring`), not the avatar, so the box stays the photo's size and
 the tick or a live status pinned to it still sits on the photo. With
-`tickPlace: 'photo'` the tick leaves the heading (its label stays, so the
-heading's name is the creator's name alone) and is drawn in that box
+`tickPlace: 'photo'` the tick leaves the heading (so the heading's name is
+the creator's name alone) and is drawn in that box
 (`data-tick-on-photo`, 4% in on a round photo). Exact name size and
 spacing are inline styles over the size choice's classes. A header without
 it renders byte for byte as before (`e2e/header-style.spec.ts`).
