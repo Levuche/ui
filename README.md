@@ -704,8 +704,10 @@ Its own details, each left out to keep the usual look: a `line` colour and
 `lineWidth` (0 to 4 px; the badge's colour if no line colour), the words'
 `size` (10 to 16 px), letter `spacing` (-1 to 4 px) and `caps`, and `x`
 and `y` (-24 to 24 px) to move it from its place, x towards the end side.
-A filled badge's words still reach 4.5:1. Collection items and link list
-rows (`links[].tag`) take the same badge.
+A filled badge's words still reach 4.5:1. With a `color`, a `darkColor`
+(ui#324) is its colour on an Auto page when the device is dark, and in the
+editor's dark preview; a filled badge's words are worked out for it too.
+Collection items and link list rows (`links[].tag`) take the same badge.
 
 ```tsx
 <LinkCard

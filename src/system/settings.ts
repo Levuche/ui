@@ -1477,6 +1477,12 @@ export const TAG_SETTING = {
       help: 'Left empty, the page’s button colour.',
     },
     {
+      name: 'darkColor',
+      label: 'Colour in dark mode',
+      type: 'colour',
+      help: 'On a page that follows the visitor’s device, when it’s set to dark. Needs a colour above. Left empty, the same colour.',
+    },
+    {
       name: 'style',
       label: 'Style',
       type: 'choice',
