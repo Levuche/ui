@@ -142,8 +142,10 @@ Every block reads only `--site-*` CSS variables. `<CreatorTheme>` sets them:
   in an editor's preview of the dark version (`<CreatorTheme scheme="dark">`
   on an Auto theme). A key left out keeps the section's light colour, and a
   colour the section doesn't set follows the page and its tone. Light and
-  dark pages ignore them. Check each version with
-  `schemeLook(look, 'dark')` beside `schemeTheme(theme, 'dark')`.
+  dark pages ignore them. `sectionContrastIssues(theme, look)` checks a
+  section's own colours over the page's, in both versions on an Auto page:
+  light colours left on a dark device show up there `inDark`, with a
+  `darkColors` key to change and a suggestion that passes.
 - `corners`: `square`, `soft` or `round` for cards and tiles.
 - `buttonShape`: `square`, `rounded` or `pill`.
 - `width`, `sectionGap`, `radius` and `buttonRadius` (C18, each in px):

@@ -8,6 +8,15 @@ change when it moves to that version.
 
 ### Added
 
+- `sectionContrastIssues(theme, look)` checks a section's own colours
+  (`colors` and `darkColors`, ui#324) over the page's, like
+  `contrastIssues` does for the page: each faint pair with a `label`, the
+  colour to `change` and a `suggestion` that passes. On an Auto page the
+  dark version is checked too, so a section whose light text stays on a
+  dark device is caught `inDark`, with the `darkColors` key to set. Only
+  pairs with one of the section's colours are listed, and a section with
+  none has no issues. Nothing draws differently.
+
 - A section's own dark colours (ui#324, first step). On an Auto page, a
   section's `darkColors`, the same keys as its `colors`, are what it uses
   when the visitor's device is dark, and in an editor's preview of the dark
