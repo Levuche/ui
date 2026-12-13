@@ -95,7 +95,10 @@ test('a shared layout starts from the shape’s own counts', () => {
   ).toMatchObject({ phone: 3, tablet: 3, computer: 4 });
   expect(linkLayout({ itemLayout: 'shape' }, 'icon')).toBeNull();
   expect(linkLayout({}, 'icon')).toBeNull();
-  // A carousel is named by the list's own name.
+  // The nav names the list once; the list itself repeats nothing.
+  const grid = html({ itemLayout: 'grid', label: 'My links' });
+  expect(grid.match(/aria-label="My links"/g)).toHaveLength(1);
+  // A carousel's scrolling region is named by the list's own name.
   expect(html({ itemLayout: 'carousel', label: 'My links' })).toContain(
     'aria-label="My links"'
   );

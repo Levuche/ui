@@ -43,7 +43,7 @@ change when it moves to that version.
   and 6. `columns` shows only with `shape`. New exports: `LINK_LAYOUTS`,
   `LINK_SHAPE_LAYOUTS`, `linkLayout`, `linkLayoutSettings`,
   `LinkLayoutName`. Nothing to change in an app: a saved link list draws
-  as before.
+  as before. Its name is read once, on the navigation, in every layout.
 - Shadows, see-through and frosted fills, and shaped edges on link rows
   and buttons (ui#365, ui#366). `rowStyle` (link list and link card rows)
   and `buttonStyle` (every section's buttons) take `shadowColor`,
