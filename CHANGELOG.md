@@ -107,6 +107,14 @@ change when it moves to that version.
 
 ### Fixed
 
+- A map tile shows the place's address and opening hours as words over its
+  map (ui#300). Before, a tile showed only the place's name, so a visitor
+  had to open a map to learn where or when. Now a panel at the tile's foot
+  holds the name, the address (two lines at most) and every row of hours,
+  and the directions link reads them: "Get directions to The studio, 12 High
+  Street, Opening hours: Mon–Fri 10 am – 7 pm". A square tile grows taller
+  to fit them; a tile with neither looks as it did. An app must change:
+  nothing; LocalBusiness data for search engines is its own follow-up.
 - Form buttons say what they do (ui#298). The contact form's button now
   reads "Send message" and a form section's "Send answers", in all six
   languages, so a page with both no longer has two buttons that say only
