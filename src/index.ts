@@ -390,6 +390,19 @@ export {
   type RowStyle,
 } from './system/row-style';
 export {
+  atStrength,
+  cleanFillEffects,
+  DEFAULT_EDGE_DEPTH,
+  EDGE_SHAPES,
+  FILL_EFFECT_LIMITS,
+  fillAsSeen,
+  fillEffectFields,
+  fillEffectVars,
+  SEE_THROUGH_INK_FROM,
+  type EdgeShape,
+  type FillEffects,
+} from './system/fill-effects';
+export {
   cleanHeaderStyle,
   HEADER_STYLE_FIELDS,
   HEADER_STYLE_LIMITS,
