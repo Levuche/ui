@@ -63,6 +63,15 @@ export const WORDS_FR: PageWords = {
     busy: 'Beaucoup de monde achète en ce moment. Réessayez dans une minute.',
     back: 'Retour à la page',
     tryAgain: 'Réessayer',
+    taxIncluded: 'Taxes comprises.',
+    taxAdded: 'Les taxes éventuelles sont ajoutées avant le paiement.',
+    refundWindow:
+      'Vous pouvez demander un remboursement jusqu’à {days} jours après l’achat.',
+    refundWindowOne:
+      'Vous pouvez demander un remboursement jusqu’à 1 jour après l’achat.',
+    refundMore: 'Lire toute la {refund}.',
+    policies: 'Politiques',
+    notSoldHere: 'Non vendu là où vous êtes.',
   },
   orderSummary: {
     soldBy: 'Vendu par {seller}',

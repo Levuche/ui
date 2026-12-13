@@ -62,6 +62,13 @@ export const WORDS_HI: PageWords = {
     busy: 'अभी बहुत लोग खरीद रहे हैं। एक मिनट बाद फिर कोशिश करें।',
     back: 'पेज पर वापस जाएँ',
     tryAgain: 'फिर कोशिश करें',
+    taxIncluded: 'टैक्स शामिल है।',
+    taxAdded: 'कोई टैक्स हो तो भुगतान से पहले जुड़ जाता है।',
+    refundWindow: 'खरीदने के {days} दिन बाद तक आप रिफ़ंड माँग सकते हैं।',
+    refundWindowOne: 'खरीदने के 1 दिन बाद तक आप रिफ़ंड माँग सकते हैं।',
+    refundMore: 'पूरी {refund} पढ़ें।',
+    policies: 'नीतियाँ',
+    notSoldHere: 'आप जहाँ हैं, वहाँ यह नहीं बिकता।',
   },
   orderSummary: {
     soldBy: '{seller} द्वारा बेचा गया',

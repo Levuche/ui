@@ -1217,9 +1217,17 @@ are drawn by the app with two organisms. Neither runs a script or writes
   "Your price (USD)", in place of the price line, with the least and most
   under it; it posts as `amount`, and `invalid.amount` (`too-low`,
   `too-high`, `not-an-amount`) says what to pay. The app checks the
-  amount; the box only steps by the currency's smallest unit. `state`
-  (`sold-out`, `not-on-sale`, `not-taking-orders`, `busy`) shows why it
-  can't be bought, with Back to the page, and Try again when busy.
+  amount; the box only steps by the currency's smallest unit. Under the
+  price, `tax` (`included` or `added`) says whether tax is in it, in the
+  page's words, or `taxNote` says it in the app's own words. Above the
+  refund text, `refundWindowDays` (a whole number, 1 to 3650) says how long
+  a buyer can ask for a refund. With `refundHref`, the refund text shows
+  only its first paragraph, then "Read the whole Refund policy"; with no
+  page to link to, it shows whole. `policies` (`{ label, href }[]`) adds
+  more links in a row named "Policies", such as Levuche's own Privacy
+  notice. `state` (`sold-out`, `not-on-sale`, `not-taking-orders`, `busy`,
+  `not-sold-here`) shows why it can't be bought, with Back to the page,
+  and Try again when busy; a closed page shows no terms, refund or form.
 - `OrderSummary`, the body of `/order/<order>`: thanks (or "Confirming your
   payment", while the app's page refreshes itself), the product, "Sold by",
   a download link per file once `paid`, the receipt line and the consent

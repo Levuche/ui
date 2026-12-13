@@ -39,10 +39,17 @@ export const ORDER_SUMMARY_LABELS: OrderSummaryLabels = WORDS_EN.orderSummary;
 /**
  * Where a buy stands, as the app decides it: `open` shows the form; the
  * others say why it can't be bought now, with a way back. `busy` is the
- * app's own limit on checkouts at once, with Try again.
+ * app's own limit on checkouts at once, with Try again. `not-sold-here`
+ * is a buyer the seller can't sell to where they are (the app's list of
+ * countries), said without naming a reason.
  */
 export type BuySummaryState =
-  'open' | 'sold-out' | 'not-on-sale' | 'not-taking-orders' | 'busy';
+  | 'open'
+  | 'sold-out'
+  | 'not-on-sale'
+  | 'not-taking-orders'
+  | 'busy'
+  | 'not-sold-here';
 
 export const BUY_SUMMARY_STATES: readonly BuySummaryState[] = [
   'open',
@@ -50,7 +57,49 @@ export const BUY_SUMMARY_STATES: readonly BuySummaryState[] = [
   'not-on-sale',
   'not-taking-orders',
   'busy',
+  'not-sold-here',
 ];
+
+/**
+ * Whether tax is in the price (`included`) or added before paying
+ * (`added`), in the page's words. The app's own `taxNote` wins over both.
+ */
+export type BuyTax = 'included' | 'added';
+
+/** One more policy for the buyer, such as Levuche's Privacy notice. */
+export interface BuyPolicyLink {
+  /** Its name, as the link's words: "Levuche Privacy notice". */
+  label: string;
+  /** Its page, a path on this site or a full address. */
+  href: string;
+}
+
+/** The longest refund window drawn, in days; more reads as a mistake. */
+const MOST_REFUND_DAYS = 3650;
+
+/** A refund window worth saying: a whole number of days, 1 to 3650. */
+export function refundWindow(days: unknown): number | undefined {
+  return typeof days === 'number' &&
+    Number.isInteger(days) &&
+    days >= 1 &&
+    days <= MOST_REFUND_DAYS
+    ? days
+    : undefined;
+}
+
+/**
+ * The item's refund text cut to its first paragraph, and whether more
+ * was left out. Rich text keeps its paragraphs apart with a blank line,
+ * so the cut never splits a bold or a link.
+ */
+export function shortRefund(text: string): { short: string; cut: boolean } {
+  const parts = text
+    .trim()
+    .split(/\n[ \t]*\n/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+  return { short: parts[0] ?? '', cut: parts.length > 1 };
+}
 
 /**
  * A pay what you want price: the buyer types their own amount in a box
@@ -94,6 +143,7 @@ const CLOSED = {
   'not-on-sale': 'notOnSale',
   'not-taking-orders': 'notTakingOrders',
   busy: 'busy',
+  'not-sold-here': 'notSoldHere',
 } as const satisfies Record<
   Exclude<BuySummaryState, 'open'>,
   keyof BuySummaryLabels
@@ -144,6 +194,32 @@ function BackLink({ href, children }: { href?: string; children: ReactNode }) {
   );
 }
 
+/**
+ * More policies in a row, each a link, named for a screen reader as one
+ * list. Nothing when none has both a name and a safe address.
+ */
+function PolicyLinks({
+  policies,
+  label,
+}: {
+  policies: readonly BuyPolicyLink[];
+  label: string;
+}) {
+  const links = (Array.isArray(policies) ? policies : []).filter(
+    (policy) => filled(policy?.label) && safeHref(policy.href)
+  );
+  if (links.length === 0) return null;
+  return (
+    <nav aria-label={label} data-policies="">
+      <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-sm">
+        {links.map((policy, i) => (
+          <li key={i}>{policyLink(policy.href, policy.label)}</li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
 /** The product's picture, name, a line about it and who sells it. */
 function ProductHead({
   title,
@@ -189,11 +265,13 @@ function ProductHead({
 }
 
 /**
- * The buy page's body: the product, its price as it will be charged,
- * "Sold by {seller}", the line that the buyer agrees to the seller's Terms
- * and Refund policy, the item's refund text, the Privacy link, name and
- * email, the box for buyers in the EU when the app turns it on, the small
- * print, and Continue to payment.
+ * The buy page's body: the product, its price as it will be charged and
+ * whether tax is in it, "Sold by {seller}", the line that the buyer agrees
+ * to the seller's Terms and Refund policy, the refund window and the
+ * item's refund text (its first paragraph, with a link to the whole
+ * policy), the Privacy link and any more policies, name and email, the box
+ * for buyers in the EU when the app turns it on, the small print, and
+ * Continue to payment.
  *
  * It is a plain form that posts to `action` (a path on this site, the
  * page's own address when left out) with `name`, `email` and, with the
@@ -208,11 +286,15 @@ export function BuySummary({
   imageAlt = '',
   price,
   amount,
+  tax,
+  taxNote,
   seller,
   termsHref,
   refundHref,
   privacyHref,
+  policies = [],
   refundText,
+  refundWindowDays,
   euConsent,
   smallPrint,
   state = 'open',
@@ -237,14 +319,35 @@ export function BuySummary({
    * `amount`, in place of the price line. The app checks it.
    */
   amount?: BuyAmount;
+  /** Whether tax is in the price or added before paying, in page words. */
+  tax?: BuyTax;
+  /**
+   * The tax line as the app writes it ("Includes $1.20 GST"), under the
+   * price. Wins over `tax`.
+   */
+  taxNote?: string;
   /** The creator, who sells it: "Sold by {seller}". */
   seller: string;
   /** The seller's Terms, Refund policy and Privacy policy. */
   termsHref?: string;
   refundHref?: string;
   privacyHref?: string;
-  /** The item's refund text, in the rich text format. */
+  /**
+   * More policies, linked in a row under the Privacy line: Levuche's own
+   * Privacy notice, the seller's Shipping policy. Unsafe or blank ones
+   * are left out.
+   */
+  policies?: readonly BuyPolicyLink[];
+  /**
+   * The item's refund text, in the rich text format. With `refundHref`,
+   * only its first paragraph shows, with a link to the whole policy.
+   */
   refundText?: string;
+  /**
+   * How many days after buying a refund can be asked for, said above the
+   * refund text. Only a whole number from 1 to 3650 is drawn.
+   */
+  refundWindowDays?: number;
   /**
    * The words of the box a buyer in the EU ticks to start the download now.
    * No box without them; with them, it must be ticked to continue.
@@ -284,6 +387,20 @@ export function BuySummary({
         ? CLOSED[state]
         : 'notOnSale';
   const subHeading = headingAs === 'h1' ? 'h2' : 'h3';
+  const taxLine = filled(taxNote)
+    ? taxNote
+    : tax === 'included'
+      ? words.taxIncluded
+      : tax === 'added'
+        ? words.taxAdded
+        : undefined;
+  const days = refundWindow(refundWindowDays);
+  // Never cut the refund text without a link to read all of it.
+  const refund = !filled(refundText)
+    ? { short: '', cut: false }
+    : safeHref(refundHref)
+      ? shortRefund(refundText)
+      : { short: refundText, cut: false };
   const head = (
     <ProductHead
       title={title}
@@ -332,6 +449,11 @@ export function BuySummary({
           {price}
         </p>
       ) : null}
+      {taxLine && (amount || filled(price)) ? (
+        <SiteText muted className="-mt-3 text-sm" data-tax-note="">
+          {taxLine}
+        </SiteText>
+      ) : null}
       <SiteText className="text-sm">
         {fill(words.terms, {
           seller,
@@ -339,12 +461,28 @@ export function BuySummary({
           refund: policyLink(refundHref, words.refundLink),
         })}
       </SiteText>
-      {filled(refundText) ? (
-        <div className="flex flex-col gap-2">
+      {days || refund.short ? (
+        <div className="flex flex-col gap-2" data-refund="">
           <SiteHeading as={subHeading} size="sm">
             {words.refund}
           </SiteHeading>
-          <RichText text={refundText} className="text-sm" />
+          {days ? (
+            <SiteText className="text-sm font-semibold" data-refund-window="">
+              {fill(days === 1 ? words.refundWindowOne : words.refundWindow, {
+                days,
+              })}
+            </SiteText>
+          ) : null}
+          {refund.short ? (
+            <RichText text={refund.short} className="text-sm" />
+          ) : null}
+          {refund.cut ? (
+            <SiteText className="text-sm" data-refund-more="">
+              {fill(words.refundMore, {
+                refund: policyLink(refundHref, words.refundLink),
+              })}
+            </SiteText>
+          ) : null}
         </div>
       ) : null}
       {safeHref(privacyHref) ? (
@@ -355,6 +493,7 @@ export function BuySummary({
           })}
         </SiteText>
       ) : null}
+      <PolicyLinks policies={policies} label={words.policies} />
       <form
         id={formId}
         method="post"
