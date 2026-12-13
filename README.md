@@ -1225,13 +1225,30 @@ are drawn by the app with two organisms. Neither runs a script or writes
   "Your price (USD)", in place of the price line, with the least and most
   under it; it posts as `amount`, and `invalid.amount` (`too-low`,
   `too-high`, `not-an-amount`) says what to pay. The app checks the
-  amount; the box only steps by the currency's smallest unit. `state`
-  (`sold-out`, `not-on-sale`, `not-taking-orders`, `busy`) shows why it
-  can't be bought, with Back to the page, and Try again when busy.
+  amount; the box only steps by the currency's smallest unit. Under the
+  price, `tax` (`included` or `added`) says whether tax is in it, in the
+  page's words, or `taxNote` says it in the app's own words. Above the
+  refund text, `refundWindowDays` (a whole number, 1 to 3650) says how long
+  a buyer can ask for a refund. With `refundHref`, the refund text shows
+  only its first paragraph, then "Read the whole Refund policy"; with no
+  page to link to, it shows whole. `policies` (`{ label, href }[]`) adds
+  more links in a row named "Policies", such as Levuche's own Privacy
+  notice. `state` (`sold-out`, `not-on-sale`, `not-taking-orders`, `busy`,
+  `not-sold-here`) shows why it can't be bought, with Back to the page,
+  and Try again when busy; a closed page shows no terms, refund or form.
 - `OrderSummary`, the body of `/order/<order>`: thanks (or "Confirming your
-  payment", while the app's page refreshes itself), the product, "Sold by",
-  a download link per file once `paid`, the receipt line and the consent
-  line.
+  payment", while the app's page refreshes itself, or "This order was
+  refunded" for `state="refunded"`), the product, "Sold by", then once
+  `paid`, under "What you bought", each of `deliveries`: a `file` is a
+  small form (`method` post by default, to a same-site `action`, with its
+  `fields` as hidden inputs) whose button the app answers with the
+  download, grouped by `version`, newest `versionDate` first and marked
+  Latest, with its `size` and `notes`; a `link` is an Open button; a `key`
+  is selectable text with its `activations` line; a `message` is rich
+  text. `downloadsLeft` says how many downloads are left, and at 0 hides
+  the files and says every download is used. `invoiceHref` adds "Download
+  the invoice" once paid or refunded. The receipt line and the consent
+  line follow. The old `downloads` links still work.
 
 Their words are the page words `buySummary` and `orderSummary`, in every
 page language.

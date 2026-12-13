@@ -24,8 +24,67 @@ change when it moves to that version.
   load on a live page, in its security rules' `object-src` and
   `frame-src`, or the sheet shows the link out instead of the player.
 
+- A page or section picture at any strength, with a fade and a blur
+  (ui#363). `ImageBackground.dim`, the cover of the page colour over the
+  picture, now goes from 0 (the photo as it is) to 100; it could not go
+  under 50 before. `fade` (`top`, `bottom`, `left` or `right`) runs the
+  cover as a gradient from that side, `fadeStrength` percent there (100 if
+  left out) easing to `dim` at the other. `blur` softens the picture by up
+  to 24 px with CSS alone, on a section and on the page, not in layers. A
+  picture layer takes `dim` from 0 and a fade. The contrast check measures
+  words at the faintest part of the cover over the darkest and lightest
+  picture there could be, so a faint cover over a photo still fails and
+  `fixBackground` / `fixPageBackground` raise it (and the fade's strength).
+  New exports: `MIN_COVER`, `MAX_BLUR`, `DEFAULT_FADE_STRENGTH`,
+  `PICTURE_SIDES`, `weakestCover`, `CleanImageBackground`, `PictureLayer`,
+  `PictureSide`. A picture saved before cleans and draws exactly as it did.
+  An app must change: nothing to keep pages as they are. `MIN_DIM` is still
+  50, so the app's lightest picture choice is unchanged; to offer fainter
+  covers, a fade and a blur, the design panel uses the new fields, and
+  `CreatorTheme` already writes the page's `data-page-picture-fade` and
+  `data-page-picture-blur`.
+
+- The buy page says whether tax is in the price, how long a refund can be
+  asked for and every policy (ui#187). `BuySummary` takes `tax`
+  (`included`, "Tax included.", or `added`, "Any tax is added before you
+  pay.") or the app's own `taxNote`, drawn under the price;
+  `refundWindowDays` ("You can ask for a refund up to 14 days after
+  buying."); and `policies`, more links such as Levuche's Privacy notice,
+  in a list named "Policies". With `refundHref`, `refundText` now shows its
+  first paragraph and "Read the whole Refund policy"; with no
+  `refundHref` it shows whole, as before. A new state, `not-sold-here`
+  ("Not sold where you are."), joins `BUY_SUMMARY_STATES`. New exports:
+  `BuyTax`, `BuyPolicyLink`, `refundWindow`, `shortRefund`. Words in all
+  six languages. An app must change: to show them, pass `tax` or
+  `taxNote`, `refundWindowDays` and `policies` from the buy route, and
+  pass `state="not-sold-here"` in place of its own `notOnSale` words for
+  that note. A long refund text with a Refund policy page is now cut to
+  its first paragraph on the buy page.
+
+- The order page gives everything an order can (ui#189). `OrderSummary`
+  takes `deliveries`: a `file` (name, size, version, version date, notes,
+  and a same-site form `action` with hidden `fields`, posted by default so
+  the app makes the download address only when it's pressed), a `link`
+  (Open {title}), a licence `key` shown as text to select, with an
+  activations line, and a `message` in rich text, all under "What you
+  bought". Files group by version, the newest first and marked Latest.
+  `downloadsLeft` says "Downloads left: 3", and at 0 hides the files and
+  says every download is used. `invoiceHref` adds "Download the invoice".
+  A new state, `refunded`, says "This order was refunded" and gives
+  nothing but the invoice; `ORDER_SUMMARY_STATES` lists the three. New
+  exports: `OrderDelivery` and its kinds, `OrderFileGroup`,
+  `cleanDeliveries`, `orderFileGroups`, `downloadsLeftCount`. Words in all
+  six languages. An app must change: nothing for what it shows today
+  (`downloads` still works). To use them, pass `deliveries` in place of
+  `downloads` and its own links, keys and notes, answer each file's form
+  at its `action`, and pass `state="refunded"`, `downloadsLeft` and
+  `invoiceHref` in place of drawing them itself.
+
 ### Fixed
 
+- A buy or order page whose title, seller or policy is one long word with no
+  place to break (or an email) wraps inside a phone screen, as blocks do,
+  instead of running off the side (ui#187).
 - The box only bots fill on the form section and the contact form is now
   out of reach of screen readers, the keyboard and password managers
   (ui#294): it sits in an `inert`, `aria-hidden` wrapper (`SpamTrap`,

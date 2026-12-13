@@ -63,6 +63,15 @@ export const WORDS_FR: PageWords = {
     busy: 'Beaucoup de monde achète en ce moment. Réessayez dans une minute.',
     back: 'Retour à la page',
     tryAgain: 'Réessayer',
+    taxIncluded: 'Taxes comprises.',
+    taxAdded: 'Les taxes éventuelles sont ajoutées avant le paiement.',
+    refundWindow:
+      'Vous pouvez demander un remboursement jusqu’à {days} jours après l’achat.',
+    refundWindowOne:
+      'Vous pouvez demander un remboursement jusqu’à 1 jour après l’achat.',
+    refundMore: 'Lire toute la {refund}.',
+    policies: 'Politiques',
+    notSoldHere: 'Non vendu là où vous êtes.',
   },
   orderSummary: {
     soldBy: 'Vendu par {seller}',
@@ -72,6 +81,18 @@ export const WORDS_FR: PageWords = {
     download: 'Télécharger {name}',
     receipt: 'Votre reçu arrive par e-mail.',
     back: 'Retour à la page',
+    refunded: 'Cette commande a été remboursée',
+    refundedHint: 'L’argent est revenu sur votre moyen de paiement.',
+    items: 'Ce que vous avez acheté',
+    version: 'Version {version}',
+    released: 'Publiée le {date}',
+    latest: 'La plus récente',
+    downloadsLeft: 'Téléchargements restants : {n}',
+    downloadsUsed:
+      'Vous avez utilisé tous vos téléchargements. Demandez au vendeur si vous en avez encore besoin.',
+    open: 'Ouvrir {title}',
+    key: 'Votre clé',
+    invoice: 'Télécharger la facture',
   },
   creditPack: {
     credits: '{n} crédits',
