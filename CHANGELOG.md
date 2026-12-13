@@ -90,6 +90,12 @@ change when it moves to that version.
   same. An app must change: nothing; once it moves to this version its
   live pages draw the name as a paragraph. To keep the outline whole, put a
   Section heading above a list of FAQs, quotes, links or pictures.
+
+- A price's "Save …" words show on a pill filled with the link colour
+  (ui#360). In a pill they take the pill's own words colour; a pill with
+  no colours of its own keeps them in the link colour. The words carry
+  `data-price-save`.
+
 - A buy or order page whose title, seller or policy is one long word with no
   place to break (or an email) wraps inside a phone screen, as blocks do,
   instead of running off the side (ui#187).
