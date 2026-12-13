@@ -1,5 +1,6 @@
 import { filled } from './filled';
 import type { LinkBehavior } from './href';
+import type { SiteIconName } from './site-icons';
 
 /*
  * Buttons inside a card (C2 of the Gui Paulino clone test, 5 Dec 2026): a
@@ -39,6 +40,11 @@ export type CardAction = LinkBehavior & {
    * start and the arrow to the far end.
    */
   arrow?: boolean;
+  /**
+   * An icon from the set before the words (ui#325), in the button's own
+   * text colour. Left out, or a name not in the set, the button has none.
+   */
+  icon?: SiteIconName;
 };
 
 /** A button ready to draw, with its place in the list kept for edit marks. */

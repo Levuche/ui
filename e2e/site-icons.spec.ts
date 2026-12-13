@@ -2,7 +2,9 @@ import { expect, test } from '@playwright/test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
+  CARD_ACTIONS_SETTINGS,
   CreatorTheme,
+  FeaturedLink,
   LinkList,
   SITE_ICON_LABELS,
   SITE_ICON_NAMES,
@@ -80,7 +82,101 @@ test('the editor and agents get the icon as a choice of the set', () => {
   expect(names.indexOf('iconName')).toBe(names.indexOf('emoji') + 1);
 });
 
+const card = (actions: Record<string, unknown>[]) =>
+  html(
+    createElement(FeaturedLink, {
+      href: 'https://example.com/festival',
+      title: 'Chai Festival',
+      actions: actions as never,
+    })
+  );
+
+test('a card button starts with the picked icon, and only that one', () => {
+  const drawn = card([
+    { label: 'Buy ticket', href: 'https://example.com/t', icon: 'ticket' },
+    { label: 'Watch trailer', href: 'https://example.com/v' },
+  ]);
+  const main = drawn.match(/data-card-action="main"[\s\S]*?<\/a>/)![0];
+  const second = drawn.match(/data-card-action="second"[\s\S]*?<\/a>/)![0];
+  expect(main).toContain('data-site-icon="ticket"');
+  // Before the words.
+  expect(main.indexOf('data-site-icon')).toBeLessThan(
+    main.indexOf('Buy ticket')
+  );
+  expect(second).not.toContain('data-site-icon');
+});
+
+test('a card button with no icon, or an unknown one, draws as before', () => {
+  const plain = [{ label: 'Buy ticket', href: 'https://example.com/t' }];
+  expect(card([{ ...plain[0], icon: 'nope' }])).toBe(card(plain));
+  expect(card([{ ...plain[0], icon: 42 }])).toBe(card(plain));
+});
+
+test('the editor and agents get the card button icon as a choice of the set', () => {
+  const list = CARD_ACTIONS_SETTINGS.find((s) => s.name === 'actions')!;
+  const fields = list.fields as readonly { name: string }[];
+  const field = fields.find((f) => f.name === 'icon')!;
+  expect(field).toMatchObject({ type: 'choice', options: SITE_ICON_NAMES });
+  expect(fitsSetting(field as never, 'ticket')).toBe(true);
+  expect(fitsSetting(field as never, 'nope')).toBe(false);
+  // Beside the arrow, the button's other mark.
+  const names = fields.map((f) => f.name);
+  expect(names.indexOf('arrow')).toBe(names.indexOf('icon') + 1);
+});
+
 test.describe('in a browser', () => {
+  test('a card button icon takes each button style’s own text colour', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    for (const scheme of ['light', 'dark'] as const) {
+      const markup = html(
+        createElement(
+          CreatorTheme,
+          { theme: { scheme } },
+          createElement(
+            'div',
+            null,
+            ...[
+              ['solid', 'outline'],
+              ['soft', 'text'],
+            ].map((styles, key) =>
+              createElement(FeaturedLink, {
+                key,
+                href: 'https://example.com/festival',
+                title: 'Chai Festival',
+                actions: styles.map((style) => ({
+                  label: 'Buy ticket',
+                  href: 'https://example.com/t',
+                  icon: 'ticket',
+                  style,
+                })) as never,
+              })
+            )
+          )
+        )
+      );
+      const pairs = await page.evaluate((markup) => {
+        document.querySelector('#icon-test')?.remove();
+        const box = document.createElement('div');
+        box.id = 'icon-test';
+        box.innerHTML = markup;
+        document.body.prepend(box);
+        return [...box.querySelectorAll('[data-card-actions] a')].map((a) => ({
+          button: getComputedStyle(a).color,
+          icon: getComputedStyle(a.querySelector('[data-site-icon]')!).color,
+          height: a.querySelector('svg')!.getBoundingClientRect().height,
+        }));
+      }, markup);
+      // Every style, two cards of two.
+      expect(pairs).toHaveLength(4);
+      for (const pair of pairs) {
+        expect(pair.icon, scheme).toBe(pair.button);
+        expect(pair.height).toBe(16);
+      }
+    }
+  });
+
   test('the icon reads at 3:1 on a tile in its own colour', async ({
     page,
   }) => {

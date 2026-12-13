@@ -36,6 +36,15 @@ change when it moves to that version.
   `when` hints say when each shows), and passes the page or section colour
   as `behind` to the contrast checks.
 
+- `sectionContrastIssues(theme, look)` checks a section's own colours
+  (`colors` and `darkColors`, ui#324) over the page's, like
+  `contrastIssues` does for the page: each faint pair with a `label`, the
+  colour to `change` and a `suggestion` that passes. On an Auto page the
+  dark version is checked too, so a section whose light text stays on a
+  dark device is caught `inDark`, with the `darkColors` key to set. Only
+  pairs with one of the section's colours are listed, and a section with
+  none has no issues. Nothing draws differently.
+
 - A section's own dark colours (ui#324, first step). On an Auto page, a
   section's `darkColors`, the same keys as its `colors`, are what it uses
   when the visitor's device is dark, and in an editor's preview of the dark
@@ -46,6 +55,13 @@ change when it moves to that version.
   `darkColors` group beside `colors`, and `schemeLook(look, scheme)` gives
   each version for contrast checks. Card style, badge and highlight colours
   come in a later step.
+
+- A card's own buttons can start with an icon from the set (ui#325, second
+  step). A button's `icon` (one of `SITE_ICON_NAMES`) draws a 16 px line
+  icon before its words, in each button style's own text colour, light and
+  dark. A button with none, or a name not in the set, draws the same HTML
+  as before. `CARD_ACTIONS_SETTINGS` has a new `icon` choice beside
+  `arrow`, so the editor and agents get it with the list.
 
 - Icons from a built-in set for link rows (ui#325, first step). A link's
   `iconName` (one of `SITE_ICON_NAMES`: link, globe, mail, phone, music,
