@@ -99,7 +99,10 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
 5. `'use client'` only for state or effects. Client blocks that load
    another site, open a pop-up or play check `usePreviewMode()` and don't.
 6. Titles are headings: `h3` by default, `headingAs` in `appOnly`; nested
-   titles via `subHeading(level)`.
+   titles via `subHeading(level)`. A name that only says whose something
+   is (a social card's name or handle) is not a title: it's a `p` and its
+   block takes no `headingAs`, since the app makes every
+   `headingAs` block an h2 on a live page (ui#296).
 7. Nothing loops forever without a pause button (`<MotionToggle>`, WCAG
    2.2.2). Exactly 3 endless movers today; adding one means changing that
    count on purpose. Everything stills under reduced motion.
