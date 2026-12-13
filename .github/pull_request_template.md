@@ -18,4 +18,5 @@ Closes #<!-- issue number -->
 - [ ] Works with a keyboard and a screen reader; tap targets are at least 40 px (44 px on touch)
 - [ ] A story with a play function, on phone, tablet and desktop
 - [ ] A new or changed section, component or setting has every step in `levuche-new-section` done for this repo (words in six languages, tests, README, CHANGELOG, skill), and the steps left in the app and on levuche.com are listed above with their issues
+- [ ] Tested in every scenario in `levuche-new-section` "Test every scenario" (data, words, sizes, screens, buttons, states, motion, themes, languages, no script, accessibility, editing, bad input, old pages), with the table and its results above or in the issue
 - [ ] No keys, tokens or private data in the code, stories or screenshots

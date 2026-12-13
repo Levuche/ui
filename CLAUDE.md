@@ -38,6 +38,11 @@ doc, share picture), with an issue for each. Nobody should have to ask.
 Work for a module that isn't built yet (selling) stays pending: don't
 build ahead of it.
 
+Every component is tested in the scenarios in `levuche-new-section`
+"Test every scenario" (`ui-blocks` says where each is checked here), and
+each piece of work has one issue, linked or opened first and kept current.
+`AGENTS.md` says the same for agents that don't read this file.
+
 ## This repo's own skills
 
 | Skill       | Use it for                                                                                   |

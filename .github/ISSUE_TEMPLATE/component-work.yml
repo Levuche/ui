@@ -1,0 +1,55 @@
+name: Component work (team and agents)
+description: Build or change a section, component or setting, with the whole checklist.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For the team and AI agents. Follow `levuche-new-section` in Levuche/design and `ui-blocks` here, and keep this issue current as you work.
+  - type: textarea
+    id: what
+    attributes:
+      label: What and for whom
+      description: What a creator and a visitor get, and the sections like it you copied the shape from.
+    validations:
+      required: true
+  - type: textarea
+    id: settings
+    attributes:
+      label: Settings and variants
+      description: Each setting with its type and default, the variants and states, and what it shows with no script.
+    validations:
+      required: true
+  - type: textarea
+    id: scenarios
+    attributes:
+      label: Scenarios tested
+      description: Each row from "Test every scenario", with the test, story or screenshot that covers it.
+      value: |
+        | Scenario | Checked by | Result |
+        | --- | --- | --- |
+        | Data: empty, one, many | | |
+        | Words: short, long, unbroken | | |
+        | Sizes sm, md, lg | | |
+        | Screens 320, 390, 820, 1180, 1440 and tiles | | |
+        | Buttons and links | | |
+        | Loading and states | | |
+        | Motion and reduced motion | | |
+        | Themes: light, dark, auto, own colours, looks | | |
+        | Languages and right to left | | |
+        | No script | | |
+        | Accessibility | | |
+        | Editing and agent schema | | |
+        | Bad input | | |
+        | Old pages | | |
+  - type: textarea
+    id: trail
+    attributes:
+      label: Pull requests and what's left
+      description: The ui pull request, the ui release, and the app and levuche.com steps with their issues.
+      value: |
+        - [ ] ui pull request
+        - [ ] ui release
+        - [ ] app: editor list, names, help guide, agent catalog
+        - [ ] levuche.com: gallery, guide entry, component doc, share picture
+        - [ ] Live check on a phone and a computer
