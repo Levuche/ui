@@ -8,6 +8,27 @@ change when it moves to that version.
 
 ### Added
 
+- Shadows, see-through and frosted fills, and shaped edges on link rows
+  and buttons (ui#365, ui#366). `rowStyle` (link list and link card rows)
+  and `buttonStyle` (every section's buttons) take `shadowColor`,
+  `shadowOpacity`, `shadowBlur`, `shadowX` and `shadowY`, as a section's
+  surface shadow does, soft or hard; a hard shadow (blur 0) moves in as the
+  row is pressed. `fillOpacity` and `frost` make the fill see-through and
+  blur what's behind it; under 60 percent a row keeps the page's own words.
+  `edge` (`wavy`, `scalloped`, `zigzag` or `torn`) and `edgeDepth` shape
+  the top and bottom edges, with the fill, line and shadow following the
+  shape, the same on every visit; the row keeps its HTML, tap size, words
+  and focus ring. `rowStyleIssue` and `buttonStyleIssue` take `behind`, to
+  read a see-through fill over what's behind it. New exports:
+  `EDGE_SHAPES`, `FILL_EFFECT_LIMITS`, `DEFAULT_EDGE_DEPTH`,
+  `SEE_THROUGH_INK_FROM`, `cleanFillEffects`, `fillEffectFields`,
+  `fillEffectVars`, `fillAsSeen`, `atStrength`, `EdgeShape`, `FillEffects`.
+  A page saved before writes and draws exactly as it did. An app must
+  change: nothing to keep pages as they are. To offer the settings, the
+  editor shows the new fields of the row and button style groups (their
+  `when` hints say when each shows), and passes the page or section colour
+  as `behind` to the contrast checks.
+
 - A card style can have its own colour in dark mode (ui#324, third step).
   `surface.darkColor` (and `darkColor2` for a gradient's end) is what the
   card uses on an Auto page when the visitor's device is dark, and in an
@@ -27,6 +48,16 @@ change when it moves to that version.
   `darkColors` group beside `colors`, and `schemeLook(look, scheme)` gives
   each version for contrast checks. Card style, badge and highlight colours
   come in a later step.
+
+- Icons from a built-in set for link rows (ui#325, first step). A link's
+  `iconName` (one of `SITE_ICON_NAMES`: link, globe, mail, phone, music,
+  shop and about 25 more) draws a line icon in its small tile, in the
+  tile's colours, so on a tile of its own colour it reads at 3:1 as the
+  emoji does. They're inline SVG in this package, so a page loads nothing
+  more. An emoji wins over the icon, and a name not in the set draws
+  nothing, so saved pages are unchanged. The link list's links have a new
+  `iconName` choice. `<SiteIcon>` draws one anywhere. Icons for card
+  buttons, and uploading an icon of one's own, come later.
 
 - A tech stack can lay out its chips as a grid, one under another, a row to
   swipe or masonry (ui#284), each chip the same width. Left out, or `wrap`,
@@ -177,6 +208,12 @@ change when it moves to that version.
   (ui#299). The dot between them is drawn by CSS (`data-meta-sep`), seen
   as " · " and heard as a short pause, so copied text reads "@example
   YouTube" with no lone comma. With no handle there's no separator.
+
+- "Add to contacts" and "Save the QR code" checked as a visitor clicks
+  them (ui#302): both save a file (`.vcf`, `.svg`) and leave the visitor on
+  the page. A QR code with its own picture now saves with that picture's
+  file type (`pictureExtension`), and since a picture from another site
+  can't be saved by the link alone, it opens in a new tab to save there.
 
 - A buy or order page whose title, seller or policy is one long word with no
   place to break (or an email) wraps inside a phone screen, as blocks do,

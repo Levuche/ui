@@ -3044,6 +3044,178 @@ dialog[data-overlay-kind][data-overlay-motion='none']::backdrop {
 }
 
 /*
+ * A row's or a button's shadow, see-through or frosted fill (ui#365,
+ * fill-effects.ts). The fill's strength is in --row-fill or --button-fill;
+ * a mostly see-through row (see-through) keeps the page's own words. A hard
+ * shadow (blur 0) moves the row half way onto its shadow as it's pressed.
+ */
+[data-row-style~='see-through'] [data-variant='row']:not(ul) {
+  background-color: var(--row-fill);
+}
+[data-row-style~='shadow'] [data-variant='row']:not(ul) {
+  box-shadow: var(--row-shadow);
+}
+[data-button-style~='shadow'] :is(a, button).rounded-site-button {
+  box-shadow: var(--button-shadow);
+}
+[data-row-style~='shadow-hard'] [data-variant='row']:not(ul):active {
+  box-shadow: var(--row-shadow-pressed);
+  translate: var(--row-press);
+}
+[data-button-style~='shadow-hard'] :is(a, button).rounded-site-button:active {
+  box-shadow: var(--button-shadow-pressed);
+  translate: var(--button-press);
+}
+[data-row-style~='frost'] [data-variant='row']:not(ul) {
+  -webkit-backdrop-filter: blur(var(--row-frost)) saturate(1.2);
+  backdrop-filter: blur(var(--row-frost)) saturate(1.2);
+}
+[data-button-style~='frost'] :is(a, button).rounded-site-button.bg-site-button {
+  -webkit-backdrop-filter: blur(var(--button-frost)) saturate(1.2);
+  backdrop-filter: blur(var(--button-frost)) saturate(1.2);
+}
+/*
+ * A row's or a filled button's shaped top and bottom edges (ui#366,
+ * fill-effects.ts). The row's own fill is drawn again on its ::before,
+ * masked to the shape, and the row's own is kept to its words (where the
+ * words cover it), so the row keeps its HTML, tap size and focus ring. The
+ * line and the shadow are drop shadows of that shape, so they follow it.
+ * Each shape is one fixed tile, so a torn edge is the same on every visit.
+ */
+[data-row-style~='edge'] [data-variant='row']:not(ul) {
+  --edge-depth: var(--row-edge-depth);
+  --edge-frost: var(--row-frost, 0px);
+}
+[data-button-style~='edge'] :is(a, button).rounded-site-button.bg-site-button {
+  --edge-depth: var(--button-edge-depth);
+  --edge-frost: var(--button-frost, 0px);
+}
+[data-row-style~='edge'][data-row-style~='shadow']
+  [data-variant='row']:not(ul) {
+  --edge-shadow: drop-shadow(var(--row-shadow));
+}
+[data-button-style~='edge'][data-button-style~='shadow']
+  :is(a, button).rounded-site-button.bg-site-button {
+  --edge-shadow: drop-shadow(var(--button-shadow));
+}
+[data-row-style~='edge'][data-row-style~='shadow-hard']
+  [data-variant='row']:not(ul):active {
+  --edge-shadow: drop-shadow(var(--row-shadow-pressed));
+}
+[data-button-style~='edge'][data-button-style~='shadow-hard']
+  :is(a, button).rounded-site-button.bg-site-button:active {
+  --edge-shadow: drop-shadow(var(--button-shadow-pressed));
+}
+[data-row-style~='edge'][data-row-style~='line'] [data-variant='row']:not(ul) {
+  --edge-line: drop-shadow(
+      var(--row-line-width) 0 0 var(--row-line, var(--site-border))
+    )
+    drop-shadow(
+      calc(-1 * var(--row-line-width)) 0 0 var(--row-line, var(--site-border))
+    )
+    drop-shadow(0 var(--row-line-width) 0 var(--row-line, var(--site-border)))
+    drop-shadow(
+      0 calc(-1 * var(--row-line-width)) 0 var(--row-line, var(--site-border))
+    );
+}
+:is(
+  [data-row-style~='edge-wavy'] [data-variant='row']:not(ul),
+  [data-button-style~='edge-wavy']
+    :is(a, button).rounded-site-button.bg-site-button
+) {
+  --edge-ratio: 4;
+  --edge-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 10' preserveAspectRatio='none'%3E%3Cpath d='M0 5 Q10 0 20 5 T40 5 V10 H0Z'/%3E%3C/svg%3E");
+  --edge-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 10' preserveAspectRatio='none'%3E%3Cpath d='M0 5 Q10 10 20 5 T40 5 V0 H0Z'/%3E%3C/svg%3E");
+}
+:is(
+  [data-row-style~='edge-scalloped'] [data-variant='row']:not(ul),
+  [data-button-style~='edge-scalloped']
+    :is(a, button).rounded-site-button.bg-site-button
+) {
+  --edge-ratio: 2;
+  --edge-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10' preserveAspectRatio='none'%3E%3Cpath d='M0 10 A10 10 0 0 1 20 10Z'/%3E%3C/svg%3E");
+  --edge-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10' preserveAspectRatio='none'%3E%3Cpath d='M0 0 A10 10 0 0 0 20 0Z'/%3E%3C/svg%3E");
+}
+:is(
+  [data-row-style~='edge-zigzag'] [data-variant='row']:not(ul),
+  [data-button-style~='edge-zigzag']
+    :is(a, button).rounded-site-button.bg-site-button
+) {
+  --edge-ratio: 2;
+  --edge-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10' preserveAspectRatio='none'%3E%3Cpath d='M0 10 L10 0 L20 10Z'/%3E%3C/svg%3E");
+  --edge-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10' preserveAspectRatio='none'%3E%3Cpath d='M0 0 L10 10 L20 0Z'/%3E%3C/svg%3E");
+}
+:is(
+  [data-row-style~='edge-torn'] [data-variant='row']:not(ul),
+  [data-button-style~='edge-torn']
+    :is(a, button).rounded-site-button.bg-site-button
+) {
+  --edge-ratio: 10;
+  --edge-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M0.0 4 L6.25 1 L12.5 6 L18.75 2 L25.0 7 L31.25 3 L37.5 8 L43.75 2 L50.0 5 L56.25 0 L62.5 6 L68.75 3 L75.0 8 L81.25 2 L87.5 5 L93.75 1 L100.0 4 V10 H0Z'/%3E%3C/svg%3E");
+  --edge-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M0.0 5 L6.25 8 L12.5 3 L18.75 7 L25.0 4 L31.25 9 L37.5 6 L43.75 2 L50.0 7 L56.25 4 L62.5 8 L68.75 3 L75.0 6 L81.25 9 L87.5 4 L93.75 7 L100.0 5 V0 H0Z'/%3E%3C/svg%3E");
+}
+:is(
+  [data-row-style~='edge'] [data-variant='row']:not(ul),
+  [data-button-style~='edge'] :is(a, button).rounded-site-button.bg-site-button
+) {
+  position: relative;
+  isolation: isolate;
+  -webkit-background-clip: text;
+  background-clip: text;
+  border-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:is(
+  [data-row-style~='edge'] [data-variant='row']:not(ul),
+  [data-button-style~='edge'] :is(a, button).rounded-site-button.bg-site-button
+)::before {
+  --edge-width: calc(var(--edge-depth) * var(--edge-ratio));
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: inherit;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-mask:
+    var(--edge-top) top left / var(--edge-width) var(--edge-depth) repeat-x,
+    var(--edge-bottom) bottom left / var(--edge-width) var(--edge-depth)
+      repeat-x,
+    linear-gradient(#000, #000) center / 100%
+      calc(100% - 2 * var(--edge-depth) + 2px) no-repeat;
+  mask:
+    var(--edge-top) top left / var(--edge-width) var(--edge-depth) repeat-x,
+    var(--edge-bottom) bottom left / var(--edge-width) var(--edge-depth)
+      repeat-x,
+    linear-gradient(#000, #000) center / 100%
+      calc(100% - 2 * var(--edge-depth) + 2px) no-repeat;
+  -webkit-backdrop-filter: blur(var(--edge-frost, 0px)) saturate(1.2);
+  backdrop-filter: blur(var(--edge-frost, 0px)) saturate(1.2);
+  filter: var(--edge-line,) var(--edge-shadow,);
+}
+/* A row's opacity would stop its frosted ::before seeing the page. */
+:is(
+  [data-row-style~='edge'][data-row-style~='frost']
+    [data-variant='row']:not(ul),
+  [data-button-style~='edge'][data-button-style~='frost']
+    :is(a, button).rounded-site-button.bg-site-button
+):hover {
+  opacity: 1;
+}
+:is(
+    [data-row-style~='edge'][data-row-style~='frost']
+      [data-variant='row']:not(ul),
+    [data-button-style~='edge'][data-button-style~='frost']
+      :is(a, button).rounded-site-button.bg-site-button
+  ):hover::before {
+  opacity: 0.9;
+}
+
+/*
  * A card's round photo with its own line or corners (ui#311, card-media.ts):
  * the avatar writes its size inline, so its line and corners come from the
  * variables on its box. Only a photo with them carries the mark.

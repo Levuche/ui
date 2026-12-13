@@ -1,5 +1,13 @@
 import type { CSSProperties } from 'react';
 import { contrastRatio } from './contrast';
+import {
+  atStrength,
+  cleanFillEffects,
+  fillAsSeen,
+  fillEffectFields,
+  fillEffectVars,
+  type FillEffects,
+} from './fill-effects';
 import { isSafeColor } from './theme';
 import { SITE_FONTS, siteFont } from './typography';
 
@@ -56,7 +64,7 @@ export const MAX_BUTTON_RADIUS = 32;
 export const MIN_BUTTON_TEXT = 12;
 export const MAX_BUTTON_TEXT = 22;
 
-export type ButtonStyle = {
+export type ButtonStyle = FillEffects & {
   /** A filled button's colour, used exactly. Any plain colour. */
   fill?: string;
   /** A filled button's words and arrow, used exactly. */
@@ -78,6 +86,9 @@ const FONT_LABELS: Record<string, string> = {
   ...Object.fromEntries(SITE_FONTS.map((font) => [font.id, font.label])),
 };
 
+const [FILL_OPACITY_FIELD, FROST_FIELD, ...LOOK_FIELDS] =
+  fillEffectFields('button');
+
 /** The fields of a button style, in the order an editor shows them. */
 export const BUTTON_STYLE_FIELDS = [
   {
@@ -86,6 +97,10 @@ export const BUTTON_STYLE_FIELDS = [
     type: 'colour',
     help: 'A filled button’s colour, exactly as picked. An outline button takes it as its line.',
   },
+  // A see-through or frosted fill, a shadow and an edge shape (ui#365,
+  // ui#366, fill-effects.ts).
+  FILL_OPACITY_FIELD,
+  FROST_FIELD,
   {
     name: 'ink',
     label: 'Words',
@@ -161,6 +176,7 @@ export const BUTTON_STYLE_FIELDS = [
     control: 'tiles',
     help: 'For buttons that end in an arrow. It turns in right-to-left text.',
   },
+  ...LOOK_FIELDS,
 ] as const;
 
 function within(value: unknown, min: number, max: number) {
@@ -194,6 +210,7 @@ export function cleanButtonStyle(style: unknown): ButtonStyle | null {
     raw.arrow !== 'arrow'
   )
     clean.arrow = raw.arrow as ButtonArrowIcon;
+  Object.assign(clean, cleanFillEffects(raw, { hasFill: !!clean.fill }));
   return Object.keys(clean).length ? clean : null;
 }
 
@@ -210,7 +227,7 @@ export function buttonStyleProps(style: unknown): {
   const vars: Record<string, string> = {};
   const words: string[] = [];
   if (clean.fill) {
-    vars['--button-fill'] = clean.fill;
+    vars['--button-fill'] = atStrength(clean.fill, clean.fillOpacity);
     words.push('fill');
   }
   if (clean.ink) {
@@ -243,6 +260,9 @@ export function buttonStyleProps(style: unknown): {
     words.push('size');
   }
   if (clean.arrow) words.push(`arrow-${clean.arrow}`);
+  const effects = fillEffectVars(clean, '--button');
+  Object.assign(vars, effects.vars);
+  words.push(...effects.words);
   return {
     style: vars as CSSProperties,
     'data-button-style': words.join(' '),
@@ -256,11 +276,14 @@ export function buttonStyleProps(style: unknown): {
  */
 export function buttonStyleIssue(
   style: unknown,
-  given: { fill?: string; ink?: string } = {}
+  given: { fill?: string; ink?: string; behind?: string } = {}
 ): { message: string; ratio: number } | null {
   const clean = cleanButtonStyle(style);
   if (!clean || (!clean.fill && !clean.ink)) return null;
-  const fill = clean.fill ?? given.fill;
+  // A see-through fill is read over what's behind it (ui#365).
+  const fill = clean.fill
+    ? fillAsSeen(clean.fill, clean.fillOpacity, given.behind)
+    : given.fill;
   const ink = clean.ink ?? given.ink;
   if (!fill || !ink) return null;
   const ratio = contrastRatio(ink, fill);
