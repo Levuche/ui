@@ -8,6 +8,11 @@ change when it moves to that version.
 
 ### Added
 
+- A tech stack can lay out its chips as a grid, one under another, a row to
+  swipe or masonry (ui#284), each chip the same width. Left out, or `wrap`,
+  the chips wrap as before and draw the same HTML. `chipLayoutSettings()`
+  and `chipLayout()` are for any section of chips.
+
 - A player in a sheet or pop-up plays in the page, with no script
   (ui#364). Put a YouTube, Vimeo, Loom, TikTok, Instagram, Spotify,
   SoundCloud, Apple Music or Deezer section in a sheet (`overlay`) and open
@@ -90,6 +95,11 @@ change when it moves to that version.
   same. An app must change: nothing; once it moves to this version its
   live pages draw the name as a paragraph. To keep the outline whole, put a
   Section heading above a list of FAQs, quotes, links or pictures.
+
+- A price's "Save …" words show on a pill filled with the link colour
+  (ui#360). In a pill they take the pill's own words colour; a pill with
+  no colours of its own keeps them in the link colour. The words carry
+  `data-price-save`.
 
 - A social card's handle and platform are joined with nothing stray
   (ui#299). The dot between them is drawn by CSS (`data-meta-sep`), seen

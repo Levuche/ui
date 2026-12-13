@@ -2927,6 +2927,14 @@ html:has(dialog[data-overlay-kind]:popover-open) {
   color: var(--pill-ink, var(--site-text));
   font-weight: 700;
 }
+/*
+ * A price's "Save …" words in a pill take the pill's own words colour, so
+ * they still show when the pill is filled with the link colour (ui#360).
+ * A pill with no colours of its own keeps them in the link colour.
+ */
+[data-price-pill] :is([data-card-price], [data-row-price]) [data-price-save] {
+  color: var(--pill-ink, var(--site-link));
+}
 
 /*
  * The dot between a card's handle and platform (ui#299): seen as a dot,
