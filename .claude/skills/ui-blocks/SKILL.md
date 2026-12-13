@@ -99,7 +99,10 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
 5. `'use client'` only for state or effects. Client blocks that load
    another site, open a pop-up or play check `usePreviewMode()` and don't.
 6. Titles are headings: `h3` by default, `headingAs` in `appOnly`; nested
-   titles via `subHeading(level)`.
+   titles via `subHeading(level)`. A name that only says whose something
+   is (a social card's name or handle) is not a title: it's a `p` and its
+   block takes no `headingAs`, since the app makes every
+   `headingAs` block an h2 on a live page (ui#296).
 7. Nothing loops forever without a pause button (`<MotionToggle>`, WCAG
    2.2.2). Exactly 3 endless movers today; adding one means changing that
    count on purpose. Everything stills under reduced motion.
@@ -149,7 +152,10 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
     already saved keep their look (B3, 5 Dec 2026: an agent read the old
     help as "Save" being added and sent `$132`).
 15. Forms: `status` idle/sending/sent/error, disabled button with spinner
-    while sending, result announced. The box only bots fill is
+    while sending, result announced. A required question carries
+    `required` and shows `RequiredMark` (a real space before "Required",
+    ui#297). Text boxes are `SiteInput`/`SiteTextarea`, whose edge is
+    `--site-field-border` (3:1 against the box), never the card border. The box only bots fill is
     `<SpamTrap />` (ui#294): an `inert`, `aria-hidden` wrapper, off screen
     and never `hidden` (bots skip hidden fields), so no screen reader or
     keyboard meets it; never draw a bare trap input (`e2e/spam-trap.spec.ts`).

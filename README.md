@@ -1632,6 +1632,13 @@ Old pages: `testimonials`, `image-grid`, `reel-grid`, `pack-grid` and
 props)` turns a saved `columns` into the same grid, so an app runs it on a
 saved section before it reads the settings. Story **System/Item layouts**.
 
+A section of chips (the tech stack) takes `chipLayoutSettings()`: the same
+settings with `wrap` first and the default, the chips side by side and
+wrapping, each as wide as its words, as before. Any of the four layouts
+gives every chip the same width (`chipLayout(props)`, which is `null` for
+`wrap`), starting two, three and four to a row, each at least 8rem wide.
+The link list's shapes are still to come (ui#284).
+
 ### Pictures in the right size
 
 Every block that shows a picture takes a plain address or an `ImageSource`

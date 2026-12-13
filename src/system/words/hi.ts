@@ -142,6 +142,7 @@ export const WORDS_HI: PageWords = {
     name: 'आपका नाम',
     email: 'आपका ईमेल',
     message: 'संदेश',
+    required: 'ज़रूरी',
     button: 'भेजें',
     sent: 'धन्यवाद! आपको जल्द ही जवाब मिलेगा।',
     error: 'यह नहीं हो सका। कृपया फिर से कोशिश करें।',
