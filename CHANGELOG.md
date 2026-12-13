@@ -8,6 +8,9 @@ change when it moves to that version.
 
 ### Fixed
 
+- A form question's "Required" mark is now a word of its own in the
+  field's accessible name, so screen readers say "Your email Required", not
+  "Your emailRequired" (ui#297). It looks the same. An app needn't change.
 - Arranging on the page (`BlockFrame`'s place handle and resize corner) now
   moves a section by whole columns and rows when an editor draws the page
   at a screen's true width and zooms it down to fit, as app's Computer
