@@ -5,7 +5,7 @@ import { PauseIcon, PlayIcon, SoundOnIcon } from '../atoms/icons';
 import { cn } from '../system/cn';
 import { editable, editPath, type EditPaths } from '../system/edit';
 import { isSafeMediaSrc } from '../system/href';
-import { safeImageSource, type ImageSrc } from '../system/image';
+import { focusStyle, safeImageSource, type ImageSrc } from '../system/image';
 import {
   isOverCaption,
   type CaptionStyle,
@@ -248,6 +248,7 @@ export function VideoFrame({
           ref={video}
           src={cover || waits ? src : firstFrame(src)}
           poster={cover?.src}
+          style={focusStyle(cover)}
           preload={cover || waits ? 'none' : 'metadata'}
           loop={loop}
           playsInline

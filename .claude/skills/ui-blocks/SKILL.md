@@ -118,7 +118,12 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
    `LINK_ONLY_HOSTS` in `e2e/privacy.spec.ts`; a setting that shows only
    once the page runs (a consent cover's `consentLabels`) goes in
    `BROWSER_ONLY` with the story that tests it.
-10. Accessibility note per entry, matching behaviour.
+10. Accessibility note per entry, matching behaviour. A tile drawn as
+    one link shows the facts a visitor came for as words (a map tile its
+    address and hours, ui#300), and its link reads them: no `aria-label`
+    that hides them, an `sr-only` lead such as "Get directions to" in its
+    place. A square tile with words takes `overflow-clip min-h-fit` so it
+    grows to fit them instead of cutting them (`e2e/map-tile.spec.ts`).
 11. Blocks never fetch: live data comes in as `LiveProps` from the app.
 12. A blank field takes no space (owner, 30 Nov 2026). Show an optional
     field's element only when `filled(value)` (`src/system/filled.ts`: not
@@ -270,6 +275,29 @@ since `iconTileStyle` writes the tile's own `color` inline; with the list's
 `iconColor`, `rowStyleProps` moves it to 3:1 with `readableOn`
 (contrast.ts). Borders under 2 px draw on whole device pixels in Chrome,
 so tests accept 1px for 1.5 (`e2e/row-style.spec.ts`).
+
+Shadows, glass and edges on rows and buttons (ui#365, ui#366,
+`src/system/fill-effects.ts`): one set of fields both styles spread in
+(`fillEffectFields('row' | 'button')`), written as `--row-…` or
+`--button-…` variables and words. Things that bit while building it:
+
+- A shaped edge can't be a mask on the row: a mask cuts the row's own
+  shadow and focus ring. So the row's fill is drawn again on its `::before`
+  (`background: inherit`, masked), and the row's own background is kept to
+  its words with `background-clip: text`, where the opaque words cover it.
+  The line and the shadow are `drop-shadow`s on that `::before`, so they
+  follow the shape. `::before` is free on rows and site buttons; keep it so
+  (a stretched link uses `::after`).
+- A `drop-shadow` follows the alpha of what it shadows, so a see-through
+  fill casts a fainter line and shadow, and a transparent outline button
+  casts none: the edge applies to `.bg-site-button` only.
+- `opacity` under 1 on a row makes it a backdrop root, so a frosted
+  `::before` would stop seeing the page on hover: with an edge and frost,
+  the hover dims `::before`, not the row.
+- `filter: var(--edge-line,) var(--edge-shadow,)` is none when both are
+  empty (an empty filter is invalid, so it falls back to `none`).
+- The shapes are fixed SVG tiles in `tokens.css`, sized by
+  `--edge-depth × --edge-ratio`; never draw one with a random value.
 
 A Link card is a named container (`@container/link-card`): under 20rem a
 wide preview picture or its own media takes a line above the words

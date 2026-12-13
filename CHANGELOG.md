@@ -8,6 +8,27 @@ change when it moves to that version.
 
 ### Added
 
+- Shadows, see-through and frosted fills, and shaped edges on link rows
+  and buttons (ui#365, ui#366). `rowStyle` (link list and link card rows)
+  and `buttonStyle` (every section's buttons) take `shadowColor`,
+  `shadowOpacity`, `shadowBlur`, `shadowX` and `shadowY`, as a section's
+  surface shadow does, soft or hard; a hard shadow (blur 0) moves in as the
+  row is pressed. `fillOpacity` and `frost` make the fill see-through and
+  blur what's behind it; under 60 percent a row keeps the page's own words.
+  `edge` (`wavy`, `scalloped`, `zigzag` or `torn`) and `edgeDepth` shape
+  the top and bottom edges, with the fill, line and shadow following the
+  shape, the same on every visit; the row keeps its HTML, tap size, words
+  and focus ring. `rowStyleIssue` and `buttonStyleIssue` take `behind`, to
+  read a see-through fill over what's behind it. New exports:
+  `EDGE_SHAPES`, `FILL_EFFECT_LIMITS`, `DEFAULT_EDGE_DEPTH`,
+  `SEE_THROUGH_INK_FROM`, `cleanFillEffects`, `fillEffectFields`,
+  `fillEffectVars`, `fillAsSeen`, `atStrength`, `EdgeShape`, `FillEffects`.
+  A page saved before writes and draws exactly as it did. An app must
+  change: nothing to keep pages as they are. To offer the settings, the
+  editor shows the new fields of the row and button style groups (their
+  `when` hints say when each shows), and passes the page or section colour
+  as `behind` to the contrast checks.
+
 - A section's own dark colours (ui#324, first step). On an Auto page, a
   section's `darkColors`, the same keys as its `colors`, are what it uses
   when the visitor's device is dark, and in an editor's preview of the dark
@@ -49,6 +70,15 @@ change when it moves to that version.
   at once as before, with the same id and HTML. Still for visitors who ask
   for less motion. Swiping a sheet down to close it needs a script, which a
   live page doesn't run yet, so it waits on the app.
+
+- A picture's focal point (ui#326). A cropped picture (a profile photo, a
+  thumbnail, a player's or video's cover) keeps `focus: { x, y }`, in
+  percent from its left and top, in view instead of its middle: give it in
+  an `ImageSource`, or save a picture setting as `{ src, focus }` in place
+  of the address (`isSavedPicture` checks one). `pictureFocus` and
+  `focusStyle` give the CSS. Nothing changes for a picture with no focus or
+  for a saved page. Cropping is not part of this. The agent's schema still
+  takes a picture as an address.
 
 - A player in a sheet or pop-up plays in the page, with no script
   (ui#364). Put a YouTube, Vimeo, Loom, TikTok, Instagram, Spotify,
@@ -124,6 +154,14 @@ change when it moves to that version.
 
 ### Fixed
 
+- A map tile shows the place's address and opening hours as words over its
+  map (ui#300). Before, a tile showed only the place's name, so a visitor
+  had to open a map to learn where or when. Now a panel at the tile's foot
+  holds the name, the address (two lines at most) and every row of hours,
+  and the directions link reads them: "Get directions to The studio, 12 High
+  Street, Opening hours: Mon–Fri 10 am – 7 pm". A square tile grows taller
+  to fit them; a tile with neither looks as it did. An app must change:
+  nothing; LocalBusiness data for search engines is its own follow-up.
 - Form buttons say what they do (ui#298). The contact form's button now
   reads "Send message" and a form section's "Send answers", in all six
   languages, so a page with both no longer has two buttons that say only
@@ -168,6 +206,12 @@ change when it moves to that version.
   (ui#299). The dot between them is drawn by CSS (`data-meta-sep`), seen
   as " · " and heard as a short pause, so copied text reads "@example
   YouTube" with no lone comma. With no handle there's no separator.
+
+- "Add to contacts" and "Save the QR code" checked as a visitor clicks
+  them (ui#302): both save a file (`.vcf`, `.svg`) and leave the visitor on
+  the page. A QR code with its own picture now saves with that picture's
+  file type (`pictureExtension`), and since a picture from another site
+  can't be saved by the link alone, it opens in a new tab to save there.
 
 - A buy or order page whose title, seller or policy is one long word with no
   place to break (or an email) wraps inside a phone screen, as blocks do,

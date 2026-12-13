@@ -97,6 +97,17 @@ export function qrSvg(
  * tone, since scanners need that; `dark` and `light` change it, and keep
  * enough contrast between them for a phone to read it.
  */
+/** A picture's own file type from its address, for the saved file's name. */
+export function pictureExtension(src: string | null | undefined): string {
+  if (!src) return 'png';
+  const data = /^data:image\/(png|jpe?g|gif|webp|avif|svg)/i.exec(src);
+  const path = data
+    ? null
+    : /\.(png|jpe?g|gif|webp|avif|svg)(?:[?#]|$)/i.exec(src);
+  const kind = (data?.[1] ?? path?.[1] ?? 'png').toLowerCase();
+  return kind === 'jpeg' ? 'jpg' : kind;
+}
+
 export function QrCode({
   value,
   encode = qrEncode,
@@ -165,7 +176,7 @@ export function QrCode({
     ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
     : ownPicture;
   const width = { sm: 'w-32', md: 'w-44', lg: 'w-60' }[size ?? 'md'];
-  const file = `${fileName.replace(/[\\/:*?"<>|]/g, '')}.${svg ? 'svg' : 'png'}`;
+  const file = `${fileName.replace(/[\\/:*?"<>|]/g, '')}.${svg ? 'svg' : pictureExtension(ownPicture)}`;
   return (
     <Block name="qr-code" defaults={{ align: 'center' }} size={size} {...root}>
       {filled(title) ? (
@@ -223,6 +234,10 @@ export function QrCode({
         <a
           href={picture}
           download={file}
+          // A picture from another site can't be saved by the link alone
+          // (browsers ignore `download` across sites), so it opens in a new
+          // tab to save from there instead of leaving the page (ui#302).
+          {...(svg ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
           data-action="qr_download"
           data-part="button"
           className={siteButtonClasses({

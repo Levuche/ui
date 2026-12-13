@@ -157,8 +157,9 @@ const mapPicture = `data:image/svg+xml,${encodeURIComponent(
 
 /**
  * As a tile for a grid of tiles: a drawn map in the page's colours, the
- * place on a label, and the whole tile one link to directions. Nothing is
- * asked of a map site.
+ * place, its address and hours as words over it, and the whole tile one
+ * link to directions. Nothing is asked of a map site. A square tile grows
+ * taller to fit the words, never cuts them (ui#300).
  */
 export const MapTile: Story = {
   render: () => (
@@ -169,28 +170,56 @@ export const MapTile: Story = {
         address="12 Princess Street, Fort Kochi, Kerala"
         lat={9.9658}
         lng={76.2421}
-        hours={[{ days: 'Mon–Fri', time: '10 am – 7 pm' }]}
+        hours={[
+          { days: 'Mon–Fri', time: '10 am – 7 pm' },
+          { days: 'Sat', time: '11 am – 4 pm' },
+        ]}
       />
     </div>
   ),
   play: async ({ canvas, canvasElement }) => {
+    // The link reads its words: where, then when.
     const link = canvas.getByRole('link', {
-      name: 'Get directions to Fort Kochi',
+      name: /^Get directions to Fort Kochi, .*12 Princess Street, Fort Kochi, Kerala.*Opening hours:\s*Mon–Fri 10 am – 7 pm\s*,\s*Sat 11 am – 4 pm$/,
     });
     await expect(link).toHaveAttribute('data-action', 'directions');
     await expect(link).toHaveAttribute('target', '_blank');
     await expect(link.getAttribute('href')).toContain('9.9658%2C76.2421');
     await expect(canvas.getByText('Fort Kochi')).toBeVisible();
-    // Square, with a drawn map: no picture, no frame, no button to load one.
+    await expect(
+      canvas.getByText('12 Princess Street, Fort Kochi, Kerala')
+    ).toBeVisible();
+    await expect(canvas.getByText('Mon–Fri')).toBeVisible();
+    await expect(canvas.getByText('11 am – 4 pm')).toBeVisible();
+    // At least square, and every word inside the tile.
     const box = link.getBoundingClientRect();
-    await expect(Math.abs(box.width - box.height)).toBeLessThan(2);
+    await expect(box.height).toBeGreaterThanOrEqual(box.width - 1);
+    const last = canvas.getByText('11 am – 4 pm').getBoundingClientRect();
+    await expect(last.bottom).toBeLessThanOrEqual(box.bottom + 1);
+    await expect(last.right).toBeLessThanOrEqual(box.right + 1);
+    // A drawn map: no picture, no frame, no button to load one.
     await expect(link.querySelector('[data-map-drawing]')).not.toBeNull();
     await expect(canvasElement.querySelector('iframe')).toBeNull();
     await expect(canvasElement.querySelector('img')).toBeNull();
     await expect(canvas.getAllByRole('link')).toHaveLength(1);
-    // The card's address and hours stay off a tile.
-    await expect(canvas.queryByText('Mon–Fri')).toBeNull();
     await expectTapSize(link, 'Map tile');
+  },
+};
+
+/** A tile with only the place: its label over the drawn map, square. */
+export const MapTilePlaceOnly: Story = {
+  render: () => (
+    <div style={{ maxWidth: 200 }}>
+      <MapCard form="tile" place="Fort Kochi" lat={9.9658} lng={76.2421} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const link = canvas.getByRole('link', {
+      name: 'Get directions to Fort Kochi',
+    });
+    const box = link.getBoundingClientRect();
+    await expect(Math.abs(box.width - box.height)).toBeLessThan(2);
+    await expect(link).not.toHaveAttribute('data-details');
   },
 };
 
@@ -210,9 +239,9 @@ export const MapTileWithPicture: Story = {
   ),
   play: async ({ canvas }) => {
     const link = canvas.getByRole('link', {
-      name: 'Get directions to Spice Room, Fort Kochi',
+      name: /^Get directions to Spice Room, Fort Kochi, .*12 Princess Street/,
     });
-    // No pin: directions go to the address.
+    // No pin: directions go to the address, shown on the tile too.
     await expect(link.getAttribute('href')).toContain('12%20Princess');
     await expect(link).toHaveAttribute('data-shape', 'wide');
     await expect(link.querySelector('img')).toHaveClass('object-cover');

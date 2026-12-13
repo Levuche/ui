@@ -4433,11 +4433,11 @@ export const BLOCKS = [
         options: ['card', 'tile'],
         optionLabels: {
           card: 'Card, with the address and hours',
-          tile: 'Tile, the place on a map picture',
+          tile: 'Tile, the place on a map picture, with its address and hours',
         },
         default: 'card',
         panel: 'style',
-        help: 'A tile is one link to directions, small enough to sit among other tiles. It shows your picture, or a drawn map.',
+        help: 'A tile is one link to directions, small enough to sit among other tiles. It shows your picture, or a drawn map, with the address and hours over it; a square tile grows taller to fit them.',
       },
       {
         name: 'shape',
@@ -4504,7 +4504,7 @@ export const BLOCKS = [
       keyboard:
         'Tab reaches the map (or Load) button, then directions; Enter loads the map and moves focus into it.',
       screenReader:
-        'The place as a heading, the address, the opening hours as a labelled list, and the directions link.',
+        'The place as a heading, the address, the opening hours as a labelled list, and the directions link. A tile is one link that reads “Get directions to” the place, then its address and hours.',
     },
   },
   {
