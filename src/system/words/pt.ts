@@ -78,6 +78,18 @@ export const WORDS_PT: PageWords = {
     download: 'Baixar {name}',
     receipt: 'Seu recibo está a caminho do seu e-mail.',
     back: 'Voltar à página',
+    refunded: 'Este pedido foi reembolsado',
+    refundedHint: 'O dinheiro voltou para a forma como você pagou.',
+    items: 'O que você comprou',
+    version: 'Versão {version}',
+    released: 'Lançada em {date}',
+    latest: 'Mais recente',
+    downloadsLeft: 'Downloads restantes: {n}',
+    downloadsUsed:
+      'Você usou todos os downloads. Peça ao vendedor se precisar de novo.',
+    open: 'Abrir {title}',
+    key: 'Sua chave',
+    invoice: 'Baixar a fatura',
   },
   creditPack: {
     credits: '{n} créditos',

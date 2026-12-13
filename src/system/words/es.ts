@@ -80,6 +80,18 @@ export const WORDS_ES: PageWords = {
     download: 'Descargar {name}',
     receipt: 'Tu recibo va de camino a tu correo.',
     back: 'Volver a la página',
+    refunded: 'Este pedido se reembolsó',
+    refundedHint: 'El dinero volvió a tu forma de pago.',
+    items: 'Lo que compraste',
+    version: 'Versión {version}',
+    released: 'Publicada el {date}',
+    latest: 'Más reciente',
+    downloadsLeft: 'Descargas restantes: {n}',
+    downloadsUsed:
+      'Ya usaste todas las descargas. Pídele al vendedor si la necesitas otra vez.',
+    open: 'Abrir {title}',
+    key: 'Tu clave',
+    invoice: 'Descargar la factura',
   },
   creditPack: {
     credits: '{n} créditos',

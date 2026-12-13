@@ -85,6 +85,18 @@ export const WORDS_EN = {
     download: 'Download {name}',
     receipt: 'Your receipt is on its way to your email.',
     back: 'Back to the page',
+    refunded: 'This order was refunded',
+    refundedHint: 'The money went back to how you paid.',
+    items: 'What you bought',
+    version: 'Version {version}',
+    released: 'Released {date}',
+    latest: 'Latest',
+    downloadsLeft: 'Downloads left: {n}',
+    downloadsUsed:
+      'You’ve used every download. Ask the seller if you need it again.',
+    open: 'Open {title}',
+    key: 'Your key',
+    invoice: 'Download the invoice',
   },
   creditPack: {
     credits: '{n} credits',

@@ -78,6 +78,18 @@ export const WORDS_HI: PageWords = {
     download: '{name} डाउनलोड करें',
     receipt: 'आपकी रसीद ईमेल पर आ रही है।',
     back: 'पेज पर वापस जाएँ',
+    refunded: 'इस ऑर्डर का पैसा लौटा दिया गया',
+    refundedHint: 'पैसा उसी तरीके में वापस गया जिससे आपने भुगतान किया था।',
+    items: 'आपने क्या खरीदा',
+    version: 'वर्ज़न {version}',
+    released: '{date} को जारी',
+    latest: 'सबसे नया',
+    downloadsLeft: 'बचे डाउनलोड: {n}',
+    downloadsUsed:
+      'आप सारे डाउनलोड इस्तेमाल कर चुके हैं। दोबारा चाहिए तो विक्रेता से पूछें।',
+    open: '{title} खोलें',
+    key: 'आपकी कुंजी',
+    invoice: 'इनवॉइस डाउनलोड करें',
   },
   creditPack: {
     credits: '{n} क्रेडिट',

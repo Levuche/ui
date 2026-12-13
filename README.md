@@ -1229,9 +1229,18 @@ are drawn by the app with two organisms. Neither runs a script or writes
   `not-sold-here`) shows why it can't be bought, with Back to the page,
   and Try again when busy; a closed page shows no terms, refund or form.
 - `OrderSummary`, the body of `/order/<order>`: thanks (or "Confirming your
-  payment", while the app's page refreshes itself), the product, "Sold by",
-  a download link per file once `paid`, the receipt line and the consent
-  line.
+  payment", while the app's page refreshes itself, or "This order was
+  refunded" for `state="refunded"`), the product, "Sold by", then once
+  `paid`, under "What you bought", each of `deliveries`: a `file` is a
+  small form (`method` post by default, to a same-site `action`, with its
+  `fields` as hidden inputs) whose button the app answers with the
+  download, grouped by `version`, newest `versionDate` first and marked
+  Latest, with its `size` and `notes`; a `link` is an Open button; a `key`
+  is selectable text with its `activations` line; a `message` is rich
+  text. `downloadsLeft` says how many downloads are left, and at 0 hides
+  the files and says every download is used. `invoiceHref` adds "Download
+  the invoice" once paid or refunded. The receipt line and the consent
+  line follow. The old `downloads` links still work.
 
 Their words are the page words `buySummary` and `orderSummary`, in every
 page language.

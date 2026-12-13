@@ -25,6 +25,25 @@ change when it moves to that version.
   that note. A long refund text with a Refund policy page is now cut to
   its first paragraph on the buy page.
 
+- The order page gives everything an order can (ui#189). `OrderSummary`
+  takes `deliveries`: a `file` (name, size, version, version date, notes,
+  and a same-site form `action` with hidden `fields`, posted by default so
+  the app makes the download address only when it's pressed), a `link`
+  (Open {title}), a licence `key` shown as text to select, with an
+  activations line, and a `message` in rich text, all under "What you
+  bought". Files group by version, the newest first and marked Latest.
+  `downloadsLeft` says "Downloads left: 3", and at 0 hides the files and
+  says every download is used. `invoiceHref` adds "Download the invoice".
+  A new state, `refunded`, says "This order was refunded" and gives
+  nothing but the invoice; `ORDER_SUMMARY_STATES` lists the three. New
+  exports: `OrderDelivery` and its kinds, `OrderFileGroup`,
+  `cleanDeliveries`, `orderFileGroups`, `downloadsLeftCount`. Words in all
+  six languages. An app must change: nothing for what it shows today
+  (`downloads` still works). To use them, pass `deliveries` in place of
+  `downloads` and its own links, keys and notes, answer each file's form
+  at its `action`, and pass `state="refunded"`, `downloadsLeft` and
+  `invoiceHref` in place of drawing them itself.
+
 ### Fixed
 
 - A buy or order page whose title, seller or policy is one long word with no
