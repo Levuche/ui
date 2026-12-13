@@ -471,3 +471,26 @@ test('a card that can’t make its link asks for one before publishing', () => {
     if (link) expect(isSafeHref(link), platform).toBe(true);
   }
 });
+
+test('the name and handle are lines of text, not headings (ui#296)', () => {
+  const draw = (props: Record<string, unknown>) =>
+    renderToStaticMarkup(
+      createElement(SocialCard, {
+        platform: 'instagram',
+        handle: 'example',
+        ...props,
+      } as never)
+    );
+  // With a name, and with only the handle as its title, and with the tick.
+  for (const html of [
+    draw({ name: 'Nova Lane Studio', verified: true }),
+    draw({}),
+  ]) {
+    expect(html).not.toMatch(/<h[1-6][\s>]/);
+    expect(html).toMatch(
+      /<p class="[^"]*text-block-title[^"]*"><span data-part="title"/
+    );
+  }
+  // The app no longer sets a level for it, so a live page draws no h2.
+  expect(blockInfo('social-card')!.appOnly).not.toContain('headingAs');
+});

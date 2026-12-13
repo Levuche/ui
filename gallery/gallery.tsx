@@ -219,7 +219,6 @@ export function Panel({
             followers={86400}
             verified
             icon={<VideoIcon size={22} />}
-            headingAs="p"
           />
         </Group>
 
