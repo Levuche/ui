@@ -503,7 +503,9 @@ export {
 } from './system/price-style';
 export {
   LINK_OPENS,
+  OVERLAY_MOTIONS,
   OVERLAY_TITLE_WEIGHTS,
+  type OverlayMotion,
   type OverlayTitleWeight,
   linkOverlay,
   overlayCloser,

@@ -2506,6 +2506,70 @@ html:has(dialog[data-overlay-kind]:popover-open) {
     animation: overlay-popup-in 0.2s ease-out;
   }
 }
+/*
+ * How a sheet or pop-up moves (ui#320, OverlayMotion), set for the page on
+ * [data-site] or for one sheet on its <dialog>; the sheet's own wins. `none`
+ * keeps it still. `in-out` also slides a sheet down, and fades a pop-up and
+ * its backdrop, as it closes: the browser keeps the closed dialog shown and
+ * in the top layer until it has gone (display and overlay, allow-discrete),
+ * with no script. A browser that can't simply closes it at once, as before.
+ * A page that sets neither draws exactly as before.
+ */
+[data-site][data-overlay-motion='none']
+  dialog[data-overlay-kind]:not([data-overlay-motion]),
+[data-site][data-overlay-motion='none']
+  dialog[data-overlay-kind]:not([data-overlay-motion])::backdrop,
+dialog[data-overlay-kind][data-overlay-motion='none'],
+dialog[data-overlay-kind][data-overlay-motion='none']::backdrop {
+  animation: none;
+  transition: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(
+    [data-site][data-overlay-motion='in-out']
+      dialog[data-overlay-kind]:not([data-overlay-motion]),
+    dialog[data-overlay-kind][data-overlay-motion='in-out']
+  ) {
+    transition:
+      translate 0.2s ease-in,
+      opacity 0.2s ease-in,
+      scale 0.2s ease-in,
+      overlay 0.2s allow-discrete,
+      display 0.2s allow-discrete;
+  }
+  :is(
+    [data-site][data-overlay-motion='in-out']
+      dialog[data-overlay-kind]:not([data-overlay-motion]),
+    dialog[data-overlay-kind][data-overlay-motion='in-out']
+  )::backdrop {
+    transition:
+      opacity 0.2s ease-in,
+      overlay 0.2s allow-discrete,
+      display 0.2s allow-discrete;
+  }
+  :is(
+    [data-site][data-overlay-motion='in-out']
+      dialog[data-overlay-kind='sheet']:not([data-overlay-motion]),
+    dialog[data-overlay-kind='sheet'][data-overlay-motion='in-out']
+  ):not([open], :popover-open) {
+    translate: 0 100%;
+  }
+  :is(
+    [data-site][data-overlay-motion='in-out']
+      dialog[data-overlay-kind='popup']:not([data-overlay-motion]),
+    dialog[data-overlay-kind='popup'][data-overlay-motion='in-out']
+  ):not([open], :popover-open) {
+    opacity: 0;
+    scale: 0.96;
+  }
+  :is(
+      [data-site][data-overlay-motion='in-out']
+        dialog[data-overlay-kind]:not([data-overlay-motion]),
+      dialog[data-overlay-kind][data-overlay-motion='in-out']
+    ):not([open], :popover-open)::backdrop {
+    opacity: 0;
+  }
+}
 
 /*
  * A form section (C7): the browser outlines a question left empty or

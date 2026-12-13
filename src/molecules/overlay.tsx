@@ -49,6 +49,7 @@ export function SiteOverlay({
       data-overlay-kind={overlay.kind}
       data-part="sheet"
       data-overlay-target={overlay.target}
+      {...(overlay.motion ? { 'data-overlay-motion': overlay.motion } : {})}
       {...(overlay.title
         ? { 'aria-labelledby': titleId }
         : { 'aria-label': words.more })}

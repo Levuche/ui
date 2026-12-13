@@ -2,6 +2,7 @@ import type { CSSProperties, HTMLAttributes } from 'react';
 import { pageBackgroundProps, type PageBackground } from './background';
 import type { SiteAttention } from './attention';
 import { cn } from './cn';
+import { OVERLAY_MOTIONS, type OverlayMotion } from './overlay';
 import { customStyleAttributes, customStyleSheet } from './custom-style';
 import { safeLanguage, type PageWordsInput } from './language';
 import { PageProvider, type PageSettings } from './page-context';
@@ -208,6 +209,12 @@ export type SiteTheme = SiteSizing & {
    * BlockLook `attention`). Off keeps them all still. Left out, on.
    */
   attention?: SiteAttention;
+  /**
+   * How the page's sheets and pop-ups move (ui#320, OverlayMotion): slide
+   * in only, as before, slide in and out, or stay still. A sheet can pick
+   * its own (`opens.motion`). Left out, `in`.
+   */
+  sheetMotion?: OverlayMotion;
   /**
    * The page's own background behind every block: a glow of the accent from
    * a corner, a gradient, a faint pattern or a dimmed picture, over the
@@ -426,6 +433,9 @@ export function siteThemeAttributes(theme: SiteTheme = {}) {
   const hover = SITE_HOVERS.find((value) => value === theme.hover);
   const tap = SITE_TAPS.find((value) => value === theme.tap);
   const entrance = SITE_ENTRANCES.find((value) => value === theme.entrance);
+  const sheetMotion = OVERLAY_MOTIONS.find(
+    (value) => value === theme.sheetMotion
+  );
   const entranceWhen = SITE_ENTRANCE_TRIGGERS.find(
     (value) => value === theme.entranceWhen
   );
@@ -441,6 +451,9 @@ export function siteThemeAttributes(theme: SiteTheme = {}) {
     ...(entrance && entrance !== 'none' ? { 'data-entrance': entrance } : {}),
     ...(entranceWhen === 'scroll' ? { 'data-entrance-when': 'scroll' } : {}),
     ...(theme.attention === 'off' ? { 'data-attention-off': '' } : {}),
+    ...(sheetMotion && sheetMotion !== 'in'
+      ? { 'data-overlay-motion': sheetMotion }
+      : {}),
     ...sizingAttributes(theme),
     'data-page-background': page['data-page-background'],
     'data-page-pattern': page['data-page-pattern'],

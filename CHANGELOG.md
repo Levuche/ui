@@ -13,6 +13,15 @@ change when it moves to that version.
   the chips wrap as before and draw the same HTML. `chipLayoutSettings()`
   and `chipLayout()` are for any section of chips.
 
+- Sheets and pop-ups can slide away as they close (ui#320). The page's
+  `sheetMotion` (`in`, `in-out` or `none`, in PAGE_MOTION_SETTINGS) and one
+  sheet's `opens.motion` (which wins) choose how it moves: `in-out` slides
+  a sheet down, and fades a pop-up and its backdrop, as it closes, with no
+  script; `none` keeps it still. Left out, every sheet comes in and goes
+  at once as before, with the same id and HTML. Still for visitors who ask
+  for less motion. Swiping a sheet down to close it needs a script, which a
+  live page doesn't run yet, so it waits on the app.
+
 - A player in a sheet or pop-up plays in the page, with no script
   (ui#364). Put a YouTube, Vimeo, Loom, TikTok, Instagram, Spotify,
   SoundCloud, Apple Music or Deezer section in a sheet (`overlay`) and open
