@@ -130,7 +130,14 @@ test('nothing moves forever without a pause button (WCAG 2.2.2)', () => {
     if (!/infinite/.test(text)) continue;
     if (file.endsWith('.css')) {
       // Keyframes only; a block opts in and brings its own pause button.
-      expect(text, file).not.toMatch(/animation:[^;]*infinite/);
+      // A moving background (ui#321) loops only where its pause button is
+      // drawn beside it, which the rule's selector asks for.
+      const rules = [
+        ...text.matchAll(/([^{}]+)\{[^{}]*animation:[^;]*infinite/g),
+      ];
+      for (const [, selector] of rules) {
+        expect(selector, file).toContain(':has(> [data-background-pause])');
+      }
       continue;
     }
     endless++;

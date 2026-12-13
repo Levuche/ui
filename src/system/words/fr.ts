@@ -450,6 +450,10 @@ export const WORDS_FR: PageWords = {
     pause: 'Arrêter les logos qui défilent',
     play: 'Faire défiler les logos à nouveau',
   },
+  background: {
+    pause: 'Arrêter l’arrière-plan animé',
+    play: 'Animer l’arrière-plan à nouveau',
+  },
   calendarEmbed: {
     frame: 'Calendrier : {title}',
     fallback: 'Ouvrir le calendrier',

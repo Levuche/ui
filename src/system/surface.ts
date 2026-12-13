@@ -74,6 +74,14 @@ export type BlockSurface = {
   fill: SurfaceFill;
   color?: string;
   color2?: string;
+  /**
+   * The card's colour on an Auto page when the visitor's device is dark
+   * (ui#324), and in an editor's preview of the dark version. Needs
+   * `color`; left out, `color` is used in both.
+   */
+  darkColor?: string;
+  /** Where a gradient ends in dark mode; a deeper shade of `darkColor`. */
+  darkColor2?: string;
   angle?: number;
   ink?: SurfaceInk;
   shadow?: SurfaceShadow;
@@ -109,6 +117,8 @@ export type CleanSurface = {
   fill: SurfaceFill;
   color?: string;
   color2?: string;
+  darkColor?: string;
+  darkColor2?: string;
   angle: number;
   ink: SurfaceInk;
   shadow?: SurfaceShadow;
@@ -161,6 +171,8 @@ export function cleanSurface(surface: unknown): CleanSurface | undefined {
   if (!fill) return undefined;
   const color = safeColor(raw.color);
   const color2 = color ? safeColor(raw.color2) : undefined;
+  const darkColor = color ? safeColor(raw.darkColor) : undefined;
+  const darkColor2 = darkColor ? safeColor(raw.darkColor2) : undefined;
   const angle =
     typeof raw.angle === 'number' && Number.isFinite(raw.angle)
       ? Math.min(360, Math.max(0, Math.round(raw.angle)))
@@ -191,6 +203,8 @@ export function cleanSurface(surface: unknown): CleanSurface | undefined {
     fill,
     ...(color ? { color } : {}),
     ...(color2 ? { color2 } : {}),
+    ...(darkColor ? { darkColor } : {}),
+    ...(darkColor2 ? { darkColor2 } : {}),
     angle,
     ink: oneOf(SURFACE_INKS, raw.ink) ?? 'auto',
     ...(shadow ? { shadow } : {}),
@@ -208,6 +222,8 @@ export type SurfaceProps = {
   'data-surface-shadow'?: Exclude<SurfaceShadow, 'none'>;
   /** The card's own top line (ui#308). */
   'data-surface-line'?: '';
+  /** Its colours in dark mode on an Auto page (ui#324), as --surface-dark-*. */
+  'data-surface-dark'?: '';
   /** The card's own shadow (ui#308), over data-surface-shadow. */
   'data-surface-own-shadow'?: '';
 };
@@ -238,26 +254,39 @@ export function surfaceProps(surface: unknown): SurfaceProps {
     style['--surface-angle'] = `${clean.angle}deg`;
   }
   let own = false;
-  if (clean.color) {
-    const strong = isStrongFill(clean.fill);
-    const paint = surfacePaint(clean.color, {
+  let dark = false;
+  const strong = isStrongFill(clean.fill);
+  // The variables for one colour: the light version as --surface-*, the
+  // dark one as --surface-dark-*, which tokens.css swaps in.
+  const paintFor = (
+    color: string,
+    color2: string | undefined,
+    prefix: '' | 'dark-'
+  ) => {
+    const paint = surfacePaint(color, {
       ...(clean.fill === 'gradient' ? { gradient: true } : {}),
-      ...(clean.color2 ? { color2: clean.color2 } : {}),
+      ...(color2 ? { color2 } : {}),
       ...(clean.exact ? { exact: true } : {}),
       // A tint, a line or glass keep the page's text: the ink is only for
       // a button drawn in the card's colour, whichever reads best on it.
       ink: strong ? clean.ink : 'auto',
     });
-    if (paint) {
-      own = true;
-      // A tint or a line shows the colour as the creator chose it; only a
-      // fill under words (or a button) is moved so the words can be read.
-      style['--surface-color'] = strong
-        ? paint.from
-        : (colorHex(clean.color) ?? paint.from);
-      if (clean.fill === 'gradient') style['--surface-color-2'] = paint.to;
-      style['--surface-ink'] = paint.ink;
-      if (!strong) style['--surface-button'] = paint.from;
+    if (!paint) return false;
+    // A tint or a line shows the colour as the creator chose it; only a
+    // fill under words (or a button) is moved so the words can be read.
+    style[`--surface-${prefix}color`] = strong
+      ? paint.from
+      : (colorHex(color) ?? paint.from);
+    if (clean.fill === 'gradient')
+      style[`--surface-${prefix}color-2`] = paint.to;
+    style[`--surface-${prefix}ink`] = paint.ink;
+    if (!strong) style[`--surface-${prefix}button`] = paint.from;
+    return true;
+  };
+  if (clean.color) {
+    own = paintFor(clean.color, clean.color2, '');
+    if (own && clean.darkColor) {
+      dark = paintFor(clean.darkColor, clean.darkColor2, 'dark-');
     }
   }
   const shadow = clean.shadow;
@@ -283,6 +312,7 @@ export function surfaceProps(surface: unknown): SurfaceProps {
     ...(own ? { 'data-surface-own': 'true' as const } : {}),
     ...(shadow && shadow !== 'none' ? { 'data-surface-shadow': shadow } : {}),
     ...(clean.line ? { 'data-surface-line': '' as const } : {}),
+    ...(dark ? { 'data-surface-dark': '' as const } : {}),
     ...(clean.shadowColor ? { 'data-surface-own-shadow': '' as const } : {}),
   };
 }
@@ -295,25 +325,40 @@ export function surfaceProps(surface: unknown): SurfaceProps {
  */
 export function surfaceIssue(
   surface: unknown
-): { ratio: number; message: string } | null {
+): { ratio: number; message: string; inDark?: true } | null {
   const clean = cleanSurface(surface);
   if (!clean?.exact || !clean.color || !isStrongFill(clean.fill)) return null;
-  const paint = surfacePaint(clean.color, {
-    ...(clean.fill === 'gradient' ? { gradient: true } : {}),
-    ...(clean.color2 ? { color2: clean.color2 } : {}),
-    exact: true,
-    ink: clean.ink,
-  });
-  if (!paint) return null;
-  const ratios = [contrastRatio(paint.ink, paint.from)];
-  if (clean.fill === 'gradient')
-    ratios.push(contrastRatio(paint.ink, paint.to));
-  const worst = Math.min(...ratios.map((ratio) => ratio ?? Infinity));
-  if (!Number.isFinite(worst) || worst >= 4.5) return null;
-  return {
-    ratio: worst,
-    message: `The words reach only ${Math.floor(worst * 10) / 10}:1 on this card. Large titles can stay at 3:1, but smaller words need 4.5:1: pick deeper or lighter colours, or let Levuche adjust them.`,
+  const worstFor = (color: string, color2: string | undefined) => {
+    const paint = surfacePaint(color, {
+      ...(clean.fill === 'gradient' ? { gradient: true } : {}),
+      ...(color2 ? { color2 } : {}),
+      exact: true,
+      ink: clean.ink,
+    });
+    if (!paint) return Infinity;
+    const ratios = [contrastRatio(paint.ink, paint.from)];
+    if (clean.fill === 'gradient')
+      ratios.push(contrastRatio(paint.ink, paint.to));
+    return Math.min(...ratios.map((ratio) => ratio ?? Infinity));
   };
+  const message = (worst: number, where: string) =>
+    `The words reach only ${Math.floor(worst * 10) / 10}:1 on this card${where}. Large titles can stay at 3:1, but smaller words need 4.5:1: pick deeper or lighter colours, or let Levuche adjust them.`;
+  const light = worstFor(clean.color, clean.color2);
+  if (Number.isFinite(light) && light < 4.5) {
+    return { ratio: light, message: message(light, '') };
+  }
+  // Its dark mode colours (ui#324), drawn as exactly.
+  if (clean.darkColor) {
+    const dark = worstFor(clean.darkColor, clean.darkColor2);
+    if (Number.isFinite(dark) && dark < 4.5) {
+      return {
+        ratio: dark,
+        message: message(dark, ' in dark mode'),
+        inDark: true,
+      };
+    }
+  }
+  return null;
 }
 
 /** The colours a block is drawn in: see blockPaint. */

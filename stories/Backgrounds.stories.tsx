@@ -169,6 +169,10 @@ const Patterns: Story = {
           'data:image/svg+xml'
         );
         await expect(layer.zIndex).toBe('-1');
+      } else if (card.dataset.pattern === 'grain') {
+        // Specks drawn by the browser from noise, a tile at a time (ui#368).
+        await expect(style(card).backgroundImage).toContain('feTurbulence');
+        await expect(style(card).backgroundSize).toBe('120px 120px');
       } else {
         await expect(style(card).backgroundImage).toMatch(/gradient/);
       }
@@ -178,7 +182,7 @@ const Patterns: Story = {
   },
 };
 
-/** Fine lines, rings, dots, a grid, waves and stars, faint, in a theme colour. */
+/** Fine lines, rings, dots, a grid, waves, stars and grain, faint, in a theme colour. */
 export const PatternLight: Story = { ...Patterns };
 export const PatternDark: Story = { ...Patterns, globals: { theme: 'dark' } };
 export const PatternInACreatorsOwnTheme: Story = {

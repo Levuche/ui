@@ -451,6 +451,10 @@ export const WORDS_DE: PageWords = {
     pause: 'Laufende Logos anhalten',
     play: 'Logos wieder laufen lassen',
   },
+  background: {
+    pause: 'Bewegten Hintergrund anhalten',
+    play: 'Hintergrund wieder bewegen',
+  },
   calendarEmbed: {
     frame: 'Kalender: {title}',
     fallback: 'Kalender öffnen',

@@ -8,6 +8,24 @@ change when it moves to that version.
 
 ### Added
 
+- Grain, a slow drift and a looping video for any section's background
+  and the page's (ui#368, ui#321, ui#367). `pattern: 'grain'` draws fine
+  dark and light specks from numbers alone, with `grainSize` (40 to 240
+  px) for the tile. `drift` (`up`, `down`, `start`, `end`) and
+  `driftSpeed` (`slow`, `slower`, `slowest`) move dots, grid, waves, grain
+  or a glow a few dozen px and back over 30 seconds. `type: 'video'` plays
+  a muted clip (`video`, MP4 or WebM, up to 15 s and 8 MB) round and round
+  over its still (`src`), under the same cover, fade and blur as a
+  picture. Anything that keeps moving comes with a pause button
+  (`BackgroundPause`, with words in every page language), and stays still
+  for visitors who ask for less motion; the clip isn't fetched for them or
+  for a device that asks to save data. A background saved before draws
+  exactly as it did. An app must change: offer the new fields in its
+  editor, check an uploaded clip's type, length and size against
+  `VIDEO_BACKGROUND_TYPES`, `MAX_VIDEO_BACKGROUND_SECONDS` and
+  `MAX_VIDEO_BACKGROUND_BYTES`, and let video load from its media host in
+  its security rules' `media-src`.
+
 - A badge's own colour in dark mode (ui#324). `tag.darkColor`, kept only
   with a `color`, is the badge's colour on an Auto page when the device is
   dark and in the editor's dark preview. A filled badge's words are worked
@@ -44,6 +62,15 @@ change when it moves to that version.
   dark device is caught `inDark`, with the `darkColors` key to set. Only
   pairs with one of the section's colours are listed, and a section with
   none has no issues. Nothing draws differently.
+
+- A card style can have its own colour in dark mode (ui#324, third step).
+  `surface.darkColor` (and `darkColor2` for a gradient's end) is what the
+  card uses on an Auto page when the visitor's device is dark, and in an
+  editor's preview of the dark version. It's worked out like `color`, so
+  the words stay readable, and with `exact` on, `surfaceIssue` checks it
+  and says "in dark mode". It needs a `color`; left out, or not a plain
+  colour, the card draws the same HTML as before. The card style group has
+  the two new colour fields after the gradient end.
 
 - A section's own dark colours (ui#324, first step). On an Auto page, a
   section's `darkColors`, the same keys as its `colors`, are what it uses

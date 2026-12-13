@@ -306,13 +306,20 @@ test('existing backgrounds draw exactly as before', () => {
   expect(page({ type: 'glow' })).not.toContain('layers');
   expect(page({ type: 'glow' })).toContain('data-page-background="glow"');
   // New kinds are added to the lists, never in place of old ones.
-  expect(BACKGROUND_TYPES).toEqual(['gradient', 'pattern', 'image', 'layers']);
+  expect(BACKGROUND_TYPES).toEqual([
+    'gradient',
+    'pattern',
+    'image',
+    'layers',
+    'video',
+  ]);
   expect(PAGE_BACKGROUND_TYPES).toEqual([
     'glow',
     'gradient',
     'pattern',
     'image',
     'layers',
+    'video',
   ]);
 });
 
@@ -349,6 +356,9 @@ test('the layers are in the background setting, so editors and agents see them',
     'ownColor',
     'opacity',
     'move',
+    'grainSize',
+    'drift',
+    'driftSpeed',
     'stops',
     'angle',
     'strength',
