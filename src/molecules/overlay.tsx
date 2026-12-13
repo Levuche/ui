@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { CloseIcon } from '../atoms/icons';
 import { cn } from '../system/cn';
+import { InOverlay } from '../system/in-overlay';
 import { overlayCloser, type LinkOverlay } from '../system/overlay';
 import { usePageWords } from '../system/page-words';
 import type { PageWords } from '../system/words/en';
@@ -23,7 +24,8 @@ export const OVERLAY_LABELS: OverlayLabels = WORDS_EN.overlay;
  * Named by its heading, and described by the line under it. A sheet slides up
  * from the bottom and a pop-up sits in the middle, both still for visitors
  * who ask for less motion (tokens.css). The page behind can't scroll while
- * it's open.
+ * it's open. A player inside plays in the sheet on a page that runs no
+ * script, and loads only when the sheet first opens (see PlayFrame).
  */
 export function SiteOverlay({
   overlay,
@@ -111,7 +113,8 @@ export function SiteOverlay({
         </button>
       </div>
       <div data-overlay-body="" className="flex flex-col gap-4 px-4 pb-6">
-        {children}
+        {/* A player in here plays in the page, with no script (ui#364). */}
+        <InOverlay>{children}</InOverlay>
       </div>
     </dialog>
   );
