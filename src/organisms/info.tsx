@@ -414,6 +414,13 @@ export function MapCard({
     });
   if (form === 'tile') {
     const starts = LINK_TILE_SHAPES.includes(shape) ? shape : 'square';
+    // Each row keeps its place in `hours`, so its edit marks find it.
+    const hourRows = (hours ?? [])
+      .map((row, n) => ({ ...row, n }))
+      .filter((row) => filled(row.days) || filled(row.time));
+    // The address and hours as words on the tile (ui#300): a visitor sees
+    // where and when without opening a map, and search engines read them.
+    const details = filled(address) || hourRows.length > 0;
     return (
       <Block
         name="map-card"
@@ -429,12 +436,20 @@ export function MapCard({
           href={directions}
           newTab
           action="directions"
-          aria-label={fill(words.directionsTo, place)}
+          // With words on the tile, the link reads them: its name starts
+          // with "Get directions to" and goes on with the address and hours.
+          aria-label={details ? undefined : fill(words.directionsTo, place)}
           data-lift=""
           data-shape={starts}
+          data-details={details ? '' : undefined}
           className={cn(
-            'rounded-block text-site-text relative flex flex-auto flex-col items-start justify-end overflow-hidden p-3 font-semibold no-underline hover:opacity-90',
-            TILE_SHAPES[starts]
+            'rounded-block text-site-text relative flex flex-auto flex-col items-start justify-end p-3 font-semibold no-underline hover:opacity-90',
+            TILE_SHAPES[starts],
+            // overflow-clip keeps the corners round without making a scroll
+            // box, so a square tile grows to fit its words, never cuts them.
+            details
+              ? cn('overflow-clip', starts === 'square' && 'min-h-fit')
+              : 'overflow-hidden'
           )}
         >
           {image ? (
@@ -449,17 +464,76 @@ export function MapCard({
           )}
           <span
             aria-hidden
-            className="bg-site-accent text-site-on-accent border-site-surface absolute start-1/2 top-1/2 flex size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 shadow-md rtl:translate-x-1/2"
+            className={cn(
+              'bg-site-accent text-site-on-accent border-site-surface absolute start-1/2 flex size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 shadow-md rtl:translate-x-1/2',
+              // Higher up when words fill the tile's foot, so both show.
+              details ? 'top-[30%]' : 'top-1/2'
+            )}
           >
             <MapPinIcon size={18} />
           </span>
-          <span
-            data-part="meta"
-            {...editable('place')}
-            className="bg-site-surface text-site-text relative z-10 max-w-full truncate rounded-full px-2.5 py-1 text-sm"
-          >
-            {place}
-          </span>
+          {details ? (
+            <span className="bg-site-surface text-site-text rounded-block-inner relative z-10 flex max-w-full min-w-0 flex-col gap-0.5 px-2.5 py-1.5 text-sm shadow-sm">
+              <span className="sr-only">
+                {fill(words.directionsTo, place)}
+                {', '}
+              </span>
+              <span
+                aria-hidden
+                data-part="meta"
+                {...editable('place')}
+                className="truncate"
+              >
+                {place}
+              </span>
+              {filled(address) ? (
+                <span
+                  data-part="meta"
+                  {...editable('address', 'longText')}
+                  className="text-site-text-2 line-clamp-2 text-xs font-normal [overflow-wrap:anywhere] whitespace-pre-line"
+                >
+                  {address}
+                </span>
+              ) : null}
+              {hourRows.length ? (
+                <span className="flex flex-col text-xs font-normal">
+                  <span className="sr-only">
+                    {words.hours}
+                    {': '}
+                  </span>
+                  {hourRows.map((row, i) => (
+                    <span key={row.n} className="[overflow-wrap:anywhere]">
+                      <span
+                        data-part="meta"
+                        {...editable(editPath('hours', row.n, 'days'))}
+                        className="font-semibold"
+                      >
+                        {row.days}
+                      </span>{' '}
+                      <span
+                        data-part="meta"
+                        {...editable(editPath('hours', row.n, 'time'))}
+                        className="text-site-text-2"
+                      >
+                        {row.time}
+                      </span>
+                      {i < hourRows.length - 1 ? (
+                        <span className="sr-only">, </span>
+                      ) : null}
+                    </span>
+                  ))}
+                </span>
+              ) : null}
+            </span>
+          ) : (
+            <span
+              data-part="meta"
+              {...editable('place')}
+              className="bg-site-surface text-site-text relative z-10 max-w-full truncate rounded-full px-2.5 py-1 text-sm"
+            >
+              {place}
+            </span>
+          )}
           <ArrowBadge />
         </SiteLink>
       </Block>

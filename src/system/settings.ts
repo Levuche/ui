@@ -66,7 +66,7 @@ import {
   MAX_CARD_MEDIA_PICTURES,
 } from './card-media';
 import { CARD_PRICE_SIZES } from './card-price';
-import { LINK_OPENS, OVERLAY_TITLE_WEIGHTS } from './overlay';
+import { LINK_OPENS, OVERLAY_MOTIONS, OVERLAY_TITLE_WEIGHTS } from './overlay';
 import { LINK_MARKERS } from './link-marker';
 import {
   MAX_CORNER_RADIUS,
@@ -119,7 +119,7 @@ import {
   phoneProblem,
 } from './message';
 import { cleanUsername, isSocialPlatform } from './social';
-import { safeImageSource } from './image';
+import { isSavedPicture, safeImageSource } from './image';
 import type { CreatorSellKind } from './sell';
 import { PAGE_LANGUAGES, type PageLanguage } from './language';
 import {
@@ -659,11 +659,11 @@ export function fitsSetting(
     // Left empty means none; anything else has to be an address a page uses.
     case 'link':
       return typeof value === 'string' && (value === '' || isSafeHref(value));
+    // An address, or an address with a focal point (ui#326, SavedPicture).
     case 'picture':
-      return (
-        typeof value === 'string' &&
-        (value === '' || safeImageSource(value) !== null)
-      );
+      return typeof value === 'string'
+        ? value === '' || safeImageSource(value) !== null
+        : isSavedPicture(value);
     case 'toggle':
       return typeof value === 'boolean';
     case 'number':
@@ -784,6 +784,13 @@ export const PAGE_SETTINGS = [
  * (`motion`, `hover`). Both are always still for visitors who ask for less
  * motion. Each name is a key of SiteTheme.
  */
+/** How a sheet or pop-up moves, in words, for the page and each sheet. */
+const OVERLAY_MOTION_LABELS = {
+  in: 'Slide in',
+  'in-out': 'Slide in and out',
+  none: 'Stay still',
+} as const;
+
 export const PAGE_MOTION_SETTINGS = [
   {
     name: 'entrance',
@@ -847,6 +854,15 @@ export const PAGE_MOTION_SETTINGS = [
     optionLabels: { on: 'On', off: 'Off' },
     default: 'on',
     help: 'Off keeps every section still, even one set to shine or wiggle once, and every live status dot.',
+  },
+  {
+    name: 'sheetMotion',
+    label: 'How sheets and pop-ups move',
+    type: 'choice',
+    options: OVERLAY_MOTIONS,
+    optionLabels: OVERLAY_MOTION_LABELS,
+    default: 'in',
+    help: 'Slide in and out also slides a sheet down, and fades a pop-up, as it closes. A sheet can pick its own. Always still for visitors who ask for less motion.',
   },
 ] as const satisfies readonly (SettingField & { name: keyof SiteTheme })[];
 
@@ -2238,6 +2254,14 @@ export const LOOK_SETTINGS = [
     panel: 'style',
   },
   {
+    name: 'darkColors',
+    label: 'Own colours in dark mode',
+    type: 'group',
+    fields: COLOUR_SETTINGS,
+    help: 'On a page that follows the visitor’s device, the colours this section uses when the device is dark. Left empty, its own colours above, or the page’s dark ones.',
+    panel: 'style',
+  },
+  {
     name: 'font',
     label: 'Own font',
     type: 'text',
@@ -2455,6 +2479,15 @@ export const LINK_BEHAVIOR_SETTINGS = [
         label: 'Line under the heading',
         type: 'toggle',
         default: false,
+        when: { field: 'as', is: ['sheet', 'popup'] },
+      },
+      {
+        name: 'motion',
+        label: 'How it moves',
+        type: 'choice',
+        options: OVERLAY_MOTIONS,
+        optionLabels: OVERLAY_MOTION_LABELS,
+        help: 'Left as the page’s. Always still for visitors who ask for less motion.',
         when: { field: 'as', is: ['sheet', 'popup'] },
       },
     ],

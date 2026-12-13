@@ -99,7 +99,10 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
 5. `'use client'` only for state or effects. Client blocks that load
    another site, open a pop-up or play check `usePreviewMode()` and don't.
 6. Titles are headings: `h3` by default, `headingAs` in `appOnly`; nested
-   titles via `subHeading(level)`.
+   titles via `subHeading(level)`. A name that only says whose something
+   is (a social card's name or handle) is not a title: it's a `p` and its
+   block takes no `headingAs`, since the app makes every
+   `headingAs` block an h2 on a live page (ui#296).
 7. Nothing loops forever without a pause button (`<MotionToggle>`, WCAG
    2.2.2). Exactly 3 endless movers today; adding one means changing that
    count on purpose. Everything stills under reduced motion.
@@ -115,7 +118,12 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
    `LINK_ONLY_HOSTS` in `e2e/privacy.spec.ts`; a setting that shows only
    once the page runs (a consent cover's `consentLabels`) goes in
    `BROWSER_ONLY` with the story that tests it.
-10. Accessibility note per entry, matching behaviour.
+10. Accessibility note per entry, matching behaviour. A tile drawn as
+    one link shows the facts a visitor came for as words (a map tile its
+    address and hours, ui#300), and its link reads them: no `aria-label`
+    that hides them, an `sr-only` lead such as "Get directions to" in its
+    place. A square tile with words takes `overflow-clip min-h-fit` so it
+    grows to fit them instead of cutting them (`e2e/map-tile.spec.ts`).
 11. Blocks never fetch: live data comes in as `LiveProps` from the app.
 12. A blank field takes no space (owner, 30 Nov 2026). Show an optional
     field's element only when `filled(value)` (`src/system/filled.ts`: not
@@ -149,10 +157,18 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
     already saved keep their look (B3, 5 Dec 2026: an agent read the old
     help as "Save" being added and sent `$132`).
 15. Forms: `status` idle/sending/sent/error, disabled button with spinner
-    while sending, result announced. The box only bots fill is
+    while sending, result announced. A required question carries
+    `required` and shows `RequiredMark` (a real space before "Required",
+    ui#297). Text boxes are `SiteInput`/`SiteTextarea`, whose edge is
+    `--site-field-border` (3:1 against the box), never the card border. The box only bots fill is
     `<SpamTrap />` (ui#294): an `inert`, `aria-hidden` wrapper, off screen
     and never `hidden` (bots skip hidden fields), so no screen reader or
     keyboard meets it; never draw a bare trap input (`e2e/spam-trap.spec.ts`).
+    A button says what it does, never a bare "Send" or "Sign up" (ui#298):
+    a default names what goes ("Send message", "Send answers"), and a
+    button that opens a pop-up reads with the section's title in an
+    `sr-only` span after its words ("Sign up: The Friday letter"), so the
+    seen words still start its name (`e2e/button-words.spec.ts`).
 16. Mark every creator-set visible part with `editable(path, kind)`.
 17. Survive bad settings: empty lists, unreadable dates, unknown time
     zones, NaN, broken emoji.
@@ -259,6 +275,29 @@ since `iconTileStyle` writes the tile's own `color` inline; with the list's
 `iconColor`, `rowStyleProps` moves it to 3:1 with `readableOn`
 (contrast.ts). Borders under 2 px draw on whole device pixels in Chrome,
 so tests accept 1px for 1.5 (`e2e/row-style.spec.ts`).
+
+Shadows, glass and edges on rows and buttons (ui#365, ui#366,
+`src/system/fill-effects.ts`): one set of fields both styles spread in
+(`fillEffectFields('row' | 'button')`), written as `--row-…` or
+`--button-…` variables and words. Things that bit while building it:
+
+- A shaped edge can't be a mask on the row: a mask cuts the row's own
+  shadow and focus ring. So the row's fill is drawn again on its `::before`
+  (`background: inherit`, masked), and the row's own background is kept to
+  its words with `background-clip: text`, where the opaque words cover it.
+  The line and the shadow are `drop-shadow`s on that `::before`, so they
+  follow the shape. `::before` is free on rows and site buttons; keep it so
+  (a stretched link uses `::after`).
+- A `drop-shadow` follows the alpha of what it shadows, so a see-through
+  fill casts a fainter line and shadow, and a transparent outline button
+  casts none: the edge applies to `.bg-site-button` only.
+- `opacity` under 1 on a row makes it a backdrop root, so a frosted
+  `::before` would stop seeing the page on hover: with an edge and frost,
+  the hover dims `::before`, not the row.
+- `filter: var(--edge-line,) var(--edge-shadow,)` is none when both are
+  empty (an empty filter is invalid, so it falls back to `none`).
+- The shapes are fixed SVG tiles in `tokens.css`, sized by
+  `--edge-depth × --edge-ratio`; never draw one with a random value.
 
 A Link card is a named container (`@container/link-card`): under 20rem a
 wide preview picture or its own media takes a line above the words

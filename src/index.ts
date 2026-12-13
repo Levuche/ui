@@ -174,6 +174,7 @@ export {
   BLOCK_SHADOWS,
   BLOCK_TONES,
   lookProps,
+  schemeLook,
   splitLook,
   withSectionDefaults,
   type BlockAlign,
@@ -414,6 +415,19 @@ export {
   type RowStyle,
 } from './system/row-style';
 export {
+  atStrength,
+  cleanFillEffects,
+  DEFAULT_EDGE_DEPTH,
+  EDGE_SHAPES,
+  FILL_EFFECT_LIMITS,
+  fillAsSeen,
+  fillEffectFields,
+  fillEffectVars,
+  SEE_THROUGH_INK_FROM,
+  type EdgeShape,
+  type FillEffects,
+} from './system/fill-effects';
+export {
   cleanHeaderStyle,
   HEADER_STYLE_FIELDS,
   HEADER_STYLE_LIMITS,
@@ -461,6 +475,12 @@ export {
   type ShownFormOption,
 } from './system/form';
 export {
+  CHIP_LAYOUT,
+  CHIP_LAYOUTS,
+  CHIP_MIN_WIDTH,
+  chipLayout,
+  chipLayoutSettings,
+  type ChipLayoutName,
   COLUMNS_TO_LAYOUT,
   ITEM_LAYOUTS,
   ITEM_LAYOUT_NAMES,
@@ -521,7 +541,9 @@ export {
 } from './system/price-style';
 export {
   LINK_OPENS,
+  OVERLAY_MOTIONS,
   OVERLAY_TITLE_WEIGHTS,
+  type OverlayMotion,
   type OverlayTitleWeight,
   linkOverlay,
   overlayCloser,
@@ -1458,10 +1480,15 @@ export {
   columnSizes,
   cssImageUrl,
   safeImageSource,
+  focusStyle,
   imageAttrs,
+  isSavedPicture,
+  pictureFocus,
   toImageSource,
   type ImageSource,
   type ImageSrc,
+  type PictureFocus,
+  type SavedPicture,
 } from './system/image';
 export {
   SOCIAL_CARD_LABELS,

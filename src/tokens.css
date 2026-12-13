@@ -306,6 +306,84 @@
 }
 
 /*
+ * A section's own dark colours (BlockLook.darkColors, ui#324), on an Auto
+ * page when the visitor's device is dark, and in an editor's preview of an
+ * Auto page's dark version (data-site-version). data-dark-colors names each
+ * colour the section sets; its light value is in the style attribute, so
+ * the dark one takes its place with !important. A colour the section
+ * doesn't set keeps following the page's dark version and the section's
+ * tone.
+ */
+@media (prefers-color-scheme: dark) {
+  [data-site='auto'] [data-dark-colors~='bg'] {
+    --site-bg: var(--block-dark-bg) !important;
+  }
+  [data-site='auto'] [data-dark-colors~='surface'] {
+    --site-surface: var(--block-dark-surface) !important;
+  }
+  [data-site='auto'] [data-dark-colors~='surface-2'] {
+    --site-surface-2: var(--block-dark-surface-2) !important;
+  }
+  [data-site='auto'] [data-dark-colors~='border'] {
+    --site-border: var(--block-dark-border) !important;
+  }
+  [data-site='auto'] [data-dark-colors~='text'] {
+    --site-text: var(--block-dark-text) !important;
+  }
+  [data-site='auto'] [data-dark-colors~='text-2'] {
+    --site-text-2: var(--block-dark-text-2) !important;
+  }
+  [data-site='auto'] [data-dark-colors~='link'] {
+    --site-link: var(--block-dark-link) !important;
+  }
+  [data-site='auto'] [data-dark-colors~='accent'] {
+    --site-accent: var(--block-dark-accent) !important;
+  }
+  [data-site='auto'] [data-dark-colors~='on-accent'] {
+    --site-on-accent: var(--block-dark-on-accent) !important;
+  }
+  [data-site='auto'] [data-dark-colors~='band'] {
+    --site-band: var(--block-dark-band) !important;
+  }
+  [data-site='auto'] [data-dark-colors~='on-band'] {
+    --site-on-band: var(--block-dark-on-band) !important;
+  }
+}
+[data-site-version='dark'] [data-dark-colors~='bg'] {
+  --site-bg: var(--block-dark-bg) !important;
+}
+[data-site-version='dark'] [data-dark-colors~='surface'] {
+  --site-surface: var(--block-dark-surface) !important;
+}
+[data-site-version='dark'] [data-dark-colors~='surface-2'] {
+  --site-surface-2: var(--block-dark-surface-2) !important;
+}
+[data-site-version='dark'] [data-dark-colors~='border'] {
+  --site-border: var(--block-dark-border) !important;
+}
+[data-site-version='dark'] [data-dark-colors~='text'] {
+  --site-text: var(--block-dark-text) !important;
+}
+[data-site-version='dark'] [data-dark-colors~='text-2'] {
+  --site-text-2: var(--block-dark-text-2) !important;
+}
+[data-site-version='dark'] [data-dark-colors~='link'] {
+  --site-link: var(--block-dark-link) !important;
+}
+[data-site-version='dark'] [data-dark-colors~='accent'] {
+  --site-accent: var(--block-dark-accent) !important;
+}
+[data-site-version='dark'] [data-dark-colors~='on-accent'] {
+  --site-on-accent: var(--block-dark-on-accent) !important;
+}
+[data-site-version='dark'] [data-dark-colors~='band'] {
+  --site-band: var(--block-dark-band) !important;
+}
+[data-site-version='dark'] [data-dark-colors~='on-band'] {
+  --site-on-band: var(--block-dark-on-band) !important;
+}
+
+/*
  * Size presets, so blocks (and any app that imports this file) say
  * min-h-control-md or max-w-site instead of a fixed pixel size. Type and
  * spacing use Tailwind's own presets (text-sm, text-base, p-3, size-13).
@@ -392,6 +470,17 @@
 [data-site] {
   --site-field: var(--site-bg);
   --site-on-field: var(--site-text);
+  /*
+   * A text box's edge, at least 3:1 against the box (WCAG 1.4.11, ui#297):
+   * the page's border colour is for cards and can be as pale as mint on
+   * white. 60% of the box's text over the box clears 3:1 in every sample
+   * theme (contrast.spec.ts).
+   */
+  --site-field-border: color-mix(
+    in srgb,
+    var(--site-on-field) 60%,
+    var(--site-field)
+  );
   --site-page-surface: var(--site-surface);
   --site-page-surface-2: var(--site-surface-2);
   --site-page-text: var(--site-text);
@@ -1975,6 +2064,10 @@
   --color-site-on-button: var(--site-on-button);
   --color-site-field: var(--site-field, var(--site-bg));
   --color-site-on-field: var(--site-on-field, var(--site-text));
+  --color-site-field-border: var(
+    --site-field-border,
+    color-mix(in srgb, var(--site-text) 60%, var(--site-bg))
+  );
 }
 /*
  * Fades a scrolling row out at both ends (LogoStrip, TextStrip). A mask only
@@ -2642,6 +2735,70 @@ html:has(dialog[data-overlay-kind]:popover-open) {
     animation: overlay-popup-in 0.2s ease-out;
   }
 }
+/*
+ * How a sheet or pop-up moves (ui#320, OverlayMotion), set for the page on
+ * [data-site] or for one sheet on its <dialog>; the sheet's own wins. `none`
+ * keeps it still. `in-out` also slides a sheet down, and fades a pop-up and
+ * its backdrop, as it closes: the browser keeps the closed dialog shown and
+ * in the top layer until it has gone (display and overlay, allow-discrete),
+ * with no script. A browser that can't simply closes it at once, as before.
+ * A page that sets neither draws exactly as before.
+ */
+[data-site][data-overlay-motion='none']
+  dialog[data-overlay-kind]:not([data-overlay-motion]),
+[data-site][data-overlay-motion='none']
+  dialog[data-overlay-kind]:not([data-overlay-motion])::backdrop,
+dialog[data-overlay-kind][data-overlay-motion='none'],
+dialog[data-overlay-kind][data-overlay-motion='none']::backdrop {
+  animation: none;
+  transition: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(
+    [data-site][data-overlay-motion='in-out']
+      dialog[data-overlay-kind]:not([data-overlay-motion]),
+    dialog[data-overlay-kind][data-overlay-motion='in-out']
+  ) {
+    transition:
+      translate 0.2s ease-in,
+      opacity 0.2s ease-in,
+      scale 0.2s ease-in,
+      overlay 0.2s allow-discrete,
+      display 0.2s allow-discrete;
+  }
+  :is(
+    [data-site][data-overlay-motion='in-out']
+      dialog[data-overlay-kind]:not([data-overlay-motion]),
+    dialog[data-overlay-kind][data-overlay-motion='in-out']
+  )::backdrop {
+    transition:
+      opacity 0.2s ease-in,
+      overlay 0.2s allow-discrete,
+      display 0.2s allow-discrete;
+  }
+  :is(
+    [data-site][data-overlay-motion='in-out']
+      dialog[data-overlay-kind='sheet']:not([data-overlay-motion]),
+    dialog[data-overlay-kind='sheet'][data-overlay-motion='in-out']
+  ):not([open], :popover-open) {
+    translate: 0 100%;
+  }
+  :is(
+    [data-site][data-overlay-motion='in-out']
+      dialog[data-overlay-kind='popup']:not([data-overlay-motion]),
+    dialog[data-overlay-kind='popup'][data-overlay-motion='in-out']
+  ):not([open], :popover-open) {
+    opacity: 0;
+    scale: 0.96;
+  }
+  :is(
+      [data-site][data-overlay-motion='in-out']
+        dialog[data-overlay-kind]:not([data-overlay-motion]),
+      dialog[data-overlay-kind][data-overlay-motion='in-out']
+    ):not([open], :popover-open)::backdrop {
+    opacity: 0;
+  }
+}
 
 /*
  * A form section (C7): the browser outlines a question left empty or
@@ -3015,6 +3172,178 @@ html:has(dialog[data-overlay-kind]:popover-open) {
 }
 
 /*
+ * A row's or a button's shadow, see-through or frosted fill (ui#365,
+ * fill-effects.ts). The fill's strength is in --row-fill or --button-fill;
+ * a mostly see-through row (see-through) keeps the page's own words. A hard
+ * shadow (blur 0) moves the row half way onto its shadow as it's pressed.
+ */
+[data-row-style~='see-through'] [data-variant='row']:not(ul) {
+  background-color: var(--row-fill);
+}
+[data-row-style~='shadow'] [data-variant='row']:not(ul) {
+  box-shadow: var(--row-shadow);
+}
+[data-button-style~='shadow'] :is(a, button).rounded-site-button {
+  box-shadow: var(--button-shadow);
+}
+[data-row-style~='shadow-hard'] [data-variant='row']:not(ul):active {
+  box-shadow: var(--row-shadow-pressed);
+  translate: var(--row-press);
+}
+[data-button-style~='shadow-hard'] :is(a, button).rounded-site-button:active {
+  box-shadow: var(--button-shadow-pressed);
+  translate: var(--button-press);
+}
+[data-row-style~='frost'] [data-variant='row']:not(ul) {
+  -webkit-backdrop-filter: blur(var(--row-frost)) saturate(1.2);
+  backdrop-filter: blur(var(--row-frost)) saturate(1.2);
+}
+[data-button-style~='frost'] :is(a, button).rounded-site-button.bg-site-button {
+  -webkit-backdrop-filter: blur(var(--button-frost)) saturate(1.2);
+  backdrop-filter: blur(var(--button-frost)) saturate(1.2);
+}
+/*
+ * A row's or a filled button's shaped top and bottom edges (ui#366,
+ * fill-effects.ts). The row's own fill is drawn again on its ::before,
+ * masked to the shape, and the row's own is kept to its words (where the
+ * words cover it), so the row keeps its HTML, tap size and focus ring. The
+ * line and the shadow are drop shadows of that shape, so they follow it.
+ * Each shape is one fixed tile, so a torn edge is the same on every visit.
+ */
+[data-row-style~='edge'] [data-variant='row']:not(ul) {
+  --edge-depth: var(--row-edge-depth);
+  --edge-frost: var(--row-frost, 0px);
+}
+[data-button-style~='edge'] :is(a, button).rounded-site-button.bg-site-button {
+  --edge-depth: var(--button-edge-depth);
+  --edge-frost: var(--button-frost, 0px);
+}
+[data-row-style~='edge'][data-row-style~='shadow']
+  [data-variant='row']:not(ul) {
+  --edge-shadow: drop-shadow(var(--row-shadow));
+}
+[data-button-style~='edge'][data-button-style~='shadow']
+  :is(a, button).rounded-site-button.bg-site-button {
+  --edge-shadow: drop-shadow(var(--button-shadow));
+}
+[data-row-style~='edge'][data-row-style~='shadow-hard']
+  [data-variant='row']:not(ul):active {
+  --edge-shadow: drop-shadow(var(--row-shadow-pressed));
+}
+[data-button-style~='edge'][data-button-style~='shadow-hard']
+  :is(a, button).rounded-site-button.bg-site-button:active {
+  --edge-shadow: drop-shadow(var(--button-shadow-pressed));
+}
+[data-row-style~='edge'][data-row-style~='line'] [data-variant='row']:not(ul) {
+  --edge-line: drop-shadow(
+      var(--row-line-width) 0 0 var(--row-line, var(--site-border))
+    )
+    drop-shadow(
+      calc(-1 * var(--row-line-width)) 0 0 var(--row-line, var(--site-border))
+    )
+    drop-shadow(0 var(--row-line-width) 0 var(--row-line, var(--site-border)))
+    drop-shadow(
+      0 calc(-1 * var(--row-line-width)) 0 var(--row-line, var(--site-border))
+    );
+}
+:is(
+  [data-row-style~='edge-wavy'] [data-variant='row']:not(ul),
+  [data-button-style~='edge-wavy']
+    :is(a, button).rounded-site-button.bg-site-button
+) {
+  --edge-ratio: 4;
+  --edge-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 10' preserveAspectRatio='none'%3E%3Cpath d='M0 5 Q10 0 20 5 T40 5 V10 H0Z'/%3E%3C/svg%3E");
+  --edge-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 10' preserveAspectRatio='none'%3E%3Cpath d='M0 5 Q10 10 20 5 T40 5 V0 H0Z'/%3E%3C/svg%3E");
+}
+:is(
+  [data-row-style~='edge-scalloped'] [data-variant='row']:not(ul),
+  [data-button-style~='edge-scalloped']
+    :is(a, button).rounded-site-button.bg-site-button
+) {
+  --edge-ratio: 2;
+  --edge-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10' preserveAspectRatio='none'%3E%3Cpath d='M0 10 A10 10 0 0 1 20 10Z'/%3E%3C/svg%3E");
+  --edge-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10' preserveAspectRatio='none'%3E%3Cpath d='M0 0 A10 10 0 0 0 20 0Z'/%3E%3C/svg%3E");
+}
+:is(
+  [data-row-style~='edge-zigzag'] [data-variant='row']:not(ul),
+  [data-button-style~='edge-zigzag']
+    :is(a, button).rounded-site-button.bg-site-button
+) {
+  --edge-ratio: 2;
+  --edge-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10' preserveAspectRatio='none'%3E%3Cpath d='M0 10 L10 0 L20 10Z'/%3E%3C/svg%3E");
+  --edge-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10' preserveAspectRatio='none'%3E%3Cpath d='M0 0 L10 10 L20 0Z'/%3E%3C/svg%3E");
+}
+:is(
+  [data-row-style~='edge-torn'] [data-variant='row']:not(ul),
+  [data-button-style~='edge-torn']
+    :is(a, button).rounded-site-button.bg-site-button
+) {
+  --edge-ratio: 10;
+  --edge-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M0.0 4 L6.25 1 L12.5 6 L18.75 2 L25.0 7 L31.25 3 L37.5 8 L43.75 2 L50.0 5 L56.25 0 L62.5 6 L68.75 3 L75.0 8 L81.25 2 L87.5 5 L93.75 1 L100.0 4 V10 H0Z'/%3E%3C/svg%3E");
+  --edge-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M0.0 5 L6.25 8 L12.5 3 L18.75 7 L25.0 4 L31.25 9 L37.5 6 L43.75 2 L50.0 7 L56.25 4 L62.5 8 L68.75 3 L75.0 6 L81.25 9 L87.5 4 L93.75 7 L100.0 5 V0 H0Z'/%3E%3C/svg%3E");
+}
+:is(
+  [data-row-style~='edge'] [data-variant='row']:not(ul),
+  [data-button-style~='edge'] :is(a, button).rounded-site-button.bg-site-button
+) {
+  position: relative;
+  isolation: isolate;
+  -webkit-background-clip: text;
+  background-clip: text;
+  border-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:is(
+  [data-row-style~='edge'] [data-variant='row']:not(ul),
+  [data-button-style~='edge'] :is(a, button).rounded-site-button.bg-site-button
+)::before {
+  --edge-width: calc(var(--edge-depth) * var(--edge-ratio));
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: inherit;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-mask:
+    var(--edge-top) top left / var(--edge-width) var(--edge-depth) repeat-x,
+    var(--edge-bottom) bottom left / var(--edge-width) var(--edge-depth)
+      repeat-x,
+    linear-gradient(#000, #000) center / 100%
+      calc(100% - 2 * var(--edge-depth) + 2px) no-repeat;
+  mask:
+    var(--edge-top) top left / var(--edge-width) var(--edge-depth) repeat-x,
+    var(--edge-bottom) bottom left / var(--edge-width) var(--edge-depth)
+      repeat-x,
+    linear-gradient(#000, #000) center / 100%
+      calc(100% - 2 * var(--edge-depth) + 2px) no-repeat;
+  -webkit-backdrop-filter: blur(var(--edge-frost, 0px)) saturate(1.2);
+  backdrop-filter: blur(var(--edge-frost, 0px)) saturate(1.2);
+  filter: var(--edge-line,) var(--edge-shadow,);
+}
+/* A row's opacity would stop its frosted ::before seeing the page. */
+:is(
+  [data-row-style~='edge'][data-row-style~='frost']
+    [data-variant='row']:not(ul),
+  [data-button-style~='edge'][data-button-style~='frost']
+    :is(a, button).rounded-site-button.bg-site-button
+):hover {
+  opacity: 1;
+}
+:is(
+    [data-row-style~='edge'][data-row-style~='frost']
+      [data-variant='row']:not(ul),
+    [data-button-style~='edge'][data-button-style~='frost']
+      :is(a, button).rounded-site-button.bg-site-button
+  ):hover::before {
+  opacity: 0.9;
+}
+
+/*
  * A card's round photo with its own line or corners (ui#311, card-media.ts):
  * the avatar writes its size inline, so its line and corners come from the
  * variables on its box. Only a photo with them carries the mark.
@@ -3077,4 +3406,23 @@ html:has(dialog[data-overlay-kind]:popover-open) {
   background-color: var(--pill-fill, var(--site-surface-2));
   color: var(--pill-ink, var(--site-text));
   font-weight: 700;
+}
+/*
+ * A price's "Save …" words in a pill take the pill's own words colour, so
+ * they still show when the pill is filled with the link colour (ui#360).
+ * A pill with no colours of its own keeps them in the link colour.
+ */
+[data-price-pill] :is([data-card-price], [data-row-price]) [data-price-save] {
+  color: var(--pill-ink, var(--site-link));
+}
+
+/*
+ * The dot between a card's handle and platform (ui#299): seen as a dot,
+ * heard as a short pause, and never part of copied text, which keeps just
+ * the plain space before it. A browser without alternative text for
+ * generated content shows and reads the dot alone.
+ */
+[data-meta-sep]::before {
+  content: '· ';
+  content: '· ' / ', ';
 }
