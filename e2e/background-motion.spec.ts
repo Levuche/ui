@@ -435,14 +435,16 @@ test.describe('in a browser', () => {
 
   test('the pause button is big enough to tap and sits inside the section', async ({
     page,
+    isMobile,
   }) => {
     await show(page, section(DRIFTING_DOTS));
     const button = (await page
       .locator('[data-background-pause] label')
       .boundingBox())!;
     const block = (await page.locator('[data-block="x"]').boundingBox())!;
-    expect(button.width).toBeGreaterThanOrEqual(24);
-    expect(button.height).toBeGreaterThanOrEqual(24);
+    // 44 px, 48 on a touch screen.
+    expect(button.width).toBeGreaterThanOrEqual(isMobile ? 48 : 44);
+    expect(button.height).toBeGreaterThanOrEqual(isMobile ? 48 : 44);
     expect(button.x + button.width).toBeLessThanOrEqual(block.x + block.width);
     expect(button.y + button.height).toBeLessThanOrEqual(
       block.y + block.height
