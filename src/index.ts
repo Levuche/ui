@@ -125,6 +125,7 @@ export {
   backgroundIssues,
   colorHex,
   contrastIssues,
+  sectionContrastIssues,
   contrastRatio,
   readableOn,
   fixBackground,

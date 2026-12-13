@@ -6,7 +6,9 @@ import {
   LOOK_SETTINGS,
   CreatorTheme,
   SectionHeading,
+  contrastRatio,
   schemeLook,
+  sectionContrastIssues,
   type BlockLook,
   type SiteScheme,
 } from '../src';
@@ -214,4 +216,72 @@ test.describe('in a browser', () => {
     });
     expect(text).toBe(onAccent);
   });
+});
+
+test('contrast: a section with no colours of its own has no issues', () => {
+  const faintPage = {
+    scheme: 'auto' as const,
+    colors: { text: '#dddddd' },
+    darkColors: { text: '#222222' },
+  };
+  expect(sectionContrastIssues(faintPage, {})).toEqual([]);
+  // Unsafe values count as none.
+  expect(
+    sectionContrastIssues(faintPage, { colors: { text: 'url(x)' } })
+  ).toEqual([]);
+});
+
+test('contrast: a section’s faint text is found, with a fix that passes', () => {
+  const [issue] = sectionContrastIssues(
+    { scheme: 'light' },
+    { colors: { text: '#cccccc' } }
+  );
+  expect(issue).toMatchObject({
+    label: 'Text on the page',
+    change: 'text',
+    needed: 4.5,
+  });
+  expect(issue.inDark).toBeUndefined();
+  expect(contrastRatio(issue.suggestion, '#ffffff')).toBeGreaterThanOrEqual(
+    4.5
+  );
+});
+
+test('contrast: on an Auto page, light colours left on a dark device are caught in dark mode', () => {
+  const page = { scheme: 'auto' as const };
+  // Dark background for dark mode, but the light text stays: dark on dark.
+  const issues = sectionContrastIssues(page, {
+    colors: LIGHT,
+    darkColors: DARK,
+  });
+  expect(issues.filter((i) => !i.inDark)).toEqual([]);
+  const text = issues.find(
+    (i) => i.inDark && i.foreground === 'text' && i.background === 'bg'
+  )!;
+  expect(text).toMatchObject({
+    label: 'Text on the page in dark mode',
+    change: 'text',
+  });
+  expect(contrastRatio(text.suggestion, DARK.bg)).toBeGreaterThanOrEqual(4.5);
+  // Its dark text fixes it.
+  const fixed = sectionContrastIssues(page, {
+    colors: LIGHT,
+    darkColors: { ...DARK, text: text.suggestion },
+  });
+  expect(
+    fixed.find((i) => i.foreground === 'text' && i.background === 'bg')
+  ).toBeUndefined();
+});
+
+test('contrast: the light version is checked against the page’s light colours only', () => {
+  // Fine on light, and a page that isn't Auto has no dark version to check.
+  expect(sectionContrastIssues({ scheme: 'light' }, { colors: LIGHT })).toEqual(
+    []
+  );
+  expect(
+    sectionContrastIssues(
+      { scheme: 'light' },
+      { colors: LIGHT, darkColors: DARK }
+    )
+  ).toEqual([]);
 });
