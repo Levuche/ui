@@ -279,15 +279,19 @@ test.describe('in a browser', () => {
     const box = (await row.boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
-    const pressed = await row.evaluate((el) => ({
-      shadow: getComputedStyle(el).boxShadow,
-      translate: getComputedStyle(el).translate,
-    }));
+    // The press eases in over the row's own short transition.
+    await expect
+      .poll(() =>
+        row.evaluate((el) => ({
+          shadow: getComputedStyle(el).boxShadow,
+          translate: getComputedStyle(el).translate,
+        }))
+      )
+      .toEqual({
+        shadow: 'rgb(0, 0, 0) 2px 2px 0px 0px',
+        translate: '2px 2px',
+      });
     await page.mouse.up();
-    expect(pressed).toEqual({
-      shadow: 'rgb(0, 0, 0) 2px 2px 0px 0px',
-      translate: '2px 2px',
-    });
   });
 
   test('a frosted row blurs what’s behind its see-through fill', async ({
@@ -309,7 +313,8 @@ test.describe('in a browser', () => {
       page,
       isMobile,
     }) => {
-      await show(page, list());
+      // The same row with a straight edge: its line keeps its width.
+      await show(page, list(HARD));
       const plain = (await rowOf(page).boundingBox())!;
       await show(page, list({ ...HARD, edge, edgeDepth: 8 }));
       const row = rowOf(page);
