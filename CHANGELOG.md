@@ -95,6 +95,16 @@ change when it moves to that version.
   Street, Opening hours: Mon–Fri 10 am – 7 pm". A square tile grows taller
   to fit them; a tile with neither looks as it did. An app must change:
   nothing; LocalBusiness data for search engines is its own follow-up.
+- Form buttons say what they do (ui#298). The contact form's button now
+  reads "Send message" and a form section's "Send answers", in all six
+  languages, so a page with both no longer has two buttons that say only
+  "Send". The newsletter tile's "Sign up" reads with the section's title
+  for a screen reader ("Sign up: The Friday letter"); what's seen doesn't
+  change. The editor's help for the button words and the tile asks for
+  words like "Get the Friday letter", and says the form in the section
+  asks for the email in one step. A creator's own words still win. An app
+  must change: nothing; pages with no button words of their own show the
+  new ones once it moves to this version.
 - Form questions read whole and text boxes have an edge you can see
   (ui#297). The contact form's name, email and message now say "Required"
   beside them, as a form section's required questions do, with a space so
@@ -118,6 +128,12 @@ change when it moves to that version.
   (ui#360). In a pill they take the pill's own words colour; a pill with
   no colours of its own keeps them in the link colour. The words carry
   `data-price-save`.
+
+- A collection's card titles keep their words whole on a phone (ui#361).
+  A title over 24 px shrinks with a narrow card, to a ninth of one card's
+  share of the width and never below 18 px, and breaks only a word longer
+  than the whole line. Before, a two-up grid at 26 px split "coordination"
+  and "Nachtblume" in the middle. `cardTitleCss` draws the size.
 
 - A buy or order page whose title, seller or policy is one long word with no
   place to break (or an email) wraps inside a phone screen, as blocks do,
