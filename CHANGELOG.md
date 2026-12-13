@@ -6,6 +6,16 @@ change when it moves to that version.
 
 ## Unreleased
 
+## 0.22.1 (2026-12-13)
+
+Fixes only: words and screen readers. The spam box is out of reach of
+screen readers, setting labels use everyday names, embed summaries say what a
+live page shows, the tick beside a name no longer says "Verified", a form
+question's "Required" is read as its own word, and arranging works on a
+zoomed page. Blocks draw as before. An app must change: nothing is
+required, but editor tests or help that find a setting by its old label, or
+call the tick verified, should use the new words.
+
 ### Fixed
 
 - The box only bots fill on the form section and the contact form is now
