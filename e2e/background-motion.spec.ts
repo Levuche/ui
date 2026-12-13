@@ -4,6 +4,7 @@ import { createElement as h, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
   BACKGROUND_PATTERNS,
+  BackgroundVideo,
   Block,
   CreatorTheme,
   DEFAULT_GRAIN_SIZE,
@@ -263,6 +264,30 @@ test.describe('settings and HTML', () => {
       html.indexOf('data-background-pause')
     );
     expect(html).toContain('aria-label="Stop the moving background"');
+  });
+
+  test('the clip checks what it is given, so no HTML gets in', () => {
+    const clip = (video: { src: string; still: string; position: string }) =>
+      renderToStaticMarkup(
+        h(BackgroundVideo, {
+          video: video as Parameters<typeof BackgroundVideo>[0]['video'],
+        })
+      );
+    const good = { src: CLIP, still: STILL, position: 'top' };
+    expect(clip(good)).toContain('style="object-position:top"');
+    // A position that isn't one of the five words is the centre.
+    expect(
+      clip({ ...good, position: 'top"><img src=x onerror=alert(1)>' })
+    ).toContain('style="object-position:center"');
+    // An address that isn't safe, or would break out of its quotes, draws nothing.
+    for (const src of [
+      'javascript:alert(1)',
+      `${CLIP}"><script>alert(1)</script>`,
+      `${CLIP} onerror=alert(1)`,
+    ]) {
+      expect(clip({ ...good, src })).toBe('');
+      expect(clip({ ...good, still: src })).toBe('');
+    }
   });
 
   test('a drifting section draws its drift on a layer under the words', () => {

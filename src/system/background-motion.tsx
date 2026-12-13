@@ -1,8 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import type { BackgroundMotion } from './background';
+import { BACKGROUND_POSITIONS, type BackgroundMotion } from './background';
 import { cn } from './cn';
+import { isSafeMediaSrc } from './href';
+import { cssImageUrl } from './image';
 import { useHydrated } from './locale';
 import { usePageWords } from './page-words';
 
@@ -69,18 +71,35 @@ const attribute = (value: string) =>
  * as HTML so the page's HTML carries `muted` (React leaves it out), which
  * browsers ask for before a clip may play by itself, with no script. The
  * clip is only fetched for visitors who don't ask for less motion, where
- * the browser reads the <source>'s media. Every address was checked by
- * cleanBackground; the position is one of five words.
+ * the browser reads the <source>'s media. It checks what it's given
+ * again, so a caller that skips cleanBackground can't put HTML in: a
+ * still or clip that isn't a safe address draws nothing, and a position
+ * that isn't one of the five words is the centre.
  */
 export function BackgroundVideo({
   video,
 }: {
   video: NonNullable<BackgroundMotion['video']>;
 }) {
+  const still = typeof video?.still === 'string' ? video.still.trim() : '';
+  const src = typeof video?.src === 'string' ? video.src.trim() : '';
+  if (
+    !cssImageUrl(still) ||
+    /[\s"'<>]/.test(still) ||
+    !isSafeMediaSrc(src, 'video') ||
+    /[\s"'<>]/.test(src)
+  ) {
+    return null;
+  }
+  const position = (BACKGROUND_POSITIONS as readonly string[]).includes(
+    video.position
+  )
+    ? video.position
+    : 'center';
   const html =
     `<video autoplay muted loop playsinline disablepictureinpicture disableremoteplayback preload="auto"` +
-    ` poster="${attribute(video.still)}" style="object-position:${video.position}">` +
-    `<source src="${attribute(video.src)}" media="(prefers-reduced-motion: no-preference)">` +
+    ` poster="${attribute(still)}" style="object-position:${position}">` +
+    `<source src="${attribute(src)}" media="(prefers-reduced-motion: no-preference)">` +
     `</video>`;
   return (
     <span
