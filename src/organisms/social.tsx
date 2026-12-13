@@ -7,7 +7,6 @@ import { CheckIcon, PlayIcon } from '../atoms/icons';
 import { SiteLink } from '../atoms/link';
 import { Skeleton } from '../atoms/skeleton';
 import { Thumb, type ThumbRatio } from '../atoms/thumb';
-import type { HeadingTag } from '../molecules/item-head';
 import { LiveData } from '../molecules/live-data';
 import { cn } from '../system/cn';
 import { editable } from '../system/edit';
@@ -174,7 +173,6 @@ export function SocialCard({
   postRatio = 'square',
   labels,
   locale,
-  headingAs: Heading = 'h3',
   ...root
 }: BlockRootProps & {
   platform: SocialPlatform;
@@ -216,7 +214,6 @@ export function SocialCard({
   labels?: Partial<SocialCardLabels>;
   /** For the counts. Left out, the page's language. */
   locale?: string;
-  headingAs?: HeadingTag;
 }) {
   const platformShown = isSocialPlatform(platform) ? platform : 'x';
   const info = SOCIAL_PLATFORM_INFO[platformShown];
@@ -281,7 +278,10 @@ export function SocialCard({
         <PlatformMark icon={icon} platform={platformShown} size={44} />
       )}
       <div className="flex w-full min-w-0 flex-col gap-0.5 @[11rem]:w-auto @[11rem]:flex-1">
-        <Heading className="text-block-title m-0 inline-flex min-w-0 items-center gap-1.5 leading-tight font-bold">
+        {/* A line of text, not a heading: a name or handle says whose
+            account it is, not what a part of the page is about, so it stays
+            out of the page's outline (ui#296). */}
+        <p className="text-block-title m-0 inline-flex min-w-0 items-center gap-1.5 leading-tight font-bold">
           <span
             data-part="title"
             {...editable(titlePath)}
@@ -301,7 +301,7 @@ export function SocialCard({
               <CheckIcon size={13} strokeWidth={3} />
             </span>
           ) : null}
-        </Heading>
+        </p>
         <p className="text-site-text-2 m-0 text-sm [overflow-wrap:anywhere]">
           {at && at !== title ? (
             <>
