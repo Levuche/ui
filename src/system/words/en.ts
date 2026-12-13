@@ -69,6 +69,13 @@ export const WORDS_EN = {
     busy: 'Lots of people are buying right now. Try again in a minute.',
     back: 'Back to the page',
     tryAgain: 'Try again',
+    taxIncluded: 'Tax included.',
+    taxAdded: 'Any tax is added before you pay.',
+    refundWindow: 'You can ask for a refund up to {days} days after buying.',
+    refundWindowOne: 'You can ask for a refund up to 1 day after buying.',
+    refundMore: 'Read the whole {refund}.',
+    policies: 'Policies',
+    notSoldHere: 'Not sold where you are.',
   },
   orderSummary: {
     soldBy: 'Sold by {seller}',

@@ -2025,10 +2025,12 @@
 /*
  * Long names, titles and addresses wrap inside their block, even a word with
  * no place to break, so nothing spills off a phone. In the base layer, so a
- * block's own classes still win.
+ * block's own classes still win. The buy and order pages aren't blocks, so
+ * they name themselves here.
  */
 @layer base {
-  [data-block] {
+  [data-block],
+  [data-checkout] {
     overflow-wrap: anywhere;
   }
 }

@@ -6,8 +6,30 @@ change when it moves to that version.
 
 ## Unreleased
 
+### Added
+
+- The buy page says whether tax is in the price, how long a refund can be
+  asked for and every policy (ui#187). `BuySummary` takes `tax`
+  (`included`, "Tax included.", or `added`, "Any tax is added before you
+  pay.") or the app's own `taxNote`, drawn under the price;
+  `refundWindowDays` ("You can ask for a refund up to 14 days after
+  buying."); and `policies`, more links such as Levuche's Privacy notice,
+  in a list named "Policies". With `refundHref`, `refundText` now shows its
+  first paragraph and "Read the whole Refund policy"; with no
+  `refundHref` it shows whole, as before. A new state, `not-sold-here`
+  ("Not sold where you are."), joins `BUY_SUMMARY_STATES`. New exports:
+  `BuyTax`, `BuyPolicyLink`, `refundWindow`, `shortRefund`. Words in all
+  six languages. An app must change: to show them, pass `tax` or
+  `taxNote`, `refundWindowDays` and `policies` from the buy route, and
+  pass `state="not-sold-here"` in place of its own `notOnSale` words for
+  that note. A long refund text with a Refund policy page is now cut to
+  its first paragraph on the buy page.
+
 ### Fixed
 
+- A buy or order page whose title, seller or policy is one long word with no
+  place to break (or an email) wraps inside a phone screen, as blocks do,
+  instead of running off the side (ui#187).
 - Setting labels say the everyday name for what they set (ui#293): "Under
   the pointer" is "Hover effect", "Words to set apart" is "Highlighted
   words", "Line under the title" is "Description", "Line up" is

@@ -63,6 +63,15 @@ export const WORDS_DE: PageWords = {
     busy: 'Gerade kaufen sehr viele. Versuch es in einer Minute noch einmal.',
     back: 'Zurück zur Seite',
     tryAgain: 'Noch einmal versuchen',
+    taxIncluded: 'Inklusive Steuern.',
+    taxAdded: 'Steuern kommen, falls fällig, vor dem Bezahlen dazu.',
+    refundWindow:
+      'Du kannst bis zu {days} Tage nach dem Kauf eine Erstattung anfragen.',
+    refundWindowOne:
+      'Du kannst bis zu 1 Tag nach dem Kauf eine Erstattung anfragen.',
+    refundMore: 'Lies die ganze {refund}.',
+    policies: 'Richtlinien',
+    notSoldHere: 'Wird dort, wo du bist, nicht verkauft.',
   },
   orderSummary: {
     soldBy: 'Verkauft von {seller}',

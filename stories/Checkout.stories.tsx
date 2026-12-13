@@ -3,8 +3,12 @@ import { expect } from 'storybook/test';
 import {
   BuyLink,
   BuySummary,
+  CreatorTheme,
   OrderSummary,
+  SITE_LOOK_NAMES,
+  SITE_LOOKS,
   SaleSplit,
+  lookTheme,
   type PageLanguage,
   type SellState,
 } from '../src';
@@ -310,9 +314,257 @@ export const PayWhatYouWantRightToLeft: Story = {
   },
 };
 
+/*
+ * Everything the buy page can say before the form (ui#187): whether tax is
+ * in the price, the refund window, the refund text cut to its first
+ * paragraph with a link to the whole policy, and more policies, such as
+ * Levuche's own Privacy notice.
+ */
+const FULL = {
+  tax: 'added',
+  refundWindowDays: 14,
+  refundText:
+    'Ask within **14 days** if a file doesn’t open, and you get your money back.\n\nRefunds go back to the card you paid with. Allow up to 10 days for it to show.',
+  policies: [
+    { label: 'Levuche Privacy notice', href: '/legal/privacy' },
+    { label: 'Shipping', href: '/shipping' },
+  ],
+} as const;
+
+/** Checks the parts every full buy page has, on any screen. */
+async function expectFullBuy(
+  canvas: Parameters<NonNullable<Story['play']>>[0]['canvas'],
+  canvasElement: HTMLElement
+) {
+  await expectNoScript(canvasElement);
+  await expect(
+    canvas.getByText('Any tax is added before you pay.')
+  ).toBeVisible();
+  await expect(
+    canvas.getByText('You can ask for a refund up to 14 days after buying.')
+  ).toBeVisible();
+  // Only the first paragraph, and a way to read the rest.
+  await expect(canvas.queryByText(/Allow up to 10 days/)).toBeNull();
+  const more = canvasElement.querySelector('[data-refund-more]')!;
+  await expect(more.querySelector('a')).toHaveAttribute('href', '/refunds');
+  const policies = canvas.getByRole('navigation', { name: 'Policies' });
+  await expect(policies.querySelectorAll('a')).toHaveLength(2);
+  await expect(
+    canvas.getByRole('link', { name: 'Levuche Privacy notice' })
+  ).toHaveAttribute('href', '/legal/privacy');
+  // "Sold by" stays at the top, above the price.
+  const soldBy = canvasElement.querySelector('[data-sold-by]')!;
+  const price = canvasElement.querySelector('[data-price]')!;
+  await expect(
+    soldBy.getBoundingClientRect().top < price.getBoundingClientRect().top
+  ).toBe(true);
+  // The tax line sits right under the price.
+  const tax = canvasElement.querySelector('[data-tax-note]')!;
+  await expect(price.nextElementSibling).toBe(tax);
+  // Every press is a link or the form's one submit button.
+  for (const button of canvasElement.querySelectorAll('button')) {
+    await expect(button).toHaveAttribute('type', 'submit');
+  }
+  // Nothing runs off the side.
+  await expect(canvasElement.scrollWidth).toBeLessThanOrEqual(
+    canvasElement.clientWidth
+  );
+  // Every press is big enough to tap.
+  for (const press of canvasElement.querySelectorAll<HTMLElement>(
+    'button, input'
+  )) {
+    if ((press as HTMLInputElement).type === 'checkbox') continue;
+    await expect(press.getBoundingClientRect().height).toBeGreaterThanOrEqual(
+      44
+    );
+  }
+}
+
+/** The whole buy page: tax, refund window, cut refund text, more policies. */
+const fullBuy = (
+  screen: 'small' | 'tablet' | 'desktop',
+  dark = false
+): Story => ({
+  globals: { ...onScreen(screen), ...(dark ? { theme: 'dark' } : {}) },
+  args: FULL,
+  play: async ({ canvas, canvasElement }) =>
+    expectFullBuy(canvas, canvasElement),
+});
+
+export const BuyEverything = fullBuy('small');
+export const BuyEverythingDark = fullBuy('small', true);
+export const BuyEverythingTablet = fullBuy('tablet');
+export const BuyEverythingDesktop = fullBuy('desktop', true);
+
+/** A creator's own theme: their colours and fonts on the buy page. */
+export const BuyCustomTheme: Story = {
+  globals: { ...SMALL, theme: 'custom' },
+  args: FULL,
+  play: async ({ canvas, canvasElement }) =>
+    expectFullBuy(canvas, canvasElement),
+};
+
+/** Right to left: the whole page starts from the right. */
+export const BuyRightToLeft: Story = {
+  globals: { ...SMALL, direction: 'rtl' },
+  args: { ...FULL, euConsent: 'Start my download now.' },
+  play: async ({ canvas, canvasElement }) => {
+    await expectFullBuy(canvas, canvasElement);
+    const section = canvasElement.querySelector<HTMLElement>(
+      '[data-checkout="buy"]'
+    )!;
+    await expect(getComputedStyle(section).direction).toBe('rtl');
+    // The heading's words end at the right edge of the column.
+    const heading = canvas.getByRole('heading', { level: 1 });
+    const range = document.createRange();
+    range.selectNodeContents(heading);
+    await expect(
+      Math.abs(
+        range.getBoundingClientRect().right -
+          heading.getBoundingClientRect().right
+      )
+    ).toBeLessThan(2);
+  },
+};
+
+/** The fewest words: no picture, detail, refund or policies. */
+export const BuyShortest: Story = {
+  globals: SMALL,
+  args: {
+    title: 'Zine',
+    detail: undefined,
+    image: undefined,
+    price: '$1',
+    seller: 'Jo',
+    refundText: undefined,
+    privacyHref: undefined,
+    termsHref: undefined,
+    refundHref: undefined,
+    smallPrint: undefined,
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await expectNoScript(canvasElement);
+    await expect(
+      canvas.getByRole('heading', { level: 1, name: 'Zine' })
+    ).toBeVisible();
+    // No empty picture, refund part or links.
+    await expect(canvasElement.querySelector('img')).toBeNull();
+    await expect(canvasElement.querySelector('[data-refund]')).toBeNull();
+    await expect(canvasElement.querySelector('nav')).toBeNull();
+    // The policies are named as words with no page to link to.
+    await expect(canvas.getByText(/Terms and Refund policy/)).toBeVisible();
+    await expect(
+      canvas.getByRole('button', { name: 'Continue to payment' })
+    ).toBeVisible();
+  },
+};
+
+/** The longest words a seller might set: they wrap and never overflow. */
+export const BuyLongest: Story = {
+  globals: SMALL,
+  args: {
+    ...FULL,
+    title:
+      'The complete weeknight dinners collection: 120 recipes, shopping lists and a meal planner for every season',
+    detail:
+      'A 340-page PDF with photographs, a printable planner, a pantry checklist and video links for the trickier steps',
+    seller: 'Desi Origins Kitchen and Supper Club of Northern California',
+    price: '$1,249.99',
+    taxNote:
+      'Includes $112.50 sales tax for the state you’re buying from, worked out from your address',
+    policies: [
+      { label: 'Levuche Privacy notice for buyers', href: '/legal/privacy' },
+      { label: 'Shipping and delivery times', href: '/shipping' },
+      { label: 'Accessibility statement', href: '/accessibility' },
+      // A word with no place to break, and an email.
+      { label: 'Supperclubrecipesandplannersforeveryseason', href: '/terms' },
+      { label: 'orders@desiorigins.example', href: '/contact' },
+    ],
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await expectNoScript(canvasElement);
+    await expect(canvas.getByText(/Includes \$112.50 sales tax/)).toBeVisible();
+    await expect(canvasElement.scrollWidth).toBeLessThanOrEqual(
+      canvasElement.clientWidth
+    );
+    // Every line fits inside the column.
+    const column = canvasElement
+      .querySelector('[data-checkout="buy"]')!
+      .getBoundingClientRect();
+    for (const part of canvasElement.querySelectorAll(
+      '[data-checkout="buy"] *'
+    )) {
+      const box = part.getBoundingClientRect();
+      if (box.width === 0) continue;
+      await expect(box.right).toBeLessThanOrEqual(column.right + 1);
+    }
+  },
+};
+
+/** Tax in the price, and the app's own tax line beside the buyer's amount. */
+export const BuyTaxLines: Story = {
+  globals: SMALL,
+  render: (args) => (
+    <div className="flex flex-col gap-10">
+      <BuySummary {...args} headingAs="h2" tax="included" />
+      <BuySummary
+        {...args}
+        headingAs="h2"
+        price={undefined}
+        amount={PAY_WHAT_YOU_WANT.inr}
+        taxNote="GST is included in your price."
+      />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Tax included.')).toBeVisible();
+    await expect(
+      canvas.getByText('GST is included in your price.')
+    ).toBeVisible();
+  },
+};
+
+/**
+ * The buy page in every ready-made look, light and dark: the theme decides
+ * every colour, corner and font, and the accessibility check reads them all.
+ */
+export const BuyEveryLook: Story = {
+  globals: onScreen('desktop'),
+  render: (args) => (
+    <div className="grid gap-4 sm:grid-cols-2">
+      {SITE_LOOK_NAMES.flatMap((name) =>
+        (['light', 'dark'] as const).map((scheme) => (
+          <CreatorTheme
+            key={`${name}-${scheme}`}
+            theme={lookTheme(name, 'auto')}
+            scheme={scheme}
+            data-version={`${name}-${scheme}`}
+            className="p-5"
+          >
+            <BuySummary {...args} {...FULL} headingAs="h2" />
+          </CreatorTheme>
+        ))
+      )}
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    await expectNoScript(canvasElement);
+    await expect(
+      canvas.getAllByRole('button', { name: 'Continue to payment' })
+    ).toHaveLength(SITE_LOOK_NAMES.length * 2);
+    for (const name of SITE_LOOK_NAMES) {
+      await expect(
+        canvasElement.querySelector(`[data-version="${name}-dark"]`)
+      ).toHaveAttribute('data-site', 'dark');
+      await expect(SITE_LOOKS[name].title.length).toBeGreaterThan(0);
+    }
+  },
+};
+
 /** Each state where it can't be bought: why, and the way back. */
 const closedStory = (
-  state: 'sold-out' | 'not-on-sale' | 'not-taking-orders' | 'busy',
+  state:
+    'sold-out' | 'not-on-sale' | 'not-taking-orders' | 'busy' | 'not-sold-here',
   words: string,
   dark = false
 ): Story => ({
@@ -352,6 +604,10 @@ export const BuyBusy = closedStory(
   'busy',
   'Lots of people are buying right now. Try again in a minute.',
   true
+);
+export const BuyNotSoldHere = closedStory(
+  'not-sold-here',
+  'Not sold where you are.'
 );
 
 /** The order page while the payment is confirmed: it refreshes by itself. */
@@ -508,7 +764,12 @@ const languageStory = (language: PageLanguage): Story => ({
   globals: { ...SMALL, language },
   render: (args) => (
     <div className="flex flex-col gap-10">
-      <BuySummary {...args} headingAs="h2" euConsent="Start my download now." />
+      <BuySummary
+        {...args}
+        {...FULL}
+        headingAs="h2"
+        euConsent="Start my download now."
+      />
       <BuySummary
         {...args}
         headingAs="h2"
@@ -553,6 +814,13 @@ const languageStory = (language: PageLanguage): Story => ({
     ).toBeVisible();
     await expect(
       canvas.getByText(fill(buy.soldOut, { seller: SELLER }))
+    ).toBeVisible();
+    await expect(canvas.getByText(buy.taxAdded)).toBeVisible();
+    await expect(
+      canvas.getByText(fill(buy.refundWindow, { days: '14' }))
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole('navigation', { name: buy.policies })
     ).toBeVisible();
     await expect(
       canvas.getByRole('heading', { name: order.thanks })

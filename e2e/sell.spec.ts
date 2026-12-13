@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { createElement, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
@@ -12,6 +13,8 @@ import {
   cleanSellRef,
   readSell,
   REFERRAL_CODE,
+  refundWindow,
+  shortRefund,
   referralHref,
   sameSitePath,
   sellJson,
@@ -247,6 +250,7 @@ test('a buy page that can’t sell says why, with no form', () => {
     'not-on-sale': 'Not on sale right now.',
     'not-taking-orders': 'Not taking orders right now.',
     busy: 'Lots of people are buying right now.',
+    'not-sold-here': 'Not sold where you are.',
   } as const;
   for (const [state, words] of Object.entries(states)) {
     const page = html(
@@ -261,6 +265,213 @@ test('a buy page that can’t sell says why, with no form', () => {
     expect(page, state).toContain('Back to the page');
     expect(page.includes('Try again'), state).toBe(state === 'busy');
   }
+});
+
+/** Every inline handler a server render could write: onclick=, onsubmit=… */
+const INLINE_HANDLER = /\son[a-z]+=/i;
+
+test('no state of the buy page writes a script or an inline handler', () => {
+  for (const state of [
+    'open',
+    'sold-out',
+    'not-on-sale',
+    'not-taking-orders',
+    'busy',
+    'not-sold-here',
+  ] as const) {
+    const page = html(
+      createElement(BuySummary, {
+        ...PRODUCT,
+        state,
+        tax: 'added',
+        refundWindowDays: 14,
+        policies: [{ label: 'Levuche Privacy notice', href: '/legal/privacy' }],
+        euConsent: 'Start it now.',
+        invalid: { name: true, email: true, euConsent: true },
+      })
+    );
+    expect(page, state).not.toContain('<script');
+    expect(page, state).not.toMatch(INLINE_HANDLER);
+    expect(page, state).not.toContain('javascript:');
+  }
+});
+
+test('the buy page says whether tax is in the price', () => {
+  const included = html(
+    createElement(BuySummary, { ...PRODUCT, tax: 'included' })
+  );
+  expect(included).toMatch(/data-tax-note=""[^>]*>Tax included\./);
+  expect(
+    html(createElement(BuySummary, { ...PRODUCT, tax: 'added' }))
+  ).toContain('Any tax is added before you pay.');
+  // The app's own line wins over the page's words.
+  const own = html(
+    createElement(BuySummary, {
+      ...PRODUCT,
+      tax: 'included',
+      taxNote: 'Includes $1.20 GST',
+    })
+  );
+  expect(own).toContain('Includes $1.20 GST');
+  expect(own).not.toContain('Tax included.');
+  // No line without a word from the app, or with no price to go with it.
+  expect(html(createElement(BuySummary, PRODUCT))).not.toContain(
+    'data-tax-note'
+  );
+  expect(
+    html(
+      createElement(BuySummary, { ...PRODUCT, price: undefined, tax: 'added' })
+    )
+  ).not.toContain('data-tax-note');
+  // Beside the buyer's own amount too.
+  expect(
+    html(
+      createElement(BuySummary, {
+        ...PRODUCT,
+        price: undefined,
+        amount: {
+          currencyLabel: 'USD',
+          decimals: 2,
+          minimumText: '$5.00',
+        },
+        tax: 'added',
+      })
+    )
+  ).toContain('data-tax-note');
+  // A closed buy page has no price, so no tax line.
+  expect(
+    html(
+      createElement(BuySummary, { ...PRODUCT, state: 'sold-out', tax: 'added' })
+    )
+  ).not.toContain('data-tax-note');
+});
+
+test('the refund window is a whole number of days, 1 to 3650', () => {
+  expect(refundWindow(14)).toBe(14);
+  expect(refundWindow(1)).toBe(1);
+  expect(refundWindow(3650)).toBe(3650);
+  for (const odd of [0, -3, 2.5, 3651, Number.NaN, '14', null, undefined]) {
+    expect(refundWindow(odd), String(odd)).toBeUndefined();
+  }
+  const page = (days: number) =>
+    html(createElement(BuySummary, { ...PRODUCT, refundWindowDays: days }));
+  expect(page(14)).toContain(
+    'You can ask for a refund up to 14 days after buying.'
+  );
+  expect(page(1)).toContain(
+    'You can ask for a refund up to 1 day after buying.'
+  );
+  expect(page(0)).not.toContain('data-refund-window');
+  // A window with no refund text still has its heading.
+  const alone = html(
+    createElement(BuySummary, {
+      ...PRODUCT,
+      refundText: undefined,
+      refundWindowDays: 30,
+    })
+  );
+  expect(alone).toMatch(/<h2[^>]*>Refunds<\/h2>/);
+  expect(alone).toContain('up to 30 days');
+  // Neither: no refund part at all.
+  expect(
+    html(createElement(BuySummary, { ...PRODUCT, refundText: undefined }))
+  ).not.toContain('data-refund=');
+});
+
+test('long refund text shows its first paragraph and links to the whole policy', () => {
+  expect(shortRefund('One.\n\nTwo.\n  \nThree.')).toEqual({
+    short: 'One.',
+    cut: true,
+  });
+  expect(shortRefund('  Only one line.\nStill the same paragraph.  ')).toEqual({
+    short: 'Only one line.\nStill the same paragraph.',
+    cut: false,
+  });
+  expect(shortRefund('\n\n')).toEqual({ short: '', cut: false });
+  const text =
+    'Ask within **14 days** if a file doesn’t open.\n\nRefunds go back to the card you paid with. Allow up to 10 days.';
+  const cut = html(createElement(BuySummary, { ...PRODUCT, refundText: text }));
+  expect(cut).toContain('<strong>14 days</strong>');
+  expect(cut).not.toContain('Allow up to 10 days');
+  expect(cut).toMatch(
+    /data-refund-more="">Read the whole <a[^>]*href="\/refunds"[^>]*>Refund policy<\/a>\./
+  );
+  // With no page to read the rest on, nothing is cut.
+  const whole = html(
+    createElement(BuySummary, {
+      ...PRODUCT,
+      refundHref: undefined,
+      refundText: text,
+    })
+  );
+  expect(whole).toContain('Allow up to 10 days');
+  expect(whole).not.toContain('data-refund-more');
+  // One paragraph: no link to read more.
+  expect(html(createElement(BuySummary, PRODUCT))).not.toContain(
+    'data-refund-more'
+  );
+});
+
+test('more policies are links in one named list, unsafe ones left out', () => {
+  const page = html(
+    createElement(BuySummary, {
+      ...PRODUCT,
+      policies: [
+        {
+          label: 'Levuche Privacy notice',
+          href: 'https://levuche.com/privacy',
+        },
+        { label: 'Shipping', href: '/shipping' },
+        { label: 'Bad', href: 'javascript:alert(1)' },
+        { label: ' ', href: '/blank' },
+      ],
+    })
+  );
+  expect(page).toMatch(/<nav aria-label="Policies" data-policies="">/);
+  expect(page).toContain('href="https://levuche.com/privacy"');
+  expect(page).toContain('>Shipping</a>');
+  expect(page).not.toContain('Bad');
+  expect(page).not.toContain('/blank');
+  // None worth showing: no list.
+  for (const policies of [[], [{ label: 'Bad', href: 'javascript:x' }]]) {
+    expect(
+      html(createElement(BuySummary, { ...PRODUCT, policies }))
+    ).not.toContain('<nav');
+  }
+  // Not an array (a bad save): no list, no crash.
+  expect(
+    html(
+      createElement(BuySummary, {
+        ...PRODUCT,
+        policies: 'x' as unknown as [],
+      })
+    )
+  ).not.toContain('<nav');
+});
+
+test('a closed buy page says it without the terms, refund or form', () => {
+  const page = html(
+    createElement(BuySummary, {
+      ...PRODUCT,
+      state: 'not-sold-here',
+      refundWindowDays: 14,
+      policies: [{ label: 'Shipping', href: '/shipping' }],
+    })
+  );
+  expect(page).toContain('data-buy-state="not-sold-here"');
+  expect(page).toContain('Not sold where you are.');
+  for (const gone of ['<form', 'data-refund', '<nav', 'By buying']) {
+    expect(page).not.toContain(gone);
+  }
+  // A state the page doesn't know never reads as open.
+  const unknown = html(
+    createElement(BuySummary, {
+      ...PRODUCT,
+      state: 'paused' as 'open',
+    })
+  );
+  expect(unknown).toContain('Not on sale right now.');
+  expect(unknown).not.toContain('<form');
 });
 
 // Example amounts only: the app writes them from the price it confirmed.
@@ -430,4 +641,16 @@ test('a sale’s split shows the numbers it is given', () => {
   );
   expect(free).toContain('Free. No fee.');
   expect(free).not.toContain('$');
+});
+
+test('the buy and order pages wrap a word with no place to break', () => {
+  // They aren't blocks, so tokens.css names them beside [data-block]; a
+  // title or a policy that's one long word stays inside a 320px phone.
+  const css = readFileSync(
+    new URL('../src/tokens.css', import.meta.url),
+    'utf8'
+  );
+  expect(css).toMatch(
+    /\[data-block\],\s*\[data-checkout\]\s*\{\s*overflow-wrap: anywhere;/
+  );
 });
