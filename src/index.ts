@@ -437,6 +437,12 @@ export {
   type ShownFormOption,
 } from './system/form';
 export {
+  CHIP_LAYOUT,
+  CHIP_LAYOUTS,
+  CHIP_MIN_WIDTH,
+  chipLayout,
+  chipLayoutSettings,
+  type ChipLayoutName,
   COLUMNS_TO_LAYOUT,
   ITEM_LAYOUTS,
   ITEM_LAYOUT_NAMES,

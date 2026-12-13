@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent } from 'storybook/test';
 import { Collection, type CollectionItem } from '../src';
 import { expectTapSize } from './expect-tap-size';
+import { onScreen } from './screens';
 
 /*
  * The collection section (C8 of the Gui Paulino clone test): many items as
@@ -89,6 +90,64 @@ export const Grid: Story = {
     await expect(
       canvasElement.querySelector('[data-items="grid"]')
     ).not.toBeNull();
+  },
+};
+
+/**
+ * A sale price in a pill filled with the page's link colour: the "Save"
+ * words take the pill's own words colour, so they still show (ui#360).
+ */
+export const SaleOnALinkColouredPill: Story = {
+  args: {
+    priceStyle: { shape: 'pill', fill: '#2563eb' },
+    items: [
+      {
+        title: 'Editing course',
+        price: { value: '₹999', was: '₹1499' },
+        href: '#sale',
+      },
+    ],
+    end: undefined,
+  },
+  play: async ({ canvasElement }) => {
+    const save = canvasElement.querySelector<HTMLElement>('[data-price-save]');
+    await expect(save).not.toBeNull();
+    const pill = save!.closest<HTMLElement>('[data-card-price]')!;
+    await expect(getComputedStyle(save!).color).not.toBe(
+      getComputedStyle(pill).backgroundColor
+    );
+  },
+};
+
+/**
+ * Big titles in a two-up grid on a phone keep their words whole: the title
+ * shrinks with the card, never below 18 px, and breaks only a word longer
+ * than the whole line (ui#361).
+ */
+export const BigTitlesOnAPhone: Story = {
+  args: {
+    itemLayout: 'grid',
+    perPhone: 2,
+    titleStyle: { size: 26 },
+    items: [
+      'Nachtblume',
+      'Three-video bundle',
+      'Pocket to-do',
+      'coordination',
+    ].map((title, n) => ({
+      title,
+      price: { value: '$19', was: '$29' },
+      href: `#big-${n}`,
+    })),
+    end: undefined,
+  },
+  globals: onScreen('phone'),
+  play: async ({ canvasElement }) => {
+    const title = canvasElement.querySelector<HTMLElement>(
+      '[data-item-card] [data-part="title"]'
+    );
+    await expect(title).not.toBeNull();
+    await expect(getComputedStyle(title!).overflowWrap).toBe('break-word');
   },
 };
 
