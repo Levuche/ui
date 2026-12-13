@@ -57,6 +57,7 @@ import {
   LockedLinkDemo,
   NewsletterDemo,
   OverlayDemo,
+  PlayerSheetDemo,
   TypographyDemo,
   TipJarDemo,
   EntranceDemo,
@@ -219,7 +220,6 @@ export function Panel({
             followers={86400}
             verified
             icon={<VideoIcon size={22} />}
-            headingAs="p"
           />
         </Group>
 
@@ -399,6 +399,10 @@ export function Panel({
 
         <Group id={id} name="overlays" title="Sheets and pop-ups">
           <OverlayDemo id={id} />
+        </Group>
+
+        <Group id={id} name="player-sheet" title="A player in a sheet">
+          <PlayerSheetDemo id={id} />
         </Group>
 
         <Group id={id} name="type" title="Heading font and text size">
