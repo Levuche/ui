@@ -149,7 +149,10 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
     already saved keep their look (B3, 5 Dec 2026: an agent read the old
     help as "Save" being added and sent `$132`).
 15. Forms: `status` idle/sending/sent/error, disabled button with spinner
-    while sending, result announced. The box only bots fill is
+    while sending, result announced. A required question carries
+    `required` and shows `RequiredMark` (a real space before "Required",
+    ui#297). Text boxes are `SiteInput`/`SiteTextarea`, whose edge is
+    `--site-field-border` (3:1 against the box), never the card border. The box only bots fill is
     `<SpamTrap />` (ui#294): an `inert`, `aria-hidden` wrapper, off screen
     and never `hidden` (bots skip hidden fields), so no screen reader or
     keyboard meets it; never draw a bare trap input (`e2e/spam-trap.spec.ts`).

@@ -66,6 +66,16 @@ change when it moves to that version.
 
 ### Fixed
 
+- Form questions read whole and text boxes have an edge you can see
+  (ui#297). The contact form's name, email and message now say "Required"
+  beside them, as a form section's required questions do, with a space so
+  a screen reader reads "Your email Required" (the form section's own fix
+  landed in #359). Both use the new `RequiredMark` (exported from the
+  field molecule) and a new `required` word in the contact form's labels,
+  in six languages. Text boxes draw their edge in `--site-field-border`,
+  60% of the box's text over the box, at least 3:1 against it in the light,
+  dark and sample creator themes, in place of the card border (pale mint on
+  white in a creator's theme). An app must change: nothing.
 - A buy or order page whose title, seller or policy is one long word with no
   place to break (or an email) wraps inside a phone screen, as blocks do,
   instead of running off the side (ui#187).
