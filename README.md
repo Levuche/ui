@@ -404,7 +404,11 @@ highlight along the top edge; `shadowColor` with `shadowOpacity` (%),
 `shadowBlur`, `shadowX` and `shadowY` (px) for its own shadow in place of
 `shadow`'s sizes; `radius` and `padding` in px (0 to 48), drawn in rem as
 the section's `--block-radius` and `--block-pad`, so what's inside follows.
-Collection items take the same.
+`darkColor` and `darkColor2` (ui#324, with a `color`) are its colours on an
+Auto page when the visitor's device is dark, and in an editor's preview of
+the dark version; they're worked out the same way, so the words stay
+readable, and `surfaceIssue` checks them too when `exact` is on. Collection
+items take the same.
 
 ```tsx
 <LinkCard

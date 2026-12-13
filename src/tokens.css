@@ -764,6 +764,29 @@
     oklch(from var(--site-on-accent) calc(1 - l) 0 0)
   );
 }
+/*
+ * A card's own colours in dark mode (BlockSurface.darkColor, ui#324): on an
+ * Auto page when the device is dark, and in an editor's preview of the dark
+ * version (data-site-version). surface.ts writes --surface-dark-* only with
+ * data-surface-dark, already worked out so the words can be read; they win
+ * over the light ones written on the element. A variable it didn't write
+ * (no gradient end, no button colour) is left empty, so its own fallback is
+ * used as in light mode.
+ */
+@media (prefers-color-scheme: dark) {
+  [data-site='auto'] [data-surface-dark] {
+    --surface-color: var(--surface-dark-color) !important;
+    --surface-color-2: var(--surface-dark-color-2) !important;
+    --surface-ink: var(--surface-dark-ink) !important;
+    --surface-button: var(--surface-dark-button) !important;
+  }
+}
+[data-site-version='dark'] [data-surface-dark] {
+  --surface-color: var(--surface-dark-color) !important;
+  --surface-color-2: var(--surface-dark-color-2) !important;
+  --surface-ink: var(--surface-dark-ink) !important;
+  --surface-button: var(--surface-dark-button) !important;
+}
 /* The card's own colour is the accent inside it: buttons, badges, rings. */
 :is([data-block][data-tone], [data-item-card])[data-surface-own] {
   --site-accent: var(--surface-color);

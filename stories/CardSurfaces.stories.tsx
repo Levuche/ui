@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 import {
   BookingCard,
+  CreatorTheme,
   LinkCard,
   SURFACE_FILLS,
   type BlockSurface,
@@ -172,5 +173,51 @@ export const ExactColoursLineAndShadow: Story = {
     await expect(css.borderTopLeftRadius).toBe('22px');
     await expect(css.paddingTop).toBe('14px');
     await expect(css.boxShadow).toMatch(/0px 8px 18px/);
+  },
+};
+
+/**
+ * A card's own colour with a dark mode one (ui#324), side by side as an
+ * Auto page draws it on a light and a dark device.
+ */
+export const DarkModeColour: Story = {
+  name: 'Its own colour in dark mode',
+  render: (args) => (
+    <div className="grid gap-4 sm:grid-cols-2">
+      {(['light', 'dark'] as const).map((scheme) => (
+        <CreatorTheme
+          key={scheme}
+          theme={{ scheme: 'auto' }}
+          scheme={scheme}
+          data-version={scheme}
+          className="flex flex-col gap-3 p-5"
+        >
+          <BookingCard
+            {...args}
+            surface={{
+              fill: 'gradient',
+              color: ORANGE,
+              darkColor: '#1e3a8a',
+              shadow: 'md',
+            }}
+          />
+        </CreatorTheme>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const card = (scheme: string) =>
+      canvasElement.querySelector<HTMLElement>(
+        `[data-version="${scheme}"] [data-surface]`
+      )!;
+    const colour = (el: HTMLElement) =>
+      getComputedStyle(el).getPropertyValue('--surface-color').trim();
+    await expect(card('dark')).toHaveAttribute('data-surface-dark', '');
+    await expect(colour(card('dark'))).toBe(
+      card('dark').style.getPropertyValue('--surface-dark-color')
+    );
+    await expect(colour(card('light'))).toBe(
+      card('light').style.getPropertyValue('--surface-color')
+    );
   },
 };
