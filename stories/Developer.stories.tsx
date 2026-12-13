@@ -185,3 +185,34 @@ export const Stack: StoryObj<typeof TechStack> = {
     ).toHaveAttribute('target', '_blank');
   },
 };
+
+/**
+ * The same chips in a grid on a phone (ui#284): two to a row, each the same
+ * width, where the words would wrap them unevenly.
+ */
+export const StackAsAGrid: StoryObj<typeof TechStack> = {
+  globals: onScreen('phone'),
+  render: () => (
+    <TechStack
+      title="What I use"
+      itemLayout="grid"
+      items={[
+        { name: 'TypeScript', href: 'https://example.com/ts' },
+        { name: 'Rust' },
+        { name: 'Postgres' },
+        { name: 'Tailwind CSS' },
+      ]}
+    />
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getAllByRole('listitem')).toHaveLength(4);
+    const list = canvasElement.querySelector('[data-items]');
+    await expect(list?.getAttribute('data-items')).toBe('grid');
+    const [one, two] = [...canvasElement.querySelectorAll('li')].map((li) =>
+      li.getBoundingClientRect()
+    );
+    // Two to a row, the same width.
+    await expect(Math.round(one.top)).toBe(Math.round(two.top));
+    await expect(Math.round(one.width)).toBe(Math.round(two.width));
+  },
+};

@@ -17,17 +17,28 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Name, email and message, each with its label. */
+/**
+ * Name, email and message, each with its label and marked required: each
+ * box is read as "Your email Required", with a space (ui#297).
+ */
 export const Form: Story = {
   play: async ({ canvas, args }) => {
-    await userEvent.type(canvas.getByLabelText('Your name'), 'Asha');
+    for (const name of ['Your name', 'Your email', 'Message']) {
+      const box = canvas.getByRole('textbox', { name: `${name} Required` });
+      await expect(box).toBeRequired();
+      // The edge is at least 3:1 against the box, not the pale card border.
+      await expect(getComputedStyle(box).borderTopColor).not.toBe(
+        getComputedStyle(box).backgroundColor
+      );
+    }
+    await userEvent.type(canvas.getByLabelText(/^Your name/), 'Asha');
     await userEvent.type(
-      canvas.getByLabelText('Your email'),
+      canvas.getByLabelText(/^Your email/),
       'asha@example.com'
     );
-    await userEvent.type(canvas.getByLabelText('Message'), 'Hello!');
-    const send = canvas.getByRole('button', { name: 'Send' });
-    await expectTapSize(send, 'Send');
+    await userEvent.type(canvas.getByLabelText(/^Message/), 'Hello!');
+    const send = canvas.getByRole('button', { name: 'Send message' });
+    await expectTapSize(send, 'Send message');
     await userEvent.click(send);
     await expect(args.onSubmit).toHaveBeenCalled();
   },
@@ -49,7 +60,7 @@ export const Sent: Story = {
   args: { status: 'sent' },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('status')).toHaveTextContent(/Thanks/);
-    await expect(canvas.queryByLabelText('Message')).toBeNull();
+    await expect(canvas.queryByLabelText(/^Message/)).toBeNull();
   },
 };
 
@@ -65,7 +76,7 @@ export const OwnWords: Story = {
     },
   },
   play: async ({ canvas }) => {
-    await expect(canvas.queryByLabelText('Your name')).toBeNull();
+    await expect(canvas.queryByLabelText(/^Your name/)).toBeNull();
     await expect(canvas.getByRole('button', { name: 'Send it' })).toBeVisible();
   },
 };

@@ -174,6 +174,7 @@ export {
   BLOCK_SHADOWS,
   BLOCK_TONES,
   lookProps,
+  schemeLook,
   splitLook,
   withSectionDefaults,
   type BlockAlign,
@@ -437,6 +438,12 @@ export {
   type ShownFormOption,
 } from './system/form';
 export {
+  CHIP_LAYOUT,
+  CHIP_LAYOUTS,
+  CHIP_MIN_WIDTH,
+  chipLayout,
+  chipLayoutSettings,
+  type ChipLayoutName,
   COLUMNS_TO_LAYOUT,
   ITEM_LAYOUTS,
   ITEM_LAYOUT_NAMES,
@@ -497,7 +504,9 @@ export {
 } from './system/price-style';
 export {
   LINK_OPENS,
+  OVERLAY_MOTIONS,
   OVERLAY_TITLE_WEIGHTS,
+  type OverlayMotion,
   type OverlayTitleWeight,
   linkOverlay,
   overlayCloser,

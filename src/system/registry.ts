@@ -8,6 +8,7 @@ import {
   PLAN_LAYOUT,
   PICTURE_LAYOUT,
   REEL_LAYOUT,
+  chipLayoutSettings,
   itemLayoutSettings,
 } from './item-layout';
 import { BLOCK_TONES } from './look';
@@ -2569,6 +2570,7 @@ export const BLOCKS = [
         label: 'Words on the button',
         type: 'text',
         maxLength: TEXT_LIMITS.label,
+        help: 'Say what a visitor gets, as "Get the Friday letter". Left empty, "Subscribe" in the page’s language.',
       },
       {
         name: 'placeholder',
@@ -2596,7 +2598,7 @@ export const BLOCKS = [
           tile: 'A small tile with a button',
         },
         default: 'band',
-        help: 'The tile’s button opens the form in a pop-up.',
+        help: 'The form in the section asks for the email right away. The tile’s button opens the form in a pop-up, one more press, so keep it for a row of tiles.',
       },
       {
         name: 'labels',
@@ -2616,7 +2618,7 @@ export const BLOCKS = [
     accessibility: {
       keyboard: 'Tab reaches the email box and the button; Enter sends.',
       screenReader:
-        'The heading, the labelled email box, and the form’s result read out when it arrives.',
+        'The heading, the labelled email box, and the form’s result read out when it arrives. On the tile, the button reads with the title (“Sign up: The Friday letter”).',
     },
   },
   {
@@ -3613,7 +3615,7 @@ export const BLOCKS = [
         label: 'Words on the button',
         type: 'text',
         maxLength: TEXT_LIMITS.label,
-        help: 'As "Pick a time". Left empty, "Send" in the page’s language.',
+        help: 'Say what pressing it does, as "Pick a time" or "Join the waitlist". Left empty, "Send answers" in the page’s language.',
       },
       BUTTON_ARROW_SETTING,
       BUTTON_STYLE_SETTING,
@@ -5862,6 +5864,7 @@ export const BLOCKS = [
         type: 'text',
         maxLength: TEXT_LIMITS.title,
       },
+      ...chipLayoutSettings(),
     ],
     appOnly: ['headingAs'],
     privacy: LOADS_NOTHING,
