@@ -19,7 +19,11 @@ import {
   ITEM_TITLE_WEIGHTS,
   type ItemTitleWeight,
 } from '../system/collection';
-import { textStyleCss, type TextStyle } from '../system/text-style';
+import {
+  cleanTextStyle,
+  textStyleCss,
+  type TextStyle,
+} from '../system/text-style';
 import { editable, editPath } from '../system/edit';
 import { filled } from '../system/filled';
 import {
@@ -352,6 +356,22 @@ function EndRow({
  * scroll runs no script and never moves by itself: Tab reaches it, the arrow
  * keys scroll it, and each item snaps into place.
  */
+/**
+ * A card's title at its own size, but never so big on a narrow card that
+ * ordinary words break in the middle (ui#361). Above 20 px it shrinks with
+ * the card, to a ninth of one item's share of the width (`--items-n` side
+ * by side), and never below 18 px. A wide card keeps the size it was given.
+ */
+export function cardTitleCss(style: unknown): CSSProperties | undefined {
+  const css = textStyleCss(style);
+  const size = cleanTextStyle(style)?.size;
+  if (!css || size === undefined || size <= 20) return css;
+  return {
+    ...css,
+    fontSize: `min(${String(css.fontSize)}, max(1.125rem, calc(100cqi / var(--items-n, 1) / 9)))`,
+  };
+}
+
 export function Collection({
   title,
   highlight,
@@ -445,7 +465,7 @@ export function Collection({
     buttonLabel,
     sellLabels,
     renderBuy,
-    titleCss: textStyleCss(titleStyle),
+    titleCss: cardTitleCss(titleStyle),
     detailCss: textStyleCss(detailStyle),
     ...(pill ? { pill } : {}),
     ...(titleWeight ? { titleWeight } : {}),

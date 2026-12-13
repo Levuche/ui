@@ -2084,6 +2084,16 @@
     overflow-wrap: anywhere;
   }
 }
+/*
+ * A card's title keeps its words whole and only breaks a word too long for
+ * the whole line (ui#361). With `anywhere` a title beside a price or in a
+ * two-up grid on a phone could be squeezed until ordinary words split.
+ */
+@layer base {
+  [data-item-card] [data-part='title'] {
+    overflow-wrap: break-word;
+  }
+}
 
 /*
  * Edit mode (EditMode): what a creator can edit shows a dashed line under a
