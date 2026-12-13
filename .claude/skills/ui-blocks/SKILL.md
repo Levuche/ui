@@ -1037,6 +1037,13 @@ PR; `storybook.levuche.com` follows `dev`.
   elements and closed sale words (`data-sell-state` off a link). `client`
   doesn't mean "needs a script" and server blocks can need one (a `<form>`
   or `<button>` in a Server Component is still dead).
+- A block's `summary` says what a visitor gets on a live page, which runs
+  no script (website#434): another site's player is its cover, and tapping
+  it opens the service in a new tab; a booking page, tickets and a calendar
+  are a button that opens them in a new tab. Don't promise playing "in
+  place", "in the page" or "a pop-up" unless the live page does it (the
+  browser's own `<video>` or `<audio>`). `e2e/no-script.spec.ts` checks
+  every summary against the block's live drawing.
 - No script, the twelve fixed on 7 Dec 2026 (ui#149): only the five that
   sell still carry `needsScript`. The pattern is one component, two
   drawings: `useHydrated()` is false on the server and on a live page for

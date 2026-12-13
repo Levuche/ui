@@ -2391,7 +2391,7 @@ export const BLOCKS = [
     group: 'media',
     client: false,
     pack: 'core',
-    summary: 'A YouTube video that loads on play',
+    summary: 'A YouTube video’s cover; tapping it opens the video on YouTube',
     settings: [
       {
         name: 'video',
@@ -5025,7 +5025,7 @@ export const BLOCKS = [
     group: 'offers',
     client: true,
     pack: 'core',
-    summary: 'A booking page in the page or a pop-up',
+    summary: 'A button that opens your booking page in a new tab',
     settings: [
       {
         name: 'src',
@@ -5123,7 +5123,7 @@ export const BLOCKS = [
     group: 'offers',
     client: true,
     pack: 'core',
-    summary: 'A public Google or Outlook calendar of events or classes',
+    summary: 'A button that opens a public Google or Outlook calendar',
     settings: [
       {
         name: 'src',
@@ -5206,7 +5206,7 @@ export const BLOCKS = [
     group: 'offers',
     client: true,
     pack: 'core',
-    summary: 'Tickets for an event, in the page or a pop-up',
+    summary: 'A button that opens an event’s tickets in a new tab',
     settings: [
       {
         name: 'src',
@@ -5404,7 +5404,7 @@ export const BLOCKS = [
     group: 'feeds',
     client: false,
     pack: 'feeds',
-    summary: 'Live or offline, with a player while live',
+    summary: 'Live or offline, with a link to watch while live',
     settings: [
       {
         name: 'channel',
@@ -5876,7 +5876,8 @@ export const BLOCKS = [
     group: 'media',
     client: false,
     pack: 'media',
-    summary: 'A Spotify track, album, playlist or podcast',
+    summary:
+      'A Spotify track, album, playlist or podcast; its cover opens Spotify',
     settings: [
       {
         name: 'url',
@@ -5938,7 +5939,7 @@ export const BLOCKS = [
     group: 'media',
     client: false,
     pack: 'media',
-    summary: 'A SoundCloud track or playlist, in the page’s colour',
+    summary: 'A SoundCloud track or playlist; its cover opens SoundCloud',
     settings: [
       {
         name: 'url',
@@ -6010,7 +6011,8 @@ export const BLOCKS = [
     group: 'media',
     client: false,
     pack: 'media',
-    summary: 'An Apple Music song, album or playlist',
+    summary:
+      'An Apple Music song, album or playlist; its cover opens Apple Music',
     settings: [
       {
         name: 'url',
@@ -6072,7 +6074,7 @@ export const BLOCKS = [
     group: 'media',
     client: false,
     pack: 'media',
-    summary: 'A Deezer track, album or playlist',
+    summary: 'A Deezer track, album or playlist; its cover opens Deezer',
     settings: [
       {
         name: 'url',
@@ -6134,7 +6136,7 @@ export const BLOCKS = [
     group: 'media',
     client: false,
     pack: 'media',
-    summary: 'One TikTok video, played in place',
+    summary: 'One TikTok video’s cover; tapping it opens the video on TikTok',
     settings: [
       {
         name: 'url',
@@ -6195,7 +6197,7 @@ export const BLOCKS = [
     group: 'media',
     client: false,
     pack: 'media',
-    summary: 'One Instagram post or reel',
+    summary: 'One Instagram post or reel’s cover; tapping it opens Instagram',
     settings: [
       {
         name: 'url',
@@ -6257,7 +6259,7 @@ export const BLOCKS = [
     group: 'media',
     client: false,
     pack: 'media',
-    summary: 'Paste a link from a listed service and it plays',
+    summary: 'A link from a listed service, as a cover that opens it there',
     settings: [
       {
         name: 'url',
