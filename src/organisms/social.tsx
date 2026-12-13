@@ -308,8 +308,9 @@ export function SocialCard({
               <span data-part="meta" {...editable('handle')} dir="ltr">
                 {at}
               </span>
-              <span aria-hidden> · </span>
-              <span className="sr-only">, </span>
+              {/* A dot to see and a comma to hear, drawn by CSS, so copied
+                  text reads "@name YouTube" with nothing stray (ui#299). */}{' '}
+              <span data-meta-sep="" />
             </>
           ) : null}
           <span {...editable('platform', 'setting')}>{info.name}</span>

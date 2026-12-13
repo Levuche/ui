@@ -2927,3 +2927,14 @@ html:has(dialog[data-overlay-kind]:popover-open) {
   color: var(--pill-ink, var(--site-text));
   font-weight: 700;
 }
+
+/*
+ * The dot between a card's handle and platform (ui#299): seen as a dot,
+ * heard as a short pause, and never part of copied text, which keeps just
+ * the plain space before it. A browser without alternative text for
+ * generated content shows and reads the dot alone.
+ */
+[data-meta-sep]::before {
+  content: '· ';
+  content: '· ' / ', ';
+}

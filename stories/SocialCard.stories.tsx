@@ -59,6 +59,13 @@ export const OneByOne: Story = {
     ).toBeVisible();
     await expect(canvas.getByText('@desiorigins')).toBeVisible();
     await expect(canvas.getByText('128K')).toBeVisible();
+    // The dot between handle and platform is drawn by CSS, so copied text
+    // has nothing stray in it (ui#299).
+    const handle = canvas.getByText('@desiorigins');
+    const line = handle.closest('p')!;
+    await expect(line.textContent).toBe('@desiorigins Instagram');
+    const sep = line.querySelector('[data-meta-sep]')!;
+    await expect(getComputedStyle(sep, '::before').content).toContain('·');
     const button = canvas.getByRole('link', {
       name: 'Follow Desi Origins on Instagram',
     });

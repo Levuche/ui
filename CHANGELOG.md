@@ -66,6 +66,11 @@ change when it moves to that version.
 
 ### Fixed
 
+- A social card's handle and platform are joined with nothing stray
+  (ui#299). The dot between them is drawn by CSS (`data-meta-sep`), seen
+  as " · " and heard as a short pause, so copied text reads "@example
+  YouTube" with no lone comma. With no handle there's no separator.
+
 - A buy or order page whose title, seller or policy is one long word with no
   place to break (or an email) wraps inside a phone screen, as blocks do,
   instead of running off the side (ui#187).

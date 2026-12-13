@@ -471,3 +471,38 @@ test('a card that can’t make its link asks for one before publishing', () => {
     if (link) expect(isSafeHref(link), platform).toBe(true);
   }
 });
+
+test('the handle and platform are joined with nothing stray (ui#299)', () => {
+  const text = (html: string) =>
+    html
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  const meta = (props: object) => {
+    const html = renderToStaticMarkup(
+      createElement(SocialCard, props as never)
+    );
+    const line = /<p class="text-site-text-2[^"]*">(.*?)<\/p>/.exec(html);
+    return line?.[1] ?? '';
+  };
+  // A handle and the platform: one separator, drawn by CSS, no comma or dot
+  // in the text itself.
+  const both = meta({
+    platform: 'youtube',
+    handle: 'example',
+    name: 'Desi Origins',
+  });
+  expect(text(both)).toBe('@example YouTube');
+  // Copied as it reads, with one plain space between the two.
+  expect(both.replace(/<[^>]+>/g, '')).toBe('@example YouTube');
+  expect(both.match(/data-meta-sep/g)).toHaveLength(1);
+  // No handle, or a handle that is only an "@" or spaces: no separator.
+  for (const handle of [undefined, '', '  ', '@']) {
+    const alone = meta({ platform: 'youtube', handle, name: 'Desi Origins' });
+    expect(text(alone), String(handle)).toBe('YouTube');
+    expect(alone, String(handle)).not.toContain('data-meta-sep');
+  }
+  // The handle as the title isn't repeated, so no separator either.
+  const titled = meta({ platform: 'instagram', handle: 'asha' });
+  expect(text(titled)).toBe('Instagram');
+});
