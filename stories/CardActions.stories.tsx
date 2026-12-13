@@ -226,3 +226,35 @@ export const WithItsOwnButtonStyle: Story = {
     await expect(css.fontSize).toBe('16px');
   },
 };
+
+/**
+ * Buttons that start with an icon from the set (ui#325), in each button
+ * style's own text colour. The second button has none.
+ */
+export const WithIcons: Story = {
+  args: {
+    actions: [
+      {
+        label: 'Buy ticket',
+        href: 'https://example.com/tickets',
+        icon: 'ticket',
+      },
+      {
+        label: 'Watch trailer',
+        href: 'https://example.com/trailer',
+        icon: 'play',
+        style: 'soft',
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const buttons = await checkButtons(canvasElement, 2);
+    for (const button of buttons) {
+      const icon = button.querySelector<SVGElement>('[data-site-icon]');
+      await expect(icon).not.toBeNull();
+      await expect(getComputedStyle(icon!).color).toBe(
+        getComputedStyle(button).color
+      );
+    }
+  },
+};
