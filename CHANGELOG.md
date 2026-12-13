@@ -8,6 +8,27 @@ change when it moves to that version.
 
 ### Added
 
+- Shadows, see-through and frosted fills, and shaped edges on link rows
+  and buttons (ui#365, ui#366). `rowStyle` (link list and link card rows)
+  and `buttonStyle` (every section's buttons) take `shadowColor`,
+  `shadowOpacity`, `shadowBlur`, `shadowX` and `shadowY`, as a section's
+  surface shadow does, soft or hard; a hard shadow (blur 0) moves in as the
+  row is pressed. `fillOpacity` and `frost` make the fill see-through and
+  blur what's behind it; under 60 percent a row keeps the page's own words.
+  `edge` (`wavy`, `scalloped`, `zigzag` or `torn`) and `edgeDepth` shape
+  the top and bottom edges, with the fill, line and shadow following the
+  shape, the same on every visit; the row keeps its HTML, tap size, words
+  and focus ring. `rowStyleIssue` and `buttonStyleIssue` take `behind`, to
+  read a see-through fill over what's behind it. New exports:
+  `EDGE_SHAPES`, `FILL_EFFECT_LIMITS`, `DEFAULT_EDGE_DEPTH`,
+  `SEE_THROUGH_INK_FROM`, `cleanFillEffects`, `fillEffectFields`,
+  `fillEffectVars`, `fillAsSeen`, `atStrength`, `EdgeShape`, `FillEffects`.
+  A page saved before writes and draws exactly as it did. An app must
+  change: nothing to keep pages as they are. To offer the settings, the
+  editor shows the new fields of the row and button style groups (their
+  `when` hints say when each shows), and passes the page or section colour
+  as `behind` to the contrast checks.
+
 - A section's own dark colours (ui#324, first step). On an Auto page, a
   section's `darkColors`, the same keys as its `colors`, are what it uses
   when the visitor's device is dark, and in an editor's preview of the dark
