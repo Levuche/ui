@@ -392,6 +392,17 @@
 [data-site] {
   --site-field: var(--site-bg);
   --site-on-field: var(--site-text);
+  /*
+   * A text box's edge, at least 3:1 against the box (WCAG 1.4.11, ui#297):
+   * the page's border colour is for cards and can be as pale as mint on
+   * white. 60% of the box's text over the box clears 3:1 in every sample
+   * theme (contrast.spec.ts).
+   */
+  --site-field-border: color-mix(
+    in srgb,
+    var(--site-on-field) 60%,
+    var(--site-field)
+  );
   --site-page-surface: var(--site-surface);
   --site-page-surface-2: var(--site-surface-2);
   --site-page-text: var(--site-text);
@@ -1824,6 +1835,10 @@
   --color-site-on-button: var(--site-on-button);
   --color-site-field: var(--site-field, var(--site-bg));
   --color-site-on-field: var(--site-on-field, var(--site-text));
+  --color-site-field-border: var(
+    --site-field-border,
+    color-mix(in srgb, var(--site-text) 60%, var(--site-bg))
+  );
 }
 /*
  * Fades a scrolling row out at both ends (LogoStrip, TextStrip). A mask only

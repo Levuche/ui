@@ -87,6 +87,16 @@ change when it moves to that version.
 
 ### Fixed
 
+- Form questions read whole and text boxes have an edge you can see
+  (ui#297). The contact form's name, email and message now say "Required"
+  beside them, as a form section's required questions do, with a space so
+  a screen reader reads "Your email Required" (the form section's own fix
+  landed in #359). Both use the new `RequiredMark` (in the field
+  molecule) and a new `required` word in the contact form's labels,
+  in six languages. Text boxes draw their edge in `--site-field-border`,
+  60% of the box's text over the box, at least 3:1 against it in the light,
+  dark and sample creator themes, in place of the card border (pale mint on
+  white in a creator's theme). An app must change: nothing.
 - A social card's name and handle are a line of text, not a heading
   (ui#296). A live page made every social card an h2, so its outline was a
   list of handles ("@example", "Nova") while real sections had none.
@@ -100,6 +110,12 @@ change when it moves to that version.
   (ui#360). In a pill they take the pill's own words colour; a pill with
   no colours of its own keeps them in the link colour. The words carry
   `data-price-save`.
+
+- A collection's card titles keep their words whole on a phone (ui#361).
+  A title over 24 px shrinks with a narrow card, to a ninth of one card's
+  share of the width and never below 18 px, and breaks only a word longer
+  than the whole line. Before, a two-up grid at 26 px split "coordination"
+  and "Nachtblume" in the middle. `cardTitleCss` draws the size.
 
 - "Add to contacts" and "Save the QR code" checked as a visitor clicks
   them (ui#302): both save a file (`.vcf`, `.svg`) and leave the visitor on
