@@ -92,6 +92,32 @@ export const Grid: Story = {
   },
 };
 
+/**
+ * A sale price in a pill filled with the page's link colour: the "Save"
+ * words take the pill's own words colour, so they still show (ui#360).
+ */
+export const SaleOnALinkColouredPill: Story = {
+  args: {
+    priceStyle: { shape: 'pill', fill: '#2563eb' },
+    items: [
+      {
+        title: 'Editing course',
+        price: { value: '₹999', was: '₹1499' },
+        href: '#sale',
+      },
+    ],
+    end: undefined,
+  },
+  play: async ({ canvasElement }) => {
+    const save = canvasElement.querySelector<HTMLElement>('[data-price-save]');
+    await expect(save).not.toBeNull();
+    const pill = save!.closest<HTMLElement>('[data-card-price]')!;
+    await expect(getComputedStyle(save!).color).not.toBe(
+      getComputedStyle(pill).backgroundColor
+    );
+  },
+};
+
 /** Items of different heights fitted together. */
 export const Masonry: Story = {
   args: { itemLayout: 'masonry', perPhone: 2, perTablet: 3, perComputer: 3 },

@@ -8,6 +8,11 @@ change when it moves to that version.
 
 ### Added
 
+- A tech stack can lay out its chips as a grid, one under another, a row to
+  swipe or masonry (ui#284), each chip the same width. Left out, or `wrap`,
+  the chips wrap as before and draw the same HTML. `chipLayoutSettings()`
+  and `chipLayout()` are for any section of chips.
+
 - A player in a sheet or pop-up plays in the page, with no script
   (ui#364). Put a YouTube, Vimeo, Loom, TikTok, Instagram, Spotify,
   SoundCloud, Apple Music or Deezer section in a sheet (`overlay`) and open
@@ -90,6 +95,16 @@ change when it moves to that version.
   Street, Opening hours: Mon–Fri 10 am – 7 pm". A square tile grows taller
   to fit them; a tile with neither looks as it did. An app must change:
   nothing; LocalBusiness data for search engines is its own follow-up.
+- Form questions read whole and text boxes have an edge you can see
+  (ui#297). The contact form's name, email and message now say "Required"
+  beside them, as a form section's required questions do, with a space so
+  a screen reader reads "Your email Required" (the form section's own fix
+  landed in #359). Both use the new `RequiredMark` (in the field
+  molecule) and a new `required` word in the contact form's labels,
+  in six languages. Text boxes draw their edge in `--site-field-border`,
+  60% of the box's text over the box, at least 3:1 against it in the light,
+  dark and sample creator themes, in place of the card border (pale mint on
+  white in a creator's theme). An app must change: nothing.
 - A social card's name and handle are a line of text, not a heading
   (ui#296). A live page made every social card an h2, so its outline was a
   list of handles ("@example", "Nova") while real sections had none.
@@ -98,6 +113,12 @@ change when it moves to that version.
   same. An app must change: nothing; once it moves to this version its
   live pages draw the name as a paragraph. To keep the outline whole, put a
   Section heading above a list of FAQs, quotes, links or pictures.
+
+- A price's "Save …" words show on a pill filled with the link colour
+  (ui#360). In a pill they take the pill's own words colour; a pill with
+  no colours of its own keeps them in the link colour. The words carry
+  `data-price-save`.
+
 - A buy or order page whose title, seller or policy is one long word with no
   place to break (or an email) wraps inside a phone screen, as blocks do,
   instead of running off the side (ui#187).
