@@ -404,3 +404,15 @@ test('the check asks for the browser’s own player on sound and video', () => {
     )
   ).toEqual([]);
 });
+
+test('a summary promises playing in place only where a live page plays it (website#434)', () => {
+  // A live page has no other site's player: what plays there is the
+  // browser's own <video> or <audio>. Every other block's summary says what
+  // visitors really get, such as a cover that opens the service.
+  const promises = /\bplay(s|ed|er|ing)?\b|in place|in the page|pop-up/;
+  const overpromise = BLOCKS.filter((block) => {
+    const html = liveHtml(block);
+    return promises.test(block.summary) && !/<(video|audio)\b/.test(html);
+  }).map((block) => `${block.id}: ${block.summary}`);
+  expect(overpromise).toEqual([]);
+});
