@@ -1839,7 +1839,7 @@ What a creator types is read into plain data (`parseRichText`) and drawn as
 React elements, never as HTML, so it can't add tags or run code; links go
 through `SiteLink`, and one that isn't safe shows as plain words.
 
-Words to set apart (`highlight`), as on the profile's tagline, also work on
+Highlighted words (`highlight`), as on the profile's tagline, also work on
 a section heading, a text section and the title of the cards that take it
 (action, featured link, link, booking, membership, course, event, lead
 magnet, newsletter, collection, form and contact form): the words show in

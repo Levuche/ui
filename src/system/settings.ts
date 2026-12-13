@@ -804,7 +804,7 @@ export const PAGE_MOTION_SETTINGS = [
   },
   {
     name: 'hover',
-    label: 'Under the pointer',
+    label: 'Hover effect',
     type: 'choice',
     options: SITE_HOVERS,
     optionLabels: {
@@ -1774,7 +1774,7 @@ export const LOOK_SETTINGS = [
   },
   {
     name: 'align',
-    label: 'Line up',
+    label: 'Alignment',
     type: 'choice',
     options: BLOCK_ALIGNS,
     optionLabels: { start: 'Start', center: 'Centre', end: 'End' },
@@ -2022,7 +2022,7 @@ export const LOOK_SETTINGS = [
   },
   {
     name: 'hover',
-    label: 'Under the pointer',
+    label: 'Hover effect',
     type: 'choice',
     options: SITE_HOVERS,
     optionLabels: {
@@ -2872,7 +2872,7 @@ export const CONSENT_LABELS_SETTING = {
  */
 export const HIGHLIGHT_SETTING = {
   name: 'highlight',
-  label: 'Words to set apart',
+  label: 'Highlighted words',
   type: 'text',
   maxLength: TEXT_LIMITS.title,
   help: 'Words from the title, shown in italics in the display font, with or without their * marks. **bold** and *italic* in the title then work too.',

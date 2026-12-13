@@ -314,7 +314,7 @@ export const BLOCKS = [
       },
       {
         name: 'highlight',
-        label: 'Words to set apart',
+        label: 'Highlighted words',
         type: 'text',
         maxLength: TEXT_LIMITS.title,
         help: 'Words from the tagline, shown in italics in the display font, with or without their * marks.',
@@ -460,7 +460,7 @@ export const BLOCKS = [
       },
       {
         name: 'wordRingSpeed',
-        label: 'One turn takes',
+        label: 'Seconds per turn',
         type: 'number',
         min: MIN_MOTION_SECONDS,
         max: 120,
@@ -568,7 +568,7 @@ export const BLOCKS = [
           { name: 'href', label: 'Address', type: 'link', required: true },
           {
             name: 'detail',
-            label: 'Line under the title',
+            label: 'Description',
             type: 'text',
             maxLength: TEXT_LIMITS.short,
           },
@@ -658,7 +658,7 @@ export const BLOCKS = [
       },
       {
         name: 'tileAlign',
-        label: 'Line up the words',
+        label: 'Text alignment',
         type: 'choice',
         options: ['start', 'center'],
         optionLabels: { start: 'Start', center: 'Centre' },
@@ -725,7 +725,7 @@ export const BLOCKS = [
       HIGHLIGHT_SETTING,
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -797,7 +797,7 @@ export const BLOCKS = [
       HIGHLIGHT_SETTING,
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -869,7 +869,7 @@ export const BLOCKS = [
       HIGHLIGHT_SETTING,
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'text',
         maxLength: TEXT_LIMITS.short,
       },
@@ -1203,7 +1203,7 @@ export const BLOCKS = [
       },
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -1446,7 +1446,7 @@ export const BLOCKS = [
       HIGHLIGHT_SETTING,
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -1469,7 +1469,7 @@ export const BLOCKS = [
           },
           {
             name: 'detail',
-            label: 'Line under the title',
+            label: 'Description',
             type: 'longText',
             maxLength: TEXT_LIMITS.long,
           },
@@ -1761,7 +1761,7 @@ export const BLOCKS = [
       },
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -1877,7 +1877,7 @@ export const BLOCKS = [
       HIGHLIGHT_SETTING,
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -2054,7 +2054,7 @@ export const BLOCKS = [
       HIGHLIGHT_SETTING,
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -2112,7 +2112,7 @@ export const BLOCKS = [
       },
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -2560,7 +2560,7 @@ export const BLOCKS = [
       HIGHLIGHT_SETTING,
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -3368,7 +3368,7 @@ export const BLOCKS = [
       HIGHLIGHT_SETTING,
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -3436,7 +3436,7 @@ export const BLOCKS = [
       HIGHLIGHT_SETTING,
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -3838,7 +3838,7 @@ export const BLOCKS = [
       },
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -4521,7 +4521,7 @@ export const BLOCKS = [
       },
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -4702,7 +4702,7 @@ export const BLOCKS = [
       HIGHLIGHT_SETTING,
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -4895,7 +4895,7 @@ export const BLOCKS = [
       },
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -5048,7 +5048,7 @@ export const BLOCKS = [
       },
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -5146,7 +5146,7 @@ export const BLOCKS = [
       },
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -5229,7 +5229,7 @@ export const BLOCKS = [
       },
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -5907,7 +5907,7 @@ export const BLOCKS = [
       },
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -5969,7 +5969,7 @@ export const BLOCKS = [
       },
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -6042,7 +6042,7 @@ export const BLOCKS = [
       },
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -6104,7 +6104,7 @@ export const BLOCKS = [
       },
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -6165,7 +6165,7 @@ export const BLOCKS = [
       },
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -6227,7 +6227,7 @@ export const BLOCKS = [
       },
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -6288,7 +6288,7 @@ export const BLOCKS = [
       },
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -6359,7 +6359,7 @@ export const BLOCKS = [
       },
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'text',
         maxLength: TEXT_LIMITS.short,
         help: 'As the artist.',

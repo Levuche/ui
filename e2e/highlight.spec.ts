@@ -171,7 +171,7 @@ test('headings, card titles and text blocks take words to set apart', () => {
   for (const block of TITLED) {
     const field = block.settings.find((f) => f.name === 'highlight')!;
     expect(field.type, block.id).toBe('text');
-    expect(field.label, block.id).toBe('Words to set apart');
+    expect(field.label, block.id).toBe('Highlighted words');
   }
 });
 

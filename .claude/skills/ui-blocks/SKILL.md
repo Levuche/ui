@@ -87,7 +87,7 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
    `### `) are read only with `{ headings: true }`, which only `PolicyPage`
    uses, so `##` typed in a bio stays as typed. A policy's date is read in
    UTC (`policyDate`) so the server and the browser draw the same day.
-   Short text that takes "Words to set apart" (the profile tagline) is
+   Short text that takes "Highlighted words" (the profile tagline) is
    drawn with `HighlightedText` (`system/highlight.ts`): `**bold**` and
    `*italic*` are read, links are not, and the words match the text's plain
    words, with or without marks. Text with no marks draws as the plain
@@ -907,6 +907,14 @@ kind)` (`text`, `longText` typed in place; `link`, `picture`, `setting`
   them sections. Code, ids and comments keep "block". Check with
   `grep -rnE "'[^']*\bblocks?\b[^']*'" src/system/registry.ts src/system/settings.ts src/system/block-frame.tsx`;
   ids and comments in what it finds are fine.
+- Setting labels use the everyday name a creator already knows from other
+  editors, not a phrase made up to describe it (ui#293): "Hover effect",
+  "Highlighted words", "Description", "Alignment", "Seconds per turn",
+  not "Under the pointer", "Words to set apart", "Line under the title",
+  "Line up", "One turn takes". The help line explains; the label names.
+  Rename labels only: stored setting keys stay, so saved pages keep
+  working. Labels the app or website repeat (theme bar, help guide) are
+  follow-ups listed in the PR.
 - A short extra beside a heading's words (the profile's badge) is a small
   pill (`text-xs`, `bg-site-surface-2`, `rounded-full`) in a `flex-wrap`
   heading, never words at the heading's size: at that size a longer badge

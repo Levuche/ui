@@ -8,6 +8,15 @@ change when it moves to that version.
 
 ### Fixed
 
+- Setting labels say the everyday name for what they set (ui#293): "Under
+  the pointer" is "Hover effect", "Words to set apart" is "Highlighted
+  words", "Line under the title" is "Description", "Line up" is
+  "Alignment" (a tile's "Line up the words" is "Text alignment", so a
+  section with both doesn't show two "Alignment" settings), and "One turn
+  takes" is "Seconds per turn". Labels only: the stored keys (`hover`,
+  `highlight`, `detail`, `align`, `tileAlign`, `wordRingSpeed`) are
+  unchanged. An app must change: nothing, but an editor test or help page
+  that finds a setting by its old label must use the new one.
 - Block summaries for players and embeds say what a visitor gets on a live
   page, which runs no script (Levuche/website#434). They no longer promise
   playing in place or a pop-up. YouTube, Spotify, SoundCloud, Apple Music,
