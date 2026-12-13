@@ -149,7 +149,10 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
     already saved keep their look (B3, 5 Dec 2026: an agent read the old
     help as "Save" being added and sent `$132`).
 15. Forms: `status` idle/sending/sent/error, disabled button with spinner
-    while sending, result announced.
+    while sending, result announced. The box only bots fill is
+    `<SpamTrap />` (ui#294): an `inert`, `aria-hidden` wrapper, off screen
+    and never `hidden` (bots skip hidden fields), so no screen reader or
+    keyboard meets it; never draw a bare trap input (`e2e/spam-trap.spec.ts`).
 16. Mark every creator-set visible part with `editable(path, kind)`.
 17. Survive bad settings: empty lists, unreadable dates, unknown time
     zones, NaN, broken emoji.
@@ -1019,6 +1022,20 @@ PR; `storybook.levuche.com` follows `dev`.
   never posts. It is `type="number"`, so stories find it by the
   `spinbutton` role, not `textbox`; and React writes `inputMode` with a
   capital M in `renderToString`.
+  The tax line (`tax` / `taxNote`) is drawn only beside a price or an
+  amount box, as the price's next sibling (a story checks that). The
+  refund text is cut to its first paragraph (`shortRefund`, split on a
+  blank line so a bold or a link is never cut) only when there's a Refund
+  policy page to link to: never hide words a buyer can't reach. Days and
+  counts have no plural helper in ui: use a `…One` word for 1 beside the
+  `{n}` word (`refundWindowOne`), or a sentence that needs no plural
+  ("Downloads left: {n}").
+  On the order page a file is a form, never a link: a link's address can
+  be shared and fetched ahead, a form's button makes the app mint the
+  download only when pressed (and a form needs no script). Its `action` is
+  `sameSitePath`, and hidden `fields` keep names to `[\w.-]`. A state the
+  page doesn't know reads as `paid`, and a refunded order gives nothing but
+  the invoice.
 - A selling block's sample needs its buy page: `appProps` gives `buyHref`
   to blocks whose `appOnly` has it, and `withBuyLinks(block, props)` (in
   `e2e/setting-samples.ts`) fills list items' `buyHref`/`yearlyBuyHref`.

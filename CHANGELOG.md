@@ -28,8 +28,53 @@ change when it moves to that version.
   `CreatorTheme` already writes the page's `data-page-picture-fade` and
   `data-page-picture-blur`.
 
+- The buy page says whether tax is in the price, how long a refund can be
+  asked for and every policy (ui#187). `BuySummary` takes `tax`
+  (`included`, "Tax included.", or `added`, "Any tax is added before you
+  pay.") or the app's own `taxNote`, drawn under the price;
+  `refundWindowDays` ("You can ask for a refund up to 14 days after
+  buying."); and `policies`, more links such as Levuche's Privacy notice,
+  in a list named "Policies". With `refundHref`, `refundText` now shows its
+  first paragraph and "Read the whole Refund policy"; with no
+  `refundHref` it shows whole, as before. A new state, `not-sold-here`
+  ("Not sold where you are."), joins `BUY_SUMMARY_STATES`. New exports:
+  `BuyTax`, `BuyPolicyLink`, `refundWindow`, `shortRefund`. Words in all
+  six languages. An app must change: to show them, pass `tax` or
+  `taxNote`, `refundWindowDays` and `policies` from the buy route, and
+  pass `state="not-sold-here"` in place of its own `notOnSale` words for
+  that note. A long refund text with a Refund policy page is now cut to
+  its first paragraph on the buy page.
+
+- The order page gives everything an order can (ui#189). `OrderSummary`
+  takes `deliveries`: a `file` (name, size, version, version date, notes,
+  and a same-site form `action` with hidden `fields`, posted by default so
+  the app makes the download address only when it's pressed), a `link`
+  (Open {title}), a licence `key` shown as text to select, with an
+  activations line, and a `message` in rich text, all under "What you
+  bought". Files group by version, the newest first and marked Latest.
+  `downloadsLeft` says "Downloads left: 3", and at 0 hides the files and
+  says every download is used. `invoiceHref` adds "Download the invoice".
+  A new state, `refunded`, says "This order was refunded" and gives
+  nothing but the invoice; `ORDER_SUMMARY_STATES` lists the three. New
+  exports: `OrderDelivery` and its kinds, `OrderFileGroup`,
+  `cleanDeliveries`, `orderFileGroups`, `downloadsLeftCount`. Words in all
+  six languages. An app must change: nothing for what it shows today
+  (`downloads` still works). To use them, pass `deliveries` in place of
+  `downloads` and its own links, keys and notes, answer each file's form
+  at its `action`, and pass `state="refunded"`, `downloadsLeft` and
+  `invoiceHref` in place of drawing them itself.
+
 ### Fixed
 
+- A buy or order page whose title, seller or policy is one long word with no
+  place to break (or an email) wraps inside a phone screen, as blocks do,
+  instead of running off the side (ui#187).
+- The box only bots fill on the form section and the contact form is now
+  out of reach of screen readers, the keyboard and password managers
+  (ui#294): it sits in an `inert`, `aria-hidden` wrapper (`SpamTrap`,
+  `data-spam-trap`), still off screen rather than hidden, so bots fill it
+  and a send with it filled is still dropped. Its name stays `website`.
+  An app must change: nothing.
 - Setting labels say the everyday name for what they set (ui#293): "Under
   the pointer" is "Hover effect", "Words to set apart" is "Highlighted
   words", "Line under the title" is "Description", "Line up" is

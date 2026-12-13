@@ -9,7 +9,6 @@ import {
   formRows,
   FORM_LONG_MAX,
   FORM_SHORT_MAX,
-  FORM_TRAP,
   type FormAnswerProblem,
   type FormField,
   type FormQuestionStyle,
@@ -20,6 +19,7 @@ import type { FormStatus } from '../system/state';
 import { usePageWords } from '../system/page-words';
 import { WORDS_EN } from '../system/words/en';
 import { Field } from '../molecules/field';
+import { SpamTrap } from '../molecules/spam-trap';
 import { FormNotice } from '../molecules/form-notice';
 import { ItemHead, type HeadingTag } from '../molecules/item-head';
 
@@ -270,15 +270,8 @@ export function FormSection({
               </div>
             )
           )}
-          {/* Only bots see and fill this. */}
-          <input
-            type="text"
-            name={FORM_TRAP}
-            tabIndex={-1}
-            autoComplete="off"
-            aria-hidden
-            className="absolute -start-[9999px] size-px opacity-0"
-          />
+          {/* Only bots fill this (ui#294). */}
+          <SpamTrap />
           <SiteButton
             type="submit"
             variant={buttonVariant}
