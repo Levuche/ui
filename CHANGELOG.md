@@ -8,6 +8,24 @@ change when it moves to that version.
 
 ### Added
 
+- Grain, a slow drift and a looping video for any section's background
+  and the page's (ui#368, ui#321, ui#367). `pattern: 'grain'` draws fine
+  dark and light specks from numbers alone, with `grainSize` (40 to 240
+  px) for the tile. `drift` (`up`, `down`, `start`, `end`) and
+  `driftSpeed` (`slow`, `slower`, `slowest`) move dots, grid, waves, grain
+  or a glow a few dozen px and back over 30 seconds. `type: 'video'` plays
+  a muted clip (`video`, MP4 or WebM, up to 15 s and 8 MB) round and round
+  over its still (`src`), under the same cover, fade and blur as a
+  picture. Anything that keeps moving comes with a pause button
+  (`BackgroundPause`, with words in every page language), and stays still
+  for visitors who ask for less motion; the clip isn't fetched for them or
+  for a device that asks to save data. A background saved before draws
+  exactly as it did. An app must change: offer the new fields in its
+  editor, check an uploaded clip's type, length and size against
+  `VIDEO_BACKGROUND_TYPES`, `MAX_VIDEO_BACKGROUND_SECONDS` and
+  `MAX_VIDEO_BACKGROUND_BYTES`, and let video load from its media host in
+  its security rules' `media-src`.
+
 - A player in a sheet or pop-up plays in the page, with no script
   (ui#364). Put a YouTube, Vimeo, Loom, TikTok, Instagram, Spotify,
   SoundCloud, Apple Music or Deezer section in a sheet (`overlay`) and open

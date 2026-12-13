@@ -341,6 +341,35 @@ page's own background (`SiteTheme.background`) takes the same list.
 />
 ```
 
+Grain, a slow drift and a video (ui#368, ui#321, ui#367) work on a block and
+on the page alike:
+
+```tsx
+// Fine dark and light specks, the same on every visit; `grainSize` is the
+// tile, 40 to 240 px (120 if left out). Its colour is ignored.
+<BookingCard background={{ type: 'pattern', pattern: 'grain', opacity: 15 }} />
+
+// Dots, grid, waves, grain or a glow drift slowly `up`, `down`, toward the
+// `start` or the `end` (which follow the page's direction), `slow`, `slower`
+// or `slowest`. Lines, rings and stars stay still.
+<BookingCard background={{ type: 'pattern', pattern: 'dots', drift: 'up' }} />
+
+// A muted clip that plays round and round over its still (`src`), under the
+// same cover, fade and blur as a picture. MP4 or WebM, up to 15 s and 8 MB
+// (VIDEO_BACKGROUND_TYPES, MAX_VIDEO_BACKGROUND_SECONDS, _BYTES).
+<BookingCard background={{ type: 'video', src: still, video: clip, dim: 70 }} />
+```
+
+Anything that keeps moving comes with a pause button (`BackgroundPause`):
+a section's sits at its bottom end, in a row of its own; the page's sits in
+the screen's bottom end corner and pauses every moving background on the
+page. Before the page runs a script it's a tick box that pauses with CSS
+alone. For visitors who ask for less motion nothing drifts, the clip isn't
+even fetched and the still shows in its place; the same goes for visitors
+whose device asks to save data. A clip whose address isn't safe leaves the
+still alone. `backgroundMotion(background)` says what moves, for an app
+that draws its own controls.
+
 - **Words stay readable.** `backgroundIssues(look, theme)` checks the
   block's text against every gradient colour, the pattern's lines and the
   worst picture there could be, as `contrastIssues` does for a theme. For

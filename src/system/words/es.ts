@@ -449,6 +449,10 @@ export const WORDS_ES: PageWords = {
     pause: 'Detener los logotipos en movimiento',
     play: 'Mover los logotipos de nuevo',
   },
+  background: {
+    pause: 'Detener el fondo en movimiento',
+    play: 'Mover el fondo de nuevo',
+  },
   calendarEmbed: {
     frame: 'Calendario: {title}',
     fallback: 'Abrir el calendario',

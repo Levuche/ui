@@ -457,6 +457,10 @@ export const WORDS_EN = {
     pause: 'Stop the moving logos',
     play: 'Move the logos again',
   },
+  background: {
+    pause: 'Stop the moving background',
+    play: 'Move the background again',
+  },
   calendarEmbed: {
     frame: 'Calendar: {title}',
     fallback: 'Open the calendar',
