@@ -279,8 +279,9 @@ export function LinkList({
           layout={laid.layout}
           minWidth={laid.minWidth}
           gap={variant === 'chip' ? 0.5 : 0.625}
+          // The nav already carries the name; a row to swipe names its
+          // scrolling region with it too.
           name={label}
-          label={label}
         >
           {rows}
         </ItemList>
