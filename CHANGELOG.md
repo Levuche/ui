@@ -190,6 +190,12 @@ change when it moves to that version.
   as " · " and heard as a short pause, so copied text reads "@example
   YouTube" with no lone comma. With no handle there's no separator.
 
+- "Add to contacts" and "Save the QR code" checked as a visitor clicks
+  them (ui#302): both save a file (`.vcf`, `.svg`) and leave the visitor on
+  the page. A QR code with its own picture now saves with that picture's
+  file type (`pictureExtension`), and since a picture from another site
+  can't be saved by the link alone, it opens in a new tab to save there.
+
 - A buy or order page whose title, seller or policy is one long word with no
   place to break (or an email) wraps inside a phone screen, as blocks do,
   instead of running off the side (ui#187).
