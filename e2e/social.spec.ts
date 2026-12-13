@@ -494,7 +494,9 @@ test('the handle and platform are joined with nothing stray (ui#299)', () => {
   });
   expect(text(both)).toBe('@example YouTube');
   // Copied as it reads, with one plain space between the two.
-  expect(both.replace(/<[^>]+>/g, '')).toBe('@example YouTube');
+  // (Read from the rendered HTML's text pieces; this is a test, not a
+  // sanitizer.)
+  expect(both.split(/<[^>]*>/).join('')).toBe('@example YouTube');
   expect(both.match(/data-meta-sep/g)).toHaveLength(1);
   // No handle, or a handle that is only an "@" or spaces: no separator.
   for (const handle of [undefined, '', '  ', '@']) {
