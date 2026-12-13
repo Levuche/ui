@@ -481,6 +481,24 @@ front keeping every colour they can make (each glow or pattern doubles the
 set), and the fix scales every layer by the same twentieth step. Story
 `System/Layered backgrounds`, tests e2e/layers.spec.ts.
 
+Grain, drift and video backgrounds (ui#368, ui#321, ui#367, 13 Dec 2026):
+grain is a pattern drawn by `grainImage` (feTurbulence, dark and light
+specks, `%` written `%25`), and grain or a drift sets `data-background-list`
+so tokens.css draws the `--*-layers*` list for a plain pattern or glow too.
+A drift writes `--*-drift-to` (each layer's position plus `DRIFT_DISTANCE`
+by speed, start/end times `--drift-sign`, -1 under `:dir(rtl)`); on a block
+it plays on a `[data-background-drift-layer]` span (z -2, under the stars'
+`::before`), on the page on `[data-site]` itself. A `video` is drawn as
+`data-background='image'` (its still) plus `data-background-video`, with the
+clip in `[data-background-video-layer]` written as an HTML string so the
+server's HTML carries `muted`, its `<source>` only for
+`prefers-reduced-motion: no-preference`. Anything that moves only moves
+beside a direct-child `[data-background-pause]` (`BackgroundPause`, in the
+system layer with its own icons; a tick box before hydration), which Block
+and CreatorTheme add from `backgroundMotion`. Keep lines, rings and stars out
+of `DRIFT_PATTERNS`. Story `System/Moving backgrounds`, tests
+e2e/background-motion.spec.ts.
+
 Typography (C11, 6 Dec 2026, `src/system/typography.ts`): `SiteTheme`
 takes `headingFont`, `textSize` and `fonts`; `BlockLook` takes
 `headingFont`. Headings get `font-family: var(--site-heading-font,

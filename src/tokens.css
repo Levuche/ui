@@ -1367,6 +1367,157 @@
   }
 }
 /*
+ * Grain, and a pattern or glow that drifts, are drawn from lists that
+ * background.ts writes in --block-layers* and --page-layers*, as layers are
+ * (ui#368, ui#321). Only numbers and theme colours go into them. A page
+ * saved before has neither attribute, so it draws as it did.
+ */
+[data-block][data-background][data-background-list] {
+  background-image: var(--block-layers);
+  background-size: var(--block-layers-size);
+  background-position: var(--block-layers-position);
+  background-repeat: var(--block-layers-repeat);
+}
+[data-site][data-page-background][data-page-background-list] {
+  background-image: var(--page-layers);
+  background-size: var(--page-layers-size);
+  background-position: var(--page-layers-position);
+  background-repeat: var(--page-layers-repeat);
+  background-attachment: scroll;
+}
+/*
+ * A drifting background (ui#321) keeps moving, so it moves only beside its
+ * pause button (WCAG 2.2.2), which Block or CreatorTheme draws with it, and
+ * never for visitors who ask for less motion. Each layer sways a few dozen
+ * px to --*-drift-to and back over 30 seconds, in small steps four times a
+ * second, so the browser repaints it rarely and scrolling isn't affected.
+ * On a block it's drawn on a layer of its own under the words, so the
+ * block's own entrance and hover still play. Toward the start or end
+ * follows the page's direction.
+ */
+:is([data-block], [data-site]):dir(rtl) {
+  --drift-sign: -1;
+}
+@layer base {
+  [data-block]:is([data-background-drift], [data-background-video]) {
+    position: relative;
+    isolation: isolate;
+  }
+  [data-site]:is([data-page-background-video]) {
+    position: relative;
+    isolation: isolate;
+  }
+}
+[data-block][data-background][data-background-drift] {
+  background-image: none;
+}
+[data-background-drift-layer] {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: var(--block-layers);
+  background-size: var(--block-layers-size);
+  background-position: var(--block-layers-position);
+  background-repeat: var(--block-layers-repeat);
+}
+@keyframes levuche-block-drift {
+  from {
+    background-position: var(--block-layers-position);
+  }
+  to {
+    background-position: var(--block-drift-to);
+  }
+}
+@keyframes levuche-page-drift {
+  from {
+    background-position: var(--page-layers-position);
+  }
+  to {
+    background-position: var(--page-drift-to);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-block]:has(> [data-background-pause]) > [data-background-drift-layer] {
+    animation: levuche-block-drift 30s steps(120) infinite alternate both;
+  }
+  [data-site][data-page-background-drift]:has(> [data-background-pause]) {
+    animation: levuche-page-drift 30s steps(120) infinite alternate both;
+  }
+}
+/*
+ * A video background (ui#367): the block or page draws its still as a
+ * picture, and the clip plays over it, cropped to fill, under the same
+ * cover (--*-video-cover) and, when it has one, the same blur. Visitors who
+ * ask for less motion see the still alone; the clip isn't even loaded for
+ * them where the browser reads the <source>'s media.
+ */
+[data-background-video-layer] {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+[data-site] > [data-background-video-layer] {
+  position: fixed;
+  border-radius: 0;
+}
+[data-background-video-layer] video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+[data-background-video-layer]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--block-video-cover);
+}
+[data-site] > [data-background-video-layer]::after {
+  background-image: var(--page-video-cover);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-background-video-layer] {
+    display: none;
+  }
+}
+@media (prefers-reduced-data: reduce) {
+  [data-background-video-layer] {
+    display: none;
+  }
+}
+/*
+ * Paused by its own button, or the page's: a tick box before the page runs
+ * a script, which stops the drift and puts the still in place of the clip
+ * with CSS alone; then a button, whose script pauses the clip where it is.
+ */
+[data-block]:has(
+    > [data-background-pause] [data-css-switch]:checked,
+    > [data-background-pause][data-paused]
+  )
+  > [data-background-drift-layer],
+[data-site]:has(
+    > [data-background-pause] [data-css-switch]:checked,
+    > [data-background-pause][data-paused]
+  )
+  [data-background-drift-layer],
+[data-site][data-page-background-drift]:has(
+    > [data-background-pause] [data-css-switch]:checked,
+    > [data-background-pause][data-paused]
+  ) {
+  animation-play-state: paused;
+}
+:is([data-block], [data-site]):has(
+    > [data-background-pause] [data-css-switch]:checked
+  )
+  [data-background-video-layer] {
+  display: none;
+}
+/*
  * A live dot that pulses and a picture's ping that spreads: each plays a
  * few times, under five seconds in all, then rests (WCAG 2.2.2).
  */

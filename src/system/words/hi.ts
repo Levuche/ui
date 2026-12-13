@@ -446,6 +446,10 @@ export const WORDS_HI: PageWords = {
     pause: 'चलते लोगो रोकें',
     play: 'लोगो फिर से चलाएँ',
   },
+  background: {
+    pause: 'चलती पृष्ठभूमि रोकें',
+    play: 'पृष्ठभूमि फिर से चलाएँ',
+  },
   calendarEmbed: {
     frame: 'कैलेंडर: {title}',
     fallback: 'कैलेंडर खोलें',

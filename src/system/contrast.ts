@@ -4,9 +4,11 @@ import {
   MIN_GRADIENT_STRENGTH,
   weakestCover,
   type BackgroundFill,
+  type BackgroundPattern,
   type BackgroundInk,
   type BlockBackground,
   type CleanImageBackground,
+  type CleanVideoBackground,
   type CleanLayer,
   type CleanLayeredBackground,
   type PageBackground,
@@ -509,10 +511,10 @@ function pictureRatio(text: Rgba, fill: Rgba, dim: number) {
  * A picture's cover raised so its faintest part is at least `value`
  * percent: the dim, and the fade's strength when it has one.
  */
-function strongerCover(
-  clean: CleanImageBackground,
+function strongerCover<T extends CleanImageBackground | CleanVideoBackground>(
+  clean: T,
   value: number
-): CleanImageBackground {
+): T {
   return {
     ...clean,
     dim: Math.max(clean.dim, value),
@@ -522,16 +524,36 @@ function strongerCover(
   };
 }
 
+const BLACK: Rgba = { r: 0, g: 0, b: 0, a: 1 };
+
+/**
+ * The colours a pattern's ink can make over `under`: its ink at `share`,
+ * or for grain, which has dark and light specks (ui#368), both.
+ */
+function inksOver(
+  pattern: BackgroundPattern,
+  ink: Rgba | null,
+  share: number,
+  under: Rgba
+): Rgba[] {
+  if (pattern === 'grain')
+    return [mix(BLACK, share, under), mix(WHITE, share, under)];
+  return ink ? [mix(ink, share, under)] : [];
+}
+
 /** Text on a pattern's lines: the ink at `opacity` percent over the fill. */
 function patternRatio(
   text: Rgba,
   block: BlockPalette,
+  pattern: BackgroundPattern,
   ink: Rgba,
   opacity: number
 ) {
   return Math.min(
     contrast(text, block.fill),
-    contrast(text, mix(ink, opacity / 100, block.fill))
+    ...inksOver(pattern, ink, opacity / 100, block.fill).map((color) =>
+      contrast(text, color)
+    )
   );
 }
 
@@ -563,10 +585,13 @@ function layersRatio(text: Rgba, block: BlockPalette, layers: CleanLayer[]) {
       const ink = layer.ownColor
         ? parseColor(layer.ownColor)
         : block.color(layer.color);
-      if (!ink) continue;
       const share =
         (layer.type === 'glow' ? layer.strength : layer.opacity) / 100;
-      colors = [...colors, ...colors.map((color) => mix(ink, share, color))];
+      const pattern = layer.type === 'pattern' ? layer.pattern : 'dots';
+      colors = [
+        ...colors,
+        ...colors.flatMap((color) => inksOver(pattern, ink, share, color)),
+      ];
     }
   }
   return Math.min(...colors.map((color) => contrast(text, color)));
@@ -697,7 +722,13 @@ function oneBackgroundIssues(
 
   const ratioAt = (text: Rgba, value: number) =>
     clean.type === 'pattern'
-      ? patternRatio(text, block, block.color(clean.color), value)
+      ? patternRatio(
+          text,
+          block,
+          clean.pattern,
+          block.color(clean.color),
+          value
+        )
       : pictureRatio(text, block.fill, value);
   // A picture is measured at the faintest part of its cover.
   const passes = (value: number) =>
