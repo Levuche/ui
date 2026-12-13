@@ -252,6 +252,83 @@ const Pictures: Story = {
 export const PictureLight: Story = { ...Pictures };
 export const PictureDark: Story = { ...Pictures, globals: { theme: 'dark' } };
 
+/** A photo-like picture, a sky over a darker ground, for the cover stories. */
+const PHOTO = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><defs><linearGradient id="s" x2="0" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset=".6" stop-color="#0ea5e9"/><stop offset=".6" stop-color="#14532d"/><stop offset="1" stop-color="#052e16"/></linearGradient></defs><rect width="320" height="180" fill="url(#s)"/><circle cx="250" cy="45" r="22" fill="#fde047"/></svg>'
+)}`;
+
+const coverLooks: { label: string; look: BlockLook }[] = [
+  {
+    label: 'The photo as it is',
+    look: { background: { type: 'image', src: PHOTO, dim: 0 } },
+  },
+  {
+    label: 'A light cover',
+    look: { background: { type: 'image', src: PHOTO, dim: 20 } },
+  },
+  {
+    label: 'Fading from the bottom, where the words are',
+    look: {
+      background: { type: 'image', src: PHOTO, dim: 0, fade: 'bottom' },
+    },
+  },
+  {
+    label: 'Blurred, under a light cover',
+    look: { background: { type: 'image', src: PHOTO, dim: 30, blur: 12 } },
+  },
+];
+
+/**
+ * A picture at any strength (ui#363): the photo as it is, a light cover, a
+ * cover that fades from the words' side, and a blur, all CSS, so a live page
+ * needs no script. A faint cover over a busy photo can hide words: the
+ * contrast check in the editor says so and suggests a stronger cover.
+ */
+const Covers: Story = {
+  render: (args) => (
+    <div className="flex flex-col gap-4">
+      {coverLooks.map(({ label, look }) => (
+        <BookingCard key={label} {...args} title={label} {...look} />
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const cards = blocks(canvasElement, '[data-block]');
+    await expect(cards).toHaveLength(4);
+    await expect(cards[0]!.style.getPropertyValue('--block-dim')).toBe('0%');
+    // The fade runs from the bottom, strongest there.
+    await expect(cards[2]).toHaveAttribute('data-picture-fade', 'bottom');
+    await expect(style(cards[2]!).backgroundImage).toMatch(
+      /^linear-gradient\(to top, .*\), url\("data:image/
+    );
+    // The blur is a hidden layer under the words that blurs what's behind.
+    const layer = cards[3]!.querySelector<HTMLElement>(
+      '[data-picture-blur-layer]'
+    )!;
+    await expect(layer).toHaveAttribute('aria-hidden', 'true');
+    await expect(style(layer).position).toBe('absolute');
+    await expect(style(layer).zIndex).toBe('-1');
+    const filter =
+      style(layer).backdropFilter ||
+      style(layer).getPropertyValue('-webkit-backdrop-filter');
+    await expect(filter).toBe('blur(12px)');
+    // The words stay above the blur and can be clicked.
+    const link = cards[3]!.querySelector('a')!;
+    const box = link.getBoundingClientRect();
+    await expect(
+      document
+        .elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+        ?.closest('a')
+    ).toBe(link);
+  },
+};
+
+export const PictureCoverLight: Story = { ...Covers };
+export const PictureCoverDark: Story = {
+  ...Covers,
+  globals: { theme: 'dark' },
+};
+
 /** The inset tone: pressed into the page beside a raised card. */
 export const InsetTone: Story = {
   render: (args) => (

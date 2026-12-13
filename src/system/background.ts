@@ -93,21 +93,47 @@ export type PatternBackground = {
   move?: boolean;
 };
 
+/** The sides a picture's cover can fade from. */
+export const PICTURE_SIDES = ['top', 'bottom', 'left', 'right'] as const;
+export type PictureSide = (typeof PICTURE_SIDES)[number];
+
 /**
  * A picture behind the words, cropped to fill the block, with a layer of the
- * block's own fill colour over it so text stays readable. `dim` is how strong
- * that layer is, in percent: 80 if left out, and never less than 50. On a
- * strong tone (accent, band) words need a stronger layer; backgroundIssues
- * says how strong for a creator's own colours. The picture is decoration
- * only: one that says something belongs in a picture block, with words for
- * screen readers.
+ * block's own fill colour over it, its cover, so text stays readable.
+ *
+ * - `dim` is how strong the cover is, in percent: 80 if left out, from 0
+ *   (the photo as it is) to 100 (only the fill shows).
+ * - `fade` runs the cover as a gradient from one side: `fadeStrength`
+ *   percent at that side (100 if left out), easing to `dim` at the other.
+ *   Put the words' side under the stronger end.
+ * - `blur` softens the picture by that many px, up to 24, drawn with CSS
+ *   alone (backdrop-filter). Not in layers.
+ *
+ * Words have to be readable on any picture, so backgroundIssues measures
+ * them against the weakest part of the cover over the darkest and lightest
+ * picture there could be, and suggests a stronger cover when they fail; a
+ * faint cover needs a dark or light page colour that holds on its own. The
+ * picture is decoration only: one that says something belongs in a picture
+ * block, with words for screen readers.
  */
 export type ImageBackground = {
   type: 'image';
   src: ImageSrc;
   position?: BackgroundPosition;
   dim?: number;
+  fade?: PictureSide;
+  fadeStrength?: number;
+  blur?: number;
 };
+
+/**
+ * A picture background after cleaning: `dim` and `position` always set;
+ * `fade` with its `fadeStrength`, and `blur`, only when they're used, so a
+ * picture saved before them cleans to what it always did.
+ */
+export type CleanImageBackground = Required<
+  Pick<ImageBackground, 'type' | 'src' | 'position' | 'dim'>
+> & { fade?: PictureSide; fadeStrength?: number; blur?: number };
 
 /**
  * Where a glow layer is brightest: a corner, the middle of an edge (the
@@ -137,9 +163,15 @@ export type GlowLayer = {
 /** A pattern in a layered background, in a theme colour or its own. */
 export type PatternLayer = PatternBackground & { ownColor?: string };
 
+/**
+ * A picture in a layered background. It takes no blur: a blur would soften
+ * every layer behind the words.
+ */
+export type PictureLayer = Omit<ImageBackground, 'blur'>;
+
 /** One layer of a layered background. */
 export type BackgroundLayer =
-  GlowLayer | PatternLayer | GradientBackground | ImageBackground;
+  GlowLayer | PatternLayer | GradientBackground | PictureLayer;
 
 /** The kinds of layer, for an editor's picker. */
 export const LAYER_TYPES = ['glow', 'pattern', 'gradient', 'image'] as const;
@@ -182,7 +214,7 @@ export type CleanLayer =
   | CleanGlowLayer
   | CleanPatternLayer
   | Required<GradientBackground>
-  | Required<ImageBackground>;
+  | CleanImageBackground;
 
 /** A layered background after cleaning: at least one usable layer. */
 export type CleanLayeredBackground = { type: 'layers'; layers: CleanLayer[] };
@@ -191,7 +223,7 @@ export type CleanLayeredBackground = { type: 'layers'; layers: CleanLayer[] };
 export type CleanBackground =
   | Required<GradientBackground>
   | Required<PatternBackground>
-  | Required<ImageBackground>
+  | CleanImageBackground
   | CleanLayeredBackground;
 
 export const DEFAULT_ANGLE = 135;
@@ -199,7 +231,17 @@ export const MIN_GRADIENT_STRENGTH = 10;
 export const DEFAULT_PATTERN_OPACITY = 12;
 export const MAX_PATTERN_OPACITY = 30;
 export const DEFAULT_DIM = 80;
+/**
+ * The cover the app's lightest picture choice starts from (then made
+ * stronger if words need it). Until ui#363 no cover could be fainter; now
+ * one can go down to MIN_COVER.
+ */
 export const MIN_DIM = 50;
+/** The faintest cover over a picture: none, the photo as it is. */
+export const MIN_COVER = 0;
+export const DEFAULT_FADE_STRENGTH = 100;
+/** The most a picture can be blurred, in px. */
+export const MAX_BLUR = 24;
 export const MAX_LAYERS = 6;
 export const DEFAULT_GLOW_SIZE = 90;
 export const MIN_GLOW_SIZE = 20;
@@ -276,11 +318,25 @@ function cleanOne(
   }
   if (background.type === 'image') {
     if (!cssImageUrl(background.src)) return null;
+    const fade = oneOf(PICTURE_SIDES, background.fade);
+    const blur = within(background.blur, 0, MAX_BLUR, 0);
     return {
       type: 'image',
       src: background.src,
       position: oneOf(BACKGROUND_POSITIONS, background.position) ?? 'center',
-      dim: within(background.dim, MIN_DIM, 100, DEFAULT_DIM),
+      dim: within(background.dim, MIN_COVER, 100, DEFAULT_DIM),
+      ...(fade
+        ? {
+            fade,
+            fadeStrength: within(
+              background.fadeStrength,
+              MIN_COVER,
+              100,
+              DEFAULT_FADE_STRENGTH
+            ),
+          }
+        : {}),
+      ...(blur > 0 ? { blur } : {}),
     };
   }
   return null;
@@ -323,7 +379,14 @@ function cleanLayer(layer: BackgroundLayer): CleanLayer | null {
     const own = ownColor(layer.ownColor);
     return clean ? { ...clean, ...(own ? { ownColor: own } : {}) } : null;
   }
-  if (layer.type === 'image') return cleanOne(layer);
+  if (layer.type === 'image') {
+    // A blur saved on a layer anyway is left out (see PictureLayer).
+    const clean = cleanOne(layer) as CleanImageBackground | null;
+    if (!clean) return null;
+    const kept = { ...clean };
+    delete kept.blur;
+    return kept;
+  }
   return null;
 }
 
@@ -373,6 +436,36 @@ type CssLayer = {
   repeat: string;
   picture?: true;
 };
+
+/** Which way the cover's gradient runs, from the side it fades from. */
+const FADE_TO: Record<PictureSide, string> = {
+  top: 'to bottom',
+  bottom: 'to top',
+  left: 'to right',
+  right: 'to left',
+};
+
+/**
+ * The cover over a picture, as a CSS image in `fill`: one colour, or a fade
+ * from `fadeStrength` at its side to `dim` at the other.
+ */
+function coverCss(clean: CleanImageBackground, fill: string) {
+  const dim = `color-mix(in oklab, var(${fill}) ${clean.dim}%, transparent)`;
+  if (!clean.fade) return `linear-gradient(${dim}, ${dim})`;
+  const side = `color-mix(in oklab, var(${fill}) ${clean.fadeStrength ?? DEFAULT_FADE_STRENGTH}%, transparent)`;
+  return `linear-gradient(${FADE_TO[clean.fade]}, ${side}, ${dim})`;
+}
+
+/**
+ * The weakest cover anywhere on a picture, in percent: its dim, or the
+ * fainter end of its fade. Words may sit anywhere, so contrast is measured
+ * there.
+ */
+export function weakestCover(clean: CleanImageBackground) {
+  return clean.fade
+    ? Math.min(clean.dim, clean.fadeStrength ?? DEFAULT_FADE_STRENGTH)
+    : clean.dim;
+}
 
 /** A colour name's theme variable, or the creator's own colour. */
 const inkOf = (layer: { color: BackgroundInk; ownColor?: string }) =>
@@ -453,10 +546,9 @@ function layersCss(clean: CleanLayeredBackground, fill: string) {
         repeat: 'no-repeat',
       });
     } else {
-      const dim = `color-mix(in oklab, var(${fill}) ${layer.dim}%, transparent)`;
       css.push(
         {
-          image: `linear-gradient(${dim}, ${dim})`,
+          image: coverCss(layer, fill),
           size: 'auto',
           position: '0 0',
           repeat: 'no-repeat',
@@ -496,6 +588,10 @@ export type BackgroundProps = {
   'data-background'?: BackgroundType;
   'data-pattern'?: BackgroundPattern;
   'data-background-move'?: 'true';
+  /** The side a picture's cover fades from; tokens.css draws --block-cover. */
+  'data-picture-fade'?: PictureSide;
+  /** A blurred picture: Block adds the layer that blurs it (--block-blur). */
+  'data-picture-blur'?: '';
 };
 
 /**
@@ -560,8 +656,14 @@ export function backgroundProps(
       '--block-picture': cssImageUrl(clean.src)!,
       '--block-picture-position': clean.position,
       '--block-dim': `${clean.dim}%`,
+      ...(clean.fade
+        ? { '--block-cover': coverCss(clean, '--block-fill') }
+        : {}),
+      ...(clean.blur ? { '--block-blur': `${clean.blur}px` } : {}),
     },
     'data-background': 'image',
+    ...(clean.fade ? { 'data-picture-fade': clean.fade } : {}),
+    ...(clean.blur ? { 'data-picture-blur': '' as const } : {}),
   };
 }
 
@@ -655,6 +757,10 @@ export type PageBackgroundProps = {
   'data-page-background'?: PageBackgroundType;
   'data-page-pattern'?: BackgroundPattern;
   'data-page-background-move'?: 'true';
+  /** The side the page picture's cover fades from (--page-cover). */
+  'data-page-picture-fade'?: PictureSide;
+  /** A blurred page picture, drawn by a layer of its own (--page-blur). */
+  'data-page-picture-blur'?: '';
 };
 
 /**
@@ -719,7 +825,11 @@ export function pageBackgroundProps(
       '--page-picture': cssImageUrl(clean.src)!,
       '--page-picture-position': clean.position,
       '--page-dim': `${clean.dim}%`,
+      ...(clean.fade ? { '--page-cover': coverCss(clean, '--site-bg') } : {}),
+      ...(clean.blur ? { '--page-blur': `${clean.blur}px` } : {}),
     },
     'data-page-background': 'image',
+    ...(clean.fade ? { 'data-page-picture-fade': clean.fade } : {}),
+    ...(clean.blur ? { 'data-page-picture-blur': '' as const } : {}),
   };
 }
