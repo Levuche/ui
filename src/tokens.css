@@ -764,6 +764,29 @@
     oklch(from var(--site-on-accent) calc(1 - l) 0 0)
   );
 }
+/*
+ * A card's own colours in dark mode (BlockSurface.darkColor, ui#324): on an
+ * Auto page when the device is dark, and in an editor's preview of the dark
+ * version (data-site-version). surface.ts writes --surface-dark-* only with
+ * data-surface-dark, already worked out so the words can be read; they win
+ * over the light ones written on the element. A variable it didn't write
+ * (no gradient end, no button colour) is left empty, so its own fallback is
+ * used as in light mode.
+ */
+@media (prefers-color-scheme: dark) {
+  [data-site='auto'] [data-surface-dark] {
+    --surface-color: var(--surface-dark-color) !important;
+    --surface-color-2: var(--surface-dark-color-2) !important;
+    --surface-ink: var(--surface-dark-ink) !important;
+    --surface-button: var(--surface-dark-button) !important;
+  }
+}
+[data-site-version='dark'] [data-surface-dark] {
+  --surface-color: var(--surface-dark-color) !important;
+  --surface-color-2: var(--surface-dark-color-2) !important;
+  --surface-ink: var(--surface-dark-ink) !important;
+  --surface-button: var(--surface-dark-button) !important;
+}
 /* The card's own colour is the accent inside it: buttons, badges, rings. */
 :is([data-block][data-tone], [data-item-card])[data-surface-own] {
   --site-accent: var(--surface-color);
@@ -1025,6 +1048,22 @@
   background-color: var(--site-surface);
   color: var(--site-text);
   box-shadow: inset 0 0 0 1.5px var(--badge-color, var(--site-button));
+}
+/*
+ * A badge's own colour in dark mode (ui#324, badgeProps): on a page that
+ * follows the visitor's device when it's dark, and in the editor's dark
+ * preview. Over its inline light colours, so these need !important. A
+ * tint or a line has no ink of its own, so --badge-ink falls back as before.
+ */
+@media (prefers-color-scheme: dark) {
+  [data-site='auto'] [data-badge-dark] {
+    --badge-color: var(--badge-dark-color) !important;
+    --badge-ink: var(--badge-dark-ink) !important;
+  }
+}
+[data-site-version='dark'] [data-badge-dark] {
+  --badge-color: var(--badge-dark-color) !important;
+  --badge-ink: var(--badge-dark-ink) !important;
 }
 [data-badge][data-place-overlap='edge'] {
   filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.18));
@@ -1365,6 +1404,157 @@
   [data-site][data-page-pattern='stars'][data-page-background-move] {
     --stars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280'%3E%3Cstyle%3E@keyframes t{50%25{opacity:.2}}.t{animation:t 1.6s ease-in-out 2}%3C/style%3E%3Cpath d='M30 42L88 24M88 24L134 72M134 72L72 110M134 72L198 48M198 48L242 106M180 152L118 192M118 192L46 216M180 152L216 234M216 234L258 184M242 106L258 184' stroke='%23000' stroke-opacity='.4' stroke-width='.8' fill='none'/%3E%3Ccircle cx='230' cy='14' r='.8' opacity='.6'/%3E%3Ccircle cx='12' cy='150' r='.8' opacity='.6'/%3E%3Ccircle cx='100' cy='146' r='.8' opacity='.6'/%3E%3Ccircle cx='270' cy='252' r='.8' opacity='.6'/%3E%3Ccircle cx='62' cy='268' r='.8' opacity='.6'/%3E%3Ccircle cx='162' cy='112' r='.8' opacity='.6'/%3E%3Ccircle cx='250' cy='62' r='.8' opacity='.6'/%3E%3Ccircle cx='20' cy='98' r='.8' opacity='.6'/%3E%3Ccircle cx='190' cy='206' r='.8' opacity='.6'/%3E%3Ccircle class='t' style='animation-delay:0s' cx='30' cy='42' r='1.7'/%3E%3Ccircle class='t' style='animation-delay:0.9s' cx='88' cy='24' r='1.2'/%3E%3Ccircle class='t' style='animation-delay:0.4s' cx='134' cy='72' r='2.1'/%3E%3Ccircle class='t' style='animation-delay:1.3s' cx='72' cy='110' r='1.3'/%3E%3Ccircle class='t' style='animation-delay:0.2s' cx='198' cy='48' r='1.3'/%3E%3Ccircle class='t' style='animation-delay:1.1s' cx='242' cy='106' r='1.9'/%3E%3Ccircle class='t' style='animation-delay:0.6s' cx='180' cy='152' r='1.2'/%3E%3Ccircle class='t' style='animation-delay:1.5s' cx='118' cy='192' r='1.7'/%3E%3Ccircle class='t' style='animation-delay:0.3s' cx='46' cy='216' r='1.3'/%3E%3Ccircle class='t' style='animation-delay:0.8s' cx='216' cy='234' r='2.1'/%3E%3Ccircle class='t' style='animation-delay:1.4s' cx='258' cy='184' r='1.1'/%3E%3Ccircle class='t' style='animation-delay:0.5s' cx='152' cy='254' r='1.1'/%3E%3C/svg%3E");
   }
+}
+/*
+ * Grain, and a pattern or glow that drifts, are drawn from lists that
+ * background.ts writes in --block-layers* and --page-layers*, as layers are
+ * (ui#368, ui#321). Only numbers and theme colours go into them. A page
+ * saved before has neither attribute, so it draws as it did.
+ */
+[data-block][data-background][data-background-list] {
+  background-image: var(--block-layers);
+  background-size: var(--block-layers-size);
+  background-position: var(--block-layers-position);
+  background-repeat: var(--block-layers-repeat);
+}
+[data-site][data-page-background][data-page-background-list] {
+  background-image: var(--page-layers);
+  background-size: var(--page-layers-size);
+  background-position: var(--page-layers-position);
+  background-repeat: var(--page-layers-repeat);
+  background-attachment: scroll;
+}
+/*
+ * A drifting background (ui#321) keeps moving, so it moves only beside its
+ * pause button (WCAG 2.2.2), which Block or CreatorTheme draws with it, and
+ * never for visitors who ask for less motion. Each layer sways a few dozen
+ * px to --*-drift-to and back over 30 seconds, in small steps four times a
+ * second, so the browser repaints it rarely and scrolling isn't affected.
+ * On a block it's drawn on a layer of its own under the words, so the
+ * block's own entrance and hover still play. Toward the start or end
+ * follows the page's direction.
+ */
+:is([data-block], [data-site]):dir(rtl) {
+  --drift-sign: -1;
+}
+@layer base {
+  [data-block]:is([data-background-drift], [data-background-video]) {
+    position: relative;
+    isolation: isolate;
+  }
+  [data-site]:is([data-page-background-video]) {
+    position: relative;
+    isolation: isolate;
+  }
+}
+[data-block][data-background][data-background-drift] {
+  background-image: none;
+}
+[data-background-drift-layer] {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: var(--block-layers);
+  background-size: var(--block-layers-size);
+  background-position: var(--block-layers-position);
+  background-repeat: var(--block-layers-repeat);
+}
+@keyframes levuche-block-drift {
+  from {
+    background-position: var(--block-layers-position);
+  }
+  to {
+    background-position: var(--block-drift-to);
+  }
+}
+@keyframes levuche-page-drift {
+  from {
+    background-position: var(--page-layers-position);
+  }
+  to {
+    background-position: var(--page-drift-to);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-block]:has(> [data-background-pause]) > [data-background-drift-layer] {
+    animation: levuche-block-drift 30s steps(120) infinite alternate both;
+  }
+  [data-site][data-page-background-drift]:has(> [data-background-pause]) {
+    animation: levuche-page-drift 30s steps(120) infinite alternate both;
+  }
+}
+/*
+ * A video background (ui#367): the block or page draws its still as a
+ * picture, and the clip plays over it, cropped to fill, under the same
+ * cover (--*-video-cover) and, when it has one, the same blur. Visitors who
+ * ask for less motion see the still alone; the clip isn't even loaded for
+ * them where the browser reads the <source>'s media.
+ */
+[data-background-video-layer] {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+[data-site] > [data-background-video-layer] {
+  position: fixed;
+  border-radius: 0;
+}
+[data-background-video-layer] video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+[data-background-video-layer]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--block-video-cover);
+}
+[data-site] > [data-background-video-layer]::after {
+  background-image: var(--page-video-cover);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-background-video-layer] {
+    display: none;
+  }
+}
+@media (prefers-reduced-data: reduce) {
+  [data-background-video-layer] {
+    display: none;
+  }
+}
+/*
+ * Paused by its own button, or the page's: a tick box before the page runs
+ * a script, which stops the drift and puts the still in place of the clip
+ * with CSS alone; then a button, whose script pauses the clip where it is.
+ */
+[data-block]:has(
+    > [data-background-pause] [data-css-switch]:checked,
+    > [data-background-pause][data-paused]
+  )
+  > [data-background-drift-layer],
+[data-site]:has(
+    > [data-background-pause] [data-css-switch]:checked,
+    > [data-background-pause][data-paused]
+  )
+  [data-background-drift-layer],
+[data-site][data-page-background-drift]:has(
+    > [data-background-pause] [data-css-switch]:checked,
+    > [data-background-pause][data-paused]
+  ) {
+  animation-play-state: paused;
+}
+:is([data-block], [data-site]):has(
+    > [data-background-pause] [data-css-switch]:checked
+  )
+  [data-background-video-layer] {
+  display: none;
 }
 /*
  * A live dot that pulses and a picture's ping that spreads: each plays a

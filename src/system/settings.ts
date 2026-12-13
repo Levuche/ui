@@ -28,16 +28,22 @@ import {
   DEFAULT_DIM,
   DEFAULT_FADE_STRENGTH,
   DEFAULT_GLOW_SIZE,
+  DEFAULT_GRAIN_SIZE,
   DEFAULT_PATTERN_OPACITY,
+  DRIFT_PATTERNS,
+  DRIFT_SPEEDS,
+  DRIFT_WAYS,
   GLOW_PLACES,
   LAYER_TYPES,
   MAX_BLUR,
   MAX_GLOW_SIZE,
+  MAX_GRAIN_SIZE,
   MAX_LAYERS,
   MAX_PATTERN_OPACITY,
   MIN_COVER,
   MIN_GLOW_SIZE,
   MIN_GRADIENT_STRENGTH,
+  MIN_GRAIN_SIZE,
   PICTURE_SIDES,
 } from './background';
 import {
@@ -991,6 +997,51 @@ export const FOOTER_LAYOUT_SETTING = {
   default: 'spread',
 } as const satisfies SettingField & { name: keyof FooterContent };
 
+/** How big a grain pattern's specks are (ui#368). */
+const GRAIN_SIZE_FIELD = {
+  name: 'grainSize',
+  label: 'Grain size',
+  type: 'number',
+  min: MIN_GRAIN_SIZE,
+  max: MAX_GRAIN_SIZE,
+  step: 10,
+  unit: 'px',
+  default: DEFAULT_GRAIN_SIZE,
+  help: 'Bigger is coarser. Grain has dark and light specks, so it shows on any colour.',
+  when: { field: 'pattern', is: ['grain'] },
+} as const satisfies SettingField;
+
+/** A slow drift for a glow or pattern (ui#321), and its speed. */
+const driftFields = (when: SettingField['when'], help: string) =>
+  [
+    {
+      name: 'drift',
+      label: 'Drift',
+      type: 'choice',
+      options: DRIFT_WAYS,
+      optionLabels: {
+        up: 'Up',
+        down: 'Down',
+        start: 'Toward the start',
+        end: 'Toward the end',
+      },
+      help,
+      when,
+    },
+    {
+      name: 'driftSpeed',
+      label: 'Drift speed',
+      type: 'choice',
+      options: DRIFT_SPEEDS,
+      optionLabels: { slow: 'Slow', slower: 'Slower', slowest: 'Slowest' },
+      default: 'slow',
+      when: { field: 'drift', filled: true },
+    },
+  ] as const satisfies readonly SettingField[];
+
+const DRIFT_HELP =
+  'Keeps moving slowly, with a button to pause it. Still if left empty, and always still for visitors who ask for less motion.';
+
 /**
  * Several backgrounds in layers (C10, LayeredBackground in background.ts):
  * glows, a pattern, a gradient and a picture, the first at the front. Part
@@ -1063,6 +1114,7 @@ export const BACKGROUND_LAYERS_SETTING = {
         grid: 'Grid',
         waves: 'Waves',
         stars: 'Stars',
+        grain: 'Grain',
       },
       when: { field: 'type', is: ['pattern'] },
       control: 'tiles',
@@ -1108,6 +1160,11 @@ export const BACKGROUND_LAYERS_SETTING = {
       help: 'Stars twinkle as the page opens, in under five seconds. Always still for visitors who ask for less motion.',
       when: { field: 'pattern', is: ['stars'] },
     },
+    GRAIN_SIZE_FIELD,
+    ...driftFields(
+      { field: 'type', is: ['glow', 'pattern'] },
+      `${DRIFT_HELP} Lines, rings and stars stay still.`
+    ),
     {
       name: 'stops',
       label: 'Gradient colours',
@@ -1244,6 +1301,19 @@ export const SURFACE_SETTING = {
       label: 'Gradient end colour',
       type: 'colour',
       help: 'Needs a colour above. Left empty, a deeper shade of it.',
+      when: { field: 'fill', is: ['gradient'] },
+    },
+    {
+      name: 'darkColor',
+      label: 'Colour in dark mode',
+      type: 'colour',
+      help: 'On a page that follows the visitor’s device, when it’s set to dark. Needs a colour above. Left empty, the same colour.',
+    },
+    {
+      name: 'darkColor2',
+      label: 'Gradient end in dark mode',
+      type: 'colour',
+      help: 'Needs a dark mode colour above. Left empty, a deeper shade of it.',
       when: { field: 'fill', is: ['gradient'] },
     },
     {
@@ -1405,6 +1475,12 @@ export const TAG_SETTING = {
       label: 'Colour',
       type: 'colour',
       help: 'Left empty, the page’s button colour.',
+    },
+    {
+      name: 'darkColor',
+      label: 'Colour in dark mode',
+      type: 'colour',
+      help: 'On a page that follows the visitor’s device, when it’s set to dark. Needs a colour above. Left empty, the same colour.',
     },
     {
       name: 'style',
@@ -1845,7 +1921,7 @@ export const LOOK_SETTINGS = [
     name: 'background',
     label: 'Background',
     type: 'group',
-    help: 'A gradient, pattern or picture in the page’s colours, behind the words, or several in layers with glows.',
+    help: 'A gradient, pattern, picture or short video in the page’s colours, behind the words, or several in layers with glows.',
     icon: 'picture',
     panel: 'style',
     fields: [
@@ -1859,6 +1935,7 @@ export const LOOK_SETTINGS = [
           pattern: 'Pattern',
           image: 'Picture',
           layers: 'Layers',
+          video: 'Video',
         },
         required: true,
         control: 'tiles',
@@ -1923,6 +2000,7 @@ export const LOOK_SETTINGS = [
           grid: 'Grid',
           waves: 'Waves',
           stars: 'Stars',
+          grain: 'Grain',
         },
         when: { field: 'type', is: ['pattern'] },
         control: 'tiles',
@@ -1952,11 +2030,21 @@ export const LOOK_SETTINGS = [
         default: DEFAULT_PATTERN_OPACITY,
         when: { field: 'type', is: ['pattern'] },
       },
+      GRAIN_SIZE_FIELD,
+      ...driftFields({ field: 'pattern', is: DRIFT_PATTERNS }, DRIFT_HELP),
+      {
+        name: 'video',
+        label: 'Video',
+        type: 'link',
+        help: 'An MP4 or WebM clip, up to 15 seconds and 8 MB. It plays without sound, round and round, with a button to pause it.',
+        when: { field: 'type', is: ['video'] },
+      },
       {
         name: 'src',
         label: 'Picture',
         type: 'picture',
-        when: { field: 'type', is: ['image'] },
+        help: 'For a video, the still picture shown first, and in its place for visitors who ask for less motion or to save data.',
+        when: { field: 'type', is: ['image', 'video'] },
       },
       {
         name: 'position',
@@ -1971,7 +2059,7 @@ export const LOOK_SETTINGS = [
           right: 'Right',
         },
         default: 'center',
-        when: { field: 'type', is: ['image'] },
+        when: { field: 'type', is: ['image', 'video'] },
       },
       {
         name: 'dim',
@@ -1982,7 +2070,7 @@ export const LOOK_SETTINGS = [
         unit: '%',
         default: DEFAULT_DIM,
         help: '0 shows the photo as it is. Stronger keeps the words readable.',
-        when: { field: 'type', is: ['image'] },
+        when: { field: 'type', is: ['image', 'video'] },
       },
       {
         name: 'fade',
@@ -1996,7 +2084,7 @@ export const LOOK_SETTINGS = [
           right: 'Right',
         },
         help: 'The layer is strongest on this side, so put the words there. Even all over if left empty.',
-        when: { field: 'type', is: ['image'] },
+        when: { field: 'type', is: ['image', 'video'] },
       },
       {
         name: 'fadeStrength',
@@ -2017,7 +2105,7 @@ export const LOOK_SETTINGS = [
         unit: 'px',
         default: 0,
         help: 'Softens the picture behind the words.',
-        when: { field: 'type', is: ['image'] },
+        when: { field: 'type', is: ['image', 'video'] },
       },
       BACKGROUND_LAYERS_SETTING,
     ],

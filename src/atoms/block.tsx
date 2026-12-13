@@ -6,6 +6,8 @@ import type {
   Ref,
 } from 'react';
 import { SectionBadge } from './section-badge';
+import { BackgroundPause, BackgroundVideo } from '../system/background-motion';
+import { backgroundMotion } from '../system/background';
 import { SectionStatus } from './section-status';
 import { cleanBadge } from '../system/badge';
 import { cn } from '../system/cn';
@@ -110,6 +112,9 @@ export function Block({
       className
     )
   );
+  // A background that keeps moving, a drift or a clip, comes with what
+  // draws it and its pause button (ui#321, ui#367).
+  const motion = backgroundMotion(look.background ?? drawn?.background);
   const Tag = as as ElementType;
   return (
     <Tag
@@ -124,6 +129,10 @@ export function Block({
        * no blur, no badge and no status the tree is the one it always was,
        * ids included; with a badge alone, the one it was before statuses.
        */}
+      {motion?.video ? <BackgroundVideo video={motion.video} /> : null}
+      {motion?.drift ? (
+        <span aria-hidden="true" data-background-drift-layer="" />
+      ) : null}
       {'data-picture-blur' in looks ? (
         <span aria-hidden="true" data-picture-blur-layer="" />
       ) : null}
@@ -141,6 +150,7 @@ export function Block({
       ) : (
         children
       )}
+      {motion ? <BackgroundPause /> : null}
     </Tag>
   );
 }

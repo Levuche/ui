@@ -31,6 +31,7 @@ import type { BlockSurface } from './surface';
 /** The parts of a badge that are its look, not its words or its date. */
 export const BADGE_LOOK_KEYS = [
   'color',
+  'darkColor',
   'style',
   'place',
   'corner',

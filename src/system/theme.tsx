@@ -1,5 +1,10 @@
 import type { CSSProperties, HTMLAttributes } from 'react';
-import { pageBackgroundProps, type PageBackground } from './background';
+import {
+  backgroundMotion,
+  pageBackgroundProps,
+  type PageBackground,
+} from './background';
+import { BackgroundPause, BackgroundVideo } from './background-motion';
 import type { SiteAttention } from './attention';
 import { cn } from './cn';
 import { OVERLAY_MOTIONS, type OverlayMotion } from './overlay';
@@ -493,6 +498,15 @@ export function siteThemeAttributes(theme: SiteTheme = {}) {
     ...(page['data-page-picture-blur'] !== undefined
       ? { 'data-page-picture-blur': '' }
       : {}),
+    ...(page['data-page-background-list'] !== undefined
+      ? { 'data-page-background-list': '' }
+      : {}),
+    ...(page['data-page-background-drift'] !== undefined
+      ? { 'data-page-background-drift': '' }
+      : {}),
+    ...(page['data-page-background-video'] !== undefined
+      ? { 'data-page-background-video': '' }
+      : {}),
   };
 }
 
@@ -548,6 +562,8 @@ export function CreatorTheme({
       : null;
   if (page) rememberPage(page);
   const faces = fontFaceCss(theme?.fonts);
+  // A page background that keeps moving comes with its pause button.
+  const motion = backgroundMotion(drawn?.background);
   const custom = customStyleSheet(theme?.customCss, sectionCss);
   return (
     <div
@@ -574,7 +590,18 @@ export function CreatorTheme({
           dangerouslySetInnerHTML={{ __html: custom }}
         />
       ) : null}
-      {page ? <PageProvider value={page}>{children}</PageProvider> : children}
+      {motion?.video ? <BackgroundVideo video={motion.video} /> : null}
+      {page ? (
+        <PageProvider value={page}>
+          {children}
+          {motion ? <BackgroundPause page /> : null}
+        </PageProvider>
+      ) : (
+        <>
+          {children}
+          {motion ? <BackgroundPause page /> : null}
+        </>
+      )}
     </div>
   );
 }
