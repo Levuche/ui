@@ -7,7 +7,7 @@ import { cn } from '../system/cn';
  */
 export function siteInputClasses(className?: string) {
   return cn(
-    'bg-site-field text-site-on-field border-site-border rounded-site-button min-h-control-md w-full min-w-0 border-2 px-3.5 font-[inherit] text-base pointer-fine:text-sm',
+    'bg-site-field text-site-on-field border-site-field-border rounded-site-button min-h-control-md w-full min-w-0 border-2 px-3.5 font-[inherit] text-base pointer-fine:text-sm',
     'focus-visible:border-site-button focus-visible:outline-none',
     className
   );
