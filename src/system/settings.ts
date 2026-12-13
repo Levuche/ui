@@ -116,6 +116,7 @@ import { cleanUsername, isSocialPlatform } from './social';
 import { isSavedPicture, safeImageSource } from './image';
 import type { CreatorSellKind } from './sell';
 import { PAGE_LANGUAGES, type PageLanguage } from './language';
+import { SITE_ICON_LABELS, SITE_ICON_NAMES } from './site-icons';
 import {
   SITE_ENTRANCES,
   SITE_ENTRANCE_TRIGGERS,
@@ -2556,6 +2557,14 @@ export const CARD_ACTIONS_SETTINGS = [
         optionLabels: { fit: 'As wide as the words', full: 'Across the card' },
         default: 'fit',
         control: 'segments',
+      },
+      {
+        name: 'icon',
+        label: 'Icon before the words',
+        type: 'choice',
+        options: SITE_ICON_NAMES,
+        optionLabels: SITE_ICON_LABELS,
+        help: 'A line icon from the set, in the button’s own text colour.',
       },
       BUTTON_ARROW_FIELD,
       ...LINK_BEHAVIOR_SETTINGS,

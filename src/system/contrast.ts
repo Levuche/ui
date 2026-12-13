@@ -175,7 +175,11 @@ export function contrastIssues(theme: SiteTheme = {}): ContrastIssue[] {
   return inBoth(theme, oneContrastIssues);
 }
 
-function oneContrastIssues(theme: SiteTheme): ContrastIssue[] {
+function oneContrastIssues(
+  theme: SiteTheme,
+  /** The keys a fix may change; left out, every colour the theme sets. */
+  changeable?: ReadonlySet<ColorKey>
+): ContrastIssue[] {
   const scheme = theme.scheme === 'dark' ? 'dark' : 'light';
   const chosen = new Set<ColorKey>();
   const colors: Record<ColorKey, Rgba> = {} as Record<ColorKey, Rgba>;
@@ -183,7 +187,7 @@ function oneContrastIssues(theme: SiteTheme): ContrastIssue[] {
     const own = theme.colors?.[key];
     const parsed =
       typeof own === 'string' && isSafeColor(own) ? parseColor(own) : null;
-    if (parsed) chosen.add(key);
+    if (parsed && (!changeable || changeable.has(key))) chosen.add(key);
     colors[key] = parsed ?? (parseColor(SCHEME_COLORS[scheme][key]) as Rgba);
   }
   // A see-through colour is seen over the page, and the page over white or
@@ -213,6 +217,50 @@ function oneContrastIssues(theme: SiteTheme): ContrastIssue[] {
     });
   }
   return issues;
+}
+
+/**
+ * The pairs a section's own colours (BlockLook.colors and darkColors,
+ * ui#324) make too faint to read on this page, each with a nearby colour
+ * that passes. A section's colours are laid over the page's, as on the page,
+ * and only pairs with at least one of the section's own colours are kept:
+ * the page's own pairs are contrastIssues'. On an Auto page the dark version
+ * is checked too: there the section's light colours stay unless it has dark
+ * ones, which is just the case this catches, and an issue there has
+ * `inDark: true` and a key of darkColors to change. A section with no
+ * colours of its own has no issues.
+ */
+export function sectionContrastIssues(
+  theme: SiteTheme = {},
+  look: Pick<BlockLook, 'colors' | 'darkColors'> = {}
+): ContrastIssue[] {
+  const check = (version: SiteTheme, own: SiteColors) => {
+    const keys = new Set(
+      (Object.keys(own) as ColorKey[]).filter((key) => {
+        const value = own[key];
+        return typeof value === 'string' && isSafeColor(value);
+      })
+    );
+    if (!keys.size) return [];
+    const colors: SiteColors = { ...version.colors };
+    for (const key of keys) colors[key] = own[key];
+    return oneContrastIssues({ ...version, colors }, keys).filter(
+      (issue) => keys.has(issue.foreground) || keys.has(issue.background)
+    );
+  };
+  const light = look.colors ?? {};
+  if (theme.scheme !== 'auto') return check(theme, light);
+  return [
+    ...check(schemeTheme(theme, 'light'), light),
+    ...check(schemeTheme(theme, 'dark'), {
+      ...light,
+      ...look.darkColors,
+    }).map((issue) => ({
+      ...issue,
+      label: `${issue.label} in dark mode`,
+      inDark: true as const,
+    })),
+  ];
 }
 
 /**
