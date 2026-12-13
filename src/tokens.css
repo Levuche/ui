@@ -306,6 +306,84 @@
 }
 
 /*
+ * A section's own dark colours (BlockLook.darkColors, ui#324), on an Auto
+ * page when the visitor's device is dark, and in an editor's preview of an
+ * Auto page's dark version (data-site-version). data-dark-colors names each
+ * colour the section sets; its light value is in the style attribute, so
+ * the dark one takes its place with !important. A colour the section
+ * doesn't set keeps following the page's dark version and the section's
+ * tone.
+ */
+@media (prefers-color-scheme: dark) {
+  [data-site='auto'] [data-dark-colors~='bg'] {
+    --site-bg: var(--block-dark-bg) !important;
+  }
+  [data-site='auto'] [data-dark-colors~='surface'] {
+    --site-surface: var(--block-dark-surface) !important;
+  }
+  [data-site='auto'] [data-dark-colors~='surface-2'] {
+    --site-surface-2: var(--block-dark-surface-2) !important;
+  }
+  [data-site='auto'] [data-dark-colors~='border'] {
+    --site-border: var(--block-dark-border) !important;
+  }
+  [data-site='auto'] [data-dark-colors~='text'] {
+    --site-text: var(--block-dark-text) !important;
+  }
+  [data-site='auto'] [data-dark-colors~='text-2'] {
+    --site-text-2: var(--block-dark-text-2) !important;
+  }
+  [data-site='auto'] [data-dark-colors~='link'] {
+    --site-link: var(--block-dark-link) !important;
+  }
+  [data-site='auto'] [data-dark-colors~='accent'] {
+    --site-accent: var(--block-dark-accent) !important;
+  }
+  [data-site='auto'] [data-dark-colors~='on-accent'] {
+    --site-on-accent: var(--block-dark-on-accent) !important;
+  }
+  [data-site='auto'] [data-dark-colors~='band'] {
+    --site-band: var(--block-dark-band) !important;
+  }
+  [data-site='auto'] [data-dark-colors~='on-band'] {
+    --site-on-band: var(--block-dark-on-band) !important;
+  }
+}
+[data-site-version='dark'] [data-dark-colors~='bg'] {
+  --site-bg: var(--block-dark-bg) !important;
+}
+[data-site-version='dark'] [data-dark-colors~='surface'] {
+  --site-surface: var(--block-dark-surface) !important;
+}
+[data-site-version='dark'] [data-dark-colors~='surface-2'] {
+  --site-surface-2: var(--block-dark-surface-2) !important;
+}
+[data-site-version='dark'] [data-dark-colors~='border'] {
+  --site-border: var(--block-dark-border) !important;
+}
+[data-site-version='dark'] [data-dark-colors~='text'] {
+  --site-text: var(--block-dark-text) !important;
+}
+[data-site-version='dark'] [data-dark-colors~='text-2'] {
+  --site-text-2: var(--block-dark-text-2) !important;
+}
+[data-site-version='dark'] [data-dark-colors~='link'] {
+  --site-link: var(--block-dark-link) !important;
+}
+[data-site-version='dark'] [data-dark-colors~='accent'] {
+  --site-accent: var(--block-dark-accent) !important;
+}
+[data-site-version='dark'] [data-dark-colors~='on-accent'] {
+  --site-on-accent: var(--block-dark-on-accent) !important;
+}
+[data-site-version='dark'] [data-dark-colors~='band'] {
+  --site-band: var(--block-dark-band) !important;
+}
+[data-site-version='dark'] [data-dark-colors~='on-band'] {
+  --site-on-band: var(--block-dark-on-band) !important;
+}
+
+/*
  * Size presets, so blocks (and any app that imports this file) say
  * min-h-control-md or max-w-site instead of a fixed pixel size. Type and
  * spacing use Tailwind's own presets (text-sm, text-base, p-3, size-13).
@@ -2506,6 +2584,70 @@ html:has(dialog[data-overlay-kind]:popover-open) {
     animation: overlay-popup-in 0.2s ease-out;
   }
 }
+/*
+ * How a sheet or pop-up moves (ui#320, OverlayMotion), set for the page on
+ * [data-site] or for one sheet on its <dialog>; the sheet's own wins. `none`
+ * keeps it still. `in-out` also slides a sheet down, and fades a pop-up and
+ * its backdrop, as it closes: the browser keeps the closed dialog shown and
+ * in the top layer until it has gone (display and overlay, allow-discrete),
+ * with no script. A browser that can't simply closes it at once, as before.
+ * A page that sets neither draws exactly as before.
+ */
+[data-site][data-overlay-motion='none']
+  dialog[data-overlay-kind]:not([data-overlay-motion]),
+[data-site][data-overlay-motion='none']
+  dialog[data-overlay-kind]:not([data-overlay-motion])::backdrop,
+dialog[data-overlay-kind][data-overlay-motion='none'],
+dialog[data-overlay-kind][data-overlay-motion='none']::backdrop {
+  animation: none;
+  transition: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(
+    [data-site][data-overlay-motion='in-out']
+      dialog[data-overlay-kind]:not([data-overlay-motion]),
+    dialog[data-overlay-kind][data-overlay-motion='in-out']
+  ) {
+    transition:
+      translate 0.2s ease-in,
+      opacity 0.2s ease-in,
+      scale 0.2s ease-in,
+      overlay 0.2s allow-discrete,
+      display 0.2s allow-discrete;
+  }
+  :is(
+    [data-site][data-overlay-motion='in-out']
+      dialog[data-overlay-kind]:not([data-overlay-motion]),
+    dialog[data-overlay-kind][data-overlay-motion='in-out']
+  )::backdrop {
+    transition:
+      opacity 0.2s ease-in,
+      overlay 0.2s allow-discrete,
+      display 0.2s allow-discrete;
+  }
+  :is(
+    [data-site][data-overlay-motion='in-out']
+      dialog[data-overlay-kind='sheet']:not([data-overlay-motion]),
+    dialog[data-overlay-kind='sheet'][data-overlay-motion='in-out']
+  ):not([open], :popover-open) {
+    translate: 0 100%;
+  }
+  :is(
+    [data-site][data-overlay-motion='in-out']
+      dialog[data-overlay-kind='popup']:not([data-overlay-motion]),
+    dialog[data-overlay-kind='popup'][data-overlay-motion='in-out']
+  ):not([open], :popover-open) {
+    opacity: 0;
+    scale: 0.96;
+  }
+  :is(
+      [data-site][data-overlay-motion='in-out']
+        dialog[data-overlay-kind]:not([data-overlay-motion]),
+      dialog[data-overlay-kind][data-overlay-motion='in-out']
+    ):not([open], :popover-open)::backdrop {
+    opacity: 0;
+  }
+}
 
 /*
  * A form section (C7): the browser outlines a question left empty or
@@ -2949,4 +3091,15 @@ html:has(dialog[data-overlay-kind]:popover-open) {
  */
 [data-price-pill] :is([data-card-price], [data-row-price]) [data-price-save] {
   color: var(--pill-ink, var(--site-link));
+}
+
+/*
+ * The dot between a card's handle and platform (ui#299): seen as a dot,
+ * heard as a short pause, and never part of copied text, which keeps just
+ * the plain space before it. A browser without alternative text for
+ * generated content shows and reads the dot alone.
+ */
+[data-meta-sep]::before {
+  content: '· ';
+  content: '· ' / ', ';
 }

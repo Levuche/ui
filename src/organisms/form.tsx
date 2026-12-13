@@ -114,7 +114,7 @@ export function FormSection({
   buttonVariant?: SiteButtonVariant;
   /**
    * The button's words, as "Pick a time" (gap 6 of the Gui Paulino
-   * rebuild). Left out or blank, the page's "Send" (`labels.button`).
+   * rebuild). Left out or blank, the page's "Send answers" (`labels.button`).
    */
   buttonLabel?: string;
   /** Ends the button with an arrow (see BUTTON_ARROW_SETTING). */

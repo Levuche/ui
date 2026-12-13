@@ -137,6 +137,13 @@ Every block reads only `--site-*` CSS variables. `<CreatorTheme>` sets them:
   `link`, `accent`, `onAccent`, `band`, `onBand`. Only plain colour values
   (hex, `rgb()`, `hsl()`, `oklch()`) are used; anything else is dropped, since
   creators type these in.
+- A section's own `darkColors` (ui#324), the same keys as its `colors`,
+  are what it uses on an Auto page when the visitor's device is dark, and
+  in an editor's preview of the dark version (`<CreatorTheme scheme="dark">`
+  on an Auto theme). A key left out keeps the section's light colour, and a
+  colour the section doesn't set follows the page and its tone. Light and
+  dark pages ignore them. Check each version with
+  `schemeLook(look, 'dark')` beside `schemeTheme(theme, 'dark')`.
 - `corners`: `square`, `soft` or `round` for cards and tiles.
 - `buttonShape`: `square`, `rounded` or `pill`.
 - `width`, `sectionGap`, `radius` and `buttonRadius` (C18, each in px):
@@ -245,28 +252,29 @@ Buttons also take `variant` (`solid`, `outline`, `soft`, `text`) and `size`
 Every block also takes the same look props, on top of the page theme, so a
 creator can change one block without touching the others:
 
-| Prop                                   | Values                                                                      |
-| -------------------------------------- | --------------------------------------------------------------------------- |
-| `tone`                                 | `surface`, `muted`, `inset`, `accent`, `band`, `notice`, `outline`, `plain` |
-| `size`                                 | `sm`, `md`, `lg`: padding, gaps and type together                           |
-| `radius`                               | `theme` (the page's corners), `none`, `sm`, `md`, `lg`, `full`              |
-| `align`                                | `start`, `center`, `end`                                                    |
-| `shadow`                               | `none`, `sm`, `md`, `lg`                                                    |
-| `motion`                               | `none` (as the page), `fade`, `rise`, `scale`, `still`; off for less motion |
-| `itemEntrance`                         | `together`, `one-by-one`: a list's link rows or cards, within a second      |
-| `effect`                               | `none`, `float`, `pulse`, `shimmer`, `tilt` (a small loop)                  |
-| `attention`                            | `{ effect: 'shine' \| 'wiggle', plays }`: catches the eye once (see below)  |
-| `colors`                               | this block's own colours, the same keys as the theme                        |
-| `font`                                 | this block's own font, for its headings too unless `headingFont` is set     |
-| `headingFont`                          | this block's own font for its headings                                      |
-| `background`                           | a gradient, a faint pattern or a picture behind the words (see below)       |
-| `surface`                              | the card's own fill, colour and shadow, its words kept readable             |
-| `tag`                                  | a badge: short words, colour, place, tilt, hide-after date (see Badges)     |
-| `presence`                             | a live status on the picture or card, by hand or hours (see Live status)    |
-| `hideOn`                               | screens to hide it on: `phone`, `tablet`, `desktop`                         |
-| `hover`                                | its links' hover: `lift`, `tint`, `zoom`, `glow`, `none`                    |
-| `cardHover`, `buttonHover`, `rowHover` | its card, buttons and list rows under the pointer, over `hover`             |
-| `tap`                                  | `auto` (as the page), `press`, `none`                                       |
+| Prop                                   | Values                                                                              |
+| -------------------------------------- | ----------------------------------------------------------------------------------- |
+| `tone`                                 | `surface`, `muted`, `inset`, `accent`, `band`, `notice`, `outline`, `plain`         |
+| `size`                                 | `sm`, `md`, `lg`: padding, gaps and type together                                   |
+| `radius`                               | `theme` (the page's corners), `none`, `sm`, `md`, `lg`, `full`                      |
+| `align`                                | `start`, `center`, `end`                                                            |
+| `shadow`                               | `none`, `sm`, `md`, `lg`                                                            |
+| `motion`                               | `none` (as the page), `fade`, `rise`, `scale`, `still`; off for less motion         |
+| `itemEntrance`                         | `together`, `one-by-one`: a list's link rows or cards, within a second              |
+| `effect`                               | `none`, `float`, `pulse`, `shimmer`, `tilt` (a small loop)                          |
+| `attention`                            | `{ effect: 'shine' \| 'wiggle', plays }`: catches the eye once (see below)          |
+| `colors`                               | this block's own colours, the same keys as the theme                                |
+| `darkColors`                           | on an Auto page, its colours when the device is dark; a key left out keeps `colors` |
+| `font`                                 | this block's own font, for its headings too unless `headingFont` is set             |
+| `headingFont`                          | this block's own font for its headings                                              |
+| `background`                           | a gradient, a faint pattern or a picture behind the words (see below)               |
+| `surface`                              | the card's own fill, colour and shadow, its words kept readable                     |
+| `tag`                                  | a badge: short words, colour, place, tilt, hide-after date (see Badges)             |
+| `presence`                             | a live status on the picture or card, by hand or hours (see Live status)            |
+| `hideOn`                               | screens to hide it on: `phone`, `tablet`, `desktop`                                 |
+| `hover`                                | its links' hover: `lift`, `tint`, `zoom`, `glow`, `none`                            |
+| `cardHover`, `buttonHover`, `rowHover` | its card, buttons and list rows under the pointer, over `hover`                     |
+| `tap`                                  | `auto` (as the page), `press`, `none`                                               |
 
 `effect` keeps a block moving a little once it's on the page: `float`,
 `pulse` and `shimmer` each play for under five seconds, so they need no pause
@@ -564,6 +572,12 @@ the sections of that name. It's the browser's own dialog, with no script:
 focus stays inside, Escape, its close button and a press outside close it,
 and focus goes back to the link. A desktop browser's back button needs
 script, so it doesn't close it.
+
+A sheet slides up, and a pop-up fades in, as it opens. The page's
+`sheetMotion` (or one sheet's `opens.motion`, which wins) can also slide
+it down as it closes (`in-out`), or keep it still (`none`); left out, it
+goes at once as before (`in`). Both are still for visitors who ask for
+less motion, and a browser that can't animate a close simply closes it.
 
 A player section (YouTube, Vimeo, Loom, TikTok, Instagram, Spotify,
 SoundCloud, Apple Music, Deezer) in a sheet or pop-up plays right there,
