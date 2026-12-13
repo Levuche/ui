@@ -358,14 +358,15 @@ function EndRow({
  */
 /**
  * A card's title at its own size, but never so big on a narrow card that
- * ordinary words break in the middle (ui#361). Above 20 px it shrinks with
+ * ordinary words break in the middle (ui#361). Above 24 px it shrinks with
  * the card, to a ninth of one item's share of the width (`--items-n` side
- * by side), and never below 18 px. A wide card keeps the size it was given.
+ * by side), and never below 18 px. A wide card keeps the size it was given,
+ * and so does every title of 24 px or less, as on pages saved before.
  */
 export function cardTitleCss(style: unknown): CSSProperties | undefined {
   const css = textStyleCss(style);
   const size = cleanTextStyle(style)?.size;
-  if (!css || size === undefined || size <= 20) return css;
+  if (!css || size === undefined || size <= 24) return css;
   return {
     ...css,
     fontSize: `min(${String(css.fontSize)}, max(1.125rem, calc(100cqi / var(--items-n, 1) / 9)))`,

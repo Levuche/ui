@@ -18,9 +18,10 @@ const TITLES = [
   'coordination',
 ];
 
-test('a title at 20 px or less keeps its size as given', () => {
+test('a title at 24 px or less keeps its size as given', () => {
   expect(cardTitleCss({ size: 18 })?.fontSize).toBe('1.125rem');
-  expect(cardTitleCss({ size: 20 })?.fontSize).toBe('1.25rem');
+  expect(cardTitleCss({ size: 21 })?.fontSize).toBe('1.3125rem');
+  expect(cardTitleCss({ size: 24 })?.fontSize).toBe('1.5rem');
   expect(cardTitleCss(undefined)).toBeUndefined();
   expect(cardTitleCss({ weight: '700' })?.fontSize).toBeUndefined();
 });
@@ -33,7 +34,7 @@ test('a larger title shrinks with a narrow card, never below 18 px', () => {
 });
 
 /** Draws the collection on its own page, `width` px wide, in the gallery. */
-async function drawAt(page: Page, width: number) {
+async function drawAt(page: Page, width: number, perComputer?: 2) {
   const html = renderToString(
     createElement(
       CreatorTheme,
@@ -42,6 +43,7 @@ async function drawAt(page: Page, width: number) {
         title: 'Shop',
         itemLayout: 'grid',
         perPhone: 2,
+        ...(perComputer ? { perTablet: perComputer, perComputer } : {}),
         titleStyle: { size: 26 },
         items: TITLES.map((title, n) => ({
           title,
@@ -112,7 +114,8 @@ for (const width of [320, 360, 390]) {
 }
 
 test('a wide card keeps the title size it was given', async ({ page }) => {
-  const block = await drawAt(page, 1100);
+  // Two cards to a row on a computer: each one is over 500 px wide.
+  const block = await drawAt(page, 1100, 2);
   const size = await block
     .locator('[data-part="title"]')
     .first()
