@@ -261,14 +261,13 @@ export const SlidesInAndOut: Story = {
   },
   play: async ({ canvasElement }) => {
     const [sheet] = dialogs(canvasElement);
-    await expect(
-      canvasElement
-        .querySelector('[data-site]')
-        ?.getAttribute('data-overlay-motion')
-    ).toBe('in-out');
     const card = canvasElement.querySelector<HTMLButtonElement>(
       'button[data-opens="sheet"]'
     )!;
+    // The story's own page frame: it sits inside the gallery's.
+    await expect(
+      card.closest('[data-site]')?.getAttribute('data-overlay-motion')
+    ).toBe('in-out');
     await userEvent.click(card);
     await waitFor(() => expect(sheet.open).toBe(true));
     sheet.requestClose();
