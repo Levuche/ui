@@ -158,7 +158,40 @@ test.describe('in a browser', () => {
   test('a soft badge in dark mode keeps the page’s words', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     const badge = await draw(page, 'auto', { ...BOTH, style: 'soft' });
-    const { words, now } = await colours(badge);
-    expect(contrastRatio(words, now)).toBeGreaterThanOrEqual(4.5);
+    // A soft badge is a tint (color-mix) over what's behind it: paint the
+    // nearest solid background, then the tint, and read the pixel back.
+    const { words, painted } = await badge.evaluate((el) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 1;
+      const pen = canvas.getContext('2d')!;
+      let under: Element | null = el.parentElement;
+      let behind = 'rgb(255, 255, 255)';
+      while (under) {
+        const fill = getComputedStyle(under).backgroundColor;
+        if (
+          fill &&
+          fill !== 'transparent' &&
+          !/,\s*0\)$|\/\s*0\)$/.test(fill)
+        ) {
+          behind = fill;
+          break;
+        }
+        under = under.parentElement;
+      }
+      pen.fillStyle = behind;
+      pen.fillRect(0, 0, 1, 1);
+      pen.fillStyle = getComputedStyle(el).backgroundColor;
+      pen.fillRect(0, 0, 1, 1);
+      const [r, g, b] = pen.getImageData(0, 0, 1, 1).data;
+      return {
+        words: getComputedStyle(el).color,
+        painted: `rgb(${r}, ${g}, ${b})`,
+      };
+    });
+    expect(
+      contrastRatio(words, painted),
+      `${words} on ${painted}`
+    ).not.toBeNull();
+    expect(contrastRatio(words, painted)!).toBeGreaterThanOrEqual(4.5);
   });
 });
