@@ -2,6 +2,7 @@ import { createElement, type ComponentType } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from '@playwright/test';
 import * as ui from '../src';
+import type { SettingField } from '../src';
 import {
   BLOCKS,
   COLUMNS_TO_LAYOUT,
@@ -44,6 +45,7 @@ test('every section that takes them has all seven, under the same names and opti
       'event-list',
       'faq-list',
       'image-grid',
+      'link-list',
       'pack-grid',
       'pricing-table',
       'reel-grid',
@@ -52,8 +54,8 @@ test('every section that takes them has all seven, under the same names and opti
       'top-picks',
     ].sort()
   );
-  const first = TAKERS[0].settings.filter((f) =>
-    (ITEM_LAYOUT_NAMES as readonly string[]).includes(f.name)
+  const first = TAKERS.find((b) => b.id === 'testimonials')!.settings.filter(
+    (f) => (ITEM_LAYOUT_NAMES as readonly string[]).includes(f.name)
   );
   for (const block of TAKERS) {
     const own = block.settings.filter((f) =>
@@ -63,19 +65,29 @@ test('every section that takes them has all seven, under the same names and opti
       own.map((f) => f.name),
       block.id
     ).toEqual([...ITEM_LAYOUT_NAMES]);
-    // Only the defaults may differ, and a section of chips adds `wrap`
-    // (ui#284, e2e/chip-layouts.spec.ts) to the layouts.
-    const strip = (fields: typeof own) =>
-      fields.map((field) =>
+    // Only the defaults may differ, a section of chips adds `wrap`
+    // (ui#284, e2e/chip-layouts.spec.ts) to the layouts, and a link list
+    // adds `shape`, its counts saying what they are when left unset
+    // (e2e/link-list-layouts.spec.ts).
+    const links = block.id === 'link-list';
+    const strip = (fields: readonly SettingField[]): unknown[] =>
+      fields.map((field: SettingField): unknown =>
         field.name === 'itemLayout'
           ? { name: field.name, label: field.label, type: field.type }
-          : { ...field, default: undefined }
+          : {
+              ...field,
+              default: undefined,
+              ...(links && field.name.startsWith('per')
+                ? { help: undefined }
+                : {}),
+            }
       );
     expect(strip(own), block.id).toEqual(strip(first));
+    // A link list keeps "Links to a row" for its shapes as they were.
     expect(
       block.settings.some((f) => f.name === 'columns'),
       block.id
-    ).toBe(false);
+    ).toBe(links);
   }
 });
 
@@ -239,6 +251,12 @@ test('every section that takes them draws its items with ItemList in each layout
       ],
     },
     'tech-stack': { items: [{ name: 'One' }, { name: 'Two' }] },
+    'link-list': {
+      links: [
+        { label: 'One', href: 'https://example.com/1' },
+        { label: 'Two', href: 'https://example.com/2' },
+      ],
+    },
     'top-picks': {
       picks: [
         { name: 'One', href: 'https://example.com/1' },
