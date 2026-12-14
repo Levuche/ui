@@ -111,6 +111,20 @@ change when it moves to that version.
   (gate `sell-kind`), fill `duration` from the product, and pass
   `policyLine` from the booking's rules.
 
+- Picking a time on the buy page, with no script (ui#194). `BuyTimes`
+  draws a booking's free times as days and times, each a link the app
+  builds (`?day=`, `?slot=`), grouped in the buyer's zone with the
+  creator's time beside each when their clock reads differently, with
+  Earlier and Later dates (`?from=`) and a plain GET form to change the zone
+  (`tz`). `BuySummary` takes `booking` (the picked time in both zones, its
+  length and Change time, sent as `slot`) and two new states, `no-times`
+  and `ended`. Words in every page language (`buyTimes`, and new
+  `buySummary` words). The no-script check now accepts a GET form to a
+  path on the site. An app must change: draw `BuyTimes` on a booking's buy
+  page with the slots it reads and its own links, pass `booking` once a
+  time is picked, read `slot` from the form, and pass `no-times` or
+  `ended` when they hold.
+
 ### Fixed
 
 - The back links on the course and buyer pages keep a space between the
@@ -174,20 +188,6 @@ below say what each change asks of an app.
   `onSubmit`, `action` and `status`) on its own pages that run a script.
   With no buy page, as in the editor's preview, `TipJar` still draws the
   old form, and a typed `currency` gives way to the product's.
-
-- Picking a time on the buy page, with no script (ui#194). `BuyTimes`
-  draws a booking's free times as days and times, each a link the app
-  builds (`?day=`, `?slot=`), grouped in the buyer's zone with the
-  creator's time beside each when their clock reads differently, with
-  Earlier and Later dates (`?from=`) and a plain GET form to change the zone
-  (`tz`). `BuySummary` takes `booking` (the picked time in both zones, its
-  length and Change time, sent as `slot`) and two new states, `no-times`
-  and `ended`. Words in every page language (`buyTimes`, and new
-  `buySummary` words). The no-script check now accepts a GET form to a
-  path on the site. An app must change: draw `BuyTimes` on a booking's buy
-  page with the slots it reads and its own links, pass `booking` once a
-  time is picked, read `slot` from the form, and pass `no-times` or
-  `ended` when they hold.
 
 - Grain, a slow drift and a looping video for any section's background
   and the page's (ui#368, ui#321, ui#367). `pattern: 'grain'` draws fine
