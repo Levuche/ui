@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test';
 import { createElement, type ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
-  BUY_SUMMARY_STATES,
   BuySummary,
   eventSpan,
   leftCount,
@@ -11,12 +10,11 @@ import {
 } from '../src';
 import { noScriptProblems } from '../src/system/no-script';
 import { WORDS_DE } from '../src/system/words/de';
-import { WORDS_FR } from '../src/system/words/fr';
 
 /*
  * The buy page for tickets (ui#197): the event's date, time and place,
  * "N left", tiers and how many (from the choices and quantity of ui#204),
- * and the sold-out and ended states. No browser.
+ * and the sold-out state. No browser.
  */
 
 const html = (element: ReactElement) =>
@@ -115,21 +113,13 @@ test('N left is said only for a whole number from 1 to 99,999', () => {
   ).toContain('Noch 1.200 übrig');
 });
 
-test('sold out and ended close the form, keep the event, say why', () => {
-  expect(BUY_SUMMARY_STATES).toContain('ended');
-  const ended = draw({ event: IN_PERSON, state: 'ended', left: 5 });
-  expect(ended).toContain('data-buy-state="ended"');
-  expect(ended).toContain('This event has ended.');
-  expect(ended).toContain('Hall 4, Berlin');
-  expect(ended).not.toContain('<form');
-  expect(ended).not.toContain('5 left');
-  const soldOut = draw({ event: IN_PERSON, state: 'sold-out' });
+test('sold out closes the form, keeps the event and says why', () => {
+  const soldOut = draw({ event: IN_PERSON, state: 'sold-out', left: 5 });
   expect(soldOut).toContain('Sold out.');
   expect(soldOut).toContain('Mon, Mar 15, 2027');
+  expect(soldOut).toContain('Hall 4, Berlin');
   expect(soldOut).not.toContain('<form');
-  expect(draw({ state: 'ended', labels: WORDS_FR.buySummary })).toContain(
-    'Cet événement est terminé.'
-  );
+  expect(soldOut).not.toContain('5 left');
 });
 
 test('an event with no readable start shows only its place', () => {

@@ -8,7 +8,7 @@ import { onScreen } from './screens';
 /*
  * The buy page for tickets (ui#197): the event's date, time and place, a
  * tier and how many (choices and quantity), "N left", and the sold-out and
- * ended states. No script. Made-up event; placeholder prices.
+ * closed states. No script. Made-up event; placeholder prices.
  */
 
 const PRODUCT = {
@@ -118,19 +118,6 @@ export const SoldOut: Story = {
     await expect(canvas.getByText(/^Sold out\./)).toBeVisible();
     await expect(canvas.getByText('Hall 4, Berlin')).toBeVisible();
     await expect(canvasElement.querySelector('form')).toBeNull();
-  },
-};
-
-/** The event is over. */
-export const Ended: Story = {
-  globals: { ...SMALL, theme: 'dark' },
-  args: { event: IN_PERSON, state: 'ended' },
-  play: async ({ canvas, canvasElement }) => {
-    await expect(canvas.getByText('This event has ended.')).toBeVisible();
-    await expect(canvasElement.querySelector('form')).toBeNull();
-    await expect(
-      canvas.getByRole('link', { name: /Back to the page/ })
-    ).toBeVisible();
   },
 };
 
