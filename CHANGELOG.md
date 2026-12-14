@@ -8,6 +8,24 @@ change when it moves to that version.
 
 ### Added
 
+- Free products from a creator's page with plain links only (ui#192). A
+  `LeadMagnet` given a free product in `sell` draws one "Get it free" link
+  to `buyHref` (`SellButton`, `action="claim"`) and no form, so the block
+  no longer needs a script; with no product it is the email form as
+  before, and its new `sellLabels` setting holds the words about getting
+  it. `BuySummary` takes `mode: 'claim'` (type `BuyMode`): "Free", the
+  terms without refunds, no amount or tax, and Get it free. It also takes
+  `honeypot`, a hidden box only bots fill in, and `newsConsent`, an
+  unticked box for the seller's news posted as `newsConsent=yes`.
+  `OrderSummary` takes `state: 'check-email'`. New words in every page
+  language: `buySummary.free`, `claimTerms`, `claimEmailHint`, `claim`,
+  `honeypot`, `newsConsent`, `orderSummary.checkEmail`, `checkEmailHint`
+  and `props.getItFree`. An app must change: pass the free product as the
+  lead magnet's `sell` with its `buyHref`; draw that page with
+  `BuySummary` `mode: 'claim'`, drop any claim whose honeypot is filled,
+  send the link by email, then show `OrderSummary` `state: 'check-email'`;
+  read `newsConsent=yes` only as the fan's yes to the creator's news.
+
 - A course card's outline and free lesson (ui#201). `outline`, from the
   app, lists the course's first five modules with their lessons under
   "What's inside", then "And {n} more"; `previewHref` links to a lesson

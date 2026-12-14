@@ -1113,6 +1113,7 @@ export {
   type BuyPolicyLink,
   type BuySummaryLabels,
   type BuySummaryState,
+  type BuyMode,
   type BuyTax,
   type OrderDelivery,
   type OrderFile,

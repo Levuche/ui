@@ -925,7 +925,12 @@ test('files group by version, the newest first', () => {
   expect(downloadsLeftCount(0)).toBe(0);
   for (const bad of [-1, 1.5, '3', NaN, null, undefined])
     expect(downloadsLeftCount(bad)).toBeUndefined();
-  expect(ORDER_SUMMARY_STATES).toEqual(['confirming', 'paid', 'refunded']);
+  expect(ORDER_SUMMARY_STATES).toEqual([
+    'confirming',
+    'paid',
+    'refunded',
+    'check-email',
+  ]);
 });
 
 test('the order page gives each file as a form, and every link, key and message, with no script', () => {
