@@ -37,6 +37,8 @@ export const WORDS_EN = {
     soldOut: 'Sold out',
     unavailable: 'Not on sale right now',
     notTakingOrders: 'Not taking orders right now',
+    fromMinimum: 'From {minimum}',
+    orMore: '{suggested} or more',
   },
   packCheckout: {
     sent: 'Thank you! Your payment went through.',
