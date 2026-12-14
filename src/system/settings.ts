@@ -2882,7 +2882,7 @@ export const SELL_SETTINGS = [
   },
   {
     name: 'sellLabels',
-    label: 'Words when it can’t be bought',
+    label: 'Words about buying',
     type: 'words',
     from: 'SELL_LABELS',
   },

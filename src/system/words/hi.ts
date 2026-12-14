@@ -30,6 +30,8 @@ export const WORDS_HI: PageWords = {
     soldOut: 'बिक गया',
     unavailable: 'अभी बिक्री पर नहीं',
     notTakingOrders: 'अभी ऑर्डर नहीं ले रहे',
+    fromMinimum: '{minimum} से शुरू',
+    orMore: '{suggested} या अधिक',
   },
   packCheckout: {
     sent: 'धन्यवाद! आपका भुगतान हो गया।',

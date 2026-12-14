@@ -3,8 +3,13 @@ import { expect, test } from '@playwright/test';
 import { createElement, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import {
+  buyPath,
   BuyLink,
   BuySummary,
+  FeaturedPack,
+  PackGrid,
+  PackRow,
+  payWhatYouWantPrice,
   CREATOR_SELLS,
   OrderSummary,
   ORDER_SUMMARY_STATES,
@@ -26,7 +31,9 @@ import {
   sellKind,
   type SellState,
 } from '../src';
-import { BLOCKS } from '../src/system/registry';
+import { BLOCKS, type BlockInfo } from '../src/system/registry';
+
+const ALL: readonly BlockInfo[] = BLOCKS;
 import type { SettingField } from '../src/system/settings';
 
 /*
@@ -178,6 +185,153 @@ test('a buy link goes only to a path on this site', () => {
   ]) {
     expect(sameSitePath(href), String(href)).toBeUndefined();
   }
+});
+
+test('a buy page is one per section, or one per product in a grid', () => {
+  expect(buyPath('b1')).toBe('/buy/b1');
+  expect(buyPath('b1', 'kit_2')).toBe('/buy/b1/kit_2');
+  for (const [section, product] of [
+    ['', undefined],
+    ['b 1', undefined],
+    ['b1', ''],
+    ['b1', '../order'],
+    ['b1', 'a/b'],
+    ['b1', 'x'.repeat(65)],
+  ] as const) {
+    expect(buyPath(section, product), `${section} ${product}`).toBeUndefined();
+  }
+  const grid = ALL.find((block) => block.id === 'pack-grid');
+  expect(grid?.buyPages).toBe('each');
+  // Every section that sells from a list says so, so the app gives each
+  // product its own buy page; every other one has a single page.
+  for (const block of ALL) {
+    const listSells = block.settings.some(
+      (field) =>
+        field.type === 'list' &&
+        'fields' in field &&
+        (field.fields ?? []).some(
+          (inner: SettingField) => inner.type === 'product'
+        )
+    );
+    expect(Boolean(block.buyPages), block.id).toBe(listSells);
+  }
+});
+
+test('the checkout form is for the app’s own pages, never a creator’s', () => {
+  const checkout = ALL.find((block) => block.id === 'pack-checkout');
+  expect(checkout?.appPagesOnly).toMatch(/buy page/);
+  for (const block of ALL.filter((b) => b.appPagesOnly)) {
+    expect(block.id).toBe('pack-checkout');
+  }
+});
+
+test('the product sections’ words never name the selling service', () => {
+  for (const id of ['featured-pack', 'pack-row', 'pack-grid']) {
+    const block = ALL.find((b) => b.id === id);
+    expect(block, id).toBeTruthy();
+    expect(JSON.stringify(block?.settings), id).not.toMatch(/buildbase/i);
+  }
+});
+
+test('a pay what you want price reads "or more" or "From"', () => {
+  expect(payWhatYouWantPrice({ suggested: '$12', minimum: '$5' })).toBe(
+    '$12 or more'
+  );
+  expect(payWhatYouWantPrice({ minimum: '₹499' })).toBe('From ₹499');
+  expect(payWhatYouWantPrice({ minimum: ' ', suggested: '' })).toBeUndefined();
+  expect(payWhatYouWantPrice({})).toBeUndefined();
+  // The page's own words, in its language.
+  expect(
+    payWhatYouWantPrice(
+      { minimum: '5 €' },
+      { fromMinimum: 'Ab {minimum}', orMore: '{suggested} oder mehr' }
+    )
+  ).toBe('Ab 5 €');
+});
+
+test('product sections sell with links: no form, no submit, no sell data', () => {
+  const states: SellState[] = [
+    'idle',
+    'sold_out',
+    'unavailable',
+    'not_taking_orders',
+  ];
+  for (const state of states) {
+    const pages = [
+      html(
+        createElement(FeaturedPack, {
+          title: 'Reel pack',
+          price: '$12',
+          sell: ITEM,
+          sellState: state,
+          buyHref: '/buy/b1',
+        })
+      ),
+      html(
+        createElement(PackRow, {
+          title: 'Starter kit',
+          price: '$7',
+          sell: ITEM,
+          sellState: state,
+          buyHref: '/buy/b2',
+        })
+      ),
+      html(
+        createElement(PackGrid, {
+          packs: [
+            {
+              title: 'Starter kit',
+              price: '$7',
+              sell: ITEM,
+              sellState: state,
+              buyHref: '/buy/b3/kit',
+            },
+          ],
+        })
+      ),
+    ];
+    for (const page of pages) {
+      expect(page, state).not.toContain('<form');
+      expect(page, state).not.toContain('type="submit"');
+      expect(page, state).not.toContain('data-sell=');
+      expect(page, state).not.toContain('<button');
+    }
+  }
+});
+
+test('each product in a grid links to its own buy page, or says why not', () => {
+  const page = html(
+    createElement(PackGrid, {
+      buttonLabel: 'Buy',
+      packs: [
+        { title: 'Kit', price: '$7', sell: ITEM, buyHref: '/buy/b3/kit' },
+        {
+          title: 'Playbook',
+          price: '$5',
+          sell: { ...ITEM, itemId: 'play' },
+          buyHref: '/buy/b3/play',
+        },
+        {
+          title: 'Presets',
+          price: '$9',
+          sell: { ...ITEM, itemId: 'pre' },
+          sellState: 'sold_out',
+          buyHref: '/buy/b3/pre',
+        },
+        {
+          title: 'Guide',
+          price: '$3',
+          sell: { ...ITEM, itemId: 'gui' },
+          sellState: 'unavailable',
+          buyHref: '/buy/b3/gui',
+        },
+      ],
+    })
+  );
+  const hrefs = [...page.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]);
+  expect(hrefs).toEqual(['/buy/b3/kit', '/buy/b3/play']);
+  expect(page).toContain('Sold out');
+  expect(page).toContain('Not on sale right now');
 });
 
 test('the buy link is a plain link, never a button', () => {
