@@ -6,6 +6,7 @@ import {
   APP_DATA,
   BLOCKS,
   BLOCK_COMPONENT,
+  PRODUCT_APP_DATA,
   SAMPLE_NOW,
   appProps,
   leastProps,
@@ -203,6 +204,10 @@ for (const block of BLOCKS) {
       ...[full, least, usual].flatMap((base) =>
         STATES.map((state) => ({ ...base, ...state }))
       ),
+      // A shipped product, with what the app gives it (ui#205).
+      ...((block.appOnly as readonly string[]).includes('priceFrom')
+        ? [{ ...full, ...PRODUCT_APP_DATA }]
+        : []),
     ];
     for (const other of fields) {
       const without = { ...full };
@@ -234,6 +239,15 @@ for (const block of BLOCKS) {
           sellState: 'sold_out',
         })),
       });
+      if (((other.appOnly ?? []) as readonly string[]).includes('priceFrom')) {
+        contexts.push({
+          ...full,
+          [other.name]: (items as Props[]).map((item) => ({
+            ...item,
+            ...PRODUCT_APP_DATA,
+          })),
+        });
+      }
       // Each item a link to a sheet or pop-up, for a block-wide `opens`.
       contexts.push({
         ...full,

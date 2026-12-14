@@ -6,6 +6,38 @@ change when it moves to that version.
 
 ## Unreleased
 
+### Added
+
+- A pick-one list and a quantity box on the buy page (ui#204, ui#206,
+  ui#197). `BuySummary` takes `choices` (a `label` and up to 12
+  `options`, each a `value`, `name`, and optional `price`, `detail` and
+  `soldOut`, with one `selected`) drawn as radio buttons posted as
+  `variant`, and `quantity` (`min`, `max` up to 999, `value`) drawn as a
+  number box posted as `quantity`, with "Up to {max}" under it. Both come
+  first in the form, before name and email; `invalid.variant` and
+  `invalid.quantity` say what to fix. A sold-out option can't be picked
+  and says so. `cleanBuyChoices` and `cleanBuyQuantity` drop what the
+  page can't draw, and the pieces (`BuyChoicesField`, `BuyQuantityField`,
+  `BuyRadioGroup`) are exported for the order and booking pages to reuse.
+  Words in all six page languages under `buyOptions`. An app must change: pass `choices` and
+  `quantity` when a product has tiers or a stock count, and read and
+  check `variant` and `quantity` on the posted `/buy` form; the page
+  decides nothing about price or stock.
+- A shipped product's pictures, options, stock and shipping (ui#205).
+  `FeaturedPack` takes `images` (up to 6, with alt words), shown as a row
+  of pictures that swipes and snaps with no script, and `PackGrid` shows
+  each product's first. Both take `options` (up to 3 ways it comes, each
+  a name and its values, shown as text), `stockLeft` with `lowStockAt`
+  ("Only {n} left" at or under it), `shippingLine` (the app's words) and
+  `priceFrom` ("From {price}"; `Price` gained `from` for it). All are
+  app-owned (`PRODUCT_FACTS_APP_ONLY`), with words in six languages under
+  `productFacts` (`productLabels`). `ItemSell` gains `optionValues`: up
+  to 3 keys and values, each matching `OPTION_VALUE`, kept by
+  `cleanSellRef` only when all of it is valid. A product without them
+  draws exactly as before. An app must change: pass the new fields from
+  the product, and map `optionValues` to its variant and check them again
+  on the buy page.
+
 ### Fixed
 
 - A video background stops while the visitor's tab is hidden and plays on
@@ -45,21 +77,6 @@ each change asks of an app.
 
 ### Added
 
-- A pick-one list and a quantity box on the buy page (ui#204, ui#206,
-  ui#197). `BuySummary` takes `choices` (a `label` and up to 12
-  `options`, each a `value`, `name`, and optional `price`, `detail` and
-  `soldOut`, with one `selected`) drawn as radio buttons posted as
-  `variant`, and `quantity` (`min`, `max` up to 999, `value`) drawn as a
-  number box posted as `quantity`, with "Up to {max}" under it. Both come
-  first in the form, before name and email; `invalid.variant` and
-  `invalid.quantity` say what to fix. A sold-out option can't be picked
-  and says so. `cleanBuyChoices` and `cleanBuyQuantity` drop what the
-  page can't draw, and the pieces (`BuyChoicesField`, `BuyQuantityField`,
-  `BuyRadioGroup`) are exported for the order and booking pages to reuse. Words in all six page
-  languages under `buyOptions`. An app must change: pass `choices` and
-  `quantity` when a product has tiers or a stock count, and read and
-  check `variant` and `quantity` on the posted `/buy` form; the page
-  decides nothing about price or stock.
 - Free products from a creator's page with plain links only (ui#192). A
   `LeadMagnet` given a free product in `sell` draws one "Get it free" link
   to `buyHref` (`SellButton`, `action="claim"`) and no form, so the block
