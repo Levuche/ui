@@ -142,7 +142,7 @@ export function CourseCard({
         }}
       />
       {modules.length > 0 ? (
-        <div data-part="outline" className="flex flex-col gap-1.5 text-sm">
+        <div data-course-outline="" className="flex flex-col gap-1.5 text-sm">
           <p
             id={insideId}
             data-part="label"
@@ -188,6 +188,7 @@ export function CourseCard({
           newTab={newTab}
           nofollow={nofollow}
           action="preview_course"
+          data-part="link"
           {...editable('previewHref', 'link')}
           className="text-site-link min-h-control inline-flex items-center gap-1.5 self-start text-sm font-semibold underline-offset-4 hover:underline"
         >

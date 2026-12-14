@@ -82,7 +82,7 @@ test('the outline lists the first modules, then how many more', () => {
 test('no outline, no list and no label', () => {
   for (const outline of [undefined, [], [{ title: ' ' }]]) {
     const html = card({ outline });
-    expect(html).not.toContain('data-part="outline"');
+    expect(html).not.toContain('data-course-outline');
     expect(html).not.toContain('What’s inside');
   }
 });
