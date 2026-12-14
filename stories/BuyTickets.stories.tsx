@@ -121,6 +121,17 @@ export const SoldOut: Story = {
   },
 };
 
+/** The event is over: its date and place stay, and nothing can be bought. */
+export const Ended: Story = {
+  globals: SMALL,
+  args: { event: IN_PERSON, state: 'ended' },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByText('This has already happened.')).toBeVisible();
+    await expect(canvas.getByText('Hall 4, Berlin')).toBeVisible();
+    await expect(canvasElement.querySelector('form')).toBeNull();
+  },
+};
+
 /** Long names on a phone wrap without scrolling sideways. */
 export const OnAPhone: Story = {
   globals: SMALL,

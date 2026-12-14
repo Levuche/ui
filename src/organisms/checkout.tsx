@@ -794,7 +794,7 @@ export function BuySummary({
    * `quantity` too.
    */
   booking?: BuyBooking;
-  /** The locale to write the time in; the page's language when left out. */
+  /** The locale to write dates, times and numbers in; the page’s language when left out. */
   locale?: string;
   state?: BuySummaryState;
   /** Where the form posts, a path on this site such as "/buy/b1". */

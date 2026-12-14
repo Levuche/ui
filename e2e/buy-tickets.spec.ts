@@ -14,7 +14,7 @@ import { WORDS_DE } from '../src/system/words/de';
 /*
  * The buy page for tickets (ui#197): the event's date, time and place,
  * "N left", tiers and how many (from the choices and quantity of ui#204),
- * and the sold-out state. No browser.
+ * and the sold-out and ended states. No browser.
  */
 
 const html = (element: ReactElement) =>
@@ -120,6 +120,15 @@ test('sold out closes the form, keeps the event and says why', () => {
   expect(soldOut).toContain('Hall 4, Berlin');
   expect(soldOut).not.toContain('<form');
   expect(soldOut).not.toContain('5 left');
+});
+
+test('an event that has ended keeps its date and place and takes no order', () => {
+  const ended = draw({ event: IN_PERSON, state: 'ended', left: 5 });
+  expect(ended).toContain('This has already happened.');
+  expect(ended).toContain('Mon, Mar 15, 2027');
+  expect(ended).toContain('Hall 4, Berlin');
+  expect(ended).not.toContain('<form');
+  expect(ended).not.toContain('5 left');
 });
 
 test('an event with no readable start shows only its place', () => {
