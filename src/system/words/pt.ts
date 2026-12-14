@@ -30,6 +30,8 @@ export const WORDS_PT: PageWords = {
     soldOut: 'Esgotado',
     unavailable: 'Fora de venda no momento',
     notTakingOrders: 'Não está aceitando pedidos no momento',
+    fromMinimum: 'A partir de {minimum}',
+    orMore: '{suggested} ou mais',
   },
   packCheckout: {
     sent: 'Obrigado! Seu pagamento foi concluído.',
