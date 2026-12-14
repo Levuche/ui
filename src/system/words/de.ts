@@ -308,6 +308,19 @@ export const WORDS_DE: PageWords = {
     sent: 'Danke!',
     error: 'Das Trinkgeld hat nicht geklappt. Bitte versuch es noch einmal.',
   },
+  serviceCard: {
+    request: 'Anfragen',
+    whatYouGet: 'Das bekommst du',
+    from: 'Ab {price}',
+    deliveredDay: 'Lieferung innerhalb von 1 Tag',
+    deliveredDays: 'Lieferung innerhalb von {n} Tagen',
+    onlyLeft: 'Nur noch {n} Plätze frei',
+  },
+  serviceClosed: {
+    soldOut: 'Gerade keine Plätze frei',
+    unavailable: 'Gerade nicht verfügbar',
+    notTakingOrders: 'Nimmt gerade keine Anfragen an',
+  },
   policy: {
     updated: 'Zuletzt aktualisiert am {date}',
     back: 'Zurück zu {name}',

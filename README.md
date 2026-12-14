@@ -1374,6 +1374,14 @@ page says what it sells: no `data-sell`, no item ids.
   the buyer's options puts them in `sell.optionValues` (up to 3 keys and
   values, each 1 to 16 letters, digits, `-` or `_`, `OPTION_VALUE`);
   `cleanSellRef` keeps them whole or drops them.
+- A service (ui#203): `ServiceCard` (`service-card`, Offers) sells a
+  call, a review or a custom piece. The creator types the title, detail,
+  picture, "What you get" (`includes`, up to 6) and the button words
+  ("Request"); the app gives the price, `tiers` (up to 3, each a `name` and
+  `price`, "From {price}" when they differ), `deliveryDays` ("Delivered
+  within {n} days"), `slotsLeft` with `lowSlotsAt` ("Only {n} left") and
+  `deposit` (its own words). Its closed states say "No spots left right
+  now" and "Not taking requests right now" (`SERVICE_SELL_LABELS`).
 
 The buyer's pages, on the creator's own address in the creator's theme,
 are drawn by the app with two organisms. Neither runs a script or writes
@@ -2218,7 +2226,7 @@ Left empty, a title draws exactly as typed.
 | Profile     | `CreatorHeader`, `SocialIcons`, `SocialCard`, `SaveContact`, `LocalTime`                                                                                                                                                                                                                                                                       |
 | Links       | `ActionCard`, `LinkList`, `FeaturedLink`, `LockedLink`, `LinkCard`, `LogoTile`, `LinkChip`, `AppBadges`                                                                                                                                                                                                                                        |
 | Selling     | `FeaturedPack`, `PackRow`, `PackGrid`, `BuyButton`, `PackCheckout`, `CourseCard`, `PricingTable`, `CreditPack`, `SlotPicker`, `TopPicks`, `BuySummary`, `BuyTimes`, `OrderSummary`, `CourseOutline`, `LessonPage`, `AccessRequest`, `BuyerAccount`, `SubscriptionManage`, `MembersArea`                                                        |
-| Offers      | `BookingCard`, `BookingEmbed`, `MembershipCard`, `LeadMagnet`, `TipJar`, `DiscountCode`, `Countdown`, `EventCard`, `Collection`                                                                                                                                                                                                                |
+| Offers      | `BookingCard`, `BookingEmbed`, `ServiceCard`, `MembershipCard`, `LeadMagnet`, `TipJar`, `DiscountCode`, `Countdown`, `EventCard`, `Collection`                                                                                                                                                                                                 |
 | Trust       | `Testimonials`, `FaqList`, `LogoStrip`, `MediaKit`, `StatsRow`, `Timeline`, `GoalTracker`, `ProgressList`                                                                                                                                                                                                                                      |
 | Text        | `SectionHeading`, `TextBlock`, `QuoteBlock`, `Spacer`, `RichText`                                                                                                                                                                                                                                                                              |
 | Media       | `YouTubeVideo`, `ReelGrid`, `ImageGrid`, `SiteImage`, `ImageCarousel`, `TileGallery`, `VideoTile`, `BeforeAfter`, `SpotifyEmbed`, `SoundCloudEmbed`, `AppleMusicEmbed`, `DeezerEmbed`, `TikTokVideo`, `InstagramPost`, `LinkEmbed`, `AudioPlayer`, `PodcastEpisodes`                                                                           |

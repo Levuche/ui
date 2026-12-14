@@ -62,6 +62,19 @@ change when it moves to that version.
   app passes these when it sells services or goods; orders it already
   shows draw as before.
 
+- `ServiceCard` (`service-card`, Offers, core pack) for selling a service
+  through BuildBase (ui#203): a call, a review, a custom piece. The
+  creator types the title, detail, picture, "What you get" (up to 6
+  lines) and the button words (default "Request"); the app gives the
+  price, up to 3 `tiers` ("From {price}" when their prices differ),
+  `deliveryDays`, `slotsLeft` with `lowSlotsAt` ("Only {n} left") and
+  `deposit`. The press is a link to `buyHref` only, and the closed states
+  use service words ("Not taking requests right now",
+  `SERVICE_SELL_LABELS`). Words in six languages under `serviceCard` and
+  `serviceClosed`. An app must change: add the block to its section
+  picker for pages that sell and pass the app-owned fields from the
+  product.
+
 ### Fixed
 
 - A video background stops while the visitor's tab is hidden and plays on

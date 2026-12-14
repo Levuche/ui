@@ -304,6 +304,19 @@ export const WORDS_ES: PageWords = {
     sent: '¡Gracias!',
     error: 'La propina no se completó. Inténtalo de nuevo.',
   },
+  serviceCard: {
+    request: 'Solicitar',
+    whatYouGet: 'Lo que recibes',
+    from: 'Desde {price}',
+    deliveredDay: 'Entrega en 1 día',
+    deliveredDays: 'Entrega en {n} días',
+    onlyLeft: 'Solo quedan {n} plazas',
+  },
+  serviceClosed: {
+    soldOut: 'No quedan plazas por ahora',
+    unavailable: 'No disponible por ahora',
+    notTakingOrders: 'No acepta solicitudes por ahora',
+  },
   policy: {
     updated: 'Última actualización: {date}',
     back: 'Volver a {name}',

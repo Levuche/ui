@@ -1229,6 +1229,11 @@ controls playsInline preload="metadata">` (not `VideoFrame`, which is a
   ui#204, ui#206). It also flags any element with `rounded-site-button`
   that isn't a link, so a pick-one option drawn as a `<label>` takes
   `rounded-block-inner` (`molecules/buy-choices.tsx`).
+- A selling block with its own closed-state words (ui#203, `ServiceCard`):
+  keep them out of the block's `labels` group and pass them only through
+  `sellLabels` (`serviceClosed`, `SERVICE_SELL_LABELS`). Two settings that
+  write the same words make every-setting call one of them a setting that
+  changes nothing.
 - A block's `summary` says what a visitor gets on a live page, which runs
   no script (website#434): another site's player is its cover, and tapping
   it opens the service in a new tab; a booking page, tickets and a calendar

@@ -27,10 +27,11 @@ import {
   SellField,
   type SellProps,
 } from '../molecules/sell-button';
-import { cleanItemSell, sellJson } from '../system/sell';
+import { cleanItemSell, sellJson, type SellLabels } from '../system/sell';
+import { fewLeft } from '../molecules/product-facts';
 import type { ImageSrc } from '../system/image';
-import { usePageWords } from '../system/page-words';
-import { WORDS_EN } from '../system/words/en';
+import { usePageLocale, usePageWords } from '../system/page-words';
+import { WORDS_EN, type PageWords } from '../system/words/en';
 import { filled } from '../system/filled';
 
 /**
@@ -571,6 +572,244 @@ export function LeadMagnet({
           <SellField sell={sell} />
         </EmailForm>
       )}
+    </Block>
+  );
+}
+
+/** One package of a service, from the app, as "Basic" at "$40". */
+export type ServiceTier = { name: string; price: string };
+
+export const MOST_SERVICE_TIERS = 3;
+export const MOST_SERVICE_INCLUDES = 6;
+
+/** The words a service card writes itself, in the page's language. */
+export type ServiceCardLabels = PageWords['serviceCard'];
+
+export const SERVICE_CARD_LABELS: ServiceCardLabels = WORDS_EN.serviceCard;
+
+/**
+ * The words for when a service can't be requested, in place of a shop's:
+ * "Not taking requests right now" rather than "orders".
+ */
+export const SERVICE_SELL_LABELS: SellLabels = {
+  ...WORDS_EN.sell,
+  ...WORDS_EN.serviceClosed,
+};
+
+/** The packages that can be shown: a name and a price each, up to 3. */
+export function cleanServiceTiers(
+  tiers: readonly ServiceTier[] | undefined
+): ServiceTier[] {
+  if (!Array.isArray(tiers)) return [];
+  return tiers
+    .filter(
+      (tier) =>
+        tier &&
+        typeof tier.name === 'string' &&
+        tier.name.trim() &&
+        typeof tier.price === 'string' &&
+        tier.price.trim()
+    )
+    .slice(0, MOST_SERVICE_TIERS)
+    .map((tier) => ({ name: tier.name.trim(), price: tier.price.trim() }));
+}
+
+/**
+ * Work done for one buyer, such as a review, a portrait or a personal
+ * video (ui#203): what they get, how long it takes, how many spots are
+ * open, what it costs, and one button to the app's buy page. The price,
+ * packages, delivery time, spots and deposit line come from the app; the
+ * press is a plain link, so it works on a live page with no script.
+ */
+export function ServiceCard({
+  title,
+  highlight,
+  detail,
+  image,
+  imageAlt = '',
+  includes = [],
+  price,
+  was,
+  saveLabel,
+  tiers,
+  deliveryDays,
+  slotsLeft,
+  lowSlotsAt,
+  deposit,
+  sell,
+  sellState,
+  sellLabels,
+  buyHref,
+  renderBuy,
+  buttonLabel: buttonLabelProp,
+  buttonVariant = 'solid',
+  buttonArrow = false,
+  labels,
+  headingAs = 'h3',
+  ...root
+}: BlockRootProps &
+  SellProps & {
+    title: string;
+    /** Words of the title to set apart (see HIGHLIGHT_SETTING). */
+    highlight?: string;
+    detail?: ReactNode;
+    image?: ImageSrc | null;
+    imageAlt?: string;
+    /** "What you get", one line each, up to 6. */
+    includes?: ReactNode[];
+    /** From the product; with packages that differ, the lowest. */
+    price?: string;
+    was?: string;
+    /** With `was`, what the visitor saves ("Save {amount}"); null hides it. */
+    saveLabel?: string | null;
+    /** Up to 3 packages, from the app; "From {price}" when they differ. */
+    tiers?: readonly ServiceTier[];
+    /** "Delivered within {n} days", from the app. */
+    deliveryDays?: number;
+    /** How many spots are open, from the app. */
+    slotsLeft?: number;
+    /** "Only {n} left" shows when `slotsLeft` is this many or fewer. */
+    lowSlotsAt?: number;
+    /** The app's words for the deposit, as "$20 now, the rest on delivery". */
+    deposit?: string;
+    buttonLabel?: string;
+    buttonVariant?: SiteButtonVariant;
+    /** Ends the button with an arrow (see BUTTON_ARROW_SETTING). */
+    buttonArrow?: boolean;
+    /** The card's own words: "What you get", delivery, spots, packages. */
+    labels?: Partial<ServiceCardLabels>;
+    headingAs?: HeadingTag;
+  }) {
+  const words = usePageWords('serviceCard', labels);
+  const closedWords = usePageWords('serviceClosed');
+  const sellWords = usePageWords('sell');
+  const locale = usePageLocale();
+  const count = (n: number) => {
+    try {
+      return new Intl.NumberFormat(locale).format(n);
+    } catch {
+      return String(n);
+    }
+  };
+  const buttonLabel =
+    buttonLabelProp === undefined ? words.request : buttonLabelProp;
+  const packages = cleanServiceTiers(tiers);
+  const shownPrice = filled(price) ? price : packages[0]?.price;
+  const pricesDiffer = new Set(packages.map((tier) => tier.price)).size > 1;
+  const days =
+    typeof deliveryDays === 'number' &&
+    Number.isInteger(deliveryDays) &&
+    deliveryDays > 0 &&
+    deliveryDays <= 3650
+      ? deliveryDays
+      : undefined;
+  const left = fewLeft(slotsLeft, lowSlotsAt);
+  const lines = includes
+    .filter((line) => filled(line))
+    .slice(0, MOST_SERVICE_INCLUDES);
+  const selling = Boolean(sellJson(sell));
+  return (
+    <Block as="article" name="service-card" {...root}>
+      <ItemHead
+        title={<TitleWords text={title} highlight={highlight} />}
+        detail={detail}
+        image={image}
+        imageAlt={imageAlt}
+        media="top"
+        headingAs={headingAs}
+        edit={{ title: 'title', detail: 'detail', image: 'image' }}
+      />
+      {lines.length ? (
+        <div className="flex flex-col gap-2">
+          <p
+            data-part="label"
+            className="text-site-text m-0 text-sm font-semibold"
+            {...editable('labels.whatYouGet')}
+          >
+            {words.whatYouGet}
+          </p>
+          <CheckList items={lines} path="includes" />
+        </div>
+      ) : null}
+      {packages.length > 1 ? (
+        <dl data-service-tiers="" className="m-0 flex flex-col gap-1 text-sm">
+          {packages.map((tier) => (
+            <div
+              key={tier.name}
+              className="flex items-baseline justify-between gap-3"
+            >
+              <dt className="text-site-text-2 min-w-0 break-words">
+                {tier.name}
+              </dt>
+              <dd className="text-site-text m-0 font-semibold whitespace-nowrap tabular-nums">
+                {tier.price}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+      {days || left || filled(deposit) ? (
+        <div className="flex flex-col gap-1 text-sm">
+          {days ? (
+            <p
+              data-part="meta"
+              data-delivery-days={days}
+              className="text-site-text-2 m-0 inline-flex items-center gap-1.5"
+            >
+              <ClockIcon size={16} className="flex-none" />
+              {(days === 1 ? words.deliveredDay : words.deliveredDays).replace(
+                '{n}',
+                count(days)
+              )}
+            </p>
+          ) : null}
+          {left ? (
+            <p
+              data-few-left={left}
+              className="text-site-text m-0 font-semibold"
+            >
+              {words.onlyLeft.replace('{n}', count(left))}
+            </p>
+          ) : null}
+          {filled(deposit) ? (
+            <p data-service-deposit="" className="text-site-text-2 m-0">
+              {deposit}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
+        {filled(shownPrice) ? (
+          <Price
+            value={shownPrice}
+            was={was}
+            saveLabel={saveLabel}
+            from={pricesDiffer ? words.from : undefined}
+            size="lg"
+            locked={selling ? 'sell' : undefined}
+            edit={{ value: 'price', was: 'was', save: 'saveLabel' }}
+          />
+        ) : null}
+        <SellButton
+          edit={{ sell: 'sell' }}
+          sell={sell}
+          sellState={sellState}
+          sellLabels={{
+            ...sellWords,
+            ...closedWords,
+            ...sellLabels,
+          }}
+          buyHref={buyHref}
+          renderBuy={renderBuy}
+          variant={buttonVariant}
+          arrow={buttonArrow}
+          size="sm"
+          fullWidth={false}
+          action="request"
+        >
+          <span {...editable('buttonLabel')}>{buttonLabel}</span>
+        </SellButton>
+      </div>
     </Block>
   );
 }
