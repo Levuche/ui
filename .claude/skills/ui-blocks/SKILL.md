@@ -149,7 +149,10 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
     registry (each product's own `/buy/<section>/<product>`, `buyPath`);
     `e2e/sell.spec.ts` fails when it's missing. A section that posts a
     sale itself never goes on a creator's page: flag it `appPagesOnly`
-    with the reason. Price
+    with the reason. The order page shows only what the app writes: a
+    state, answers, a note, the rest to pay (a POST form to a same-site
+    path, never a payment link) and parcels; no status, amount or place
+    is worked out in ui (`src/molecules/order-details.tsx`). Price
     settings beside a product get `fromProduct: '<product field>'` and the
     block passes `locked` to `Price`, so edit mode marks them as the
     product (`setting`), not text. No fee or price is worked out in ui:

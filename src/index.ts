@@ -1122,6 +1122,27 @@ export {
   type OrderSummaryLabels,
   type OrderSummaryState,
 } from './organisms/checkout';
+export {
+  MOST_ORDER_ANSWERS,
+  MOST_ORDER_ITEMS,
+  MOST_SHIPMENTS,
+  ORDER_DETAILS_LABELS,
+  OrderAnswers,
+  OrderBalanceForm,
+  OrderNote,
+  OrderShipping,
+  SHIPMENT_STATUSES,
+  cleanOrderAnswers,
+  cleanOrderItems,
+  cleanShipments,
+  type OrderAnswer,
+  type OrderBalance,
+  type OrderDetailsLabels,
+  type OrderItem,
+  type OrderShipment,
+  type OrderShipsTo,
+  type ShipmentStatus,
+} from './molecules/order-details';
 export { ChoiceChips, type ChipOption } from './molecules/choice-chips';
 export {
   BookingCard,
