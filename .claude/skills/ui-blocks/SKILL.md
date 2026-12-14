@@ -528,7 +528,11 @@ server's HTML carries `muted`, its `<source>` only for
 `prefers-reduced-motion: no-preference`. Anything that moves only moves
 beside a direct-child `[data-background-pause]` (`BackgroundPause`, in the
 system layer with its own icons; a tick box before hydration), which Block
-and CreatorTheme add from `backgroundMotion`. Keep lines, rings and stars out
+and CreatorTheme add from `backgroundMotion`. Its script also stops the
+clips in its scope on `visibilitychange` to hidden, marking those it stopped
+(`data-hidden-pause`) so only they play again when the tab is back; with a
+page and a section button both over one clip, the first handler marks it and
+the second sees it paused. Keep lines, rings and stars out
 of `DRIFT_PATTERNS`. Story `System/Moving backgrounds`, tests
 e2e/background-motion.spec.ts.
 

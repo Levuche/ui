@@ -127,6 +127,12 @@ change when it moves to that version.
 
 ### Fixed
 
+- A video background stops while the visitor's tab is hidden and plays on
+  when they come back (app#3). `BackgroundPause` stops only the clips that
+  were playing, so one paused with its button stays paused. A drift needs
+  nothing, as browsers don't run CSS animations in a hidden tab. Nothing
+  for an app to change.
+
 - The back links on the course and buyer pages keep a space between the
   arrow and their words, and an open lesson's ring in `CourseOutline` shows
   on a dark scheme and on the lesson the buyer is on (ui#200, ui#202).
