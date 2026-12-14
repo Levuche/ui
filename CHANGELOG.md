@@ -26,6 +26,25 @@ change when it moves to that version.
   refuse them there; write pay what you want prices with
   `payWhatYouWantPrice`.
 
+- A tip jar that works on a creator's page, with no script and no form
+  (ui#191). `TipJar` is now a Server Component: each amount is a plain
+  link to the item's buy page (`buyHref?amount=<minor units>`), "Other
+  amount" links to `otherHref` or the buy page, and a sold-out or closed
+  item shows one label in BuyLink's words. Its `amounts` are in the
+  product's minor units, written in the product's currency
+  (`currencyCode`) and the visitor's `locale`; the "Currency sign" and
+  "Picked at first" settings are gone, and a new tip jar starts at 300,
+  500 and 1000. New helpers: `tipAmounts`, `minorAmount`, `minorDigits`
+  (ISO 4217 minor digits; `SaleSplit` now reads amounts with it too, so
+  an IDR split is no longer off by 100). An app must change: pass
+  `buyHref`, `currencyCode` and `sellState` to the tip jar on a creator's
+  page, and have the buy page read `?amount=`; multiply the amounts of a
+  tip jar saved before by the currency's minor unit (100 for USD, 1 for
+  JPY) when its product is set; use `TipJarForm` (the old form, with
+  `onSubmit`, `action` and `status`) on its own pages that run a script.
+  With no buy page, as in the editor's preview, `TipJar` still draws the
+  old form, and a typed `currency` gives way to the product's.
+
 - Grain, a slow drift and a looping video for any section's background
   and the page's (ui#368, ui#321, ui#367). `pattern: 'grain'` draws fine
   dark and light specks from numbers alone, with `grainSize` (40 to 240
