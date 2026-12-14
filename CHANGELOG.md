@@ -18,19 +18,23 @@ own buy page, the buy and order pages say more, sections, card styles and
 badges take their own dark colours, link rows and card buttons take icons
 from a set, a picture keeps a focal point, sheets can slide away, the link
 list and tech stack take the shared list layouts, a tip jar works with no
-script, and a course card shows its outline and a free lesson. Pages saved
-before draw exactly as they did, apart from fixes listed below and a tip
-jar's amounts, which are now in the currency's minor units. `SocialCard`
-no longer takes `headingAs`, and the tip jar's "Currency sign" and "Picked
-at first" settings are gone. An app must change: build every `buyHref`
-with `buyPath` and keep `appPagesOnly` sections off a creator's page; pass
-`buyHref`, `currencyCode` and `sellState` to the tip jar, read `?amount=`
-on the buy page and convert saved tip jar amounts; pass a selling course
-card its `outline`, lessons and length; let the in-page player origins
-load in its live page's `object-src` and `frame-src`, and video in
-`media-src`; to offer the new settings, show them in the editor and design
-panel and pass `behind` to the row and button contrast checks. The entries
-below say what each change asks of an app.
+script, a course card shows its outline and a free lesson, an event card
+sells tickets from its product, and a pricing table's monthly and yearly
+switch works with no script. Pages saved before draw exactly as they did,
+apart from fixes listed below and a tip jar's amounts, which are now in
+the currency's minor units. `SocialCard` no longer takes `headingAs`, and
+the tip jar's "Currency sign" and "Picked at first" settings are gone. An
+app must change: build every `buyHref` with `buyPath` and keep
+`appPagesOnly` sections off a creator's page; pass `buyHref`,
+`currencyCode` and `sellState` to the tip jar, read `?amount=` on the buy
+page and convert saved tip jar amounts; pass a selling course card its
+`outline`, lessons and length; fill an event card from its event product
+and honour `when.blank`; let the pricing table on live pages with both
+periods' prices; let the in-page player origins load in its live page's
+`object-src` and `frame-src`, and video in `media-src`; to offer the new
+settings, show them in the editor and design panel and pass `behind` to
+the row and button contrast checks. The entries below say what each change
+asks of an app.
 
 ### Added
 
@@ -44,6 +48,7 @@ below say what each change asks of an app.
   course card that sells (Levuche/app#347), offer `previewHref` in its
   editor, and treat `lessons` and `duration` as locked with a product
   (`NumberSetting` now takes `fromProduct`).
+
 - An event card that sells tickets from its product (ui#196, app#345).
   With `sell`, the title, start, end, time zone, venue, city and the new
   `online` setting are the product's event (`fromProduct: 'sell'`, which a
