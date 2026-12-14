@@ -91,6 +91,14 @@ export const WORDS_HI: PageWords = {
     key: 'आपकी कुंजी',
     invoice: 'इनवॉइस डाउनलोड करें',
   },
+  buyOptions: {
+    choose: 'एक चुनें',
+    chooseError: 'आगे बढ़ने के लिए एक चुनें।',
+    soldOut: 'बिक गया',
+    quantity: 'कितने',
+    quantityUpTo: '{max} तक',
+    quantityError: '{min} से {max} तक कोई संख्या चुनें।',
+  },
   creditPack: {
     credits: '{n} क्रेडिट',
     bonus: '+{n} बोनस',

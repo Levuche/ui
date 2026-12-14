@@ -94,6 +94,14 @@ export const WORDS_FR: PageWords = {
     key: 'Votre clé',
     invoice: 'Télécharger la facture',
   },
+  buyOptions: {
+    choose: 'Choisissez une option',
+    chooseError: 'Choisissez une option pour continuer.',
+    soldOut: 'Épuisé',
+    quantity: 'Quantité',
+    quantityUpTo: 'Jusqu’à {max}',
+    quantityError: 'Choisissez un nombre entre {min} et {max}.',
+  },
   creditPack: {
     credits: '{n} crédits',
     bonus: '+{n} en bonus',

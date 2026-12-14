@@ -91,6 +91,14 @@ export const WORDS_PT: PageWords = {
     key: 'Sua chave',
     invoice: 'Baixar a fatura',
   },
+  buyOptions: {
+    choose: 'Escolha uma opção',
+    chooseError: 'Escolha uma opção para continuar.',
+    soldOut: 'Esgotado',
+    quantity: 'Quantidade',
+    quantityUpTo: 'Até {max}',
+    quantityError: 'Escolha um número de {min} a {max}.',
+  },
   creditPack: {
     credits: '{n} créditos',
     bonus: '+{n} de bônus',

@@ -8,6 +8,23 @@ change when it moves to that version.
 
 ### Added
 
+- A pick-one list and a quantity box on the buy page (ui#204, ui#206,
+  ui#197). `BuySummary` takes `choices` (a `label` and up to 12
+  `options`, each a `value`, `name`, and optional `price`, `detail` and
+  `soldOut`, with one `selected`) drawn as radio buttons posted as
+  `variant`, and `quantity` (`min`, `max` up to 999, `value`) drawn as a
+  number box posted as `quantity`, with "Up to {max}" under it. Both come
+  first in the form, before name and email; `invalid.variant` and
+  `invalid.quantity` say what to fix. A sold-out option can't be picked
+  and says so. `cleanBuyChoices` and `cleanBuyQuantity` drop what the
+  page can't draw, and the pieces
+  (`BuyChoicesField`, `BuyQuantityField`, `BuyRadioGroup`) are exported
+  for the order and booking pages to reuse. Words in all six page
+  languages under `buyOptions`. An app must change: pass `choices` and
+  `quantity` when a product has tiers or a stock count, and read and
+  check `variant` and `quantity` on the posted `/buy` form; the page
+  decides nothing about price or stock.
+
 - Grain, a slow drift and a looping video for any section's background
   and the page's (ui#368, ui#321, ui#367). `pattern: 'grain'` draws fine
   dark and light specks from numbers alone, with `grainSize` (40 to 240

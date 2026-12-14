@@ -98,6 +98,14 @@ export const WORDS_EN = {
     key: 'Your key',
     invoice: 'Download the invoice',
   },
+  buyOptions: {
+    choose: 'Choose one',
+    chooseError: 'Pick one to continue.',
+    soldOut: 'Sold out',
+    quantity: 'How many',
+    quantityUpTo: 'Up to {max}',
+    quantityError: 'Pick a number from {min} to {max}.',
+  },
   creditPack: {
     credits: '{n} credits',
     bonus: '+{n} bonus',

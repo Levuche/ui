@@ -1333,6 +1333,13 @@ are drawn by the app with two organisms. Neither runs a script or writes
   notice. `state` (`sold-out`, `not-on-sale`, `not-taking-orders`, `busy`,
   `not-sold-here`) shows why it can't be bought, with Back to the page,
   and Try again when busy; a closed page shows no terms, refund or form.
+  For a product with tiers or a stock count, `choices` (up to 12
+  `options`, each `value`, `name`, and optional `price`, `detail`,
+  `soldOut`, with `selected`) draws a pick-one list posted as `variant`,
+  and `quantity` (`min`, `max`, `value`) a number box posted as
+  `quantity`; both come first in the form, a sold-out option can't be
+  picked, and `invalid.variant` or `invalid.quantity` says what to fix.
+  The app checks the pick, the number and the price.
 - `OrderSummary`, the body of `/order/<order>`: thanks (or "Confirming your
   payment", while the app's page refreshes itself, or "This order was
   refunded" for `state="refunded"`), the product, "Sold by", then once
