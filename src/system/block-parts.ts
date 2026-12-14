@@ -143,6 +143,7 @@ export const BLOCK_PARTS: Record<string, readonly PartName[]> = {
     'meta',
     'picture',
     'button',
+    'link',
     'price',
   ],
   'pricing-table': [
@@ -190,7 +191,7 @@ export const BLOCK_PARTS: Record<string, readonly PartName[]> = {
   'social-card': ['title', 'value', 'meta', 'picture', 'button'],
   'goal-tracker': ['title', 'detail', 'label', 'value'],
   'progress-list': ['title', 'label'],
-  'event-card': ['title', 'detail', 'meta', 'picture', 'button'],
+  'event-card': ['title', 'detail', 'meta', 'picture', 'button', 'price'],
   'local-time': ['title', 'status'],
 };
 

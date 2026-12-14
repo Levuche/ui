@@ -197,7 +197,10 @@ export const CourseAndCall: Story = {
   },
 };
 
-/** The yearly switch moves the link to the yearly item's buy page. */
+/**
+ * One membership item with a monthly and a yearly price (ui#199): the
+ * switch moves the link to the yearly price's buy page, with no script.
+ */
 export const Plans: Story = {
   globals: onScreen('desktop'),
   render: () => (
@@ -208,10 +211,25 @@ export const Plans: Story = {
           price: '₹299',
           yearlyPrice: '₹2,999',
           perks: ['Every recipe', 'Monthly live class'],
-          sell: { itemId: 'member', variantId: 'month', priceId: 'inr' },
-          yearlySell: { itemId: 'member', variantId: 'year', priceId: 'inr' },
+          sell: {
+            itemId: 'member',
+            variantId: 'member',
+            priceId: 'month',
+            recurring: true,
+          },
+          yearlySell: {
+            itemId: 'member',
+            variantId: 'member',
+            priceId: 'year',
+            recurring: true,
+          },
           buyHref: '/buy/plans?plan=0',
           yearlyBuyHref: '/buy/plans?plan=0&year=1',
+          amount: 29900,
+          yearlyAmount: 299900,
+          trialLine: 'Free for 7 days',
+          renewsLine: 'Renews every month until you cancel',
+          yearlyRenewsLine: 'Renews every year until you cancel',
         },
       ]}
     />
@@ -220,13 +238,62 @@ export const Plans: Story = {
     await expect(hrefOf(canvas.getByRole('link', { name: 'Join' }))).toBe(
       '/buy/plans?plan=0'
     );
-    // The saving comes from the prices: ₹2,999 against 12 × ₹299.
+    await expect(canvas.getByText('Free for 7 days')).toBeVisible();
+    // The saving comes from the amounts: 2,999 against 12 × 299.
     await userEvent.click(
       canvas.getByRole('radio', { name: 'Yearly Save 16%' })
     );
     await expect(hrefOf(canvas.getByRole('link', { name: 'Join' }))).toBe(
       '/buy/plans?plan=0&year=1'
     );
+    // The monthly trial goes with the monthly price.
+    await expect(canvas.queryByText('Free for 7 days')).not.toBeVisible();
+    await expect(
+      canvas.getByText('Renews every year until you cancel')
+    ).toBeVisible();
+    // Back with the keyboard: arrow keys move between the radios.
+    await userEvent.keyboard('{ArrowLeft}');
+    await expect(canvas.getByRole('radio', { name: 'Monthly' })).toBeChecked();
+    await expect(hrefOf(canvas.getByRole('link', { name: 'Join' }))).toBe(
+      '/buy/plans?plan=0'
+    );
+  },
+};
+
+/** Yearly shown first, and the yearly price sold out while monthly sells. */
+export const PlansYearlyFirstOneClosed: Story = {
+  globals: onScreen('tablet'),
+  render: () => (
+    <PricingTable
+      defaultPeriod="yearly"
+      plans={[
+        {
+          name: 'Member',
+          price: '₹299',
+          yearlyPrice: '₹2,999',
+          perks: ['Every recipe'],
+          sell: { itemId: 'member', variantId: 'member', priceId: 'month' },
+          yearlySell: {
+            itemId: 'member',
+            variantId: 'member',
+            priceId: 'year',
+          },
+          buyHref: '/buy/plans?plan=0',
+          yearlyBuyHref: '/buy/plans?plan=0&year=1',
+          yearlySellState: 'sold_out',
+        },
+      ]}
+    />
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByRole('radio', { name: /^Yearly/ })).toBeChecked();
+    await expect(canvas.queryByRole('link', { name: 'Join' })).toBeNull();
+    await expect(canvas.getByText('Sold out')).toBeVisible();
+    await userEvent.click(canvas.getByRole('radio', { name: 'Monthly' }));
+    await expect(hrefOf(canvas.getByRole('link', { name: 'Join' }))).toBe(
+      '/buy/plans?plan=0'
+    );
+    await expect(canvas.queryByText('Sold out')).not.toBeVisible();
   },
 };
 

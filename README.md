@@ -55,7 +55,7 @@ Install a released version straight from GitHub (no npm account or token
 needed):
 
 ```bash
-npm install github:Levuche/ui#v0.22.0
+npm install github:Levuche/ui#v0.23.0
 ```
 
 The package ships TypeScript source. In a Next.js app:
@@ -833,7 +833,7 @@ The React ideas it uses, and why:
 - **CSS variables, not React context**, carry the theme and the look down to
   everything inside a block. Context only works in client components; CSS
   variables work in React Server Components too, so blocks render on the
-  server in Next.js and only blocks with state (`TipJar`, `Countdown`,
+  server in Next.js and only blocks with state (`TipJarForm`, `Countdown`,
   `CopyButton`, `PlayFrame`) are `'use client'`.
 - **A primitive, `<Block>`**, is the box every block is built on. An app's own
   blocks can use it too, or wrap an existing component with the
@@ -1175,7 +1175,7 @@ the block itself needs no `data-edit-block`:
 
 ### Sending forms to BuildBase Forms
 
-`NewsletterBand`, `LeadMagnet`, `ContactForm`, `FormSection`, `PackCheckout` and `TipJar`
+`NewsletterBand`, `LeadMagnet`, `ContactForm`, `FormSection`, `PackCheckout` and `TipJarForm`
 take `onSubmit` (or `action`) and a `status`: `idle`, `sending`, `sent` or
 `error`. While sending, the button is disabled and says so; once sent, a
 thank-you shows; on error, the reason shows under the form. Each change is
@@ -1286,7 +1286,15 @@ page says what it sells: no `data-sell`, no item ids.
 - `SlotPicker` puts the chosen start on the link as `?slot=<ISO time>`;
   until a time is picked the link is a hint, not a press.
 - `PricingTable` plans take `buyHref` and `yearlyBuyHref`, for `sell` and
-  `yearlySell`.
+  `yearlySell`, which are two prices of one membership item. Both periods
+  are in the page and the Monthly / Yearly radios show one with CSS, so
+  the switch works on a live page with no script (ui#199). A plan also
+  takes, from the app, `yearlySellState`, `amount` and `yearlyAmount` (in
+  minor units, so the "Save" note is worked out from numbers with
+  `yearlySavingFromAmounts`), and `trialLine`, `renewsLine`,
+  `yearlyTrialLine` and `yearlyRenewsLine`: the app's words for a free
+  start and how it renews, shown under the price of their period.
+  `MembershipCard` takes `trialLine` and `renewsLine` too.
 - A section that sells several products has one buy page per product:
   its registry entry says `buyPages: 'each'` (`PackGrid`, `Collection`,
   `PricingTable`), and the app builds each `buyHref` with
@@ -1298,19 +1306,38 @@ page says what it sells: no `data-sell`, no item ids.
   has already written in the product's currency: "{suggested} or more"
   when the creator suggests one, else "From {minimum}" (`sell.orMore`,
   `sell.fromMinimum`, in every page language).
-- Prices come from the product. A price setting marked `fromProduct`
-  (`price`, `was`, `yearlyPrice`) is filled in by the app while the
-  product is set, and in edit mode it is marked as the product, not as text
-  to type (`productFields(settings)` lists them).
+- Prices come from the product. A setting marked `fromProduct` (`price`,
+  `was`, `yearlyPrice`, and a course's `lessons` and `duration`) is filled
+  in by the app while the product is set, and in edit mode it is marked as
+  the product, not as text to type (`productFields(settings)` lists them).
+- `CourseCard` takes `outline` from the app (never a setting): the course's
+  modules as `{ title, lessons? }[]`. The card lists the first
+  `COURSE_OUTLINE_SHOWN` under "What's inside", then "And {n} more"
+  (`cleanCourseOutline` drops a module with no title or a lesson count that
+  isn't a whole number). `previewHref`, a setting, links to a free lesson
+  ("Watch a free lesson") above the price.
 - `renderBuy` draws your own control in the block's place; it gets the
   `href` too.
 - `PackCheckout` is for the app's own pages: its registry entry carries
   `appPagesOnly`, with the reason, and an app never offers it on a
   creator's page, whose buy page holds the download consent box
   (`BuySummary`).
-- Form blocks (`PackCheckout`, `TipJar`, `LeadMagnet`) send the item as a
-  hidden `sell` field; `readSell(formData)` reads it back, checked. Check
-  the price on the server: a visitor can change a page.
+- `LeadMagnet` with a free product in `sell` is one plain "Get it free"
+  link (`SellButton` with `action="claim"`) to `buyHref`, where the app
+  draws `BuySummary` with `mode: 'claim'`; with no product it is the email
+  form, as before. `sellState` turns the link into words.
+- Form blocks (`PackCheckout`, `TipJarForm`, `LeadMagnet`) send the item
+  as a hidden `sell` field; `readSell(formData)` reads it back, checked.
+  Check the price on the server: a visitor can change a page.
+- A tip jar on a creator's page is links, not a form (ui#191). Give
+  `TipJar` the item's `buyHref` and the product's `currencyCode`: its
+  `amounts` are in minor units (500 is $5, or ¥500), each links to
+  `buyHref?amount=<minor units>`, and "Other amount" links to `otherHref`
+  or the buy page. `tipAmounts(amounts, { currency, buyHref, locale })`
+  draws the same links for you, `minorAmount(500, 'JPY')` writes "¥500",
+  and `minorDigits(code)` is the ISO 4217 count of minor digits (Intl
+  shows a few, such as IDR, with fewer). A closed `sellState` shows one
+  label in place of the amounts.
 - Affiliates: BuildBase keeps the visitor's referral token itself.
   `referralHref(href, code)` puts a creator's own code on a link as `?ref=`.
   A code is 3 to 32 letters, digits, `-` or `_` (`REFERRAL_CODE`), the same
@@ -1373,9 +1400,19 @@ are drawn by the app with two organisms. Neither runs a script or writes
   {country}" and leaves out Continue. `invalid.options`, `invalid.country`
   and `invalid.shipping` say what to fix; the words are `buyDetails`
   (`detailLabels`).
+  `mode: 'claim'` is the page for a free product (ui#192): "Free" in place
+  of the price, "By getting it, you agree to {seller}'s Terms", no amount,
+  tax or refunds, "We'll send it here" under the email and Get it free.
+  `honeypot` (a field name such as `website`, not one the form uses) adds
+  a box that is hidden, out of the tab order and has no autofill: a person
+  leaves it empty, so the app drops a claim that fills it. `newsConsent`
+  (`true` for the page's words, or your own) adds an unticked box, not
+  required, posted as `newsConsent=yes`, in either mode.
 - `OrderSummary`, the body of `/order/<order>`: thanks (or "Confirming your
-  payment", while the app's page refreshes itself, or "This order was
-  refunded" for `state="refunded"`), the product, "Sold by", then once
+  payment", while the app's page refreshes itself, "This order was
+  refunded" for `state="refunded"`, or "Check your email" for
+  `state="check-email"` after a free claim, which shows no files or
+  invoice), the product, "Sold by", then once
   `paid`, under "What you bought", each of `deliveries`: a `file` is a
   small form (`method` post by default, to a same-site `action`, with its
   `fields` as hidden inputs) whose button the app answers with the
@@ -1387,6 +1424,27 @@ are drawn by the app with two organisms. Neither runs a script or writes
   the invoice" once paid or refunded. The receipt line and the consent
   line follow. The old `downloads` links still work.
 
+A course is read on two more pages, drawn the same way (ui#202, in
+`organisms/course-area.tsx`):
+
+- `CourseOutline`, the body of the course's own page: its `title`, "{done}
+  of {total} done" with a bar (free previews don't count), then each of
+  `modules` with its lessons. A lesson's `state` is `open`, `done`,
+  `preview` ("Free preview") or `locked` ("Opens on {date}" from
+  `opensOn`, or "Locked"); every lesson but a locked one is a link to its
+  same-site `href`, and `current` marks the one the buyer is on.
+  `cleanOutlineModules` and `courseProgress` are what it draws from.
+- `LessonPage`, the body of one lesson: the course and lesson names, the
+  video (`video.kind: 'file'` is the browser's own player with
+  `controls playsinline preload="metadata"` and its caption `tracks`;
+  `kind: 'link'` is "Watch the video" on another site), `text` as rich
+  text, `files` as download forms like the order page's, Mark as done (a
+  form posting `done=1` or `done=0` with `doneFields` to the same-site
+  `doneAction`), `previous` and `next` lessons and Back to the course
+  (`outlineHref`). A `locked` lesson shows its name and the day it opens,
+  and nothing else of the lesson reaches the page; a `preview` has no
+  progress form.
+
 Their words are the page words `buySummary` and `orderSummary`, in every
 page language.
 
@@ -1394,6 +1452,42 @@ page language.
 fee, Stripe's card fee about, You get about), or "Free. No fee.". It works
 nothing out: give it kit's `feeSplit` output and, if you like, your own
 `labels` and `format`.
+
+The buyer's own area on the creator's address (ui#200) is four more pages
+like these, with no script, no settings and no edit marks. Each form posts
+to a same-site path with its `fields` as hidden inputs; the app does every
+check.
+
+- `AccessRequest`, signing in with an emailed link. `state="form"` asks for
+  the email ("Email me a link", posting `email` to `action`; `invalid`
+  says what to fix), `busy` waits on the button, `sent` says "If you
+  bought here, a link is on its way to {email}" (never whether they did),
+  with `anotherHref`. The emailed link lands on `state="landing"`, whose
+  Continue is a form to `continueAction` with `continueFields`, so a mail
+  scanner opening the link can't use it up; `expired` says the link no
+  longer works and shows the form again.
+- `BuyerAccount`, "Your purchases from {seller}": each of `purchases`
+  (`{ title, kind, state?, bought?, on?, detail?, href? }`, cleaned by
+  `cleanPurchases`) with its kind (`download`, `membership`, `course`,
+  `booking`), its state (`active`, `trial`, `payment-failed`, `ending` and
+  `upcoming` with their date in `on`, `ended`, `past`, `refunded`), the
+  day it was bought and a link to its own page; Sign out posts to
+  `signOutAction`.
+- `SubscriptionManage`, a membership: its `tier`, `status` (`trial` until
+  `trialEnds`, `active`, `payment-failed`, `ending` on `endsOn`, `ended`)
+  and `nextCharge` (`{ amount, date }`, the amount as the app writes it).
+  A failed payment shows "Pay now", the app's `payHref`. While live it
+  offers each of `switchTiers` (a form that opens the app's preview) and
+  `cancel` ("Cancel at the end of this period"); while ending, `keep`
+  ("Keep my membership"); once ended, `rejoinHref`. With `preview`
+  (`{ tier, today, then?, from?, action, fields?, backHref? }`) it shows
+  what is charged today and what after, and the form that confirms.
+- `MembersArea`, the members-only page: `title` (or "Members area"), the
+  buyer's `tier`, the members-only sections as `children`, and
+  `communityHref` and `manageHref` as links.
+
+Their words are the page words `accessRequest`, `buyerAccount`,
+`subscriptionManage` and `membersArea`, in every page language.
 
 ### Free and paid blocks
 
@@ -2060,7 +2154,7 @@ Left empty, a title draws exactly as typed.
 | Page        | `SitePage`, `SiteGrid`, `CreatorFooter`, `PolicyPage`, `MapCard`, `QrCode`, `TextStrip`                                                                                                                                                                                                                                                        |
 | Profile     | `CreatorHeader`, `SocialIcons`, `SocialCard`, `SaveContact`, `LocalTime`                                                                                                                                                                                                                                                                       |
 | Links       | `ActionCard`, `LinkList`, `FeaturedLink`, `LockedLink`, `LinkCard`, `LogoTile`, `LinkChip`, `AppBadges`                                                                                                                                                                                                                                        |
-| Selling     | `FeaturedPack`, `PackRow`, `PackGrid`, `BuyButton`, `PackCheckout`, `CourseCard`, `PricingTable`, `CreditPack`, `SlotPicker`, `TopPicks`, `BuySummary`, `OrderSummary`                                                                                                                                                                         |
+| Selling     | `FeaturedPack`, `PackRow`, `PackGrid`, `BuyButton`, `PackCheckout`, `CourseCard`, `PricingTable`, `CreditPack`, `SlotPicker`, `TopPicks`, `BuySummary`, `OrderSummary`, `CourseOutline`, `LessonPage`, `AccessRequest`, `BuyerAccount`, `SubscriptionManage`, `MembersArea`                                                                    |
 | Offers      | `BookingCard`, `BookingEmbed`, `MembershipCard`, `LeadMagnet`, `TipJar`, `DiscountCode`, `Countdown`, `EventCard`, `Collection`                                                                                                                                                                                                                |
 | Trust       | `Testimonials`, `FaqList`, `LogoStrip`, `MediaKit`, `StatsRow`, `Timeline`, `GoalTracker`, `ProgressList`                                                                                                                                                                                                                                      |
 | Text        | `SectionHeading`, `TextBlock`, `QuoteBlock`, `Spacer`, `RichText`                                                                                                                                                                                                                                                                              |
@@ -2129,6 +2223,19 @@ and "Add to calendar". It comes as `2x1` (the picture behind the words) and
 accent colour when there's no picture, and it turns grey and says "Ended"
 once the event is over. The app can read the event's own page and pass what
 it found in `details`, to fill the fields the creator left empty.
+
+An event card that sells tickets from a product (ui#196) takes its title,
+start, end, time zone, venue, city and `online` from the product's event:
+the settings carry `fromProduct: 'sell'`, so an editor shows them locked
+and edit mode marks them as the product, never typed. `online` shows
+"Online" (a page word) in place of the venue and city, and in the calendar
+entry. "Get tickets" stays a plain link to `buyHref`, and sold out is the
+buy page's to say: with a product the Sold out toggle is hidden in the
+panel (`when: { field: 'sell', blank: true }`) and ignored, and a published
+`sold_out` keeps the link, because a cached page can't know (app#345
+E-S2). The other closed states still say why. `priceLine` is the app's own
+line under the place, as "From $25" or "Free", never typed: the price
+shown is the price charged.
 
 `AddToCalendar`, on `EventCard` and on each `EventList` row with a
 `dateTime`, opens a Google Calendar link and an .ics file for any other

@@ -27,8 +27,9 @@ up"). Public API `src/index.ts`; `src/tokens.css`; gallery `gallery/` (e2e),
   Flags `required`, `slow`, `main` (≤1 link per block), `forApp`, `icon`.
   `LOOK_SETTINGS` are shared by every block.
 - Editor hints (ui#133, app#173), for people's editors only: `panel`
-  (content, style, more), `when` (`{ field, is }` or `{ field, filled:
-true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
+  (content, style, more), `when` (`{ field, is }`, `{ field, filled:
+true }` or `{ field, blank: true }` for a setting a product replaces, a
+  sibling or `../name`), `control` (segments, swatches, tiles,
   menu, slider, chips) and `optionIcons`. `settingsToJsonSchema` never
   writes them (`e2e/json-schema.spec.ts` compares every block's schema
   with them stripped), and settings-check fails on a `when` naming a
@@ -149,18 +150,40 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
     registry (each product's own `/buy/<section>/<product>`, `buyPath`);
     `e2e/sell.spec.ts` fails when it's missing. A section that posts a
     sale itself never goes on a creator's page: flag it `appPagesOnly`
-    with the reason. Price
+    with the reason. A free product is the same link with
+    `action="claim"` (Get it free, `LeadMagnet`), landing on
+    `BuySummary` `mode: 'claim'`, then `OrderSummary` `check-email`;
+    a block that has a form for when no product is set keeps it, and
+    `e2e/every-setting` and `e2e/parts` draw it both ways. Price
     settings beside a product get `fromProduct: '<product field>'` and the
     block passes `locked` to `Price`, so edit mode marks them as the
-    product (`setting`), not text. No fee or price is worked out in ui:
+    product (`setting`), not text. A count or length the product
+    sets (a course's `lessons` and `duration`, ui#201) takes `fromProduct`
+    too (`NumberSetting` has it) and is marked `editable('sell',
+'setting')` while the product is set. Data only the app knows (a
+    course's `outline`) is an `appOnly` prop with a cleaner in `system/`
+    (`cleanCourseOutline`) and a sample in `APP_DATA`, never a setting. No fee or price is worked out in ui:
     `SaleSplit` shows kit's `feeSplit` output. The one sum ui does is the
     saving beside an old price: `src/system/saving.ts` (`savingLine`,
-    `priceSaving`, `percentSaving`). A block showing an old price passes
+    `priceSaving`, `percentSaving`). Facts a product sets other than a
+    price (a booking's length, an event's title, times, zone, place and
+    `online`) carry `fromProduct` too, on text, dateTime and toggle
+    settings, and the block marks them `editable('sell', 'setting')` while
+    the product is set. A card for something with limited seats (the event
+    card) leaves sold out to the buy page: with a product its Sold out
+    toggle is hidden (`when.blank`) and ignored, and a published `sold_out`
+    keeps the link, since a cached page can't know (ui#196);
+    every-setting.spec lists that state as one that looks like idle. A block showing an old price passes
     `saveLabel` to `Price` and never words the saving itself. The label is
     a template (`{amount}`, `{percent}`); left out it's the page's
     "Save {amount}", and words with neither show as written, so labels
     already saved keep their look (B3, 5 Dec 2026: an agent read the old
-    help as "Save" being added and sent `$132`).
+    help as "Save" being added and sent `$132`). Amounts a block links to
+    (a tip jar's) are minor units of the product's currency code, read
+    with `minorDigits` (ISO 4217, not Intl's count, which shows IDR with
+    none) and written with `minorAmount`; never a typed currency sign. A
+    form a creator's page can't run is split out (`TipJarForm`) and the
+    block draws links (ui#191).
 15. Forms: `status` idle/sending/sent/error, disabled button with spinner
     while sending, result announced. A required question carries
     `required` and shows `RequiredMark` (a real space before "Required",
@@ -1098,6 +1121,13 @@ PR; `storybook.levuche.com` follows `dev`.
   `sameSitePath`, and hidden `fields` keep names to `[\w.-]`. A state the
   page doesn't know reads as `paid`, and a refunded order gives nothing but
   the invoice.
+  The course pages (`CourseOutline`, `LessonPage` in
+  `organisms/course-area.tsx`, ui#202) follow the same rules: a lesson is
+  a link only to a `sameSitePath` and never when `locked`
+  (`cleanOutlineModules` drops its `href`), the video is a bare `<video
+controls playsInline preload="metadata">` (not `VideoFrame`, which is a
+  client component with its own play button), progress is a form posting
+  `done`, and a locked lesson draws nothing of the lesson but its name.
 - A selling block's sample needs its buy page: `appProps` gives `buyHref`
   to blocks whose `appOnly` has it, and `withBuyLinks(block, props)` (in
   `e2e/setting-samples.ts`) fills list items' `buyHref`/`yearlyBuyHref`.
@@ -1107,6 +1137,15 @@ PR; `storybook.levuche.com` follows `dev`.
 - React puts `<!-- -->` between text pieces in `renderToString`, so
   "Sold by {seller}" isn't one string in the HTML: strip the marks before
   `toContain`, and look for attributes case-blind (`autoComplete`).
+- The buyer's area (`AccessRequest`, `BuyerAccount`,
+  `SubscriptionManage`, `MembersArea` in `organisms/buyer-area.tsx`,
+  ui#200) follows the order page: no block, no settings, every step a
+  same-site form or link. The sign-in's "sent" words never say whether the
+  email bought here, and the emailed link lands on a Continue form rather
+  than signing in on open, because mail scanners open links. Money amounts
+  are strings the app writes; the page never works one out. In the
+  purchases list, a state that needs a date it hasn't got (`ending`,
+  `upcoming`) shows nothing rather than a blank date.
 - Never give an optional text setting a word for when it's left out (as
   membership-card's `period` once showed "month"): the app drops empty
   text, so an emptied field arrives as `undefined` and the creator can't
@@ -1169,8 +1208,12 @@ PR; `storybook.levuche.com` follows `dev`.
   place", "in the page" or "a pop-up" unless the live page does it (the
   browser's own `<video>` or `<audio>`). `e2e/no-script.spec.ts` checks
   every summary against the block's live drawing.
-- No script, the twelve fixed on 7 Dec 2026 (ui#149): only the five that
-  sell still carry `needsScript`. The pattern is one component, two
+- No script, the twelve fixed on 7 Dec 2026 (ui#149): only the ones that
+  sell still carry `needsScript` (PricingTable came off on 14 Dec, ui#199).
+  A choice between drawings that must work with no script draws every
+  option and lets radios pick one with CSS: `Segmented` with only
+  `defaultValue` marks its radios `data-css-switch`, and an unlayered rule
+  in `tokens.css` hides the rest with `:has(:checked)`. The pattern is one component, two
   drawings: `useHydrated()` is false on the server and on a live page for
   ever, so draw the no-script form then and the scripted one after. What
   each used: video and audio get `controls` (the checker now asks for
