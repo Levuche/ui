@@ -109,8 +109,7 @@ test('the blocks that need a script are the ones we know of', () => {
       .map((block) => block.id)
       .sort()
   ).toEqual([
-    // All three sell, and wait for selling (ui#188, #192 to #194).
-    'lead-magnet',
+    // Both sell, and wait for selling (ui#193, #194).
     'pack-checkout',
     'slot-picker',
   ]);

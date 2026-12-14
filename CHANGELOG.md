@@ -23,6 +23,24 @@ change when it moves to that version.
   `quantity` when a product has tiers or a stock count, and read and
   check `variant` and `quantity` on the posted `/buy` form; the page
   decides nothing about price or stock.
+- Free products from a creator's page with plain links only (ui#192). A
+  `LeadMagnet` given a free product in `sell` draws one "Get it free" link
+  to `buyHref` (`SellButton`, `action="claim"`) and no form, so the block
+  no longer needs a script; with no product it is the email form as
+  before, and its new `sellLabels` setting holds the words about getting
+  it. `BuySummary` takes `mode: 'claim'` (type `BuyMode`): "Free", the
+  terms without refunds, no amount or tax, and Get it free. It also takes
+  `honeypot`, a hidden box only bots fill in, and `newsConsent`, an
+  unticked box for the seller's news posted as `newsConsent=yes`.
+  `OrderSummary` takes `state: 'check-email'`. New words in every page
+  language: `buySummary.free`, `claimTerms`, `claimEmailHint`, `claim`,
+  `honeypot`, `newsConsent`, `orderSummary.checkEmail`, `checkEmailHint`
+  and `props.getItFree`. An app must change: pass the free product as the
+  lead magnet's `sell` with its `buyHref`; draw that page with
+  `BuySummary` `mode: 'claim'`, drop any claim whose honeypot is filled,
+  send the link by email, then show `OrderSummary` `state: 'check-email'`;
+  read `newsConsent=yes` only as the fan's yes to the creator's news.
+
 - A course card's outline and free lesson (ui#201). `outline`, from the
   app, lists the course's first five modules with their lessons under
   "What's inside", then "And {n} more"; `previewHref` links to a lesson
@@ -75,6 +93,22 @@ change when it moves to that version.
   table on live pages, sell the monthly and yearly prices of one item,
   give the amounts and the trial and renewal words, and copy the radio
   rule into its own no-script check (`src/test/no-script.ts`).
+
+- The buyer's own area (ui#200): `AccessRequest` (sign in with an emailed
+  link: the email form, busy, "If you bought here, a link is on its way",
+  the link's Continue page and an old link), `BuyerAccount` ("Your
+  purchases from {seller}" with each purchase's kind, state and link, and
+  Sign out), `SubscriptionManage` (a membership's tier, status and next
+  charge; Pay now after a failed payment; switch tier through a preview of
+  today's charge; cancel at the end of the period, or keep it while it's
+  ending) and `MembersArea` (the members-only sections with the tier, a
+  community link and Manage your membership). Like the order page they run
+  no script and write no block: every step is a link or a form that posts
+  to a same-site path. New page words `accessRequest`, `buyerAccount`,
+  `subscriptionManage` and `membersArea` in every page language. An app
+  must change: serve these pages and answer their forms
+  (Levuche/app#381 for signing in and the purchases page,
+  Levuche/app#384 for the membership and members pages).
 
 ## 0.23.0 (2026-12-14)
 
