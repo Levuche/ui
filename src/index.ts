@@ -942,6 +942,7 @@ export {
   SAVING_FILLS,
   savingLine,
   yearlySaving,
+  yearlySavingFromAmounts,
 } from './system/saving';
 export { Rating, starFills } from './molecules/rating';
 export { CheckList } from './molecules/check-list';
@@ -1370,6 +1371,13 @@ export {
   type TopPick,
   type TopPicksLabels,
 } from './organisms/store';
+export {
+  COURSE_OUTLINE_SHOWN,
+  cleanCourseOutline,
+  lessonCount,
+  outlineShown,
+  type CourseModule,
+} from './system/course';
 export {
   PRICING_TABLE_LABELS,
   PricingTable,

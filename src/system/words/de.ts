@@ -285,6 +285,9 @@ export const WORDS_DE: PageWords = {
     oneLesson: '1 Lektion',
     lessons: '{n} Lektionen',
     button: 'Jetzt lernen',
+    inside: 'Das steckt drin',
+    more: 'Und {n} weitere',
+    preview: 'Kostenlose Lektion ansehen',
   },
   topPicks: {
     affiliate: 'Affiliate',

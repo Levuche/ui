@@ -1286,7 +1286,15 @@ page says what it sells: no `data-sell`, no item ids.
 - `SlotPicker` puts the chosen start on the link as `?slot=<ISO time>`;
   until a time is picked the link is a hint, not a press.
 - `PricingTable` plans take `buyHref` and `yearlyBuyHref`, for `sell` and
-  `yearlySell`.
+  `yearlySell`, which are two prices of one membership item. Both periods
+  are in the page and the Monthly / Yearly radios show one with CSS, so
+  the switch works on a live page with no script (ui#199). A plan also
+  takes, from the app, `yearlySellState`, `amount` and `yearlyAmount` (in
+  minor units, so the "Save" note is worked out from numbers with
+  `yearlySavingFromAmounts`), and `trialLine`, `renewsLine`,
+  `yearlyTrialLine` and `yearlyRenewsLine`: the app's words for a free
+  start and how it renews, shown under the price of their period.
+  `MembershipCard` takes `trialLine` and `renewsLine` too.
 - A section that sells several products has one buy page per product:
   its registry entry says `buyPages: 'each'` (`PackGrid`, `Collection`,
   `PricingTable`), and the app builds each `buyHref` with
@@ -1298,10 +1306,16 @@ page says what it sells: no `data-sell`, no item ids.
   has already written in the product's currency: "{suggested} or more"
   when the creator suggests one, else "From {minimum}" (`sell.orMore`,
   `sell.fromMinimum`, in every page language).
-- Prices come from the product. A price setting marked `fromProduct`
-  (`price`, `was`, `yearlyPrice`) is filled in by the app while the
-  product is set, and in edit mode it is marked as the product, not as text
-  to type (`productFields(settings)` lists them).
+- Prices come from the product. A setting marked `fromProduct` (`price`,
+  `was`, `yearlyPrice`, and a course's `lessons` and `duration`) is filled
+  in by the app while the product is set, and in edit mode it is marked as
+  the product, not as text to type (`productFields(settings)` lists them).
+- `CourseCard` takes `outline` from the app (never a setting): the course's
+  modules as `{ title, lessons? }[]`. The card lists the first
+  `COURSE_OUTLINE_SHOWN` under "What's inside", then "And {n} more"
+  (`cleanCourseOutline` drops a module with no title or a lesson count that
+  isn't a whole number). `previewHref`, a setting, links to a free lesson
+  ("Watch a free lesson") above the price.
 - `renderBuy` draws your own control in the block's place; it gets the
   `href` too.
 - `PackCheckout` is for the app's own pages: its registry entry carries

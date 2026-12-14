@@ -2057,7 +2057,7 @@ export const BLOCKS = [
       ...SELL_SETTINGS,
       ...LINK_BEHAVIOR_SETTINGS,
     ],
-    appOnly: [...SELL_APP_ONLY, 'headingAs'],
+    appOnly: [...SELL_APP_ONLY, 'headingAs', 'trialLine', 'renewsLine'],
     privacy: LOADS_NOTHING,
     accessibility: {
       keyboard: 'Tab reaches the join button; Enter or Space presses it.',
@@ -4744,7 +4744,14 @@ export const BLOCKS = [
         type: 'text',
         maxLength: TEXT_LIMITS.short,
       },
-      { name: 'lessons', label: 'Lessons', type: 'number', min: 1, step: 1 },
+      {
+        name: 'lessons',
+        label: 'Lessons',
+        type: 'number',
+        min: 1,
+        step: 1,
+        fromProduct: 'sell',
+      },
       {
         name: 'duration',
         label: 'How long',
@@ -4752,6 +4759,7 @@ export const BLOCKS = [
         maxLength: TEXT_LIMITS.label,
         help: 'As "3 h 20 min".',
         icon: 'clock',
+        fromProduct: 'sell',
       },
       {
         name: 'level',
@@ -4786,6 +4794,12 @@ export const BLOCKS = [
         help: 'Not needed with a product.',
       },
       {
+        name: 'previewHref',
+        label: 'Free lesson',
+        type: 'link',
+        help: 'A lesson anyone can watch before buying.',
+      },
+      {
         name: 'buttonVariant',
         label: 'Button style',
         type: 'choice',
@@ -4802,12 +4816,13 @@ export const BLOCKS = [
       ...SELL_SETTINGS,
       ...LINK_BEHAVIOR_SETTINGS,
     ],
-    appOnly: [...SELL_APP_ONLY, 'headingAs'],
+    appOnly: [...SELL_APP_ONLY, 'headingAs', 'outline'],
     privacy: LOADS_NOTHING,
     accessibility: {
-      keyboard: 'Tab reaches the buy button; Enter or Space presses it.',
+      keyboard:
+        'Tab reaches the free lesson link, then the buy button; Enter or Space presses it.',
       screenReader:
-        'The course as a heading, its lessons, length and price, and the button.',
+        'The course as a heading, its outline as a list named "What’s inside", its lessons, length and price, and the button.',
     },
   },
   {
@@ -4815,10 +4830,8 @@ export const BLOCKS = [
     component: 'PricingTable',
     kind: 'band',
     group: 'selling',
-    client: true,
+    client: false,
     buyPages: 'each',
-    needsScript:
-      'The Monthly and Yearly switch is a script, so only one period shows (ui#199).',
     pack: 'core',
     summary: 'Plans side by side, with a monthly or yearly switch',
     settings: [
@@ -4917,7 +4930,18 @@ export const BLOCKS = [
             maxLength: TEXT_LIMITS.label,
           },
         ],
-        appOnly: ['sellState', 'buyHref', 'yearlyBuyHref'],
+        appOnly: [
+          'sellState',
+          'yearlySellState',
+          'buyHref',
+          'yearlyBuyHref',
+          'amount',
+          'yearlyAmount',
+          'trialLine',
+          'renewsLine',
+          'yearlyTrialLine',
+          'yearlyRenewsLine',
+        ],
       },
       {
         name: 'title',
@@ -4967,9 +4991,9 @@ export const BLOCKS = [
     privacy: LOADS_NOTHING,
     accessibility: {
       keyboard:
-        'Arrow keys switch monthly and yearly; Tab moves through each plan’s button.',
+        'Arrow keys switch monthly and yearly, with no script; Tab moves through each plan’s button for the period shown.',
       screenReader:
-        'A labelled monthly or yearly choice, then each plan with its price, what’s in it and its button.',
+        'A labelled monthly or yearly choice, then each plan with the price, trial and renewal lines and button of the period picked; the other period is hidden from everyone.',
     },
   },
   {

@@ -1001,6 +1001,22 @@
   bottom: 0.5rem;
 }
 
+/*
+ * PricingTable draws each plan's monthly and yearly price and button, and
+ * its Monthly / Yearly radios pick which shows, with no script (ui#199).
+ * Unlayered, so no utility on the wrapper can show the hidden period.
+ */
+[data-block='pricing-table']:has(
+    [data-period-switch] input[value='yearly']:checked
+  )
+  [data-period='monthly'],
+[data-block='pricing-table']:not(
+    :has([data-period-switch] input[value='yearly']:checked)
+  )
+  [data-period='yearly'] {
+  display: none;
+}
+
 [data-place-round]:is([data-place^='top-']) {
   top: 14.6%;
   --place-y: -50%;
