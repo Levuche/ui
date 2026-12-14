@@ -3,6 +3,12 @@ import { SiteButton, SiteLinkButton } from '../atoms/button';
 import { SiteLink } from '../atoms/link';
 import { SiteHeading, SiteText } from '../atoms/text';
 import { Thumb } from '../atoms/thumb';
+import {
+  BuyChoicesField,
+  BuyQuantityField,
+  type BuyChoices,
+  type BuyQuantity,
+} from '../molecules/buy-choices';
 import { Field } from '../molecules/field';
 import { RichText } from '../molecules/rich-text';
 import { cn } from '../system/cn';
@@ -528,7 +534,8 @@ function ProductHead({
  *
  * It is a plain form that posts to `action` (a path on this site, the
  * page's own address when left out) with `name`, `email` and, with the
- * box, `euConsent=yes`. The app checks them, then sends the buyer on to pay.
+ * box, `euConsent=yes`; with `choices` and `quantity`, also `variant` and
+ * `quantity`, drawn first in the form. The app checks them, then sends the buyer on to pay.
  * `values` and `invalid` draw the form again after a check failed. When
  * the item can't be bought, `state` says why and the form isn't shown.
  *
@@ -546,6 +553,8 @@ export function BuySummary({
   imageAlt = '',
   price,
   amount,
+  choices,
+  quantity,
   tax,
   taxNote,
   seller,
@@ -584,6 +593,13 @@ export function BuySummary({
    * `amount`, in place of the price line. The app checks it.
    */
   amount?: BuyAmount;
+  /**
+   * A pick-one list at the top of the form (a tier, a package), posted
+   * as `variant`. Each choice's price is written by the app.
+   */
+  choices?: BuyChoices;
+  /** How many, a number box posted as `quantity`, under the choices. */
+  quantity?: BuyQuantity;
   /** Whether tax is in the price or added before paying, in page words. */
   tax?: BuyTax;
   /**
@@ -652,6 +668,10 @@ export function BuySummary({
     email?: boolean;
     euConsent?: boolean;
     amount?: boolean | BuyAmountProblem;
+    /** Nothing picked in `choices`, or a choice the app can't sell. */
+    variant?: boolean;
+    /** A quantity outside what the app sells at once. */
+    quantity?: boolean;
   };
   /** The creator's page, for Back to the page. */
   backHref?: string;
@@ -822,6 +842,12 @@ export function BuySummary({
             name="slot"
             value={new Date(Date.parse(booking.start)).toISOString()}
           />
+        ) : null}
+        {choices ? (
+          <BuyChoicesField choices={choices} invalid={invalid.variant} />
+        ) : null}
+        {quantity ? (
+          <BuyQuantityField quantity={quantity} invalid={invalid.quantity} />
         ) : null}
         <Field
           label={words.name}

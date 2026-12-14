@@ -1207,6 +1207,12 @@ controls playsInline preload="metadata">` (not `VideoFrame`, which is a
   elements and closed sale words (`data-sell-state` off a link). `client`
   doesn't mean "needs a script" and server blocks can need one (a `<form>`
   or `<button>` in a Server Component is still dead).
+  `noScriptProblems` doesn't read an input's `form=` attribute, so a box
+  joined to a form from outside it is flagged: draw it inside the
+  `<form>` (BuySummary's `choices` and `quantity` sit first in its form,
+  ui#204, ui#206). It also flags any element with `rounded-site-button`
+  that isn't a link, so a pick-one option drawn as a `<label>` takes
+  `rounded-block-inner` (`molecules/buy-choices.tsx`).
 - A block's `summary` says what a visitor gets on a live page, which runs
   no script (website#434): another site's player is its cover, and tapping
   it opens the service in a new tab; a booking page, tickets and a calendar

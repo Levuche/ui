@@ -1397,6 +1397,13 @@ are drawn by the app with two organisms. Neither runs a script or writes
   `ended` for a time that has passed) shows why it can't be bought, with
   Back to the page, and Try again when busy; a closed page shows no terms,
   refund or form.
+  For a product with tiers or a stock count, `choices` (up to 12
+  `options`, each `value`, `name`, and optional `price`, `detail`,
+  `soldOut`, with `selected`) draws a pick-one list posted as `variant`,
+  and `quantity` (`min`, `max`, `value`) a number box posted as
+  `quantity`; both come first in the form, a sold-out option can't be
+  picked, and `invalid.variant` or `invalid.quantity` says what to fix.
+  The app checks the pick, the number and the price.
   `mode: 'claim'` is the page for a free product (ui#192): "Free" in place
   of the price, "By getting it, you agree to {seller}'s Terms", no amount,
   tax or refunds, "We'll send it here" under the email and Get it free.

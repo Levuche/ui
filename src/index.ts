@@ -1158,6 +1158,20 @@ export {
   type BuyBooking,
 } from './organisms/checkout';
 export {
+  BUY_OPTIONS_LABELS,
+  BuyChoicesField,
+  BuyQuantityField,
+  BuyRadioGroup,
+  MOST_BUY_CHOICES,
+  MOST_BUY_QUANTITY,
+  cleanBuyChoices,
+  cleanBuyQuantity,
+  type BuyChoice,
+  type BuyChoices,
+  type BuyOptionsLabels,
+  type BuyQuantity,
+} from './molecules/buy-choices';
+export {
   COURSE_OUTLINE_LABELS,
   CourseOutline,
   LESSON_PAGE_LABELS,
