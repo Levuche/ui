@@ -64,6 +64,8 @@ export function Field({
   /** A number box's step and least value, as "0.01" and "0". */
   step?: string;
   min?: string;
+  /** A number box's most, as "10". */
+  max?: string;
   /** The form the box belongs to, when it sits outside it. */
   form?: string;
   className?: string;

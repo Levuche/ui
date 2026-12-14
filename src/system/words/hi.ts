@@ -200,6 +200,14 @@ export const WORDS_HI: PageWords = {
     checkEmail: 'अपना ईमेल देखें',
     checkEmailHint: 'हमने आपको {title} का लिंक भेजा है। इसे आने में एक मिनट लग सकता है।',
   },
+  buyOptions: {
+    choose: 'एक चुनें',
+    chooseError: 'आगे बढ़ने के लिए एक चुनें।',
+    soldOut: 'बिक गया',
+    quantity: 'कितने',
+    quantityUpTo: '{max} तक',
+    quantityError: '{min} से {max} तक कोई संख्या चुनें।',
+  },
   courseOutline: {
     progress: '{total} में से {done} पूरे',
     opensOn: '{date} को खुलेगा',
