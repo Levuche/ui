@@ -150,7 +150,11 @@ true }` or `{ field, blank: true }` for a setting a product replaces, a
     registry (each product's own `/buy/<section>/<product>`, `buyPath`);
     `e2e/sell.spec.ts` fails when it's missing. A section that posts a
     sale itself never goes on a creator's page: flag it `appPagesOnly`
-    with the reason. Price
+    with the reason. A free product is the same link with
+    `action="claim"` (Get it free, `LeadMagnet`), landing on
+    `BuySummary` `mode: 'claim'`, then `OrderSummary` `check-email`;
+    a block that has a form for when no product is set keeps it, and
+    `e2e/every-setting` and `e2e/parts` draw it both ways. Price
     settings beside a product get `fromProduct: '<product field>'` and the
     block passes `locked` to `Price`, so edit mode marks them as the
     product (`setting`), not text. A count or length the product
@@ -1133,6 +1137,15 @@ controls playsInline preload="metadata">` (not `VideoFrame`, which is a
 - React puts `<!-- -->` between text pieces in `renderToString`, so
   "Sold by {seller}" isn't one string in the HTML: strip the marks before
   `toContain`, and look for attributes case-blind (`autoComplete`).
+- The buyer's area (`AccessRequest`, `BuyerAccount`,
+  `SubscriptionManage`, `MembersArea` in `organisms/buyer-area.tsx`,
+  ui#200) follows the order page: no block, no settings, every step a
+  same-site form or link. The sign-in's "sent" words never say whether the
+  email bought here, and the emailed link lands on a Continue form rather
+  than signing in on open, because mail scanners open links. Money amounts
+  are strings the app writes; the page never works one out. In the
+  purchases list, a state that needs a date it hasn't got (`ending`,
+  `upcoming`) shows nothing rather than a blank date.
 - Never give an optional text setting a word for when it's left out (as
   membership-card's `period` once showed "month"): the app drops empty
   text, so an emptied field arrives as `undefined` and the creator can't

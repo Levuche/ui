@@ -27,7 +27,7 @@ import {
   SellField,
   type SellProps,
 } from '../molecules/sell-button';
-import { sellJson } from '../system/sell';
+import { cleanItemSell, sellJson } from '../system/sell';
 import type { ImageSrc } from '../system/image';
 import { usePageWords } from '../system/page-words';
 import { WORDS_EN } from '../system/words/en';
@@ -438,10 +438,17 @@ export const LEAD_MAGNET_LABELS: LeadMagnetLabels = {
 };
 
 /**
- * Something free in return for an email address, such as a guide: the
- * visitor types their address and the creator's app sends it. `status` is
- * how the send went (see EmailForm). With `sell` (the creator's free item),
- * the form also carries it, so the app can make the claim.
+ * Something free in return for an email address, such as a guide.
+ *
+ * With `sell` (the creator's free item) it is a plain link, "Get it free",
+ * to the item's claim page (`buyHref`), where the visitor gives their name
+ * and email (BuySummary with `mode: 'claim'`): no form and no script on
+ * the creator's page. `sellState` turns it into a label when the item
+ * can't be had.
+ *
+ * Without `sell` it is an email form that the creator's app sends
+ * (`status` is how the send went, see EmailForm), for a page that runs a
+ * script.
  */
 export function LeadMagnet({
   title,
@@ -455,28 +462,33 @@ export function LeadMagnet({
   onSubmit,
   action,
   sell,
+  sellState,
+  sellLabels,
+  buyHref,
+  renderBuy,
   headingAs = 'h3',
   ...root
-}: BlockRootProps & {
-  title: string;
-  /** Words of the title to set apart (see HIGHLIGHT_SETTING). */
-  highlight?: string;
-  detail?: ReactNode;
-  image?: ImageSrc | null;
-  /** A free item to claim with the address. */
-  sell?: SellProps['sell'];
-  buttonLabel?: string;
-  placeholder?: string;
-  labels?: Partial<LeadMagnetLabels>;
-  status?: FormStatus;
-  onSubmit?: FormEventHandler<HTMLFormElement>;
-  action?: string | ((data: FormData) => void | Promise<void>);
-  headingAs?: HeadingTag;
-}) {
+}: BlockRootProps &
+  SellProps & {
+    title: string;
+    /** Words of the title to set apart (see HIGHLIGHT_SETTING). */
+    highlight?: string;
+    detail?: ReactNode;
+    image?: ImageSrc | null;
+    /** The words on the button: "Get it free", or "Send it to me" as a form. */
+    buttonLabel?: string;
+    placeholder?: string;
+    labels?: Partial<LeadMagnetLabels>;
+    status?: FormStatus;
+    onSubmit?: FormEventHandler<HTMLFormElement>;
+    action?: string | ((data: FormData) => void | Promise<void>);
+    headingAs?: HeadingTag;
+  }) {
   const own = usePageWords('props');
   const { free = own.free, ...formLabels } = labels ?? {};
   // The props win over `labels`, as for every other block.
   const buttonLabel = buttonLabelProp ?? formLabels.button ?? own.sendIt;
+  const claim = sell ? cleanItemSell(sell) : null;
   return (
     <Block as="article" name="lead-magnet" {...root}>
       <ItemHead
@@ -493,25 +505,41 @@ export function LeadMagnet({
           image: 'image',
         }}
       />
-      <EmailForm
-        layout="stack"
-        status={status}
-        action={action}
-        onSubmit={onSubmit}
-        labels={{
-          sent: own.sentCheckInbox,
-          ...formLabels,
-          button: buttonLabel,
-          ...(placeholder ? { placeholder } : {}),
-        }}
-        edit={{
-          button: buttonLabelProp ? 'buttonLabel' : 'labels.button',
-          sent: 'labels.sent',
-          error: 'labels.error',
-        }}
-      >
-        <SellField sell={sell} />
-      </EmailForm>
+      {claim ? (
+        <SellButton
+          sell={claim}
+          sellState={sellState}
+          sellLabels={sellLabels}
+          buyHref={buyHref}
+          renderBuy={renderBuy}
+          action="claim"
+          edit={{ sell: 'sell' }}
+        >
+          <span {...editable('buttonLabel')}>
+            {buttonLabelProp ?? own.getItFree}
+          </span>
+        </SellButton>
+      ) : (
+        <EmailForm
+          layout="stack"
+          status={status}
+          action={action}
+          onSubmit={onSubmit}
+          labels={{
+            sent: own.sentCheckInbox,
+            ...formLabels,
+            button: buttonLabel,
+            ...(placeholder ? { placeholder } : {}),
+          }}
+          edit={{
+            button: buttonLabelProp ? 'buttonLabel' : 'labels.button',
+            sent: 'labels.sent',
+            error: 'labels.error',
+          }}
+        >
+          <SellField sell={sell} />
+        </EmailForm>
+      )}
     </Block>
   );
 }

@@ -2091,7 +2091,6 @@ export const BLOCKS = [
     kind: 'card',
     group: 'offers',
     client: false,
-    needsScript: 'Its email form sends with a script (ui#192).',
     pack: 'core',
     summary: 'Something free for an email address',
     settings: [
@@ -2115,7 +2114,7 @@ export const BLOCKS = [
         label: 'Free product',
         type: 'product',
         sells: ['item'],
-        help: 'A free item to claim with the address.',
+        help: 'A free item. The button links to its page, where the visitor gives their email to get it.',
       },
       {
         name: 'buttonLabel',
@@ -2126,6 +2125,7 @@ export const BLOCKS = [
       {
         name: 'placeholder',
         label: 'Example in the box',
+        help: 'Only with no free product, when it is an email form.',
         type: 'text',
         maxLength: TEXT_LIMITS.short,
         icon: 'mail',
@@ -2136,8 +2136,14 @@ export const BLOCKS = [
         type: 'words',
         from: 'LEAD_MAGNET_LABELS',
       },
+      {
+        name: 'sellLabels',
+        label: 'Words about getting it',
+        type: 'words',
+        from: 'SELL_LABELS',
+      },
     ],
-    appOnly: [...FORM_APP_ONLY, 'headingAs'],
+    appOnly: [...FORM_APP_ONLY, ...SELL_APP_ONLY, 'headingAs'],
     privacy: SENDS_ON_SUBMIT,
     accessibility: {
       keyboard: 'Tab reaches the email box and the button; Enter sends.',

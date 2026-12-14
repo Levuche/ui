@@ -1322,6 +1322,10 @@ page says what it sells: no `data-sell`, no item ids.
   `appPagesOnly`, with the reason, and an app never offers it on a
   creator's page, whose buy page holds the download consent box
   (`BuySummary`).
+- `LeadMagnet` with a free product in `sell` is one plain "Get it free"
+  link (`SellButton` with `action="claim"`) to `buyHref`, where the app
+  draws `BuySummary` with `mode: 'claim'`; with no product it is the email
+  form, as before. `sellState` turns the link into words.
 - Form blocks (`PackCheckout`, `TipJarForm`, `LeadMagnet`) send the item
   as a hidden `sell` field; `readSell(formData)` reads it back, checked.
   Check the price on the server: a visitor can change a page.
@@ -1382,9 +1386,19 @@ are drawn by the app with two organisms. Neither runs a script or writes
   notice. `state` (`sold-out`, `not-on-sale`, `not-taking-orders`, `busy`,
   `not-sold-here`) shows why it can't be bought, with Back to the page,
   and Try again when busy; a closed page shows no terms, refund or form.
+  `mode: 'claim'` is the page for a free product (ui#192): "Free" in place
+  of the price, "By getting it, you agree to {seller}'s Terms", no amount,
+  tax or refunds, "We'll send it here" under the email and Get it free.
+  `honeypot` (a field name such as `website`, not one the form uses) adds
+  a box that is hidden, out of the tab order and has no autofill: a person
+  leaves it empty, so the app drops a claim that fills it. `newsConsent`
+  (`true` for the page's words, or your own) adds an unticked box, not
+  required, posted as `newsConsent=yes`, in either mode.
 - `OrderSummary`, the body of `/order/<order>`: thanks (or "Confirming your
-  payment", while the app's page refreshes itself, or "This order was
-  refunded" for `state="refunded"`), the product, "Sold by", then once
+  payment", while the app's page refreshes itself, "This order was
+  refunded" for `state="refunded"`, or "Check your email" for
+  `state="check-email"` after a free claim, which shows no files or
+  invoice), the product, "Sold by", then once
   `paid`, under "What you bought", each of `deliveries`: a `file` is a
   small form (`method` post by default, to a same-site `action`, with its
   `fields` as hidden inputs) whose button the app answers with the
@@ -1424,6 +1438,42 @@ page language.
 fee, Stripe's card fee about, You get about), or "Free. No fee.". It works
 nothing out: give it kit's `feeSplit` output and, if you like, your own
 `labels` and `format`.
+
+The buyer's own area on the creator's address (ui#200) is four more pages
+like these, with no script, no settings and no edit marks. Each form posts
+to a same-site path with its `fields` as hidden inputs; the app does every
+check.
+
+- `AccessRequest`, signing in with an emailed link. `state="form"` asks for
+  the email ("Email me a link", posting `email` to `action`; `invalid`
+  says what to fix), `busy` waits on the button, `sent` says "If you
+  bought here, a link is on its way to {email}" (never whether they did),
+  with `anotherHref`. The emailed link lands on `state="landing"`, whose
+  Continue is a form to `continueAction` with `continueFields`, so a mail
+  scanner opening the link can't use it up; `expired` says the link no
+  longer works and shows the form again.
+- `BuyerAccount`, "Your purchases from {seller}": each of `purchases`
+  (`{ title, kind, state?, bought?, on?, detail?, href? }`, cleaned by
+  `cleanPurchases`) with its kind (`download`, `membership`, `course`,
+  `booking`), its state (`active`, `trial`, `payment-failed`, `ending` and
+  `upcoming` with their date in `on`, `ended`, `past`, `refunded`), the
+  day it was bought and a link to its own page; Sign out posts to
+  `signOutAction`.
+- `SubscriptionManage`, a membership: its `tier`, `status` (`trial` until
+  `trialEnds`, `active`, `payment-failed`, `ending` on `endsOn`, `ended`)
+  and `nextCharge` (`{ amount, date }`, the amount as the app writes it).
+  A failed payment shows "Pay now", the app's `payHref`. While live it
+  offers each of `switchTiers` (a form that opens the app's preview) and
+  `cancel` ("Cancel at the end of this period"); while ending, `keep`
+  ("Keep my membership"); once ended, `rejoinHref`. With `preview`
+  (`{ tier, today, then?, from?, action, fields?, backHref? }`) it shows
+  what is charged today and what after, and the form that confirms.
+- `MembersArea`, the members-only page: `title` (or "Members area"), the
+  buyer's `tier`, the members-only sections as `children`, and
+  `communityHref` and `manageHref` as links.
+
+Their words are the page words `accessRequest`, `buyerAccount`,
+`subscriptionManage` and `membersArea`, in every page language.
 
 ### Free and paid blocks
 
@@ -2090,7 +2140,7 @@ Left empty, a title draws exactly as typed.
 | Page        | `SitePage`, `SiteGrid`, `CreatorFooter`, `PolicyPage`, `MapCard`, `QrCode`, `TextStrip`                                                                                                                                                                                                                                                        |
 | Profile     | `CreatorHeader`, `SocialIcons`, `SocialCard`, `SaveContact`, `LocalTime`                                                                                                                                                                                                                                                                       |
 | Links       | `ActionCard`, `LinkList`, `FeaturedLink`, `LockedLink`, `LinkCard`, `LogoTile`, `LinkChip`, `AppBadges`                                                                                                                                                                                                                                        |
-| Selling     | `FeaturedPack`, `PackRow`, `PackGrid`, `BuyButton`, `PackCheckout`, `CourseCard`, `PricingTable`, `CreditPack`, `SlotPicker`, `TopPicks`, `BuySummary`, `OrderSummary`, `CourseOutline`, `LessonPage`                                                                                                                                          |
+| Selling     | `FeaturedPack`, `PackRow`, `PackGrid`, `BuyButton`, `PackCheckout`, `CourseCard`, `PricingTable`, `CreditPack`, `SlotPicker`, `TopPicks`, `BuySummary`, `OrderSummary`, `CourseOutline`, `LessonPage`, `AccessRequest`, `BuyerAccount`, `SubscriptionManage`, `MembersArea`                                                                    |
 | Offers      | `BookingCard`, `BookingEmbed`, `MembershipCard`, `LeadMagnet`, `TipJar`, `DiscountCode`, `Countdown`, `EventCard`, `Collection`                                                                                                                                                                                                                |
 | Trust       | `Testimonials`, `FaqList`, `LogoStrip`, `MediaKit`, `StatsRow`, `Timeline`, `GoalTracker`, `ProgressList`                                                                                                                                                                                                                                      |
 | Text        | `SectionHeading`, `TextBlock`, `QuoteBlock`, `Spacer`, `RichText`                                                                                                                                                                                                                                                                              |
