@@ -1216,6 +1216,12 @@ controls playsInline preload="metadata">` (not `VideoFrame`, which is a
   (`productLabels`) need a context in `e2e/every-setting.spec.ts` that
   passes them (`PRODUCT_APP_DATA`), or the words read as a setting that
   changes nothing.
+  `noScriptProblems` doesn't read an input's `form=` attribute, so a box
+  joined to a form from outside it is flagged: draw it inside the
+  `<form>` (BuySummary's `choices` and `quantity` sit first in its form,
+  ui#204, ui#206). It also flags any element with `rounded-site-button`
+  that isn't a link, so a pick-one option drawn as a `<label>` takes
+  `rounded-block-inner` (`molecules/buy-choices.tsx`).
 - A selling block with its own closed-state words (ui#203, `ServiceCard`):
   keep them out of the block's `labels` group and pass them only through
   `sellLabels` (`serviceClosed`, `SERVICE_SELL_LABELS`). Two settings that

@@ -210,6 +210,14 @@ export const WORDS_EN = {
     checkEmailHint:
       'We sent you a link to {title}. It can take a minute to arrive.',
   },
+  buyOptions: {
+    choose: 'Choose one',
+    chooseError: 'Pick one to continue.',
+    soldOut: 'Sold out',
+    quantity: 'How many',
+    quantityUpTo: 'Up to {max}',
+    quantityError: 'Pick a number from {min} to {max}.',
+  },
   courseOutline: {
     progress: '{done} of {total} done',
     opensOn: 'Opens on {date}',

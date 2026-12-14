@@ -207,6 +207,14 @@ export const WORDS_FR: PageWords = {
     checkEmailHint:
       'Nous vous avons envoyé un lien vers {title}. Il peut mettre une minute à arriver.',
   },
+  buyOptions: {
+    choose: 'Choisissez une option',
+    chooseError: 'Choisissez une option pour continuer.',
+    soldOut: 'Épuisé',
+    quantity: 'Quantité',
+    quantityUpTo: 'Jusqu’à {max}',
+    quantityError: 'Choisissez un nombre entre {min} et {max}.',
+  },
   courseOutline: {
     progress: '{done} sur {total} terminées',
     opensOn: 'Ouvre le {date}',

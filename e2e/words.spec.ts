@@ -74,6 +74,7 @@ test('each block’s English labels are the English word set', () => {
     ['orderSummary', ui.ORDER_SUMMARY_LABELS],
     ['serviceCard', ui.SERVICE_CARD_LABELS],
     ['productFacts', ui.PRODUCT_FACTS_LABELS],
+    ['buyOptions', ui.BUY_OPTIONS_LABELS],
     ['courseOutline', ui.COURSE_OUTLINE_LABELS],
     ['lessonPage', ui.LESSON_PAGE_LABELS],
     ['creditPack', ui.CREDIT_PACK_LABELS],
