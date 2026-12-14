@@ -8,6 +8,22 @@ change when it moves to that version.
 
 ### Added
 
+- What a buy page asks before paying, with no script (ui#204, ui#206).
+  `BuySummary` takes `axes` (a product's size and colour, radio groups
+  posted as `option.<name>`, sold out values turned off), `questions`
+  (up to 5, each a plain field posted as `q.<key>`: a line, a box, radio
+  buttons or a link), `deposit` ("Pay {now} now and {later} when it's
+  delivered"), `deliveryLine`, `country` (a list posted as `country`, with
+  an Update button that posts `refresh=1`) and `shipping` (ways to ship
+  posted as `shipping`, or "{seller} doesn't ship to {country}" with no
+  Continue). `values.answers` and `invalid.answers`, `invalid.options`,
+  `invalid.country` and `invalid.shipping` draw the form again. Words in
+  six languages under `buyDetails`; the parts are exported from
+  `molecules/buy-details`. A buy page without them draws as before. An app
+  must change: pass them from the product, answer `refresh=1` by drawing
+  the page again with the shipping for the posted country, and check
+  every answer, option and shipping pick on the server.
+
 - A pick-one list and a quantity box on the buy page (ui#204, ui#206,
   ui#197). `BuySummary` takes `choices` (a `label` and up to 12
   `options`, each a `value`, `name`, and optional `price`, `detail` and

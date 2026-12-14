@@ -1415,6 +1415,24 @@ are drawn by the app with two organisms. Neither runs a script or writes
   `quantity`; both come first in the form, a sold-out option can't be
   picked, and `invalid.variant` or `invalid.quantity` says what to fix.
   The app checks the pick, the number and the price.
+  A shipped product's `axes` (up to 3, each a `name` and `label`, with
+  `values` of `value`, `label` and `soldOut`) are radio groups posted as
+  `option.<name>`, named so they map to `sell.optionValues`. A service's
+  `questions` (up to 5: `key`, `label`, `help`, `kind` of `text`,
+  `longText`, `choice` or `link`, `options`, `required`, `maxLength`) come
+  after the email, each posted as `q.<key>`, with `values.answers` and
+  `invalid.answers` by key; one that can be skipped says "(optional)".
+  `deposit` (`now`, `later`, written by the app) says "Pay {now} now and
+  {later} when it's delivered" and `deliveryLine` is the app's own words,
+  both under the price. `country` (`options` of `code` and `name`,
+  `selected`) is a list posted as `country`, beside an Update button that
+  posts the form with `refresh=1` and no checks, so the app can draw
+  `shipping` for the new country: its `options` (`value`, `name`,
+  `amount`, `days`) posted as `shipping`, then "Shipping is added on the
+  next page." With `shipping.none` it says "{seller} doesn't ship to
+  {country}" and leaves out Continue. `invalid.options`, `invalid.country`
+  and `invalid.shipping` say what to fix; the words are `buyDetails`
+  (`detailLabels`).
   `mode: 'claim'` is the page for a free product (ui#192): "Free" in place
   of the price, "By getting it, you agree to {seller}'s Terms", no amount,
   tax or refunds, "We'll send it here" under the email and Get it free.

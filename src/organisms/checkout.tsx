@@ -9,6 +9,19 @@ import {
   type BuyChoices,
   type BuyQuantity,
 } from '../molecules/buy-choices';
+import {
+  BuyAxesField,
+  BuyDepositLine,
+  BuyQuestionsField,
+  BuyShippingFields,
+  cleanBuyCountries,
+  type BuyAxis,
+  type BuyCountry,
+  type BuyDeposit,
+  type BuyDetailsLabels,
+  type BuyQuestion,
+  type BuyShipping,
+} from '../molecules/buy-details';
 import { Field } from '../molecules/field';
 import {
   OrderAnswers,
@@ -578,7 +591,10 @@ function ProductHead({
  * It is a plain form that posts to `action` (a path on this site, the
  * page's own address when left out) with `name`, `email` and, with the
  * box, `euConsent=yes`; with `choices` and `quantity`, also `variant` and
- * `quantity`, drawn first in the form. The app checks them, then sends the buyer on to pay.
+ * `quantity`, drawn first in the form; with `axes`, `option.<name>`; with
+ * `questions`, `q.<key>`; with `country` and `shipping`, those two, and
+ * an Update button that posts `refresh=1` for the app to draw again. The app
+ * checks them, then sends the buyer on to pay.
  * `values` and `invalid` draw the form again after a check failed. When
  * the item can't be bought, `state` says why and the form isn't shown.
  *
@@ -598,6 +614,12 @@ export function BuySummary({
   amount,
   choices,
   quantity,
+  axes,
+  questions,
+  deposit,
+  deliveryLine,
+  country,
+  shipping,
   tax,
   taxNote,
   seller,
@@ -622,6 +644,7 @@ export function BuySummary({
   retryHref,
   headingAs = 'h1',
   labels,
+  detailLabels,
   className,
 }: {
   /** The product's name. */
@@ -643,6 +666,30 @@ export function BuySummary({
   choices?: BuyChoices;
   /** How many, a number box posted as `quantity`, under the choices. */
   quantity?: BuyQuantity;
+  /**
+   * A product's options (Size, Colour, up to 3) as radio groups, each
+   * posted as `option.<name>`. Sold out values are turned off.
+   */
+  axes?: readonly BuyAxis[];
+  /**
+   * The seller's questions (up to 5), each a field posted as `q.<key>`,
+   * after the buyer's name and email.
+   */
+  questions?: readonly BuyQuestion[];
+  /** A deposit: "Pay {now} now and {later} when it's delivered." */
+  deposit?: BuyDeposit;
+  /** When it arrives, in the app's words: "Delivered within 5 days". */
+  deliveryLine?: string;
+  /**
+   * Where it ships, a list posted as `country`, with an Update button
+   * that posts `refresh=1` so the app can draw the shipping again.
+   */
+  country?: BuyCountry;
+  /**
+   * The ways to ship for the picked country, posted as `shipping`; with
+   * `none`, "{seller} doesn't ship to {country}" and no Continue.
+   */
+  shipping?: BuyShipping;
   /** Whether tax is in the price or added before paying, in page words. */
   tax?: BuyTax;
   /**
@@ -704,7 +751,12 @@ export function BuySummary({
   /** Where the form posts, a path on this site such as "/buy/b1". */
   action?: string;
   /** What the buyer typed, to draw the form again. */
-  values?: { name?: string; email?: string };
+  values?: {
+    name?: string;
+    email?: string;
+    /** The answers to `questions`, by key. */
+    answers?: Readonly<Record<string, string>>;
+  };
   /** The fields the app's check refused, and why it refused the amount. */
   invalid?: {
     name?: boolean;
@@ -715,6 +767,12 @@ export function BuySummary({
     variant?: boolean;
     /** A quantity outside what the app sells at once. */
     quantity?: boolean;
+    /** The `axes` names left unpicked or refused. */
+    options?: Readonly<Record<string, boolean>>;
+    /** The `questions` keys left unanswered or refused. */
+    answers?: Readonly<Record<string, boolean>>;
+    country?: boolean;
+    shipping?: boolean;
   };
   /** The creator's page, for Back to the page. */
   backHref?: string;
@@ -723,9 +781,17 @@ export function BuySummary({
   /** The product name's level: `h1` on a page of its own. */
   headingAs?: 'h1' | 'h2';
   labels?: Partial<BuySummaryLabels>;
+  /** Words for questions, deposits, options and shipping. */
+  detailLabels?: Partial<BuyDetailsLabels>;
   className?: string;
 }) {
   const words = usePageWords('buySummary', labels);
+  const optionWords = usePageWords('buyOptions');
+  const noShipping =
+    shipping?.none === true &&
+    cleanBuyCountries(country?.options).some(
+      (c) => c.code === country?.selected
+    );
   const shownLocale = usePageLocale(locale);
   const consentError = useId();
   const formId = useId();
@@ -833,6 +899,18 @@ export function BuySummary({
           heading={subHeading}
         />
       ) : null}
+      {deposit ? (
+        <BuyDepositLine
+          deposit={deposit}
+          labels={detailLabels}
+          className="text-sm"
+        />
+      ) : null}
+      {filled(deliveryLine) ? (
+        <SiteText className="text-sm" data-delivery-line="">
+          {deliveryLine}
+        </SiteText>
+      ) : null}
       <SiteText className="text-sm">
         {fill(claim ? words.claimTerms : words.terms, {
           seller,
@@ -889,6 +967,14 @@ export function BuySummary({
         {choices ? (
           <BuyChoicesField choices={choices} invalid={invalid.variant} />
         ) : null}
+        {axes ? (
+          <BuyAxesField
+            axes={axes}
+            invalid={invalid.options}
+            soldOutLabel={optionWords.soldOut}
+            errorLabel={optionWords.chooseError}
+          />
+        ) : null}
         {quantity ? (
           <BuyQuantityField quantity={quantity} invalid={invalid.quantity} />
         ) : null}
@@ -912,6 +998,24 @@ export function BuySummary({
           hint={claim ? words.claimEmailHint : words.emailHint}
           error={invalid.email ? words.emailError : undefined}
         />
+        {questions ? (
+          <BuyQuestionsField
+            questions={questions}
+            values={values.answers}
+            invalid={invalid.answers}
+            seller={seller}
+            labels={detailLabels}
+          />
+        ) : null}
+        {country || shipping ? (
+          <BuyShippingFields
+            country={country}
+            shipping={shipping}
+            seller={seller}
+            invalid={{ country: invalid.country, shipping: invalid.shipping }}
+            labels={detailLabels}
+          />
+        ) : null}
         {trap ? (
           // For bots only: off the screen, out of the tab order and hidden
           // from screen readers, so no person fills it in.
@@ -968,9 +1072,11 @@ export function BuySummary({
             {smallPrint}
           </div>
         ) : null}
-        <SiteButton type="submit" size="lg" fullWidth>
-          {claim ? words.claim : words.continue}
-        </SiteButton>
+        {noShipping ? null : (
+          <SiteButton type="submit" size="lg" fullWidth>
+            {claim ? words.claim : words.continue}
+          </SiteButton>
+        )}
       </form>
       <BackLink href={backHref}>{words.back}</BackLink>
     </section>

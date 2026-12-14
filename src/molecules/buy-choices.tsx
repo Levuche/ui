@@ -122,6 +122,7 @@ export function BuyRadioGroup({
   error,
   form,
   soldOutLabel,
+  required = true,
 }: {
   legend: ReactNode;
   /** The field's name in the form. */
@@ -132,6 +133,8 @@ export function BuyRadioGroup({
   /** The buy form's id, when the group sits outside it. */
   form?: string;
   soldOutLabel: string;
+  /** False when the group can be left blank, as an optional question. */
+  required?: boolean;
 }) {
   const id = useId();
   const errorId = error ? `${id}-error` : undefined;
@@ -166,7 +169,7 @@ export function BuyRadioGroup({
               name={name}
               value={option.value}
               form={form}
-              required={picked ? undefined : true}
+              required={required && !picked ? true : undefined}
               defaultChecked={option.value === picked || undefined}
               disabled={option.soldOut || undefined}
               className="accent-site-button size-5 shrink-0"
