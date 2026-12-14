@@ -231,6 +231,9 @@ export const WORDS_EN = {
     oneLesson: '1 lesson',
     lessons: '{n} lessons',
     button: 'Start learning',
+    inside: 'What’s inside',
+    more: 'And {n} more',
+    preview: 'Watch a free lesson',
   },
   topPicks: {
     affiliate: 'Affiliate',
