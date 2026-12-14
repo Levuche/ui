@@ -23,6 +23,38 @@ change when it moves to that version.
   `quantity` when a product has tiers or a stock count, and read and
   check `variant` and `quantity` on the posted `/buy` form; the page
   decides nothing about price or stock.
+- A course card's outline and free lesson (ui#201). `outline`, from the
+  app, lists the course's first five modules with their lessons under
+  "What's inside", then "And {n} more"; `previewHref` links to a lesson
+  anyone can watch ("Watch a free lesson"). `lessons` and `duration` are
+  now `fromProduct: 'sell'`, like the price, so a card with a product
+  marks them as the product's. A card without them draws as before. An app
+  must change: pass `outline` and the product's lessons and length to a
+  course card that sells (Levuche/app#347), offer `previewHref` in its
+  editor, and treat `lessons` and `duration` as locked with a product
+  (`NumberSetting` now takes `fromProduct`).
+
+## 0.23.0 (2026-12-14)
+
+Page looks Linktree's templates use, selling downloads, and fixes in words
+and screen readers. A page or section picture now goes from the photo as it
+is to fully covered, with a fade from one side and a blur; a player in a
+sheet plays in the page with no script; link rows and buttons take shadows,
+see-through and frosted fills and shaped edges; backgrounds take grain, a
+slow drift and a looping video. Also: each product sold gets its own buy
+page, the buy and order pages say more, sections, card styles and badges
+take their own dark colours, link rows and card buttons take icons from a
+set, a picture keeps a focal point, sheets can slide away, and the link list
+and tech stack take the shared list layouts. Pages saved before draw exactly
+as they did, apart from fixes listed below. `SocialCard` no longer takes
+`headingAs`. An app must change: build every `buyHref` with `buyPath` and
+keep `appPagesOnly` sections off a creator's page; let the in-page player
+origins load in its live page's `object-src` and `frame-src`, and video in
+`media-src`; to offer the new settings, show them in the editor and design
+panel and pass `behind` to the row and button contrast checks. The entries
+below say what each change asks of an app.
+
+### Added
 
 - Selling downloads from a creator's page with plain links only (ui#188).
   A section that sells several products now says so in the registry,
@@ -41,6 +73,24 @@ change when it moves to that version.
   is `'each'`; keep `appPagesOnly` sections out of a creator's menu and
   refuse them there; write pay what you want prices with
   `payWhatYouWantPrice`.
+- A tip jar that works on a creator's page, with no script and no form
+  (ui#191). `TipJar` is now a Server Component: each amount is a plain
+  link to the item's buy page (`buyHref?amount=<minor units>`), "Other
+  amount" links to `otherHref` or the buy page, and a sold-out or closed
+  item shows one label in BuyLink's words. Its `amounts` are in the
+  product's minor units, written in the product's currency
+  (`currencyCode`) and the visitor's `locale`; the "Currency sign" and
+  "Picked at first" settings are gone, and a new tip jar starts at 300,
+  500 and 1000. New helpers: `tipAmounts`, `minorAmount`, `minorDigits`
+  (ISO 4217 minor digits; `SaleSplit` now reads amounts with it too, so
+  an IDR split is no longer off by 100). An app must change: pass
+  `buyHref`, `currencyCode` and `sellState` to the tip jar on a creator's
+  page, and have the buy page read `?amount=`; multiply the amounts of a
+  tip jar saved before by the currency's minor unit (100 for USD, 1 for
+  JPY) when its product is set; use `TipJarForm` (the old form, with
+  `onSubmit`, `action` and `status`) on its own pages that run a script.
+  With no buy page, as in the editor's preview, `TipJar` still draws the
+  old form, and a typed `currency` gives way to the product's.
 
 - Grain, a slow drift and a looping video for any section's background
   and the page's (ui#368, ui#321, ui#367). `pattern: 'grain'` draws fine

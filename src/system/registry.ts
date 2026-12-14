@@ -2130,8 +2130,7 @@ export const BLOCKS = [
     component: 'TipJar',
     kind: 'card',
     group: 'offers',
-    client: true,
-    needsScript: 'Its amounts and form need a script (ui#191).',
+    client: false,
     pack: 'core',
     summary: 'Pick an amount and leave a tip',
     settings: [
@@ -2153,31 +2152,17 @@ export const BLOCKS = [
         type: 'list',
         of: 'number',
         min: 1,
-        default: [3, 5, 10],
+        default: [300, 500, 1000],
         itemLabel: 'Amount',
         icon: 'money',
-      },
-      {
-        name: 'defaultAmount',
-        label: 'Picked at first',
-        type: 'number',
-        min: 1,
-        help: 'Left empty: the middle amount. One that isn’t among the amounts starts in the Other box.',
-      },
-      {
-        name: 'currency',
-        label: 'Currency sign',
-        type: 'text',
-        maxLength: TEXT_LIMITS.label,
-        default: '$',
-        icon: 'money',
+        help: 'In cents, or the smallest unit of the product’s currency (500 is $5, or ¥500). The currency comes from the product.',
       },
       {
         name: 'allowOther',
         label: 'Any amount',
         type: 'toggle',
         default: true,
-        help: 'Shows the "Other amount" box.',
+        help: 'Shows the "Other amount" link, to the buy page where the fan types their own.',
       },
       {
         name: 'buttonLabel',
@@ -2190,11 +2175,25 @@ export const BLOCKS = [
         label: 'Product',
         type: 'product',
         sells: ['item'],
-        help: 'The pay-what-you-want item the tip buys.',
+        help: 'The pay-what-you-want item the tip buys. Its currency is the tip’s.',
       },
       { name: 'labels', label: 'Words', type: 'words', from: 'TIP_JAR_LABELS' },
+      {
+        name: 'sellLabels',
+        label: 'Words about buying',
+        type: 'words',
+        from: 'SELL_LABELS',
+      },
     ],
-    appOnly: [...FORM_APP_ONLY, 'icon'],
+    appOnly: [
+      'icon',
+      'buyHref',
+      'otherHref',
+      'currencyCode',
+      'currency',
+      'locale',
+      'sellState',
+    ],
     privacy: LOADS_NOTHING,
     accessibility: {
       keyboard:
@@ -4745,7 +4744,14 @@ export const BLOCKS = [
         type: 'text',
         maxLength: TEXT_LIMITS.short,
       },
-      { name: 'lessons', label: 'Lessons', type: 'number', min: 1, step: 1 },
+      {
+        name: 'lessons',
+        label: 'Lessons',
+        type: 'number',
+        min: 1,
+        step: 1,
+        fromProduct: 'sell',
+      },
       {
         name: 'duration',
         label: 'How long',
@@ -4753,6 +4759,7 @@ export const BLOCKS = [
         maxLength: TEXT_LIMITS.label,
         help: 'As "3 h 20 min".',
         icon: 'clock',
+        fromProduct: 'sell',
       },
       {
         name: 'level',
@@ -4787,6 +4794,12 @@ export const BLOCKS = [
         help: 'Not needed with a product.',
       },
       {
+        name: 'previewHref',
+        label: 'Free lesson',
+        type: 'link',
+        help: 'A lesson anyone can watch before buying.',
+      },
+      {
         name: 'buttonVariant',
         label: 'Button style',
         type: 'choice',
@@ -4803,12 +4816,13 @@ export const BLOCKS = [
       ...SELL_SETTINGS,
       ...LINK_BEHAVIOR_SETTINGS,
     ],
-    appOnly: [...SELL_APP_ONLY, 'headingAs'],
+    appOnly: [...SELL_APP_ONLY, 'headingAs', 'outline'],
     privacy: LOADS_NOTHING,
     accessibility: {
-      keyboard: 'Tab reaches the buy button; Enter or Space presses it.',
+      keyboard:
+        'Tab reaches the free lesson link, then the buy button; Enter or Space presses it.',
       screenReader:
-        'The course as a heading, its lessons, length and price, and the button.',
+        'The course as a heading, its outline as a list named "What’s inside", its lessons, length and price, and the button.',
     },
   },
   {

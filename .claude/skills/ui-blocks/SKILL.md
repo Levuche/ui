@@ -152,7 +152,12 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
     with the reason. Price
     settings beside a product get `fromProduct: '<product field>'` and the
     block passes `locked` to `Price`, so edit mode marks them as the
-    product (`setting`), not text. No fee or price is worked out in ui:
+    product (`setting`), not text. A count or length the product
+    sets (a course's `lessons` and `duration`, ui#201) takes `fromProduct`
+    too (`NumberSetting` has it) and is marked `editable('sell',
+'setting')` while the product is set. Data only the app knows (a
+    course's `outline`) is an `appOnly` prop with a cleaner in `system/`
+    (`cleanCourseOutline`) and a sample in `APP_DATA`, never a setting. No fee or price is worked out in ui:
     `SaleSplit` shows kit's `feeSplit` output. The one sum ui does is the
     saving beside an old price: `src/system/saving.ts` (`savingLine`,
     `priceSaving`, `percentSaving`). A block showing an old price passes
@@ -160,7 +165,12 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
     a template (`{amount}`, `{percent}`); left out it's the page's
     "Save {amount}", and words with neither show as written, so labels
     already saved keep their look (B3, 5 Dec 2026: an agent read the old
-    help as "Save" being added and sent `$132`).
+    help as "Save" being added and sent `$132`). Amounts a block links to
+    (a tip jar's) are minor units of the product's currency code, read
+    with `minorDigits` (ISO 4217, not Intl's count, which shows IDR with
+    none) and written with `minorAmount`; never a typed currency sign. A
+    form a creator's page can't run is split out (`TipJarForm`) and the
+    block draws links (ui#191).
 15. Forms: `status` idle/sending/sent/error, disabled button with spinner
     while sending, result announced. A required question carries
     `required` and shows `RequiredMark` (a real space before "Required",
