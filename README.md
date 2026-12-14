@@ -1363,6 +1363,17 @@ page says what it sells: no `data-sell`, no item ids.
   is the BuildBase way.
 - A product sold on another site: give `FeaturedPack` (or `PackRow`) an
   `href` to that checkout instead of `sell`.
+- A shipped product (ui#205): the app gives `FeaturedPack` `images` (up
+  to 6, each `src` and `alt`), drawn as a row that swipes and snaps with
+  CSS alone, and `PackGrid` each product's first one; both take `options`
+  (up to 3, each a `name` and its `values`, shown as text), `stockLeft`
+  with `lowStockAt` ("Only {n} left" at or under it), `shippingLine` (the
+  app's own words, as "Free shipping over $50") and `priceFrom` ("From
+  {price}"). All of them are app-owned (`PRODUCT_FACTS_APP_ONLY`); the
+  words are `productLabels` (`PRODUCT_FACTS_LABELS`). A buy that carries
+  the buyer's options puts them in `sell.optionValues` (up to 3 keys and
+  values, each 1 to 16 letters, digits, `-` or `_`, `OPTION_VALUE`);
+  `cleanSellRef` keeps them whole or drops them.
 
 The buyer's pages, on the creator's own address in the creator's theme,
 are drawn by the app with two organisms. Neither runs a script or writes

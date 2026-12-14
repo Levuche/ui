@@ -242,6 +242,11 @@ export const WORDS_ES: PageWords = {
     bonus: '+{n} de regalo',
     button: 'Comprar créditos',
   },
+  productFacts: {
+    from: 'Desde {price}',
+    onlyLeft: 'Solo quedan {n}',
+    pictures: 'Fotos de {title}',
+  },
   slotPicker: {
     day: 'Día',
     time: 'Hora',
