@@ -126,6 +126,42 @@ change when it moves to that version.
   (Levuche/app#381 for signing in and the purchases page,
   Levuche/app#384 for the membership and members pages).
 
+- A booking card that sells (ui#193). With `sell`, a booking's length
+  (`duration`) comes from its product like its price (`fromProduct:
+'sell'`) and is marked as the product in edit mode, the press says "See
+  times" (in every page language; `buttonLabel` still wins) and links to
+  the buy page, where the buyer picks a time, and `policyLine` shows one
+  line of the booking's rules under the price. Product settings can take
+  only some kinds of product: `itemKinds` on the setting, from
+  `ITEM_KINDS` (`download`, `tip`, `free`, `booking`, `event`,
+  `membership`, `course`, `service`, `physical`), with `productKinds`,
+  `itemKindFits` and `sellSettingsFor`; `BookingCard` and `SlotPicker`
+  take bookings only. A card without `sell` draws as before. An app must
+  change: map each item type to a kind, filter the product picker by the
+  setting's `itemKinds` and refuse any other kind in its server check
+  (gate `sell-kind`), fill `duration` from the product, and pass
+  `policyLine` from the booking's rules.
+
+- Picking a time on the buy page, with no script (ui#194). `BuyTimes`
+  draws a booking's free times as days and times, each a link the app
+  builds (`?day=`, `?slot=`), grouped in the buyer's zone with the
+  creator's time beside each when their clock reads differently, with
+  Earlier and Later dates (`?from=`) and a plain GET form to change the zone
+  (`tz`). `BuySummary` takes `booking` (the picked time in both zones, its
+  length and Change time, sent as `slot`) and two new states, `no-times`
+  and `ended`. Words in every page language (`buyTimes`, and new
+  `buySummary` words). The no-script check now accepts a GET form to a
+  path on the site. An app must change: draw `BuyTimes` on a booking's buy
+  page with the slots it reads and its own links, pass `booking` once a
+  time is picked, read `slot` from the form, and pass `no-times` or
+  `ended` when they hold.
+
+### Fixed
+
+- The back links on the course and buyer pages keep a space between the
+  arrow and their words, and an open lesson's ring in `CourseOutline` shows
+  on a dark scheme and on the lesson the buyer is on (ui#200, ui#202).
+
 ## 0.23.0 (2026-12-14)
 
 Page looks Linktree's templates use, selling downloads, and fixes in words

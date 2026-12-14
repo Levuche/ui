@@ -30,6 +30,8 @@ import { safeHref, sameSitePath } from '../system/href';
 import type { ImageSrc } from '../system/image';
 import { usePageLocale, usePageWords } from '../system/page-words';
 import { WORDS_EN } from '../system/words/en';
+import { isTimeZone } from '../system/calendar';
+import { buyZone, zoneCity } from './buy-times';
 import { policyDate } from './policy';
 
 /*
@@ -61,7 +63,9 @@ export const ORDER_SUMMARY_LABELS: OrderSummaryLabels = WORDS_EN.orderSummary;
  * others say why it can't be bought now, with a way back. `busy` is the
  * app's own limit on checkouts at once, with Try again. `not-sold-here`
  * is a buyer the seller can't sell to where they are (the app's list of
- * countries), said without naming a reason.
+ * countries), said without naming a reason. `no-times` is a booking with
+ * no free time left to pick, and `ended` is a booking or event whose time
+ * has passed (ui#194).
  */
 export type BuySummaryState =
   | 'open'
@@ -69,7 +73,9 @@ export type BuySummaryState =
   | 'not-on-sale'
   | 'not-taking-orders'
   | 'busy'
-  | 'not-sold-here';
+  | 'not-sold-here'
+  | 'no-times'
+  | 'ended';
 
 export const BUY_SUMMARY_STATES: readonly BuySummaryState[] = [
   'open',
@@ -78,6 +84,8 @@ export const BUY_SUMMARY_STATES: readonly BuySummaryState[] = [
   'not-taking-orders',
   'busy',
   'not-sold-here',
+  'no-times',
+  'ended',
 ];
 
 /** The buy page for a price (`pay`) or for a free item (`claim`). */
@@ -88,6 +96,102 @@ export type BuyMode = 'pay' | 'claim';
  * (`added`), in the page's words. The app's own `taxNote` wins over both.
  */
 export type BuyTax = 'included' | 'added';
+
+/**
+ * The time a buyer picked for a booking (ui#194): its start and end in
+ * UTC, the zone to show it in, the creator's zone (their time shows too
+ * when their clock reads differently), and the address to pick again.
+ */
+export interface BuyBooking {
+  start: string;
+  end: string;
+  /** The zone the buyer sees times in, an IANA name. */
+  zone: string;
+  creatorZone?: string;
+  /** The buy page's times again, for Change time: a path on this site. */
+  changeHref?: string;
+}
+
+/** The booked time in a zone, as "Tue, Mar 10, 10:00 – 10:30 AM". */
+function bookingRange(
+  start: number,
+  end: number,
+  zone: string,
+  locale: string | undefined,
+  long: boolean
+): string {
+  const format = new Intl.DateTimeFormat(locale, {
+    timeZone: zone,
+    weekday: long ? 'long' : 'short',
+    month: long ? 'long' : 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+  return format.formatRange(start, end);
+}
+
+/**
+ * The picked time under the price: when, the creator's time when their
+ * clock reads differently, how long, and Change time. Nothing for a time
+ * that isn't one.
+ */
+function BookingTime({
+  booking,
+  words,
+  locale,
+  heading,
+}: {
+  booking: BuyBooking;
+  words: BuySummaryLabels;
+  locale?: string;
+  heading: 'h2' | 'h3';
+}) {
+  const start = Date.parse(booking.start);
+  const end = Date.parse(booking.end);
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start)
+    return null;
+  const zone = buyZone(booking.zone);
+  const creator = isTimeZone(booking.creatorZone)
+    ? booking.creatorZone
+    : undefined;
+  const shown = bookingRange(start, end, zone, locale, true);
+  const theirs = creator
+    ? bookingRange(start, end, creator, locale, false)
+    : undefined;
+  const differs =
+    theirs !== undefined &&
+    bookingRange(start, end, zone, locale, false) !== theirs;
+  const minutes = Math.round((end - start) / 60_000);
+  const change = sameSitePath(booking.changeHref);
+  return (
+    <div className="flex flex-col gap-1" data-booking="">
+      <SiteHeading as={heading} size="sm">
+        {words.time}
+      </SiteHeading>
+      <SiteText className="font-semibold">
+        <time dateTime={new Date(start).toISOString()}>{shown}</time>
+      </SiteText>
+      {differs ? (
+        <SiteText muted className="text-sm" data-creator-time="">
+          {fill(words.creatorTime, { time: theirs, zone: zoneCity(creator!) })}
+        </SiteText>
+      ) : null}
+      <SiteText muted className="text-sm" data-length="">
+        {fill(words.minutes, { n: minutes })}
+      </SiteText>
+      {change ? (
+        <SiteLink
+          href={change}
+          newTab={false}
+          className="text-site-link inline-flex min-h-11 items-center self-start text-sm font-semibold"
+        >
+          {words.changeTime}
+        </SiteLink>
+      ) : null}
+    </div>
+  );
+}
 
 /** One more policy for the buyer, such as Levuche's Privacy notice. */
 export interface BuyPolicyLink {
@@ -310,6 +414,8 @@ const CLOSED = {
   'not-taking-orders': 'notTakingOrders',
   busy: 'busy',
   'not-sold-here': 'notSoldHere',
+  'no-times': 'noTimes',
+  ended: 'ended',
 } as const satisfies Record<
   Exclude<BuySummaryState, 'open'>,
   keyof BuySummaryLabels
@@ -485,6 +591,8 @@ export function BuySummary({
   smallPrint,
   mode = 'pay',
   honeypot,
+  booking,
+  locale,
   state = 'open',
   action,
   values = {},
@@ -588,6 +696,14 @@ export function BuySummary({
    * hidden from sight and from screen readers, and Tab skips it.
    */
   honeypot?: string;
+  /**
+   * A booking's picked time, shown under the price and sent with the form
+   * as `slot` (its start in UTC). With places for more than one, pass
+   * `quantity` too.
+   */
+  booking?: BuyBooking;
+  /** The locale to write the time in; the page's language when left out. */
+  locale?: string;
   state?: BuySummaryState;
   /** Where the form posts, a path on this site such as "/buy/b1". */
   action?: string;
@@ -633,6 +749,7 @@ export function BuySummary({
     cleanBuyCountries(country?.options).some(
       (c) => c.code === country?.selected
     );
+  const shownLocale = usePageLocale(locale);
   const consentError = useId();
   const formId = useId();
   // A state the page doesn't know reads as not on sale, never as open.
@@ -731,6 +848,14 @@ export function BuySummary({
           {taxLine}
         </SiteText>
       ) : null}
+      {booking ? (
+        <BookingTime
+          booking={booking}
+          words={words}
+          locale={shownLocale}
+          heading={subHeading}
+        />
+      ) : null}
       {deposit ? (
         <BuyDepositLine
           deposit={deposit}
@@ -789,6 +914,13 @@ export function BuySummary({
         action={sameSitePath(action)}
         className="flex flex-col gap-4"
       >
+        {booking && Number.isFinite(Date.parse(booking.start)) ? (
+          <input
+            type="hidden"
+            name="slot"
+            value={new Date(Date.parse(booking.start)).toISOString()}
+          />
+        ) : null}
         {choices ? (
           <BuyChoicesField choices={choices} invalid={invalid.variant} />
         ) : null}
