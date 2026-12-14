@@ -127,10 +127,13 @@ export function noScriptProblems(html: string): string[] {
     if (formEnd >= 0 && SENDS_WITH_FORM(tag, attributes)) continue;
     // The summary of a <details> opens it with no script, however drawn.
     if (tag === 'summary') continue;
-    // A tick box that CSS alone reads, such as a moving strip's pause.
+    // A tick box or radio that CSS alone reads, such as a moving strip's
+    // pause or PricingTable's monthly and yearly switch (ui#199).
     if (
       tag === 'input' &&
-      attributes.get('type')?.toLowerCase() === 'checkbox' &&
+      ['checkbox', 'radio'].includes(
+        attributes.get('type')?.toLowerCase() ?? ''
+      ) &&
       attributes.has('data-css-switch')
     )
       continue;
@@ -157,7 +160,11 @@ export function noScriptProblems(html: string): string[] {
     if (role === 'button' || role === 'link')
       problems.push(`a <${tag} role="${role}">`);
     else if (action) problems.push(`a <${tag}${withAction}>`);
+    // A label or a group of choices drawn round like a button isn't a press
+    // of its own: what it holds is checked above.
     else if (
+      tag !== 'label' &&
+      tag !== 'fieldset' &&
       /(^|\s)rounded-site-button(\s|$)/.test(attributes.get('class') ?? '')
     )
       problems.push(`a button drawn as a <${tag}> with no link`);
