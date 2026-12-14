@@ -8,6 +8,21 @@ change when it moves to that version.
 
 ### Added
 
+- PricingTable's Monthly and Yearly switch works with no script (ui#199).
+  Each plan draws both periods, each in a `data-period` wrapper with its
+  own price, lines and buy link, and the radios show one with CSS, so the
+  table no longer carries `needsScript` and a live page can show it.
+  `period` and `onPeriodChange` still let an app own the switch. A plan
+  takes `yearlySellState`, `amount` and `yearlyAmount` (minor units, for
+  the saving: `yearlySavingFromAmounts`), and `trialLine`, `renewsLine`,
+  `yearlyTrialLine` and `yearlyRenewsLine`; `MembershipCard` takes
+  `trialLine` and `renewsLine`. All are app-only. `Segmented` takes
+  `defaultValue` for a choice the browser keeps, and the no-script check
+  accepts a radio marked `data-css-switch`. An app must change: let the
+  table on live pages, sell the monthly and yearly prices of one item,
+  give the amounts and the trial and renewal words, and copy the radio
+  rule into its own no-script check (`src/test/no-script.ts`).
+
 - Grain, a slow drift and a looping video for any section's background
   and the page's (ui#368, ui#321, ui#367). `pattern: 'grain'` draws fine
   dark and light specks from numbers alone, with `grainSize` (40 to 240
