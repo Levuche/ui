@@ -1391,8 +1391,9 @@ are drawn by the app with two organisms. Neither runs a script or writes
   `balance` (`{ amount, action, fields }`) "{amount} left to pay" with Pay
   the rest, a plain form that posts to a same-site `action`. A delivered
   file and link come as `deliveries`, the same as a download.
-- A shipped order (ui#206) takes `items` (`{ name, options, quantity, price
-}[]`), `shippingMethod`, `shipsTo` (`{ city, country }`, nothing more) and
+- A shipped order (ui#206) takes `items` (each a `name`, `options`,
+  `quantity` and `price`), `shippingMethod`, `shipsTo` (`{ city, country }`,
+  nothing more) and
   `shipments` (`{ status, carrier, trackingHref, items }[]`, `status` one of
   `preparing`, `shipped`, `delivered`, `refunded`), each parcel with a
   tracking link in a new tab when the address is safe. `returnForm` is a
@@ -1401,8 +1402,6 @@ are drawn by the app with two organisms. Neither runs a script or writes
   parts are also exported on their own: `OrderAnswers`, `OrderNote`,
   `OrderBalanceForm` and `OrderShipping`.
 
-Their words are the page words `buySummary`, `orderSummary` and
-`orderDetails`, in every page language.
 A course is read on two more pages, drawn the same way (ui#202, in
 `organisms/course-area.tsx`):
 
@@ -1424,8 +1423,8 @@ A course is read on two more pages, drawn the same way (ui#202, in
   and nothing else of the lesson reaches the page; a `preview` has no
   progress form.
 
-Their words are the page words `buySummary` and `orderSummary`, in every
-page language.
+Their words are the page words `buySummary`, `orderSummary` and
+`orderDetails`, in every page language.
 
 `SaleSplit` shows a creator what a sale splits into (Buyer pays, Levuche
 fee, Stripe's card fee about, You get about), or "Free. No fee.". It works
