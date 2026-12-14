@@ -942,6 +942,7 @@ export {
   SAVING_FILLS,
   savingLine,
   yearlySaving,
+  yearlySavingFromAmounts,
 } from './system/saving';
 export { Rating, starFills } from './molecules/rating';
 export { CheckList } from './molecules/check-list';
