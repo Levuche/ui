@@ -71,6 +71,12 @@ export const WORDS_PT: PageWords = {
     refundMore: 'Leia a {refund} completa.',
     policies: 'Políticas',
     notSoldHere: 'Não é vendido onde você está.',
+    free: 'Grátis',
+    claimTerms: 'Ao pegar, você aceita os {terms} de {seller}.',
+    claimEmailHint: 'Enviamos para cá.',
+    claim: 'Pegar grátis',
+    honeypot: 'Deixe isto vazio',
+    newsConsent: 'Me envie novidades de {seller}.',
   },
   orderSummary: {
     soldBy: 'Vendido por {seller}',
@@ -92,6 +98,9 @@ export const WORDS_PT: PageWords = {
     open: 'Abrir {title}',
     key: 'Sua chave',
     invoice: 'Baixar a fatura',
+    checkEmail: 'Confira seu e-mail',
+    checkEmailHint:
+      'Enviamos um link para {title}. Pode levar um minuto para chegar.',
   },
   creditPack: {
     credits: '{n} créditos',
@@ -492,6 +501,7 @@ export const WORDS_PT: PageWords = {
     join: 'Participar',
     free: 'Grátis',
     sendIt: 'Me envie',
+    getItFree: 'Pegar grátis',
     sentCheckInbox: 'Enviado! Confira sua caixa de entrada.',
     copyCode: 'Copiar código',
     copyCodeFailed: 'Não foi possível copiar. O código é {text}.',

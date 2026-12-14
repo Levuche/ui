@@ -1308,6 +1308,10 @@ page says what it sells: no `data-sell`, no item ids.
   `appPagesOnly`, with the reason, and an app never offers it on a
   creator's page, whose buy page holds the download consent box
   (`BuySummary`).
+- `LeadMagnet` with a free product in `sell` is one plain "Get it free"
+  link (`SellButton` with `action="claim"`) to `buyHref`, where the app
+  draws `BuySummary` with `mode: 'claim'`; with no product it is the email
+  form, as before. `sellState` turns the link into words.
 - Form blocks (`PackCheckout`, `TipJar`, `LeadMagnet`) send the item as a
   hidden `sell` field; `readSell(formData)` reads it back, checked. Check
   the price on the server: a visitor can change a page.
@@ -1348,9 +1352,19 @@ are drawn by the app with two organisms. Neither runs a script or writes
   notice. `state` (`sold-out`, `not-on-sale`, `not-taking-orders`, `busy`,
   `not-sold-here`) shows why it can't be bought, with Back to the page,
   and Try again when busy; a closed page shows no terms, refund or form.
+  `mode: 'claim'` is the page for a free product (ui#192): "Free" in place
+  of the price, "By getting it, you agree to {seller}'s Terms", no amount,
+  tax or refunds, "We'll send it here" under the email and Get it free.
+  `honeypot` (a field name such as `website`, not one the form uses) adds
+  a box that is hidden, out of the tab order and has no autofill: a person
+  leaves it empty, so the app drops a claim that fills it. `newsConsent`
+  (`true` for the page's words, or your own) adds an unticked box, not
+  required, posted as `newsConsent=yes`, in either mode.
 - `OrderSummary`, the body of `/order/<order>`: thanks (or "Confirming your
-  payment", while the app's page refreshes itself, or "This order was
-  refunded" for `state="refunded"`), the product, "Sold by", then once
+  payment", while the app's page refreshes itself, "This order was
+  refunded" for `state="refunded"`, or "Check your email" for
+  `state="check-email"` after a free claim, which shows no files or
+  invoice), the product, "Sold by", then once
   `paid`, under "What you bought", each of `deliveries`: a `file` is a
   small form (`method` post by default, to a same-site `action`, with its
   `fields` as hidden inputs) whose button the app answers with the

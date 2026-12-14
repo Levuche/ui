@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { FormEvent } from 'react';
 import { expect, fn } from 'storybook/test';
-import { BookingCard, LeadMagnet, MembershipCard } from '../src';
+import { BookingCard, LeadMagnet, MembershipCard, type ItemSell } from '../src';
 import { expectTapSize } from './expect-tap-size';
+import { onScreen } from './screens';
 import { wholeText } from './whole-text';
 
 const meta = {
@@ -120,5 +121,98 @@ export const FreeGuide: StoryObj<typeof LeadMagnet> = {
     await userEvent.type(email, 'reader@example.com');
     await userEvent.click(send);
     await expect(onFree).toHaveBeenCalledOnce();
+  },
+};
+
+/*
+ * A free product on a creator's page (ui#192): no script and no form. The
+ * lead magnet is a plain "Get it free" link to the product's own page,
+ * where the fan types their email. Shown at 320 px.
+ */
+
+const GUIDE: ItemSell = { itemId: 'guide', variantId: 'v1', priceId: 'p1' };
+const SMALL = onScreen('small');
+
+/** Checks a lead magnet drawn as a link: where it goes, its size, no form. */
+async function expectClaimLink(canvasElement: HTMLElement, href: string) {
+  const block = canvasElement.querySelector<HTMLElement>(
+    '[data-block="lead-magnet"]'
+  );
+  await expect(block).not.toBeNull();
+  await expect(block!.querySelector('form, input, button')).toBeNull();
+  const links = [...block!.querySelectorAll('a')];
+  await expect(links).toHaveLength(1);
+  await expect(links[0]).toHaveAttribute('href', href);
+  await expect(links[0].textContent?.trim()).toBe('Get it free');
+  await expectTapSize(links[0], 'get it free link');
+  // Nothing spills past the screen.
+  await expect(block!.scrollWidth).toBeLessThanOrEqual(block!.clientWidth + 1);
+  return block!;
+}
+
+/** On a creator's page: one link to the free product's page. */
+export const FreeGuideOnACreatorsPage: StoryObj<typeof LeadMagnet> = {
+  globals: SMALL,
+  render: () => (
+    <LeadMagnet
+      title="The origin story checklist"
+      detail="One page to plan your next video."
+      sell={GUIDE}
+      buyHref="/buy/guide"
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await expectClaimLink(canvasElement, '/buy/guide');
+  },
+};
+
+/** The same, dark. */
+export const FreeGuideOnACreatorsPageDark: StoryObj<typeof LeadMagnet> = {
+  ...FreeGuideOnACreatorsPage,
+  globals: { ...SMALL, theme: 'dark' },
+};
+
+/** The same, right to left. */
+export const FreeGuideOnACreatorsPageRightToLeft: StoryObj<typeof LeadMagnet> =
+  {
+    ...FreeGuideOnACreatorsPage,
+    globals: { ...SMALL, direction: 'rtl' },
+    play: async ({ canvasElement }) => {
+      const block = await expectClaimLink(canvasElement, '/buy/guide');
+      await expect(getComputedStyle(block).direction).toBe('rtl');
+    },
+  };
+
+/** Long words on a small phone still fit. */
+export const FreeGuideLongWords: StoryObj<typeof LeadMagnet> = {
+  globals: SMALL,
+  render: () => (
+    <LeadMagnet
+      title="Das vollständige Arbeitsbuch zur Entstehungsgeschichte deiner Figuren"
+      detail="Eine Seite, um dein nächstes Video zu planen, mit Beispielen und Vorlagen."
+      sell={GUIDE}
+      buyHref="/buy/guide"
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await expectClaimLink(canvasElement, '/buy/guide');
+  },
+};
+
+/** None left: the link becomes a plain label. */
+export const FreeGuideSoldOut: StoryObj<typeof LeadMagnet> = {
+  globals: SMALL,
+  render: () => (
+    <LeadMagnet
+      title="The origin story checklist"
+      sell={GUIDE}
+      buyHref="/buy/guide"
+      sellState="sold_out"
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const block = canvasElement.querySelector('[data-block="lead-magnet"]')!;
+    await expect(block.querySelector('a, form, input, button')).toBeNull();
+    await expect(block.textContent).toContain('Sold out');
   },
 };

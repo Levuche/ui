@@ -78,6 +78,12 @@ export const WORDS_EN = {
     refundMore: 'Read the whole {refund}.',
     policies: 'Policies',
     notSoldHere: 'Not sold where you are.',
+    free: 'Free',
+    claimTerms: 'By getting it, you agree to {seller}’s {terms}.',
+    claimEmailHint: 'We’ll send it here.',
+    claim: 'Get it free',
+    honeypot: 'Leave this empty',
+    newsConsent: 'Send me news from {seller}.',
   },
   orderSummary: {
     soldBy: 'Sold by {seller}',
@@ -99,6 +105,9 @@ export const WORDS_EN = {
     open: 'Open {title}',
     key: 'Your key',
     invoice: 'Download the invoice',
+    checkEmail: 'Check your email',
+    checkEmailHint:
+      'We sent you a link to {title}. It can take a minute to arrive.',
   },
   creditPack: {
     credits: '{n} credits',
@@ -521,6 +530,7 @@ export const WORDS_EN = {
     free: 'Free',
     /** LeadMagnet `buttonLabel`. */
     sendIt: 'Send it to me',
+    getItFree: 'Get it free',
     /** LeadMagnet's message once sent (`labels.sent`). */
     sentCheckInbox: 'Sent! Check your inbox.',
     /** DiscountCode's copy button (`labels.copy`). */

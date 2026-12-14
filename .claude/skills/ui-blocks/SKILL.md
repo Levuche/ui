@@ -149,7 +149,11 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
     registry (each product's own `/buy/<section>/<product>`, `buyPath`);
     `e2e/sell.spec.ts` fails when it's missing. A section that posts a
     sale itself never goes on a creator's page: flag it `appPagesOnly`
-    with the reason. Price
+    with the reason. A free product is the same link with
+    `action="claim"` (Get it free, `LeadMagnet`), landing on
+    `BuySummary` `mode: 'claim'`, then `OrderSummary` `check-email`;
+    a block that has a form for when no product is set keeps it, and
+    `e2e/every-setting` and `e2e/parts` draw it both ways. Price
     settings beside a product get `fromProduct: '<product field>'` and the
     block passes `locked` to `Price`, so edit mode marks them as the
     product (`setting`), not text. No fee or price is worked out in ui:

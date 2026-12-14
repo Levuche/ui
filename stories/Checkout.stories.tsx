@@ -15,6 +15,7 @@ import {
   type SellState,
 } from '../src';
 import { SAMPLE_PICTURE } from './block-samples';
+import { expectTapSize } from './expect-tap-size';
 import { LANGUAGES } from './languages';
 import { onScreen } from './screens';
 
@@ -1105,6 +1106,95 @@ export const Split: Story = {
 /** The same split in the dark, as the app's own screens show it. */
 export const SplitDark: Story = { ...Split, globals: DARK };
 
+/*
+ * A free product's page (ui#192): the lead magnet's "Get it free" link lands
+ * here. "Free" in place of the price, no refunds, the fan's email, an
+ * optional box for the creator's news, and a box only bots fill in.
+ */
+const CLAIM = {
+  ...PRODUCT,
+  title: 'The origin story checklist',
+  detail: 'One page, PDF',
+  mode: 'claim',
+  honeypot: 'website',
+  newsConsent: true,
+  action: '/claim/guide',
+} as const;
+
+const claimStory = (globals: Story['globals']): Story => ({
+  globals,
+  render: (args) => <BuySummary {...args} {...CLAIM} />,
+  play: async ({ canvas, canvasElement }) => {
+    await expectNoScript(canvasElement);
+    const page = canvasElement.querySelector<HTMLElement>(
+      '[data-buy-mode="claim"]'
+    )!;
+    await expect(page).not.toBeNull();
+    await expect(page.querySelector('[data-price]')).toHaveTextContent('Free');
+    await expect(canvas.queryByText('$9')).toBeNull();
+    await expect(canvas.queryByRole('spinbutton')).toBeNull();
+    await expect(canvas.queryByRole('heading', { name: 'Refunds' })).toBeNull();
+    await expect(page).toHaveTextContent(
+      `By getting it, you agree to ${SELLER}’s Terms.`
+    );
+    const email = canvas.getByRole('textbox', { name: 'Your email' });
+    await expect(email).toHaveAccessibleDescription('We’ll send it here.');
+    // The news box starts unticked and isn't needed to continue.
+    const news = canvas.getByRole('checkbox', {
+      name: `Send me news from ${SELLER}.`,
+    });
+    await expect(news).not.toBeChecked();
+    await expect(news).not.toBeRequired();
+    // The bots' box: nobody sees it, and the keyboard skips it.
+    const trap = page.querySelector<HTMLElement>('[data-honeypot]')!;
+    await expect(trap).toHaveAttribute('aria-hidden', 'true');
+    await expect(trap.querySelector('input')).toHaveAttribute('tabindex', '-1');
+    await expect(canvas.queryByRole('textbox', { name: /empty/ })).toBeNull();
+    const get = canvas.getByRole('button', { name: 'Get it free' });
+    await expectTapSize(get, 'get it free button');
+    await expect(get.closest('form')).toHaveAttribute('action', '/claim/guide');
+    await expect(canvasElement.scrollWidth).toBeLessThanOrEqual(
+      canvasElement.clientWidth
+    );
+  },
+});
+
+export const Claim = claimStory(SMALL);
+export const ClaimDark = claimStory(DARK);
+export const ClaimRightToLeft = claimStory({ ...SMALL, direction: 'rtl' });
+export const ClaimDesktop = claimStory(onScreen('desktop'));
+
+/** After a free claim: the link went to the fan's email. */
+const checkEmailStory = (globals: Story['globals']): Story => ({
+  globals,
+  render: () => (
+    <OrderSummary
+      title={CLAIM.title}
+      seller={SELLER}
+      state="check-email"
+      backHref="/"
+    />
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    await expectNoScript(canvasElement);
+    await expect(
+      canvas.getByRole('heading', { level: 1, name: 'Check your email' })
+    ).toBeVisible();
+    await expect(
+      canvas.getByText(
+        `We sent you a link to ${CLAIM.title}. It can take a minute to arrive.`
+      )
+    ).toBeVisible();
+    await expect(canvasElement.querySelector('[data-order-items]')).toBeNull();
+    await expect(
+      canvas.queryByRole('link', { name: 'Download the invoice' })
+    ).toBeNull();
+  },
+});
+
+export const CheckYourEmail = checkEmailStory(SMALL);
+export const CheckYourEmailDark = checkEmailStory(DARK);
+
 /** Both pages in the page's language: every word follows it. */
 const languageStory = (language: PageLanguage): Story => ({
   name: `In ${LANGUAGES[language].title}`,
@@ -1141,6 +1231,13 @@ const languageStory = (language: PageLanguage): Story => ({
         headingAs="h2"
         state="refunded"
       />
+      <BuySummary {...args} headingAs="h2" mode="claim" newsConsent />
+      <OrderSummary
+        title={PRODUCT.title}
+        seller={SELLER}
+        headingAs="h2"
+        state="check-email"
+      />
     </div>
   ),
   play: async ({ canvas }) => {
@@ -1148,6 +1245,21 @@ const languageStory = (language: PageLanguage): Story => ({
     const order = LANGUAGES[language].words.orderSummary;
     const fill = (words: string, values: Record<string, string>) =>
       words.replace(/\{(\w+)\}/g, (all, key: string) => values[key] ?? all);
+    // A free product's page, and the page after it (ui#192).
+    await expect(canvas.getByRole('button', { name: buy.claim })).toBeVisible();
+    await expect(canvas.getByText(buy.free)).toBeVisible();
+    await expect(canvas.getByText(buy.claimEmailHint)).toBeVisible();
+    await expect(
+      canvas.getByRole('checkbox', {
+        name: fill(buy.newsConsent, { seller: SELLER }),
+      })
+    ).not.toBeChecked();
+    await expect(
+      canvas.getByRole('heading', { name: order.checkEmail })
+    ).toBeVisible();
+    await expect(
+      canvas.getByText(fill(order.checkEmailHint, { title: PRODUCT.title }))
+    ).toBeVisible();
     await expect(
       canvas.getAllByRole('button', { name: buy.continue })
     ).toHaveLength(2);
