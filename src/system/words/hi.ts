@@ -116,6 +116,19 @@ export const WORDS_HI: PageWords = {
     sent: 'धन्यवाद!',
     error: 'टिप नहीं हो सकी। कृपया फिर से कोशिश करें।',
   },
+  serviceCard: {
+    request: 'अनुरोध करें',
+    whatYouGet: 'आपको क्या मिलेगा',
+    from: '{price} से शुरू',
+    deliveredDay: '1 दिन में डिलीवरी',
+    deliveredDays: '{n} दिनों में डिलीवरी',
+    onlyLeft: 'सिर्फ़ {n} जगह बची हैं',
+  },
+  serviceClosed: {
+    soldOut: 'अभी कोई जगह नहीं बची',
+    unavailable: 'अभी उपलब्ध नहीं',
+    notTakingOrders: 'अभी अनुरोध नहीं लिए जा रहे',
+  },
   policy: {
     updated: 'अंतिम अपडेट: {date}',
     back: '{name} पर वापस जाएँ',

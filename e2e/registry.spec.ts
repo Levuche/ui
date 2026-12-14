@@ -45,6 +45,7 @@ test('blocks that sell through BuildBase are free', () => {
     'slot-picker',
     'pack-checkout',
     'booking-card',
+    'service-card',
     'membership-card',
     'lead-magnet',
     'tip-jar',

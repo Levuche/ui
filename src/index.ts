@@ -1142,7 +1142,15 @@ export {
   LEAD_MAGNET_LABELS,
   LeadMagnet,
   MembershipCard,
+  MOST_SERVICE_INCLUDES,
+  MOST_SERVICE_TIERS,
+  SERVICE_CARD_LABELS,
+  SERVICE_SELL_LABELS,
+  ServiceCard,
+  cleanServiceTiers,
   type LeadMagnetLabels,
+  type ServiceCardLabels,
+  type ServiceTier,
 } from './organisms/offers';
 export { TIP_JAR_LABELS, TipJar, type TipJarLabels } from './organisms/tip-jar';
 export { DiscountCode, DISCOUNT_CODE_LABELS } from './organisms/discount';

@@ -1165,6 +1165,11 @@ PR; `storybook.levuche.com` follows `dev`.
   (`productLabels`) need a context in `e2e/every-setting.spec.ts` that
   passes them (`PRODUCT_APP_DATA`), or the words read as a setting that
   changes nothing.
+- A selling block with its own closed-state words (ui#203, `ServiceCard`):
+  keep them out of the block's `labels` group and pass them only through
+  `sellLabels` (`serviceClosed`, `SERVICE_SELL_LABELS`). Two settings that
+  write the same words make every-setting call one of them a setting that
+  changes nothing.
 - A block's `summary` says what a visitor gets on a live page, which runs
   no script (website#434): another site's player is its cover, and tapping
   it opens the service in a new tab; a booking page, tickets and a calendar

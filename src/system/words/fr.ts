@@ -119,6 +119,19 @@ export const WORDS_FR: PageWords = {
     sent: 'Merci !',
     error: 'Le pourboire n’a pas abouti. Veuillez réessayer.',
   },
+  serviceCard: {
+    request: 'Demander',
+    whatYouGet: 'Ce que vous recevez',
+    from: 'À partir de {price}',
+    deliveredDay: 'Livré sous 1 jour',
+    deliveredDays: 'Livré sous {n} jours',
+    onlyLeft: 'Plus que {n} places',
+  },
+  serviceClosed: {
+    soldOut: 'Plus de place pour le moment',
+    unavailable: 'Indisponible pour le moment',
+    notTakingOrders: 'Pas de nouvelles demandes pour le moment',
+  },
   policy: {
     updated: 'Dernière mise à jour : {date}',
     back: 'Retour à {name}',

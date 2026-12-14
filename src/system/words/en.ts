@@ -123,6 +123,19 @@ export const WORDS_EN = {
     sent: 'Thank you!',
     error: 'The tip didn’t go through. Please try again.',
   },
+  serviceCard: {
+    request: 'Request',
+    whatYouGet: 'What you get',
+    from: 'From {price}',
+    deliveredDay: 'Delivered within 1 day',
+    deliveredDays: 'Delivered within {n} days',
+    onlyLeft: 'Only {n} left',
+  },
+  serviceClosed: {
+    soldOut: 'No spots left right now',
+    unavailable: 'Not available right now',
+    notTakingOrders: 'Not taking requests right now',
+  },
   policy: {
     updated: 'Last updated {date}',
     back: 'Back to {name}',

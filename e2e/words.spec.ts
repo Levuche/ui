@@ -67,6 +67,7 @@ test('each block’s English labels are the English word set', () => {
     ['sell', ui.SELL_LABELS],
     ['buySummary', ui.BUY_SUMMARY_LABELS],
     ['orderSummary', ui.ORDER_SUMMARY_LABELS],
+    ['serviceCard', ui.SERVICE_CARD_LABELS],
     ['productFacts', ui.PRODUCT_FACTS_LABELS],
     ['creditPack', ui.CREDIT_PACK_LABELS],
     ['slotPicker', ui.SLOT_PICKER_LABELS],
@@ -117,6 +118,12 @@ test('each block’s English labels are the English word set', () => {
   for (const [group, labels] of blocks) {
     expect(labels, group).toEqual(WORDS_EN[group]);
   }
+  // A service card's closed states take the shop's words with its own
+  // three in place: "Not taking requests" rather than "orders".
+  expect(ui.SERVICE_SELL_LABELS).toEqual({
+    ...WORDS_EN.sell,
+    ...WORDS_EN.serviceClosed,
+  });
 });
 
 test('only language tags a browser understands get through', () => {

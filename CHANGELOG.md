@@ -8,6 +8,19 @@ change when it moves to that version.
 
 ### Added
 
+- `ServiceCard` (`service-card`, Offers, core pack) for selling a service
+  through BuildBase (ui#203): a call, a review, a custom piece. The
+  creator types the title, detail, picture, "What you get" (up to 6
+  lines) and the button words (default "Request"); the app gives the
+  price, up to 3 `tiers` ("From {price}" when their prices differ),
+  `deliveryDays`, `slotsLeft` with `lowSlotsAt` ("Only {n} left") and
+  `deposit`. The press is a link to `buyHref` only, and the closed states
+  use service words ("Not taking requests right now",
+  `SERVICE_SELL_LABELS`). Words in six languages under `serviceCard` and
+  `serviceClosed`. An app must change: add the block to its section
+  picker for pages that sell and pass the app-owned fields from the
+  product.
+
 - A shipped product's pictures, options, stock and shipping (ui#205).
   `FeaturedPack` takes `images` (up to 6, with alt words), shown as a row
   of pictures that swipes and snaps with no script, and `PackGrid` shows

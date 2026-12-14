@@ -116,6 +116,19 @@ export const WORDS_PT: PageWords = {
     sent: 'Obrigado!',
     error: 'A gorjeta não foi concluída. Tente de novo.',
   },
+  serviceCard: {
+    request: 'Solicitar',
+    whatYouGet: 'O que você recebe',
+    from: 'A partir de {price}',
+    deliveredDay: 'Entrega em até 1 dia',
+    deliveredDays: 'Entrega em até {n} dias',
+    onlyLeft: 'Só restam {n} vagas',
+  },
+  serviceClosed: {
+    soldOut: 'Sem vagas no momento',
+    unavailable: 'Indisponível no momento',
+    notTakingOrders: 'Não está aceitando pedidos no momento',
+  },
   policy: {
     updated: 'Última atualização: {date}',
     back: 'Voltar para {name}',
