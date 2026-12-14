@@ -14,6 +14,7 @@ import {
   LogoStrip,
   NewsletterBand,
   noScriptProblems,
+  PricingTable,
   TextStrip,
   VideoTile,
 } from '../src';
@@ -336,6 +337,61 @@ export const LocalTimeShowsThePlace: Story = {
   play: async ({ canvasElement }) => {
     await expect(canvasElement.textContent).toContain('Mumbai');
     await expect(canvasElement.textContent).not.toContain('--:--');
+    await expectNothingDead(canvasElement);
+  },
+};
+
+/**
+ * The pricing table's Monthly and Yearly switch is two radios CSS reads:
+ * both periods are in the page and the one picked shows, price, lines and
+ * buy link together (ui#199).
+ */
+export const PricingSwitchesWithNoScript: Story = {
+  render: () => (
+    <AsLivePage>
+      <PricingTable
+        plans={[
+          {
+            name: 'Member',
+            price: '₹299',
+            yearlyPrice: '₹2,999',
+            perks: ['Every recipe'],
+            href: '/join/month',
+            yearlyHref: '/join/year',
+            trialLine: 'Free for 7 days',
+          },
+          {
+            name: 'Patron',
+            price: '₹999',
+            perks: ['Everything'],
+            href: '/join/patron',
+          },
+        ]}
+      />
+    </AsLivePage>
+  ),
+  play: async ({ canvasElement }) => {
+    const shownLinks = () =>
+      [...canvasElement.querySelectorAll<HTMLAnchorElement>('a')]
+        .filter((link) => link.checkVisibility())
+        .map((link) => link.getAttribute('href'));
+    const trial = [...canvasElement.querySelectorAll('p')].find(
+      (p) => p.textContent === 'Free for 7 days'
+    )!;
+    await expect(shownLinks()).toEqual(['/join/month', '/join/patron']);
+    await expect(trial).toBeVisible();
+    const yearly = canvasElement.querySelector<HTMLInputElement>(
+      'input[value="yearly"]'
+    )!;
+    await userEvent.click(yearly);
+    await waitFor(() =>
+      expect(shownLinks()).toEqual(['/join/year', '/join/patron'])
+    );
+    await expect(trial).not.toBeVisible();
+    await userEvent.keyboard('{ArrowLeft}');
+    await waitFor(() =>
+      expect(shownLinks()).toEqual(['/join/month', '/join/patron'])
+    );
     await expectNothingDead(canvasElement);
   },
 };

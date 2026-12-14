@@ -26,6 +26,48 @@ change when it moves to that version.
   course card that sells (Levuche/app#347), offer `previewHref` in its
   editor, and treat `lessons` and `duration` as locked with a product
   (`NumberSetting` now takes `fromProduct`).
+- An event card that sells tickets from its product (ui#196, app#345).
+  With `sell`, the title, start, end, time zone, venue, city and the new
+  `online` setting are the product's event (`fromProduct: 'sell'`, which a
+  `dateTime` and a `toggle` setting can now carry), marked as the product
+  in edit mode. "Get tickets" is a plain link to the buy page; Sold out is
+  left to the buy page, so with a product the toggle is ignored and a
+  published `sold_out` keeps the link. `online` says "Online" (a new
+  `eventCard.online` word in every language) in place of the place. A new
+  app-only `priceLine` draws the app's "From" price under the place. A
+  setting's `when` can now be `{ field, blank: true }`: shown only while
+  that field is empty, as the Sold out toggle without a product. An app
+  must change: fill the event facts and `online` from an event product and
+  lock them in the panel, honour `when.blank` in its panel, pass
+  `priceLine` written from the product's lowest price, and stop passing
+  `sold_out` for an event card it expects to close (the buy page refuses).
+
+- The course pages a buyer reads, `CourseOutline` and `LessonPage`
+  (ui#202). The outline shows "{done} of {total} done" and each module's
+  lessons as open, done, a free preview or locked with the day it opens,
+  each lesson that opens a link. A lesson shows its video on the browser's
+  own player with captions (or a link to watch it on another site), its
+  text, its files as download forms, Mark as done or not done as a form,
+  and previous, next and back links. A locked lesson shows only its name
+  and the day it opens. Neither runs a script or is a block. Words in all
+  six languages (`courseOutline`, `lessonPage`). An app must change: draw
+  them on the course and lesson pages, give each lesson's state for the
+  buyer, and answer the progress and file forms (Levuche/app#347).
+
+- PricingTable's Monthly and Yearly switch works with no script (ui#199).
+  Each plan draws both periods, each in a `data-period` wrapper with its
+  own price, lines and buy link, and the radios show one with CSS, so the
+  table no longer carries `needsScript` and a live page can show it.
+  `period` and `onPeriodChange` still let an app own the switch. A plan
+  takes `yearlySellState`, `amount` and `yearlyAmount` (minor units, for
+  the saving: `yearlySavingFromAmounts`), and `trialLine`, `renewsLine`,
+  `yearlyTrialLine` and `yearlyRenewsLine`; `MembershipCard` takes
+  `trialLine` and `renewsLine`. All are app-only. `Segmented` takes
+  `defaultValue` for a choice the browser keeps, and the no-script check
+  accepts a radio marked `data-css-switch`. An app must change: let the
+  table on live pages, sell the monthly and yearly prices of one item,
+  give the amounts and the trial and renewal words, and copy the radio
+  rule into its own no-script check (`src/test/no-script.ts`).
 
 ## 0.23.0 (2026-12-14)
 

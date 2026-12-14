@@ -27,8 +27,9 @@ up"). Public API `src/index.ts`; `src/tokens.css`; gallery `gallery/` (e2e),
   Flags `required`, `slow`, `main` (≤1 link per block), `forApp`, `icon`.
   `LOOK_SETTINGS` are shared by every block.
 - Editor hints (ui#133, app#173), for people's editors only: `panel`
-  (content, style, more), `when` (`{ field, is }` or `{ field, filled:
-true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
+  (content, style, more), `when` (`{ field, is }`, `{ field, filled:
+true }` or `{ field, blank: true }` for a setting a product replaces, a
+  sibling or `../name`), `control` (segments, swatches, tiles,
   menu, slider, chips) and `optionIcons`. `settingsToJsonSchema` never
   writes them (`e2e/json-schema.spec.ts` compares every block's schema
   with them stripped), and settings-check fails on a `when` naming a
@@ -163,7 +164,15 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
     (`cleanCourseOutline`) and a sample in `APP_DATA`, never a setting. No fee or price is worked out in ui:
     `SaleSplit` shows kit's `feeSplit` output. The one sum ui does is the
     saving beside an old price: `src/system/saving.ts` (`savingLine`,
-    `priceSaving`, `percentSaving`). A block showing an old price passes
+    `priceSaving`, `percentSaving`). Facts a product sets other than a
+    price (a booking's length, an event's title, times, zone, place and
+    `online`) carry `fromProduct` too, on text, dateTime and toggle
+    settings, and the block marks them `editable('sell', 'setting')` while
+    the product is set. A card for something with limited seats (the event
+    card) leaves sold out to the buy page: with a product its Sold out
+    toggle is hidden (`when.blank`) and ignored, and a published `sold_out`
+    keeps the link, since a cached page can't know (ui#196);
+    every-setting.spec lists that state as one that looks like idle. A block showing an old price passes
     `saveLabel` to `Price` and never words the saving itself. The label is
     a template (`{amount}`, `{percent}`); left out it's the page's
     "Save {amount}", and words with neither show as written, so labels
@@ -1111,6 +1120,13 @@ PR; `storybook.levuche.com` follows `dev`.
   `sameSitePath`, and hidden `fields` keep names to `[\w.-]`. A state the
   page doesn't know reads as `paid`, and a refunded order gives nothing but
   the invoice.
+  The course pages (`CourseOutline`, `LessonPage` in
+  `organisms/course-area.tsx`, ui#202) follow the same rules: a lesson is
+  a link only to a `sameSitePath` and never when `locked`
+  (`cleanOutlineModules` drops its `href`), the video is a bare `<video
+controls playsInline preload="metadata">` (not `VideoFrame`, which is a
+  client component with its own play button), progress is a form posting
+  `done`, and a locked lesson draws nothing of the lesson but its name.
 - A selling block's sample needs its buy page: `appProps` gives `buyHref`
   to blocks whose `appOnly` has it, and `withBuyLinks(block, props)` (in
   `e2e/setting-samples.ts`) fills list items' `buyHref`/`yearlyBuyHref`.
@@ -1176,8 +1192,12 @@ PR; `storybook.levuche.com` follows `dev`.
   place", "in the page" or "a pop-up" unless the live page does it (the
   browser's own `<video>` or `<audio>`). `e2e/no-script.spec.ts` checks
   every summary against the block's live drawing.
-- No script, the twelve fixed on 7 Dec 2026 (ui#149): only the five that
-  sell still carry `needsScript`. The pattern is one component, two
+- No script, the twelve fixed on 7 Dec 2026 (ui#149): only the ones that
+  sell still carry `needsScript` (PricingTable came off on 14 Dec, ui#199).
+  A choice between drawings that must work with no script draws every
+  option and lets radios pick one with CSS: `Segmented` with only
+  `defaultValue` marks its radios `data-css-switch`, and an unlayered rule
+  in `tokens.css` hides the rest with `:has(:checked)`. The pattern is one component, two
   drawings: `useHydrated()` is false on the server and on a live page for
   ever, so draw the no-script form then and the scripted one after. What
   each used: video and audio get `controls` (the checker now asks for
