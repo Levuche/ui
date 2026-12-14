@@ -8,6 +8,23 @@ import { SiteInput, SiteTextarea } from '../atoms/input';
 import { cn } from '../system/cn';
 
 /**
+ * The "Required" beside a question's label. The space before it keeps it a
+ * word of its own in the box's accessible name ("Your email Required", not
+ * "Your emailRequired", ui#297); a margin alone doesn't count as one. The
+ * box itself also carries `required`, so it's announced as required too.
+ */
+export function RequiredMark({ children }: { children: ReactNode }) {
+  return (
+    <>
+      {' '}
+      <span className="text-site-text-2 ms-1 text-xs font-normal">
+        {children}
+      </span>
+    </>
+  );
+}
+
+/**
  * A labelled text box: the label above, an optional hint under it. `multiline`
  * makes it a bigger box for a message. `error` says what to fix, under the
  * box, and marks the box as invalid, for a form a server checked. Everything
@@ -47,6 +64,8 @@ export function Field({
   /** A number box's step and least value, as "0.01" and "0". */
   step?: string;
   min?: string;
+  /** A number box's most, as "10". */
+  max?: string;
   /** The form the box belongs to, when it sits outside it. */
   form?: string;
   className?: string;

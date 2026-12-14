@@ -1,12 +1,15 @@
 import { SiteLinkButton } from '../atoms/button';
+import { SiteIcon } from '../atoms/site-icon';
 import { cardActions, type CardAction } from '../system/card-actions';
 import { cn } from '../system/cn';
 import { editable, editPath } from '../system/edit';
+import { isSiteIconName } from '../system/site-icons';
 
 /**
  * A card's own buttons, in a row under its words (see card-actions.ts):
  * the first is the main one, filled unless the creator picks a style. They
- * wrap onto a second line when there isn't room. With none set, nothing is
+ * wrap onto a second line when there isn't room. A button can start with an
+ * icon from the set (ui#325) in its own text colour. With none set, nothing is
  * drawn. Each button is a plain link, so it works on a page that runs no
  * script; never put it inside the card's own link (a link in a link isn't
  * allowed): draw it beside that link, inside the card.
@@ -37,6 +40,16 @@ export function CardActions({
           size="sm"
           fullWidth={action.width === 'full'}
           arrow={action.arrow === true}
+          icon={
+            isSiteIconName(action.icon) ? (
+              <SiteIcon
+                name={action.icon}
+                size={16}
+                className="shrink-0"
+                {...editable(editPath(edit, action.index, 'icon'))}
+              />
+            ) : undefined
+          }
           action={action === shown[0] ? 'card_button' : 'card_button_2'}
           data-card-action={action === shown[0] ? 'main' : 'second'}
           {...editable(editPath(edit, action.index, 'href'), 'link')}

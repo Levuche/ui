@@ -21,7 +21,8 @@ import {
   type MessageChannel,
 } from '../system/message';
 import type { FormStatus } from '../system/state';
-import { Field } from '../molecules/field';
+import { Field, RequiredMark } from '../molecules/field';
+import { SpamTrap } from '../molecules/spam-trap';
 import { FormNotice } from '../molecules/form-notice';
 import { ItemHead, type HeadingTag } from '../molecules/item-head';
 import { WORDS_EN } from '../system/words/en';
@@ -34,6 +35,8 @@ export type ContactFormLabels = {
   name: string;
   email: string;
   message: string;
+  /** Beside each question, as every one must be answered. */
+  required: string;
   button: string;
   sent: ReactNode;
   error: ReactNode;
@@ -84,6 +87,13 @@ export function ContactForm({
   const words = usePageWords('contactForm', labels);
   const sent = status === 'sent' && hideWhenSent;
   const busy = status === 'sending';
+  // Every question must be answered, so each says so, as a form section's
+  // required questions do (ui#297).
+  const required = (
+    <RequiredMark>
+      <span {...editable('labels.required')}>{words.required}</span>
+    </RequiredMark>
+  );
   return (
     <Block
       as="form"
@@ -107,7 +117,12 @@ export function ContactForm({
         <>
           {askName ? (
             <Field
-              label={<span {...editable('labels.name')}>{words.name}</span>}
+              label={
+                <>
+                  <span {...editable('labels.name')}>{words.name}</span>
+                  {required}
+                </>
+              }
               name="name"
               autoComplete="name"
               required
@@ -115,7 +130,12 @@ export function ContactForm({
             />
           ) : null}
           <Field
-            label={<span {...editable('labels.email')}>{words.email}</span>}
+            label={
+              <>
+                <span {...editable('labels.email')}>{words.email}</span>
+                {required}
+              </>
+            }
             name="email"
             type="email"
             autoComplete="email"
@@ -123,7 +143,12 @@ export function ContactForm({
             readOnly={busy}
           />
           <Field
-            label={<span {...editable('labels.message')}>{words.message}</span>}
+            label={
+              <>
+                <span {...editable('labels.message')}>{words.message}</span>
+                {required}
+              </>
+            }
             name="message"
             multiline
             rows={4}
@@ -131,15 +156,8 @@ export function ContactForm({
             required
             readOnly={busy}
           />
-          {/* Only bots see and fill this. */}
-          <input
-            type="text"
-            name="website"
-            tabIndex={-1}
-            autoComplete="off"
-            aria-hidden
-            className="absolute -start-[9999px] size-px opacity-0"
-          />
+          {/* Only bots fill this (ui#294). */}
+          <SpamTrap />
           {children}
           <SiteButton
             type="submit"

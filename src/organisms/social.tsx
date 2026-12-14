@@ -7,7 +7,6 @@ import { CheckIcon, PlayIcon } from '../atoms/icons';
 import { SiteLink } from '../atoms/link';
 import { Skeleton } from '../atoms/skeleton';
 import { Thumb, type ThumbRatio } from '../atoms/thumb';
-import type { HeadingTag } from '../molecules/item-head';
 import { LiveData } from '../molecules/live-data';
 import { cn } from '../system/cn';
 import { editable } from '../system/edit';
@@ -61,8 +60,13 @@ export type SocialCardLabels = Record<SocialAction, string> &
   Record<SocialCount, string> & {
     /** Read out after a post's view count, as "12K views". */
     views: string;
-    /** What a screen reader says for the tick. */
-    verified: string;
+    /**
+     * No longer read: the tick is a plain mark screen readers skip, since
+     * Levuche doesn't check the account (issue #295). Kept so older labels
+     * still type-check.
+     * @deprecated
+     */
+    verified?: string;
     /** Names the list of latest posts. */
     posts: string;
     /** Names the list of the creator's own pictures. */
@@ -169,7 +173,6 @@ export function SocialCard({
   postRatio = 'square',
   labels,
   locale,
-  headingAs: Heading = 'h3',
   ...root
 }: BlockRootProps & {
   platform: SocialPlatform;
@@ -180,7 +183,11 @@ export function SocialCard({
   /** undefined: the platform's mark; null: their initials. */
   avatar?: ImageSrc | null;
   followers?: number | null;
-  /** A tick beside the name, for a profile the platform has verified. */
+  /**
+   * A plain tick beside the name, switched on by the creator. Levuche doesn't
+   * check the account, so it carries no "Verified" word and screen readers
+   * skip it.
+   */
   verified?: boolean;
   /** The profile's address; made from the handle when left out. */
   href?: string;
@@ -207,7 +214,6 @@ export function SocialCard({
   labels?: Partial<SocialCardLabels>;
   /** For the counts. Left out, the page's language. */
   locale?: string;
-  headingAs?: HeadingTag;
 }) {
   const platformShown = isSocialPlatform(platform) ? platform : 'x';
   const info = SOCIAL_PLATFORM_INFO[platformShown];
@@ -272,7 +278,10 @@ export function SocialCard({
         <PlatformMark icon={icon} platform={platformShown} size={44} />
       )}
       <div className="flex w-full min-w-0 flex-col gap-0.5 @[11rem]:w-auto @[11rem]:flex-1">
-        <Heading className="text-block-title m-0 inline-flex min-w-0 items-center gap-1.5 leading-tight font-bold">
+        {/* A line of text, not a heading: a name or handle says whose
+            account it is, not what a part of the page is about, so it stays
+            out of the page's outline (ui#296). */}
+        <p className="text-block-title m-0 inline-flex min-w-0 items-center gap-1.5 leading-tight font-bold">
           <span
             data-part="title"
             {...editable(titlePath)}
@@ -281,23 +290,27 @@ export function SocialCard({
             {title}
           </span>
           {verified ? (
+            // A plain mark the creator switches on: Levuche doesn't check the
+            // account, so screen readers skip it rather than hear "Verified"
+            // (issue #295).
             <span
-              role="img"
-              aria-label={words.verified}
+              aria-hidden
+              data-tick=""
               className="bg-site-button text-site-on-button inline-flex size-5 flex-none items-center justify-center rounded-full"
             >
               <CheckIcon size={13} strokeWidth={3} />
             </span>
           ) : null}
-        </Heading>
+        </p>
         <p className="text-site-text-2 m-0 text-sm [overflow-wrap:anywhere]">
           {at && at !== title ? (
             <>
               <span data-part="meta" {...editable('handle')} dir="ltr">
                 {at}
               </span>
-              <span aria-hidden> · </span>
-              <span className="sr-only">, </span>
+              {/* A dot to see and a comma to hear, drawn by CSS, so copied
+                  text reads "@name YouTube" with nothing stray (ui#299). */}{' '}
+              <span data-meta-sep="" />
             </>
           ) : null}
           <span {...editable('platform', 'setting')}>{info.name}</span>

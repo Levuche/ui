@@ -6,6 +6,521 @@ change when it moves to that version.
 
 ## Unreleased
 
+## 0.23.0 (2026-12-14)
+
+Page looks Linktree's templates use, selling from a creator's page with
+plain links, and fixes in words and screen readers. A page or section
+picture now goes from the photo as it is to fully covered, with a fade from
+one side and a blur; a player in a sheet plays in the page with no script;
+link rows and buttons take shadows, see-through and frosted fills and
+shaped edges; backgrounds take grain, a slow drift and a looping video. For
+selling: each product gets its own buy page, the buy and order pages say
+more, a tip jar, a pricing table's monthly and yearly switch and free
+products work with no script, course, event and booking cards sell from
+their product, a buyer picks a booking's time on the buy page, and there
+are pages for a buyer's course, lessons, purchases and membership. Also:
+sections, card styles and badges take their own dark colours, link rows and
+card buttons take icons from a set, a picture keeps a focal point, sheets
+can slide away, and the link list and tech stack take the shared list
+layouts. Pages saved before draw exactly as they did, apart from fixes
+listed below and a tip jar's amounts, which are now in the currency's minor
+units. `SocialCard` no longer takes `headingAs`, and the tip jar's
+"Currency sign" and "Picked at first" settings are gone. An app must
+change: build every `buyHref` with `buyPath` and keep `appPagesOnly`
+sections off a creator's page; follow each selling entry below for the tip
+jar, pricing table, lead magnet, course, event and booking cards, the
+booking times and the buyer pages; let the in-page player origins load in
+its live page's `object-src` and `frame-src`, and video in `media-src`; to
+offer the new settings, show them in the editor and design panel and pass
+`behind` to the row and button contrast checks. The entries below say what
+each change asks of an app.
+
+### Added
+
+- A pick-one list and a quantity box on the buy page (ui#204, ui#206,
+  ui#197). `BuySummary` takes `choices` (a `label` and up to 12
+  `options`, each a `value`, `name`, and optional `price`, `detail` and
+  `soldOut`, with one `selected`) drawn as radio buttons posted as
+  `variant`, and `quantity` (`min`, `max` up to 999, `value`) drawn as a
+  number box posted as `quantity`, with "Up to {max}" under it. Both come
+  first in the form, before name and email; `invalid.variant` and
+  `invalid.quantity` say what to fix. A sold-out option can't be picked
+  and says so. `cleanBuyChoices` and `cleanBuyQuantity` drop what the
+  page can't draw, and the pieces (`BuyChoicesField`, `BuyQuantityField`,
+  `BuyRadioGroup`) are exported for the order and booking pages to reuse. Words in all six page
+  languages under `buyOptions`. An app must change: pass `choices` and
+  `quantity` when a product has tiers or a stock count, and read and
+  check `variant` and `quantity` on the posted `/buy` form; the page
+  decides nothing about price or stock.
+- Free products from a creator's page with plain links only (ui#192). A
+  `LeadMagnet` given a free product in `sell` draws one "Get it free" link
+  to `buyHref` (`SellButton`, `action="claim"`) and no form, so the block
+  no longer needs a script; with no product it is the email form as
+  before, and its new `sellLabels` setting holds the words about getting
+  it. `BuySummary` takes `mode: 'claim'` (type `BuyMode`): "Free", the
+  terms without refunds, no amount or tax, and Get it free. It also takes
+  `honeypot`, a hidden box only bots fill in, and `newsConsent`, an
+  unticked box for the seller's news posted as `newsConsent=yes`.
+  `OrderSummary` takes `state: 'check-email'`. New words in every page
+  language: `buySummary.free`, `claimTerms`, `claimEmailHint`, `claim`,
+  `honeypot`, `newsConsent`, `orderSummary.checkEmail`, `checkEmailHint`
+  and `props.getItFree`. An app must change: pass the free product as the
+  lead magnet's `sell` with its `buyHref`; draw that page with
+  `BuySummary` `mode: 'claim'`, drop any claim whose honeypot is filled,
+  send the link by email, then show `OrderSummary` `state: 'check-email'`;
+  read `newsConsent=yes` only as the fan's yes to the creator's news.
+
+- A course card's outline and free lesson (ui#201). `outline`, from the
+  app, lists the course's first five modules with their lessons under
+  "What's inside", then "And {n} more"; `previewHref` links to a lesson
+  anyone can watch ("Watch a free lesson"). `lessons` and `duration` are
+  now `fromProduct: 'sell'`, like the price, so a card with a product
+  marks them as the product's. A card without them draws as before. An app
+  must change: pass `outline` and the product's lessons and length to a
+  course card that sells (Levuche/app#347), offer `previewHref` in its
+  editor, and treat `lessons` and `duration` as locked with a product
+  (`NumberSetting` now takes `fromProduct`).
+
+- An event card that sells tickets from its product (ui#196, app#345).
+  With `sell`, the title, start, end, time zone, venue, city and the new
+  `online` setting are the product's event (`fromProduct: 'sell'`, which a
+  `dateTime` and a `toggle` setting can now carry), marked as the product
+  in edit mode. "Get tickets" is a plain link to the buy page; Sold out is
+  left to the buy page, so with a product the toggle is ignored and a
+  published `sold_out` keeps the link. `online` says "Online" (a new
+  `eventCard.online` word in every language) in place of the place. A new
+  app-only `priceLine` draws the app's "From" price under the place. A
+  setting's `when` can now be `{ field, blank: true }`: shown only while
+  that field is empty, as the Sold out toggle without a product. An app
+  must change: fill the event facts and `online` from an event product and
+  lock them in the panel, honour `when.blank` in its panel, pass
+  `priceLine` written from the product's lowest price, and stop passing
+  `sold_out` for an event card it expects to close (the buy page refuses).
+
+- The course pages a buyer reads, `CourseOutline` and `LessonPage`
+  (ui#202). The outline shows "{done} of {total} done" and each module's
+  lessons as open, done, a free preview or locked with the day it opens,
+  each lesson that opens a link. A lesson shows its video on the browser's
+  own player with captions (or a link to watch it on another site), its
+  text, its files as download forms, Mark as done or not done as a form,
+  and previous, next and back links. A locked lesson shows only its name
+  and the day it opens. Neither runs a script or is a block. Words in all
+  six languages (`courseOutline`, `lessonPage`). An app must change: draw
+  them on the course and lesson pages, give each lesson's state for the
+  buyer, and answer the progress and file forms (Levuche/app#347).
+
+- PricingTable's Monthly and Yearly switch works with no script (ui#199).
+  Each plan draws both periods, each in a `data-period` wrapper with its
+  own price, lines and buy link, and the radios show one with CSS, so the
+  table no longer carries `needsScript` and a live page can show it.
+  `period` and `onPeriodChange` still let an app own the switch. A plan
+  takes `yearlySellState`, `amount` and `yearlyAmount` (minor units, for
+  the saving: `yearlySavingFromAmounts`), and `trialLine`, `renewsLine`,
+  `yearlyTrialLine` and `yearlyRenewsLine`; `MembershipCard` takes
+  `trialLine` and `renewsLine`. All are app-only. `Segmented` takes
+  `defaultValue` for a choice the browser keeps, and the no-script check
+  accepts a radio marked `data-css-switch`. An app must change: let the
+  table on live pages, sell the monthly and yearly prices of one item,
+  give the amounts and the trial and renewal words, and copy the radio
+  rule into its own no-script check (`src/test/no-script.ts`).
+
+- The buyer's own area (ui#200): `AccessRequest` (sign in with an emailed
+  link: the email form, busy, "If you bought here, a link is on its way",
+  the link's Continue page and an old link), `BuyerAccount` ("Your
+  purchases from {seller}" with each purchase's kind, state and link, and
+  Sign out), `SubscriptionManage` (a membership's tier, status and next
+  charge; Pay now after a failed payment; switch tier through a preview of
+  today's charge; cancel at the end of the period, or keep it while it's
+  ending) and `MembersArea` (the members-only sections with the tier, a
+  community link and Manage your membership). Like the order page they run
+  no script and write no block: every step is a link or a form that posts
+  to a same-site path. New page words `accessRequest`, `buyerAccount`,
+  `subscriptionManage` and `membersArea` in every page language. An app
+  must change: serve these pages and answer their forms
+  (Levuche/app#381 for signing in and the purchases page,
+  Levuche/app#384 for the membership and members pages).
+
+- A booking card that sells (ui#193). With `sell`, a booking's length
+  (`duration`) comes from its product like its price (`fromProduct:
+'sell'`) and is marked as the product in edit mode, the press says "See
+  times" (in every page language; `buttonLabel` still wins) and links to
+  the buy page, where the buyer picks a time, and `policyLine` shows one
+  line of the booking's rules under the price. Product settings can take
+  only some kinds of product: `itemKinds` on the setting, from
+  `ITEM_KINDS` (`download`, `tip`, `free`, `booking`, `event`,
+  `membership`, `course`, `service`, `physical`), with `productKinds`,
+  `itemKindFits` and `sellSettingsFor`; `BookingCard` and `SlotPicker`
+  take bookings only. A card without `sell` draws as before. An app must
+  change: map each item type to a kind, filter the product picker by the
+  setting's `itemKinds` and refuse any other kind in its server check
+  (gate `sell-kind`), fill `duration` from the product, and pass
+  `policyLine` from the booking's rules.
+
+- Picking a time on the buy page, with no script (ui#194). `BuyTimes`
+  draws a booking's free times as days and times, each a link the app
+  builds (`?day=`, `?slot=`), grouped in the buyer's zone with the
+  creator's time beside each when their clock reads differently, with
+  Earlier and Later dates (`?from=`) and a plain GET form to change the zone
+  (`tz`). `BuySummary` takes `booking` (the picked time in both zones, its
+  length and Change time, sent as `slot`) and two new states, `no-times`
+  and `ended`. Words in every page language (`buyTimes`, and new
+  `buySummary` words). The no-script check now accepts a GET form to a
+  path on the site. An app must change: draw `BuyTimes` on a booking's buy
+  page with the slots it reads and its own links, pass `booking` once a
+  time is picked, read `slot` from the form, and pass `no-times` or
+  `ended` when they hold.
+
+- Selling downloads from a creator's page with plain links only (ui#188).
+  A section that sells several products now says so in the registry,
+  `buyPages: 'each'` (`pack-grid`, `collection`, `pricing-table`), and
+  `buyPath(section, product)` builds each product's own buy page,
+  `/buy/<section>/<product>`; one product, `buyPath(section)`.
+  `payWhatYouWantPrice({ minimum, suggested }, words)` writes a pay what
+  you want price as "{suggested} or more" or "From {minimum}", with new
+  words `sell.orMore` and `sell.fromMinimum` in every page language.
+  `pack-checkout` carries the new registry flag `appPagesOnly`: it posts
+  a form, so it never goes on a creator's page, whose buy page holds the
+  consent box. The "Checkout on another site" help no longer names the
+  selling service, and "Words when it can't be bought" is now "Words
+  about buying", as it holds the price words too. An app must change:
+  build every `buyHref` with `buyPath`, one per product where `buyPages`
+  is `'each'`; keep `appPagesOnly` sections out of a creator's menu and
+  refuse them there; write pay what you want prices with
+  `payWhatYouWantPrice`.
+- A tip jar that works on a creator's page, with no script and no form
+  (ui#191). `TipJar` is now a Server Component: each amount is a plain
+  link to the item's buy page (`buyHref?amount=<minor units>`), "Other
+  amount" links to `otherHref` or the buy page, and a sold-out or closed
+  item shows one label in BuyLink's words. Its `amounts` are in the
+  product's minor units, written in the product's currency
+  (`currencyCode`) and the visitor's `locale`; the "Currency sign" and
+  "Picked at first" settings are gone, and a new tip jar starts at 300,
+  500 and 1000. New helpers: `tipAmounts`, `minorAmount`, `minorDigits`
+  (ISO 4217 minor digits; `SaleSplit` now reads amounts with it too, so
+  an IDR split is no longer off by 100). An app must change: pass
+  `buyHref`, `currencyCode` and `sellState` to the tip jar on a creator's
+  page, and have the buy page read `?amount=`; multiply the amounts of a
+  tip jar saved before by the currency's minor unit (100 for USD, 1 for
+  JPY) when its product is set; use `TipJarForm` (the old form, with
+  `onSubmit`, `action` and `status`) on its own pages that run a script.
+  With no buy page, as in the editor's preview, `TipJar` still draws the
+  old form, and a typed `currency` gives way to the product's.
+
+- Grain, a slow drift and a looping video for any section's background
+  and the page's (ui#368, ui#321, ui#367). `pattern: 'grain'` draws fine
+  dark and light specks from numbers alone, with `grainSize` (40 to 240
+  px) for the tile. `drift` (`up`, `down`, `start`, `end`) and
+  `driftSpeed` (`slow`, `slower`, `slowest`) move dots, grid, waves, grain
+  or a glow a few dozen px and back over 30 seconds. `type: 'video'` plays
+  a muted clip (`video`, MP4 or WebM, up to 15 s and 8 MB) round and round
+  over its still (`src`), under the same cover, fade and blur as a
+  picture. Anything that keeps moving comes with a pause button
+  (`BackgroundPause`, with words in every page language), and stays still
+  for visitors who ask for less motion; the clip isn't fetched for them or
+  for a device that asks to save data. A background saved before draws
+  exactly as it did. An app must change: offer the new fields in its
+  editor, check an uploaded clip's type, length and size against
+  `VIDEO_BACKGROUND_TYPES`, `MAX_VIDEO_BACKGROUND_SECONDS` and
+  `MAX_VIDEO_BACKGROUND_BYTES`, and let video load from its media host in
+  its security rules' `media-src`.
+
+- A badge's own colour in dark mode (ui#324). `tag.darkColor`, kept only
+  with a `color`, is the badge's colour on an Auto page when the device is
+  dark and in the editor's dark preview. A filled badge's words are worked
+  out to reach 4.5:1 on it; a tint or a line keeps the page's words. The
+  page-wide badge look (`sectionDefaults.badge`) takes it too, and the
+  editor and agents get it as a colour just after the badge's colour.
+  Without it, a badge draws as before.
+
+- The link list on the shared list layouts (ui#284). `itemLayout` takes
+  `shape` (the default, every shape drawn exactly as before, with
+  `columns`) or `stack`, `grid`, `carousel` and `masonry`, for rows,
+  square tiles and chips alike, with `perPhone`, `perTablet`,
+  `perComputer`, `peek`, `arrows` and `dots`. Left unset, the counts are
+  the shape's own: rows 1, 2 and 3, square tiles 2, 3 and 4, chips 3, 4
+  and 6. `columns` shows only with `shape`. New exports: `LINK_LAYOUTS`,
+  `LINK_SHAPE_LAYOUTS`, `linkLayout`, `linkLayoutSettings`,
+  `LinkLayoutName`. Nothing to change in an app: a saved link list draws
+  as before. Its name is read once, on the navigation, in every layout.
+- Shadows, see-through and frosted fills, and shaped edges on link rows
+  and buttons (ui#365, ui#366). `rowStyle` (link list and link card rows)
+  and `buttonStyle` (every section's buttons) take `shadowColor`,
+  `shadowOpacity`, `shadowBlur`, `shadowX` and `shadowY`, as a section's
+  surface shadow does, soft or hard; a hard shadow (blur 0) moves in as the
+  row is pressed. `fillOpacity` and `frost` make the fill see-through and
+  blur what's behind it; under 60 percent a row keeps the page's own words.
+  `edge` (`wavy`, `scalloped`, `zigzag` or `torn`) and `edgeDepth` shape
+  the top and bottom edges, with the fill, line and shadow following the
+  shape, the same on every visit; the row keeps its HTML, tap size, words
+  and focus ring. `rowStyleIssue` and `buttonStyleIssue` take `behind`, to
+  read a see-through fill over what's behind it. New exports:
+  `EDGE_SHAPES`, `FILL_EFFECT_LIMITS`, `DEFAULT_EDGE_DEPTH`,
+  `SEE_THROUGH_INK_FROM`, `cleanFillEffects`, `fillEffectFields`,
+  `fillEffectVars`, `fillAsSeen`, `atStrength`, `EdgeShape`, `FillEffects`.
+  A page saved before writes and draws exactly as it did. An app must
+  change: nothing to keep pages as they are. To offer the settings, the
+  editor shows the new fields of the row and button style groups (their
+  `when` hints say when each shows), and passes the page or section colour
+  as `behind` to the contrast checks.
+
+- `sectionContrastIssues(theme, look)` checks a section's own colours
+  (`colors` and `darkColors`, ui#324) over the page's, like
+  `contrastIssues` does for the page: each faint pair with a `label`, the
+  colour to `change` and a `suggestion` that passes. On an Auto page the
+  dark version is checked too, so a section whose light text stays on a
+  dark device is caught `inDark`, with the `darkColors` key to set. Only
+  pairs with one of the section's colours are listed, and a section with
+  none has no issues. Nothing draws differently.
+
+- A card style can have its own colour in dark mode (ui#324, third step).
+  `surface.darkColor` (and `darkColor2` for a gradient's end) is what the
+  card uses on an Auto page when the visitor's device is dark, and in an
+  editor's preview of the dark version. It's worked out like `color`, so
+  the words stay readable, and with `exact` on, `surfaceIssue` checks it
+  and says "in dark mode". It needs a `color`; left out, or not a plain
+  colour, the card draws the same HTML as before. The card style group has
+  the two new colour fields after the gradient end.
+
+- A section's own dark colours (ui#324, first step). On an Auto page, a
+  section's `darkColors`, the same keys as its `colors`, are what it uses
+  when the visitor's device is dark, and in an editor's preview of the dark
+  version, which `<CreatorTheme scheme="dark">` now marks with
+  `data-site-version="dark"` for an Auto theme. A key left out keeps its
+  light colour. Light and dark pages, and every section without dark
+  colours, draw exactly as before. The look settings have a new
+  `darkColors` group beside `colors`, and `schemeLook(look, scheme)` gives
+  each version for contrast checks. Card style, badge and highlight colours
+  come in a later step.
+
+- A card's own buttons can start with an icon from the set (ui#325, second
+  step). A button's `icon` (one of `SITE_ICON_NAMES`) draws a 16 px line
+  icon before its words, in each button style's own text colour, light and
+  dark. A button with none, or a name not in the set, draws the same HTML
+  as before. `CARD_ACTIONS_SETTINGS` has a new `icon` choice beside
+  `arrow`, so the editor and agents get it with the list.
+
+- Icons from a built-in set for link rows (ui#325, first step). A link's
+  `iconName` (one of `SITE_ICON_NAMES`: link, globe, mail, phone, music,
+  shop and about 25 more) draws a line icon in its small tile, in the
+  tile's colours, so on a tile of its own colour it reads at 3:1 as the
+  emoji does. They're inline SVG in this package, so a page loads nothing
+  more. An emoji wins over the icon, and a name not in the set draws
+  nothing, so saved pages are unchanged. The link list's links have a new
+  `iconName` choice. `<SiteIcon>` draws one anywhere. Icons for card
+  buttons, and uploading an icon of one's own, come later.
+
+- A tech stack can lay out its chips as a grid, one under another, a row to
+  swipe or masonry (ui#284), each chip the same width. Left out, or `wrap`,
+  the chips wrap as before and draw the same HTML. `chipLayoutSettings()`
+  and `chipLayout()` are for any section of chips.
+
+- Sheets and pop-ups can slide away as they close (ui#320). The page's
+  `sheetMotion` (`in`, `in-out` or `none`, in PAGE_MOTION_SETTINGS) and one
+  sheet's `opens.motion` (which wins) choose how it moves: `in-out` slides
+  a sheet down, and fades a pop-up and its backdrop, as it closes, with no
+  script; `none` keeps it still. Left out, every sheet comes in and goes
+  at once as before, with the same id and HTML. Still for visitors who ask
+  for less motion. Swiping a sheet down to close it needs a script, which a
+  live page doesn't run yet, so it waits on the app.
+
+- A picture's focal point (ui#326). A cropped picture (a profile photo, a
+  thumbnail, a player's or video's cover) keeps `focus: { x, y }`, in
+  percent from its left and top, in view instead of its middle: give it in
+  an `ImageSource`, or save a picture setting as `{ src, focus }` in place
+  of the address (`isSavedPicture` checks one). `pictureFocus` and
+  `focusStyle` give the CSS. Nothing changes for a picture with no focus or
+  for a saved page. Cropping is not part of this. The agent's schema still
+  takes a picture as an address.
+
+- A player in a sheet or pop-up plays in the page, with no script
+  (ui#364). Put a YouTube, Vimeo, Loom, TikTok, Instagram, Spotify,
+  SoundCloud, Apple Music or Deezer section in a sheet (`overlay`) and open
+  it from any link: the player is an `<object>` in the page's HTML
+  (`data-player="in-page"`). A closed sheet isn't drawn, so nothing loads
+  from the other site until the visitor opens it. The visitor presses play
+  inside the player. Closing the sheet doesn't stop it: in Chrome a
+  playing song or video goes on until the visitor opens the sheet again
+  and pauses it.
+  Outside a sheet, in the editor's preview and while a player waits for
+  consent, nothing changes. `IN_PAGE_PLAYER_ORIGINS` lists where these
+  players load from and `playsInPage(src)` checks one; a player from
+  anywhere else keeps its link out. An app must change: let these origins
+  load on a live page, in its security rules' `object-src` and
+  `frame-src`, or the sheet shows the link out instead of the player.
+
+- A page or section picture at any strength, with a fade and a blur
+  (ui#363). `ImageBackground.dim`, the cover of the page colour over the
+  picture, now goes from 0 (the photo as it is) to 100; it could not go
+  under 50 before. `fade` (`top`, `bottom`, `left` or `right`) runs the
+  cover as a gradient from that side, `fadeStrength` percent there (100 if
+  left out) easing to `dim` at the other. `blur` softens the picture by up
+  to 24 px with CSS alone, on a section and on the page, not in layers. A
+  picture layer takes `dim` from 0 and a fade. The contrast check measures
+  words at the faintest part of the cover over the darkest and lightest
+  picture there could be, so a faint cover over a photo still fails and
+  `fixBackground` / `fixPageBackground` raise it (and the fade's strength).
+  New exports: `MIN_COVER`, `MAX_BLUR`, `DEFAULT_FADE_STRENGTH`,
+  `PICTURE_SIDES`, `weakestCover`, `CleanImageBackground`, `PictureLayer`,
+  `PictureSide`. A picture saved before cleans and draws exactly as it did.
+  An app must change: nothing to keep pages as they are. `MIN_DIM` is still
+  50, so the app's lightest picture choice is unchanged; to offer fainter
+  covers, a fade and a blur, the design panel uses the new fields, and
+  `CreatorTheme` already writes the page's `data-page-picture-fade` and
+  `data-page-picture-blur`.
+
+- The buy page says whether tax is in the price, how long a refund can be
+  asked for and every policy (ui#187). `BuySummary` takes `tax`
+  (`included`, "Tax included.", or `added`, "Any tax is added before you
+  pay.") or the app's own `taxNote`, drawn under the price;
+  `refundWindowDays` ("You can ask for a refund up to 14 days after
+  buying."); and `policies`, more links such as Levuche's Privacy notice,
+  in a list named "Policies". With `refundHref`, `refundText` now shows its
+  first paragraph and "Read the whole Refund policy"; with no
+  `refundHref` it shows whole, as before. A new state, `not-sold-here`
+  ("Not sold where you are."), joins `BUY_SUMMARY_STATES`. New exports:
+  `BuyTax`, `BuyPolicyLink`, `refundWindow`, `shortRefund`. Words in all
+  six languages. An app must change: to show them, pass `tax` or
+  `taxNote`, `refundWindowDays` and `policies` from the buy route, and
+  pass `state="not-sold-here"` in place of its own `notOnSale` words for
+  that note. A long refund text with a Refund policy page is now cut to
+  its first paragraph on the buy page.
+
+- The order page gives everything an order can (ui#189). `OrderSummary`
+  takes `deliveries`: a `file` (name, size, version, version date, notes,
+  and a same-site form `action` with hidden `fields`, posted by default so
+  the app makes the download address only when it's pressed), a `link`
+  (Open {title}), a licence `key` shown as text to select, with an
+  activations line, and a `message` in rich text, all under "What you
+  bought". Files group by version, the newest first and marked Latest.
+  `downloadsLeft` says "Downloads left: 3", and at 0 hides the files and
+  says every download is used. `invoiceHref` adds "Download the invoice".
+  A new state, `refunded`, says "This order was refunded" and gives
+  nothing but the invoice; `ORDER_SUMMARY_STATES` lists the three. New
+  exports: `OrderDelivery` and its kinds, `OrderFileGroup`,
+  `cleanDeliveries`, `orderFileGroups`, `downloadsLeftCount`. Words in all
+  six languages. An app must change: nothing for what it shows today
+  (`downloads` still works). To use them, pass `deliveries` in place of
+  `downloads` and its own links, keys and notes, answer each file's form
+  at its `action`, and pass `state="refunded"`, `downloadsLeft` and
+  `invoiceHref` in place of drawing them itself.
+
+### Fixed
+
+- The back links on the course and buyer pages keep a space between the
+  arrow and their words, and an open lesson's ring in `CourseOutline` shows
+  on a dark scheme and on the lesson the buyer is on (ui#200, ui#202).
+
+- A map tile shows the place's address and opening hours as words over its
+  map (ui#300). Before, a tile showed only the place's name, so a visitor
+  had to open a map to learn where or when. Now a panel at the tile's foot
+  holds the name, the address (two lines at most) and every row of hours,
+  and the directions link reads them: "Get directions to The studio, 12 High
+  Street, Opening hours: Mon–Fri 10 am – 7 pm". A square tile grows taller
+  to fit them; a tile with neither looks as it did. An app must change:
+  nothing; LocalBusiness data for search engines is its own follow-up.
+- Form buttons say what they do (ui#298). The contact form's button now
+  reads "Send message" and a form section's "Send answers", in all six
+  languages, so a page with both no longer has two buttons that say only
+  "Send". The newsletter tile's "Sign up" reads with the section's title
+  for a screen reader ("Sign up: The Friday letter"); what's seen doesn't
+  change. The editor's help for the button words and the tile asks for
+  words like "Get the Friday letter", and says the form in the section
+  asks for the email in one step. A creator's own words still win. An app
+  must change: nothing; pages with no button words of their own show the
+  new ones once it moves to this version.
+- Form questions read whole and text boxes have an edge you can see
+  (ui#297). The contact form's name, email and message now say "Required"
+  beside them, as a form section's required questions do, with a space so
+  a screen reader reads "Your email Required" (the form section's own fix
+  landed in #359). Both use the new `RequiredMark` (in the field
+  molecule) and a new `required` word in the contact form's labels,
+  in six languages. Text boxes draw their edge in `--site-field-border`,
+  60% of the box's text over the box, at least 3:1 against it in the light,
+  dark and sample creator themes, in place of the card border (pale mint on
+  white in a creator's theme). An app must change: nothing.
+- A social card's name and handle are a line of text, not a heading
+  (ui#296). A live page made every social card an h2, so its outline was a
+  list of handles ("@example", "Nova") while real sections had none.
+  `SocialCard` no longer takes `headingAs`, and it has left the
+  registry's `appOnly`, so the app no longer passes `h2`. The look is the
+  same. An app must change: nothing; once it moves to this version its
+  live pages draw the name as a paragraph. To keep the outline whole, put a
+  Section heading above a list of FAQs, quotes, links or pictures.
+
+- A price's "Save …" words show on a pill filled with the link colour
+  (ui#360). In a pill they take the pill's own words colour; a pill with
+  no colours of its own keeps them in the link colour. The words carry
+  `data-price-save`.
+
+- A collection's card titles keep their words whole on a phone (ui#361).
+  A title over 24 px shrinks with a narrow card, to a ninth of one card's
+  share of the width and never below 18 px, and breaks only a word longer
+  than the whole line. Before, a two-up grid at 26 px split "coordination"
+  and "Nachtblume" in the middle. `cardTitleCss` draws the size.
+
+- A social card's handle and platform are joined with nothing stray
+  (ui#299). The dot between them is drawn by CSS (`data-meta-sep`), seen
+  as " · " and heard as a short pause, so copied text reads "@example
+  YouTube" with no lone comma. With no handle there's no separator.
+
+- "Add to contacts" and "Save the QR code" checked as a visitor clicks
+  them (ui#302): both save a file (`.vcf`, `.svg`) and leave the visitor on
+  the page. A QR code with its own picture now saves with that picture's
+  file type (`pictureExtension`), and since a picture from another site
+  can't be saved by the link alone, it opens in a new tab to save there.
+
+- A buy or order page whose title, seller or policy is one long word with no
+  place to break (or an email) wraps inside a phone screen, as blocks do,
+  instead of running off the side (ui#187).
+- The box only bots fill on the form section and the contact form is now
+  out of reach of screen readers, the keyboard and password managers
+  (ui#294): it sits in an `inert`, `aria-hidden` wrapper (`SpamTrap`,
+  `data-spam-trap`), still off screen rather than hidden, so bots fill it
+  and a send with it filled is still dropped. Its name stays `website`.
+  An app must change: nothing.
+- Setting labels say the everyday name for what they set (ui#293): "Under
+  the pointer" is "Hover effect", "Words to set apart" is "Highlighted
+  words", "Line under the title" is "Description", "Line up" is
+  "Alignment" (a tile's "Line up the words" is "Text alignment", so a
+  section with both doesn't show two "Alignment" settings), and "One turn
+  takes" is "Seconds per turn". Labels only: the stored keys (`hover`,
+  `highlight`, `detail`, `align`, `tileAlign`, `wordRingSpeed`) are
+  unchanged. An app must change: nothing, but an editor test or help page
+  that finds a setting by its old label must use the new one.
+- Block summaries for players and embeds say what a visitor gets on a live
+  page, which runs no script (Levuche/website#434). They no longer promise
+  playing in place or a pop-up. YouTube, Spotify, SoundCloud, Apple Music,
+  Deezer, TikTok, Instagram and the Player (link-embed) show a cover that
+  opens the service. The booking page, tickets and a public calendar are a
+  button that opens them in a new tab. Live or offline has a link to watch
+  while live. `e2e/no-script.spec.ts` now fails when a summary promises
+  playing where the live drawing has no `<video>` or `<audio>`. Words
+  only: blocks draw as before. An app must change nothing, but its own
+  hints for these sections (the editor's paste-a-link "Plays in your
+  page") should match.
+- The tick beside a creator's name (creator-header and social-card
+  `verified`) is now a plain mark: Levuche doesn't check anything, so it no
+  longer says "Verified". Screen readers skip it (`aria-hidden`) unless the
+  creator typed their own `verifiedLabel` on the header, which is then its
+  name as before. The setting is now labelled "Tick beside the name", with
+  help saying Levuche doesn't check it, and the header style's "Verified
+  tick" place setting is "Where the tick sits" (ui#295). It looks the same,
+  and saved keys (`verified`, `verifiedLabel`, `verifiedColor`, `tickPlace`)
+  are unchanged. The `verified` word is gone from the page words in all six
+  languages; social-card's `labels.verified` is still accepted but no longer
+  read. An app must change: nothing, but its editor and help should stop
+  calling it a verified tick.
+
+- A form question's "Required" mark is now a word of its own in the
+  field's accessible name, so screen readers say "Your email Required", not
+  "Your emailRequired" (ui#297). It looks the same. An app needn't change.
+- Arranging on the page (`BlockFrame`'s place handle and resize corner) now
+  moves a section by whole columns and rows when an editor draws the page
+  at a screen's true width and zooms it down to fit, as app's Computer
+  preview does: the frame measures the grid's laid-out width and turns the
+  pointer's zoomed pixels back. Unzoomed pages behave as before. An app
+  must change: nothing.
+
 ## 0.22.0 (2026-12-10)
 
 Motion, page-wide looks and a few details creators asked for: press-down on

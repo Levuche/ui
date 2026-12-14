@@ -27,7 +27,7 @@ import {
   SellField,
   type SellProps,
 } from '../molecules/sell-button';
-import { sellJson } from '../system/sell';
+import { cleanItemSell, sellJson } from '../system/sell';
 import type { ImageSrc } from '../system/image';
 import { usePageWords } from '../system/page-words';
 import { WORDS_EN } from '../system/words/en';
@@ -50,6 +50,7 @@ export function BookingCard({
   sellLabels,
   buyHref,
   renderBuy,
+  policyLine,
   buttonLabel: buttonLabelProp,
   buttonVariant = 'solid',
   buttonArrow = false,
@@ -68,7 +69,10 @@ export function BookingCard({
     /** Words of the title to set apart (see HIGHLIGHT_SETTING). */
     highlight?: string;
     detail?: ReactNode;
-    /** As "30 min". Left out or blank, no length shows. */
+    /**
+     * As "30 min". Left out or blank, no length shows. With `sell`, the app
+     * fills it from the product, and edit mode marks it as the product's.
+     */
     duration?: string;
     /**
      * As "$40" or "Free". Left out or blank, no price shows (a product
@@ -77,6 +81,11 @@ export function BookingCard({
     price?: string;
     /** The booking page. Not needed with `sell`. */
     href?: string;
+    /**
+     * One line of the booking's rules under the price, from the app (such
+     * as "Free to cancel until 24 hours before"). Plain words, never a link.
+     */
+    policyLine?: string;
     buttonLabel?: string;
     buttonVariant?: SiteButtonVariant;
     /** Ends the button with an arrow (see BUTTON_ARROW_SETTING). */
@@ -90,8 +99,16 @@ export function BookingCard({
     headingAs?: HeadingTag;
   }) {
   const own = usePageWords('props');
+  // With a product the buyer picks a time on the buy page, so the press
+  // says so; without one it is the creator's own booking link.
+  const sells = sellJson(sell) !== '';
   const buttonLabel =
-    buttonLabelProp === undefined ? own.bookCall : buttonLabelProp;
+    buttonLabelProp === undefined
+      ? sells
+        ? own.seeTimes
+        : own.bookCall
+      : buttonLabelProp;
+  const rule = typeof policyLine === 'string' ? policyLine.trim() : '';
   const shownMedia = cleanCardMedia(media);
   const head = (
     <ItemHead
@@ -122,7 +139,12 @@ export function BookingCard({
           {filled(duration) ? (
             <span className="text-site-text-2 inline-flex items-center gap-1.5">
               <ClockIcon size={16} />
-              <span data-part="meta" {...editable('duration')}>
+              <span
+                data-part="meta"
+                {...(sells
+                  ? editable('sell', 'setting')
+                  : editable('duration'))}
+              >
                 {duration}
               </span>
             </span>
@@ -130,11 +152,20 @@ export function BookingCard({
           {filled(price) ? (
             <Price
               value={price}
-              locked={sellJson(sell) ? 'sell' : undefined}
+              locked={sells ? 'sell' : undefined}
               edit={{ value: 'price' }}
               className={filled(duration) ? undefined : 'ms-auto'}
             />
           ) : null}
+        </p>
+      ) : null}
+      {rule ? (
+        <p
+          data-part="meta"
+          {...editable(sells ? 'sell' : undefined, 'setting')}
+          className="text-site-text-2 m-0 text-xs [overflow-wrap:anywhere]"
+        >
+          {rule}
         </p>
       ) : null}
       <SellButton
@@ -188,7 +219,34 @@ type MembershipCardProps = BlockRootProps &
     /** A picture, icon, photo, stack or fan beside the tier's name and price (see card-media.ts). */
     media?: CardMedia;
     headingAs?: HeadingTag | SubHeadingTag;
+    /**
+     * The app's words for a free start, under the price, as "Free for 7
+     * days, then $[PRICE] a month" (ui#199).
+     */
+    trialLine?: string;
+    /** The app's words for how it renews, as "Renews every month until you cancel". */
+    renewsLine?: string;
   };
+
+/**
+ * One period of a tier that shows two (PricingTable's monthly and yearly):
+ * its price, lines and buy link, with the setting paths its parts are
+ * marked with. Both are drawn; the table's switch shows one with CSS.
+ */
+export type TierPeriod = Pick<
+  MembershipCardProps,
+  | 'price'
+  | 'was'
+  | 'period'
+  | 'href'
+  | 'sell'
+  | 'sellState'
+  | 'buyHref'
+  | 'trialLine'
+  | 'renewsLine'
+> & {
+  edit?: EditPaths<'price' | 'was' | 'period' | 'href' | 'sell'>;
+};
 
 /** The parts of a membership tier edit mode marks (see edit.ts). */
 export type MembershipEditPaths = EditPaths<
@@ -250,13 +308,91 @@ export function MembershipTier({
   nofollow,
   opens,
   saveLabel,
+  trialLine,
+  renewsLine,
+  periods,
   edit = {},
   ...root
-}: MembershipCardProps & { edit?: MembershipEditPaths }) {
+}: MembershipCardProps & {
+  edit?: MembershipEditPaths;
+  /**
+   * Both periods of the tier, each drawn in a `data-period` wrapper for the
+   * table's switch to show one (ui#199). Left out, the tier has one price.
+   */
+  periods?: { monthly: TierPeriod; yearly: TierPeriod };
+}) {
   const own = usePageWords('props');
   const buttonLabel =
     buttonLabelProp === undefined ? own.join : buttonLabelProp;
   const shownMedia = cleanCardMedia(media);
+  const one: TierPeriod = {
+    price,
+    was,
+    period,
+    href,
+    sell,
+    sellState,
+    buyHref,
+    trialLine,
+    renewsLine,
+    edit: {
+      price: edit.price,
+      was: edit.was,
+      period: edit.period,
+      href: edit.href,
+      sell: edit.sell,
+    },
+  };
+  const priceOf = (part: TierPeriod) => (
+    <>
+      <p className="m-0">
+        <Price
+          saveLabel={saveLabel}
+          value={part.price}
+          was={part.was}
+          period={part.period}
+          size="lg"
+          locked={sellJson(part.sell) ? part.edit?.sell : undefined}
+          edit={{
+            save: 'saveLabel',
+            value: part.edit?.price,
+            was: part.edit?.was,
+            period: part.edit?.period,
+          }}
+        />
+      </p>
+      {filled(part.trialLine) ? (
+        <p data-part="meta" className="text-site-text-2 m-0 text-sm">
+          {part.trialLine}
+        </p>
+      ) : null}
+      {filled(part.renewsLine) ? (
+        <p data-part="meta" className="text-site-text-2 m-0 text-sm">
+          {part.renewsLine}
+        </p>
+      ) : null}
+    </>
+  );
+  const buttonOf = (part: TierPeriod) => (
+    <SellButton
+      edit={{ href: part.edit?.href, sell: part.edit?.sell }}
+      href={part.href}
+      sell={part.sell}
+      sellState={part.sellState}
+      sellLabels={sellLabels}
+      buyHref={part.buyHref}
+      renderBuy={renderBuy}
+      variant={featured ? 'solid' : 'outline'}
+      newTab={newTab}
+      sponsored={sponsored}
+      nofollow={nofollow}
+      opens={opens}
+      action="join"
+    >
+      <span {...editable(edit.buttonLabel)}>{buttonLabel}</span>
+    </SellButton>
+  );
+  const PERIODS = ['monthly', 'yearly'] as const;
   const head = (
     <>
       <div className="flex items-center justify-between gap-2">
@@ -273,22 +409,13 @@ export function MembershipTier({
           </Badge>
         ) : null}
       </div>
-      <p className="m-0">
-        <Price
-          saveLabel={saveLabel}
-          value={price}
-          was={was}
-          period={period}
-          size="lg"
-          locked={sellJson(sell) ? edit.sell : undefined}
-          edit={{
-            save: 'saveLabel',
-            value: edit.price,
-            was: edit.was,
-            period: edit.period,
-          }}
-        />
-      </p>
+      {periods
+        ? PERIODS.map((key) => (
+            <div key={key} data-period={key} className="flex flex-col gap-1">
+              {priceOf(periods[key])}
+            </div>
+          ))
+        : priceOf(one)}
     </>
   );
   return (
@@ -320,23 +447,13 @@ export function MembershipTier({
         head
       )}
       <CheckList items={perks} path={edit.perks} />
-      <SellButton
-        edit={{ href: edit.href, sell: edit.sell }}
-        href={href}
-        sell={sell}
-        sellState={sellState}
-        sellLabels={sellLabels}
-        buyHref={buyHref}
-        renderBuy={renderBuy}
-        variant={featured ? 'solid' : 'outline'}
-        newTab={newTab}
-        sponsored={sponsored}
-        nofollow={nofollow}
-        opens={opens}
-        action="join"
-      >
-        <span {...editable(edit.buttonLabel)}>{buttonLabel}</span>
-      </SellButton>
+      {periods
+        ? PERIODS.map((key) => (
+            <div key={key} data-period={key} className="flex flex-col">
+              {buttonOf(periods[key])}
+            </div>
+          ))
+        : buttonOf(one)}
     </Block>
   );
 }
@@ -352,10 +469,17 @@ export const LEAD_MAGNET_LABELS: LeadMagnetLabels = {
 };
 
 /**
- * Something free in return for an email address, such as a guide: the
- * visitor types their address and the creator's app sends it. `status` is
- * how the send went (see EmailForm). With `sell` (the creator's free item),
- * the form also carries it, so the app can make the claim.
+ * Something free in return for an email address, such as a guide.
+ *
+ * With `sell` (the creator's free item) it is a plain link, "Get it free",
+ * to the item's claim page (`buyHref`), where the visitor gives their name
+ * and email (BuySummary with `mode: 'claim'`): no form and no script on
+ * the creator's page. `sellState` turns it into a label when the item
+ * can't be had.
+ *
+ * Without `sell` it is an email form that the creator's app sends
+ * (`status` is how the send went, see EmailForm), for a page that runs a
+ * script.
  */
 export function LeadMagnet({
   title,
@@ -369,28 +493,33 @@ export function LeadMagnet({
   onSubmit,
   action,
   sell,
+  sellState,
+  sellLabels,
+  buyHref,
+  renderBuy,
   headingAs = 'h3',
   ...root
-}: BlockRootProps & {
-  title: string;
-  /** Words of the title to set apart (see HIGHLIGHT_SETTING). */
-  highlight?: string;
-  detail?: ReactNode;
-  image?: ImageSrc | null;
-  /** A free item to claim with the address. */
-  sell?: SellProps['sell'];
-  buttonLabel?: string;
-  placeholder?: string;
-  labels?: Partial<LeadMagnetLabels>;
-  status?: FormStatus;
-  onSubmit?: FormEventHandler<HTMLFormElement>;
-  action?: string | ((data: FormData) => void | Promise<void>);
-  headingAs?: HeadingTag;
-}) {
+}: BlockRootProps &
+  SellProps & {
+    title: string;
+    /** Words of the title to set apart (see HIGHLIGHT_SETTING). */
+    highlight?: string;
+    detail?: ReactNode;
+    image?: ImageSrc | null;
+    /** The words on the button: "Get it free", or "Send it to me" as a form. */
+    buttonLabel?: string;
+    placeholder?: string;
+    labels?: Partial<LeadMagnetLabels>;
+    status?: FormStatus;
+    onSubmit?: FormEventHandler<HTMLFormElement>;
+    action?: string | ((data: FormData) => void | Promise<void>);
+    headingAs?: HeadingTag;
+  }) {
   const own = usePageWords('props');
   const { free = own.free, ...formLabels } = labels ?? {};
   // The props win over `labels`, as for every other block.
   const buttonLabel = buttonLabelProp ?? formLabels.button ?? own.sendIt;
+  const claim = sell ? cleanItemSell(sell) : null;
   return (
     <Block as="article" name="lead-magnet" {...root}>
       <ItemHead
@@ -407,25 +536,41 @@ export function LeadMagnet({
           image: 'image',
         }}
       />
-      <EmailForm
-        layout="stack"
-        status={status}
-        action={action}
-        onSubmit={onSubmit}
-        labels={{
-          sent: own.sentCheckInbox,
-          ...formLabels,
-          button: buttonLabel,
-          ...(placeholder ? { placeholder } : {}),
-        }}
-        edit={{
-          button: buttonLabelProp ? 'buttonLabel' : 'labels.button',
-          sent: 'labels.sent',
-          error: 'labels.error',
-        }}
-      >
-        <SellField sell={sell} />
-      </EmailForm>
+      {claim ? (
+        <SellButton
+          sell={claim}
+          sellState={sellState}
+          sellLabels={sellLabels}
+          buyHref={buyHref}
+          renderBuy={renderBuy}
+          action="claim"
+          edit={{ sell: 'sell' }}
+        >
+          <span {...editable('buttonLabel')}>
+            {buttonLabelProp ?? own.getItFree}
+          </span>
+        </SellButton>
+      ) : (
+        <EmailForm
+          layout="stack"
+          status={status}
+          action={action}
+          onSubmit={onSubmit}
+          labels={{
+            sent: own.sentCheckInbox,
+            ...formLabels,
+            button: buttonLabel,
+            ...(placeholder ? { placeholder } : {}),
+          }}
+          edit={{
+            button: buttonLabelProp ? 'buttonLabel' : 'labels.button',
+            sent: 'labels.sent',
+            error: 'labels.error',
+          }}
+        >
+          <SellField sell={sell} />
+        </EmailForm>
+      )}
     </Block>
   );
 }

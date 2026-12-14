@@ -26,16 +26,25 @@ import {
   BACKGROUND_TYPES,
   DEFAULT_ANGLE,
   DEFAULT_DIM,
+  DEFAULT_FADE_STRENGTH,
   DEFAULT_GLOW_SIZE,
+  DEFAULT_GRAIN_SIZE,
   DEFAULT_PATTERN_OPACITY,
+  DRIFT_PATTERNS,
+  DRIFT_SPEEDS,
+  DRIFT_WAYS,
   GLOW_PLACES,
   LAYER_TYPES,
+  MAX_BLUR,
   MAX_GLOW_SIZE,
+  MAX_GRAIN_SIZE,
   MAX_LAYERS,
   MAX_PATTERN_OPACITY,
-  MIN_DIM,
+  MIN_COVER,
   MIN_GLOW_SIZE,
   MIN_GRADIENT_STRENGTH,
+  MIN_GRAIN_SIZE,
+  PICTURE_SIDES,
 } from './background';
 import {
   DEFAULT_SURFACE_ANGLE,
@@ -57,7 +66,7 @@ import {
   MAX_CARD_MEDIA_PICTURES,
 } from './card-media';
 import { CARD_PRICE_SIZES } from './card-price';
-import { LINK_OPENS, OVERLAY_TITLE_WEIGHTS } from './overlay';
+import { LINK_OPENS, OVERLAY_MOTIONS, OVERLAY_TITLE_WEIGHTS } from './overlay';
 import { LINK_MARKERS } from './link-marker';
 import {
   MAX_CORNER_RADIUS,
@@ -110,9 +119,10 @@ import {
   phoneProblem,
 } from './message';
 import { cleanUsername, isSocialPlatform } from './social';
-import { safeImageSource } from './image';
-import type { CreatorSellKind } from './sell';
+import { isSavedPicture, safeImageSource } from './image';
+import type { CreatorSellKind, ItemKind } from './sell';
 import { PAGE_LANGUAGES, type PageLanguage } from './language';
+import { SITE_ICON_LABELS, SITE_ICON_NAMES } from './site-icons';
 import {
   SITE_ENTRANCES,
   SITE_ENTRANCE_TRIGGERS,
@@ -289,6 +299,11 @@ export type SettingWhen = {
   is?: readonly ChoiceValue[];
   /** Shown when that field isn't blank. */
   filled?: true;
+  /**
+   * Shown only while that field is blank, as a setting that a product
+   * replaces (event-card's Sold out shows only without a product).
+   */
+  blank?: true;
 };
 
 /**
@@ -361,8 +376,9 @@ export type TextSetting = SettingBase & {
    */
   default?: string;
   /**
-   * A price a product sets: the name of the product field beside it (in
-   * the same block or list item), as 'sell'. Once that field names a
+   * A price or fact a product sets (a booking's length, an event's title
+   * and place): the name of the product field beside it (in the same
+   * block or list item), as 'sell'. Once that field names a
    * product, the app fills this from the product, the panel shows it
    * locked, and it isn't typed in place: the price shown is the price
    * charged.
@@ -390,6 +406,8 @@ export type LinkSetting = SettingBase & {
 export type ToggleSetting = SettingBase & {
   type: 'toggle';
   default?: boolean;
+  /** Set by a product, as TextSetting `fromProduct` (event-card's `online`). */
+  fromProduct?: string;
 };
 
 /** A value a choice can take. */
@@ -414,6 +432,8 @@ export type NumberSetting = SettingBase & {
   /** Shown after the box, as "px" or "seconds". */
   unit?: string;
   default?: number;
+  /** A count a product sets, as a course's lessons (see TextSetting.fromProduct). */
+  fromProduct?: string;
 };
 
 export type ColourSetting = SettingBase & {
@@ -424,6 +444,11 @@ export type ColourSetting = SettingBase & {
 export type DateTimeSetting = SettingBase & {
   type: 'dateTime';
   default?: string;
+  /**
+   * Set by a product, as TextSetting `fromProduct`: an event's start and
+   * end come from the event the product sells.
+   */
+  fromProduct?: string;
 };
 
 export type PictureSetting = SettingBase & {
@@ -473,6 +498,12 @@ export type ProductSetting = SettingBase & {
    * Levuche's own catalog).
    */
   sells: readonly CreatorSellKind[];
+  /**
+   * The kinds of product it takes (see ITEM_KINDS), such as ['booking'] on
+   * a booking card. Left out, any of the creator's products. The app's
+   * picker must show only these, and its server check refuse the others.
+   */
+  itemKinds?: readonly ItemKind[];
 };
 
 /** One field in a block's settings panel. */
@@ -650,11 +681,11 @@ export function fitsSetting(
     // Left empty means none; anything else has to be an address a page uses.
     case 'link':
       return typeof value === 'string' && (value === '' || isSafeHref(value));
+    // An address, or an address with a focal point (ui#326, SavedPicture).
     case 'picture':
-      return (
-        typeof value === 'string' &&
-        (value === '' || safeImageSource(value) !== null)
-      );
+      return typeof value === 'string'
+        ? value === '' || safeImageSource(value) !== null
+        : isSavedPicture(value);
     case 'toggle':
       return typeof value === 'boolean';
     case 'number':
@@ -710,6 +741,7 @@ export function settingShown(
   const up = when.field.startsWith('../');
   const value = up ? parent?.[when.field.slice(3)] : beside[when.field];
   if (when.filled) return !isBlank(value);
+  if (when.blank) return isBlank(value);
   return (when.is ?? []).includes(value as ChoiceValue);
 }
 
@@ -775,6 +807,13 @@ export const PAGE_SETTINGS = [
  * (`motion`, `hover`). Both are always still for visitors who ask for less
  * motion. Each name is a key of SiteTheme.
  */
+/** How a sheet or pop-up moves, in words, for the page and each sheet. */
+const OVERLAY_MOTION_LABELS = {
+  in: 'Slide in',
+  'in-out': 'Slide in and out',
+  none: 'Stay still',
+} as const;
+
 export const PAGE_MOTION_SETTINGS = [
   {
     name: 'entrance',
@@ -804,7 +843,7 @@ export const PAGE_MOTION_SETTINGS = [
   },
   {
     name: 'hover',
-    label: 'Under the pointer',
+    label: 'Hover effect',
     type: 'choice',
     options: SITE_HOVERS,
     optionLabels: {
@@ -838,6 +877,15 @@ export const PAGE_MOTION_SETTINGS = [
     optionLabels: { on: 'On', off: 'Off' },
     default: 'on',
     help: 'Off keeps every section still, even one set to shine or wiggle once, and every live status dot.',
+  },
+  {
+    name: 'sheetMotion',
+    label: 'How sheets and pop-ups move',
+    type: 'choice',
+    options: OVERLAY_MOTIONS,
+    optionLabels: OVERLAY_MOTION_LABELS,
+    default: 'in',
+    help: 'Slide in and out also slides a sheet down, and fades a pop-up, as it closes. A sheet can pick its own. Always still for visitors who ask for less motion.',
   },
 ] as const satisfies readonly (SettingField & { name: keyof SiteTheme })[];
 
@@ -971,6 +1019,51 @@ export const FOOTER_LAYOUT_SETTING = {
   default: 'spread',
 } as const satisfies SettingField & { name: keyof FooterContent };
 
+/** How big a grain pattern's specks are (ui#368). */
+const GRAIN_SIZE_FIELD = {
+  name: 'grainSize',
+  label: 'Grain size',
+  type: 'number',
+  min: MIN_GRAIN_SIZE,
+  max: MAX_GRAIN_SIZE,
+  step: 10,
+  unit: 'px',
+  default: DEFAULT_GRAIN_SIZE,
+  help: 'Bigger is coarser. Grain has dark and light specks, so it shows on any colour.',
+  when: { field: 'pattern', is: ['grain'] },
+} as const satisfies SettingField;
+
+/** A slow drift for a glow or pattern (ui#321), and its speed. */
+const driftFields = (when: SettingField['when'], help: string) =>
+  [
+    {
+      name: 'drift',
+      label: 'Drift',
+      type: 'choice',
+      options: DRIFT_WAYS,
+      optionLabels: {
+        up: 'Up',
+        down: 'Down',
+        start: 'Toward the start',
+        end: 'Toward the end',
+      },
+      help,
+      when,
+    },
+    {
+      name: 'driftSpeed',
+      label: 'Drift speed',
+      type: 'choice',
+      options: DRIFT_SPEEDS,
+      optionLabels: { slow: 'Slow', slower: 'Slower', slowest: 'Slowest' },
+      default: 'slow',
+      when: { field: 'drift', filled: true },
+    },
+  ] as const satisfies readonly SettingField[];
+
+const DRIFT_HELP =
+  'Keeps moving slowly, with a button to pause it. Still if left empty, and always still for visitors who ask for less motion.';
+
 /**
  * Several backgrounds in layers (C10, LayeredBackground in background.ts):
  * glows, a pattern, a gradient and a picture, the first at the front. Part
@@ -1043,6 +1136,7 @@ export const BACKGROUND_LAYERS_SETTING = {
         grid: 'Grid',
         waves: 'Waves',
         stars: 'Stars',
+        grain: 'Grain',
       },
       when: { field: 'type', is: ['pattern'] },
       control: 'tiles',
@@ -1088,6 +1182,11 @@ export const BACKGROUND_LAYERS_SETTING = {
       help: 'Stars twinkle as the page opens, in under five seconds. Always still for visitors who ask for less motion.',
       when: { field: 'pattern', is: ['stars'] },
     },
+    GRAIN_SIZE_FIELD,
+    ...driftFields(
+      { field: 'type', is: ['glow', 'pattern'] },
+      `${DRIFT_HELP} Lines, rings and stars stay still.`
+    ),
     {
       name: 'stops',
       label: 'Gradient colours',
@@ -1152,12 +1251,36 @@ export const BACKGROUND_LAYERS_SETTING = {
       name: 'dim',
       label: 'Layer over the picture',
       type: 'number',
-      min: MIN_DIM,
+      min: MIN_COVER,
       max: 100,
       unit: '%',
       default: DEFAULT_DIM,
-      help: 'Keeps the words readable.',
+      help: '0 shows the photo as it is. Stronger keeps the words readable.',
       when: { field: 'type', is: ['image'] },
+    },
+    {
+      name: 'fade',
+      label: 'Fade from',
+      type: 'choice',
+      options: PICTURE_SIDES,
+      optionLabels: {
+        top: 'Top',
+        bottom: 'Bottom',
+        left: 'Left',
+        right: 'Right',
+      },
+      help: 'The layer is strongest on this side, so put the words there. Even all over if left empty.',
+      when: { field: 'type', is: ['image'] },
+    },
+    {
+      name: 'fadeStrength',
+      label: 'Layer at that side',
+      type: 'number',
+      min: MIN_COVER,
+      max: 100,
+      unit: '%',
+      default: DEFAULT_FADE_STRENGTH,
+      when: { field: 'fade', is: PICTURE_SIDES },
     },
   ],
 } as const satisfies SettingField;
@@ -1200,6 +1323,19 @@ export const SURFACE_SETTING = {
       label: 'Gradient end colour',
       type: 'colour',
       help: 'Needs a colour above. Left empty, a deeper shade of it.',
+      when: { field: 'fill', is: ['gradient'] },
+    },
+    {
+      name: 'darkColor',
+      label: 'Colour in dark mode',
+      type: 'colour',
+      help: 'On a page that follows the visitor’s device, when it’s set to dark. Needs a colour above. Left empty, the same colour.',
+    },
+    {
+      name: 'darkColor2',
+      label: 'Gradient end in dark mode',
+      type: 'colour',
+      help: 'Needs a dark mode colour above. Left empty, a deeper shade of it.',
       when: { field: 'fill', is: ['gradient'] },
     },
     {
@@ -1361,6 +1497,12 @@ export const TAG_SETTING = {
       label: 'Colour',
       type: 'colour',
       help: 'Left empty, the page’s button colour.',
+    },
+    {
+      name: 'darkColor',
+      label: 'Colour in dark mode',
+      type: 'colour',
+      help: 'On a page that follows the visitor’s device, when it’s set to dark. Needs a colour above. Left empty, the same colour.',
     },
     {
       name: 'style',
@@ -1774,7 +1916,7 @@ export const LOOK_SETTINGS = [
   },
   {
     name: 'align',
-    label: 'Line up',
+    label: 'Alignment',
     type: 'choice',
     options: BLOCK_ALIGNS,
     optionLabels: { start: 'Start', center: 'Centre', end: 'End' },
@@ -1801,7 +1943,7 @@ export const LOOK_SETTINGS = [
     name: 'background',
     label: 'Background',
     type: 'group',
-    help: 'A gradient, pattern or picture in the page’s colours, behind the words, or several in layers with glows.',
+    help: 'A gradient, pattern, picture or short video in the page’s colours, behind the words, or several in layers with glows.',
     icon: 'picture',
     panel: 'style',
     fields: [
@@ -1815,6 +1957,7 @@ export const LOOK_SETTINGS = [
           pattern: 'Pattern',
           image: 'Picture',
           layers: 'Layers',
+          video: 'Video',
         },
         required: true,
         control: 'tiles',
@@ -1879,6 +2022,7 @@ export const LOOK_SETTINGS = [
           grid: 'Grid',
           waves: 'Waves',
           stars: 'Stars',
+          grain: 'Grain',
         },
         when: { field: 'type', is: ['pattern'] },
         control: 'tiles',
@@ -1908,11 +2052,21 @@ export const LOOK_SETTINGS = [
         default: DEFAULT_PATTERN_OPACITY,
         when: { field: 'type', is: ['pattern'] },
       },
+      GRAIN_SIZE_FIELD,
+      ...driftFields({ field: 'pattern', is: DRIFT_PATTERNS }, DRIFT_HELP),
+      {
+        name: 'video',
+        label: 'Video',
+        type: 'link',
+        help: 'An MP4 or WebM clip, up to 15 seconds and 8 MB. It plays without sound, round and round, with a button to pause it.',
+        when: { field: 'type', is: ['video'] },
+      },
       {
         name: 'src',
         label: 'Picture',
         type: 'picture',
-        when: { field: 'type', is: ['image'] },
+        help: 'For a video, the still picture shown first, and in its place for visitors who ask for less motion or to save data.',
+        when: { field: 'type', is: ['image', 'video'] },
       },
       {
         name: 'position',
@@ -1927,18 +2081,53 @@ export const LOOK_SETTINGS = [
           right: 'Right',
         },
         default: 'center',
-        when: { field: 'type', is: ['image'] },
+        when: { field: 'type', is: ['image', 'video'] },
       },
       {
         name: 'dim',
         label: 'Layer over the picture',
         type: 'number',
-        min: MIN_DIM,
+        min: MIN_COVER,
         max: 100,
         unit: '%',
         default: DEFAULT_DIM,
-        help: 'Keeps the words readable.',
-        when: { field: 'type', is: ['image'] },
+        help: '0 shows the photo as it is. Stronger keeps the words readable.',
+        when: { field: 'type', is: ['image', 'video'] },
+      },
+      {
+        name: 'fade',
+        label: 'Fade from',
+        type: 'choice',
+        options: PICTURE_SIDES,
+        optionLabels: {
+          top: 'Top',
+          bottom: 'Bottom',
+          left: 'Left',
+          right: 'Right',
+        },
+        help: 'The layer is strongest on this side, so put the words there. Even all over if left empty.',
+        when: { field: 'type', is: ['image', 'video'] },
+      },
+      {
+        name: 'fadeStrength',
+        label: 'Layer at that side',
+        type: 'number',
+        min: MIN_COVER,
+        max: 100,
+        unit: '%',
+        default: DEFAULT_FADE_STRENGTH,
+        when: { field: 'fade', is: PICTURE_SIDES },
+      },
+      {
+        name: 'blur',
+        label: 'Blur',
+        type: 'number',
+        min: 0,
+        max: MAX_BLUR,
+        unit: 'px',
+        default: 0,
+        help: 'Softens the picture behind the words.',
+        when: { field: 'type', is: ['image', 'video'] },
       },
       BACKGROUND_LAYERS_SETTING,
     ],
@@ -2022,7 +2211,7 @@ export const LOOK_SETTINGS = [
   },
   {
     name: 'hover',
-    label: 'Under the pointer',
+    label: 'Hover effect',
     type: 'choice',
     options: SITE_HOVERS,
     optionLabels: {
@@ -2104,6 +2293,14 @@ export const LOOK_SETTINGS = [
     type: 'group',
     fields: COLOUR_SETTINGS,
     help: 'Over the page’s colours, for this section only.',
+    panel: 'style',
+  },
+  {
+    name: 'darkColors',
+    label: 'Own colours in dark mode',
+    type: 'group',
+    fields: COLOUR_SETTINGS,
+    help: 'On a page that follows the visitor’s device, the colours this section uses when the device is dark. Left empty, its own colours above, or the page’s dark ones.',
     panel: 'style',
   },
   {
@@ -2326,6 +2523,15 @@ export const LINK_BEHAVIOR_SETTINGS = [
         default: false,
         when: { field: 'as', is: ['sheet', 'popup'] },
       },
+      {
+        name: 'motion',
+        label: 'How it moves',
+        type: 'choice',
+        options: OVERLAY_MOTIONS,
+        optionLabels: OVERLAY_MOTION_LABELS,
+        help: 'Left as the page’s. Always still for visitors who ask for less motion.',
+        when: { field: 'as', is: ['sheet', 'popup'] },
+      },
     ],
   },
 ] as const satisfies readonly SettingField[];
@@ -2448,6 +2654,14 @@ export const CARD_ACTIONS_SETTINGS = [
         optionLabels: { fit: 'As wide as the words', full: 'Across the card' },
         default: 'fit',
         control: 'segments',
+      },
+      {
+        name: 'icon',
+        label: 'Icon before the words',
+        type: 'choice',
+        options: SITE_ICON_NAMES,
+        optionLabels: SITE_ICON_LABELS,
+        help: 'A line icon from the set, in the button’s own text colour.',
       },
       BUTTON_ARROW_FIELD,
       ...LINK_BEHAVIOR_SETTINGS,
@@ -2688,11 +2902,41 @@ export const SELL_SETTINGS = [
   },
   {
     name: 'sellLabels',
-    label: 'Words when it can’t be bought',
+    label: 'Words about buying',
     type: 'words',
     from: 'SELL_LABELS',
   },
 ] as const satisfies readonly SettingField[];
+
+/**
+ * SELL_SETTINGS for a block that sells only some kinds of product (see
+ * ITEM_KINDS), as a booking card sells bookings: the product setting takes
+ * `itemKinds`, and `help` says what to pick.
+ */
+export function sellSettingsFor<const K extends readonly ItemKind[]>(
+  itemKinds: K,
+  help: string
+) {
+  const [product, labels] = SELL_SETTINGS;
+  return [{ ...product, itemKinds, help }, labels] as const;
+}
+
+/**
+ * The fields that take a product of some kinds only, by name, each with the
+ * kinds it takes: { sell: ['booking'] } on a booking card. A field missing
+ * here takes any of the creator's products.
+ */
+export function productKinds(
+  fields: readonly SettingField[]
+): Record<string, readonly ItemKind[]> {
+  const found: Record<string, readonly ItemKind[]> = {};
+  for (const field of fields) {
+    if (field.type === 'product' && field.itemKinds?.length) {
+      found[field.name] = field.itemKinds;
+    }
+  }
+  return found;
+}
 
 /**
  * The props a selling block takes from the app, not the creator: where the
@@ -2872,7 +3116,7 @@ export const CONSENT_LABELS_SETTING = {
  */
 export const HIGHLIGHT_SETTING = {
   name: 'highlight',
-  label: 'Words to set apart',
+  label: 'Highlighted words',
   type: 'text',
   maxLength: TEXT_LIMITS.title,
   help: 'Words from the title, shown in italics in the display font, with or without their * marks. **bold** and *italic* in the title then work too.',

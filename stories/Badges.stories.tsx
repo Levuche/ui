@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 import {
   BADGE_STYLES,
+  CreatorTheme,
   FeaturedLink,
   LinkCard,
   LinkList,
@@ -232,6 +233,56 @@ export const ItsOwnDetails: Story = {
       await expect(style.fontSize).toBe('11px');
       await expect(style.textTransform).toBe('uppercase');
     }
+  },
+};
+
+/**
+ * Its own colour in dark mode (ui#324): a deep green on light, a pale green
+ * on dark, each with words worked out to read on it. A soft tint and an
+ * outline keep the page's words.
+ */
+export const InDarkMode: Story = {
+  name: 'Its own colour in dark mode',
+  render: (args) => (
+    <div className="grid gap-4 sm:grid-cols-2">
+      {(['light', 'dark'] as const).map((scheme) => (
+        <CreatorTheme
+          key={scheme}
+          theme={{ scheme: 'auto' }}
+          scheme={scheme}
+          data-version={scheme}
+          className="flex flex-col gap-6 p-5"
+        >
+          {BADGE_STYLES.map((style) => (
+            <LinkCard
+              key={style}
+              {...args}
+              tag={{
+                text: 'New',
+                color: '#2E8B4E',
+                darkColor: '#9be7b4',
+                style,
+              }}
+            />
+          ))}
+        </CreatorTheme>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const solid = (scheme: string) =>
+      canvasElement.querySelector<HTMLElement>(
+        `[data-version="${scheme}"] [data-badge="solid"]`
+      )!;
+    const colour = (el: HTMLElement) =>
+      getComputedStyle(el).getPropertyValue('--badge-color').trim();
+    await expect(solid('dark')).toHaveAttribute('data-badge-dark', '');
+    await expect(colour(solid('dark'))).toBe(
+      solid('dark').style.getPropertyValue('--badge-dark-color')
+    );
+    await expect(colour(solid('light'))).toBe(
+      solid('light').style.getPropertyValue('--badge-color')
+    );
   },
 };
 

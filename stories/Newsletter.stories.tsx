@@ -47,7 +47,12 @@ export const Tile: Story = {
   play: async ({ canvas, canvasElement, userEvent, args }) => {
     // No email box on the tile itself, only the button.
     await expect(canvas.queryByRole('textbox')).toBeNull();
-    const open = canvas.getByRole('button', { name: 'Sign up' });
+    // The title goes with "Sign up" for a screen reader (ui#298).
+    // A browser may put a space before the colon, as the words and the
+    // title are separate parts of the button.
+    const open = canvas.getByRole('button', {
+      name: /^Sign up ?: One origin story every Friday$/,
+    });
     await expect(open).toHaveAttribute('aria-haspopup', 'dialog');
     await expectTapSize(open, 'sign-up button');
     await userEvent.click(open);
@@ -74,7 +79,7 @@ export const TileWords: Story = {
   },
   play: async ({ canvas }) => {
     await expect(
-      canvas.getByRole('button', { name: 'Join the list' })
+      canvas.getByRole('button', { name: /^Join the list ?: / })
     ).toBeVisible();
   },
 };

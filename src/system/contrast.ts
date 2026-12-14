@@ -2,9 +2,13 @@ import {
   cleanBackground,
   cleanPageBackground,
   MIN_GRADIENT_STRENGTH,
+  weakestCover,
   type BackgroundFill,
+  type BackgroundPattern,
   type BackgroundInk,
   type BlockBackground,
+  type CleanImageBackground,
+  type CleanVideoBackground,
   type CleanLayer,
   type CleanLayeredBackground,
   type PageBackground,
@@ -173,7 +177,11 @@ export function contrastIssues(theme: SiteTheme = {}): ContrastIssue[] {
   return inBoth(theme, oneContrastIssues);
 }
 
-function oneContrastIssues(theme: SiteTheme): ContrastIssue[] {
+function oneContrastIssues(
+  theme: SiteTheme,
+  /** The keys a fix may change; left out, every colour the theme sets. */
+  changeable?: ReadonlySet<ColorKey>
+): ContrastIssue[] {
   const scheme = theme.scheme === 'dark' ? 'dark' : 'light';
   const chosen = new Set<ColorKey>();
   const colors: Record<ColorKey, Rgba> = {} as Record<ColorKey, Rgba>;
@@ -181,7 +189,7 @@ function oneContrastIssues(theme: SiteTheme): ContrastIssue[] {
     const own = theme.colors?.[key];
     const parsed =
       typeof own === 'string' && isSafeColor(own) ? parseColor(own) : null;
-    if (parsed) chosen.add(key);
+    if (parsed && (!changeable || changeable.has(key))) chosen.add(key);
     colors[key] = parsed ?? (parseColor(SCHEME_COLORS[scheme][key]) as Rgba);
   }
   // A see-through colour is seen over the page, and the page over white or
@@ -211,6 +219,50 @@ function oneContrastIssues(theme: SiteTheme): ContrastIssue[] {
     });
   }
   return issues;
+}
+
+/**
+ * The pairs a section's own colours (BlockLook.colors and darkColors,
+ * ui#324) make too faint to read on this page, each with a nearby colour
+ * that passes. A section's colours are laid over the page's, as on the page,
+ * and only pairs with at least one of the section's own colours are kept:
+ * the page's own pairs are contrastIssues'. On an Auto page the dark version
+ * is checked too: there the section's light colours stay unless it has dark
+ * ones, which is just the case this catches, and an issue there has
+ * `inDark: true` and a key of darkColors to change. A section with no
+ * colours of its own has no issues.
+ */
+export function sectionContrastIssues(
+  theme: SiteTheme = {},
+  look: Pick<BlockLook, 'colors' | 'darkColors'> = {}
+): ContrastIssue[] {
+  const check = (version: SiteTheme, own: SiteColors) => {
+    const keys = new Set(
+      (Object.keys(own) as ColorKey[]).filter((key) => {
+        const value = own[key];
+        return typeof value === 'string' && isSafeColor(value);
+      })
+    );
+    if (!keys.size) return [];
+    const colors: SiteColors = { ...version.colors };
+    for (const key of keys) colors[key] = own[key];
+    return oneContrastIssues({ ...version, colors }, keys).filter(
+      (issue) => keys.has(issue.foreground) || keys.has(issue.background)
+    );
+  };
+  const light = look.colors ?? {};
+  if (theme.scheme !== 'auto') return check(theme, light);
+  return [
+    ...check(schemeTheme(theme, 'light'), light),
+    ...check(schemeTheme(theme, 'dark'), {
+      ...light,
+      ...look.darkColors,
+    }).map((issue) => ({
+      ...issue,
+      label: `${issue.label} in dark mode`,
+      inDark: true as const,
+    })),
+  ];
 }
 
 /**
@@ -455,16 +507,53 @@ function pictureRatio(text: Rgba, fill: Rgba, dim: number) {
   return Math.min(contrast(text, dark), contrast(text, light));
 }
 
+/**
+ * A picture's cover raised so its faintest part is at least `value`
+ * percent: the dim, and the fade's strength when it has one.
+ */
+function strongerCover<T extends CleanImageBackground | CleanVideoBackground>(
+  clean: T,
+  value: number
+): T {
+  return {
+    ...clean,
+    dim: Math.max(clean.dim, value),
+    ...(clean.fade
+      ? { fadeStrength: Math.max(clean.fadeStrength ?? 100, value) }
+      : {}),
+  };
+}
+
+const BLACK: Rgba = { r: 0, g: 0, b: 0, a: 1 };
+
+/**
+ * The colours a pattern's ink can make over `under`: its ink at `share`,
+ * or for grain, which has dark and light specks (ui#368), both.
+ */
+function inksOver(
+  pattern: BackgroundPattern,
+  ink: Rgba | null,
+  share: number,
+  under: Rgba
+): Rgba[] {
+  if (pattern === 'grain')
+    return [mix(BLACK, share, under), mix(WHITE, share, under)];
+  return ink ? [mix(ink, share, under)] : [];
+}
+
 /** Text on a pattern's lines: the ink at `opacity` percent over the fill. */
 function patternRatio(
   text: Rgba,
   block: BlockPalette,
+  pattern: BackgroundPattern,
   ink: Rgba,
   opacity: number
 ) {
   return Math.min(
     contrast(text, block.fill),
-    contrast(text, mix(ink, opacity / 100, block.fill))
+    ...inksOver(pattern, ink, opacity / 100, block.fill).map((color) =>
+      contrast(text, color)
+    )
   );
 }
 
@@ -486,8 +575,9 @@ function layersRatio(text: Rgba, block: BlockPalette, layers: CleanLayer[]) {
           : block.color(stop)
       );
     } else if (layer.type === 'image') {
-      const dark = mix(block.fill, layer.dim / 100, { r: 0, g: 0, b: 0, a: 1 });
-      const light = mix(block.fill, layer.dim / 100, WHITE);
+      const cover = weakestCover(layer) / 100;
+      const dark = mix(block.fill, cover, { r: 0, g: 0, b: 0, a: 1 });
+      const light = mix(block.fill, cover, WHITE);
       const lum = luminance(text);
       if (lum >= luminance(dark) && lum <= luminance(light)) return 1;
       colors = [dark, light];
@@ -495,10 +585,13 @@ function layersRatio(text: Rgba, block: BlockPalette, layers: CleanLayer[]) {
       const ink = layer.ownColor
         ? parseColor(layer.ownColor)
         : block.color(layer.color);
-      if (!ink) continue;
       const share =
         (layer.type === 'glow' ? layer.strength : layer.opacity) / 100;
-      colors = [...colors, ...colors.map((color) => mix(ink, share, color))];
+      const pattern = layer.type === 'pattern' ? layer.pattern : 'dots';
+      colors = [
+        ...colors,
+        ...colors.flatMap((color) => inksOver(pattern, ink, share, color)),
+      ];
     }
   }
   return Math.min(...colors.map((color) => contrast(text, color)));
@@ -523,9 +616,14 @@ function gentlerLayers(
           ...layer,
           strength: less(layer.strength, MIN_GRADIENT_STRENGTH),
         };
+      const stronger = (value: number) =>
+        Math.round(value + ((100 - value) * step) / 20);
       return {
         ...layer,
-        dim: Math.round(layer.dim + ((100 - layer.dim) * step) / 20),
+        dim: stronger(layer.dim),
+        ...(layer.fade
+          ? { fadeStrength: stronger(layer.fadeStrength ?? 100) }
+          : {}),
       };
     }),
   };
@@ -624,12 +722,20 @@ function oneBackgroundIssues(
 
   const ratioAt = (text: Rgba, value: number) =>
     clean.type === 'pattern'
-      ? patternRatio(text, block, block.color(clean.color), value)
+      ? patternRatio(
+          text,
+          block,
+          clean.pattern,
+          block.color(clean.color),
+          value
+        )
       : pictureRatio(text, block.fill, value);
+  // A picture is measured at the faintest part of its cover.
   const passes = (value: number) =>
     block.texts.every(([, text]) => ratioAt(text, value) >= TEXT_CONTRAST);
   // A picture needs a stronger layer; a pattern, fainter lines.
-  const current = clean.type === 'pattern' ? clean.opacity : clean.dim;
+  const current =
+    clean.type === 'pattern' ? clean.opacity : weakestCover(clean);
   const steps =
     clean.type === 'pattern'
       ? Array.from({ length: current }, (_, i) => current - i)
@@ -640,7 +746,7 @@ function oneBackgroundIssues(
       ? undefined
       : clean.type === 'pattern'
         ? { ...clean, opacity: value }
-        : { ...clean, dim: value };
+        : strongerCover(clean, value);
   const where = clean.type === 'pattern' ? 'the pattern' : 'the picture';
   for (const [label, text] of block.texts) {
     const ratio = ratioAt(text, current);

@@ -89,6 +89,16 @@ const GROUP_SAMPLES: Record<string, Record<string, unknown>> = {
   attention: { effect: 'wiggle', plays: 3 },
 };
 
+/**
+ * Every field of these groups is sampled, but a button's fill and words
+ * can't both be the sample colour: with a see-through fill (ui#365) they
+ * no longer read as one block of colour. So they take a pair that reads,
+ * mostly opaque, as a creator would pick.
+ */
+const READABLE_GROUPS: Record<string, Record<string, unknown>> = {
+  buttonStyle: { fill: '#FFF8F1', ink: '#9A3D1A', fillOpacity: 90 },
+};
+
 /** Text settings that take a code, not words. */
 const NAMED: Record<string, unknown> = {
   timeZone: 'Asia/Kolkata',
@@ -111,6 +121,18 @@ const SITE = 'https://example.com';
 
 /** The data the app fetches for a block, as it would hand it over. */
 export const APP_DATA: Record<string, Record<string, unknown>> = {
+  // The modules the app reads from the course (ui#201).
+  'course-card': {
+    outline: [
+      { title: 'Whole spices', lessons: 3 },
+      { title: 'Roasting and grinding', lessons: 4 },
+      { title: 'Blends to keep', lessons: 5 },
+    ],
+  },
+  // The product's currency: the amounts are in its minor units (ui#191).
+  'tip-jar': { currencyCode: 'USD' },
+  // The app's price line for a product (made-up price).
+  'event-card': { priceLine: 'From $25' },
   'slot-picker': {
     data: [10, 11, 14].map((hour) =>
       new Date(SAMPLE_NOW + 86_400_000 + hour * 3_600_000).toISOString()
@@ -295,7 +317,12 @@ export function sampleValue(
       });
     }
     case 'group':
-      return GROUP_SAMPLES[field.name] ?? sampleProps(field.fields, blockId, n);
+      return (
+        GROUP_SAMPLES[field.name] ?? {
+          ...sampleProps(field.fields, blockId, n),
+          ...READABLE_GROUPS[field.name],
+        }
+      );
     case 'words':
       return words(field.from);
     case 'product':

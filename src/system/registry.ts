@@ -1,4 +1,5 @@
 import type { BlockKind, BlockSize } from './grid';
+import { SITE_ICON_LABELS, SITE_ICON_NAMES } from './site-icons';
 import { HEADER_STYLE_FIELDS } from './header-style';
 import { PRICE_STYLE_FIELDS } from './price-style';
 import {
@@ -8,7 +9,9 @@ import {
   PLAN_LAYOUT,
   PICTURE_LAYOUT,
   REEL_LAYOUT,
+  chipLayoutSettings,
   itemLayoutSettings,
+  linkLayoutSettings,
 } from './item-layout';
 import { BLOCK_TONES } from './look';
 import { CALENDAR_VIEWS, EMBED_SERVICES } from './embeds';
@@ -70,6 +73,7 @@ import {
   SAVE_LABEL_SETTING,
   SELL_APP_ONLY,
   SELL_SETTINGS,
+  sellSettingsFor,
   SURFACE_SETTING,
   TAG_SETTING,
   EMAIL_MAX_LENGTH,
@@ -191,6 +195,20 @@ export type BlockInfo = {
    * this is missing where it's needed, or left on once it isn't.
    */
   needsScript?: string;
+  /**
+   * Set when the section is for the app's own pages and never goes on a
+   * creator's page, whatever runs there: the words say why and what a
+   * creator's page uses instead. The app leaves it out of a creator's menu
+   * and refuses it on a creator's page (ui#188).
+   */
+  appPagesOnly?: string;
+  /**
+   * How many buy pages a selling section has. Left out, one:
+   * `/buy/<section>`. `'each'`: one per product it sells, in its list or
+   * beside it (a collection's bundle row), as `/buy/<section>/<product>`,
+   * so every product's `buyHref` is its own (see `buyPath` in sell.ts).
+   */
+  buyPages?: 'each';
   /** The pack it comes in: core is free, the rest are unlocked in Levuche. */
   pack: BlockPack;
   /** One line on what it's for, for the editor's menu. */
@@ -314,7 +332,7 @@ export const BLOCKS = [
       },
       {
         name: 'highlight',
-        label: 'Words to set apart',
+        label: 'Highlighted words',
         type: 'text',
         maxLength: TEXT_LIMITS.title,
         help: 'Words from the tagline, shown in italics in the display font, with or without their * marks.',
@@ -421,15 +439,17 @@ export const BLOCKS = [
       },
       {
         name: 'verified',
-        label: 'Verified tick',
+        label: 'Tick beside the name',
         type: 'toggle',
         default: false,
+        help: 'A plain tick you switch on. Levuche doesn’t check anything, so visitors don’t see or hear “Verified”.',
       },
       {
         name: 'verifiedLabel',
         label: 'What screen readers say for the tick',
         type: 'text',
         maxLength: TEXT_LIMITS.label,
+        help: 'Left empty, screen readers skip the tick.',
         panel: 'content',
         when: { field: 'verified', is: [true] },
       },
@@ -437,7 +457,7 @@ export const BLOCKS = [
         name: 'verifiedColor',
         label: 'Tick colour',
         type: 'colour',
-        help: 'As a blue tick. Left empty, the button colour. The tick stays readable on it.',
+        help: 'Left empty, the button colour. The tick stays readable on it.',
         panel: 'style',
         when: { field: 'verified', is: [true] },
       },
@@ -458,7 +478,7 @@ export const BLOCKS = [
       },
       {
         name: 'wordRingSpeed',
-        label: 'One turn takes',
+        label: 'Seconds per turn',
         type: 'number',
         min: MIN_MOTION_SECONDS,
         max: 120,
@@ -566,7 +586,7 @@ export const BLOCKS = [
           { name: 'href', label: 'Address', type: 'link', required: true },
           {
             name: 'detail',
-            label: 'Line under the title',
+            label: 'Description',
             type: 'text',
             maxLength: TEXT_LIMITS.short,
           },
@@ -597,6 +617,14 @@ export const BLOCKS = [
             type: 'text',
             maxLength: TEXT_LIMITS.label,
             help: 'An emoji, as "📘", in a small tile before the words when there’s no picture.',
+          },
+          {
+            name: 'iconName',
+            label: 'Icon from the set',
+            type: 'choice',
+            options: SITE_ICON_NAMES,
+            optionLabels: SITE_ICON_LABELS,
+            help: 'A line icon in the small tile before the words, in the tile’s colours. An emoji above wins over it.',
           },
           {
             ...ICON_COLOUR_SETTING,
@@ -656,7 +684,7 @@ export const BLOCKS = [
       },
       {
         name: 'tileAlign',
-        label: 'Line up the words',
+        label: 'Text alignment',
         type: 'choice',
         options: ['start', 'center'],
         optionLabels: { start: 'Start', center: 'Centre' },
@@ -688,7 +716,9 @@ export const BLOCKS = [
         default: 1,
         help: 'On a tablet and up.',
         icon: 'layout',
+        when: { field: 'itemLayout', is: ['shape'] },
       },
+      ...linkLayoutSettings(),
       {
         name: 'label',
         label: 'Name for screen readers',
@@ -723,7 +753,7 @@ export const BLOCKS = [
       HIGHLIGHT_SETTING,
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -795,7 +825,7 @@ export const BLOCKS = [
       HIGHLIGHT_SETTING,
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -867,7 +897,7 @@ export const BLOCKS = [
       HIGHLIGHT_SETTING,
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'text',
         maxLength: TEXT_LIMITS.short,
       },
@@ -1201,7 +1231,7 @@ export const BLOCKS = [
       },
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -1338,7 +1368,7 @@ export const BLOCKS = [
         label: 'Checkout on another site',
         type: 'link',
         main: true,
-        help: 'For a product not sold through BuildBase.',
+        help: 'For a product you sell on another site.',
       },
       ...LINK_BEHAVIOR_SETTINGS,
     ],
@@ -1356,6 +1386,7 @@ export const BLOCKS = [
     kind: 'gallery',
     group: 'selling',
     client: false,
+    buyPages: 'each',
     pack: 'core',
     summary: 'Smaller products in a grid',
     settings: [
@@ -1412,7 +1443,7 @@ export const BLOCKS = [
       SAVE_LABEL_SETTING,
       {
         name: 'sellLabels',
-        label: 'Words when it can’t be bought',
+        label: 'Words about buying',
         type: 'words',
         from: 'SELL_LABELS',
       },
@@ -1431,6 +1462,7 @@ export const BLOCKS = [
     kind: 'gallery',
     group: 'offers',
     client: false,
+    buyPages: 'each',
     pack: 'core',
     summary:
       'Many items as a list, grid, row to swipe or masonry, with a price and link each',
@@ -1444,7 +1476,7 @@ export const BLOCKS = [
       HIGHLIGHT_SETTING,
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -1467,7 +1499,7 @@ export const BLOCKS = [
           },
           {
             name: 'detail',
-            label: 'Line under the title',
+            label: 'Description',
             type: 'longText',
             maxLength: TEXT_LIMITS.long,
           },
@@ -1607,7 +1639,7 @@ export const BLOCKS = [
       },
       {
         name: 'sellLabels',
-        label: 'Words when it can’t be bought',
+        label: 'Words about buying',
         type: 'words',
         from: 'SELL_LABELS',
       },
@@ -1737,6 +1769,7 @@ export const BLOCKS = [
         label: 'Booking',
         type: 'product',
         sells: ['item'],
+        itemKinds: ['booking'],
         required: true,
         slow: true,
         help: 'Its free times are loaded from BuildBase.',
@@ -1759,7 +1792,7 @@ export const BLOCKS = [
       },
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -1799,6 +1832,8 @@ export const BLOCKS = [
     kind: 'band',
     group: 'selling',
     client: false,
+    appPagesOnly:
+      'A form that posts the sale itself. A creator’s page sells with a link to its buy page, where the buy summary holds the download consent box.',
     needsScript:
       'Its form posts with a script; a live page sells through a plain link to the buy page (ui#188).',
     pack: 'core',
@@ -1875,7 +1910,7 @@ export const BLOCKS = [
       HIGHLIGHT_SETTING,
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -1884,7 +1919,8 @@ export const BLOCKS = [
         label: 'How long',
         type: 'text',
         maxLength: TEXT_LIMITS.label,
-        help: 'As "30 min". Leave empty to show no length.',
+        fromProduct: 'sell',
+        help: 'As "30 min". Leave empty to show no length. With a product, its length comes from the product.',
         icon: 'clock',
       },
       {
@@ -1893,7 +1929,7 @@ export const BLOCKS = [
         type: 'text',
         maxLength: TEXT_LIMITS.label,
         fromProduct: 'sell',
-        help: 'As "$40" or "Free". Leave empty to show no price.',
+        help: 'As "$40" or "Free". Leave empty to show no price. With a product, its price comes from the product.',
         icon: 'money',
       },
       { name: 'image', label: 'Picture', type: 'picture' },
@@ -1909,6 +1945,7 @@ export const BLOCKS = [
         label: 'Words on the button',
         type: 'text',
         maxLength: TEXT_LIMITS.label,
+        help: 'Left empty: "Book a call", or "See times" with a product.',
       },
       {
         name: 'buttonVariant',
@@ -1921,15 +1958,18 @@ export const BLOCKS = [
       BUTTON_ARROW_SETTING,
       BUTTON_STYLE_SETTING,
       CARD_MEDIA_SETTING,
-      ...SELL_SETTINGS,
+      ...sellSettingsFor(
+        ['booking'],
+        'One of this page’s bookings. Its price and length come from it, and the buyer picks a time on the buy page.'
+      ),
       ...LINK_BEHAVIOR_SETTINGS,
     ],
-    appOnly: [...SELL_APP_ONLY, 'headingAs'],
+    appOnly: [...SELL_APP_ONLY, 'policyLine', 'headingAs'],
     privacy: LOADS_NOTHING,
     accessibility: {
       keyboard: 'Tab reaches the book button; Enter or Space presses it.',
       screenReader:
-        'The session’s name, its length and price where they’re set, and the button; a picture beside the name is read by its alt text or skipped.',
+        'The session’s name, its length and price where they’re set, the booking’s rule when the app gives one, and the button; a picture beside the name is read by its alt text or skipped.',
     },
   },
   {
@@ -2024,7 +2064,7 @@ export const BLOCKS = [
       ...SELL_SETTINGS,
       ...LINK_BEHAVIOR_SETTINGS,
     ],
-    appOnly: [...SELL_APP_ONLY, 'headingAs'],
+    appOnly: [...SELL_APP_ONLY, 'headingAs', 'trialLine', 'renewsLine'],
     privacy: LOADS_NOTHING,
     accessibility: {
       keyboard: 'Tab reaches the join button; Enter or Space presses it.',
@@ -2038,7 +2078,6 @@ export const BLOCKS = [
     kind: 'card',
     group: 'offers',
     client: false,
-    needsScript: 'Its email form sends with a script (ui#192).',
     pack: 'core',
     summary: 'Something free for an email address',
     settings: [
@@ -2052,7 +2091,7 @@ export const BLOCKS = [
       HIGHLIGHT_SETTING,
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -2062,7 +2101,7 @@ export const BLOCKS = [
         label: 'Free product',
         type: 'product',
         sells: ['item'],
-        help: 'A free item to claim with the address.',
+        help: 'A free item. The button links to its page, where the visitor gives their email to get it.',
       },
       {
         name: 'buttonLabel',
@@ -2073,6 +2112,7 @@ export const BLOCKS = [
       {
         name: 'placeholder',
         label: 'Example in the box',
+        help: 'Only with no free product, when it is an email form.',
         type: 'text',
         maxLength: TEXT_LIMITS.short,
         icon: 'mail',
@@ -2083,8 +2123,14 @@ export const BLOCKS = [
         type: 'words',
         from: 'LEAD_MAGNET_LABELS',
       },
+      {
+        name: 'sellLabels',
+        label: 'Words about getting it',
+        type: 'words',
+        from: 'SELL_LABELS',
+      },
     ],
-    appOnly: [...FORM_APP_ONLY, 'headingAs'],
+    appOnly: [...FORM_APP_ONLY, ...SELL_APP_ONLY, 'headingAs'],
     privacy: SENDS_ON_SUBMIT,
     accessibility: {
       keyboard: 'Tab reaches the email box and the button; Enter sends.',
@@ -2097,8 +2143,7 @@ export const BLOCKS = [
     component: 'TipJar',
     kind: 'card',
     group: 'offers',
-    client: true,
-    needsScript: 'Its amounts and form need a script (ui#191).',
+    client: false,
     pack: 'core',
     summary: 'Pick an amount and leave a tip',
     settings: [
@@ -2110,7 +2155,7 @@ export const BLOCKS = [
       },
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -2120,31 +2165,17 @@ export const BLOCKS = [
         type: 'list',
         of: 'number',
         min: 1,
-        default: [3, 5, 10],
+        default: [300, 500, 1000],
         itemLabel: 'Amount',
         icon: 'money',
-      },
-      {
-        name: 'defaultAmount',
-        label: 'Picked at first',
-        type: 'number',
-        min: 1,
-        help: 'Left empty: the middle amount. One that isn’t among the amounts starts in the Other box.',
-      },
-      {
-        name: 'currency',
-        label: 'Currency sign',
-        type: 'text',
-        maxLength: TEXT_LIMITS.label,
-        default: '$',
-        icon: 'money',
+        help: 'In cents, or the smallest unit of the product’s currency (500 is $5, or ¥500). The currency comes from the product.',
       },
       {
         name: 'allowOther',
         label: 'Any amount',
         type: 'toggle',
         default: true,
-        help: 'Shows the "Other amount" box.',
+        help: 'Shows the "Other amount" link, to the buy page where the fan types their own.',
       },
       {
         name: 'buttonLabel',
@@ -2157,11 +2188,25 @@ export const BLOCKS = [
         label: 'Product',
         type: 'product',
         sells: ['item'],
-        help: 'The pay-what-you-want item the tip buys.',
+        help: 'The pay-what-you-want item the tip buys. Its currency is the tip’s.',
       },
       { name: 'labels', label: 'Words', type: 'words', from: 'TIP_JAR_LABELS' },
+      {
+        name: 'sellLabels',
+        label: 'Words about buying',
+        type: 'words',
+        from: 'SELL_LABELS',
+      },
     ],
-    appOnly: [...FORM_APP_ONLY, 'icon'],
+    appOnly: [
+      'icon',
+      'buyHref',
+      'otherHref',
+      'currencyCode',
+      'currency',
+      'locale',
+      'sellState',
+    ],
     privacy: LOADS_NOTHING,
     accessibility: {
       keyboard:
@@ -2391,7 +2436,7 @@ export const BLOCKS = [
     group: 'media',
     client: false,
     pack: 'core',
-    summary: 'A YouTube video that loads on play',
+    summary: 'A YouTube video’s cover; tapping it opens the video on YouTube',
     settings: [
       {
         name: 'video',
@@ -2558,7 +2603,7 @@ export const BLOCKS = [
       HIGHLIGHT_SETTING,
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -2567,6 +2612,7 @@ export const BLOCKS = [
         label: 'Words on the button',
         type: 'text',
         maxLength: TEXT_LIMITS.label,
+        help: 'Say what a visitor gets, as "Get the Friday letter". Left empty, "Subscribe" in the page’s language.',
       },
       {
         name: 'placeholder',
@@ -2594,7 +2640,7 @@ export const BLOCKS = [
           tile: 'A small tile with a button',
         },
         default: 'band',
-        help: 'The tile’s button opens the form in a pop-up.',
+        help: 'The form in the section asks for the email right away. The tile’s button opens the form in a pop-up, one more press, so keep it for a row of tiles.',
       },
       {
         name: 'labels',
@@ -2614,7 +2660,7 @@ export const BLOCKS = [
     accessibility: {
       keyboard: 'Tab reaches the email box and the button; Enter sends.',
       screenReader:
-        'The heading, the labelled email box, and the form’s result read out when it arrives.',
+        'The heading, the labelled email box, and the form’s result read out when it arrives. On the tile, the button reads with the title (“Sign up: The Friday letter”).',
     },
   },
   {
@@ -3366,7 +3412,7 @@ export const BLOCKS = [
       HIGHLIGHT_SETTING,
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -3434,7 +3480,7 @@ export const BLOCKS = [
       HIGHLIGHT_SETTING,
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -3611,7 +3657,7 @@ export const BLOCKS = [
         label: 'Words on the button',
         type: 'text',
         maxLength: TEXT_LIMITS.label,
-        help: 'As "Pick a time". Left empty, "Send" in the page’s language.',
+        help: 'Say what pressing it does, as "Pick a time" or "Join the waitlist". Left empty, "Send answers" in the page’s language.',
       },
       BUTTON_ARROW_SETTING,
       BUTTON_STYLE_SETTING,
@@ -3836,7 +3882,7 @@ export const BLOCKS = [
       },
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -4420,11 +4466,11 @@ export const BLOCKS = [
         options: ['card', 'tile'],
         optionLabels: {
           card: 'Card, with the address and hours',
-          tile: 'Tile, the place on a map picture',
+          tile: 'Tile, the place on a map picture, with its address and hours',
         },
         default: 'card',
         panel: 'style',
-        help: 'A tile is one link to directions, small enough to sit among other tiles. It shows your picture, or a drawn map.',
+        help: 'A tile is one link to directions, small enough to sit among other tiles. It shows your picture, or a drawn map, with the address and hours over it; a square tile grows taller to fit them.',
       },
       {
         name: 'shape',
@@ -4491,7 +4537,7 @@ export const BLOCKS = [
       keyboard:
         'Tab reaches the map (or Load) button, then directions; Enter loads the map and moves focus into it.',
       screenReader:
-        'The place as a heading, the address, the opening hours as a labelled list, and the directions link.',
+        'The place as a heading, the address, the opening hours as a labelled list, and the directions link. A tile is one link that reads “Get directions to” the place, then its address and hours.',
     },
   },
   {
@@ -4519,7 +4565,7 @@ export const BLOCKS = [
       },
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -4700,7 +4746,7 @@ export const BLOCKS = [
       HIGHLIGHT_SETTING,
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -4711,7 +4757,14 @@ export const BLOCKS = [
         type: 'text',
         maxLength: TEXT_LIMITS.short,
       },
-      { name: 'lessons', label: 'Lessons', type: 'number', min: 1, step: 1 },
+      {
+        name: 'lessons',
+        label: 'Lessons',
+        type: 'number',
+        min: 1,
+        step: 1,
+        fromProduct: 'sell',
+      },
       {
         name: 'duration',
         label: 'How long',
@@ -4719,6 +4772,7 @@ export const BLOCKS = [
         maxLength: TEXT_LIMITS.label,
         help: 'As "3 h 20 min".',
         icon: 'clock',
+        fromProduct: 'sell',
       },
       {
         name: 'level',
@@ -4753,6 +4807,12 @@ export const BLOCKS = [
         help: 'Not needed with a product.',
       },
       {
+        name: 'previewHref',
+        label: 'Free lesson',
+        type: 'link',
+        help: 'A lesson anyone can watch before buying.',
+      },
+      {
         name: 'buttonVariant',
         label: 'Button style',
         type: 'choice',
@@ -4769,12 +4829,13 @@ export const BLOCKS = [
       ...SELL_SETTINGS,
       ...LINK_BEHAVIOR_SETTINGS,
     ],
-    appOnly: [...SELL_APP_ONLY, 'headingAs'],
+    appOnly: [...SELL_APP_ONLY, 'headingAs', 'outline'],
     privacy: LOADS_NOTHING,
     accessibility: {
-      keyboard: 'Tab reaches the buy button; Enter or Space presses it.',
+      keyboard:
+        'Tab reaches the free lesson link, then the buy button; Enter or Space presses it.',
       screenReader:
-        'The course as a heading, its lessons, length and price, and the button.',
+        'The course as a heading, its outline as a list named "What’s inside", its lessons, length and price, and the button.',
     },
   },
   {
@@ -4782,9 +4843,8 @@ export const BLOCKS = [
     component: 'PricingTable',
     kind: 'band',
     group: 'selling',
-    client: true,
-    needsScript:
-      'The Monthly and Yearly switch is a script, so only one period shows (ui#199).',
+    client: false,
+    buyPages: 'each',
     pack: 'core',
     summary: 'Plans side by side, with a monthly or yearly switch',
     settings: [
@@ -4883,7 +4943,18 @@ export const BLOCKS = [
             maxLength: TEXT_LIMITS.label,
           },
         ],
-        appOnly: ['sellState', 'buyHref', 'yearlyBuyHref'],
+        appOnly: [
+          'sellState',
+          'yearlySellState',
+          'buyHref',
+          'yearlyBuyHref',
+          'amount',
+          'yearlyAmount',
+          'trialLine',
+          'renewsLine',
+          'yearlyTrialLine',
+          'yearlyRenewsLine',
+        ],
       },
       {
         name: 'title',
@@ -4893,7 +4964,7 @@ export const BLOCKS = [
       },
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -4923,7 +4994,7 @@ export const BLOCKS = [
       },
       {
         name: 'sellLabels',
-        label: 'Words when it can’t be bought',
+        label: 'Words about buying',
         type: 'words',
         from: 'SELL_LABELS',
       },
@@ -4933,9 +5004,9 @@ export const BLOCKS = [
     privacy: LOADS_NOTHING,
     accessibility: {
       keyboard:
-        'Arrow keys switch monthly and yearly; Tab moves through each plan’s button.',
+        'Arrow keys switch monthly and yearly, with no script; Tab moves through each plan’s button for the period shown.',
       screenReader:
-        'A labelled monthly or yearly choice, then each plan with its price, what’s in it and its button.',
+        'A labelled monthly or yearly choice, then each plan with the price, trial and renewal lines and button of the period picked; the other period is hidden from everyone.',
     },
   },
   {
@@ -5025,7 +5096,7 @@ export const BLOCKS = [
     group: 'offers',
     client: true,
     pack: 'core',
-    summary: 'A booking page in the page or a pop-up',
+    summary: 'A button that opens your booking page in a new tab',
     settings: [
       {
         name: 'src',
@@ -5046,7 +5117,7 @@ export const BLOCKS = [
       },
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -5123,7 +5194,7 @@ export const BLOCKS = [
     group: 'offers',
     client: true,
     pack: 'core',
-    summary: 'A public Google or Outlook calendar of events or classes',
+    summary: 'A button that opens a public Google or Outlook calendar',
     settings: [
       {
         name: 'src',
@@ -5144,7 +5215,7 @@ export const BLOCKS = [
       },
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -5206,7 +5277,7 @@ export const BLOCKS = [
     group: 'offers',
     client: true,
     pack: 'core',
-    summary: 'Tickets for an event, in the page or a pop-up',
+    summary: 'A button that opens an event’s tickets in a new tab',
     settings: [
       {
         name: 'src',
@@ -5227,7 +5298,7 @@ export const BLOCKS = [
       },
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -5404,7 +5475,7 @@ export const BLOCKS = [
     group: 'feeds',
     client: false,
     pack: 'feeds',
-    summary: 'Live or offline, with a player while live',
+    summary: 'Live or offline, with a link to watch while live',
     settings: [
       {
         name: 'channel',
@@ -5860,6 +5931,7 @@ export const BLOCKS = [
         type: 'text',
         maxLength: TEXT_LIMITS.title,
       },
+      ...chipLayoutSettings(),
     ],
     appOnly: ['headingAs'],
     privacy: LOADS_NOTHING,
@@ -5876,7 +5948,8 @@ export const BLOCKS = [
     group: 'media',
     client: false,
     pack: 'media',
-    summary: 'A Spotify track, album, playlist or podcast',
+    summary:
+      'A Spotify track, album, playlist or podcast; its cover opens Spotify',
     settings: [
       {
         name: 'url',
@@ -5904,7 +5977,7 @@ export const BLOCKS = [
       },
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -5938,7 +6011,7 @@ export const BLOCKS = [
     group: 'media',
     client: false,
     pack: 'media',
-    summary: 'A SoundCloud track or playlist, in the page’s colour',
+    summary: 'A SoundCloud track or playlist; its cover opens SoundCloud',
     settings: [
       {
         name: 'url',
@@ -5966,7 +6039,7 @@ export const BLOCKS = [
       },
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -6010,7 +6083,8 @@ export const BLOCKS = [
     group: 'media',
     client: false,
     pack: 'media',
-    summary: 'An Apple Music song, album or playlist',
+    summary:
+      'An Apple Music song, album or playlist; its cover opens Apple Music',
     settings: [
       {
         name: 'url',
@@ -6038,7 +6112,7 @@ export const BLOCKS = [
       },
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -6072,7 +6146,7 @@ export const BLOCKS = [
     group: 'media',
     client: false,
     pack: 'media',
-    summary: 'A Deezer track, album or playlist',
+    summary: 'A Deezer track, album or playlist; its cover opens Deezer',
     settings: [
       {
         name: 'url',
@@ -6100,7 +6174,7 @@ export const BLOCKS = [
       },
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -6134,7 +6208,7 @@ export const BLOCKS = [
     group: 'media',
     client: false,
     pack: 'media',
-    summary: 'One TikTok video, played in place',
+    summary: 'One TikTok video’s cover; tapping it opens the video on TikTok',
     settings: [
       {
         name: 'url',
@@ -6161,7 +6235,7 @@ export const BLOCKS = [
       },
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -6195,7 +6269,7 @@ export const BLOCKS = [
     group: 'media',
     client: false,
     pack: 'media',
-    summary: 'One Instagram post or reel',
+    summary: 'One Instagram post or reel’s cover; tapping it opens Instagram',
     settings: [
       {
         name: 'url',
@@ -6223,7 +6297,7 @@ export const BLOCKS = [
       },
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -6257,7 +6331,7 @@ export const BLOCKS = [
     group: 'media',
     client: false,
     pack: 'media',
-    summary: 'Paste a link from a listed service and it plays',
+    summary: 'A link from a listed service, as a cover that opens it there',
     settings: [
       {
         name: 'url',
@@ -6284,7 +6358,7 @@ export const BLOCKS = [
       },
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
       },
@@ -6355,7 +6429,7 @@ export const BLOCKS = [
       },
       {
         name: 'detail',
-        label: 'Line under the title',
+        label: 'Description',
         type: 'text',
         maxLength: TEXT_LIMITS.short,
         help: 'As the artist.',
@@ -6544,9 +6618,10 @@ export const BLOCKS = [
       },
       {
         name: 'verified',
-        label: 'Verified tick',
+        label: 'Tick beside the name',
         type: 'toggle',
         default: false,
+        help: 'A plain tick you switch on. Levuche doesn’t check the account, so visitors don’t see or hear “Verified”.',
         icon: 'star',
       },
       {
@@ -6653,13 +6728,15 @@ export const BLOCKS = [
         from: 'SOCIAL_CARD_LABELS',
       },
     ],
-    appOnly: ['posts', 'icon', 'locale', 'headingAs'],
+    // No headingAs: the name is a line of text, never one of the page's
+    // headings, so the app doesn't make it an h2 (ui#296).
+    appOnly: ['posts', 'icon', 'locale'],
     privacy: SERVER_FETCHED,
     accessibility: {
       keyboard:
         'Tab reaches the follow button, then each post; Enter opens it.',
       screenReader:
-        'The name as a heading with the tick in words, the handle and platform, the follower count, the button, and a labelled list of posts, each named by its alt text or number with its views in words.',
+        'The name as a line of text, not a heading (the tick beside it is skipped), the handle and platform, the follower count, the button, and a labelled list of posts, each named by its alt text or number with its views in words.',
     },
   },
   {
@@ -6890,13 +6967,20 @@ export const BLOCKS = [
         label: 'Title',
         type: 'text',
         maxLength: TEXT_LIMITS.title,
+        fromProduct: 'sell',
       },
       HIGHLIGHT_SETTING,
-      { name: 'start', label: 'Starts', type: 'dateTime' },
+      {
+        name: 'start',
+        label: 'Starts',
+        type: 'dateTime',
+        fromProduct: 'sell',
+      },
       {
         name: 'end',
         label: 'Ends',
         type: 'dateTime',
+        fromProduct: 'sell',
         help: 'Left empty, an hour after it starts, or the whole day.',
       },
       { name: 'allDay', label: 'All day', type: 'toggle', default: false },
@@ -6906,6 +6990,7 @@ export const BLOCKS = [
         type: 'text',
         maxLength: TEXT_LIMITS.name,
         kind: 'timeZone',
+        fromProduct: 'sell',
         help: 'Where it happens, as "Europe/London". Left empty, the time shows as written.',
         icon: 'clock',
       },
@@ -6914,6 +6999,7 @@ export const BLOCKS = [
         label: 'Venue',
         type: 'text',
         maxLength: TEXT_LIMITS.name,
+        fromProduct: 'sell',
         icon: 'place',
       },
       {
@@ -6921,6 +7007,16 @@ export const BLOCKS = [
         label: 'City',
         type: 'text',
         maxLength: TEXT_LIMITS.name,
+        fromProduct: 'sell',
+        icon: 'place',
+      },
+      {
+        name: 'online',
+        label: 'Online',
+        type: 'toggle',
+        default: false,
+        fromProduct: 'sell',
+        help: 'It happens online: the card says "Online" in place of a venue.',
         icon: 'place',
       },
       {
@@ -6954,7 +7050,14 @@ export const BLOCKS = [
         type: 'toggle',
         default: true,
       },
-      { name: 'soldOut', label: 'Sold out', type: 'toggle', default: false },
+      {
+        name: 'soldOut',
+        label: 'Sold out',
+        type: 'toggle',
+        default: false,
+        // With a product, the buy page says when it's sold out (E-S2).
+        when: { field: 'sell', blank: true },
+      },
       ...SELL_SETTINGS,
       ...LINK_BEHAVIOR_SETTINGS,
       {
@@ -6964,7 +7067,14 @@ export const BLOCKS = [
         from: 'EVENT_CARD_LABELS',
       },
     ],
-    appOnly: [...SELL_APP_ONLY, 'details', 'now', 'locale', 'headingAs'],
+    appOnly: [
+      ...SELL_APP_ONLY,
+      'priceLine',
+      'details',
+      'now',
+      'locale',
+      'headingAs',
+    ],
     privacy: SERVER_FETCHED,
     accessibility: {
       keyboard:

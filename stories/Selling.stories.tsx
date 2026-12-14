@@ -7,8 +7,11 @@ import {
   PackCheckout,
   PackGrid,
   PackRow,
+  payWhatYouWantPrice,
+  type ItemSell,
 } from '../src';
 import { expectTapSize } from './expect-tap-size';
+import { onScreen } from './screens';
 
 const meta = {
   title: 'Blocks/Selling',
@@ -150,5 +153,122 @@ export const NoCheckoutYet: StoryObj<typeof FeaturedPack> = {
     await expect(canvas.queryByRole('link')).toBeNull();
     await expect(canvas.queryByRole('button')).toBeNull();
     await expect(canvas.getByText('I’ll take it')).toBeVisible();
+  },
+};
+
+const item = (itemId: string): ItemSell => ({
+  itemId,
+  variantId: 'v1',
+  priceId: 'p1',
+});
+
+/**
+ * A grid that sells: each product links to its own buy page, and one sold
+ * out and one off sale say so instead of a link. Shown at 320 px.
+ */
+export const GridThatSells: StoryObj<typeof PackGrid> = {
+  globals: onScreen('small'),
+  render: () => (
+    <PackGrid
+      buttonLabel="Buy"
+      packs={[
+        {
+          title: 'Starter kit with every caption template',
+          price: '$7',
+          sell: item('kit'),
+          buyHref: '/buy/b3/kit',
+        },
+        {
+          title: 'Caption playbook',
+          price: '$5',
+          was: '$9',
+          sell: item('play'),
+          buyHref: '/buy/b3/play',
+        },
+        {
+          title: 'Presets',
+          price: '$9',
+          sell: item('pre'),
+          sellState: 'sold_out',
+          buyHref: '/buy/b3/pre',
+        },
+        {
+          title: 'Lighting guide',
+          price: '$3',
+          sell: item('gui'),
+          sellState: 'unavailable',
+          buyHref: '/buy/b3/gui',
+        },
+      ]}
+    />
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const links = canvas.getAllByRole('link', { name: 'Buy' });
+    await expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/buy/b3/kit',
+      '/buy/b3/play',
+    ]);
+    for (const link of links) await expectTapSize(link, 'Buy');
+    await expect(canvas.getByText('Sold out')).toBeVisible();
+    await expect(canvas.getByText('Not on sale right now')).toBeVisible();
+    await expect(canvasElement.querySelector('form')).toBeNull();
+    await expect(canvasElement.querySelector('[data-sell]')).toBeNull();
+    // Nothing spills past a 320 px screen.
+    const grid = canvasElement.querySelector('[data-block="pack-grid"]');
+    await expect(grid).not.toBeNull();
+    await expect(grid!.scrollWidth).toBeLessThanOrEqual(grid!.clientWidth + 1);
+  },
+};
+
+/** The same grid in dark mode. */
+export const GridThatSellsDark: StoryObj<typeof PackGrid> = {
+  ...GridThatSells,
+  globals: { ...onScreen('small'), theme: 'dark' },
+};
+
+/** The same grid right to left. */
+export const GridThatSellsRightToLeft: StoryObj<typeof PackGrid> = {
+  ...GridThatSells,
+  globals: { ...onScreen('small'), direction: 'rtl' },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getAllByRole('link', { name: 'Buy' })).toHaveLength(2);
+    const grid = canvasElement.querySelector('[data-block="pack-grid"]');
+    await expect(getComputedStyle(grid!).direction).toBe('rtl');
+  },
+};
+
+/**
+ * Pay what you want: the app writes the price line with the page's words,
+ * "{suggested} or more" or "From {minimum}".
+ */
+export const PayWhatYouWant: StoryObj<typeof FeaturedPack> = {
+  render: () => (
+    <div className="flex flex-col gap-4">
+      <FeaturedPack
+        title="Origins reel pack"
+        detail="100 prompts, a guide and 12 templates"
+        price={payWhatYouWantPrice({ minimum: '$5', suggested: '$12' }) ?? ''}
+        sell={item('reel')}
+        buyHref="/buy/b1"
+      />
+      <PackRow
+        title="Prompt starter kit"
+        detail="50 prompts"
+        price={payWhatYouWantPrice({ minimum: '₹499' }) ?? ''}
+        sell={item('kit')}
+        buyHref="/buy/b2"
+      />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('$12 or more')).toBeVisible();
+    await expect(canvas.getByText('From ₹499')).toBeVisible();
+    await expect(
+      canvas.getByRole('link', { name: 'I’ll take it' })
+    ).toHaveAttribute('href', '/buy/b1');
+    await expect(canvas.getByRole('link', { name: 'Buy' })).toHaveAttribute(
+      'href',
+      '/buy/b2'
+    );
   },
 };

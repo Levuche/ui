@@ -131,6 +131,9 @@ const draw = (block: (typeof BLOCKS)[number], own: Record<string, unknown>) => {
   const props = withBuyLinks(block, {
     ...sampleProps(block.settings, block.id),
     ...appProps(block),
+    // A title a product sets (the event card's) is marked as the product,
+    // so these draw the creator's own title.
+    ...(block.id === 'event-card' ? { sell: undefined } : {}),
     ...own,
   });
   return renderToStaticMarkup(createElement(BLOCK_COMPONENT(block), props));
@@ -171,7 +174,7 @@ test('headings, card titles and text blocks take words to set apart', () => {
   for (const block of TITLED) {
     const field = block.settings.find((f) => f.name === 'highlight')!;
     expect(field.type, block.id).toBe('text');
-    expect(field.label, block.id).toBe('Words to set apart');
+    expect(field.label, block.id).toBe('Highlighted words');
   }
 });
 

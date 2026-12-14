@@ -49,10 +49,15 @@ test('the check finds presses with no link and controls that need a script', () 
     '<a href="data:text/vcard;charset=utf-8,BEGIN" download="me.vcf">Save</a>',
     '<details><summary>Why?</summary>Because.</details>',
     '<form method="post" action="?form=b1"><input name="q0"/><button type="submit">Send</button></form>',
+    // A GET form that opens a page on this site: the buy page's zone list.
+    '<form method="get" action="/buy/b1"><select name="tz"><option>UTC</option></select><button type="submit">Show times</button></form>',
+    '<form method="get" action="?"><select name="tz"><option>UTC</option></select><button type="submit">Show times</button></form>',
     // Hidden until a script shows it: a visitor with none never meets it.
     '<button hidden="" type="button" data-action="copy">Copy</button>',
     // A closed sale is words, drawn like a button that can't be pressed.
     '<span data-sell-state="sold_out" class="rounded-site-button">Sold out</span>',
+    // A choice CSS alone reads, as PricingTable's monthly or yearly (ui#199).
+    '<fieldset class="rounded-site-button"><label class="rounded-site-button"><input type="radio" name="p" value="yearly" data-css-switch=""/>Yearly</label></fieldset>',
   ];
   for (const html of ok) expect(noScriptProblems(html), html).toEqual([]);
   const bad: [string, string][] = [
@@ -62,7 +67,12 @@ test('the check finds presses with no link and controls that need a script', () 
     ['<button type="button">Pick</button>', 'a <button>'],
     ['<dialog></dialog>', 'a <dialog>'],
     ['<form><input name="email"/></form>', 'a <form>'],
+    [
+      '<form method="get" action="https://example.com/x"><input name="q"/></form>',
+      'a <form>',
+    ],
     ['<iframe src="https://example.com"></iframe>', 'a <iframe>'],
+    ['<label><input type="radio" name="p"/>Yearly</label>', 'a <input>'],
     [
       '<span class="x rounded-site-button y">Send</span>',
       'a button drawn as a <span> with no link',
@@ -106,12 +116,9 @@ test('the blocks that need a script are the ones we know of', () => {
       .map((block) => block.id)
       .sort()
   ).toEqual([
-    // All five sell, and wait for selling (ui#188, #191 to #194, #199).
-    'lead-magnet',
+    // Both sell, and wait for selling (ui#193, #194).
     'pack-checkout',
-    'pricing-table',
     'slot-picker',
-    'tip-jar',
   ]);
 });
 
@@ -403,4 +410,16 @@ test('the check asks for the browser’s own player on sound and video', () => {
       '<details><summary class="rounded-site-button">Open</summary></details>'
     )
   ).toEqual([]);
+});
+
+test('a summary promises playing in place only where a live page plays it (website#434)', () => {
+  // A live page has no other site's player: what plays there is the
+  // browser's own <video> or <audio>. Every other block's summary says what
+  // visitors really get, such as a cover that opens the service.
+  const promises = /\bplay(s|ed|er|ing)?\b|in place|in the page|pop-up/;
+  const overpromise = BLOCKS.filter((block) => {
+    const html = liveHtml(block);
+    return promises.test(block.summary) && !/<(video|audio)\b/.test(html);
+  }).map((block) => `${block.id}: ${block.summary}`);
+  expect(overpromise).toEqual([]);
 });

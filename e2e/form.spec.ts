@@ -2,11 +2,14 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from '@playwright/test';
+import { WORDS_DE } from '../src/system/words/de';
 import {
   checkFormAnswers,
   cleanFormFields,
   cleanFormPhone,
   cleanFormSendTo,
+  ContactForm,
+  CreatorTheme,
   formCollects,
   formNextHref,
   formRows,
@@ -201,6 +204,9 @@ test('each question is a labelled field the browser can check', () => {
   expect(page).toContain('>Weekend</legend>');
   // "Required" beside the required questions only.
   expect(page.match(/>Required</g)).toHaveLength(4);
+  // A space, not only a margin, sets "Required" apart in the field's name,
+  // so it isn't read as "Your nameRequired" (ui#297).
+  expect(page).toMatch(/>Your name<\/span> <span[^>]*><span[^>]*>Required</);
   expect(page).toContain('name="website"');
 });
 
@@ -280,4 +286,36 @@ test('half-width questions pair up, and a form without them draws as before', ()
     page.indexOf(label)
   );
   expect(order).toEqual([...order].sort((a, b) => a - b));
+});
+
+test('the contact form marks each question required, read as its own word (ui#297)', () => {
+  const html = renderToStaticMarkup(createElement(ContactForm, {}));
+  // Name, email and message: each box is required and says so.
+  expect(html.match(/ required=""/g)).toHaveLength(3);
+  expect(html.match(/>Required</g)).toHaveLength(3);
+  for (const name of ['Your name', 'Your email', 'Message']) {
+    expect(html).toMatch(
+      new RegExp(
+        `>${name}</span> <span class="[^"]*"><span[^>]*>Required</span></span></label>`
+      )
+    );
+  }
+  // Email is an email box that the browser can fill.
+  expect(html).toMatch(
+    /type="email"[^>]*autoComplete="email"|autoComplete="email"[^>]*type="email"/i
+  );
+  // Without the name question, two.
+  const noName = renderToStaticMarkup(
+    createElement(ContactForm, { askName: false })
+  );
+  expect(noName.match(/>Required</g)).toHaveLength(2);
+  // In German, the page's word.
+  const de = renderToStaticMarkup(
+    createElement(
+      CreatorTheme,
+      { theme: { language: 'de' }, words: WORDS_DE },
+      createElement(ContactForm, {})
+    )
+  );
+  expect(de.match(/>Pflichtfeld</g)).toHaveLength(3);
 });

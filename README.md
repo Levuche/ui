@@ -55,7 +55,7 @@ Install a released version straight from GitHub (no npm account or token
 needed):
 
 ```bash
-npm install github:Levuche/ui#v0.22.0
+npm install github:Levuche/ui#v0.23.0
 ```
 
 The package ships TypeScript source. In a Next.js app:
@@ -137,6 +137,15 @@ Every block reads only `--site-*` CSS variables. `<CreatorTheme>` sets them:
   `link`, `accent`, `onAccent`, `band`, `onBand`. Only plain colour values
   (hex, `rgb()`, `hsl()`, `oklch()`) are used; anything else is dropped, since
   creators type these in.
+- A section's own `darkColors` (ui#324), the same keys as its `colors`,
+  are what it uses on an Auto page when the visitor's device is dark, and
+  in an editor's preview of the dark version (`<CreatorTheme scheme="dark">`
+  on an Auto theme). A key left out keeps the section's light colour, and a
+  colour the section doesn't set follows the page and its tone. Light and
+  dark pages ignore them. `sectionContrastIssues(theme, look)` checks a
+  section's own colours over the page's, in both versions on an Auto page:
+  light colours left on a dark device show up there `inDark`, with a
+  `darkColors` key to change and a suggestion that passes.
 - `corners`: `square`, `soft` or `round` for cards and tiles.
 - `buttonShape`: `square`, `rounded` or `pill`.
 - `width`, `sectionGap`, `radius` and `buttonRadius` (C18, each in px):
@@ -245,28 +254,29 @@ Buttons also take `variant` (`solid`, `outline`, `soft`, `text`) and `size`
 Every block also takes the same look props, on top of the page theme, so a
 creator can change one block without touching the others:
 
-| Prop                                   | Values                                                                      |
-| -------------------------------------- | --------------------------------------------------------------------------- |
-| `tone`                                 | `surface`, `muted`, `inset`, `accent`, `band`, `notice`, `outline`, `plain` |
-| `size`                                 | `sm`, `md`, `lg`: padding, gaps and type together                           |
-| `radius`                               | `theme` (the page's corners), `none`, `sm`, `md`, `lg`, `full`              |
-| `align`                                | `start`, `center`, `end`                                                    |
-| `shadow`                               | `none`, `sm`, `md`, `lg`                                                    |
-| `motion`                               | `none` (as the page), `fade`, `rise`, `scale`, `still`; off for less motion |
-| `itemEntrance`                         | `together`, `one-by-one`: a list's link rows or cards, within a second      |
-| `effect`                               | `none`, `float`, `pulse`, `shimmer`, `tilt` (a small loop)                  |
-| `attention`                            | `{ effect: 'shine' \| 'wiggle', plays }`: catches the eye once (see below)  |
-| `colors`                               | this block's own colours, the same keys as the theme                        |
-| `font`                                 | this block's own font, for its headings too unless `headingFont` is set     |
-| `headingFont`                          | this block's own font for its headings                                      |
-| `background`                           | a gradient, a faint pattern or a picture behind the words (see below)       |
-| `surface`                              | the card's own fill, colour and shadow, its words kept readable             |
-| `tag`                                  | a badge: short words, colour, place, tilt, hide-after date (see Badges)     |
-| `presence`                             | a live status on the picture or card, by hand or hours (see Live status)    |
-| `hideOn`                               | screens to hide it on: `phone`, `tablet`, `desktop`                         |
-| `hover`                                | its links' hover: `lift`, `tint`, `zoom`, `glow`, `none`                    |
-| `cardHover`, `buttonHover`, `rowHover` | its card, buttons and list rows under the pointer, over `hover`             |
-| `tap`                                  | `auto` (as the page), `press`, `none`                                       |
+| Prop                                   | Values                                                                              |
+| -------------------------------------- | ----------------------------------------------------------------------------------- |
+| `tone`                                 | `surface`, `muted`, `inset`, `accent`, `band`, `notice`, `outline`, `plain`         |
+| `size`                                 | `sm`, `md`, `lg`: padding, gaps and type together                                   |
+| `radius`                               | `theme` (the page's corners), `none`, `sm`, `md`, `lg`, `full`                      |
+| `align`                                | `start`, `center`, `end`                                                            |
+| `shadow`                               | `none`, `sm`, `md`, `lg`                                                            |
+| `motion`                               | `none` (as the page), `fade`, `rise`, `scale`, `still`; off for less motion         |
+| `itemEntrance`                         | `together`, `one-by-one`: a list's link rows or cards, within a second              |
+| `effect`                               | `none`, `float`, `pulse`, `shimmer`, `tilt` (a small loop)                          |
+| `attention`                            | `{ effect: 'shine' \| 'wiggle', plays }`: catches the eye once (see below)          |
+| `colors`                               | this block's own colours, the same keys as the theme                                |
+| `darkColors`                           | on an Auto page, its colours when the device is dark; a key left out keeps `colors` |
+| `font`                                 | this block's own font, for its headings too unless `headingFont` is set             |
+| `headingFont`                          | this block's own font for its headings                                              |
+| `background`                           | a gradient, a faint pattern or a picture behind the words (see below)               |
+| `surface`                              | the card's own fill, colour and shadow, its words kept readable                     |
+| `tag`                                  | a badge: short words, colour, place, tilt, hide-after date (see Badges)             |
+| `presence`                             | a live status on the picture or card, by hand or hours (see Live status)            |
+| `hideOn`                               | screens to hide it on: `phone`, `tablet`, `desktop`                                 |
+| `hover`                                | its links' hover: `lift`, `tint`, `zoom`, `glow`, `none`                            |
+| `cardHover`, `buttonHover`, `rowHover` | its card, buttons and list rows under the pointer, over `hover`                     |
+| `tap`                                  | `auto` (as the page), `press`, `none`                                               |
 
 `effect` keeps a block moving a little once it's on the page: `float`,
 `pulse` and `shimmer` each play for under five seconds, so they need no pause
@@ -341,6 +351,35 @@ page's own background (`SiteTheme.background`) takes the same list.
 />
 ```
 
+Grain, a slow drift and a video (ui#368, ui#321, ui#367) work on a block and
+on the page alike:
+
+```tsx
+// Fine dark and light specks, the same on every visit; `grainSize` is the
+// tile, 40 to 240 px (120 if left out). Its colour is ignored.
+<BookingCard background={{ type: 'pattern', pattern: 'grain', opacity: 15 }} />
+
+// Dots, grid, waves, grain or a glow drift slowly `up`, `down`, toward the
+// `start` or the `end` (which follow the page's direction), `slow`, `slower`
+// or `slowest`. Lines, rings and stars stay still.
+<BookingCard background={{ type: 'pattern', pattern: 'dots', drift: 'up' }} />
+
+// A muted clip that plays round and round over its still (`src`), under the
+// same cover, fade and blur as a picture. MP4 or WebM, up to 15 s and 8 MB
+// (VIDEO_BACKGROUND_TYPES, MAX_VIDEO_BACKGROUND_SECONDS, _BYTES).
+<BookingCard background={{ type: 'video', src: still, video: clip, dim: 70 }} />
+```
+
+Anything that keeps moving comes with a pause button (`BackgroundPause`):
+a section's sits at its bottom end, in a row of its own; the page's sits in
+the screen's bottom end corner and pauses every moving background on the
+page. Before the page runs a script it's a tick box that pauses with CSS
+alone. For visitors who ask for less motion nothing drifts, the clip isn't
+even fetched and the still shows in its place; the same goes for visitors
+whose device asks to save data. A clip whose address isn't safe leaves the
+still alone. `backgroundMotion(background)` says what moves, for an app
+that draws its own controls.
+
 - **Words stay readable.** `backgroundIssues(look, theme)` checks the
   block's text against every gradient colour, the pattern's lines and the
   worst picture there could be, as `contrastIssues` does for a theme. For
@@ -365,7 +404,11 @@ highlight along the top edge; `shadowColor` with `shadowOpacity` (%),
 `shadowBlur`, `shadowX` and `shadowY` (px) for its own shadow in place of
 `shadow`'s sizes; `radius` and `padding` in px (0 to 48), drawn in rem as
 the section's `--block-radius` and `--block-pad`, so what's inside follows.
-Collection items take the same.
+`darkColor` and `darkColor2` (ui#324, with a `color`) are its colours on an
+Auto page when the visitor's device is dark, and in an editor's preview of
+the dark version; they're worked out the same way, so the words stay
+readable, and `surfaceIssue` checks them too when `exact` is on. Collection
+items take the same.
 
 ```tsx
 <LinkCard
@@ -399,8 +442,10 @@ an optional `style` (`solid`, `outline`, `soft`, `text`) and the usual
 `newTab`, `sponsored` and `nofollow`. Left unset, the first is filled and
 the second an outline. They're plain links, drawn beside the card's own
 link, never inside it, and they take the card's colours, so on a card with
-its own surface they turn inside out like any button. A button with no
-words or no link isn't drawn, and a card with none draws as before.
+its own surface they turn inside out like any button. A button's `icon`
+(one of `SITE_ICON_NAMES`, ui#325) starts it with a line icon in the
+button's own text colour; a name not in the set draws nothing. A button with
+no words or no link isn't drawn, and a card with none draws as before.
 
 ```tsx
 <FeaturedLink
@@ -408,7 +453,7 @@ words or no link isn't drawn, and a card with none draws as before.
   title="Chai Festival, 14 March"
   actions={[
     { label: 'Watch trailer', href: 'https://example.com/trailer' },
-    { label: 'Buy ticket', href: '/tickets' },
+    { label: 'Buy ticket', href: '/tickets', icon: 'ticket' },
   ]}
 />
 ```
@@ -441,8 +486,48 @@ turns in right-to-left text).
 Block draws it: each field set becomes a CSS variable and a word in
 `data-button-style`, and `tokens.css` changes only what those words name.
 Left unset, nothing is written and buttons draw as before.
-`buttonStyleIssue(style, { fill, ink })` checks the words against the fill
-at 4.5:1, for the editor to show beside the setting.
+`buttonStyleIssue(style, { fill, ink, behind })` checks the words against
+the fill at 4.5:1, for the editor to show beside the setting; a see-through
+fill is read over `behind`, the colour behind the button.
+
+#### Shadows, glass and shaped edges on rows and buttons
+
+`rowStyle` and `buttonStyle` both take the same effects
+(`src/system/fill-effects.ts`, ui#365 and ui#366):
+
+- `shadowColor` with `shadowOpacity` (percent), `shadowBlur`, `shadowX` and
+  `shadowY` in px, as a section's own surface shadow takes them. Blur 0 is
+  a hard shadow: pressing the row or button moves it half way onto its
+  shadow, so a tap still reads.
+- `fillOpacity` (10 to 100 percent) and `frost` (a blur of what's behind,
+  0 to 24 px), for a see-through or frosted fill. Both need a `fill`. Under
+  60 percent a row keeps the page's own words, made to read on what shows
+  through; `rowStyleIssue` and `buttonStyleIssue` take `behind` to check
+  the words over it.
+- `edge` (`straight`, `wavy`, `scalloped`, `zigzag` or `torn`) and
+  `edgeDepth` (2 to 12 px, 6 if left out): the top and bottom edges. The
+  fill, line and shadow are drawn on the row's `::before`, masked to the
+  shape, so the row keeps its HTML, tap size, words and focus ring. Each
+  shape is one fixed outline in `tokens.css`, so a torn edge is the same on
+  every visit. On buttons it shapes filled buttons; an outline button keeps
+  straight edges.
+
+```tsx
+<LinkList
+  links={links}
+  rowStyle={{
+    fill: '#FFFFFF',
+    line: '#000000',
+    lineWidth: 2,
+    shadowColor: '#000000',
+    shadowX: 4,
+    shadowY: 4,
+    edge: 'torn',
+  }}
+/>
+```
+
+Left unset, nothing new is written and rows and buttons draw as before.
 
 #### Media beside a card's words
 
@@ -565,6 +650,20 @@ focus stays inside, Escape, its close button and a press outside close it,
 and focus goes back to the link. A desktop browser's back button needs
 script, so it doesn't close it.
 
+A sheet slides up, and a pop-up fades in, as it opens. The page's
+`sheetMotion` (or one sheet's `opens.motion`, which wins) can also slide
+it down as it closes (`in-out`), or keep it still (`none`); left out, it
+goes at once as before (`in`). Both are still for visitors who ask for
+less motion, and a browser that can't animate a close simply closes it.
+
+A player section (YouTube, Vimeo, Loom, TikTok, Instagram, Spotify,
+SoundCloud, Apple Music, Deezer) in a sheet or pop-up plays right there,
+with no script: nothing loads from the other site until the sheet opens.
+Closing the sheet doesn't stop it: in Chrome a playing song or video goes
+on until the visitor opens the sheet again and pauses it. The live page must let
+`IN_PAGE_PLAYER_ORIGINS` load in its `object-src` and `frame-src`; where it
+doesn't, the sheet shows a link to the thing on the other site.
+
 #### Page states
 
 Sections can show or hide once a visitor has done something: a thank-you
@@ -605,8 +704,10 @@ Its own details, each left out to keep the usual look: a `line` colour and
 `lineWidth` (0 to 4 px; the badge's colour if no line colour), the words'
 `size` (10 to 16 px), letter `spacing` (-1 to 4 px) and `caps`, and `x`
 and `y` (-24 to 24 px) to move it from its place, x towards the end side.
-A filled badge's words still reach 4.5:1. Collection items and link list
-rows (`links[].tag`) take the same badge.
+A filled badge's words still reach 4.5:1. With a `color`, a `darkColor`
+(ui#324) is its colour on an Auto page when the device is dark, and in the
+editor's dark preview; a filled badge's words are worked out for it too.
+Collection items and link list rows (`links[].tag`) take the same badge.
 
 ```tsx
 <LinkCard
@@ -692,12 +793,16 @@ A link list and a link card take
 `rowStyle` for their rows (`ROW_STYLE_FIELDS`): `fill`, `line` and
 `lineWidth`, `radius`, `height` (44 to 96 px, 48 or more on touch),
 `padding`, `tileSize`, `icon` and `iconSize`, and the round arrow's
-`arrowSize`, `arrowFill`, `arrowLine` and `arrowLineWidth`. An icon colour
+`arrowSize`, `arrowFill`, `arrowLine` and `arrowLineWidth`, and the
+shadow, glass and edge effects above. An icon colour
 under 3:1 on the list's `iconColor` tile is drawn a shade deeper or lighter;
 `rowStyleIssue` says so for the editor. Icon tiles take their own colour
 (`iconColor` on a link list and its links, `color` in a card's icon media),
 and the profile's tick takes `verifiedColor`; the icon and tick stay
-readable on it. The profile also takes `headerStyle`: a ring around
+readable on it. A link's `iconName` picks a line icon from the built-in set
+(`SITE_ICON_NAMES`, about 30, inline SVG with nothing to load; ui#325) for
+its tile, drawn in the tile's colours; an `emoji` wins over it, and
+`<SiteIcon name="music" />` draws one anywhere. The profile also takes `headerStyle`: a ring around
 the photo (`ringColor`, `ringWidth`) with a gap of its own colour (`gap`,
 `gapColor`), the tick on the photo (`tickPlace: 'photo'`) at its own
 `tickSize` with a line (`tickLine`, `tickLineWidth`), and the name's exact
@@ -728,7 +833,7 @@ The React ideas it uses, and why:
 - **CSS variables, not React context**, carry the theme and the look down to
   everything inside a block. Context only works in client components; CSS
   variables work in React Server Components too, so blocks render on the
-  server in Next.js and only blocks with state (`TipJar`, `Countdown`,
+  server in Next.js and only blocks with state (`TipJarForm`, `Countdown`,
   `CopyButton`, `PlayFrame`) are `'use client'`.
 - **A primitive, `<Block>`**, is the box every block is built on. An app's own
   blocks can use it too, or wrap an existing component with the
@@ -1070,7 +1175,7 @@ the block itself needs no `data-edit-block`:
 
 ### Sending forms to BuildBase Forms
 
-`NewsletterBand`, `LeadMagnet`, `ContactForm`, `FormSection`, `PackCheckout` and `TipJar`
+`NewsletterBand`, `LeadMagnet`, `ContactForm`, `FormSection`, `PackCheckout` and `TipJarForm`
 take `onSubmit` (or `action`) and a `status`: `idle`, `sending`, `sent` or
 `error`. While sending, the button is disabled and says so; once sent, a
 thank-you shows; on error, the reason shows under the form. Each change is
@@ -1179,18 +1284,76 @@ page says what it sells: no `data-sell`, no item ids.
   which show words in `sellLabels`, not a link. The buy page decides again
   on every visit.
 - `SlotPicker` puts the chosen start on the link as `?slot=<ISO time>`;
-  until a time is picked the link is a hint, not a press.
+  until a time is picked the link is a hint, not a press. It needs a
+  script, so it stays off live pages (`needsScript`): there a
+  `BookingCard` with `sell` links to the buy page, which says "See times"
+  (the creator's `buttonLabel` wins), and the buyer picks a time there.
+- Some blocks take only some kinds of product (`ITEM_KINDS`: `download`,
+  `tip`, `free`, `booking`, `event`, `membership`, `course`, `service`,
+  `physical`). The product setting says which in `itemKinds`
+  (`BookingCard` and `SlotPicker` take `['booking']`), and
+  `productKinds(settings)` lists them. The app maps each of its item types
+  to a kind, shows only those in its product picker and refuses any other
+  on the server; `itemKindFits(kind, kinds)` is the check. A setting with
+  no `itemKinds` takes any of the creator's products.
+- `BookingCard` takes `policyLine` from the app: one line of the
+  booking's rules under the price, such as "Free to cancel until 24 hours
+  before". Plain words; with a product it is marked as the product in
+  edit mode.
 - `PricingTable` plans take `buyHref` and `yearlyBuyHref`, for `sell` and
-  `yearlySell`.
-- Prices come from the product. A price setting marked `fromProduct`
-  (`price`, `was`, `yearlyPrice`) is filled in by the app while the
-  product is set, and in edit mode it is marked as the product, not as text
-  to type (`productFields(settings)` lists them).
+  `yearlySell`, which are two prices of one membership item. Both periods
+  are in the page and the Monthly / Yearly radios show one with CSS, so
+  the switch works on a live page with no script (ui#199). A plan also
+  takes, from the app, `yearlySellState`, `amount` and `yearlyAmount` (in
+  minor units, so the "Save" note is worked out from numbers with
+  `yearlySavingFromAmounts`), and `trialLine`, `renewsLine`,
+  `yearlyTrialLine` and `yearlyRenewsLine`: the app's words for a free
+  start and how it renews, shown under the price of their period.
+  `MembershipCard` takes `trialLine` and `renewsLine` too.
+- A section that sells several products has one buy page per product:
+  its registry entry says `buyPages: 'each'` (`PackGrid`, `Collection`,
+  `PricingTable`), and the app builds each `buyHref` with
+  `buyPath(section, product)`, as `/buy/<section>/<product>`. Every other
+  selling section has one, `buyPath(section)`. `buyPath` refuses any part
+  that isn't 1 to 64 letters, digits, - or _.
+- Pay what you want: the app writes the price line with
+  `payWhatYouWantPrice({ minimum, suggested }, words)`, from amounts it
+  has already written in the product's currency: "{suggested} or more"
+  when the creator suggests one, else "From {minimum}" (`sell.orMore`,
+  `sell.fromMinimum`, in every page language).
+- Prices come from the product. A setting marked `fromProduct` (`price`,
+  `was`, `yearlyPrice`, a course's `lessons` and `duration`, and a
+  booking's length, `duration`) is filled in by the app while the product
+  is set, and in edit mode it is marked as the product, not as text to
+  type (`productFields(settings)` lists them).
+- `CourseCard` takes `outline` from the app (never a setting): the course's
+  modules as `{ title, lessons? }[]`. The card lists the first
+  `COURSE_OUTLINE_SHOWN` under "What's inside", then "And {n} more"
+  (`cleanCourseOutline` drops a module with no title or a lesson count that
+  isn't a whole number). `previewHref`, a setting, links to a free lesson
+  ("Watch a free lesson") above the price.
 - `renderBuy` draws your own control in the block's place; it gets the
   `href` too.
-- Form blocks (`PackCheckout`, `TipJar`, `LeadMagnet`) send the item as a
-  hidden `sell` field; `readSell(formData)` reads it back, checked. Check
-  the price on the server: a visitor can change a page.
+- `PackCheckout` is for the app's own pages: its registry entry carries
+  `appPagesOnly`, with the reason, and an app never offers it on a
+  creator's page, whose buy page holds the download consent box
+  (`BuySummary`).
+- `LeadMagnet` with a free product in `sell` is one plain "Get it free"
+  link (`SellButton` with `action="claim"`) to `buyHref`, where the app
+  draws `BuySummary` with `mode: 'claim'`; with no product it is the email
+  form, as before. `sellState` turns the link into words.
+- Form blocks (`PackCheckout`, `TipJarForm`, `LeadMagnet`) send the item
+  as a hidden `sell` field; `readSell(formData)` reads it back, checked.
+  Check the price on the server: a visitor can change a page.
+- A tip jar on a creator's page is links, not a form (ui#191). Give
+  `TipJar` the item's `buyHref` and the product's `currencyCode`: its
+  `amounts` are in minor units (500 is $5, or ¥500), each links to
+  `buyHref?amount=<minor units>`, and "Other amount" links to `otherHref`
+  or the buy page. `tipAmounts(amounts, { currency, buyHref, locale })`
+  draws the same links for you, `minorAmount(500, 'JPY')` writes "¥500",
+  and `minorDigits(code)` is the ISO 4217 count of minor digits (Intl
+  shows a few, such as IDR, with fewer). A closed `sellState` shows one
+  label in place of the amounts.
 - Affiliates: BuildBase keeps the visitor's referral token itself.
   `referralHref(href, code)` puts a creator's own code on a link as `?ref=`.
   A code is 3 to 32 letters, digits, `-` or `_` (`REFERRAL_CODE`), the same
@@ -1217,13 +1380,87 @@ are drawn by the app with two organisms. Neither runs a script or writes
   "Your price (USD)", in place of the price line, with the least and most
   under it; it posts as `amount`, and `invalid.amount` (`too-low`,
   `too-high`, `not-an-amount`) says what to pay. The app checks the
-  amount; the box only steps by the currency's smallest unit. `state`
-  (`sold-out`, `not-on-sale`, `not-taking-orders`, `busy`) shows why it
-  can't be bought, with Back to the page, and Try again when busy.
+  amount; the box only steps by the currency's smallest unit. Under the
+  price, `tax` (`included` or `added`) says whether tax is in it, in the
+  page's words, or `taxNote` says it in the app's own words. Above the
+  refund text, `refundWindowDays` (a whole number, 1 to 3650) says how long
+  a buyer can ask for a refund. With `refundHref`, the refund text shows
+  only its first paragraph, then "Read the whole Refund policy"; with no
+  page to link to, it shows whole. `policies` (`{ label, href }[]`) adds
+  more links in a row named "Policies", such as Levuche's own Privacy
+  notice. For a booking, `booking` (`start`, `end` in UTC, `zone`,
+  `creatorZone`, `changeHref`) shows the picked time under the price in
+  the buyer's zone, the creator's time too when their clock reads
+  differently, its length and Change time, and sends the start with the
+  form as `slot`. `state` (`sold-out`, `not-on-sale`, `not-taking-orders`,
+  `busy`, `not-sold-here`, `no-times` for a booking with no free time,
+  `ended` for a time that has passed) shows why it can't be bought, with
+  Back to the page, and Try again when busy; a closed page shows no terms,
+  refund or form.
+  For a product with tiers or a stock count, `choices` (up to 12
+  `options`, each `value`, `name`, and optional `price`, `detail`,
+  `soldOut`, with `selected`) draws a pick-one list posted as `variant`,
+  and `quantity` (`min`, `max`, `value`) a number box posted as
+  `quantity`; both come first in the form, a sold-out option can't be
+  picked, and `invalid.variant` or `invalid.quantity` says what to fix.
+  The app checks the pick, the number and the price.
+  `mode: 'claim'` is the page for a free product (ui#192): "Free" in place
+  of the price, "By getting it, you agree to {seller}'s Terms", no amount,
+  tax or refunds, "We'll send it here" under the email and Get it free.
+  `honeypot` (a field name such as `website`, not one the form uses) adds
+  a box that is hidden, out of the tab order and has no autofill: a person
+  leaves it empty, so the app drops a claim that fills it. `newsConsent`
+  (`true` for the page's words, or your own) adds an unticked box, not
+  required, posted as `newsConsent=yes`, in either mode.
+- `BuyTimes`, above `BuySummary` on a booking's buy page before a time is
+  picked: the days with free times, then the chosen day's times, each a
+  link, with the creator's time beside each when their clock reads
+  differently, Earlier and Later dates, and a plain GET form to show
+  times in another zone. It takes `slots` (`{ start, end, remaining }` in
+  UTC, as BuildBase gives them), `zone` (the buyer's: `?tz=`, else the
+  request's, else the creator's), `creatorZone`, the chosen `day` and
+  `slot`, and the app's addresses: `dayHref(day)` and `slotHref(start)`
+  (`?day=`, `?slot=`), `zoneAction` and `zoneFields` (the zone form sends
+  `tz` and those), and `earlierHref` and `laterHref` (`?from=`). Any
+  address that isn't a path on the site isn't drawn. A slot belongs to the
+  day its start falls on in the shown zone; `buyDays` groups them and is
+  exported for the app's own checks.
 - `OrderSummary`, the body of `/order/<order>`: thanks (or "Confirming your
-  payment", while the app's page refreshes itself), the product, "Sold by",
-  a download link per file once `paid`, the receipt line and the consent
-  line.
+  payment", while the app's page refreshes itself, "This order was
+  refunded" for `state="refunded"`, or "Check your email" for
+  `state="check-email"` after a free claim, which shows no files or
+  invoice), the product, "Sold by", then once
+  `paid`, under "What you bought", each of `deliveries`: a `file` is a
+  small form (`method` post by default, to a same-site `action`, with its
+  `fields` as hidden inputs) whose button the app answers with the
+  download, grouped by `version`, newest `versionDate` first and marked
+  Latest, with its `size` and `notes`; a `link` is an Open button; a `key`
+  is selectable text with its `activations` line; a `message` is rich
+  text. `downloadsLeft` says how many downloads are left, and at 0 hides
+  the files and says every download is used. `invoiceHref` adds "Download
+  the invoice" once paid or refunded. The receipt line and the consent
+  line follow. The old `downloads` links still work.
+
+A course is read on two more pages, drawn the same way (ui#202, in
+`organisms/course-area.tsx`):
+
+- `CourseOutline`, the body of the course's own page: its `title`, "{done}
+  of {total} done" with a bar (free previews don't count), then each of
+  `modules` with its lessons. A lesson's `state` is `open`, `done`,
+  `preview` ("Free preview") or `locked` ("Opens on {date}" from
+  `opensOn`, or "Locked"); every lesson but a locked one is a link to its
+  same-site `href`, and `current` marks the one the buyer is on.
+  `cleanOutlineModules` and `courseProgress` are what it draws from.
+- `LessonPage`, the body of one lesson: the course and lesson names, the
+  video (`video.kind: 'file'` is the browser's own player with
+  `controls playsinline preload="metadata"` and its caption `tracks`;
+  `kind: 'link'` is "Watch the video" on another site), `text` as rich
+  text, `files` as download forms like the order page's, Mark as done (a
+  form posting `done=1` or `done=0` with `doneFields` to the same-site
+  `doneAction`), `previous` and `next` lessons and Back to the course
+  (`outlineHref`). A `locked` lesson shows its name and the day it opens,
+  and nothing else of the lesson reaches the page; a `preview` has no
+  progress form.
 
 Their words are the page words `buySummary` and `orderSummary`, in every
 page language.
@@ -1232,6 +1469,42 @@ page language.
 fee, Stripe's card fee about, You get about), or "Free. No fee.". It works
 nothing out: give it kit's `feeSplit` output and, if you like, your own
 `labels` and `format`.
+
+The buyer's own area on the creator's address (ui#200) is four more pages
+like these, with no script, no settings and no edit marks. Each form posts
+to a same-site path with its `fields` as hidden inputs; the app does every
+check.
+
+- `AccessRequest`, signing in with an emailed link. `state="form"` asks for
+  the email ("Email me a link", posting `email` to `action`; `invalid`
+  says what to fix), `busy` waits on the button, `sent` says "If you
+  bought here, a link is on its way to {email}" (never whether they did),
+  with `anotherHref`. The emailed link lands on `state="landing"`, whose
+  Continue is a form to `continueAction` with `continueFields`, so a mail
+  scanner opening the link can't use it up; `expired` says the link no
+  longer works and shows the form again.
+- `BuyerAccount`, "Your purchases from {seller}": each of `purchases`
+  (`{ title, kind, state?, bought?, on?, detail?, href? }`, cleaned by
+  `cleanPurchases`) with its kind (`download`, `membership`, `course`,
+  `booking`), its state (`active`, `trial`, `payment-failed`, `ending` and
+  `upcoming` with their date in `on`, `ended`, `past`, `refunded`), the
+  day it was bought and a link to its own page; Sign out posts to
+  `signOutAction`.
+- `SubscriptionManage`, a membership: its `tier`, `status` (`trial` until
+  `trialEnds`, `active`, `payment-failed`, `ending` on `endsOn`, `ended`)
+  and `nextCharge` (`{ amount, date }`, the amount as the app writes it).
+  A failed payment shows "Pay now", the app's `payHref`. While live it
+  offers each of `switchTiers` (a form that opens the app's preview) and
+  `cancel` ("Cancel at the end of this period"); while ending, `keep`
+  ("Keep my membership"); once ended, `rejoinHref`. With `preview`
+  (`{ tier, today, then?, from?, action, fields?, backHref? }`) it shows
+  what is charged today and what after, and the form that confirms.
+- `MembersArea`, the members-only page: `title` (or "Members area"), the
+  buyer's `tier`, the members-only sections as `children`, and
+  `communityHref` and `manageHref` as links.
+
+Their words are the page words `accessRequest`, `buyerAccount`,
+`subscriptionManage` and `membersArea`, in every page language.
 
 ### Free and paid blocks
 
@@ -1566,6 +1839,22 @@ Old pages: `testimonials`, `image-grid`, `reel-grid`, `pack-grid` and
 props)` turns a saved `columns` into the same grid, so an app runs it on a
 saved section before it reads the settings. Story **System/Item layouts**.
 
+A section of chips (the tech stack) takes `chipLayoutSettings()`: the same
+settings with `wrap` first and the default, the chips side by side and
+wrapping, each as wide as its words, as before. Any of the four layouts
+gives every chip the same width (`chipLayout(props)`, which is `null` for
+`wrap`), starting two, three and four to a row, each at least 8rem wide.
+
+The link list takes `linkLayoutSettings()`: the same settings with
+`shape` first and the default, which draws each shape exactly as before
+(rows one under another, square tiles two or three to a row, chips four),
+`columns` included. Any of the four layouts works for every shape and
+starts from the shape's own counts (`LINK_SHAPE_LAYOUTS`): rows 1, 2 and 3,
+square tiles 2, 3 and 4, chips 3, 4 and 6, each link at least 12, 7 or 5rem
+wide. The counts have no default, so a creator who leaves them unset gets
+the shape's. `linkLayout(props, shape)` gives the layout, or `null` for
+`shape`. Stories **Blocks/Links OnTheSharedLayouts** and **RowsToSwipe**.
+
 ### Pictures in the right size
 
 Every block that shows a picture takes a plain address or an `ImageSource`
@@ -1595,6 +1884,23 @@ with the other sizes it comes in, so a phone downloads a small copy:
   as it was uploaded, with no other sizes, and its uploads for an app's users
   are only workspace and profile pictures, so creator media needs an image
   service that resizes by address.
+
+### Keeping the face in view
+
+A picture cropped to fit its frame (a profile photo, a card, a video's
+cover) keeps its middle in view. Give it a `focus`, in percent from its left
+and top, to keep another point in view at every size (ui#326):
+
+```tsx
+<Avatar
+  src={{ src: 'https://cdn.example.com/me.jpg', focus: { x: 30, y: 20 } }}
+/>
+```
+
+A page saves a picture setting as its address, or as `{ src, focus }`
+(`isSavedPicture` checks one), and pages saved before draw the same. The
+editor sets the point when the creator taps the picture. A page or section
+background and a picture shown whole (`fit: 'contain'`) ignore it.
 
 ### The page's language
 
@@ -1839,7 +2145,7 @@ What a creator types is read into plain data (`parseRichText`) and drawn as
 React elements, never as HTML, so it can't add tags or run code; links go
 through `SiteLink`, and one that isn't safe shows as plain words.
 
-Words to set apart (`highlight`), as on the profile's tagline, also work on
+Highlighted words (`highlight`), as on the profile's tagline, also work on
 a section heading, a text section and the title of the cards that take it
 (action, featured link, link, booking, membership, course, event, lead
 magnet, newsletter, collection, form and contact form): the words show in
@@ -1865,7 +2171,7 @@ Left empty, a title draws exactly as typed.
 | Page        | `SitePage`, `SiteGrid`, `CreatorFooter`, `PolicyPage`, `MapCard`, `QrCode`, `TextStrip`                                                                                                                                                                                                                                                        |
 | Profile     | `CreatorHeader`, `SocialIcons`, `SocialCard`, `SaveContact`, `LocalTime`                                                                                                                                                                                                                                                                       |
 | Links       | `ActionCard`, `LinkList`, `FeaturedLink`, `LockedLink`, `LinkCard`, `LogoTile`, `LinkChip`, `AppBadges`                                                                                                                                                                                                                                        |
-| Selling     | `FeaturedPack`, `PackRow`, `PackGrid`, `BuyButton`, `PackCheckout`, `CourseCard`, `PricingTable`, `CreditPack`, `SlotPicker`, `TopPicks`, `BuySummary`, `OrderSummary`                                                                                                                                                                         |
+| Selling     | `FeaturedPack`, `PackRow`, `PackGrid`, `BuyButton`, `PackCheckout`, `CourseCard`, `PricingTable`, `CreditPack`, `SlotPicker`, `TopPicks`, `BuySummary`, `BuyTimes`, `OrderSummary`, `CourseOutline`, `LessonPage`, `AccessRequest`, `BuyerAccount`, `SubscriptionManage`, `MembersArea`                                                        |
 | Offers      | `BookingCard`, `BookingEmbed`, `MembershipCard`, `LeadMagnet`, `TipJar`, `DiscountCode`, `Countdown`, `EventCard`, `Collection`                                                                                                                                                                                                                |
 | Trust       | `Testimonials`, `FaqList`, `LogoStrip`, `MediaKit`, `StatsRow`, `Timeline`, `GoalTracker`, `ProgressList`                                                                                                                                                                                                                                      |
 | Text        | `SectionHeading`, `TextBlock`, `QuoteBlock`, `Spacer`, `RichText`                                                                                                                                                                                                                                                                              |
@@ -1934,6 +2240,19 @@ and "Add to calendar". It comes as `2x1` (the picture behind the words) and
 accent colour when there's no picture, and it turns grey and says "Ended"
 once the event is over. The app can read the event's own page and pass what
 it found in `details`, to fill the fields the creator left empty.
+
+An event card that sells tickets from a product (ui#196) takes its title,
+start, end, time zone, venue, city and `online` from the product's event:
+the settings carry `fromProduct: 'sell'`, so an editor shows them locked
+and edit mode marks them as the product, never typed. `online` shows
+"Online" (a page word) in place of the venue and city, and in the calendar
+entry. "Get tickets" stays a plain link to `buyHref`, and sold out is the
+buy page's to say: with a product the Sold out toggle is hidden in the
+panel (`when: { field: 'sell', blank: true }`) and ignored, and a published
+`sold_out` keeps the link, because a cached page can't know (app#345
+E-S2). The other closed states still say why. `priceLine` is the app's own
+line under the place, as "From $25" or "Free", never typed: the price
+shown is the price charged.
 
 `AddToCalendar`, on `EventCard` and on each `EventList` row with a
 `dateTime`, opens a Google Calendar link and an .ics file for any other

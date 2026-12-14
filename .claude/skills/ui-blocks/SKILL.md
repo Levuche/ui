@@ -27,8 +27,9 @@ up"). Public API `src/index.ts`; `src/tokens.css`; gallery `gallery/` (e2e),
   Flags `required`, `slow`, `main` (≤1 link per block), `forApp`, `icon`.
   `LOOK_SETTINGS` are shared by every block.
 - Editor hints (ui#133, app#173), for people's editors only: `panel`
-  (content, style, more), `when` (`{ field, is }` or `{ field, filled:
-true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
+  (content, style, more), `when` (`{ field, is }`, `{ field, filled:
+true }` or `{ field, blank: true }` for a setting a product replaces, a
+  sibling or `../name`), `control` (segments, swatches, tiles,
   menu, slider, chips) and `optionIcons`. `settingsToJsonSchema` never
   writes them (`e2e/json-schema.spec.ts` compares every block's schema
   with them stripped), and settings-check fails on a `when` naming a
@@ -87,7 +88,7 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
    `### `) are read only with `{ headings: true }`, which only `PolicyPage`
    uses, so `##` typed in a bio stays as typed. A policy's date is read in
    UTC (`policyDate`) so the server and the browser draw the same day.
-   Short text that takes "Words to set apart" (the profile tagline) is
+   Short text that takes "Highlighted words" (the profile tagline) is
    drawn with `HighlightedText` (`system/highlight.ts`): `**bold**` and
    `*italic*` are read, links are not, and the words match the text's plain
    words, with or without marks. Text with no marks draws as the plain
@@ -99,7 +100,10 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
 5. `'use client'` only for state or effects. Client blocks that load
    another site, open a pop-up or play check `usePreviewMode()` and don't.
 6. Titles are headings: `h3` by default, `headingAs` in `appOnly`; nested
-   titles via `subHeading(level)`.
+   titles via `subHeading(level)`. A name that only says whose something
+   is (a social card's name or handle) is not a title: it's a `p` and its
+   block takes no `headingAs`, since the app makes every
+   `headingAs` block an h2 on a live page (ui#296).
 7. Nothing loops forever without a pause button (`<MotionToggle>`, WCAG
    2.2.2). Exactly 3 endless movers today; adding one means changing that
    count on purpose. Everything stills under reduced motion.
@@ -115,7 +119,12 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
    `LINK_ONLY_HOSTS` in `e2e/privacy.spec.ts`; a setting that shows only
    once the page runs (a consent cover's `consentLabels`) goes in
    `BROWSER_ONLY` with the story that tests it.
-10. Accessibility note per entry, matching behaviour.
+10. Accessibility note per entry, matching behaviour. A tile drawn as
+    one link shows the facts a visitor came for as words (a map tile its
+    address and hours, ui#300), and its link reads them: no `aria-label`
+    that hides them, an `sr-only` lead such as "Get directions to" in its
+    place. A square tile with words takes `overflow-clip min-h-fit` so it
+    grows to fit them instead of cutting them (`e2e/map-tile.spec.ts`).
 11. Blocks never fetch: live data comes in as `LiveProps` from the app.
 12. A blank field takes no space (owner, 30 Nov 2026). Show an optional
     field's element only when `filled(value)` (`src/system/filled.ts`: not
@@ -136,20 +145,63 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
     is `SellButton`/`BuyLink`: a plain `<a>` to `buyHref` (a same-site
     path from the app, `appOnly`), never a button, never `data-sell` on
     the page. Closed states (`sold_out`, `unavailable`,
-    `not_taking_orders`, or no `buyHref`) are words, not a link. Price
+    `not_taking_orders`, or no `buyHref`) are words, not a link. A block
+    that sells products from a list sets `buyPages: 'each'` in the
+    registry (each product's own `/buy/<section>/<product>`, `buyPath`);
+    `e2e/sell.spec.ts` fails when it's missing. A section that posts a
+    sale itself never goes on a creator's page: flag it `appPagesOnly`
+    with the reason. A free product is the same link with
+    `action="claim"` (Get it free, `LeadMagnet`), landing on
+    `BuySummary` `mode: 'claim'`, then `OrderSummary` `check-email`;
+    a block that has a form for when no product is set keeps it, and
+    `e2e/every-setting` and `e2e/parts` draw it both ways. Price
     settings beside a product get `fromProduct: '<product field>'` and the
     block passes `locked` to `Price`, so edit mode marks them as the
-    product (`setting`), not text. No fee or price is worked out in ui:
+    product (`setting`), not text. A count or length the product
+    sets (a course's `lessons` and `duration`, ui#201; a booking's
+    `duration`, ui#193) takes `fromProduct` too (`NumberSetting` has it)
+    and is marked `editable('sell', 'setting')` while the product is set.
+    A block that sells only some kinds of product (a booking card sells
+    bookings) spreads `sellSettingsFor(['booking'], help)` instead of
+    `SELL_SETTINGS`: the product setting gets `itemKinds` (from
+    `ITEM_KINDS`), which the app's picker and server check filter by
+    (ui#193). Data only the app knows (a
+    course's `outline`) is an `appOnly` prop with a cleaner in `system/`
+    (`cleanCourseOutline`) and a sample in `APP_DATA`, never a setting. No fee or price is worked out in ui:
     `SaleSplit` shows kit's `feeSplit` output. The one sum ui does is the
     saving beside an old price: `src/system/saving.ts` (`savingLine`,
-    `priceSaving`, `percentSaving`). A block showing an old price passes
+    `priceSaving`, `percentSaving`). Facts a product sets other than a
+    price (a booking's length, an event's title, times, zone, place and
+    `online`) carry `fromProduct` too, on text, dateTime and toggle
+    settings, and the block marks them `editable('sell', 'setting')` while
+    the product is set. A card for something with limited seats (the event
+    card) leaves sold out to the buy page: with a product its Sold out
+    toggle is hidden (`when.blank`) and ignored, and a published `sold_out`
+    keeps the link, since a cached page can't know (ui#196);
+    every-setting.spec lists that state as one that looks like idle. A block showing an old price passes
     `saveLabel` to `Price` and never words the saving itself. The label is
     a template (`{amount}`, `{percent}`); left out it's the page's
     "Save {amount}", and words with neither show as written, so labels
     already saved keep their look (B3, 5 Dec 2026: an agent read the old
-    help as "Save" being added and sent `$132`).
+    help as "Save" being added and sent `$132`). Amounts a block links to
+    (a tip jar's) are minor units of the product's currency code, read
+    with `minorDigits` (ISO 4217, not Intl's count, which shows IDR with
+    none) and written with `minorAmount`; never a typed currency sign. A
+    form a creator's page can't run is split out (`TipJarForm`) and the
+    block draws links (ui#191).
 15. Forms: `status` idle/sending/sent/error, disabled button with spinner
-    while sending, result announced.
+    while sending, result announced. A required question carries
+    `required` and shows `RequiredMark` (a real space before "Required",
+    ui#297). Text boxes are `SiteInput`/`SiteTextarea`, whose edge is
+    `--site-field-border` (3:1 against the box), never the card border. The box only bots fill is
+    `<SpamTrap />` (ui#294): an `inert`, `aria-hidden` wrapper, off screen
+    and never `hidden` (bots skip hidden fields), so no screen reader or
+    keyboard meets it; never draw a bare trap input (`e2e/spam-trap.spec.ts`).
+    A button says what it does, never a bare "Send" or "Sign up" (ui#298):
+    a default names what goes ("Send message", "Send answers"), and a
+    button that opens a pop-up reads with the section's title in an
+    `sr-only` span after its words ("Sign up: The Friday letter"), so the
+    seen words still start its name (`e2e/button-words.spec.ts`).
 16. Mark every creator-set visible part with `editable(path, kind)`.
 17. Survive bad settings: empty lists, unreadable dates, unknown time
     zones, NaN, broken emoji.
@@ -209,13 +261,19 @@ the row's icon tile over the app's `icon` (the app gives every row one from
 its address) when there's no picture.
 Story `System/Link markers`; tests `e2e/link-marker.spec.ts`.
 
+The tick (creator-header and social-card `verified`) is a plain mark the
+creator switches on; Levuche checks nothing (#295). Never call it
+"Verified" in a label, a help line or a screen-reader name: it's "Tick
+beside the name", drawn `aria-hidden` with `data-tick`, and named only by
+the creator's own `verifiedLabel` on the header. Keep the stored keys.
+
 Header details (#314, `src/system/header-style.ts`): creator-header's
 `headerStyle` group. The ring and gap are two box-shadows on the avatar,
 and the margin that keeps their room clear goes on the photo's box
 (`data-photo-ring`), not the avatar, so the box stays the photo's size and
 the tick or a live status pinned to it still sits on the photo. With
-`tickPlace: 'photo'` the tick leaves the heading (its label stays, so the
-heading's name is the creator's name alone) and is drawn in that box
+`tickPlace: 'photo'` the tick leaves the heading (so the heading's name is
+the creator's name alone) and is drawn in that box
 (`data-tick-on-photo`, 4% in on a round photo). Exact name size and
 spacing are inline styles over the size choice's classes. A header without
 it renders byte for byte as before (`e2e/header-style.spec.ts`).
@@ -250,6 +308,29 @@ since `iconTileStyle` writes the tile's own `color` inline; with the list's
 `iconColor`, `rowStyleProps` moves it to 3:1 with `readableOn`
 (contrast.ts). Borders under 2 px draw on whole device pixels in Chrome,
 so tests accept 1px for 1.5 (`e2e/row-style.spec.ts`).
+
+Shadows, glass and edges on rows and buttons (ui#365, ui#366,
+`src/system/fill-effects.ts`): one set of fields both styles spread in
+(`fillEffectFields('row' | 'button')`), written as `--row-…` or
+`--button-…` variables and words. Things that bit while building it:
+
+- A shaped edge can't be a mask on the row: a mask cuts the row's own
+  shadow and focus ring. So the row's fill is drawn again on its `::before`
+  (`background: inherit`, masked), and the row's own background is kept to
+  its words with `background-clip: text`, where the opaque words cover it.
+  The line and the shadow are `drop-shadow`s on that `::before`, so they
+  follow the shape. `::before` is free on rows and site buttons; keep it so
+  (a stretched link uses `::after`).
+- A `drop-shadow` follows the alpha of what it shadows, so a see-through
+  fill casts a fainter line and shadow, and a transparent outline button
+  casts none: the edge applies to `.bg-site-button` only.
+- `opacity` under 1 on a row makes it a backdrop root, so a frosted
+  `::before` would stop seeing the page on hover: with an edge and frost,
+  the hover dims `::before`, not the row.
+- `filter: var(--edge-line,) var(--edge-shadow,)` is none when both are
+  empty (an empty filter is invalid, so it falls back to `none`).
+- The shapes are fixed SVG tiles in `tokens.css`, sized by
+  `--edge-depth × --edge-ratio`; never draw one with a random value.
 
 A Link card is a named container (`@container/link-card`): under 20rem a
 wide preview picture or its own media takes a line above the words
@@ -432,6 +513,24 @@ list item's names must be unique. The contrast check walks layers back to
 front keeping every colour they can make (each glow or pattern doubles the
 set), and the fix scales every layer by the same twentieth step. Story
 `System/Layered backgrounds`, tests e2e/layers.spec.ts.
+
+Grain, drift and video backgrounds (ui#368, ui#321, ui#367, 13 Dec 2026):
+grain is a pattern drawn by `grainImage` (feTurbulence, dark and light
+specks, `%` written `%25`), and grain or a drift sets `data-background-list`
+so tokens.css draws the `--*-layers*` list for a plain pattern or glow too.
+A drift writes `--*-drift-to` (each layer's position plus `DRIFT_DISTANCE`
+by speed, start/end times `--drift-sign`, -1 under `:dir(rtl)`); on a block
+it plays on a `[data-background-drift-layer]` span (z -2, under the stars'
+`::before`), on the page on `[data-site]` itself. A `video` is drawn as
+`data-background='image'` (its still) plus `data-background-video`, with the
+clip in `[data-background-video-layer]` written as an HTML string so the
+server's HTML carries `muted`, its `<source>` only for
+`prefers-reduced-motion: no-preference`. Anything that moves only moves
+beside a direct-child `[data-background-pause]` (`BackgroundPause`, in the
+system layer with its own icons; a tick box before hydration), which Block
+and CreatorTheme add from `backgroundMotion`. Keep lines, rings and stars out
+of `DRIFT_PATTERNS`. Story `System/Moving backgrounds`, tests
+e2e/background-motion.spec.ts.
 
 Typography (C11, 6 Dec 2026, `src/system/typography.ts`): `SiteTheme`
 takes `headingFont`, `textSize` and `fonts`; `BlockLook` takes
@@ -883,7 +982,12 @@ kind)` (`text`, `longText` typed in place; `link`, `picture`, `setting`
   from the nearest `[data-site-grid]` (a column is a tenth of its width
   and gap; a row is `SiteGrid`'s even row, a sixth of that under 896 px and
   a fifteenth from it, or 40 px when rows fit their content: keep these in
-  step with `EVEN_ROWS`). `onNudge` is the arrow keys, `sizes` the
+  step with `EVEN_ROWS`). It measures the grid's laid-out `offsetWidth`,
+  never its `getBoundingClientRect` width, and scales a column and row by
+  the page's zoom: an editor may draw the page at a computer's true width
+  and CSS-`zoom` it down to fit (app's Computer preview), where the pointer
+  moves in zoomed pixels (the `ArrangeOnThePage` story's zoomed step).
+  `onNudge` is the arrow keys, `sizes` the
   one-press sizes. The frame never works out an arrangement; the editor
   does. Handlers are written on the elements, not spread from a helper:
   the React refs lint refuses a ref read in a function made during render. Blocks never add their own editor
@@ -896,10 +1000,44 @@ kind)` (`text`, `longText` typed in place; `link`, `picture`, `setting`
   them sections. Code, ids and comments keep "block". Check with
   `grep -rnE "'[^']*\bblocks?\b[^']*'" src/system/registry.ts src/system/settings.ts src/system/block-frame.tsx`;
   ids and comments in what it finds are fine.
+- Setting labels use the everyday name a creator already knows from other
+  editors, not a phrase made up to describe it (ui#293): "Hover effect",
+  "Highlighted words", "Description", "Alignment", "Seconds per turn",
+  not "Under the pointer", "Words to set apart", "Line under the title",
+  "Line up", "One turn takes". The help line explains; the label names.
+  Rename labels only: stored setting keys stay, so saved pages keep
+  working. Labels the app or website repeat (theme bar, help guide) are
+  follow-ups listed in the PR.
 - A short extra beside a heading's words (the profile's badge) is a small
   pill (`text-xs`, `bg-site-surface-2`, `rounded-full`) in a `flex-wrap`
   heading, never words at the heading's size: at that size a longer badge
   squeezed the name onto several lines (gallery, 2 Dec 2026).
+
+## Test every scenario in ui
+
+`levuche-new-section` "Test every scenario" is the list (owner, 13 Dec
+2026); this is where each row is checked here. Copy the table into the pull
+request and the issue with the test or story that covers each row.
+
+| Scenario                     | Here                                                                                                                                                   |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Data: empty, one, many       | `e2e/empty-fields.spec.ts` covers every optional field; add a story with `[]` and the longest list the setting allows                                  |
+| Words: short, long, unbroken | a story on `SCREENS.small` with the longest real words, a 40-letter word and an email; `wholeText` to find split words                                 |
+| Sizes                        | look `size` sm, md, lg (`data-block-size`), `System/Sizing`; one story or spec that draws all three                                                    |
+| Screens                      | `SCREENS` (320, 390, 820, 1180 sideways, 1440) with `onScreen`; on the grid as a full row and its smallest tile (`Pages/Grid page`, `GridBento`)       |
+| Buttons and links            | `expectTapSize` in the play function; `e2e/blocks.spec.ts` checks tap size and axe; every press `SiteLink`, `BuyLink` or a form button                 |
+| Loading and states           | a story per state: skeleton, sending, sent, error, closed, past and upcoming, no live data; live regions in the DOM from the start                     |
+| Motion                       | `page.emulateMedia({ reducedMotion: 'reduce' })` (see `blocks.spec`, `entrance.spec`); endless movers need `MotionToggle` (rule 7)                     |
+| Themes                       | `THEMES` (light, dark, a creator's own), `SITE_LOOKS` in `e2e/looks.spec.ts`, `e2e/contrast.spec.ts`, `e2e/scheme.spec.ts` for auto, `SectionDefaults` |
+| Languages and direction      | `LANGUAGES` in the story toolbar, `e2e/words.spec.ts` for the labels group, the `Direction` story for right to left                                    |
+| No script                    | `e2e/no-script.spec.ts` draws every block as a string, as a live page does; a block that can't work says `needsScript` in the registry                 |
+| Accessibility                | `e2e/a11y.ts` (axe), names read whole, nothing hidden read out, headings in order (rule 6)                                                             |
+| Editing                      | `e2e/edit.spec.ts` (every part marked), `e2e/json-schema.spec.ts`, `e2e/component-link.spec.ts`                                                        |
+| Bad input                    | `e2e/every-setting.spec.ts` and samples in `e2e/setting-samples.ts` (rule 17)                                                                          |
+| Old pages                    | a spec that draws the old settings and expects the old HTML                                                                                            |
+
+Where the browser can't start (see Checking), run the string specs here and
+say in the pull request which rows wait on CI's browser and story runs.
 
 ## Checking
 
@@ -968,12 +1106,40 @@ PR; `storybook.levuche.com` follows `dev`.
   `data-block` (registry.spec fails on any unknown `data-block` in the
   gallery), take no settings and no edit marks, and run no script. Their
   form posts to a same-site `action`; the app decides every state.
+  `BuyTimes` (organisms/buy-times.tsx, ui#194) is the same kind of page
+  piece: every day and time is a link the app builds, the zone is a GET
+  form (the no-script check accepts GET or POST to a same-site path), and
+  it groups slots by the day their start falls on in the shown zone. Test
+  any change with a slot at 04:30 UTC in Kolkata, London and Los Angeles
+  and a week across each clock change (e2e/buy-times.spec.ts); Intl puts
+  narrow spaces in ranges ("10:00 – 10:30 AM"), so match with `\s`.
   `BuySummary`'s pay what you want box (`amount`, ui#190) sits where the
   price line is, above the terms, outside the `<form>`: it joins the form
   by `form={formId}`. Keep that link if the layout moves, or the amount
   never posts. It is `type="number"`, so stories find it by the
   `spinbutton` role, not `textbox`; and React writes `inputMode` with a
   capital M in `renderToString`.
+  The tax line (`tax` / `taxNote`) is drawn only beside a price or an
+  amount box, as the price's next sibling (a story checks that). The
+  refund text is cut to its first paragraph (`shortRefund`, split on a
+  blank line so a bold or a link is never cut) only when there's a Refund
+  policy page to link to: never hide words a buyer can't reach. Days and
+  counts have no plural helper in ui: use a `…One` word for 1 beside the
+  `{n}` word (`refundWindowOne`), or a sentence that needs no plural
+  ("Downloads left: {n}").
+  On the order page a file is a form, never a link: a link's address can
+  be shared and fetched ahead, a form's button makes the app mint the
+  download only when pressed (and a form needs no script). Its `action` is
+  `sameSitePath`, and hidden `fields` keep names to `[\w.-]`. A state the
+  page doesn't know reads as `paid`, and a refunded order gives nothing but
+  the invoice.
+  The course pages (`CourseOutline`, `LessonPage` in
+  `organisms/course-area.tsx`, ui#202) follow the same rules: a lesson is
+  a link only to a `sameSitePath` and never when `locked`
+  (`cleanOutlineModules` drops its `href`), the video is a bare `<video
+controls playsInline preload="metadata">` (not `VideoFrame`, which is a
+  client component with its own play button), progress is a form posting
+  `done`, and a locked lesson draws nothing of the lesson but its name.
 - A selling block's sample needs its buy page: `appProps` gives `buyHref`
   to blocks whose `appOnly` has it, and `withBuyLinks(block, props)` (in
   `e2e/setting-samples.ts`) fills list items' `buyHref`/`yearlyBuyHref`.
@@ -983,6 +1149,15 @@ PR; `storybook.levuche.com` follows `dev`.
 - React puts `<!-- -->` between text pieces in `renderToString`, so
   "Sold by {seller}" isn't one string in the HTML: strip the marks before
   `toContain`, and look for attributes case-blind (`autoComplete`).
+- The buyer's area (`AccessRequest`, `BuyerAccount`,
+  `SubscriptionManage`, `MembersArea` in `organisms/buyer-area.tsx`,
+  ui#200) follows the order page: no block, no settings, every step a
+  same-site form or link. The sign-in's "sent" words never say whether the
+  email bought here, and the emailed link lands on a Continue form rather
+  than signing in on open, because mail scanners open links. Money amounts
+  are strings the app writes; the page never works one out. In the
+  purchases list, a state that needs a date it hasn't got (`ending`,
+  `upcoming`) shows nothing rather than a blank date.
 - Never give an optional text setting a word for when it's left out (as
   membership-card's `period` once showed "month"): the app drops empty
   text, so an emptied field arrives as `undefined` and the creator can't
@@ -1032,8 +1207,25 @@ PR; `storybook.levuche.com` follows `dev`.
   elements and closed sale words (`data-sell-state` off a link). `client`
   doesn't mean "needs a script" and server blocks can need one (a `<form>`
   or `<button>` in a Server Component is still dead).
-- No script, the twelve fixed on 7 Dec 2026 (ui#149): only the five that
-  sell still carry `needsScript`. The pattern is one component, two
+  `noScriptProblems` doesn't read an input's `form=` attribute, so a box
+  joined to a form from outside it is flagged: draw it inside the
+  `<form>` (BuySummary's `choices` and `quantity` sit first in its form,
+  ui#204, ui#206). It also flags any element with `rounded-site-button`
+  that isn't a link, so a pick-one option drawn as a `<label>` takes
+  `rounded-block-inner` (`molecules/buy-choices.tsx`).
+- A block's `summary` says what a visitor gets on a live page, which runs
+  no script (website#434): another site's player is its cover, and tapping
+  it opens the service in a new tab; a booking page, tickets and a calendar
+  are a button that opens them in a new tab. Don't promise playing "in
+  place", "in the page" or "a pop-up" unless the live page does it (the
+  browser's own `<video>` or `<audio>`). `e2e/no-script.spec.ts` checks
+  every summary against the block's live drawing.
+- No script, the twelve fixed on 7 Dec 2026 (ui#149): only the ones that
+  sell still carry `needsScript` (PricingTable came off on 14 Dec, ui#199).
+  A choice between drawings that must work with no script draws every
+  option and lets radios pick one with CSS: `Segmented` with only
+  `defaultValue` marks its radios `data-css-switch`, and an unlayered rule
+  in `tokens.css` hides the rest with `:has(:checked)`. The pattern is one component, two
   drawings: `useHydrated()` is false on the server and on a live page for
   ever, so draw the no-script form then and the scripted one after. What
   each used: video and audio get `controls` (the checker now asks for

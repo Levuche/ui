@@ -9,7 +9,6 @@ import {
   formRows,
   FORM_LONG_MAX,
   FORM_SHORT_MAX,
-  FORM_TRAP,
   type FormAnswerProblem,
   type FormField,
   type FormQuestionStyle,
@@ -19,7 +18,8 @@ import {
 import type { FormStatus } from '../system/state';
 import { usePageWords } from '../system/page-words';
 import { WORDS_EN } from '../system/words/en';
-import { Field } from '../molecules/field';
+import { Field, RequiredMark } from '../molecules/field';
+import { SpamTrap } from '../molecules/spam-trap';
 import { FormNotice } from '../molecules/form-notice';
 import { ItemHead, type HeadingTag } from '../molecules/item-head';
 
@@ -114,7 +114,7 @@ export function FormSection({
   buttonVariant?: SiteButtonVariant;
   /**
    * The button's words, as "Pick a time" (gap 6 of the Gui Paulino
-   * rebuild). Left out or blank, the page's "Send" (`labels.button`).
+   * rebuild). Left out or blank, the page's "Send answers" (`labels.button`).
    */
   buttonLabel?: string;
   /** Ends the button with an arrow (see BUTTON_ARROW_SETTING). */
@@ -178,9 +178,9 @@ export function FormSection({
         {field.label}
       </span>
       {field.required ? (
-        <span className="text-site-text-2 ms-2 text-xs font-normal">
+        <RequiredMark>
           <span {...editable('labels.required')}>{words.required}</span>
-        </span>
+        </RequiredMark>
       ) : null}
     </>
   );
@@ -264,15 +264,8 @@ export function FormSection({
               </div>
             )
           )}
-          {/* Only bots see and fill this. */}
-          <input
-            type="text"
-            name={FORM_TRAP}
-            tabIndex={-1}
-            autoComplete="off"
-            aria-hidden
-            className="absolute -start-[9999px] size-px opacity-0"
-          />
+          {/* Only bots fill this (ui#294). */}
+          <SpamTrap />
           <SiteButton
             type="submit"
             variant={buttonVariant}

@@ -1,6 +1,6 @@
 /*
  * Short text with words set apart: a tagline today, and later any heading,
- * card title or text that takes "Words to set apart". The text may carry
+ * card title or text that takes "Highlighted words". The text may carry
  * the inline marks of rich-text.ts (**bold**, *italic*, _italic_,
  * ~~struck through~~); they're read, never shown as typed. Links aren't
  * read here, so an address in a tagline stays words, as it always has. The words to set apart are found

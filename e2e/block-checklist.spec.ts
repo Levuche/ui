@@ -48,3 +48,19 @@ test('the pull request template and CLAUDE.md point to the whole list', () => {
   );
   expect(read('CLAUDE.md')).toContain('levuche-new-section');
 });
+
+test('agents and pull requests meet the scenario list', () => {
+  // AGENTS.md is what agents that don't read CLAUDE.md (Codex, Cursor,
+  // Copilot) open first; the scenario table is in levuche-new-section and
+  // where each row is checked here is in ui-blocks (ui#373).
+  const agents = read('AGENTS.md');
+  expect(agents).toContain('CLAUDE.md');
+  expect(agents).toContain('levuche-new-section');
+  expect(agents).toContain('Test every scenario');
+  expect(read('.github/pull_request_template.md')).toContain(
+    'Test every scenario'
+  );
+  expect(read('.claude/skills/ui-blocks/SKILL.md')).toContain(
+    '## Test every scenario in ui'
+  );
+});

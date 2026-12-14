@@ -106,7 +106,7 @@ test('size and strength stay in range, so words stay readable', () => {
         { type: 'glow', size: 1, strength: -5 },
         { type: 'pattern', pattern: 'grid', opacity: 80 },
         { type: 'gradient', stops: ['bg', 'surface'], strength: 2, move: true },
-        { type: 'image', src: 'https://cdn.example.com/a.jpg', dim: 10 },
+        { type: 'image', src: 'https://cdn.example.com/a.jpg', dim: -10 },
       ],
     })
   );
@@ -140,7 +140,7 @@ test('size and strength stay in range, so words stay readable', () => {
         type: 'image',
         src: 'https://cdn.example.com/a.jpg',
         position: 'center',
-        dim: 50,
+        dim: 0,
       },
     ],
   });
@@ -306,13 +306,20 @@ test('existing backgrounds draw exactly as before', () => {
   expect(page({ type: 'glow' })).not.toContain('layers');
   expect(page({ type: 'glow' })).toContain('data-page-background="glow"');
   // New kinds are added to the lists, never in place of old ones.
-  expect(BACKGROUND_TYPES).toEqual(['gradient', 'pattern', 'image', 'layers']);
+  expect(BACKGROUND_TYPES).toEqual([
+    'gradient',
+    'pattern',
+    'image',
+    'layers',
+    'video',
+  ]);
   expect(PAGE_BACKGROUND_TYPES).toEqual([
     'glow',
     'gradient',
     'pattern',
     'image',
     'layers',
+    'video',
   ]);
 });
 
@@ -349,12 +356,17 @@ test('the layers are in the background setting, so editors and agents see them',
     'ownColor',
     'opacity',
     'move',
+    'grainSize',
+    'drift',
+    'driftSpeed',
     'stops',
     'angle',
     'strength',
     'src',
     'position',
     'dim',
+    'fade',
+    'fadeStrength',
   ]);
   expect(layers.items!.required).toEqual(['type']);
 });

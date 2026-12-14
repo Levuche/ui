@@ -11,26 +11,36 @@ export type SegmentOption<T extends string> = {
 
 /**
  * Two to four choices side by side, one picked: radio buttons that look like
- * a switch, so the arrow keys move between them. The parent keeps the value.
+ * a switch, so the arrow keys move between them. With `value` the parent
+ * keeps it; with only `defaultValue` the browser does, so it works with no
+ * script and CSS can follow it with `:has(:checked)` (PricingTable, ui#199).
  */
 export function Segmented<T extends string>({
   legend,
   name,
   options,
   value,
+  defaultValue,
   onChange,
   className,
+  ...rest
 }: {
   /** What's being chosen, for screen readers, such as "Billing". */
   legend: ReactNode;
   name: string;
   options: SegmentOption<T>[];
-  value: T;
-  onChange: (value: T) => void;
+  /** The picked value, kept by the parent. */
+  value?: T;
+  /** The value picked first, when the browser keeps it. */
+  defaultValue?: T;
+  onChange?: (value: T) => void;
   className?: string;
+  /** A data attribute to find the switch by, as `data-period-switch`. */
+  [data: `data-${string}`]: string | undefined;
 }) {
   return (
     <fieldset
+      {...rest}
       className={cn(
         'bg-site-surface-2 rounded-site-button m-0 inline-flex gap-1 border-0 p-1',
         className
@@ -46,8 +56,15 @@ export function Segmented<T extends string>({
             type="radio"
             name={name}
             value={option.value}
-            checked={value === option.value}
-            onChange={() => onChange(option.value)}
+            {...(value === undefined
+              ? {
+                  defaultChecked: defaultValue === option.value,
+                  'data-css-switch': '',
+                }
+              : { checked: value === option.value })}
+            {...(onChange || value !== undefined
+              ? { onChange: () => onChange?.(option.value) }
+              : {})}
             className="sr-only"
           />
           {option.label}

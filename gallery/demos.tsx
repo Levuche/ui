@@ -15,7 +15,8 @@ import {
   SiteOverlay,
   SitePage,
   TextBlock,
-  TipJar,
+  TipJarForm,
+  YouTubeVideo,
   type SiteTheme,
 } from '../src';
 
@@ -77,7 +78,7 @@ export function TipJarDemo() {
   const [tip, setTip] = useState<string | null>(null);
   return (
     <div className="flex flex-col gap-2">
-      <TipJar
+      <TipJarForm
         title="Buy me a chai"
         onSubmit={(event) => {
           event.preventDefault();
@@ -146,6 +147,32 @@ export function OverlayDemo({ id }: { id: string }) {
       </SiteOverlay>
       <SiteOverlay overlay={popup}>
         <TextBlock text="Pick a time, and I’ll send a link the day before." />
+      </SiteOverlay>
+    </>
+  );
+}
+
+/**
+ * A link that opens a sheet with a video in it (ui#364): the video plays in
+ * the sheet with no script and loads only once the sheet opens. For the
+ * tests.
+ */
+export function PlayerSheetDemo({ id }: { id: string }) {
+  const link = {
+    href: `#${id}-trailer`,
+    title: 'Watch the trailer',
+    opens: { as: 'sheet' as const, title: 'The trailer' },
+  };
+  const [sheet] = pageOverlays([{ props: link }]);
+  return (
+    <>
+      <LinkCard {...link} />
+      <SiteOverlay overlay={sheet}>
+        <YouTubeVideo
+          video="https://www.youtube.com/watch?v=M7lc1UVf-VE"
+          title="How tea came to India"
+          poster={null}
+        />
       </SiteOverlay>
     </>
   );

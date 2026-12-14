@@ -252,7 +252,12 @@ export function settingToJsonSchema(
       return clean({
         ...base,
         type: 'object',
-        description: describe(note, `It can sell: ${field.sells.join(', ')}.`),
+        description: describe(
+          note,
+          field.itemKinds?.length
+            ? `It can sell: ${field.sells.join(', ')}, of these kinds only: ${field.itemKinds.join(', ')}.`
+            : `It can sell: ${field.sells.join(', ')}.`
+        ),
       });
   }
 }

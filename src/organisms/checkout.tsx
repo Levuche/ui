@@ -3,14 +3,23 @@ import { SiteButton, SiteLinkButton } from '../atoms/button';
 import { SiteLink } from '../atoms/link';
 import { SiteHeading, SiteText } from '../atoms/text';
 import { Thumb } from '../atoms/thumb';
+import {
+  BuyChoicesField,
+  BuyQuantityField,
+  type BuyChoices,
+  type BuyQuantity,
+} from '../molecules/buy-choices';
 import { Field } from '../molecules/field';
 import { RichText } from '../molecules/rich-text';
 import { cn } from '../system/cn';
 import { filled } from '../system/filled';
 import { safeHref, sameSitePath } from '../system/href';
 import type { ImageSrc } from '../system/image';
-import { usePageWords } from '../system/page-words';
+import { usePageLocale, usePageWords } from '../system/page-words';
 import { WORDS_EN } from '../system/words/en';
+import { isTimeZone } from '../system/calendar';
+import { buyZone, zoneCity } from './buy-times';
+import { policyDate } from './policy';
 
 /*
  * The two pages a buyer sees between a creator's page and their download,
@@ -39,10 +48,21 @@ export const ORDER_SUMMARY_LABELS: OrderSummaryLabels = WORDS_EN.orderSummary;
 /**
  * Where a buy stands, as the app decides it: `open` shows the form; the
  * others say why it can't be bought now, with a way back. `busy` is the
- * app's own limit on checkouts at once, with Try again.
+ * app's own limit on checkouts at once, with Try again. `not-sold-here`
+ * is a buyer the seller can't sell to where they are (the app's list of
+ * countries), said without naming a reason. `no-times` is a booking with
+ * no free time left to pick, and `ended` is a booking or event whose time
+ * has passed (ui#194).
  */
 export type BuySummaryState =
-  'open' | 'sold-out' | 'not-on-sale' | 'not-taking-orders' | 'busy';
+  | 'open'
+  | 'sold-out'
+  | 'not-on-sale'
+  | 'not-taking-orders'
+  | 'busy'
+  | 'not-sold-here'
+  | 'no-times'
+  | 'ended';
 
 export const BUY_SUMMARY_STATES: readonly BuySummaryState[] = [
   'open',
@@ -50,7 +70,150 @@ export const BUY_SUMMARY_STATES: readonly BuySummaryState[] = [
   'not-on-sale',
   'not-taking-orders',
   'busy',
+  'not-sold-here',
+  'no-times',
+  'ended',
 ];
+
+/** The buy page for a price (`pay`) or for a free item (`claim`). */
+export type BuyMode = 'pay' | 'claim';
+
+/**
+ * Whether tax is in the price (`included`) or added before paying
+ * (`added`), in the page's words. The app's own `taxNote` wins over both.
+ */
+export type BuyTax = 'included' | 'added';
+
+/**
+ * The time a buyer picked for a booking (ui#194): its start and end in
+ * UTC, the zone to show it in, the creator's zone (their time shows too
+ * when their clock reads differently), and the address to pick again.
+ */
+export interface BuyBooking {
+  start: string;
+  end: string;
+  /** The zone the buyer sees times in, an IANA name. */
+  zone: string;
+  creatorZone?: string;
+  /** The buy page's times again, for Change time: a path on this site. */
+  changeHref?: string;
+}
+
+/** The booked time in a zone, as "Tue, Mar 10, 10:00 – 10:30 AM". */
+function bookingRange(
+  start: number,
+  end: number,
+  zone: string,
+  locale: string | undefined,
+  long: boolean
+): string {
+  const format = new Intl.DateTimeFormat(locale, {
+    timeZone: zone,
+    weekday: long ? 'long' : 'short',
+    month: long ? 'long' : 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+  return format.formatRange(start, end);
+}
+
+/**
+ * The picked time under the price: when, the creator's time when their
+ * clock reads differently, how long, and Change time. Nothing for a time
+ * that isn't one.
+ */
+function BookingTime({
+  booking,
+  words,
+  locale,
+  heading,
+}: {
+  booking: BuyBooking;
+  words: BuySummaryLabels;
+  locale?: string;
+  heading: 'h2' | 'h3';
+}) {
+  const start = Date.parse(booking.start);
+  const end = Date.parse(booking.end);
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start)
+    return null;
+  const zone = buyZone(booking.zone);
+  const creator = isTimeZone(booking.creatorZone)
+    ? booking.creatorZone
+    : undefined;
+  const shown = bookingRange(start, end, zone, locale, true);
+  const theirs = creator
+    ? bookingRange(start, end, creator, locale, false)
+    : undefined;
+  const differs =
+    theirs !== undefined &&
+    bookingRange(start, end, zone, locale, false) !== theirs;
+  const minutes = Math.round((end - start) / 60_000);
+  const change = sameSitePath(booking.changeHref);
+  return (
+    <div className="flex flex-col gap-1" data-booking="">
+      <SiteHeading as={heading} size="sm">
+        {words.time}
+      </SiteHeading>
+      <SiteText className="font-semibold">
+        <time dateTime={new Date(start).toISOString()}>{shown}</time>
+      </SiteText>
+      {differs ? (
+        <SiteText muted className="text-sm" data-creator-time="">
+          {fill(words.creatorTime, { time: theirs, zone: zoneCity(creator!) })}
+        </SiteText>
+      ) : null}
+      <SiteText muted className="text-sm" data-length="">
+        {fill(words.minutes, { n: minutes })}
+      </SiteText>
+      {change ? (
+        <SiteLink
+          href={change}
+          newTab={false}
+          className="text-site-link inline-flex min-h-11 items-center self-start text-sm font-semibold"
+        >
+          {words.changeTime}
+        </SiteLink>
+      ) : null}
+    </div>
+  );
+}
+
+/** One more policy for the buyer, such as Levuche's Privacy notice. */
+export interface BuyPolicyLink {
+  /** Its name, as the link's words: "Levuche Privacy notice". */
+  label: string;
+  /** Its page, a path on this site or a full address. */
+  href: string;
+}
+
+/** The longest refund window drawn, in days; more reads as a mistake. */
+const MOST_REFUND_DAYS = 3650;
+
+/** A refund window worth saying: a whole number of days, 1 to 3650. */
+export function refundWindow(days: unknown): number | undefined {
+  return typeof days === 'number' &&
+    Number.isInteger(days) &&
+    days >= 1 &&
+    days <= MOST_REFUND_DAYS
+    ? days
+    : undefined;
+}
+
+/**
+ * The item's refund text cut to its first paragraph, and whether more
+ * was left out. Rich text keeps its paragraphs apart with a blank line,
+ * so the cut never splits a bold or a link.
+ */
+export function shortRefund(text: string): { short: string; cut: boolean } {
+  const parts = text
+    .trim()
+    .split(/\n[ \t]*\n/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+  return { short: parts[0] ?? '', cut: parts.length > 1 };
+}
 
 /**
  * A pay what you want price: the buyer types their own amount in a box
@@ -85,8 +248,151 @@ export function amountStep(decimals: number): string {
   return digits ? (10 ** -digits).toFixed(digits) : '1';
 }
 
-/** Where an order stands: the payment is being confirmed, or it's paid. */
-export type OrderSummaryState = 'confirming' | 'paid';
+/**
+ * Where an order stands: the payment is being confirmed, it's paid, or it
+ * was refunded. `check-email` follows a free claim: the link to the item
+ * went to the buyer's email, and the page shows nothing to download.
+ */
+export type OrderSummaryState =
+  'confirming' | 'paid' | 'refunded' | 'check-email';
+
+/** Every state the order page draws, in the order a buyer meets them. */
+export const ORDER_SUMMARY_STATES: readonly OrderSummaryState[] = [
+  'confirming',
+  'paid',
+  'refunded',
+  'check-email',
+];
+
+/**
+ * A file the order gives: a button in a small form that posts to the page
+ * itself, so the app makes the download address only when it's pressed.
+ * `fields` go in the form as hidden inputs (such as the file's id).
+ */
+export interface OrderFile {
+  kind: 'file';
+  /** The file's name, as "Weeknight dinners.pdf". */
+  name: string;
+  /** Its size, written by the app, as "12 MB". */
+  size?: string;
+  /** The version it belongs to, as "2.1". Files group by version. */
+  version?: string;
+  /** When that version came out, as an ISO date: newest shows first. */
+  versionDate?: string;
+  /** What's in it or what changed, as rich text. */
+  notes?: string;
+  /** Where the form goes: a path on this same site. */
+  action: string;
+  /** Hidden inputs the form sends. */
+  fields?: Readonly<Record<string, string>>;
+  /** `post` (the default), or `get` for an app that serves files by link. */
+  method?: 'post' | 'get';
+}
+
+/** A private link the order gives, such as a course or a community. */
+export interface OrderLinkDelivery {
+  kind: 'link';
+  title: string;
+  href: string;
+}
+
+/** A licence key, shown as text the buyer can select and copy. */
+export interface OrderKey {
+  kind: 'key';
+  /** What the key is for; "Your key" when there's none. */
+  title?: string;
+  key: string;
+  /** How many places it works, written by the app, as "Works on 3 devices". */
+  activations?: string;
+}
+
+/** A message from the seller, as rich text. */
+export interface OrderMessage {
+  kind: 'message';
+  title?: string;
+  text: string;
+}
+
+/** Something the buyer gets with the order. */
+export type OrderDelivery =
+  OrderFile | OrderLinkDelivery | OrderKey | OrderMessage;
+
+/** A version's files, with the version's name and date. */
+export interface OrderFileGroup {
+  version?: string;
+  /** The newest date among its files, as given. */
+  versionDate?: string;
+  files: OrderFile[];
+}
+
+const FIELD_NAME = /^[\w.-]{1,64}$/;
+
+/**
+ * The deliveries a buyer can use, in the order given: a file needs a name
+ * and a path on this site, a link a title and a safe address, a key the
+ * key, and a message its text. Anything else is left out.
+ */
+export function cleanDeliveries(deliveries: unknown): OrderDelivery[] {
+  if (!Array.isArray(deliveries)) return [];
+  return deliveries.filter((item): item is OrderDelivery => {
+    if (!item || typeof item !== 'object') return false;
+    const d = item as Partial<Record<string, unknown>>;
+    switch (d.kind) {
+      case 'file':
+        return filled(d.name as string) && !!sameSitePath(d.action as string);
+      case 'link':
+        return filled(d.title as string) && !!safeHref(d.href as string);
+      case 'key':
+        return filled(d.key as string);
+      case 'message':
+        return filled(d.text as string);
+      default:
+        return false;
+    }
+  });
+}
+
+/** An ISO date's time, or NaN when it isn't one. */
+const dateTime = (date: string | undefined) =>
+  filled(date) ? new Date(date).getTime() : NaN;
+
+/**
+ * Files grouped by version, the newest version first: by `versionDate`,
+ * and versions with no date after those with one, in the order given.
+ * Files with no version make one group of their own.
+ */
+export function orderFileGroups(files: readonly OrderFile[]): OrderFileGroup[] {
+  const groups: OrderFileGroup[] = [];
+  for (const file of files) {
+    const version = filled(file.version) ? file.version.trim() : undefined;
+    let group = groups.find((g) => g.version === version);
+    if (!group) {
+      group = { version, files: [] };
+      groups.push(group);
+    }
+    group.files.push(file);
+    if (dateTime(file.versionDate) > (dateTime(group.versionDate) || -Infinity))
+      group.versionDate = file.versionDate;
+  }
+  return groups
+    .map((group, order) => ({ group, order }))
+    .sort((a, b) => {
+      const at = dateTime(a.group.versionDate);
+      const bt = dateTime(b.group.versionDate);
+      if (Number.isNaN(at) !== Number.isNaN(bt))
+        return Number.isNaN(at) ? 1 : -1;
+      if (!Number.isNaN(at) && at !== bt) return bt - at;
+      return a.order - b.order;
+    })
+    .map(({ group }) => group);
+}
+
+/** Downloads left as a whole number of 0 or more, or undefined. */
+export function downloadsLeftCount(left: unknown): number | undefined {
+  return typeof left === 'number' && Number.isInteger(left) && left >= 0
+    ? left
+    : undefined;
+}
 
 /** Each closed state's words. */
 const CLOSED = {
@@ -94,6 +400,9 @@ const CLOSED = {
   'not-on-sale': 'notOnSale',
   'not-taking-orders': 'notTakingOrders',
   busy: 'busy',
+  'not-sold-here': 'notSoldHere',
+  'no-times': 'noTimes',
+  ended: 'ended',
 } as const satisfies Record<
   Exclude<BuySummaryState, 'open'>,
   keyof BuySummaryLabels
@@ -144,6 +453,32 @@ function BackLink({ href, children }: { href?: string; children: ReactNode }) {
   );
 }
 
+/**
+ * More policies in a row, each a link, named for a screen reader as one
+ * list. Nothing when none has both a name and a safe address.
+ */
+function PolicyLinks({
+  policies,
+  label,
+}: {
+  policies: readonly BuyPolicyLink[];
+  label: string;
+}) {
+  const links = (Array.isArray(policies) ? policies : []).filter(
+    (policy) => filled(policy?.label) && safeHref(policy.href)
+  );
+  if (links.length === 0) return null;
+  return (
+    <nav aria-label={label} data-policies="">
+      <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-sm">
+        {links.map((policy, i) => (
+          <li key={i}>{policyLink(policy.href, policy.label)}</li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
 /** The product's picture, name, a line about it and who sells it. */
 function ProductHead({
   title,
@@ -189,17 +524,27 @@ function ProductHead({
 }
 
 /**
- * The buy page's body: the product, its price as it will be charged,
- * "Sold by {seller}", the line that the buyer agrees to the seller's Terms
- * and Refund policy, the item's refund text, the Privacy link, name and
- * email, the box for buyers in the EU when the app turns it on, the small
- * print, and Continue to payment.
+ * The buy page's body: the product, its price as it will be charged and
+ * whether tax is in it, "Sold by {seller}", the line that the buyer agrees
+ * to the seller's Terms and Refund policy, the refund window and the
+ * item's refund text (its first paragraph, with a link to the whole
+ * policy), the Privacy link and any more policies, name and email, the box
+ * for buyers in the EU when the app turns it on, the small print, and
+ * Continue to payment.
  *
  * It is a plain form that posts to `action` (a path on this site, the
  * page's own address when left out) with `name`, `email` and, with the
- * box, `euConsent=yes`. The app checks them, then sends the buyer on to pay.
+ * box, `euConsent=yes`; with `choices` and `quantity`, also `variant` and
+ * `quantity`, drawn first in the form. The app checks them, then sends the buyer on to pay.
  * `values` and `invalid` draw the form again after a check failed. When
  * the item can't be bought, `state` says why and the form isn't shown.
+ *
+ * `mode: 'claim'` is the same page for a free item, such as a lead
+ * magnet's: "Free" in place of the price, the terms line without a refund
+ * policy, "We'll send it here" under the email box and Get it free. With
+ * `honeypot` it adds a box no person sees or reaches (a bot fills it in,
+ * and the app drops that claim). `newsConsent` adds an unticked box to
+ * get the seller's news, posted as `newsConsent=yes`, in either mode.
  */
 export function BuySummary({
   title,
@@ -208,13 +553,24 @@ export function BuySummary({
   imageAlt = '',
   price,
   amount,
+  choices,
+  quantity,
+  tax,
+  taxNote,
   seller,
   termsHref,
   refundHref,
   privacyHref,
+  policies = [],
   refundText,
+  refundWindowDays,
   euConsent,
+  newsConsent,
   smallPrint,
+  mode = 'pay',
+  honeypot,
+  booking,
+  locale,
   state = 'open',
   action,
   values = {},
@@ -237,21 +593,70 @@ export function BuySummary({
    * `amount`, in place of the price line. The app checks it.
    */
   amount?: BuyAmount;
+  /**
+   * A pick-one list at the top of the form (a tier, a package), posted
+   * as `variant`. Each choice's price is written by the app.
+   */
+  choices?: BuyChoices;
+  /** How many, a number box posted as `quantity`, under the choices. */
+  quantity?: BuyQuantity;
+  /** Whether tax is in the price or added before paying, in page words. */
+  tax?: BuyTax;
+  /**
+   * The tax line as the app writes it ("Includes $1.20 GST"), under the
+   * price. Wins over `tax`.
+   */
+  taxNote?: string;
   /** The creator, who sells it: "Sold by {seller}". */
   seller: string;
   /** The seller's Terms, Refund policy and Privacy policy. */
   termsHref?: string;
   refundHref?: string;
   privacyHref?: string;
-  /** The item's refund text, in the rich text format. */
+  /**
+   * More policies, linked in a row under the Privacy line: Levuche's own
+   * Privacy notice, the seller's Shipping policy. Unsafe or blank ones
+   * are left out.
+   */
+  policies?: readonly BuyPolicyLink[];
+  /**
+   * The item's refund text, in the rich text format. With `refundHref`,
+   * only its first paragraph shows, with a link to the whole policy.
+   */
   refundText?: string;
+  /**
+   * How many days after buying a refund can be asked for, said above the
+   * refund text. Only a whole number from 1 to 3650 is drawn.
+   */
+  refundWindowDays?: number;
   /**
    * The words of the box a buyer in the EU ticks to start the download now.
    * No box without them; with them, it must be ticked to continue.
    */
   euConsent?: ReactNode;
+  /**
+   * An unticked box to get the seller's news, posted as `newsConsent=yes`:
+   * `true` for the page's words ("Send me news from {seller}."), or your
+   * own. None when left out.
+   */
+  newsConsent?: boolean | ReactNode;
   /** Levuche's small print, under the form. */
   smallPrint?: ReactNode;
+  /** `pay` for a price, `claim` for a free item (see above). */
+  mode?: BuyMode;
+  /**
+   * The name of a box only a bot fills in, such as "website". It is
+   * hidden from sight and from screen readers, and Tab skips it.
+   */
+  honeypot?: string;
+  /**
+   * A booking's picked time, shown under the price and sent with the form
+   * as `slot` (its start in UTC). With places for more than one, pass
+   * `quantity` too.
+   */
+  booking?: BuyBooking;
+  /** The locale to write the time in; the page's language when left out. */
+  locale?: string;
   state?: BuySummaryState;
   /** Where the form posts, a path on this site such as "/buy/b1". */
   action?: string;
@@ -263,6 +668,10 @@ export function BuySummary({
     email?: boolean;
     euConsent?: boolean;
     amount?: boolean | BuyAmountProblem;
+    /** Nothing picked in `choices`, or a choice the app can't sell. */
+    variant?: boolean;
+    /** A quantity outside what the app sells at once. */
+    quantity?: boolean;
   };
   /** The creator's page, for Back to the page. */
   backHref?: string;
@@ -274,6 +683,7 @@ export function BuySummary({
   className?: string;
 }) {
   const words = usePageWords('buySummary', labels);
+  const shownLocale = usePageLocale(locale);
   const consentError = useId();
   const formId = useId();
   // A state the page doesn't know reads as not on sale, never as open.
@@ -283,7 +693,37 @@ export function BuySummary({
       : Object.hasOwn(CLOSED, state)
         ? CLOSED[state]
         : 'notOnSale';
+  const claim = mode === 'claim';
+  // Never one of the form's own names, which a person fills in.
+  const trap =
+    filled(honeypot) &&
+    FIELD_NAME.test(honeypot) &&
+    !['name', 'email', 'amount', 'euConsent', 'newsConsent'].includes(honeypot)
+      ? honeypot
+      : null;
+  const news =
+    newsConsent === true
+      ? fill(words.newsConsent, { seller })
+      : filled(newsConsent)
+        ? newsConsent
+        : null;
   const subHeading = headingAs === 'h1' ? 'h2' : 'h3';
+  const taxLine = filled(taxNote)
+    ? taxNote
+    : tax === 'included'
+      ? words.taxIncluded
+      : tax === 'added'
+        ? words.taxAdded
+        : undefined;
+  // A free item has nothing to refund.
+  const days = claim ? undefined : refundWindow(refundWindowDays);
+  // Never cut the refund text without a link to read all of it.
+  const refund =
+    claim || !filled(refundText)
+      ? { short: '', cut: false }
+      : safeHref(refundHref)
+        ? shortRefund(refundText)
+        : { short: refundText, cut: false };
   const head = (
     <ProductHead
       title={title}
@@ -317,10 +757,15 @@ export function BuySummary({
     <section
       data-checkout="buy"
       data-buy-state="open"
+      data-buy-mode={mode === 'claim' ? 'claim' : 'pay'}
       className={cn('text-site-text flex flex-col gap-5', className)}
     >
       {head}
-      {amount ? (
+      {claim ? (
+        <p className="m-0 text-2xl font-bold" data-price="">
+          {words.free}
+        </p>
+      ) : amount ? (
         <AmountBox
           amount={amount}
           problem={invalid.amount}
@@ -332,19 +777,48 @@ export function BuySummary({
           {price}
         </p>
       ) : null}
+      {!claim && taxLine && (amount || filled(price)) ? (
+        <SiteText muted className="-mt-3 text-sm" data-tax-note="">
+          {taxLine}
+        </SiteText>
+      ) : null}
+      {booking ? (
+        <BookingTime
+          booking={booking}
+          words={words}
+          locale={shownLocale}
+          heading={subHeading}
+        />
+      ) : null}
       <SiteText className="text-sm">
-        {fill(words.terms, {
+        {fill(claim ? words.claimTerms : words.terms, {
           seller,
           terms: policyLink(termsHref, words.termsLink),
           refund: policyLink(refundHref, words.refundLink),
         })}
       </SiteText>
-      {filled(refundText) ? (
-        <div className="flex flex-col gap-2">
+      {days || refund.short ? (
+        <div className="flex flex-col gap-2" data-refund="">
           <SiteHeading as={subHeading} size="sm">
             {words.refund}
           </SiteHeading>
-          <RichText text={refundText} className="text-sm" />
+          {days ? (
+            <SiteText className="text-sm font-semibold" data-refund-window="">
+              {fill(days === 1 ? words.refundWindowOne : words.refundWindow, {
+                days,
+              })}
+            </SiteText>
+          ) : null}
+          {refund.short ? (
+            <RichText text={refund.short} className="text-sm" />
+          ) : null}
+          {refund.cut ? (
+            <SiteText className="text-sm" data-refund-more="">
+              {fill(words.refundMore, {
+                refund: policyLink(refundHref, words.refundLink),
+              })}
+            </SiteText>
+          ) : null}
         </div>
       ) : null}
       {safeHref(privacyHref) ? (
@@ -355,12 +829,26 @@ export function BuySummary({
           })}
         </SiteText>
       ) : null}
+      <PolicyLinks policies={policies} label={words.policies} />
       <form
         id={formId}
         method="post"
         action={sameSitePath(action)}
         className="flex flex-col gap-4"
       >
+        {booking && Number.isFinite(Date.parse(booking.start)) ? (
+          <input
+            type="hidden"
+            name="slot"
+            value={new Date(Date.parse(booking.start)).toISOString()}
+          />
+        ) : null}
+        {choices ? (
+          <BuyChoicesField choices={choices} invalid={invalid.variant} />
+        ) : null}
+        {quantity ? (
+          <BuyQuantityField quantity={quantity} invalid={invalid.quantity} />
+        ) : null}
         <Field
           label={words.name}
           name="name"
@@ -378,9 +866,25 @@ export function BuySummary({
           required
           maxLength={254}
           defaultValue={values.email}
-          hint={words.emailHint}
+          hint={claim ? words.claimEmailHint : words.emailHint}
           error={invalid.email ? words.emailError : undefined}
         />
+        {trap ? (
+          // For bots only: off the screen, out of the tab order and hidden
+          // from screen readers, so no person fills it in.
+          <div aria-hidden="true" data-honeypot="" className="sr-only">
+            <label>
+              {words.honeypot}
+              <input
+                type="text"
+                name={trap}
+                tabIndex={-1}
+                autoComplete="off"
+                defaultValue=""
+              />
+            </label>
+          </div>
+        ) : null}
         {filled(euConsent) ? (
           <div className="flex flex-col gap-1">
             <label className="flex items-start gap-2.5 text-sm leading-normal">
@@ -402,13 +906,27 @@ export function BuySummary({
             ) : null}
           </div>
         ) : null}
+        {news ? (
+          <label
+            className="flex items-start gap-2.5 text-sm leading-normal"
+            data-news-consent=""
+          >
+            <input
+              type="checkbox"
+              name="newsConsent"
+              value="yes"
+              className="accent-site-button m-0 size-5.5 flex-none"
+            />
+            <span>{news}</span>
+          </label>
+        ) : null}
         {filled(smallPrint) ? (
           <div className="text-site-text-2 text-xs leading-normal">
             {smallPrint}
           </div>
         ) : null}
         <SiteButton type="submit" size="lg" fullWidth>
-          {words.continue}
+          {claim ? words.claim : words.continue}
         </SiteButton>
       </form>
       <BackLink href={backHref}>{words.back}</BackLink>
@@ -475,12 +993,17 @@ function AmountBox({
 
 /**
  * The order page's body: thanks (or "Confirming your payment" while the
- * payment isn't confirmed yet), the product and "Sold by {seller}", a
- * download link for each file once it's paid, the receipt line, and the
- * consent line when the buyer ticked the EU box.
+ * payment isn't confirmed yet, or "This order was refunded"), the product
+ * and "Sold by {seller}", then once it's paid what the buyer bought: each
+ * file as a download button grouped by version, newest first, and each
+ * link, licence key and message; the downloads left, the receipt line, the
+ * invoice and the consent line when the buyer ticked the EU box. After a
+ * free claim (`check-email`) it says the link went to the buyer's email,
+ * without the address, and shows nothing to download.
  *
- * It runs no script: while it's `confirming` the app's page refreshes
- * itself (a Refresh header) until the order is paid.
+ * It runs no script: each file is a small form that posts to the page
+ * itself, and while it's `confirming` the app's page refreshes itself (a
+ * Refresh header) until the order is paid.
  */
 export function OrderSummary({
   title,
@@ -489,11 +1012,15 @@ export function OrderSummary({
   price,
   seller,
   state = 'paid',
+  deliveries = [],
   downloads = [],
+  downloadsLeft,
+  invoiceHref,
   consentLine,
   backHref,
   headingAs = 'h1',
   labels,
+  locale,
   className,
 }: {
   /** The product's name. */
@@ -505,8 +1032,17 @@ export function OrderSummary({
   /** The creator, who sold it. */
   seller: string;
   state?: OrderSummaryState;
-  /** Each file the buyer gets: its name and its download address. */
-  downloads?: { name: string; href: string }[];
+  /** What the buyer gets: files, links, licence keys and messages. */
+  deliveries?: readonly OrderDelivery[];
+  /** Files as plain download links, as before `deliveries`. */
+  downloads?: readonly { name: string; href: string }[];
+  /**
+   * How many more downloads the buyer has. At 0 the files are hidden and
+   * the page says every download is used.
+   */
+  downloadsLeft?: number;
+  /** The invoice's address, for "Download the invoice". */
+  invoiceHref?: string;
   /** What the buyer agreed to with the EU box, when they ticked it. */
   consentLine?: ReactNode;
   /** The creator's page, for Back to the page. */
@@ -514,26 +1050,58 @@ export function OrderSummary({
   /** The page heading's level: `h1` on a page of its own. */
   headingAs?: 'h1' | 'h2';
   labels?: Partial<OrderSummaryLabels>;
+  /** The locale for version dates; the page's language when unset. */
+  locale?: string;
   className?: string;
 }) {
   const words = usePageWords('orderSummary', labels);
-  const paid = state === 'paid';
-  const files = paid
-    ? downloads.filter((file) => filled(file.name) && safeHref(file.href))
-    : [];
+  const shownLocale = usePageLocale(locale);
+  const shown: OrderSummaryState = ORDER_SUMMARY_STATES.includes(state)
+    ? state
+    : 'paid';
+  const paid = shown === 'paid';
+  const left = downloadsLeftCount(downloadsLeft);
+  const usedUp = left === 0;
+  const items = paid ? cleanDeliveries(deliveries) : [];
+  const files = items.filter((item): item is OrderFile => item.kind === 'file');
+  const groups = usedUp ? [] : orderFileGroups(files);
+  const others = items.filter((item) => item.kind !== 'file');
+  const links =
+    paid && !usedUp && Array.isArray(downloads)
+      ? downloads.filter((file) => filled(file?.name) && safeHref(file.href))
+      : [];
+  const hadFiles =
+    files.length > 0 ||
+    (paid && Array.isArray(downloads) && downloads.length > 0);
+  const subHeading = headingAs === 'h1' ? 'h2' : 'h3';
+  const showItems =
+    groups.length > 0 ||
+    links.length > 0 ||
+    others.length > 0 ||
+    (left !== undefined && hadFiles);
   return (
     <section
       data-checkout="order"
-      data-order-state={paid ? 'paid' : 'confirming'}
+      data-order-state={shown}
       className={cn('text-site-text flex flex-col gap-5', className)}
     >
       <div className="flex flex-col gap-1">
         <SiteHeading as={headingAs} size="lg">
-          {paid ? words.thanks : words.confirming}
+          {paid
+            ? words.thanks
+            : shown === 'refunded'
+              ? words.refunded
+              : shown === 'check-email'
+                ? words.checkEmail
+                : words.confirming}
         </SiteHeading>
         {paid ? null : (
           <SiteText muted className="text-sm">
-            {words.confirmingHint}
+            {shown === 'refunded'
+              ? words.refundedHint
+              : shown === 'check-email'
+                ? fill(words.checkEmailHint, { title })
+                : words.confirmingHint}
           </SiteText>
         )}
       </div>
@@ -557,33 +1125,198 @@ export function OrderSummary({
           ) : null}
         </div>
       </div>
-      {files.length > 0 ? (
-        <ul className="m-0 flex list-none flex-col gap-2 p-0">
-          {files.map((file, i) => (
-            <li key={i}>
-              <SiteLinkButton
-                href={file.href}
-                newTab={false}
-                fullWidth
-                action="download"
-              >
-                {fill(words.download, { name: file.name })}
-              </SiteLinkButton>
-            </li>
+      {showItems ? (
+        <div className="flex flex-col gap-4" data-order-items="">
+          <SiteHeading as={subHeading} size="sm">
+            {words.items}
+          </SiteHeading>
+          {left !== undefined && hadFiles ? (
+            <SiteText muted className="text-sm" data-downloads-left={left}>
+              {usedUp
+                ? words.downloadsUsed
+                : fill(words.downloadsLeft, { n: left })}
+            </SiteText>
+          ) : null}
+          {groups.map((group, i) => (
+            <FileGroup
+              key={group.version ?? `group-${i}`}
+              group={group}
+              latest={i === 0 && groups.length > 1}
+              words={words}
+              locale={shownLocale}
+            />
           ))}
-        </ul>
+          {links.length > 0 ? (
+            <ul className="m-0 flex list-none flex-col gap-2 p-0">
+              {links.map((file, i) => (
+                <li key={i}>
+                  <SiteLinkButton
+                    href={file.href}
+                    newTab={false}
+                    fullWidth
+                    action="download"
+                  >
+                    {fill(words.download, { name: file.name })}
+                  </SiteLinkButton>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {others.map((item, i) => (
+            <Delivery key={i} item={item} words={words} />
+          ))}
+        </div>
       ) : null}
       {paid ? (
         <SiteText muted className="text-sm">
           {words.receipt}
         </SiteText>
       ) : null}
-      {filled(consentLine) ? (
+      {(paid || shown === 'refunded') && safeHref(invoiceHref) ? (
+        <SiteLink
+          href={invoiceHref}
+          newTab={false}
+          className="text-site-link self-start text-sm font-semibold underline underline-offset-2"
+          data-order-invoice=""
+        >
+          {words.invoice}
+        </SiteLink>
+      ) : null}
+      {(paid || shown === 'confirming') && filled(consentLine) ? (
         <SiteText muted className="text-sm" data-consent-line="">
           {consentLine}
         </SiteText>
       ) : null}
       <BackLink href={backHref}>{words.back}</BackLink>
     </section>
+  );
+}
+
+/**
+ * One version's files: "Version 2.1 · Latest", when it came out, then a
+ * download button for each, with its size and notes.
+ */
+function FileGroup({
+  group,
+  latest,
+  words,
+  locale,
+}: {
+  group: OrderFileGroup;
+  latest: boolean;
+  words: OrderSummaryLabels;
+  locale?: string;
+}) {
+  const date = policyDate(group.versionDate, locale);
+  return (
+    <div
+      className="flex flex-col gap-2"
+      data-order-version={group.version ?? ''}
+    >
+      {group.version || date ? (
+        <p className="m-0 flex flex-wrap items-baseline gap-x-2 text-sm">
+          {group.version ? (
+            <span className="font-semibold">
+              {fill(words.version, { version: group.version })}
+            </span>
+          ) : null}
+          {latest ? (
+            <span
+              className="bg-site-surface-2 rounded-full px-2 text-xs font-semibold"
+              data-order-latest=""
+            >
+              {words.latest}
+            </span>
+          ) : null}
+          {date ? (
+            <span className="text-site-text-2">
+              {fill(words.released, {
+                date: <time dateTime={group.versionDate}>{date}</time>,
+              })}
+            </span>
+          ) : null}
+        </p>
+      ) : null}
+      <ul className="m-0 flex list-none flex-col gap-3 p-0">
+        {group.files.map((file, i) => (
+          <li key={i} className="flex flex-col gap-1">
+            <form
+              method={file.method === 'get' ? 'get' : 'post'}
+              action={sameSitePath(file.action)}
+              data-order-file=""
+            >
+              {Object.entries(file.fields ?? {})
+                .filter(
+                  ([name, value]) =>
+                    FIELD_NAME.test(name) && typeof value === 'string'
+                )
+                .map(([name, value]) => (
+                  <input key={name} type="hidden" name={name} value={value} />
+                ))}
+              <SiteButton type="submit" fullWidth action="download">
+                {fill(words.download, { name: file.name })}
+              </SiteButton>
+            </form>
+            {filled(file.size) ? (
+              <SiteText muted className="text-sm tabular-nums">
+                {file.size}
+              </SiteText>
+            ) : null}
+            {filled(file.notes) ? (
+              <RichText text={file.notes} className="text-sm" />
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** A link, a licence key or a message the order gives. */
+function Delivery({
+  item,
+  words,
+}: {
+  item: Exclude<OrderDelivery, OrderFile>;
+  words: OrderSummaryLabels;
+}) {
+  if (item.kind === 'link')
+    return (
+      <div className="flex flex-col gap-2" data-order-link="">
+        <p className="m-0 font-semibold">{item.title}</p>
+        <SiteLinkButton
+          href={item.href}
+          newTab={false}
+          variant="outline"
+          fullWidth
+          action="open"
+        >
+          {fill(words.open, { title: item.title })}
+        </SiteLinkButton>
+      </div>
+    );
+  if (item.kind === 'key')
+    return (
+      <div className="flex flex-col gap-1" data-order-key="">
+        <p className="m-0 font-semibold">
+          {filled(item.title) ? item.title : words.key}
+        </p>
+        <code className="bg-site-surface-2 rounded-block-inner block px-3 py-2 font-mono text-sm break-all select-all">
+          {item.key}
+        </code>
+        {filled(item.activations) ? (
+          <SiteText muted className="text-sm">
+            {item.activations}
+          </SiteText>
+        ) : null}
+      </div>
+    );
+  return (
+    <div className="flex flex-col gap-1" data-order-message="">
+      {filled(item.title) ? (
+        <p className="m-0 font-semibold">{item.title}</p>
+      ) : null}
+      <RichText text={item.text} className="text-sm" />
+    </div>
   );
 }
