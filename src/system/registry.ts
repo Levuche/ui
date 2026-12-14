@@ -194,6 +194,20 @@ export type BlockInfo = {
    * this is missing where it's needed, or left on once it isn't.
    */
   needsScript?: string;
+  /**
+   * Set when the section is for the app's own pages and never goes on a
+   * creator's page, whatever runs there: the words say why and what a
+   * creator's page uses instead. The app leaves it out of a creator's menu
+   * and refuses it on a creator's page (ui#188).
+   */
+  appPagesOnly?: string;
+  /**
+   * How many buy pages a selling section has. Left out, one:
+   * `/buy/<section>`. `'each'`: one per product it sells, in its list or
+   * beside it (a collection's bundle row), as `/buy/<section>/<product>`,
+   * so every product's `buyHref` is its own (see `buyPath` in sell.ts).
+   */
+  buyPages?: 'each';
   /** The pack it comes in: core is free, the rest are unlocked in Levuche. */
   pack: BlockPack;
   /** One line on what it's for, for the editor's menu. */
@@ -1353,7 +1367,7 @@ export const BLOCKS = [
         label: 'Checkout on another site',
         type: 'link',
         main: true,
-        help: 'For a product not sold through BuildBase.',
+        help: 'For a product you sell on another site.',
       },
       ...LINK_BEHAVIOR_SETTINGS,
     ],
@@ -1371,6 +1385,7 @@ export const BLOCKS = [
     kind: 'gallery',
     group: 'selling',
     client: false,
+    buyPages: 'each',
     pack: 'core',
     summary: 'Smaller products in a grid',
     settings: [
@@ -1427,7 +1442,7 @@ export const BLOCKS = [
       SAVE_LABEL_SETTING,
       {
         name: 'sellLabels',
-        label: 'Words when it can’t be bought',
+        label: 'Words about buying',
         type: 'words',
         from: 'SELL_LABELS',
       },
@@ -1446,6 +1461,7 @@ export const BLOCKS = [
     kind: 'gallery',
     group: 'offers',
     client: false,
+    buyPages: 'each',
     pack: 'core',
     summary:
       'Many items as a list, grid, row to swipe or masonry, with a price and link each',
@@ -1622,7 +1638,7 @@ export const BLOCKS = [
       },
       {
         name: 'sellLabels',
-        label: 'Words when it can’t be bought',
+        label: 'Words about buying',
         type: 'words',
         from: 'SELL_LABELS',
       },
@@ -1814,6 +1830,8 @@ export const BLOCKS = [
     kind: 'band',
     group: 'selling',
     client: false,
+    appPagesOnly:
+      'A form that posts the sale itself. A creator’s page sells with a link to its buy page, where the buy summary holds the download consent box.',
     needsScript:
       'Its form posts with a script; a live page sells through a plain link to the buy page (ui#188).',
     pack: 'core',
@@ -4799,6 +4817,7 @@ export const BLOCKS = [
     kind: 'band',
     group: 'selling',
     client: false,
+    buyPages: 'each',
     pack: 'core',
     summary: 'Plans side by side, with a monthly or yearly switch',
     settings: [
@@ -4948,7 +4967,7 @@ export const BLOCKS = [
       },
       {
         name: 'sellLabels',
-        label: 'Words when it can’t be bought',
+        label: 'Words about buying',
         type: 'words',
         from: 'SELL_LABELS',
       },

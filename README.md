@@ -1295,12 +1295,27 @@ page says what it sells: no `data-sell`, no item ids.
   `yearlyTrialLine` and `yearlyRenewsLine`: the app's words for a free
   start and how it renews, shown under the price of their period.
   `MembershipCard` takes `trialLine` and `renewsLine` too.
+- A section that sells several products has one buy page per product:
+  its registry entry says `buyPages: 'each'` (`PackGrid`, `Collection`,
+  `PricingTable`), and the app builds each `buyHref` with
+  `buyPath(section, product)`, as `/buy/<section>/<product>`. Every other
+  selling section has one, `buyPath(section)`. `buyPath` refuses any part
+  that isn't 1 to 64 letters, digits, - or _.
+- Pay what you want: the app writes the price line with
+  `payWhatYouWantPrice({ minimum, suggested }, words)`, from amounts it
+  has already written in the product's currency: "{suggested} or more"
+  when the creator suggests one, else "From {minimum}" (`sell.orMore`,
+  `sell.fromMinimum`, in every page language).
 - Prices come from the product. A price setting marked `fromProduct`
   (`price`, `was`, `yearlyPrice`) is filled in by the app while the
   product is set, and in edit mode it is marked as the product, not as text
   to type (`productFields(settings)` lists them).
 - `renderBuy` draws your own control in the block's place; it gets the
   `href` too.
+- `PackCheckout` is for the app's own pages: its registry entry carries
+  `appPagesOnly`, with the reason, and an app never offers it on a
+  creator's page, whose buy page holds the download consent box
+  (`BuySummary`).
 - Form blocks (`PackCheckout`, `TipJar`, `LeadMagnet`) send the item as a
   hidden `sell` field; `readSell(formData)` reads it back, checked. Check
   the price on the server: a visitor can change a page.
