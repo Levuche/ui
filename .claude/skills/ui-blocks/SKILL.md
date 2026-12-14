@@ -1131,6 +1131,13 @@ PR; `storybook.levuche.com` follows `dev`.
   only on an open page. Its times come from `eventSpan`/`eventWhen`, and
   the buyer's from `spanInZone(span, zone)`, which is the shared way to
   show the same moments on another zone's clock (bookings use it too).
+  `OrderSummary`'s `booking` and `ticket` (ui#195, ui#198) share the same
+  `EventFacts` part: a booking puts the buyer's time first and the
+  creator's after it; a ticket puts the event's first and the buyer's only
+  when online. Join, calendar, QR code, Move and Cancel show only while
+  paid and not `over`; the QR is an `<img>` of `qrSvg` as a data address,
+  224 px and dark on light whatever the theme. `OrderMove` takes the time
+  list as a `times` slot so it doesn't depend on the buy page's component.
   The tax line (`tax` / `taxNote`) is drawn only beside a price or an
   amount box, as the price's next sibling (a story checks that). The
   refund text is cut to its first paragraph (`shortRefund`, split on a

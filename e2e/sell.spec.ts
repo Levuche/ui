@@ -934,6 +934,7 @@ test('files group by version, the newest first', () => {
     'delivered',
     'refunded',
     'check-email',
+    'cancelled',
   ]);
 });
 

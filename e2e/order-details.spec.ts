@@ -77,6 +77,7 @@ test('the order page knows every state, in the order a buyer meets them', () => 
     'delivered',
     'refunded',
     'check-email',
+    'cancelled',
   ]);
   expect(SHIPMENT_STATUSES).toEqual([
     'preparing',
