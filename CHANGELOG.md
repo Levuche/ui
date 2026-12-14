@@ -8,6 +8,24 @@ change when it moves to that version.
 
 ### Added
 
+- Selling downloads from a creator's page with plain links only (ui#188).
+  A section that sells several products now says so in the registry,
+  `buyPages: 'each'` (`pack-grid`, `collection`, `pricing-table`), and
+  `buyPath(section, product)` builds each product's own buy page,
+  `/buy/<section>/<product>`; one product, `buyPath(section)`.
+  `payWhatYouWantPrice({ minimum, suggested }, words)` writes a pay what
+  you want price as "{suggested} or more" or "From {minimum}", with new
+  words `sell.orMore` and `sell.fromMinimum` in every page language.
+  `pack-checkout` carries the new registry flag `appPagesOnly`: it posts
+  a form, so it never goes on a creator's page, whose buy page holds the
+  consent box. The "Checkout on another site" help no longer names the
+  selling service, and "Words when it can't be bought" is now "Words
+  about buying", as it holds the price words too. An app must change:
+  build every `buyHref` with `buyPath`, one per product where `buyPages`
+  is `'each'`; keep `appPagesOnly` sections out of a creator's menu and
+  refuse them there; write pay what you want prices with
+  `payWhatYouWantPrice`.
+
 - Grain, a slow drift and a looping video for any section's background
   and the page's (ui#368, ui#321, ui#367). `pattern: 'grain'` draws fine
   dark and light specks from numbers alone, with `grainSize` (40 to 240
