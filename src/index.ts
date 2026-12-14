@@ -943,6 +943,7 @@ export {
   SAVING_FILLS,
   savingLine,
   yearlySaving,
+  yearlySavingFromAmounts,
 } from './system/saving';
 export { Rating, starFills } from './molecules/rating';
 export { CheckList } from './molecules/check-list';
@@ -1140,6 +1141,24 @@ export {
   type OrderSummaryLabels,
   type OrderSummaryState,
 } from './organisms/checkout';
+export {
+  COURSE_OUTLINE_LABELS,
+  CourseOutline,
+  LESSON_PAGE_LABELS,
+  LESSON_STATES,
+  LessonPage,
+  cleanOutlineModules,
+  courseProgress,
+  lessonState,
+  type CourseLesson,
+  type CourseOutlineLabels,
+  type CourseOutlineModule,
+  type LessonFile,
+  type LessonLink,
+  type LessonPageLabels,
+  type LessonState,
+  type LessonVideo,
+} from './organisms/course-area';
 export { ChoiceChips, type ChipOption } from './molecules/choice-chips';
 export {
   BookingCard,
