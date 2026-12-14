@@ -14,6 +14,7 @@
  * hidden `sell` field, as JSON; a server action reads it with `readSell`.
  */
 
+import { sameSitePath } from './href';
 import { WORDS_EN } from './words/en';
 
 /** An item from a seller: one-time, a subscription price, a booking or free. */
@@ -299,4 +300,84 @@ export function referralHref(href: string, code: string | null | undefined) {
     .split('&')
     .filter((part) => part && !/^ref(=|$)/.test(part));
   return `${path}?${[...kept, `ref=${ref}`].join('&')}${hash}`;
+}
+
+/**
+ * How many digits a currency's minor unit has, by ISO 4217: 2 for USD
+ * (cents), 0 for JPY, 3 for KWD. Intl's own count is how amounts are
+ * usually shown, and differs for a few (it shows IDR with none), so an
+ * amount in minor units is read with this one.
+ */
+export function minorDigits(currency: string): number {
+  const code = currency.trim().toUpperCase();
+  if (ZERO_DIGITS.has(code)) return 0;
+  if (THREE_DIGITS.has(code)) return 3;
+  if (code === 'CLF' || code === 'UYW') return 4;
+  return 2;
+}
+
+const ZERO_DIGITS = new Set(
+  'BIF CLP DJF GNF ISK JPY KMF KRW PYG RWF UGX UYI VND VUV XAF XOF XPF'.split(
+    ' '
+  )
+);
+const THREE_DIGITS = new Set('BHD IQD JOD KWD LYD OMR TND'.split(' '));
+
+/**
+ * An amount in minor units (cents for USD, yen for JPY) in its currency's
+ * own way, with no zeros after a whole amount: "$5", "$2.50", "¥500",
+ * "€3". A currency Intl doesn't know shows as the number and its code,
+ * never as an error on the screen.
+ */
+export function minorAmount(minor: number, currency: string, locale?: string) {
+  const code = currency.trim().toUpperCase();
+  const digits = minorDigits(code);
+  const major = minor / 10 ** digits;
+  try {
+    return new Intl.NumberFormat(locale ?? 'en-US', {
+      style: 'currency',
+      currency: code,
+      minimumFractionDigits: Number.isInteger(major) ? 0 : digits,
+      maximumFractionDigits: digits,
+    }).format(major);
+  } catch {
+    return `${minor} ${code}`;
+  }
+}
+
+/** One amount a tip jar links to: its words ("$5") and its buy page. */
+export type TipAmount = {
+  label: string;
+  /** The buy page for this amount, a path on this site. */
+  buyHref?: string | null;
+};
+
+/**
+ * A tip jar's amounts as links (see TipJar). Each amount is in minor units
+ * of the item's `currency`, a code such as "USD" or "JPY" from the product,
+ * and links to the item's buy page with the amount added as `?amount=`, in
+ * the same minor units, for the buy page to start with. Amounts that aren't
+ * whole numbers above 0 are left out, and with no buy page on this site no
+ * amount links anywhere.
+ */
+export function tipAmounts(
+  amounts: readonly unknown[],
+  {
+    currency,
+    buyHref,
+    locale,
+  }: { currency: string; buyHref?: string | null; locale?: string }
+): TipAmount[] {
+  const path = sameSitePath(buyHref);
+  return amounts
+    .filter(
+      (minor): minor is number =>
+        typeof minor === 'number' && Number.isInteger(minor) && minor > 0
+    )
+    .map((minor) => ({
+      label: minorAmount(minor, currency, locale),
+      buyHref: path
+        ? `${path}${path.includes('?') ? '&' : '?'}amount=${minor}`
+        : undefined,
+    }));
 }

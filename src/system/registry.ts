@@ -2175,7 +2175,7 @@ export const BLOCKS = [
       ...SELL_SETTINGS,
       ...LINK_BEHAVIOR_SETTINGS,
     ],
-    appOnly: [...SELL_APP_ONLY, 'headingAs'],
+    appOnly: [...SELL_APP_ONLY, 'headingAs', 'trialLine', 'renewsLine'],
     privacy: LOADS_NOTHING,
     accessibility: {
       keyboard: 'Tab reaches the join button; Enter or Space presses it.',
@@ -2189,7 +2189,6 @@ export const BLOCKS = [
     kind: 'card',
     group: 'offers',
     client: false,
-    needsScript: 'Its email form sends with a script (ui#192).',
     pack: 'core',
     summary: 'Something free for an email address',
     settings: [
@@ -2213,7 +2212,7 @@ export const BLOCKS = [
         label: 'Free product',
         type: 'product',
         sells: ['item'],
-        help: 'A free item to claim with the address.',
+        help: 'A free item. The button links to its page, where the visitor gives their email to get it.',
       },
       {
         name: 'buttonLabel',
@@ -2224,6 +2223,7 @@ export const BLOCKS = [
       {
         name: 'placeholder',
         label: 'Example in the box',
+        help: 'Only with no free product, when it is an email form.',
         type: 'text',
         maxLength: TEXT_LIMITS.short,
         icon: 'mail',
@@ -2234,8 +2234,14 @@ export const BLOCKS = [
         type: 'words',
         from: 'LEAD_MAGNET_LABELS',
       },
+      {
+        name: 'sellLabels',
+        label: 'Words about getting it',
+        type: 'words',
+        from: 'SELL_LABELS',
+      },
     ],
-    appOnly: [...FORM_APP_ONLY, 'headingAs'],
+    appOnly: [...FORM_APP_ONLY, ...SELL_APP_ONLY, 'headingAs'],
     privacy: SENDS_ON_SUBMIT,
     accessibility: {
       keyboard: 'Tab reaches the email box and the button; Enter sends.',
@@ -2248,8 +2254,7 @@ export const BLOCKS = [
     component: 'TipJar',
     kind: 'card',
     group: 'offers',
-    client: true,
-    needsScript: 'Its amounts and form need a script (ui#191).',
+    client: false,
     pack: 'core',
     summary: 'Pick an amount and leave a tip',
     settings: [
@@ -2271,31 +2276,17 @@ export const BLOCKS = [
         type: 'list',
         of: 'number',
         min: 1,
-        default: [3, 5, 10],
+        default: [300, 500, 1000],
         itemLabel: 'Amount',
         icon: 'money',
-      },
-      {
-        name: 'defaultAmount',
-        label: 'Picked at first',
-        type: 'number',
-        min: 1,
-        help: 'Left empty: the middle amount. One that isn’t among the amounts starts in the Other box.',
-      },
-      {
-        name: 'currency',
-        label: 'Currency sign',
-        type: 'text',
-        maxLength: TEXT_LIMITS.label,
-        default: '$',
-        icon: 'money',
+        help: 'In cents, or the smallest unit of the product’s currency (500 is $5, or ¥500). The currency comes from the product.',
       },
       {
         name: 'allowOther',
         label: 'Any amount',
         type: 'toggle',
         default: true,
-        help: 'Shows the "Other amount" box.',
+        help: 'Shows the "Other amount" link, to the buy page where the fan types their own.',
       },
       {
         name: 'buttonLabel',
@@ -2308,11 +2299,25 @@ export const BLOCKS = [
         label: 'Product',
         type: 'product',
         sells: ['item'],
-        help: 'The pay-what-you-want item the tip buys.',
+        help: 'The pay-what-you-want item the tip buys. Its currency is the tip’s.',
       },
       { name: 'labels', label: 'Words', type: 'words', from: 'TIP_JAR_LABELS' },
+      {
+        name: 'sellLabels',
+        label: 'Words about buying',
+        type: 'words',
+        from: 'SELL_LABELS',
+      },
     ],
-    appOnly: [...FORM_APP_ONLY, 'icon'],
+    appOnly: [
+      'icon',
+      'buyHref',
+      'otherHref',
+      'currencyCode',
+      'currency',
+      'locale',
+      'sellState',
+    ],
     privacy: LOADS_NOTHING,
     accessibility: {
       keyboard:
@@ -4863,7 +4868,14 @@ export const BLOCKS = [
         type: 'text',
         maxLength: TEXT_LIMITS.short,
       },
-      { name: 'lessons', label: 'Lessons', type: 'number', min: 1, step: 1 },
+      {
+        name: 'lessons',
+        label: 'Lessons',
+        type: 'number',
+        min: 1,
+        step: 1,
+        fromProduct: 'sell',
+      },
       {
         name: 'duration',
         label: 'How long',
@@ -4871,6 +4883,7 @@ export const BLOCKS = [
         maxLength: TEXT_LIMITS.label,
         help: 'As "3 h 20 min".',
         icon: 'clock',
+        fromProduct: 'sell',
       },
       {
         name: 'level',
@@ -4905,6 +4918,12 @@ export const BLOCKS = [
         help: 'Not needed with a product.',
       },
       {
+        name: 'previewHref',
+        label: 'Free lesson',
+        type: 'link',
+        help: 'A lesson anyone can watch before buying.',
+      },
+      {
         name: 'buttonVariant',
         label: 'Button style',
         type: 'choice',
@@ -4921,12 +4940,13 @@ export const BLOCKS = [
       ...SELL_SETTINGS,
       ...LINK_BEHAVIOR_SETTINGS,
     ],
-    appOnly: [...SELL_APP_ONLY, 'headingAs'],
+    appOnly: [...SELL_APP_ONLY, 'headingAs', 'outline'],
     privacy: LOADS_NOTHING,
     accessibility: {
-      keyboard: 'Tab reaches the buy button; Enter or Space presses it.',
+      keyboard:
+        'Tab reaches the free lesson link, then the buy button; Enter or Space presses it.',
       screenReader:
-        'The course as a heading, its lessons, length and price, and the button.',
+        'The course as a heading, its outline as a list named "What’s inside", its lessons, length and price, and the button.',
     },
   },
   {
@@ -4934,10 +4954,8 @@ export const BLOCKS = [
     component: 'PricingTable',
     kind: 'band',
     group: 'selling',
-    client: true,
+    client: false,
     buyPages: 'each',
-    needsScript:
-      'The Monthly and Yearly switch is a script, so only one period shows (ui#199).',
     pack: 'core',
     summary: 'Plans side by side, with a monthly or yearly switch',
     settings: [
@@ -5036,7 +5054,18 @@ export const BLOCKS = [
             maxLength: TEXT_LIMITS.label,
           },
         ],
-        appOnly: ['sellState', 'buyHref', 'yearlyBuyHref'],
+        appOnly: [
+          'sellState',
+          'yearlySellState',
+          'buyHref',
+          'yearlyBuyHref',
+          'amount',
+          'yearlyAmount',
+          'trialLine',
+          'renewsLine',
+          'yearlyTrialLine',
+          'yearlyRenewsLine',
+        ],
       },
       {
         name: 'title',
@@ -5086,9 +5115,9 @@ export const BLOCKS = [
     privacy: LOADS_NOTHING,
     accessibility: {
       keyboard:
-        'Arrow keys switch monthly and yearly; Tab moves through each plan’s button.',
+        'Arrow keys switch monthly and yearly, with no script; Tab moves through each plan’s button for the period shown.',
       screenReader:
-        'A labelled monthly or yearly choice, then each plan with its price, what’s in it and its button.',
+        'A labelled monthly or yearly choice, then each plan with the price, trial and renewal lines and button of the period picked; the other period is hidden from everyone.',
     },
   },
   {
@@ -7049,13 +7078,20 @@ export const BLOCKS = [
         label: 'Title',
         type: 'text',
         maxLength: TEXT_LIMITS.title,
+        fromProduct: 'sell',
       },
       HIGHLIGHT_SETTING,
-      { name: 'start', label: 'Starts', type: 'dateTime' },
+      {
+        name: 'start',
+        label: 'Starts',
+        type: 'dateTime',
+        fromProduct: 'sell',
+      },
       {
         name: 'end',
         label: 'Ends',
         type: 'dateTime',
+        fromProduct: 'sell',
         help: 'Left empty, an hour after it starts, or the whole day.',
       },
       { name: 'allDay', label: 'All day', type: 'toggle', default: false },
@@ -7065,6 +7101,7 @@ export const BLOCKS = [
         type: 'text',
         maxLength: TEXT_LIMITS.name,
         kind: 'timeZone',
+        fromProduct: 'sell',
         help: 'Where it happens, as "Europe/London". Left empty, the time shows as written.',
         icon: 'clock',
       },
@@ -7073,6 +7110,7 @@ export const BLOCKS = [
         label: 'Venue',
         type: 'text',
         maxLength: TEXT_LIMITS.name,
+        fromProduct: 'sell',
         icon: 'place',
       },
       {
@@ -7080,6 +7118,16 @@ export const BLOCKS = [
         label: 'City',
         type: 'text',
         maxLength: TEXT_LIMITS.name,
+        fromProduct: 'sell',
+        icon: 'place',
+      },
+      {
+        name: 'online',
+        label: 'Online',
+        type: 'toggle',
+        default: false,
+        fromProduct: 'sell',
+        help: 'It happens online: the card says "Online" in place of a venue.',
         icon: 'place',
       },
       {
@@ -7113,7 +7161,14 @@ export const BLOCKS = [
         type: 'toggle',
         default: true,
       },
-      { name: 'soldOut', label: 'Sold out', type: 'toggle', default: false },
+      {
+        name: 'soldOut',
+        label: 'Sold out',
+        type: 'toggle',
+        default: false,
+        // With a product, the buy page says when it's sold out (E-S2).
+        when: { field: 'sell', blank: true },
+      },
       ...SELL_SETTINGS,
       ...LINK_BEHAVIOR_SETTINGS,
       {
@@ -7123,7 +7178,14 @@ export const BLOCKS = [
         from: 'EVENT_CARD_LABELS',
       },
     ],
-    appOnly: [...SELL_APP_ONLY, 'details', 'now', 'locale', 'headingAs'],
+    appOnly: [
+      ...SELL_APP_ONLY,
+      'priceLine',
+      'details',
+      'now',
+      'locale',
+      'headingAs',
+    ],
     privacy: SERVER_FETCHED,
     accessibility: {
       keyboard:

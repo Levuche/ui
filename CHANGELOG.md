@@ -35,6 +35,114 @@ change when it moves to that version.
   draws exactly as before. An app must change: pass the new fields from
   the product, and map `optionValues` to its variant and check them again
   on the buy page.
+- Free products from a creator's page with plain links only (ui#192). A
+  `LeadMagnet` given a free product in `sell` draws one "Get it free" link
+  to `buyHref` (`SellButton`, `action="claim"`) and no form, so the block
+  no longer needs a script; with no product it is the email form as
+  before, and its new `sellLabels` setting holds the words about getting
+  it. `BuySummary` takes `mode: 'claim'` (type `BuyMode`): "Free", the
+  terms without refunds, no amount or tax, and Get it free. It also takes
+  `honeypot`, a hidden box only bots fill in, and `newsConsent`, an
+  unticked box for the seller's news posted as `newsConsent=yes`.
+  `OrderSummary` takes `state: 'check-email'`. New words in every page
+  language: `buySummary.free`, `claimTerms`, `claimEmailHint`, `claim`,
+  `honeypot`, `newsConsent`, `orderSummary.checkEmail`, `checkEmailHint`
+  and `props.getItFree`. An app must change: pass the free product as the
+  lead magnet's `sell` with its `buyHref`; draw that page with
+  `BuySummary` `mode: 'claim'`, drop any claim whose honeypot is filled,
+  send the link by email, then show `OrderSummary` `state: 'check-email'`;
+  read `newsConsent=yes` only as the fan's yes to the creator's news.
+
+- A course card's outline and free lesson (ui#201). `outline`, from the
+  app, lists the course's first five modules with their lessons under
+  "What's inside", then "And {n} more"; `previewHref` links to a lesson
+  anyone can watch ("Watch a free lesson"). `lessons` and `duration` are
+  now `fromProduct: 'sell'`, like the price, so a card with a product
+  marks them as the product's. A card without them draws as before. An app
+  must change: pass `outline` and the product's lessons and length to a
+  course card that sells (Levuche/app#347), offer `previewHref` in its
+  editor, and treat `lessons` and `duration` as locked with a product
+  (`NumberSetting` now takes `fromProduct`).
+- An event card that sells tickets from its product (ui#196, app#345).
+  With `sell`, the title, start, end, time zone, venue, city and the new
+  `online` setting are the product's event (`fromProduct: 'sell'`, which a
+  `dateTime` and a `toggle` setting can now carry), marked as the product
+  in edit mode. "Get tickets" is a plain link to the buy page; Sold out is
+  left to the buy page, so with a product the toggle is ignored and a
+  published `sold_out` keeps the link. `online` says "Online" (a new
+  `eventCard.online` word in every language) in place of the place. A new
+  app-only `priceLine` draws the app's "From" price under the place. A
+  setting's `when` can now be `{ field, blank: true }`: shown only while
+  that field is empty, as the Sold out toggle without a product. An app
+  must change: fill the event facts and `online` from an event product and
+  lock them in the panel, honour `when.blank` in its panel, pass
+  `priceLine` written from the product's lowest price, and stop passing
+  `sold_out` for an event card it expects to close (the buy page refuses).
+
+- The course pages a buyer reads, `CourseOutline` and `LessonPage`
+  (ui#202). The outline shows "{done} of {total} done" and each module's
+  lessons as open, done, a free preview or locked with the day it opens,
+  each lesson that opens a link. A lesson shows its video on the browser's
+  own player with captions (or a link to watch it on another site), its
+  text, its files as download forms, Mark as done or not done as a form,
+  and previous, next and back links. A locked lesson shows only its name
+  and the day it opens. Neither runs a script or is a block. Words in all
+  six languages (`courseOutline`, `lessonPage`). An app must change: draw
+  them on the course and lesson pages, give each lesson's state for the
+  buyer, and answer the progress and file forms (Levuche/app#347).
+
+- PricingTable's Monthly and Yearly switch works with no script (ui#199).
+  Each plan draws both periods, each in a `data-period` wrapper with its
+  own price, lines and buy link, and the radios show one with CSS, so the
+  table no longer carries `needsScript` and a live page can show it.
+  `period` and `onPeriodChange` still let an app own the switch. A plan
+  takes `yearlySellState`, `amount` and `yearlyAmount` (minor units, for
+  the saving: `yearlySavingFromAmounts`), and `trialLine`, `renewsLine`,
+  `yearlyTrialLine` and `yearlyRenewsLine`; `MembershipCard` takes
+  `trialLine` and `renewsLine`. All are app-only. `Segmented` takes
+  `defaultValue` for a choice the browser keeps, and the no-script check
+  accepts a radio marked `data-css-switch`. An app must change: let the
+  table on live pages, sell the monthly and yearly prices of one item,
+  give the amounts and the trial and renewal words, and copy the radio
+  rule into its own no-script check (`src/test/no-script.ts`).
+
+- The buyer's own area (ui#200): `AccessRequest` (sign in with an emailed
+  link: the email form, busy, "If you bought here, a link is on its way",
+  the link's Continue page and an old link), `BuyerAccount` ("Your
+  purchases from {seller}" with each purchase's kind, state and link, and
+  Sign out), `SubscriptionManage` (a membership's tier, status and next
+  charge; Pay now after a failed payment; switch tier through a preview of
+  today's charge; cancel at the end of the period, or keep it while it's
+  ending) and `MembersArea` (the members-only sections with the tier, a
+  community link and Manage your membership). Like the order page they run
+  no script and write no block: every step is a link or a form that posts
+  to a same-site path. New page words `accessRequest`, `buyerAccount`,
+  `subscriptionManage` and `membersArea` in every page language. An app
+  must change: serve these pages and answer their forms
+  (Levuche/app#381 for signing in and the purchases page,
+  Levuche/app#384 for the membership and members pages).
+
+## 0.23.0 (2026-12-14)
+
+Page looks Linktree's templates use, selling downloads, and fixes in words
+and screen readers. A page or section picture now goes from the photo as it
+is to fully covered, with a fade from one side and a blur; a player in a
+sheet plays in the page with no script; link rows and buttons take shadows,
+see-through and frosted fills and shaped edges; backgrounds take grain, a
+slow drift and a looping video. Also: each product sold gets its own buy
+page, the buy and order pages say more, sections, card styles and badges
+take their own dark colours, link rows and card buttons take icons from a
+set, a picture keeps a focal point, sheets can slide away, and the link list
+and tech stack take the shared list layouts. Pages saved before draw exactly
+as they did, apart from fixes listed below. `SocialCard` no longer takes
+`headingAs`. An app must change: build every `buyHref` with `buyPath` and
+keep `appPagesOnly` sections off a creator's page; let the in-page player
+origins load in its live page's `object-src` and `frame-src`, and video in
+`media-src`; to offer the new settings, show them in the editor and design
+panel and pass `behind` to the row and button contrast checks. The entries
+below say what each change asks of an app.
+
+### Added
 
 - Selling downloads from a creator's page with plain links only (ui#188).
   A section that sells several products now says so in the registry,
@@ -53,6 +161,24 @@ change when it moves to that version.
   is `'each'`; keep `appPagesOnly` sections out of a creator's menu and
   refuse them there; write pay what you want prices with
   `payWhatYouWantPrice`.
+- A tip jar that works on a creator's page, with no script and no form
+  (ui#191). `TipJar` is now a Server Component: each amount is a plain
+  link to the item's buy page (`buyHref?amount=<minor units>`), "Other
+  amount" links to `otherHref` or the buy page, and a sold-out or closed
+  item shows one label in BuyLink's words. Its `amounts` are in the
+  product's minor units, written in the product's currency
+  (`currencyCode`) and the visitor's `locale`; the "Currency sign" and
+  "Picked at first" settings are gone, and a new tip jar starts at 300,
+  500 and 1000. New helpers: `tipAmounts`, `minorAmount`, `minorDigits`
+  (ISO 4217 minor digits; `SaleSplit` now reads amounts with it too, so
+  an IDR split is no longer off by 100). An app must change: pass
+  `buyHref`, `currencyCode` and `sellState` to the tip jar on a creator's
+  page, and have the buy page read `?amount=`; multiply the amounts of a
+  tip jar saved before by the currency's minor unit (100 for USD, 1 for
+  JPY) when its product is set; use `TipJarForm` (the old form, with
+  `onSubmit`, `action` and `status`) on its own pages that run a script.
+  With no buy page, as in the editor's preview, `TipJar` still draws the
+  old form, and a typed `currency` gives way to the product's.
 
 - Grain, a slow drift and a looping video for any section's background
   and the page's (ui#368, ui#321, ui#367). `pattern: 'grain'` draws fine

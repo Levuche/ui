@@ -303,6 +303,9 @@ for (const block of BLOCKS) {
     // Fetching again keeps what's there on the page, and when it was fetched
     // stays off it (LiveProps), so these two look the same as idle.
     const unseen = new Set(['loading again', 'updated']);
+    // With a product, an event card leaves sold out to the buy page, since a
+    // cached page can't know (ui#196, app#345 E-S2): the link stays.
+    if (block.id === 'event-card') unseen.add('sellState sold_out');
     if (takes.has('loading')) {
       states.push(
         ['loading', { data: undefined, loading: true }],
@@ -316,9 +319,15 @@ for (const block of BLOCKS) {
         ['updated', { updatedAt: new Date(SAMPLE_NOW - 60_000).toISOString() }]
       );
     }
+    // A block that is a link once it sells (a lead magnet with its free
+    // product) is a form only without one: its form's states show there.
+    const asForm: Props | undefined =
+      takes.has('status') && takes.has('buyHref') && full.sell
+        ? { sell: undefined }
+        : undefined;
     if (takes.has('status')) {
       for (const status of ['sending', 'sent', 'error']) {
-        states.push([`status ${status}`, { status }]);
+        states.push([`status ${status}`, { status, ...asForm }]);
       }
     }
     if (takes.has('sellState')) {
@@ -346,6 +355,9 @@ for (const block of BLOCKS) {
       }
     }
     const idle = render(Component, { ...app, ...own(full) }).html;
+    const idleForm = asForm
+      ? render(Component, { ...app, ...own({ ...full, ...asForm }) }).html
+      : idle;
     const same: string[] = [];
     for (const [label, state] of states) {
       const { html: shown, errors } = render(Component, {
@@ -354,7 +366,8 @@ for (const block of BLOCKS) {
       });
       expect(shown, label).toContain(`data-block="${block.id}"`);
       expect(errors, label).toEqual([]);
-      if ((shown === idle) !== unseen.has(label)) same.push(label);
+      const base = label.startsWith('status ') ? idleForm : idle;
+      if ((shown === base) !== unseen.has(label)) same.push(label);
     }
     expect(
       same,

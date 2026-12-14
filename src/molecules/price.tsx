@@ -5,7 +5,12 @@ import { filled } from '../system/filled';
 import { cleanPeriod } from '../system/period';
 import { savingLine } from '../system/saving';
 
-export { priceSaving, percentSaving, yearlySaving } from '../system/saving';
+export {
+  priceSaving,
+  percentSaving,
+  yearlySaving,
+  yearlySavingFromAmounts,
+} from '../system/saving';
 
 /**
  * A price as the creator wrote it ("$40", "Free", "₹499"), with an optional

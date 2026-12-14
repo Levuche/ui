@@ -299,6 +299,11 @@ export type SettingWhen = {
   is?: readonly ChoiceValue[];
   /** Shown when that field isn't blank. */
   filled?: true;
+  /**
+   * Shown only while that field is blank, as a setting that a product
+   * replaces (event-card's Sold out shows only without a product).
+   */
+  blank?: true;
 };
 
 /**
@@ -371,8 +376,9 @@ export type TextSetting = SettingBase & {
    */
   default?: string;
   /**
-   * A price a product sets: the name of the product field beside it (in
-   * the same block or list item), as 'sell'. Once that field names a
+   * A price or fact a product sets (a booking's length, an event's title
+   * and place): the name of the product field beside it (in the same
+   * block or list item), as 'sell'. Once that field names a
    * product, the app fills this from the product, the panel shows it
    * locked, and it isn't typed in place: the price shown is the price
    * charged.
@@ -400,6 +406,8 @@ export type LinkSetting = SettingBase & {
 export type ToggleSetting = SettingBase & {
   type: 'toggle';
   default?: boolean;
+  /** Set by a product, as TextSetting `fromProduct` (event-card's `online`). */
+  fromProduct?: string;
 };
 
 /** A value a choice can take. */
@@ -424,6 +432,8 @@ export type NumberSetting = SettingBase & {
   /** Shown after the box, as "px" or "seconds". */
   unit?: string;
   default?: number;
+  /** A count a product sets, as a course's lessons (see TextSetting.fromProduct). */
+  fromProduct?: string;
 };
 
 export type ColourSetting = SettingBase & {
@@ -434,6 +444,11 @@ export type ColourSetting = SettingBase & {
 export type DateTimeSetting = SettingBase & {
   type: 'dateTime';
   default?: string;
+  /**
+   * Set by a product, as TextSetting `fromProduct`: an event's start and
+   * end come from the event the product sells.
+   */
+  fromProduct?: string;
 };
 
 export type PictureSetting = SettingBase & {
@@ -720,6 +735,7 @@ export function settingShown(
   const up = when.field.startsWith('../');
   const value = up ? parent?.[when.field.slice(3)] : beside[when.field];
   if (when.filled) return !isBlank(value);
+  if (when.blank) return isBlank(value);
   return (when.is ?? []).includes(value as ChoiceValue);
 }
 
