@@ -86,6 +86,9 @@ export const WORDS_DE: PageWords = {
     changeTime: 'Zeit ändern',
     noTimes: 'Gerade keine freien Zeiten. Schau bald wieder vorbei.',
     ended: 'Das ist schon vorbei.',
+    online: 'Online',
+    yourTime: 'Bei dir: {when}',
+    left: 'Noch {n} übrig',
   },
   buyTimes: {
     title: 'Wähle eine Zeit',

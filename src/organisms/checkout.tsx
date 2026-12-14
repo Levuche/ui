@@ -1,5 +1,6 @@
 import { Fragment, useId, type ReactNode } from 'react';
 import { SiteButton, SiteLinkButton } from '../atoms/button';
+import { CalendarIcon, GlobeIcon, MapPinIcon } from '../atoms/icons';
 import { SiteLink } from '../atoms/link';
 import { SiteHeading, SiteText } from '../atoms/text';
 import { Thumb } from '../atoms/thumb';
@@ -38,6 +39,7 @@ import {
   type OrderShipsTo,
 } from '../molecules/order-details';
 import { RichText } from '../molecules/rich-text';
+import { eventSpan, eventWhen, spanInZone } from '../system/calendar';
 import { cn } from '../system/cn';
 import { filled } from '../system/filled';
 import { safeHref, sameSitePath } from '../system/href';
@@ -217,6 +219,43 @@ export interface BuyPolicyLink {
 
 /** The longest refund window drawn, in days; more reads as a mistake. */
 const MOST_REFUND_DAYS = 3650;
+
+/**
+ * The event a ticket is for, as the app reads it from the event product:
+ * its times as the event card takes them, and where it happens.
+ */
+export interface BuyEvent {
+  /** When it starts: "2027-03-15T19:00", read in `timeZone`. */
+  start: string;
+  end?: string;
+  /** Where it happens, as an IANA name such as "Europe/London". */
+  timeZone?: string;
+  /** It happens online: "Online" in place of a venue. */
+  online?: boolean;
+  venue?: string;
+  city?: string;
+  /**
+   * The buyer's zone, when the app knows it from the request. For an online
+   * event whose clock there differs, the buyer's time shows too.
+   */
+  buyerTimeZone?: string;
+}
+
+/** The most "N left" says: more reads as a mistake. */
+const MOST_LEFT = 99_999;
+
+/**
+ * How many are left, as the app counts them, when it's a whole number from
+ * 1 to 99,999; otherwise nothing is said (none left is the `sold-out` state).
+ */
+export function leftCount(left: unknown): number | undefined {
+  return typeof left === 'number' &&
+    Number.isInteger(left) &&
+    left >= 1 &&
+    left <= MOST_LEFT
+    ? left
+    : undefined;
+}
 
 /** A refund window worth saying: a whole number of days, 1 to 3650. */
 export function refundWindow(days: unknown): number | undefined {
@@ -620,6 +659,8 @@ export function BuySummary({
   deliveryLine,
   country,
   shipping,
+  event,
+  left,
   tax,
   taxNote,
   seller,
@@ -690,6 +731,14 @@ export function BuySummary({
    * `none`, "{seller} doesn't ship to {country}" and no Continue.
    */
   shipping?: BuyShipping;
+  /**
+   * The event a ticket is for: its date and time where it happens (and
+   * where the buyer is, for an online event), and its place or "Online".
+   * Shown under the product, also when the page is closed.
+   */
+  event?: BuyEvent;
+  /** How many are left, as the app counts them: "{n} left". */
+  left?: number;
   /** Whether tax is in the price or added before paying, in page words. */
   tax?: BuyTax;
   /**
@@ -793,6 +842,7 @@ export function BuySummary({
       (c) => c.code === country?.selected
     );
   const shownLocale = usePageLocale(locale);
+  const leftNow = leftCount(left);
   const consentError = useId();
   const formId = useId();
   // A state the page doesn't know reads as not on sale, never as open.
@@ -834,14 +884,19 @@ export function BuySummary({
         ? shortRefund(refundText)
         : { short: refundText, cut: false };
   const head = (
-    <ProductHead
-      title={title}
-      detail={detail}
-      image={image}
-      imageAlt={imageAlt}
-      soldBy={fill(words.soldBy, { seller })}
-      headingAs={headingAs}
-    />
+    <>
+      <ProductHead
+        title={title}
+        detail={detail}
+        image={image}
+        imageAlt={imageAlt}
+        soldBy={fill(words.soldBy, { seller })}
+        headingAs={headingAs}
+      />
+      {event ? (
+        <EventFacts event={event} words={words} locale={shownLocale} />
+      ) : null}
+    </>
   );
   if (closed) {
     const retry = state === 'busy' ? sameSitePath(retryHref) : undefined;
@@ -884,6 +939,13 @@ export function BuySummary({
       ) : filled(price) ? (
         <p className="m-0 text-2xl font-bold tabular-nums" data-price="">
           {price}
+        </p>
+      ) : null}
+      {leftNow ? (
+        <p className="m-0 text-sm font-semibold" data-buy-left="">
+          {fill(words.left, {
+            n: new Intl.NumberFormat(shownLocale).format(leftNow),
+          })}
         </p>
       ) : null}
       {!claim && taxLine && (amount || filled(price)) ? (
@@ -1080,6 +1142,69 @@ export function BuySummary({
       </form>
       <BackLink href={backHref}>{words.back}</BackLink>
     </section>
+  );
+}
+
+/**
+ * An event's date and time where it happens, with its zone as an offset;
+ * for an online event, the same times where the buyer is when their clock
+ * differs; then its place, or "Online".
+ */
+function EventFacts({
+  event,
+  words,
+  locale,
+}: {
+  event: BuyEvent;
+  words: BuySummaryLabels;
+  locale?: string;
+}) {
+  const span = filled(event.start) ? eventSpan(event) : null;
+  const when = span ? eventWhen(span, locale) : null;
+  const buyerSpan =
+    span && event.online && filled(event.buyerTimeZone)
+      ? spanInZone(span, event.buyerTimeZone)
+      : null;
+  const yours = buyerSpan ? eventWhen(buyerSpan, locale) : null;
+  const differs =
+    when && yours && (yours.text !== when.text || yours.zone !== when.zone);
+  const place = event.online
+    ? words.online
+    : [event.venue, event.city]
+        .filter((part): part is string => filled(part))
+        .map((part) => part.trim())
+        .join(', ');
+  if (!when && !place) return null;
+  const Icon = event.online ? GlobeIcon : MapPinIcon;
+  return (
+    <div data-buy-event="" className="flex flex-col gap-1.5 text-sm">
+      {when ? (
+        <p className="m-0 flex items-start gap-1.5" data-buy-when="">
+          <CalendarIcon size={16} className="mt-0.5 flex-none" />
+          <span>
+            <time dateTime={when.dateTime} className="font-semibold">
+              {when.text}
+            </time>
+            {when.zone ? (
+              <span className="text-site-text-2"> {when.zone}</span>
+            ) : null}
+          </span>
+        </p>
+      ) : null}
+      {differs && yours ? (
+        <p className="text-site-text-2 m-0 ps-5.5" data-buy-your-time="">
+          {fill(words.yourTime, {
+            when: [yours.text, yours.zone].filter(Boolean).join(' '),
+          })}
+        </p>
+      ) : null}
+      {place ? (
+        <p className="m-0 flex items-start gap-1.5" data-buy-place="">
+          <Icon size={16} className="mt-0.5 flex-none" />
+          <span className="[overflow-wrap:anywhere]">{place}</span>
+        </p>
+      ) : null}
+    </div>
   );
 }
 

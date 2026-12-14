@@ -1441,6 +1441,15 @@ are drawn by the app with two organisms. Neither runs a script or writes
   leaves it empty, so the app drops a claim that fills it. `newsConsent`
   (`true` for the page's words, or your own) adds an unticked box, not
   required, posted as `newsConsent=yes`, in either mode.
+  For a ticket, `event` (`start`, `end`, `timeZone`, `online`, `venue`,
+  `city`, `buyerTimeZone`) shows the event's date and time where it
+  happens with its UTC offset, and its place, under the product; an online
+  event says "Online" and, when the app knows the buyer's zone from the
+  request and its clock differs, "Your time: …" too. `left` (a whole
+  number, 1 to 99,999) says "{n} left" under the price. Every closed state, `sold-out` and
+  `ended` too, keeps the event shown. Tiers
+  are `choices` (each tier's seats in its `detail`), how many is
+  `quantity`.
 - `BuyTimes`, above `BuySummary` on a booking's buy page before a time is
   picked: the days with free times, then the chosen day's times, each a
   link, with the creator's time beside each when their clock reads
