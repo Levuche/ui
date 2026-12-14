@@ -8,6 +8,7 @@ import {
 } from '../src';
 import { SAMPLE_PICTURE } from './block-samples';
 import { onScreen, type ScreenName } from './screens';
+import { wholeText } from './whole-text';
 
 /*
  * The order page for a service (ui#204) and a shipped order (ui#206): each
@@ -294,5 +295,43 @@ export const German: Story = {
     await expectFits(canvasElement);
     await expect(canvas.queryByText('Pay the rest')).toBeNull();
     await expect(canvas.queryByText('Your answers')).toBeNull();
+  },
+};
+
+const LONG_WORD = 'Pneumonoultramicroscopicsilicovolcanoconiosis'.slice(0, 40);
+
+/** Long words, a 40-letter word and an email on the narrowest phone. */
+export const LongWords: Story = {
+  globals: SMALL,
+  args: {
+    ...GOODS,
+    ...SERVICE,
+    state: 'in-progress',
+    answers: [
+      {
+        label:
+          'Where should the finished files go if the first address bounces?',
+        value: `northwind.coffee.roasters.studio@example.com ${LONG_WORD}`,
+      },
+    ],
+    note: `A long note from the seller with ${LONG_WORD} in it, so the words have to wrap on a small phone.`,
+    items: [
+      {
+        name: `Hand-stitched linen tote with ${LONG_WORD}`,
+        options: ['Size: Extra large', 'Deep navy with cream stitching'],
+        quantity: 12,
+        price: '$[PRICE]',
+      },
+    ],
+    shippingMethod: 'Express with a signature at the door',
+    shipsTo: { city: 'Vila Nova de Gaia', country: 'Portugal' },
+    shipments: [{ status: 'shipped', carrier: `Courier ${LONG_WORD}` }],
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await expectFits(canvasElement);
+    await expect(
+      canvas.getByText(wholeText('Ships to Vila Nova de Gaia, Portugal'))
+    ).toBeVisible();
+    await expect(canvas.getByText(`Courier ${LONG_WORD}`)).toBeVisible();
   },
 };

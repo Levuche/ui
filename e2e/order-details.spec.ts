@@ -3,6 +3,9 @@ import { createElement, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import {
   CreatorTheme,
+  MOST_ORDER_ANSWERS,
+  MOST_ORDER_ITEMS,
+  MOST_SHIPMENTS,
   ORDER_SUMMARY_STATES,
   OrderShipping,
   OrderSummary,
@@ -369,4 +372,83 @@ test('the order page speaks German when the page does', () => {
   expect(page).toContain(WORDS_DE.orderDetails.shipped);
   expect(page).not.toContain('Pay the rest');
   expect(page).not.toContain('Your answers');
+});
+
+test('empty lists draw nothing, and long ones stop at the most a page shows', () => {
+  // Empty: no answers, items or parcels draws none of their sections.
+  const empty = html(
+    createElement(OrderSummary, {
+      ...GOODS,
+      state: 'paid',
+      answers: [],
+      items: [],
+      shipments: [],
+    })
+  );
+  expect(empty).not.toContain('data-order-answers');
+  expect(empty).not.toContain('data-order-lines');
+  expect(empty).not.toContain('data-shipment=');
+  // One of each draws one.
+  const one = html(
+    createElement(OrderSummary, {
+      ...GOODS,
+      state: 'paid',
+      answers: [{ label: 'Name', value: 'Ana' }],
+      items: [{ name: 'Linen tote' }],
+      shipments: [parcel('shipped')],
+    })
+  );
+  expect(one).toContain('data-order-answers="1"');
+  expect(one.match(/data-shipment=/g)).toHaveLength(1);
+  // Many: the clean functions keep the first ones up to each limit.
+  const answers = Array.from({ length: MOST_ORDER_ANSWERS + 3 }, (_, i) => ({
+    label: `Question ${i}`,
+    value: `Answer ${i}`,
+  }));
+  const items = Array.from({ length: MOST_ORDER_ITEMS + 5 }, (_, i) => ({
+    name: `Item ${i}`,
+  }));
+  const parcels = Array.from({ length: MOST_SHIPMENTS + 2 }, () =>
+    parcel('preparing')
+  );
+  expect(cleanOrderAnswers(answers)).toHaveLength(MOST_ORDER_ANSWERS);
+  expect(cleanOrderItems(items)).toHaveLength(MOST_ORDER_ITEMS);
+  expect(cleanShipments(parcels)).toHaveLength(MOST_SHIPMENTS);
+  const many = html(
+    createElement(OrderSummary, {
+      ...GOODS,
+      state: 'paid',
+      answers,
+      items,
+      shipments: parcels,
+    })
+  );
+  expect(many).toContain(`data-order-answers="${MOST_ORDER_ANSWERS}"`);
+  expect(many.match(/data-shipment=/g)).toHaveLength(MOST_SHIPMENTS);
+  expect(many).toContain(`Item ${MOST_ORDER_ITEMS - 1}`);
+  expect(many).not.toContain(`Item ${MOST_ORDER_ITEMS}<`);
+  expect(noScriptProblems(many)).toEqual([]);
+});
+
+test('an order page saved before the new props draws as it did', () => {
+  // No answers, note, balance, items or parcels: none of the new parts.
+  for (const state of ['confirming', 'paid', 'refunded'] as const) {
+    const page = html(
+      createElement(OrderSummary, {
+        title: 'Linen tote',
+        seller: 'Desi Origins',
+        price: '$[PRICE]',
+        backHref: '/',
+        state,
+      })
+    );
+    for (const part of [
+      'data-order-answers',
+      'data-order-note',
+      'data-order-balance',
+      'data-order-shipping',
+      'data-order-return',
+    ])
+      expect(page, `${state} ${part}`).not.toContain(part);
+  }
 });
