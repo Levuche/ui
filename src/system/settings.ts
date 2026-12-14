@@ -120,7 +120,7 @@ import {
 } from './message';
 import { cleanUsername, isSocialPlatform } from './social';
 import { isSavedPicture, safeImageSource } from './image';
-import type { CreatorSellKind } from './sell';
+import type { CreatorSellKind, ItemKind } from './sell';
 import { PAGE_LANGUAGES, type PageLanguage } from './language';
 import { SITE_ICON_LABELS, SITE_ICON_NAMES } from './site-icons';
 import {
@@ -498,6 +498,12 @@ export type ProductSetting = SettingBase & {
    * Levuche's own catalog).
    */
   sells: readonly CreatorSellKind[];
+  /**
+   * The kinds of product it takes (see ITEM_KINDS), such as ['booking'] on
+   * a booking card. Left out, any of the creator's products. The app's
+   * picker must show only these, and its server check refuse the others.
+   */
+  itemKinds?: readonly ItemKind[];
 };
 
 /** One field in a block's settings panel. */
@@ -2901,6 +2907,36 @@ export const SELL_SETTINGS = [
     from: 'SELL_LABELS',
   },
 ] as const satisfies readonly SettingField[];
+
+/**
+ * SELL_SETTINGS for a block that sells only some kinds of product (see
+ * ITEM_KINDS), as a booking card sells bookings: the product setting takes
+ * `itemKinds`, and `help` says what to pick.
+ */
+export function sellSettingsFor<const K extends readonly ItemKind[]>(
+  itemKinds: K,
+  help: string
+) {
+  const [product, labels] = SELL_SETTINGS;
+  return [{ ...product, itemKinds, help }, labels] as const;
+}
+
+/**
+ * The fields that take a product of some kinds only, by name, each with the
+ * kinds it takes: { sell: ['booking'] } on a booking card. A field missing
+ * here takes any of the creator's products.
+ */
+export function productKinds(
+  fields: readonly SettingField[]
+): Record<string, readonly ItemKind[]> {
+  const found: Record<string, readonly ItemKind[]> = {};
+  for (const field of fields) {
+    if (field.type === 'product' && field.itemKinds?.length) {
+      found[field.name] = field.itemKinds;
+    }
+  }
+  return found;
+}
 
 /**
  * The props a selling block takes from the app, not the creator: where the

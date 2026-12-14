@@ -1284,7 +1284,22 @@ page says what it sells: no `data-sell`, no item ids.
   which show words in `sellLabels`, not a link. The buy page decides again
   on every visit.
 - `SlotPicker` puts the chosen start on the link as `?slot=<ISO time>`;
-  until a time is picked the link is a hint, not a press.
+  until a time is picked the link is a hint, not a press. It needs a
+  script, so it stays off live pages (`needsScript`): there a
+  `BookingCard` with `sell` links to the buy page, which says "See times"
+  (the creator's `buttonLabel` wins), and the buyer picks a time there.
+- Some blocks take only some kinds of product (`ITEM_KINDS`: `download`,
+  `tip`, `free`, `booking`, `event`, `membership`, `course`, `service`,
+  `physical`). The product setting says which in `itemKinds`
+  (`BookingCard` and `SlotPicker` take `['booking']`), and
+  `productKinds(settings)` lists them. The app maps each of its item types
+  to a kind, shows only those in its product picker and refuses any other
+  on the server; `itemKindFits(kind, kinds)` is the check. A setting with
+  no `itemKinds` takes any of the creator's products.
+- `BookingCard` takes `policyLine` from the app: one line of the
+  booking's rules under the price, such as "Free to cancel until 24 hours
+  before". Plain words; with a product it is marked as the product in
+  edit mode.
 - `PricingTable` plans take `buyHref` and `yearlyBuyHref`, for `sell` and
   `yearlySell`, which are two prices of one membership item. Both periods
   are in the page and the Monthly / Yearly radios show one with CSS, so
@@ -1307,9 +1322,10 @@ page says what it sells: no `data-sell`, no item ids.
   when the creator suggests one, else "From {minimum}" (`sell.orMore`,
   `sell.fromMinimum`, in every page language).
 - Prices come from the product. A setting marked `fromProduct` (`price`,
-  `was`, `yearlyPrice`, and a course's `lessons` and `duration`) is filled
-  in by the app while the product is set, and in edit mode it is marked as
-  the product, not as text to type (`productFields(settings)` lists them).
+  `was`, `yearlyPrice`, a course's `lessons` and `duration`, and a
+  booking's length, `duration`) is filled in by the app while the product
+  is set, and in edit mode it is marked as the product, not as text to
+  type (`productFields(settings)` lists them).
 - `CourseCard` takes `outline` from the app (never a setting): the course's
   modules as `{ title, lessons? }[]`. The card lists the first
   `COURSE_OUTLINE_SHOWN` under "What's inside", then "And {n} more"
@@ -1372,9 +1388,15 @@ are drawn by the app with two organisms. Neither runs a script or writes
   only its first paragraph, then "Read the whole Refund policy"; with no
   page to link to, it shows whole. `policies` (`{ label, href }[]`) adds
   more links in a row named "Policies", such as Levuche's own Privacy
-  notice. `state` (`sold-out`, `not-on-sale`, `not-taking-orders`, `busy`,
-  `not-sold-here`) shows why it can't be bought, with Back to the page,
-  and Try again when busy; a closed page shows no terms, refund or form.
+  notice. For a booking, `booking` (`start`, `end` in UTC, `zone`,
+  `creatorZone`, `changeHref`) shows the picked time under the price in
+  the buyer's zone, the creator's time too when their clock reads
+  differently, its length and Change time, and sends the start with the
+  form as `slot`. `state` (`sold-out`, `not-on-sale`, `not-taking-orders`,
+  `busy`, `not-sold-here`, `no-times` for a booking with no free time,
+  `ended` for a time that has passed) shows why it can't be bought, with
+  Back to the page, and Try again when busy; a closed page shows no terms,
+  refund or form.
   For a product with tiers or a stock count, `choices` (up to 12
   `options`, each `value`, `name`, and optional `price`, `detail`,
   `soldOut`, with `selected`) draws a pick-one list posted as `variant`,
@@ -1390,6 +1412,19 @@ are drawn by the app with two organisms. Neither runs a script or writes
   leaves it empty, so the app drops a claim that fills it. `newsConsent`
   (`true` for the page's words, or your own) adds an unticked box, not
   required, posted as `newsConsent=yes`, in either mode.
+- `BuyTimes`, above `BuySummary` on a booking's buy page before a time is
+  picked: the days with free times, then the chosen day's times, each a
+  link, with the creator's time beside each when their clock reads
+  differently, Earlier and Later dates, and a plain GET form to show
+  times in another zone. It takes `slots` (`{ start, end, remaining }` in
+  UTC, as BuildBase gives them), `zone` (the buyer's: `?tz=`, else the
+  request's, else the creator's), `creatorZone`, the chosen `day` and
+  `slot`, and the app's addresses: `dayHref(day)` and `slotHref(start)`
+  (`?day=`, `?slot=`), `zoneAction` and `zoneFields` (the zone form sends
+  `tz` and those), and `earlierHref` and `laterHref` (`?from=`). Any
+  address that isn't a path on the site isn't drawn. A slot belongs to the
+  day its start falls on in the shown zone; `buyDays` groups them and is
+  exported for the app's own checks.
 - `OrderSummary`, the body of `/order/<order>`: thanks (or "Confirming your
   payment", while the app's page refreshes itself, "This order was
   refunded" for `state="refunded"`, or "Check your email" for
@@ -2136,7 +2171,7 @@ Left empty, a title draws exactly as typed.
 | Page        | `SitePage`, `SiteGrid`, `CreatorFooter`, `PolicyPage`, `MapCard`, `QrCode`, `TextStrip`                                                                                                                                                                                                                                                        |
 | Profile     | `CreatorHeader`, `SocialIcons`, `SocialCard`, `SaveContact`, `LocalTime`                                                                                                                                                                                                                                                                       |
 | Links       | `ActionCard`, `LinkList`, `FeaturedLink`, `LockedLink`, `LinkCard`, `LogoTile`, `LinkChip`, `AppBadges`                                                                                                                                                                                                                                        |
-| Selling     | `FeaturedPack`, `PackRow`, `PackGrid`, `BuyButton`, `PackCheckout`, `CourseCard`, `PricingTable`, `CreditPack`, `SlotPicker`, `TopPicks`, `BuySummary`, `OrderSummary`, `CourseOutline`, `LessonPage`, `AccessRequest`, `BuyerAccount`, `SubscriptionManage`, `MembersArea`                                                                    |
+| Selling     | `FeaturedPack`, `PackRow`, `PackGrid`, `BuyButton`, `PackCheckout`, `CourseCard`, `PricingTable`, `CreditPack`, `SlotPicker`, `TopPicks`, `BuySummary`, `BuyTimes`, `OrderSummary`, `CourseOutline`, `LessonPage`, `AccessRequest`, `BuyerAccount`, `SubscriptionManage`, `MembersArea`                                                        |
 | Offers      | `BookingCard`, `BookingEmbed`, `MembershipCard`, `LeadMagnet`, `TipJar`, `DiscountCode`, `Countdown`, `EventCard`, `Collection`                                                                                                                                                                                                                |
 | Trust       | `Testimonials`, `FaqList`, `LogoStrip`, `MediaKit`, `StatsRow`, `Timeline`, `GoalTracker`, `ProgressList`                                                                                                                                                                                                                                      |
 | Text        | `SectionHeading`, `TextBlock`, `QuoteBlock`, `Spacer`, `RichText`                                                                                                                                                                                                                                                                              |

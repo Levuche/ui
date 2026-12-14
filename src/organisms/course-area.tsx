@@ -209,7 +209,7 @@ function StateMark({ state }: { state: LessonState }) {
         <PlayIcon size={12} />
       </span>
     );
-  return <span aria-hidden="true" className={cn(box, 'border-site-border')} />;
+  return <span aria-hidden="true" className={cn(box, 'border-site-text-2')} />;
 }
 
 /** "← Back to …", or nothing without a page to go back to. */
@@ -220,10 +220,10 @@ function BackLink({ href, children }: { href?: string; children: ReactNode }) {
     <SiteLink
       href={path}
       newTab={false}
-      className="text-site-link min-h-control inline-flex items-center self-start text-sm font-semibold"
+      className="text-site-link min-h-control inline-flex items-center gap-1 self-start text-sm font-semibold"
       data-course-back=""
     >
-      <span aria-hidden="true">← </span>
+      <span aria-hidden="true">←</span>
       {children}
     </SiteLink>
   );

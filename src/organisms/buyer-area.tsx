@@ -98,10 +98,10 @@ function BackLink({ href, children }: { href?: string; children: ReactNode }) {
     <SiteLink
       href={path}
       newTab={false}
-      className="text-site-link min-h-control inline-flex items-center self-start text-sm font-semibold"
+      className="text-site-link min-h-control inline-flex items-center gap-1 self-start text-sm font-semibold"
       data-buyer-back=""
     >
-      <span aria-hidden="true">← </span>
+      <span aria-hidden="true">←</span>
       {children}
     </SiteLink>
   );
