@@ -377,7 +377,7 @@ export function BuyTimes({
                     <span className="flex flex-col items-center leading-tight">
                       <span>{t.label}</span>
                       {t.creatorLabel ? (
-                        <span className="text-xs font-normal opacity-80">
+                        <span className="text-xs font-normal">
                           {fill(words.creatorTime, {
                             time: t.creatorLabel,
                             zone: zoneCity(creator!),
