@@ -119,7 +119,8 @@ export function BackgroundVideo({
  * page runs a script it's a tick box that pauses with CSS alone (see
  * tokens.css), as MotionToggle is; hidden for visitors who ask for less motion, as nothing
  * moves for them. For a visitor whose device asks to save data, a clip
- * stops loading and its still takes its place.
+ * stops loading and its still takes its place. While the tab is hidden,
+ * a clip that was playing stops, and plays on when the visitor is back.
  */
 export function BackgroundPause({
   page = false,
@@ -149,6 +150,34 @@ export function BackgroundPause({
         clip?.load();
         layer.hidden = true;
       });
+  }, []);
+
+  // A clip stops while the visitor's tab is hidden and goes on when they
+  // come back, so a page left open in a tab doesn't keep playing a video
+  // nobody sees. Only the clips that were playing stop, and only those
+  // start again, so a clip paused with its button stays paused. A drift
+  // needs nothing: browsers don't run CSS animations in a hidden tab.
+  useEffect(() => {
+    const scope = box.current?.parentElement;
+    if (!scope) return;
+    const onVisibility = () => {
+      const clips = scope.querySelectorAll<HTMLVideoElement>(CLIPS);
+      if (document.visibilityState === 'hidden') {
+        clips.forEach((clip) => {
+          if (clip.paused) return;
+          clip.dataset.hiddenPause = '';
+          clip.pause();
+        });
+        return;
+      }
+      clips.forEach((clip) => {
+        if (clip.dataset.hiddenPause === undefined) return;
+        delete clip.dataset.hiddenPause;
+        clip.play().catch(() => undefined);
+      });
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
   }, []);
 
   const toggle = () => {

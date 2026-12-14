@@ -46,6 +46,14 @@ change when it moves to that version.
   app passes these when it sells services or goods; orders it already
   shows draw as before.
 
+### Fixed
+
+- A video background stops while the visitor's tab is hidden and plays on
+  when they come back (app#3). `BackgroundPause` stops only the clips that
+  were playing, so one paused with its button stays paused. A drift needs
+  nothing, as browsers don't run CSS animations in a hidden tab. Nothing
+  for an app to change.
+
 ## 0.23.0 (2026-12-14)
 
 Page looks Linktree's templates use, selling from a creator's page with
