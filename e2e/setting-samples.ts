@@ -121,6 +121,14 @@ const SITE = 'https://example.com';
 
 /** The data the app fetches for a block, as it would hand it over. */
 export const APP_DATA: Record<string, Record<string, unknown>> = {
+  // The modules the app reads from the course (ui#201).
+  'course-card': {
+    outline: [
+      { title: 'Whole spices', lessons: 3 },
+      { title: 'Roasting and grinding', lessons: 4 },
+      { title: 'Blends to keep', lessons: 5 },
+    ],
+  },
   'slot-picker': {
     data: [10, 11, 14].map((hour) =>
       new Date(SAMPLE_NOW + 86_400_000 + hour * 3_600_000).toISOString()

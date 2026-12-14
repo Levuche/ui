@@ -1,8 +1,8 @@
 import { TitleWords } from '../molecules/highlighted-text';
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { Block, type BlockRootProps } from '../atoms/block';
 import type { SiteButtonVariant } from '../atoms/button';
-import { ClockIcon, VideoIcon } from '../atoms/icons';
+import { ClockIcon, PlayIcon, VideoIcon } from '../atoms/icons';
 import { SiteLink } from '../atoms/link';
 import { Badge } from '../atoms/text';
 import { Thumb } from '../atoms/thumb';
@@ -22,13 +22,26 @@ import {
 import { WORDS_EN } from '../system/words/en';
 import { usePageLocale, usePageWords } from '../system/page-words';
 import { filled } from '../system/filled';
+import {
+  cleanCourseOutline,
+  lessonCount,
+  outlineShown,
+  type CourseModule,
+} from '../system/course';
 
 /* -------------------------------------------------------------- CourseCard */
 
 export type CourseCardLabels = {
+  oneLesson: string;
   /** {n} is filled in. */
   lessons: string;
   button: string;
+  /** Names the outline, as "What’s inside". */
+  inside: string;
+  /** After the listed modules; {n} is how many more. */
+  more: string;
+  /** The free lesson's link, as "Watch a free lesson". */
+  preview: string;
 };
 
 export const COURSE_CARD_LABELS: CourseCardLabels = WORDS_EN.courseCard;
@@ -36,7 +49,9 @@ export const COURSE_CARD_LABELS: CourseCardLabels = WORDS_EN.courseCard;
 /**
  * A course: its picture, title, how many lessons, how long, the price and a
  * button to the checkout or course page. Prices come from the app as text,
- * so "₹499" or "Free" show as written.
+ * so "₹499" or "Free" show as written. With `outline` (from the app) it
+ * lists the first modules and their lessons, then "And {n} more"; with
+ * `previewHref` a link to a free lesson sits above the price (ui#201).
  */
 export function CourseCard({
   title,
@@ -50,6 +65,8 @@ export function CourseCard({
   price,
   was,
   href,
+  outline,
+  previewHref,
   sell,
   sellState,
   sellLabels,
@@ -84,12 +101,28 @@ export function CourseCard({
     was?: string;
     /** The checkout or course page. Not needed with `sell`. */
     href?: string;
+    /**
+     * The course's modules, from the app (never typed): the first few show
+     * with their lessons, then "And {n} more".
+     */
+    outline?: CourseModule[];
+    /** A free lesson to watch before buying. */
+    previewHref?: string;
     labels?: Partial<CourseCardLabels>;
     buttonVariant?: SiteButtonVariant;
     headingAs?: HeadingTag;
   }) {
   const words = usePageWords('courseCard', labels);
   const language = usePageLocale();
+  const count = (n: number) =>
+    new Intl.NumberFormat(language ?? 'en-US').format(n);
+  const lessonWords = (n: number) =>
+    n === 1 ? words.oneLesson : words.lessons.replace('{n}', count(n));
+  const lessonsShown = lessonCount(lessons);
+  // The product sets the lessons and length (ui#201), as it sets the price.
+  const fromProduct = sellJson(sell) ? 'sell' : undefined;
+  const { modules, more } = outlineShown(cleanCourseOutline(outline));
+  const insideId = useId();
   return (
     <Block as="article" name="course-card" {...root}>
       <ItemHead
@@ -108,30 +141,88 @@ export function CourseCard({
           image: 'image',
         }}
       />
+      {modules.length > 0 ? (
+        <div data-part="outline" className="flex flex-col gap-1.5 text-sm">
+          <p
+            id={insideId}
+            data-part="label"
+            className="text-site-text-2 m-0 font-semibold"
+            {...editable('labels.inside')}
+          >
+            {words.inside}
+          </p>
+          <ol
+            aria-labelledby={insideId}
+            className="m-0 flex list-none flex-col gap-1 p-0"
+          >
+            {modules.map((module, i) => (
+              <li key={i} className="flex items-baseline justify-between gap-3">
+                <span className="min-w-0 [overflow-wrap:anywhere]">
+                  {module.title}
+                </span>
+                {module.lessons !== undefined ? (
+                  <span
+                    data-part="meta"
+                    className="text-site-text-2 shrink-0 tabular-nums"
+                  >
+                    {lessonWords(module.lessons)}
+                  </span>
+                ) : null}
+              </li>
+            ))}
+          </ol>
+          {more > 0 ? (
+            <p
+              data-part="meta"
+              className="text-site-text-2 m-0"
+              {...editable('labels.more')}
+            >
+              {words.more.replace('{n}', count(more))}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+      {filled(previewHref) ? (
+        <SiteLink
+          href={previewHref}
+          newTab={newTab}
+          nofollow={nofollow}
+          action="preview_course"
+          {...editable('previewHref', 'link')}
+          className="text-site-link min-h-control inline-flex items-center gap-1.5 self-start text-sm font-semibold underline-offset-4 hover:underline"
+        >
+          <PlayIcon size={16} />
+          <span data-part="label" {...editable('labels.preview')}>
+            {words.preview}
+          </span>
+        </SiteLink>
+      ) : null}
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
         <span className="text-site-text-2 inline-flex flex-wrap items-center gap-x-3 gap-y-1">
-          {lessons != null ? (
+          {lessonsShown !== undefined ? (
             <span className="inline-flex items-center gap-1.5">
               <VideoIcon size={16} />
               <span
                 data-part="meta"
-                {...editable(
-                  lessons === 1 ? 'labels.oneLesson' : 'labels.lessons'
-                )}
+                {...(fromProduct
+                  ? editable(fromProduct, 'setting')
+                  : editable(
+                      lessonsShown === 1 ? 'labels.oneLesson' : 'labels.lessons'
+                    ))}
               >
-                {lessons === 1
-                  ? words.oneLesson
-                  : words.lessons.replace(
-                      '{n}',
-                      new Intl.NumberFormat(language ?? 'en-US').format(lessons)
-                    )}
+                {lessonWords(lessonsShown)}
               </span>
             </span>
           ) : null}
           {filled(duration) ? (
             <span className="inline-flex items-center gap-1.5">
               <ClockIcon size={16} />
-              <span data-part="meta" {...editable('duration')}>
+              <span
+                data-part="meta"
+                {...(fromProduct
+                  ? editable(fromProduct, 'setting')
+                  : editable('duration'))}
+              >
                 {duration}
               </span>
             </span>

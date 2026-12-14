@@ -424,6 +424,8 @@ export type NumberSetting = SettingBase & {
   /** Shown after the box, as "px" or "seconds". */
   unit?: string;
   default?: number;
+  /** A count a product sets, as a course's lessons (see TextSetting.fromProduct). */
+  fromProduct?: string;
 };
 
 export type ColourSetting = SettingBase & {
