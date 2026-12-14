@@ -106,11 +106,10 @@ test('the blocks that need a script are the ones we know of', () => {
       .map((block) => block.id)
       .sort()
   ).toEqual([
-    // All four sell, and wait for selling (ui#191, #193, #194, #199).
+    // All three sell, and wait for selling (ui#193, #194, #199).
     'pack-checkout',
     'pricing-table',
     'slot-picker',
-    'tip-jar',
   ]);
 });
 
