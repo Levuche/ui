@@ -8,35 +8,51 @@ change when it moves to that version.
 
 ## 0.23.0 (2026-12-14)
 
-Page looks Linktree's templates use, selling downloads, and fixes in words
-and screen readers. A page or section picture now goes from the photo as
-it is to fully covered, with a fade from one side and a blur; a player in
-a sheet plays in the page with no script; link rows and buttons take
-shadows, see-through and frosted fills and shaped edges; backgrounds take
-grain, a slow drift and a looping video. Also: each product sold gets its
-own buy page, the buy and order pages say more, sections, card styles and
-badges take their own dark colours, link rows and card buttons take icons
-from a set, a picture keeps a focal point, sheets can slide away, the link
-list and tech stack take the shared list layouts, a tip jar works with no
-script, a course card shows its outline and a free lesson, an event card
-sells tickets from its product, and a pricing table's monthly and yearly
-switch works with no script. Pages saved before draw exactly as they did,
-apart from fixes listed below and a tip jar's amounts, which are now in
-the currency's minor units. `SocialCard` no longer takes `headingAs`, and
-the tip jar's "Currency sign" and "Picked at first" settings are gone. An
-app must change: build every `buyHref` with `buyPath` and keep
-`appPagesOnly` sections off a creator's page; pass `buyHref`,
-`currencyCode` and `sellState` to the tip jar, read `?amount=` on the buy
-page and convert saved tip jar amounts; pass a selling course card its
-`outline`, lessons and length; fill an event card from its event product
-and honour `when.blank`; let the pricing table on live pages with both
-periods' prices; let the in-page player origins load in its live page's
-`object-src` and `frame-src`, and video in `media-src`; to offer the new
-settings, show them in the editor and design panel and pass `behind` to
-the row and button contrast checks. The entries below say what each change
-asks of an app.
+Page looks Linktree's templates use, selling from a creator's page with
+plain links, and fixes in words and screen readers. A page or section
+picture now goes from the photo as it is to fully covered, with a fade
+from one side and a blur; a player in a sheet plays in the page with no
+script; link rows and buttons take shadows, see-through and frosted fills
+and shaped edges; backgrounds take grain, a slow drift and a looping video.
+For selling: each product gets its own buy page, the buy and order pages
+say more, a tip jar, a pricing table's monthly and yearly switch and free
+products work with no script, course and event cards sell from their
+product, and there are pages for a buyer's course, lessons, purchases and
+membership. Also: sections, card styles and badges take their own dark
+colours, link rows and card buttons take icons from a set, a picture keeps
+a focal point, sheets can slide away, and the link list and tech stack take
+the shared list layouts. Pages saved before draw exactly as they did, apart
+from fixes listed below and a tip jar's amounts, which are now in the
+currency's minor units. `SocialCard` no longer takes `headingAs`, and the
+tip jar's "Currency sign" and "Picked at first" settings are gone. An app
+must change: build every `buyHref` with `buyPath` and keep `appPagesOnly`
+sections off a creator's page; follow each selling entry below for the
+tip jar, pricing table, lead magnet, course and event cards and the buyer
+pages; let the in-page player origins load in its live page's `object-src`
+and `frame-src`, and video in `media-src`; to offer the new settings, show
+them in the editor and design panel and pass `behind` to the row and
+button contrast checks. The entries below say what each change asks of an
+app.
 
 ### Added
+
+- Free products from a creator's page with plain links only (ui#192). A
+  `LeadMagnet` given a free product in `sell` draws one "Get it free" link
+  to `buyHref` (`SellButton`, `action="claim"`) and no form, so the block
+  no longer needs a script; with no product it is the email form as
+  before, and its new `sellLabels` setting holds the words about getting
+  it. `BuySummary` takes `mode: 'claim'` (type `BuyMode`): "Free", the
+  terms without refunds, no amount or tax, and Get it free. It also takes
+  `honeypot`, a hidden box only bots fill in, and `newsConsent`, an
+  unticked box for the seller's news posted as `newsConsent=yes`.
+  `OrderSummary` takes `state: 'check-email'`. New words in every page
+  language: `buySummary.free`, `claimTerms`, `claimEmailHint`, `claim`,
+  `honeypot`, `newsConsent`, `orderSummary.checkEmail`, `checkEmailHint`
+  and `props.getItFree`. An app must change: pass the free product as the
+  lead magnet's `sell` with its `buyHref`; draw that page with
+  `BuySummary` `mode: 'claim'`, drop any claim whose honeypot is filled,
+  send the link by email, then show `OrderSummary` `state: 'check-email'`;
+  read `newsConsent=yes` only as the fan's yes to the creator's news.
 
 - A course card's outline and free lesson (ui#201). `outline`, from the
   app, lists the course's first five modules with their lessons under
@@ -65,6 +81,18 @@ asks of an app.
   `priceLine` written from the product's lowest price, and stop passing
   `sold_out` for an event card it expects to close (the buy page refuses).
 
+- The course pages a buyer reads, `CourseOutline` and `LessonPage`
+  (ui#202). The outline shows "{done} of {total} done" and each module's
+  lessons as open, done, a free preview or locked with the day it opens,
+  each lesson that opens a link. A lesson shows its video on the browser's
+  own player with captions (or a link to watch it on another site), its
+  text, its files as download forms, Mark as done or not done as a form,
+  and previous, next and back links. A locked lesson shows only its name
+  and the day it opens. Neither runs a script or is a block. Words in all
+  six languages (`courseOutline`, `lessonPage`). An app must change: draw
+  them on the course and lesson pages, give each lesson's state for the
+  buyer, and answer the progress and file forms (Levuche/app#347).
+
 - PricingTable's Monthly and Yearly switch works with no script (ui#199).
   Each plan draws both periods, each in a `data-period` wrapper with its
   own price, lines and buy link, and the radios show one with CSS, so the
@@ -79,6 +107,22 @@ asks of an app.
   table on live pages, sell the monthly and yearly prices of one item,
   give the amounts and the trial and renewal words, and copy the radio
   rule into its own no-script check (`src/test/no-script.ts`).
+
+- The buyer's own area (ui#200): `AccessRequest` (sign in with an emailed
+  link: the email form, busy, "If you bought here, a link is on its way",
+  the link's Continue page and an old link), `BuyerAccount` ("Your
+  purchases from {seller}" with each purchase's kind, state and link, and
+  Sign out), `SubscriptionManage` (a membership's tier, status and next
+  charge; Pay now after a failed payment; switch tier through a preview of
+  today's charge; cancel at the end of the period, or keep it while it's
+  ending) and `MembersArea` (the members-only sections with the tier, a
+  community link and Manage your membership). Like the order page they run
+  no script and write no block: every step is a link or a form that posts
+  to a same-site path. New page words `accessRequest`, `buyerAccount`,
+  `subscriptionManage` and `membersArea` in every page language. An app
+  must change: serve these pages and answer their forms
+  (Levuche/app#381 for signing in and the purchases page,
+  Levuche/app#384 for the membership and members pages).
 
 - Selling downloads from a creator's page with plain links only (ui#188).
   A section that sells several products now says so in the registry,
@@ -315,6 +359,10 @@ asks of an app.
   `invoiceHref` in place of drawing them itself.
 
 ### Fixed
+
+- The back links on the course and buyer pages keep a space between the
+  arrow and their words, and an open lesson's ring in `CourseOutline` shows
+  on a dark scheme and on the lesson the buyer is on (ui#200, ui#202).
 
 - A map tile shows the place's address and opening hours as words over its
   map (ui#300). Before, a tile showed only the place's name, so a visitor

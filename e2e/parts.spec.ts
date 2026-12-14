@@ -27,16 +27,28 @@ import {
  * creators' saved custom CSS uses them.
  */
 
-/** Each section with every setting filled, as HTML. */
-const SAMPLES = BLOCKS.map((block) => ({
-  id: block.id,
-  html: renderToString(
-    createElement(BLOCK_COMPONENT(block), {
-      ...appProps(block),
-      ...withBuyLinks(block, sampleProps(block.settings, block.id)),
-    })
-  ),
-}));
+/**
+ * Each section with every setting filled, as HTML. A section that is a link
+ * once it sells and a form without its product (a lead magnet) is drawn
+ * both ways, since a creator's custom style may reach either.
+ */
+const SAMPLES = BLOCKS.map((block) => {
+  const props = {
+    ...appProps(block),
+    ...withBuyLinks(block, sampleProps(block.settings, block.id)),
+  };
+  const draw = (p: Record<string, unknown>) =>
+    renderToString(createElement(BLOCK_COMPONENT(block), p));
+  const app = block.appOnly as readonly string[];
+  const twoWays =
+    app.includes('status') && app.includes('buyHref') && props.sell;
+  return {
+    id: block.id,
+    html: twoWays
+      ? draw(props) + draw({ ...props, sell: undefined })
+      : draw(props),
+  };
+});
 
 const drawn = (html: string) =>
   new Set([...html.matchAll(/data-part="([^"]*)"/g)].map((m) => m[1]));
