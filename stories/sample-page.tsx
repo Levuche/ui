@@ -297,10 +297,7 @@ export function SamplePage({ words = SAMPLE_WORDS }: { words?: SampleWords }) {
       <SiteSection title="Questions">
         <FaqList items={SAMPLE_FAQ} />
       </SiteSection>
-      <TipJar
-        title="Buy me a chai"
-        onSubmit={(event) => event.preventDefault()}
-      />
+      <TipJar title="Buy me a chai" buyHref="/buy/tip" currencyCode="INR" />
       <NewsletterBand
         title="One origin story every Friday"
         onSubmit={(event) => event.preventDefault()}

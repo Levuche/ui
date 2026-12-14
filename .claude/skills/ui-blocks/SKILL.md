@@ -165,7 +165,12 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
     a template (`{amount}`, `{percent}`); left out it's the page's
     "Save {amount}", and words with neither show as written, so labels
     already saved keep their look (B3, 5 Dec 2026: an agent read the old
-    help as "Save" being added and sent `$132`).
+    help as "Save" being added and sent `$132`). Amounts a block links to
+    (a tip jar's) are minor units of the product's currency code, read
+    with `minorDigits` (ISO 4217, not Intl's count, which shows IDR with
+    none) and written with `minorAmount`; never a typed currency sign. A
+    form a creator's page can't run is split out (`TipJarForm`) and the
+    block draws links (ui#191).
 15. Forms: `status` idle/sending/sent/error, disabled button with spinner
     while sending, result announced. A required question carries
     `required` and shows `RequiredMark` (a real space before "Required",
