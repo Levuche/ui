@@ -88,10 +88,11 @@ function openingTags(html: string): Tag[] {
 
 /**
  * A form a browser sends with no script: posted to an address on the same
- * site, as a form section posts to its own page (C7, `?form=<id>`).
+ * site, as a form section posts to its own page (C7, `?form=<id>`), or a
+ * GET form that opens one, as the buy page's zone list does (ui#194).
  */
 const POSTS_HERE = (attributes: Map<string, string>) =>
-  attributes.get('method')?.toLowerCase() === 'post' &&
+  ['post', 'get', ''].includes(attributes.get('method')?.toLowerCase() ?? '') &&
   /^(\?|\/(?!\/))\S*$/.test(attributes.get('action')?.trim() ?? '');
 
 /** What works inside such a form: its boxes, and a button that sends it. */

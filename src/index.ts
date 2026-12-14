@@ -1155,6 +1155,7 @@ export {
   type OrderMessage,
   type OrderSummaryLabels,
   type OrderSummaryState,
+  type BuyBooking,
 } from './organisms/checkout';
 export {
   COURSE_OUTLINE_LABELS,
@@ -1174,6 +1175,21 @@ export {
   type LessonState,
   type LessonVideo,
 } from './organisms/course-area';
+export {
+  BuyTimes,
+  BUY_TIMES_LABELS,
+  buyDays,
+  buyZone,
+  chosenDay,
+  zoneCity,
+  zoneDay,
+  zoneLabel,
+  zoneOffsetName,
+  type BuyDay,
+  type BuySlot,
+  type BuyTime,
+  type BuyTimesLabels,
+} from './organisms/buy-times';
 export { ChoiceChips, type ChipOption } from './molecules/choice-chips';
 export {
   BookingCard,
