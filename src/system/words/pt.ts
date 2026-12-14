@@ -83,6 +83,9 @@ export const WORDS_PT: PageWords = {
     changeTime: 'Mudar horário',
     noTimes: 'Nenhum horário livre agora. Volte em breve.',
     ended: 'Isso já aconteceu.',
+    online: 'Online',
+    yourTime: 'No seu horário: {when}',
+    left: 'Restam: {n}',
   },
   buyTimes: {
     title: 'Escolha um horário',

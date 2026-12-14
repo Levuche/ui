@@ -640,6 +640,33 @@ function byDays(days: number): HowFar {
   return { value: sign * Math.round(size / 365.25), unit: 'year' };
 }
 
+/**
+ * The same moments on another zone's clock: an online event's times where
+ * the buyer is, or a booking's where the creator is. Null when the span has
+ * no fixed moment (all day, or written with no zone or offset) or the zone
+ * isn't known.
+ */
+export function spanInZone(
+  span: EventSpan,
+  timeZone: string
+): EventSpan | null {
+  if (span.allDay || !isTimeZone(timeZone)) return null;
+  const { start, end } = span;
+  if (start.utc === null || end.utc === null) return null;
+  const at = (time: EventTime, utc: number): EventTime => ({
+    ...time,
+    wall: utcToZoned(utc, timeZone),
+    utc,
+    offset: null,
+  });
+  return {
+    start: at(start, start.utc),
+    end: at(end, end.utc),
+    allDay: false,
+    timeZone,
+  };
+}
+
 /* ------------------------------------------------------------ Showing it */
 
 /** The event's date and time in words, as the card shows them. */

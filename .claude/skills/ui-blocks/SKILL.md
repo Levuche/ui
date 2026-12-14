@@ -1126,6 +1126,11 @@ PR; `storybook.levuche.com` follows `dev`.
   never posts. It is `type="number"`, so stories find it by the
   `spinbutton` role, not `textbox`; and React writes `inputMode` with a
   capital M in `renderToString`.
+  `BuySummary`'s `event` (ui#197) draws under the product in every state,
+  closed too, so a sold-out or ended page still says which event; `left`
+  only on an open page. Its times come from `eventSpan`/`eventWhen`, and
+  the buyer's from `spanInZone(span, zone)`, which is the shared way to
+  show the same moments on another zone's clock (bookings use it too).
   The tax line (`tax` / `taxNote`) is drawn only beside a price or an
   amount box, as the price's next sibling (a story checks that). The
   refund text is cut to its first paragraph (`shortRefund`, split on a

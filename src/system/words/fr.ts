@@ -86,6 +86,9 @@ export const WORDS_FR: PageWords = {
     changeTime: 'Changer d’horaire',
     noTimes: 'Aucun créneau libre pour le moment. Revenez bientôt.',
     ended: 'C’est déjà passé.',
+    online: 'En ligne',
+    yourTime: 'Chez vous : {when}',
+    left: 'Encore disponibles : {n}',
   },
   buyTimes: {
     title: 'Choisissez un horaire',

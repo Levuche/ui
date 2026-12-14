@@ -90,6 +90,9 @@ export const WORDS_EN = {
     changeTime: 'Change time',
     noTimes: 'No free times right now. Check back soon.',
     ended: 'This has already happened.',
+    online: 'Online',
+    yourTime: 'Your time: {when}',
+    left: '{n} left',
   },
   buyTimes: {
     title: 'Pick a time',

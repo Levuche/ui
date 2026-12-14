@@ -83,6 +83,9 @@ export const WORDS_HI: PageWords = {
     changeTime: 'समय बदलें',
     noTimes: 'अभी कोई खाली समय नहीं है। जल्द ही फिर देखें।',
     ended: 'यह हो चुका है।',
+    online: 'ऑनलाइन',
+    yourTime: 'आपके यहाँ: {when}',
+    left: '{n} बचे हैं',
   },
   buyTimes: {
     title: 'समय चुनें',
