@@ -57,6 +57,72 @@ export const CourseOwnWords: Story = {
   },
 };
 
+const OUTLINE = [
+  { title: 'Whole spices and where they come from', lessons: 3 },
+  { title: 'Roasting and grinding', lessons: 4 },
+  { title: 'Garam masala', lessons: 1 },
+  { title: 'Sambar and rasam powders', lessons: 2 },
+  { title: 'Chai masala', lessons: 2 },
+];
+
+/** With the outline the app reads from the course (ui#201). */
+export const CourseWithOutline: Story = {
+  globals: onScreen('desktop'),
+  args: { outline: OUTLINE },
+  play: async ({ canvas }) => {
+    const list = canvas.getByRole('list', { name: 'What’s inside' });
+    await expect(within(list).getAllByRole('listitem')).toHaveLength(5);
+    await expect(within(list).getByText('1 lesson')).toBeVisible();
+    await expect(canvas.queryByText(/^And \d+ more$/)).toBeNull();
+  },
+};
+
+/** A long outline on a phone: five modules, then how many more. */
+export const CourseLongOutline: Story = {
+  globals: onScreen('small'),
+  args: {
+    title: 'Everything about Indian spice blends, from the market to the jar',
+    outline: [
+      ...OUTLINE,
+      {
+        title: 'Kashmiri, Chettinad and Malvani blends side by side',
+        lessons: 6,
+      },
+      { title: 'Keeping blends fresh for a year', lessons: 2 },
+      { title: 'Supercalifragilisticexpialidociousspicemixes', lessons: 1 },
+    ],
+  },
+  play: async ({ canvas, canvasElement }) => {
+    const list = canvas.getByRole('list', { name: 'What’s inside' });
+    await expect(within(list).getAllByRole('listitem')).toHaveLength(5);
+    await expect(canvas.getByText('And 3 more')).toBeVisible();
+    // Nothing spills out of the card at 320 px.
+    const card = canvasElement.querySelector('[data-block="course-card"]')!;
+    await expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth + 1);
+  },
+};
+
+/** With a free lesson to watch before buying. */
+export const CourseWithFreeLesson: Story = {
+  globals: onScreen('phone'),
+  args: {
+    outline: OUTLINE.slice(0, 3),
+    previewHref: 'https://example.com/lesson-1',
+  },
+  play: async ({ canvas }) => {
+    const preview = canvas.getByRole('link', { name: 'Watch a free lesson' });
+    await expect(preview).toHaveAttribute(
+      'href',
+      'https://example.com/lesson-1'
+    );
+    await expect(preview).toHaveAttribute('data-action', 'preview_course');
+    await expectTapSize(preview, 'Watch a free lesson');
+    await expect(
+      canvas.getByRole('link', { name: 'Start learning' })
+    ).toBeVisible();
+  },
+};
+
 const PLANS = [
   {
     name: 'Reader',

@@ -1,5 +1,6 @@
 import { cn } from '../system/cn';
 import { usePageLocale } from '../system/page-words';
+import { minorDigits } from '../system/sell';
 
 /*
  * What a sale splits into, for the creator: what the buyer pays, Levuche's
@@ -59,12 +60,13 @@ export const SALE_SPLIT_LABELS: SaleSplitLabels = {
 function money(minor: number, currency: string, locale?: string) {
   const code = currency.toUpperCase();
   try {
-    const format = new Intl.NumberFormat(locale ?? 'en-US', {
+    const digits = minorDigits(code);
+    return new Intl.NumberFormat(locale ?? 'en-US', {
       style: 'currency',
       currency: code,
-    });
-    const digits = format.resolvedOptions().maximumFractionDigits ?? 2;
-    return format.format(minor / 10 ** digits);
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    }).format(minor / 10 ** digits);
   } catch {
     return `${minor} ${code}`;
   }
