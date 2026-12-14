@@ -17,22 +17,23 @@ shaped edges; backgrounds take grain, a slow drift and a looping video. For
 selling: each product gets its own buy page, the buy and order pages say
 more, a tip jar, a pricing table's monthly and yearly switch and free
 products work with no script, course, event and booking cards sell from
-their product, and there are pages for a buyer's course, lessons, purchases
-and membership. Also: sections, card styles and badges take their own dark
-colours, link rows and card buttons take icons from a set, a picture keeps
-a focal point, sheets can slide away, and the link list and tech stack take
-the shared list layouts. Pages saved before draw exactly as they did, apart
-from fixes listed below and a tip jar's amounts, which are now in the
-currency's minor units. `SocialCard` no longer takes `headingAs`, and the
-tip jar's "Currency sign" and "Picked at first" settings are gone. An app
-must change: build every `buyHref` with `buyPath` and keep `appPagesOnly`
+their product, a buyer picks a booking's time on the buy page, and there
+are pages for a buyer's course, lessons, purchases and membership. Also:
+sections, card styles and badges take their own dark colours, link rows and
+card buttons take icons from a set, a picture keeps a focal point, sheets
+can slide away, and the link list and tech stack take the shared list
+layouts. Pages saved before draw exactly as they did, apart from fixes
+listed below and a tip jar's amounts, which are now in the currency's minor
+units. `SocialCard` no longer takes `headingAs`, and the tip jar's
+"Currency sign" and "Picked at first" settings are gone. An app must
+change: build every `buyHref` with `buyPath` and keep `appPagesOnly`
 sections off a creator's page; follow each selling entry below for the tip
-jar, pricing table, lead magnet, course, event and booking cards and the
-buyer pages; let the in-page player origins load in its live page's
-`object-src` and `frame-src`, and video in `media-src`; to offer the new
-settings, show them in the editor and design panel and pass `behind` to the
-row and button contrast checks. The entries below say what each change asks
-of an app.
+jar, pricing table, lead magnet, course, event and booking cards, the
+booking times and the buyer pages; let the in-page player origins load in
+its live page's `object-src` and `frame-src`, and video in `media-src`; to
+offer the new settings, show them in the editor and design panel and pass
+`behind` to the row and button contrast checks. The entries below say what
+each change asks of an app.
 
 ### Added
 
@@ -139,6 +140,20 @@ of an app.
   setting's `itemKinds` and refuse any other kind in its server check
   (gate `sell-kind`), fill `duration` from the product, and pass
   `policyLine` from the booking's rules.
+
+- Picking a time on the buy page, with no script (ui#194). `BuyTimes`
+  draws a booking's free times as days and times, each a link the app
+  builds (`?day=`, `?slot=`), grouped in the buyer's zone with the
+  creator's time beside each when their clock reads differently, with
+  Earlier and Later dates (`?from=`) and a plain GET form to change the zone
+  (`tz`). `BuySummary` takes `booking` (the picked time in both zones, its
+  length and Change time, sent as `slot`) and two new states, `no-times`
+  and `ended`. Words in every page language (`buyTimes`, and new
+  `buySummary` words). The no-script check now accepts a GET form to a
+  path on the site. An app must change: draw `BuyTimes` on a booking's buy
+  page with the slots it reads and its own links, pass `booking` once a
+  time is picked, read `slot` from the form, and pass `no-times` or
+  `ended` when they hold.
 
 - Selling downloads from a creator's page with plain links only (ui#188).
   A section that sells several products now says so in the registry,

@@ -1388,9 +1388,15 @@ are drawn by the app with two organisms. Neither runs a script or writes
   only its first paragraph, then "Read the whole Refund policy"; with no
   page to link to, it shows whole. `policies` (`{ label, href }[]`) adds
   more links in a row named "Policies", such as Levuche's own Privacy
-  notice. `state` (`sold-out`, `not-on-sale`, `not-taking-orders`, `busy`,
-  `not-sold-here`) shows why it can't be bought, with Back to the page,
-  and Try again when busy; a closed page shows no terms, refund or form.
+  notice. For a booking, `booking` (`start`, `end` in UTC, `zone`,
+  `creatorZone`, `changeHref`) shows the picked time under the price in
+  the buyer's zone, the creator's time too when their clock reads
+  differently, its length and Change time, and sends the start with the
+  form as `slot`. `state` (`sold-out`, `not-on-sale`, `not-taking-orders`,
+  `busy`, `not-sold-here`, `no-times` for a booking with no free time,
+  `ended` for a time that has passed) shows why it can't be bought, with
+  Back to the page, and Try again when busy; a closed page shows no terms,
+  refund or form.
   `mode: 'claim'` is the page for a free product (ui#192): "Free" in place
   of the price, "By getting it, you agree to {seller}'s Terms", no amount,
   tax or refunds, "We'll send it here" under the email and Get it free.
@@ -1399,6 +1405,19 @@ are drawn by the app with two organisms. Neither runs a script or writes
   leaves it empty, so the app drops a claim that fills it. `newsConsent`
   (`true` for the page's words, or your own) adds an unticked box, not
   required, posted as `newsConsent=yes`, in either mode.
+- `BuyTimes`, above `BuySummary` on a booking's buy page before a time is
+  picked: the days with free times, then the chosen day's times, each a
+  link, with the creator's time beside each when their clock reads
+  differently, Earlier and Later dates, and a plain GET form to show
+  times in another zone. It takes `slots` (`{ start, end, remaining }` in
+  UTC, as BuildBase gives them), `zone` (the buyer's: `?tz=`, else the
+  request's, else the creator's), `creatorZone`, the chosen `day` and
+  `slot`, and the app's addresses: `dayHref(day)` and `slotHref(start)`
+  (`?day=`, `?slot=`), `zoneAction` and `zoneFields` (the zone form sends
+  `tz` and those), and `earlierHref` and `laterHref` (`?from=`). Any
+  address that isn't a path on the site isn't drawn. A slot belongs to the
+  day its start falls on in the shown zone; `buyDays` groups them and is
+  exported for the app's own checks.
 - `OrderSummary`, the body of `/order/<order>`: thanks (or "Confirming your
   payment", while the app's page refreshes itself, "This order was
   refunded" for `state="refunded"`, or "Check your email" for
@@ -2145,7 +2164,7 @@ Left empty, a title draws exactly as typed.
 | Page        | `SitePage`, `SiteGrid`, `CreatorFooter`, `PolicyPage`, `MapCard`, `QrCode`, `TextStrip`                                                                                                                                                                                                                                                        |
 | Profile     | `CreatorHeader`, `SocialIcons`, `SocialCard`, `SaveContact`, `LocalTime`                                                                                                                                                                                                                                                                       |
 | Links       | `ActionCard`, `LinkList`, `FeaturedLink`, `LockedLink`, `LinkCard`, `LogoTile`, `LinkChip`, `AppBadges`                                                                                                                                                                                                                                        |
-| Selling     | `FeaturedPack`, `PackRow`, `PackGrid`, `BuyButton`, `PackCheckout`, `CourseCard`, `PricingTable`, `CreditPack`, `SlotPicker`, `TopPicks`, `BuySummary`, `OrderSummary`, `CourseOutline`, `LessonPage`, `AccessRequest`, `BuyerAccount`, `SubscriptionManage`, `MembersArea`                                                                    |
+| Selling     | `FeaturedPack`, `PackRow`, `PackGrid`, `BuyButton`, `PackCheckout`, `CourseCard`, `PricingTable`, `CreditPack`, `SlotPicker`, `TopPicks`, `BuySummary`, `BuyTimes`, `OrderSummary`, `CourseOutline`, `LessonPage`, `AccessRequest`, `BuyerAccount`, `SubscriptionManage`, `MembersArea`                                                        |
 | Offers      | `BookingCard`, `BookingEmbed`, `MembershipCard`, `LeadMagnet`, `TipJar`, `DiscountCode`, `Countdown`, `EventCard`, `Collection`                                                                                                                                                                                                                |
 | Trust       | `Testimonials`, `FaqList`, `LogoStrip`, `MediaKit`, `StatsRow`, `Timeline`, `GoalTracker`, `ProgressList`                                                                                                                                                                                                                                      |
 | Text        | `SectionHeading`, `TextBlock`, `QuoteBlock`, `Spacer`, `RichText`                                                                                                                                                                                                                                                                              |

@@ -66,6 +66,7 @@ test('each block’s English labels are the English word set', () => {
     ['audioBar', ui.AUDIO_BAR_LABELS],
     ['sell', ui.SELL_LABELS],
     ['buySummary', ui.BUY_SUMMARY_LABELS],
+    ['buyTimes', ui.BUY_TIMES_LABELS],
     ['accessRequest', ui.ACCESS_REQUEST_LABELS],
     ['buyerAccount', ui.BUYER_ACCOUNT_LABELS],
     ['subscriptionManage', ui.SUBSCRIPTION_MANAGE_LABELS],
