@@ -23,6 +23,20 @@ import {
   type BuyShipping,
 } from '../molecules/buy-details';
 import { Field } from '../molecules/field';
+import {
+  OrderAnswers,
+  OrderBalanceForm,
+  OrderNote,
+  OrderShipping,
+  cleanOrderItems,
+  cleanShipments,
+  type OrderAnswer,
+  type OrderBalance,
+  type OrderDetailsLabels,
+  type OrderItem,
+  type OrderShipment,
+  type OrderShipsTo,
+} from '../molecules/order-details';
 import { RichText } from '../molecules/rich-text';
 import { cn } from '../system/cn';
 import { filled } from '../system/filled';
@@ -263,19 +277,48 @@ export function amountStep(decimals: number): string {
 
 /**
  * Where an order stands: the payment is being confirmed, it's paid, or it
- * was refunded. `check-email` follows a free claim: the link to the item
- * went to the buyer's email, and the page shows nothing to download.
+ * was refunded. A service also goes through `requested` (the seller has
+ * the request), `in-progress`, `late` (past the day it was due) and
+ * `delivered` (ui#204). `check-email` follows a free claim: the link to the
+ * item went to the buyer's email, and the page shows nothing to download.
  */
 export type OrderSummaryState =
-  'confirming' | 'paid' | 'refunded' | 'check-email';
+  | 'confirming'
+  | 'paid'
+  | 'requested'
+  | 'in-progress'
+  | 'late'
+  | 'delivered'
+  | 'refunded'
+  | 'check-email';
 
 /** Every state the order page draws, in the order a buyer meets them. */
 export const ORDER_SUMMARY_STATES: readonly OrderSummaryState[] = [
   'confirming',
   'paid',
+  'requested',
+  'in-progress',
+  'late',
+  'delivered',
   'refunded',
   'check-email',
 ];
+
+/** The states that show what the buyer has so far, with the receipt line. */
+const HAS_ITEMS: readonly OrderSummaryState[] = [
+  'paid',
+  'in-progress',
+  'late',
+  'delivered',
+];
+
+/** The heading and line under it for each state past paid. */
+const SERVICE_STATE = {
+  requested: ['requested', 'requestedHint'],
+  'in-progress': ['inProgress', 'inProgressHint'],
+  late: ['late', 'lateHint'],
+  delivered: ['delivered', 'deliveredHint'],
+} as const;
 
 /**
  * A file the order gives: a button in a small form that posts to the page
@@ -1123,9 +1166,18 @@ export function OrderSummary({
   downloadsLeft,
   invoiceHref,
   consentLine,
+  answers,
+  note,
+  balance,
+  items: lines,
+  shippingMethod,
+  shipsTo,
+  shipments,
+  returnForm,
   backHref,
   headingAs = 'h1',
   labels,
+  detailLabels,
   locale,
   className,
 }: {
@@ -1151,21 +1203,54 @@ export function OrderSummary({
   invoiceHref?: string;
   /** What the buyer agreed to with the EU box, when they ticked it. */
   consentLine?: ReactNode;
+  /** The buyer's answers to the seller's questions, as plain text. */
+  answers?: readonly OrderAnswer[];
+  /** The seller's note to the buyer, as plain text. */
+  note?: string;
+  /**
+   * The rest of a deposit: "{amount} left to pay" and Pay the rest, a form
+   * that posts to a path on this site.
+   */
+  balance?: OrderBalance;
+  /** A shipped order's lines, with their options and quantity. */
+  items?: readonly OrderItem[];
+  /** How it ships, in the app's words, as "Standard". */
+  shippingMethod?: string;
+  /** Where it ships: the city and country only. */
+  shipsTo?: OrderShipsTo;
+  /** Each parcel, with its status and tracking link. */
+  shipments?: readonly OrderShipment[];
+  /** A return or problem form, drawn by the app under the parcels. */
+  returnForm?: ReactNode;
   /** The creator's page, for Back to the page. */
   backHref?: string;
   /** The page heading's level: `h1` on a page of its own. */
   headingAs?: 'h1' | 'h2';
   labels?: Partial<OrderSummaryLabels>;
+  /** Words for answers, notes, the rest to pay and parcels. */
+  detailLabels?: Partial<OrderDetailsLabels>;
   /** The locale for version dates; the page's language when unset. */
   locale?: string;
   className?: string;
 }) {
   const words = usePageWords('orderSummary', labels);
+  const detailWords = usePageWords('orderDetails', detailLabels);
   const shownLocale = usePageLocale(locale);
   const shown: OrderSummaryState = ORDER_SUMMARY_STATES.includes(state)
     ? state
     : 'paid';
-  const paid = shown === 'paid';
+  const paid = HAS_ITEMS.includes(shown);
+  const open = paid || shown === 'requested';
+  const service = Object.hasOwn(SERVICE_STATE, shown)
+    ? SERVICE_STATE[shown as keyof typeof SERVICE_STATE]
+    : undefined;
+  const goods =
+    open &&
+    (cleanOrderItems(lines).length > 0 ||
+      cleanShipments(shipments).length > 0 ||
+      filled(shippingMethod) ||
+      filled(shipsTo?.country) ||
+      filled(returnForm));
   const left = downloadsLeftCount(downloadsLeft);
   const usedUp = left === 0;
   const items = paid ? cleanDeliveries(deliveries) : [];
@@ -1184,6 +1269,7 @@ export function OrderSummary({
     groups.length > 0 ||
     links.length > 0 ||
     others.length > 0 ||
+    goods ||
     (left !== undefined && hadFiles);
   return (
     <section
@@ -1193,15 +1279,21 @@ export function OrderSummary({
     >
       <div className="flex flex-col gap-1">
         <SiteHeading as={headingAs} size="lg">
-          {paid
-            ? words.thanks
-            : shown === 'refunded'
-              ? words.refunded
-              : shown === 'check-email'
-                ? words.checkEmail
-                : words.confirming}
+          {service
+            ? fill(detailWords[service[0]], { seller })
+            : shown === 'paid'
+              ? words.thanks
+              : shown === 'refunded'
+                ? words.refunded
+                : shown === 'check-email'
+                  ? words.checkEmail
+                  : words.confirming}
         </SiteHeading>
-        {paid ? null : (
+        {service ? (
+          <SiteText muted className="text-sm" data-order-hint="">
+            {fill(detailWords[service[1]], { seller })}
+          </SiteText>
+        ) : shown === 'paid' ? null : (
           <SiteText muted className="text-sm">
             {shown === 'refunded'
               ? words.refundedHint
@@ -1231,6 +1323,17 @@ export function OrderSummary({
           ) : null}
         </div>
       </div>
+      {open && filled(note) ? (
+        <OrderNote
+          note={note}
+          seller={seller}
+          headingAs={subHeading}
+          labels={detailLabels}
+        />
+      ) : null}
+      {open && balance ? (
+        <OrderBalanceForm balance={balance} labels={detailLabels} />
+      ) : null}
       {showItems ? (
         <div className="flex flex-col gap-4" data-order-items="">
           <SiteHeading as={subHeading} size="sm">
@@ -1271,14 +1374,32 @@ export function OrderSummary({
           {others.map((item, i) => (
             <Delivery key={i} item={item} words={words} />
           ))}
+          {goods ? (
+            <OrderShipping
+              items={lines}
+              shippingMethod={shippingMethod}
+              shipsTo={shipsTo}
+              shipments={shipments}
+              returnForm={returnForm}
+              headingAs="h3"
+              labels={detailLabels}
+            />
+          ) : null}
         </div>
       ) : null}
-      {paid ? (
+      {open && answers ? (
+        <OrderAnswers
+          answers={answers}
+          headingAs={subHeading}
+          labels={detailLabels}
+        />
+      ) : null}
+      {paid || shown === 'requested' ? (
         <SiteText muted className="text-sm">
           {words.receipt}
         </SiteText>
       ) : null}
-      {(paid || shown === 'refunded') && safeHref(invoiceHref) ? (
+      {(open || shown === 'refunded') && safeHref(invoiceHref) ? (
         <SiteLink
           href={invoiceHref}
           newTab={false}
@@ -1288,7 +1409,7 @@ export function OrderSummary({
           {words.invoice}
         </SiteLink>
       ) : null}
-      {(paid || shown === 'confirming') && filled(consentLine) ? (
+      {(open || shown === 'confirming') && filled(consentLine) ? (
         <SiteText muted className="text-sm" data-consent-line="">
           {consentLine}
         </SiteText>
