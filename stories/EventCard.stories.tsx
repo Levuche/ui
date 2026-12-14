@@ -403,7 +403,12 @@ export const SellStates: Story = {
   render: (args) => (
     <div className="grid gap-4">
       <EventCard {...args} sellState="idle" title="On sale" />
-      <EventCard {...args} sellState="sold_out" soldOut title="Sold out" />
+      <EventCard
+        {...args}
+        sellState="sold_out"
+        soldOut
+        title="Marked sold out"
+      />
       <EventCard {...args} sellState="unavailable" title="Not on sale" />
       <EventCard {...args} sellState="not_taking_orders" title="Paused" />
       <EventCard {...args} buyHref={undefined} title="No buy page" />
@@ -412,7 +417,7 @@ export const SellStates: Story = {
   play: async ({ canvas }) => {
     const links = canvas.getAllByRole('link', { name: /^Get tickets/ });
     await expect(links).toHaveLength(2);
-    await expect(links[1]).toHaveAccessibleName(/Sold out$/);
+    await expect(links[1]).toHaveAccessibleName(/Marked sold out$/);
     await expect(canvas.queryByText(/^Sold out$/)).toBeNull();
     await expect(canvas.getAllByText('Not on sale right now')).toHaveLength(2);
     await expect(canvas.getByText('Not taking orders right now')).toBeVisible();
