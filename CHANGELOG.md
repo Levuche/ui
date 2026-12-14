@@ -8,6 +8,21 @@ change when it moves to that version.
 
 ### Added
 
+- The buy page for tickets (ui#197). `BuySummary` takes `event`
+  (`start`, `end`, `timeZone`, `online`, `venue`, `city`,
+  `buyerTimeZone`): the event's date and time where it happens, with its
+  UTC offset, and its place or "Online", under the product and also on a
+  closed page. For an online event whose clock differs where the buyer
+  is, "Your time: …" follows. `left` says "{n} left" (`leftCount` keeps
+  only 1 to 99,999). Every closed state, `sold-out` and `ended` too, keeps
+  the event shown. `spanInZone` (calendar) moves an event's moments onto
+  another zone's clock. Words in six languages. An app must change: on
+  `/buy` for an event product, pass `event` from the product (and
+  `buyerTimeZone` when the request carries one), `left` from what's left,
+  `choices` for tiers and `quantity`, and `state: 'ended'` once the event
+  is over (app#345 E-S2: the buy page, not the card, says sold out or
+  over).
+
 - What a buy page asks before paying, with no script (ui#204, ui#206).
   `BuySummary` takes `axes` (a product's size and colour, radio groups
   posted as `option.<name>`, sold out values turned off), `questions`
