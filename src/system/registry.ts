@@ -7176,7 +7176,10 @@ export const BLOCKS = [
         // With a product, the buy page says when it's sold out (E-S2).
         when: { field: 'sell', blank: true },
       },
-      ...SELL_SETTINGS,
+      ...sellSettingsFor(
+        ['event'],
+        'One of this page’s events. Its name, time and place come from it, and the buyer picks tickets on the buy page.'
+      ),
       ...LINK_BEHAVIOR_SETTINGS,
       {
         name: 'labels',

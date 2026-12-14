@@ -8,6 +8,11 @@ change when it moves to that version.
 
 ### Added
 
+- An event card's product setting takes event products only (ui#196):
+  `itemKinds: ['event']`, as a booking card takes bookings. An app must
+  change: offer only event products in the event card's product picker
+  (Levuche/app#345).
+
 - The buy page for tickets (ui#197). `BuySummary` takes `event`
   (`start`, `end`, `timeZone`, `online`, `venue`, `city`,
   `buyerTimeZone`): the event's date and time where it happens, with its
