@@ -32,6 +32,13 @@ export type ItemSell = {
   /** The chosen slot's start, as an ISO time, for an item booked by time. */
   slotStart?: string;
   couponCode?: string;
+  /**
+   * The buyer's chosen options for an item that comes in sizes or colours,
+   * by axis: `{ size: 'm', colour: 'navy' }`. Up to 3 keys; each key and
+   * value 1 to 16 letters, digits, - or _ (`OPTION_VALUE`). The app maps
+   * them to its variant and checks them again.
+   */
+  optionValues?: Record<string, string>;
 };
 
 /**
@@ -92,6 +99,10 @@ export const SELL_LABELS: SellLabels = WORDS_EN.sell;
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const CODE = /^[A-Za-z0-9_-]{1,64}$/;
+/** An option's key or value on an item: 1 to 16 letters, digits, - or _. */
+export const OPTION_VALUE = /^[A-Za-z0-9_-]{1,16}$/;
+/** The most option keys an item carries. */
+export const MOST_OPTION_VALUES = 3;
 /**
  * An affiliate code as BuildBase makes them: 3 to 32 letters, digits, - or
  * _. The same rule as `isReferralCode` in @levuche/kit (`src/referral.ts`),
@@ -120,6 +131,28 @@ const isoTime = (value: unknown) =>
   !Number.isNaN(Date.parse(value))
     ? value
     : undefined;
+
+/**
+ * Option values kept whole or not at all: an object of 1 to 3 keys, each
+ * key and value matching OPTION_VALUE. Anything else is dropped, since a
+ * half-kept choice would buy the wrong variant.
+ */
+function optionValues(value: unknown): Record<string, string> | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return undefined;
+  }
+  const entries = Object.entries(value as Record<string, unknown>);
+  if (entries.length === 0 || entries.length > MOST_OPTION_VALUES) {
+    return undefined;
+  }
+  const kept: Record<string, string> = {};
+  for (const [key, option] of entries) {
+    if (!OPTION_VALUE.test(key) || typeof option !== 'string') return undefined;
+    if (!OPTION_VALUE.test(option)) return undefined;
+    kept[key] = option;
+  }
+  return kept;
+}
 
 /** Drops the keys that are undefined, so the JSON stays small. */
 function compact<T extends object>(value: T): T {
@@ -167,6 +200,7 @@ export function cleanSellRef(value: unknown): SellRef | null {
     recurring: v.recurring === true ? true : undefined,
     slotStart: isoTime(v.slotStart),
     couponCode: text(v.couponCode, CODE),
+    optionValues: optionValues(v.optionValues),
   });
 }
 

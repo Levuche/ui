@@ -72,6 +72,7 @@ import {
   RATIO_OPTIONS,
   SAVE_LABEL_SETTING,
   SELL_APP_ONLY,
+  PRODUCT_FACTS_APP_ONLY,
   SELL_SETTINGS,
   SURFACE_SETTING,
   TAG_SETTING,
@@ -1356,13 +1357,25 @@ export const BLOCKS = [
         help: 'For a product not sold through BuildBase.',
       },
       ...LINK_BEHAVIOR_SETTINGS,
+      {
+        name: 'productLabels',
+        label: 'Words for the product’s details',
+        type: 'words',
+        from: 'PRODUCT_FACTS_LABELS',
+      },
     ],
-    appOnly: [...SELL_APP_ONLY, 'headingAs', 'action'],
+    appOnly: [
+      ...SELL_APP_ONLY,
+      ...PRODUCT_FACTS_APP_ONLY,
+      'headingAs',
+      'action',
+    ],
     privacy: LOADS_NOTHING,
     accessibility: {
-      keyboard: 'Tab reaches the buy button; Enter or Space presses it.',
+      keyboard:
+        'Tab reaches the row of pictures, which the arrow keys scroll, then the buy button; Enter or Space presses it.',
       screenReader:
-        'The product as a heading with its picture and line about it, how long it takes, the price and the button; buying news is read out.',
+        'The product as a heading with its pictures and line about it, how long it takes, the ways it comes, the price, how few are left, shipping and the button; buying news is read out.',
     },
   },
   {
@@ -1415,7 +1428,7 @@ export const BLOCKS = [
           },
           ...LINK_BEHAVIOR_SETTINGS,
         ],
-        appOnly: ['sellState', 'buyHref'],
+        appOnly: ['sellState', 'buyHref', ...PRODUCT_FACTS_APP_ONLY],
       },
       ...itemLayoutSettings(PACK_LAYOUT),
       {
@@ -1431,13 +1444,20 @@ export const BLOCKS = [
         type: 'words',
         from: 'SELL_LABELS',
       },
+      {
+        name: 'productLabels',
+        label: 'Words for each product’s details',
+        type: 'words',
+        from: 'PRODUCT_FACTS_LABELS',
+      },
     ],
     appOnly: ['renderBuy'],
     privacy: LOADS_NOTHING,
     accessibility: {
       keyboard:
         'Tab moves from product to product; Enter or Space presses a buy button.',
-      screenReader: 'A list of products, each with its name, price and button.',
+      screenReader:
+        'A list of products, each with its name, price, the ways it comes, how few are left, shipping and button.',
     },
   },
   {

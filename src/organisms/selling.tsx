@@ -18,6 +18,13 @@ import { FormNotice } from '../molecules/form-notice';
 import { ItemHead, type HeadingTag } from '../molecules/item-head';
 import { Price } from '../molecules/price';
 import {
+  ProductFacts,
+  ProductGallery,
+  cleanProductImages,
+  type ProductFactsLabels,
+  type ProductFactsProps,
+} from '../molecules/product-facts';
+import {
   SellButton,
   SellField,
   type SellProps,
@@ -313,10 +320,20 @@ export function FeaturedPack({
   sponsored,
   nofollow,
   opens,
+  images,
+  options,
+  stockLeft,
+  lowStockAt,
+  shippingLine,
+  priceFrom,
+  productLabels,
   ...root
 }: BlockRootProps &
   LinkBehavior &
-  SellProps & {
+  SellProps &
+  ProductFactsProps & {
+    /** The words for "From {price}", "Only {n} left" and the pictures. */
+    productLabels?: Partial<ProductFactsLabels>;
     /** With `was`, what the visitor saves ("Save {amount}"); null hides it. */
     saveLabel?: string | null;
     /** A small tilted label over the top corner, such as "Most popular". */
@@ -344,8 +361,13 @@ export function FeaturedPack({
     headingAs?: HeadingTag;
   }) {
   const own = usePageWords('props');
+  const productWords = usePageWords('productFacts', productLabels);
   const buttonLabel =
     buttonLabelProp === undefined ? own.takeIt : buttonLabelProp;
+  // The product's own pictures, from the app, come before the picture typed
+  // into the section; several are a row to swipe.
+  const pictures = cleanProductImages(images);
+  const onePicture = pictures.length === 1 ? pictures[0] : null;
   return (
     <Block
       as="article"
@@ -358,16 +380,37 @@ export function FeaturedPack({
           {ribbon}
         </Ribbon>
       ) : null}
+      {pictures.length > 1 ? (
+        <ProductGallery
+          images={pictures}
+          title={title}
+          ratio={ratio === undefined || ratio === 'auto' ? 'square' : ratio}
+          labels={productLabels}
+        />
+      ) : null}
       <ItemHead
         title={title}
         detail={detail}
-        image={image === undefined ? null : image}
-        imageAlt={imageAlt}
+        image={
+          pictures.length > 1
+            ? null
+            : onePicture
+              ? onePicture.src
+              : image === undefined
+                ? null
+                : image
+        }
+        imageAlt={onePicture ? onePicture.alt : imageAlt}
         ratio={ratio}
         media="top"
         headingAs={headingAs}
-        edit={{ title: 'title', detail: 'detail', image: 'image' }}
+        edit={{
+          title: 'title',
+          detail: 'detail',
+          image: pictures.length ? undefined : 'image',
+        }}
       />
+      <ProductFacts options={options} labels={productLabels} />
       {filled(duration) ? (
         <p className="text-site-text-2 m-0 inline-flex items-center gap-1.5 text-sm">
           <ClockIcon size={16} className="flex-none" />
@@ -381,6 +424,7 @@ export function FeaturedPack({
           saveLabel={saveLabel}
           value={price}
           was={was}
+          from={priceFrom ? productWords.from : undefined}
           size="lg"
           locked={sellJson(sell) ? 'sell' : undefined}
           edit={{ save: 'saveLabel', value: 'price', was: 'was' }}
@@ -414,6 +458,12 @@ export function FeaturedPack({
             </span>
           ))}
       </div>
+      <ProductFacts
+        stockLeft={stockLeft}
+        lowStockAt={lowStockAt}
+        shippingLine={shippingLine}
+        labels={productLabels}
+      />
     </Block>
   );
 }
@@ -425,18 +475,21 @@ export function PackGrid(
     Pick<SellProps, 'sellLabels' | 'renderBuy'> & {
       /** With `was`, what the visitor saves ("Save {amount}"); null hides it. */
       saveLabel?: string | null;
-      packs: (LinkBehavior & {
-        title: string;
-        price: string;
-        was?: string;
-        image?: ImageSrc | null;
-        href?: string;
-        /** Sells the creator's item, with a buy link on the tile. */
-        sell?: ItemSell;
-        sellState?: SellState;
-        /** The item's buy page, from the app (see SellProps.buyHref). */
-        buyHref?: string;
-      })[];
+      /** The words for "From {price}" and "Only {n} left". */
+      productLabels?: Partial<ProductFactsLabels>;
+      packs: (LinkBehavior &
+        ProductFactsProps & {
+          title: string;
+          price: string;
+          was?: string;
+          image?: ImageSrc | null;
+          href?: string;
+          /** Sells the creator's item, with a buy link on the tile. */
+          sell?: ItemSell;
+          sellState?: SellState;
+          /** The item's buy page, from the app (see SellProps.buyHref). */
+          buyHref?: string;
+        })[];
       /** The words on each buy button, for packs with `sell`. */
       buttonLabel?: ReactNode;
     }
@@ -449,25 +502,52 @@ export function PackGrid(
       sellLabels,
       renderBuy,
       saveLabel,
+      productLabels,
       ...root
     },
   ] = takeItemLayout(props);
   const layout = itemLayout(layoutProps, PACK_LAYOUT);
   const own = usePageWords('props');
+  const productWords = usePageWords('productFacts', productLabels);
   const buttonLabel = buttonLabelProp === undefined ? own.buy : buttonLabelProp;
   return (
     <Block name="pack-grid" defaults={{ tone: 'plain' }} {...root}>
       <ItemList layout={layout} minWidth={8} className="text-sm">
         {packs.map(
-          ({ title, price, was, image, href, sell, sellState, ...link }, i) => {
+          (
+            {
+              title,
+              price,
+              was,
+              image,
+              href,
+              sell,
+              sellState,
+              images,
+              options,
+              stockLeft,
+              lowStockAt,
+              shippingLine,
+              priceFrom,
+              ...link
+            },
+            i
+          ) => {
             const selling = Boolean(sellJson(sell));
+            // The product's first picture, from the app, before the typed one.
+            const first = cleanProductImages(images)[0];
             const body = (
               <>
                 <Thumb
-                  src={image}
+                  src={first ? first.src : image}
+                  alt={first ? first.alt : undefined}
                   sizes={itemPictureSizes(layout)}
                   className="h-15 w-full"
-                  marks={editable(editPath('packs', i, 'image'), 'picture')}
+                  marks={
+                    first
+                      ? undefined
+                      : editable(editPath('packs', i, 'image'), 'picture')
+                  }
                 />
                 <strong
                   data-part="title"
@@ -479,6 +559,7 @@ export function PackGrid(
                   saveLabel={saveLabel}
                   value={price}
                   was={was}
+                  from={priceFrom ? productWords.from : undefined}
                   size="sm"
                   locked={selling ? editPath('packs', i, 'sell') : undefined}
                   edit={{
@@ -486,6 +567,14 @@ export function PackGrid(
                     value: editPath('packs', i, 'price'),
                     was: editPath('packs', i, 'was'),
                   }}
+                />
+                <ProductFacts
+                  options={options}
+                  stockLeft={stockLeft}
+                  lowStockAt={lowStockAt}
+                  shippingLine={shippingLine}
+                  labels={productLabels}
+                  size="sm"
                 />
               </>
             );

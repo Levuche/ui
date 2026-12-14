@@ -2893,6 +2893,20 @@ export const SELL_SETTINGS = [
 export const SELL_APP_ONLY = ['sellState', 'buyHref', 'renderBuy'] as const;
 
 /**
+ * What the app fills for a shipped product (ui#205): its pictures, the ways
+ * it comes, how many are left and when to say so, a shipping line and
+ * whether the price is the lowest of several. See ProductFactsProps.
+ */
+export const PRODUCT_FACTS_APP_ONLY = [
+  'images',
+  'options',
+  'stockLeft',
+  'lowStockAt',
+  'shippingLine',
+  'priceFrom',
+] as const;
+
+/**
  * The fields a product fills, by name, each with the product field it
  * comes from (see TextSetting.fromProduct): { price: 'sell', was: 'sell' }.
  */

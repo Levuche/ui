@@ -1151,6 +1151,15 @@ PR; `storybook.levuche.com` follows `dev`.
   elements and closed sale words (`data-sell-state` off a link). `client`
   doesn't mean "needs a script" and server blocks can need one (a `<form>`
   or `<button>` in a Server Component is still dead).
+- A row of pictures with no script (ui#205, `ProductGallery`): flex with
+  `snap-x snap-mandatory overflow-x-auto`, each picture `snap-start` at
+  88% so the next one peeks in, and the row itself `tabIndex={0}` with
+  `role="region"` and a name, as `ItemList`'s swipe track, so a keyboard
+  can scroll it (axe asks that a scrolling region can take focus). No
+  links inside. App-owned facts that a words setting is for
+  (`productLabels`) need a context in `e2e/every-setting.spec.ts` that
+  passes them (`PRODUCT_APP_DATA`), or the words read as a setting that
+  changes nothing.
 - A block's `summary` says what a visitor gets on a live page, which runs
   no script (website#434): another site's player is its cover, and tapping
   it opens the service in a new tab; a booking page, tickets and a calendar

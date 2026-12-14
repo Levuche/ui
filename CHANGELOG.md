@@ -8,6 +8,21 @@ change when it moves to that version.
 
 ### Added
 
+- A shipped product's pictures, options, stock and shipping (ui#205).
+  `FeaturedPack` takes `images` (up to 6, with alt words), shown as a row
+  of pictures that swipes and snaps with no script, and `PackGrid` shows
+  each product's first. Both take `options` (up to 3 ways it comes, each
+  a name and its values, shown as text), `stockLeft` with `lowStockAt`
+  ("Only {n} left" at or under it), `shippingLine` (the app's words) and
+  `priceFrom` ("From {price}"; `Price` gained `from` for it). All are
+  app-owned (`PRODUCT_FACTS_APP_ONLY`), with words in six languages under
+  `productFacts` (`productLabels`). `ItemSell` gains `optionValues`: up
+  to 3 keys and values, each matching `OPTION_VALUE`, kept by
+  `cleanSellRef` only when all of it is valid. A product without them
+  draws exactly as before. An app must change: pass the new fields from
+  the product, and map `optionValues` to its variant and check them again
+  on the buy page.
+
 - Grain, a slow drift and a looping video for any section's background
   and the page's (ui#368, ui#321, ui#367). `pattern: 'grain'` draws fine
   dark and light specks from numbers alone, with `grainSize` (40 to 240

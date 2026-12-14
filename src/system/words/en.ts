@@ -103,6 +103,11 @@ export const WORDS_EN = {
     bonus: '+{n} bonus',
     button: 'Buy credits',
   },
+  productFacts: {
+    from: 'From {price}',
+    onlyLeft: 'Only {n} left',
+    pictures: 'Pictures of {title}',
+  },
   slotPicker: {
     day: 'Day',
     time: 'Time',

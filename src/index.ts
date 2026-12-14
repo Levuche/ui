@@ -808,6 +808,7 @@ export {
   RATIO_OPTIONS,
   SAVE_LABEL_SETTING,
   SELL_APP_ONLY,
+  PRODUCT_FACTS_APP_ONLY,
   SELL_SETTINGS,
   SETTING_CONTROLS,
   SURFACE_SETTING,
@@ -1052,6 +1053,21 @@ export {
   type PackCheckoutLabels,
 } from './organisms/selling';
 export {
+  MOST_OPTION_LABELS,
+  MOST_PRODUCT_IMAGES,
+  MOST_PRODUCT_OPTIONS,
+  PRODUCT_FACTS_LABELS,
+  ProductFacts,
+  ProductGallery,
+  cleanProductImages,
+  cleanProductOptions,
+  fewLeft,
+  type ProductFactsLabels,
+  type ProductFactsProps,
+  type ProductImage,
+  type ProductOption,
+} from './molecules/product-facts';
+export {
   SLOT_PICKER_LABELS,
   SlotPicker,
   type SlotPickerLabels,
@@ -1060,6 +1076,8 @@ export {
   cleanItemSell,
   cleanSellRef,
   CREATOR_SELLS,
+  MOST_OPTION_VALUES,
+  OPTION_VALUE,
   readSell,
   REFERRAL_CODE,
   referralHref,

@@ -99,6 +99,11 @@ export const WORDS_FR: PageWords = {
     bonus: '+{n} en bonus',
     button: 'Acheter des crédits',
   },
+  productFacts: {
+    from: 'À partir de {price}',
+    onlyLeft: 'Plus que {n} en stock',
+    pictures: 'Photos de {title}',
+  },
   slotPicker: {
     day: 'Jour',
     time: 'Heure',
