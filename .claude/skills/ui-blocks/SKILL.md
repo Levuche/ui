@@ -144,7 +144,12 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
     is `SellButton`/`BuyLink`: a plain `<a>` to `buyHref` (a same-site
     path from the app, `appOnly`), never a button, never `data-sell` on
     the page. Closed states (`sold_out`, `unavailable`,
-    `not_taking_orders`, or no `buyHref`) are words, not a link. Price
+    `not_taking_orders`, or no `buyHref`) are words, not a link. A block
+    that sells products from a list sets `buyPages: 'each'` in the
+    registry (each product's own `/buy/<section>/<product>`, `buyPath`);
+    `e2e/sell.spec.ts` fails when it's missing. A section that posts a
+    sale itself never goes on a creator's page: flag it `appPagesOnly`
+    with the reason. Price
     settings beside a product get `fromProduct: '<product field>'` and the
     block passes `locked` to `Price`, so edit mode marks them as the
     product (`setting`), not text. No fee or price is worked out in ui:

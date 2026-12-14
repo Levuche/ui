@@ -203,6 +203,10 @@ export const PACK_CHECKOUT_LABELS: PackCheckoutLabels = WORDS_EN.packCheckout;
  * Checkout for a digital pack: the consent to start the download now (the
  * buyer gives up the 14-day right to cancel) must be ticked before the buy
  * button sends the form. `status` is how the payment went.
+ *
+ * For the app's own pages only (`appPagesOnly` in the registry): a
+ * creator's page posts no form, so it sells with a link to its buy page,
+ * and the consent box there is BuySummary's (ui#188).
  */
 export function PackCheckout({
   price,
@@ -336,7 +340,7 @@ export function FeaturedPack({
      */
     action?: ReactNode;
     /**
-     * A checkout on another site, for a product not sold through BuildBase.
+     * A checkout on another site, for a product you sell there.
      * Not used with `sell`.
      */
     href?: string;
@@ -434,7 +438,10 @@ export function PackGrid(
         /** Sells the creator's item, with a buy link on the tile. */
         sell?: ItemSell;
         sellState?: SellState;
-        /** The item's buy page, from the app (see SellProps.buyHref). */
+        /**
+         * This product's own buy page, from the app: the grid has one per
+         * product, "/buy/<section>/<product>" (see `buyPath`).
+         */
         buyHref?: string;
       })[];
       /** The words on each buy button, for packs with `sell`. */

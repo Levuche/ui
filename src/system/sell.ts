@@ -86,11 +86,46 @@ export type SellLabels = {
   soldOut: string;
   unavailable: string;
   notTakingOrders: string;
+  /** Pay what you want, with a least amount and none suggested. */
+  fromMinimum: string;
+  /** Pay what you want, with a suggested amount. */
+  orMore: string;
 };
 
 export const SELL_LABELS: SellLabels = WORDS_EN.sell;
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
+
+/**
+ * The buy page of a section, as "/buy/<section>", or of one product in a
+ * section that sells several (`buyPages: 'each'` in the registry, as the
+ * product grid), as "/buy/<section>/<product>". Undefined when either part
+ * isn't 1 to 64 letters, digits, - or _, so a block never links somewhere
+ * it shouldn't. The app builds every `buyHref` with it.
+ */
+export function buyPath(section: string, product?: string): string | undefined {
+  if (!ID.test(section)) return undefined;
+  if (product === undefined) return `/buy/${section}`;
+  return ID.test(product) ? `/buy/${section}/${product}` : undefined;
+}
+
+/**
+ * The price line of a pay-what-you-want product, from amounts the app has
+ * already written in the product's currency: "{suggested} or more" when
+ * the creator suggests an amount, else "From {minimum}". Undefined with
+ * neither, so the block keeps its own price. The words are the page's
+ * (`sell.orMore`, `sell.fromMinimum`).
+ */
+export function payWhatYouWantPrice(
+  amounts: { minimum?: string | null; suggested?: string | null },
+  words: Pick<SellLabels, 'fromMinimum' | 'orMore'> = SELL_LABELS
+): string | undefined {
+  const suggested = amounts.suggested?.trim();
+  if (suggested) return words.orMore.replace('{suggested}', suggested);
+  const minimum = amounts.minimum?.trim();
+  if (minimum) return words.fromMinimum.replace('{minimum}', minimum);
+  return undefined;
+}
 const CODE = /^[A-Za-z0-9_-]{1,64}$/;
 /**
  * An affiliate code as BuildBase makes them: 3 to 32 letters, digits, - or
