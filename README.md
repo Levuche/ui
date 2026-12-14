@@ -1306,10 +1306,16 @@ page says what it sells: no `data-sell`, no item ids.
   has already written in the product's currency: "{suggested} or more"
   when the creator suggests one, else "From {minimum}" (`sell.orMore`,
   `sell.fromMinimum`, in every page language).
-- Prices come from the product. A price setting marked `fromProduct`
-  (`price`, `was`, `yearlyPrice`) is filled in by the app while the
-  product is set, and in edit mode it is marked as the product, not as text
-  to type (`productFields(settings)` lists them).
+- Prices come from the product. A setting marked `fromProduct` (`price`,
+  `was`, `yearlyPrice`, and a course's `lessons` and `duration`) is filled
+  in by the app while the product is set, and in edit mode it is marked as
+  the product, not as text to type (`productFields(settings)` lists them).
+- `CourseCard` takes `outline` from the app (never a setting): the course's
+  modules as `{ title, lessons? }[]`. The card lists the first
+  `COURSE_OUTLINE_SHOWN` under "What's inside", then "And {n} more"
+  (`cleanCourseOutline` drops a module with no title or a lesson count that
+  isn't a whole number). `previewHref`, a setting, links to a free lesson
+  ("Watch a free lesson") above the price.
 - `renderBuy` draws your own control in the block's place; it gets the
   `href` too.
 - `PackCheckout` is for the app's own pages: its registry entry carries

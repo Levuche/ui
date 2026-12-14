@@ -8,6 +8,17 @@ change when it moves to that version.
 
 ### Added
 
+- A course card's outline and free lesson (ui#201). `outline`, from the
+  app, lists the course's first five modules with their lessons under
+  "What's inside", then "And {n} more"; `previewHref` links to a lesson
+  anyone can watch ("Watch a free lesson"). `lessons` and `duration` are
+  now `fromProduct: 'sell'`, like the price, so a card with a product
+  marks them as the product's. A card without them draws as before. An app
+  must change: pass `outline` and the product's lessons and length to a
+  course card that sells (Levuche/app#347), offer `previewHref` in its
+  editor, and treat `lessons` and `duration` as locked with a product
+  (`NumberSetting` now takes `fromProduct`).
+
 - PricingTable's Monthly and Yearly switch works with no script (ui#199).
   Each plan draws both periods, each in a `data-period` wrapper with its
   own price, lines and buy link, and the radios show one with CSS, so the
