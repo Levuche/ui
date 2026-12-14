@@ -143,6 +143,7 @@ export const BLOCK_PARTS: Record<string, readonly PartName[]> = {
     'meta',
     'picture',
     'button',
+    'link',
     'price',
   ],
   'pricing-table': [

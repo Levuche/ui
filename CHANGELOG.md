@@ -26,6 +26,39 @@ change when it moves to that version.
   send the link by email, then show `OrderSummary` `state: 'check-email'`;
   read `newsConsent=yes` only as the fan's yes to the creator's news.
 
+- A course card's outline and free lesson (ui#201). `outline`, from the
+  app, lists the course's first five modules with their lessons under
+  "What's inside", then "And {n} more"; `previewHref` links to a lesson
+  anyone can watch ("Watch a free lesson"). `lessons` and `duration` are
+  now `fromProduct: 'sell'`, like the price, so a card with a product
+  marks them as the product's. A card without them draws as before. An app
+  must change: pass `outline` and the product's lessons and length to a
+  course card that sells (Levuche/app#347), offer `previewHref` in its
+  editor, and treat `lessons` and `duration` as locked with a product
+  (`NumberSetting` now takes `fromProduct`).
+
+## 0.23.0 (2026-12-14)
+
+Page looks Linktree's templates use, selling downloads, and fixes in words
+and screen readers. A page or section picture now goes from the photo as it
+is to fully covered, with a fade from one side and a blur; a player in a
+sheet plays in the page with no script; link rows and buttons take shadows,
+see-through and frosted fills and shaped edges; backgrounds take grain, a
+slow drift and a looping video. Also: each product sold gets its own buy
+page, the buy and order pages say more, sections, card styles and badges
+take their own dark colours, link rows and card buttons take icons from a
+set, a picture keeps a focal point, sheets can slide away, and the link list
+and tech stack take the shared list layouts. Pages saved before draw exactly
+as they did, apart from fixes listed below. `SocialCard` no longer takes
+`headingAs`. An app must change: build every `buyHref` with `buyPath` and
+keep `appPagesOnly` sections off a creator's page; let the in-page player
+origins load in its live page's `object-src` and `frame-src`, and video in
+`media-src`; to offer the new settings, show them in the editor and design
+panel and pass `behind` to the row and button contrast checks. The entries
+below say what each change asks of an app.
+
+### Added
+
 - Selling downloads from a creator's page with plain links only (ui#188).
   A section that sells several products now says so in the registry,
   `buyPages: 'each'` (`pack-grid`, `collection`, `pricing-table`), and
@@ -43,7 +76,6 @@ change when it moves to that version.
   is `'each'`; keep `appPagesOnly` sections out of a creator's menu and
   refuse them there; write pay what you want prices with
   `payWhatYouWantPrice`.
-
 - A tip jar that works on a creator's page, with no script and no form
   (ui#191). `TipJar` is now a Server Component: each amount is a plain
   link to the item's buy page (`buyHref?amount=<minor units>`), "Other

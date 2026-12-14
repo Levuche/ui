@@ -156,7 +156,12 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
     `e2e/every-setting` and `e2e/parts` draw it both ways. Price
     settings beside a product get `fromProduct: '<product field>'` and the
     block passes `locked` to `Price`, so edit mode marks them as the
-    product (`setting`), not text. No fee or price is worked out in ui:
+    product (`setting`), not text. A count or length the product
+    sets (a course's `lessons` and `duration`, ui#201) takes `fromProduct`
+    too (`NumberSetting` has it) and is marked `editable('sell',
+'setting')` while the product is set. Data only the app knows (a
+    course's `outline`) is an `appOnly` prop with a cleaner in `system/`
+    (`cleanCourseOutline`) and a sample in `APP_DATA`, never a setting. No fee or price is worked out in ui:
     `SaleSplit` shows kit's `feeSplit` output. The one sum ui does is the
     saving beside an old price: `src/system/saving.ts` (`savingLine`,
     `priceSaving`, `percentSaving`). A block showing an old price passes
