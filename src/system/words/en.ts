@@ -84,6 +84,24 @@ export const WORDS_EN = {
     claim: 'Get it free',
     honeypot: 'Leave this empty',
     newsConsent: 'Send me news from {seller}.',
+    time: 'Your time',
+    creatorTime: '{time} in {zone}',
+    minutes: '{n} min',
+    changeTime: 'Change time',
+    noTimes: 'No free times right now. Check back soon.',
+    ended: 'This has already happened.',
+  },
+  buyTimes: {
+    title: 'Pick a time',
+    days: 'Days',
+    times: 'Times on {day}',
+    zone: 'Times are in {zone} time.',
+    creatorTime: '{time} in {zone}',
+    changeZone: 'Time zone',
+    go: 'Show times',
+    earlier: 'Earlier dates',
+    later: 'Later dates',
+    none: 'No free times on these dates.',
   },
   accessRequest: {
     title: 'Get to what you bought',
@@ -191,6 +209,14 @@ export const WORDS_EN = {
     checkEmail: 'Check your email',
     checkEmailHint:
       'We sent you a link to {title}. It can take a minute to arrive.',
+  },
+  buyOptions: {
+    choose: 'Choose one',
+    chooseError: 'Pick one to continue.',
+    soldOut: 'Sold out',
+    quantity: 'How many',
+    quantityUpTo: 'Up to {max}',
+    quantityError: 'Pick a number from {min} to {max}.',
   },
   courseOutline: {
     progress: '{done} of {total} done',
@@ -641,6 +667,8 @@ export const WORDS_EN = {
     save: 'Save {amount}',
     /** BookingCard `buttonLabel`. */
     bookCall: 'Book a call',
+    /** BookingCard `buttonLabel` with a product: the buyer picks a time on the buy page. */
+    seeTimes: 'See times',
     /** MembershipCard `buttonLabel`. */
     join: 'Join',
     /** LeadMagnet's eyebrow (`labels.free`). */
