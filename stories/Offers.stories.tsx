@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { expect, fn } from 'storybook/test';
 import { BookingCard, LeadMagnet, MembershipCard } from '../src';
 import { expectTapSize } from './expect-tap-size';
+import { onScreen } from './screens';
 import { wholeText } from './whole-text';
 
 const meta = {
@@ -92,6 +93,35 @@ export const MembershipPaidOnce: StoryObj<typeof MembershipCard> = {
     await expect(course!.textContent).not.toContain('/');
     await expect(calls!.textContent).toContain('/ month');
     await expect(calls!.textContent).not.toContain('/ /');
+  },
+};
+
+/**
+ * A free start and how it renews, in the app's words under the price
+ * (ui#199). Long words wrap on a small phone and the button stays tappable.
+ */
+export const MembershipWithTrial: StoryObj<typeof MembershipCard> = {
+  globals: onScreen('small'),
+  render: () => (
+    <MembershipCard
+      title="Insiders"
+      price="$5"
+      period="month"
+      trialLine="Free for 7 days, then $5 a month"
+      renewsLine="Renews every month until you cancel, which you can do any time from your account"
+      perks={['A bonus story every week']}
+      href="https://example.com/join"
+    />
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    await expect(
+      canvas.getByText('Free for 7 days, then $5 a month')
+    ).toBeVisible();
+    await expect(canvas.getByText(/^Renews every month/)).toBeVisible();
+    // Nothing runs wider than the screen.
+    const card = canvasElement.querySelector('article')!;
+    await expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth + 1);
+    await expectTapSize(canvas.getByRole('link', { name: 'Join' }), 'join');
   },
 };
 
