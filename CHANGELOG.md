@@ -34,6 +34,18 @@ change when it moves to that version.
   `priceLine` written from the product's lowest price, and stop passing
   `sold_out` for an event card it expects to close (the buy page refuses).
 
+- The course pages a buyer reads, `CourseOutline` and `LessonPage`
+  (ui#202). The outline shows "{done} of {total} done" and each module's
+  lessons as open, done, a free preview or locked with the day it opens,
+  each lesson that opens a link. A lesson shows its video on the browser's
+  own player with captions (or a link to watch it on another site), its
+  text, its files as download forms, Mark as done or not done as a form,
+  and previous, next and back links. A locked lesson shows only its name
+  and the day it opens. Neither runs a script or is a block. Words in all
+  six languages (`courseOutline`, `lessonPage`). An app must change: draw
+  them on the course and lesson pages, give each lesson's state for the
+  buyer, and answer the progress and file forms (Levuche/app#347).
+
 - PricingTable's Monthly and Yearly switch works with no script (ui#199).
   Each plan draws both periods, each in a `data-period` wrapper with its
   own price, lines and buy link, and the radios show one with CSS, so the

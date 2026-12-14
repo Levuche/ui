@@ -1117,6 +1117,13 @@ PR; `storybook.levuche.com` follows `dev`.
   `sameSitePath`, and hidden `fields` keep names to `[\w.-]`. A state the
   page doesn't know reads as `paid`, and a refunded order gives nothing but
   the invoice.
+  The course pages (`CourseOutline`, `LessonPage` in
+  `organisms/course-area.tsx`, ui#202) follow the same rules: a lesson is
+  a link only to a `sameSitePath` and never when `locked`
+  (`cleanOutlineModules` drops its `href`), the video is a bare `<video
+controls playsInline preload="metadata">` (not `VideoFrame`, which is a
+  client component with its own play button), progress is a form posting
+  `done`, and a locked lesson draws nothing of the lesson but its name.
 - A selling block's sample needs its buy page: `appProps` gives `buyHref`
   to blocks whose `appOnly` has it, and `withBuyLinks(block, props)` (in
   `e2e/setting-samples.ts`) fills list items' `buyHref`/`yearlyBuyHref`.
