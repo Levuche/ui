@@ -6,6 +6,20 @@ change when it moves to that version.
 
 ## Unreleased
 
+### Added
+
+- The course pages a buyer reads, `CourseOutline` and `LessonPage`
+  (ui#202). The outline shows "{done} of {total} done" and each module's
+  lessons as open, done, a free preview or locked with the day it opens,
+  each lesson that opens a link. A lesson shows its video on the browser's
+  own player with captions (or a link to watch it on another site), its
+  text, its files as download forms, Mark as done or not done as a form,
+  and previous, next and back links. A locked lesson shows only its name
+  and the day it opens. Neither runs a script or is a block. Words in all
+  six languages (`courseOutline`, `lessonPage`). An app must change: draw
+  them on the course and lesson pages, give each lesson's state for the
+  buyer, and answer the progress and file forms (Levuche/app#347).
+
 ## 0.23.0 (2026-12-14)
 
 Page looks Linktree's templates use, selling downloads, and fixes in words
@@ -45,18 +59,6 @@ below say what each change asks of an app.
   is `'each'`; keep `appPagesOnly` sections out of a creator's menu and
   refuse them there; write pay what you want prices with
   `payWhatYouWantPrice`.
-- The course pages a buyer reads, `CourseOutline` and `LessonPage`
-  (ui#202). The outline shows "{done} of {total} done" and each module's
-  lessons as open, done, a free preview or locked with the day it opens,
-  each lesson that opens a link. A lesson shows its video on the browser's
-  own player with captions (or a link to watch it on another site), its
-  text, its files as download forms, Mark as done or not done as a form,
-  and previous, next and back links. A locked lesson shows only its name
-  and the day it opens. Neither runs a script or is a block. Words in all
-  six languages (`courseOutline`, `lessonPage`). An app must change: draw
-  them on the course and lesson pages, give each lesson's state for the
-  buyer, and answer the progress and file forms (Levuche/app#347).
-
 - A tip jar that works on a creator's page, with no script and no form
   (ui#191). `TipJar` is now a Server Component: each amount is a plain
   link to the item's buy page (`buyHref?amount=<minor units>`), "Other
