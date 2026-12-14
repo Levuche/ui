@@ -6,6 +6,32 @@ change when it moves to that version.
 
 ## Unreleased
 
+## 0.23.0 (2026-12-14)
+
+Page looks Linktree's templates use, selling downloads, and fixes in words
+and screen readers. A page or section picture now goes from the photo as
+it is to fully covered, with a fade from one side and a blur; a player in
+a sheet plays in the page with no script; link rows and buttons take
+shadows, see-through and frosted fills and shaped edges; backgrounds take
+grain, a slow drift and a looping video. Also: each product sold gets its
+own buy page, the buy and order pages say more, sections, card styles and
+badges take their own dark colours, link rows and card buttons take icons
+from a set, a picture keeps a focal point, sheets can slide away, the link
+list and tech stack take the shared list layouts, a tip jar works with no
+script, and a course card shows its outline and a free lesson. Pages saved
+before draw exactly as they did, apart from fixes listed below and a tip
+jar's amounts, which are now in the currency's minor units. `SocialCard`
+no longer takes `headingAs`, and the tip jar's "Currency sign" and "Picked
+at first" settings are gone. An app must change: build every `buyHref`
+with `buyPath` and keep `appPagesOnly` sections off a creator's page; pass
+`buyHref`, `currencyCode` and `sellState` to the tip jar, read `?amount=`
+on the buy page and convert saved tip jar amounts; pass a selling course
+card its `outline`, lessons and length; let the in-page player origins
+load in its live page's `object-src` and `frame-src`, and video in
+`media-src`; to offer the new settings, show them in the editor and design
+panel and pass `behind` to the row and button contrast checks. The entries
+below say what each change asks of an app.
+
 ### Added
 
 - A course card's outline and free lesson (ui#201). `outline`, from the
@@ -18,33 +44,6 @@ change when it moves to that version.
   course card that sells (Levuche/app#347), offer `previewHref` in its
   editor, and treat `lessons` and `duration` as locked with a product
   (`NumberSetting` now takes `fromProduct`).
-
-## 0.23.0 (2026-12-14)
-
-Page looks Linktree's templates use, selling downloads, and fixes in words
-and screen readers. A page or section picture now goes from the photo as
-it is to fully covered, with a fade from one side and a blur; a player in
-a sheet plays in the page with no script; link rows and buttons take
-shadows, see-through and frosted fills and shaped edges; backgrounds take
-grain, a slow drift and a looping video. Also: each product sold gets its
-own buy page, the buy and order pages say more, sections, card styles and
-badges take their own dark colours, link rows and card buttons take icons
-from a set, a picture keeps a focal point, sheets can slide away, the link
-list and tech stack take the shared list layouts, and a tip jar works with
-no script. Pages saved before draw exactly as they did, apart from fixes
-listed below and a tip jar's amounts, which are now in the currency's
-minor units. `SocialCard` no longer takes `headingAs`, and the tip jar's
-"Currency sign" and "Picked at first" settings are gone. An app must
-change: build every `buyHref` with `buyPath` and keep `appPagesOnly`
-sections off a creator's page; pass `buyHref`, `currencyCode` and
-`sellState` to the tip jar, read `?amount=` on the buy page and convert
-saved tip jar amounts; let the in-page player origins load in its live
-page's `object-src` and `frame-src`, and video in `media-src`; to offer
-the new settings, show them in the editor and design panel and pass
-`behind` to the row and button contrast checks. The entries below say what
-each change asks of an app.
-
-### Added
 
 - Selling downloads from a creator's page with plain links only (ui#188).
   A section that sells several products now says so in the registry,
