@@ -10,15 +10,15 @@ change when it moves to that version.
 
 Page looks Linktree's templates use, selling from a creator's page with
 plain links, and fixes in words and screen readers. A page or section
-picture now goes from the photo as it is to fully covered, with a fade
-from one side and a blur; a player in a sheet plays in the page with no
-script; link rows and buttons take shadows, see-through and frosted fills
-and shaped edges; backgrounds take grain, a slow drift and a looping video.
-For selling: each product gets its own buy page, the buy and order pages
-say more, a tip jar, a pricing table's monthly and yearly switch and free
-products work with no script, course and event cards sell from their
-product, and there are pages for a buyer's course, lessons, purchases and
-membership. Also: sections, card styles and badges take their own dark
+picture now goes from the photo as it is to fully covered, with a fade from
+one side and a blur; a player in a sheet plays in the page with no script;
+link rows and buttons take shadows, see-through and frosted fills and
+shaped edges; backgrounds take grain, a slow drift and a looping video. For
+selling: each product gets its own buy page, the buy and order pages say
+more, a tip jar, a pricing table's monthly and yearly switch and free
+products work with no script, course, event and booking cards sell from
+their product, and there are pages for a buyer's course, lessons, purchases
+and membership. Also: sections, card styles and badges take their own dark
 colours, link rows and card buttons take icons from a set, a picture keeps
 a focal point, sheets can slide away, and the link list and tech stack take
 the shared list layouts. Pages saved before draw exactly as they did, apart
@@ -26,13 +26,13 @@ from fixes listed below and a tip jar's amounts, which are now in the
 currency's minor units. `SocialCard` no longer takes `headingAs`, and the
 tip jar's "Currency sign" and "Picked at first" settings are gone. An app
 must change: build every `buyHref` with `buyPath` and keep `appPagesOnly`
-sections off a creator's page; follow each selling entry below for the
-tip jar, pricing table, lead magnet, course and event cards and the buyer
-pages; let the in-page player origins load in its live page's `object-src`
-and `frame-src`, and video in `media-src`; to offer the new settings, show
-them in the editor and design panel and pass `behind` to the row and
-button contrast checks. The entries below say what each change asks of an
-app.
+sections off a creator's page; follow each selling entry below for the tip
+jar, pricing table, lead magnet, course, event and booking cards and the
+buyer pages; let the in-page player origins load in its live page's
+`object-src` and `frame-src`, and video in `media-src`; to offer the new
+settings, show them in the editor and design panel and pass `behind` to the
+row and button contrast checks. The entries below say what each change asks
+of an app.
 
 ### Added
 
@@ -123,6 +123,22 @@ app.
   must change: serve these pages and answer their forms
   (Levuche/app#381 for signing in and the purchases page,
   Levuche/app#384 for the membership and members pages).
+
+- A booking card that sells (ui#193). With `sell`, a booking's length
+  (`duration`) comes from its product like its price (`fromProduct:
+'sell'`) and is marked as the product in edit mode, the press says "See
+  times" (in every page language; `buttonLabel` still wins) and links to
+  the buy page, where the buyer picks a time, and `policyLine` shows one
+  line of the booking's rules under the price. Product settings can take
+  only some kinds of product: `itemKinds` on the setting, from
+  `ITEM_KINDS` (`download`, `tip`, `free`, `booking`, `event`,
+  `membership`, `course`, `service`, `physical`), with `productKinds`,
+  `itemKindFits` and `sellSettingsFor`; `BookingCard` and `SlotPicker`
+  take bookings only. A card without `sell` draws as before. An app must
+  change: map each item type to a kind, filter the product picker by the
+  setting's `itemKinds` and refuse any other kind in its server check
+  (gate `sell-kind`), fill `duration` from the product, and pass
+  `policyLine` from the booking's rules.
 
 - Selling downloads from a creator's page with plain links only (ui#188).
   A section that sells several products now says so in the registry,

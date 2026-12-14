@@ -614,6 +614,7 @@ export const WORDS_FR: PageWords = {
       'Je veux télécharger maintenant et je comprends que je perds mon droit de rétractation de 14 jours.',
     save: 'Économisez {amount}',
     bookCall: 'Réserver un appel',
+    seeTimes: 'Voir les horaires',
     join: 'Rejoindre',
     free: 'Gratuit',
     sendIt: 'Envoyez-le-moi',

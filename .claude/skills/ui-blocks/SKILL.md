@@ -158,9 +158,14 @@ true }` or `{ field, blank: true }` for a setting a product replaces, a
     settings beside a product get `fromProduct: '<product field>'` and the
     block passes `locked` to `Price`, so edit mode marks them as the
     product (`setting`), not text. A count or length the product
-    sets (a course's `lessons` and `duration`, ui#201) takes `fromProduct`
-    too (`NumberSetting` has it) and is marked `editable('sell',
-'setting')` while the product is set. Data only the app knows (a
+    sets (a course's `lessons` and `duration`, ui#201; a booking's
+    `duration`, ui#193) takes `fromProduct` too (`NumberSetting` has it)
+    and is marked `editable('sell', 'setting')` while the product is set.
+    A block that sells only some kinds of product (a booking card sells
+    bookings) spreads `sellSettingsFor(['booking'], help)` instead of
+    `SELL_SETTINGS`: the product setting gets `itemKinds` (from
+    `ITEM_KINDS`), which the app's picker and server check filter by
+    (ui#193). Data only the app knows (a
     course's `outline`) is an `appOnly` prop with a cleaner in `system/`
     (`cleanCourseOutline`) and a sample in `APP_DATA`, never a setting. No fee or price is worked out in ui:
     `SaleSplit` shows kit's `feeSplit` output. The one sum ui does is the
