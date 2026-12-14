@@ -15,7 +15,7 @@ import {
   SiteOverlay,
   SitePage,
   TextBlock,
-  TipJar,
+  TipJarForm,
   YouTubeVideo,
   type SiteTheme,
 } from '../src';
@@ -78,7 +78,7 @@ export function TipJarDemo() {
   const [tip, setTip] = useState<string | null>(null);
   return (
     <div className="flex flex-col gap-2">
-      <TipJar
+      <TipJarForm
         title="Buy me a chai"
         onSubmit={(event) => {
           event.preventDefault();
