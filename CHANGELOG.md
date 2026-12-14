@@ -6,6 +6,26 @@ change when it moves to that version.
 
 ## Unreleased
 
+## 0.23.0 (2026-12-14)
+
+Page looks Linktree's templates use, selling downloads, and fixes in words
+and screen readers. A page or section picture now goes from the photo as it
+is to fully covered, with a fade from one side and a blur; a player in a
+sheet plays in the page with no script; link rows and buttons take shadows,
+see-through and frosted fills and shaped edges; backgrounds take grain, a
+slow drift and a looping video. Also: each product sold gets its own buy
+page, the buy and order pages say more, sections, card styles and badges
+take their own dark colours, link rows and card buttons take icons from a
+set, a picture keeps a focal point, sheets can slide away, and the link list
+and tech stack take the shared list layouts. Pages saved before draw exactly
+as they did, apart from fixes listed below. `SocialCard` no longer takes
+`headingAs`. An app must change: build every `buyHref` with `buyPath` and
+keep `appPagesOnly` sections off a creator's page; let the in-page player
+origins load in its live page's `object-src` and `frame-src`, and video in
+`media-src`; to offer the new settings, show them in the editor and design
+panel and pass `behind` to the row and button contrast checks. The entries
+below say what each change asks of an app.
+
 ### Added
 
 - Selling downloads from a creator's page with plain links only (ui#188).
