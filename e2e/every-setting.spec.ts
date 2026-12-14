@@ -289,6 +289,9 @@ for (const block of BLOCKS) {
     // Fetching again keeps what's there on the page, and when it was fetched
     // stays off it (LiveProps), so these two look the same as idle.
     const unseen = new Set(['loading again', 'updated']);
+    // With a product, an event card leaves sold out to the buy page, since a
+    // cached page can't know (ui#196, app#345 E-S2): the link stays.
+    if (block.id === 'event-card') unseen.add('sellState sold_out');
     if (takes.has('loading')) {
       states.push(
         ['loading', { data: undefined, loading: true }],

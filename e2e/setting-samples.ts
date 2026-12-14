@@ -131,6 +131,8 @@ export const APP_DATA: Record<string, Record<string, unknown>> = {
   },
   // The product's currency: the amounts are in its minor units (ui#191).
   'tip-jar': { currencyCode: 'USD' },
+  // The app's price line for a product (made-up price).
+  'event-card': { priceLine: 'From $25' },
   'slot-picker': {
     data: [10, 11, 14].map((hour) =>
       new Date(SAMPLE_NOW + 86_400_000 + hour * 3_600_000).toISOString()

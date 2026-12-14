@@ -151,10 +151,13 @@ test('every product setting sells items, and its prices come from it', () => {
       if (field.type === 'list' || field.type === 'group') {
         checkFields(field.fields ?? [], `${where}.${field.name}`);
       }
-      if (field.type === 'number' && field.fromProduct) {
-        expect(names.has(field.fromProduct), `${where}.${field.name}`).toBe(
-          true
-        );
+      const from =
+        'fromProduct' in field
+          ? (field as { fromProduct?: string }).fromProduct
+          : undefined;
+      // A fact a product sets names the product field beside it.
+      if (from) {
+        expect(names.has(from), `${where}.${field.name}`).toBe(true);
       }
       if (field.type !== 'text') continue;
       // A price beside a product is the product's, never typed.

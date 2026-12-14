@@ -1385,6 +1385,27 @@ are drawn by the app with two organisms. Neither runs a script or writes
   the invoice" once paid or refunded. The receipt line and the consent
   line follow. The old `downloads` links still work.
 
+A course is read on two more pages, drawn the same way (ui#202, in
+`organisms/course-area.tsx`):
+
+- `CourseOutline`, the body of the course's own page: its `title`, "{done}
+  of {total} done" with a bar (free previews don't count), then each of
+  `modules` with its lessons. A lesson's `state` is `open`, `done`,
+  `preview` ("Free preview") or `locked` ("Opens on {date}" from
+  `opensOn`, or "Locked"); every lesson but a locked one is a link to its
+  same-site `href`, and `current` marks the one the buyer is on.
+  `cleanOutlineModules` and `courseProgress` are what it draws from.
+- `LessonPage`, the body of one lesson: the course and lesson names, the
+  video (`video.kind: 'file'` is the browser's own player with
+  `controls playsinline preload="metadata"` and its caption `tracks`;
+  `kind: 'link'` is "Watch the video" on another site), `text` as rich
+  text, `files` as download forms like the order page's, Mark as done (a
+  form posting `done=1` or `done=0` with `doneFields` to the same-site
+  `doneAction`), `previous` and `next` lessons and Back to the course
+  (`outlineHref`). A `locked` lesson shows its name and the day it opens,
+  and nothing else of the lesson reaches the page; a `preview` has no
+  progress form.
+
 Their words are the page words `buySummary` and `orderSummary`, in every
 page language.
 
@@ -2094,7 +2115,7 @@ Left empty, a title draws exactly as typed.
 | Page        | `SitePage`, `SiteGrid`, `CreatorFooter`, `PolicyPage`, `MapCard`, `QrCode`, `TextStrip`                                                                                                                                                                                                                                                        |
 | Profile     | `CreatorHeader`, `SocialIcons`, `SocialCard`, `SaveContact`, `LocalTime`                                                                                                                                                                                                                                                                       |
 | Links       | `ActionCard`, `LinkList`, `FeaturedLink`, `LockedLink`, `LinkCard`, `LogoTile`, `LinkChip`, `AppBadges`                                                                                                                                                                                                                                        |
-| Selling     | `FeaturedPack`, `PackRow`, `PackGrid`, `BuyButton`, `PackCheckout`, `CourseCard`, `PricingTable`, `CreditPack`, `SlotPicker`, `TopPicks`, `BuySummary`, `OrderSummary`, `AccessRequest`, `BuyerAccount`, `SubscriptionManage`, `MembersArea`                                                                                                   |
+| Selling     | `FeaturedPack`, `PackRow`, `PackGrid`, `BuyButton`, `PackCheckout`, `CourseCard`, `PricingTable`, `CreditPack`, `SlotPicker`, `TopPicks`, `BuySummary`, `OrderSummary`, `CourseOutline`, `LessonPage`, `AccessRequest`, `BuyerAccount`, `SubscriptionManage`, `MembersArea`                                                                    |
 | Offers      | `BookingCard`, `BookingEmbed`, `MembershipCard`, `LeadMagnet`, `TipJar`, `DiscountCode`, `Countdown`, `EventCard`, `Collection`                                                                                                                                                                                                                |
 | Trust       | `Testimonials`, `FaqList`, `LogoStrip`, `MediaKit`, `StatsRow`, `Timeline`, `GoalTracker`, `ProgressList`                                                                                                                                                                                                                                      |
 | Text        | `SectionHeading`, `TextBlock`, `QuoteBlock`, `Spacer`, `RichText`                                                                                                                                                                                                                                                                              |
@@ -2163,6 +2184,19 @@ and "Add to calendar". It comes as `2x1` (the picture behind the words) and
 accent colour when there's no picture, and it turns grey and says "Ended"
 once the event is over. The app can read the event's own page and pass what
 it found in `details`, to fill the fields the creator left empty.
+
+An event card that sells tickets from a product (ui#196) takes its title,
+start, end, time zone, venue, city and `online` from the product's event:
+the settings carry `fromProduct: 'sell'`, so an editor shows them locked
+and edit mode marks them as the product, never typed. `online` shows
+"Online" (a page word) in place of the venue and city, and in the calendar
+entry. "Get tickets" stays a plain link to `buyHref`, and sold out is the
+buy page's to say: with a product the Sold out toggle is hidden in the
+panel (`when: { field: 'sell', blank: true }`) and ignored, and a published
+`sold_out` keeps the link, because a cached page can't know (app#345
+E-S2). The other closed states still say why. `priceLine` is the app's own
+line under the place, as "From $25" or "Free", never typed: the price
+shown is the price charged.
 
 `AddToCalendar`, on `EventCard` and on each `EventList` row with a
 `dateTime`, opens a Google Calendar link and an .ics file for any other
