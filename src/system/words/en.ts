@@ -636,6 +636,8 @@ export const WORDS_EN = {
     save: 'Save {amount}',
     /** BookingCard `buttonLabel`. */
     bookCall: 'Book a call',
+    /** BookingCard `buttonLabel` with a product: the buyer picks a time on the buy page. */
+    seeTimes: 'See times',
     /** MembershipCard `buttonLabel`. */
     join: 'Join',
     /** LeadMagnet's eyebrow (`labels.free`). */
