@@ -1116,6 +1116,7 @@ const CLAIM = {
   title: 'The origin story checklist',
   detail: 'One page, PDF',
   mode: 'claim',
+  smallPrint: 'Levuche runs this page for the seller.',
   honeypot: 'website',
   newsConsent: true,
   action: '/claim/guide',
@@ -1132,6 +1133,7 @@ const claimStory = (globals: Story['globals']): Story => ({
     await expect(page).not.toBeNull();
     await expect(page.querySelector('[data-price]')).toHaveTextContent('Free');
     await expect(canvas.queryByText('$9')).toBeNull();
+    await expect(page).not.toHaveTextContent(/payment/i);
     await expect(canvas.queryByRole('spinbutton')).toBeNull();
     await expect(canvas.queryByRole('heading', { name: 'Refunds' })).toBeNull();
     await expect(page).toHaveTextContent(
