@@ -79,6 +79,22 @@ change when it moves to that version.
   give the amounts and the trial and renewal words, and copy the radio
   rule into its own no-script check (`src/test/no-script.ts`).
 
+- The buyer's own area (ui#200): `AccessRequest` (sign in with an emailed
+  link: the email form, busy, "If you bought here, a link is on its way",
+  the link's Continue page and an old link), `BuyerAccount` ("Your
+  purchases from {seller}" with each purchase's kind, state and link, and
+  Sign out), `SubscriptionManage` (a membership's tier, status and next
+  charge; Pay now after a failed payment; switch tier through a preview of
+  today's charge; cancel at the end of the period, or keep it while it's
+  ending) and `MembersArea` (the members-only sections with the tier, a
+  community link and Manage your membership). Like the order page they run
+  no script and write no block: every step is a link or a form that posts
+  to a same-site path. New page words `accessRequest`, `buyerAccount`,
+  `subscriptionManage` and `membersArea` in every page language. An app
+  must change: serve these pages and answer their forms
+  (Levuche/app#381 for signing in and the purchases page,
+  Levuche/app#384 for the membership and members pages).
+
 ## 0.23.0 (2026-12-14)
 
 Page looks Linktree's templates use, selling downloads, and fixes in words

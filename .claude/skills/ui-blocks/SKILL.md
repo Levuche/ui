@@ -1137,6 +1137,15 @@ controls playsInline preload="metadata">` (not `VideoFrame`, which is a
 - React puts `<!-- -->` between text pieces in `renderToString`, so
   "Sold by {seller}" isn't one string in the HTML: strip the marks before
   `toContain`, and look for attributes case-blind (`autoComplete`).
+- The buyer's area (`AccessRequest`, `BuyerAccount`,
+  `SubscriptionManage`, `MembersArea` in `organisms/buyer-area.tsx`,
+  ui#200) follows the order page: no block, no settings, every step a
+  same-site form or link. The sign-in's "sent" words never say whether the
+  email bought here, and the emailed link lands on a Continue form rather
+  than signing in on open, because mail scanners open links. Money amounts
+  are strings the app writes; the page never works one out. In the
+  purchases list, a state that needs a date it hasn't got (`ending`,
+  `upcoming`) shows nothing rather than a blank date.
 - Never give an optional text setting a word for when it's left out (as
   membership-card's `period` once showed "month"): the app drops empty
   text, so an emptied field arrives as `undefined` and the creator can't

@@ -1428,6 +1428,42 @@ fee, Stripe's card fee about, You get about), or "Free. No fee.". It works
 nothing out: give it kit's `feeSplit` output and, if you like, your own
 `labels` and `format`.
 
+The buyer's own area on the creator's address (ui#200) is four more pages
+like these, with no script, no settings and no edit marks. Each form posts
+to a same-site path with its `fields` as hidden inputs; the app does every
+check.
+
+- `AccessRequest`, signing in with an emailed link. `state="form"` asks for
+  the email ("Email me a link", posting `email` to `action`; `invalid`
+  says what to fix), `busy` waits on the button, `sent` says "If you
+  bought here, a link is on its way to {email}" (never whether they did),
+  with `anotherHref`. The emailed link lands on `state="landing"`, whose
+  Continue is a form to `continueAction` with `continueFields`, so a mail
+  scanner opening the link can't use it up; `expired` says the link no
+  longer works and shows the form again.
+- `BuyerAccount`, "Your purchases from {seller}": each of `purchases`
+  (`{ title, kind, state?, bought?, on?, detail?, href? }`, cleaned by
+  `cleanPurchases`) with its kind (`download`, `membership`, `course`,
+  `booking`), its state (`active`, `trial`, `payment-failed`, `ending` and
+  `upcoming` with their date in `on`, `ended`, `past`, `refunded`), the
+  day it was bought and a link to its own page; Sign out posts to
+  `signOutAction`.
+- `SubscriptionManage`, a membership: its `tier`, `status` (`trial` until
+  `trialEnds`, `active`, `payment-failed`, `ending` on `endsOn`, `ended`)
+  and `nextCharge` (`{ amount, date }`, the amount as the app writes it).
+  A failed payment shows "Pay now", the app's `payHref`. While live it
+  offers each of `switchTiers` (a form that opens the app's preview) and
+  `cancel` ("Cancel at the end of this period"); while ending, `keep`
+  ("Keep my membership"); once ended, `rejoinHref`. With `preview`
+  (`{ tier, today, then?, from?, action, fields?, backHref? }`) it shows
+  what is charged today and what after, and the form that confirms.
+- `MembersArea`, the members-only page: `title` (or "Members area"), the
+  buyer's `tier`, the members-only sections as `children`, and
+  `communityHref` and `manageHref` as links.
+
+Their words are the page words `accessRequest`, `buyerAccount`,
+`subscriptionManage` and `membersArea`, in every page language.
+
 ### Free and paid blocks
 
 Every block's code is free for anyone building with this package, under the
@@ -2093,7 +2129,7 @@ Left empty, a title draws exactly as typed.
 | Page        | `SitePage`, `SiteGrid`, `CreatorFooter`, `PolicyPage`, `MapCard`, `QrCode`, `TextStrip`                                                                                                                                                                                                                                                        |
 | Profile     | `CreatorHeader`, `SocialIcons`, `SocialCard`, `SaveContact`, `LocalTime`                                                                                                                                                                                                                                                                       |
 | Links       | `ActionCard`, `LinkList`, `FeaturedLink`, `LockedLink`, `LinkCard`, `LogoTile`, `LinkChip`, `AppBadges`                                                                                                                                                                                                                                        |
-| Selling     | `FeaturedPack`, `PackRow`, `PackGrid`, `BuyButton`, `PackCheckout`, `CourseCard`, `PricingTable`, `CreditPack`, `SlotPicker`, `TopPicks`, `BuySummary`, `OrderSummary`, `CourseOutline`, `LessonPage`                                                                                                                                          |
+| Selling     | `FeaturedPack`, `PackRow`, `PackGrid`, `BuyButton`, `PackCheckout`, `CourseCard`, `PricingTable`, `CreditPack`, `SlotPicker`, `TopPicks`, `BuySummary`, `OrderSummary`, `CourseOutline`, `LessonPage`, `AccessRequest`, `BuyerAccount`, `SubscriptionManage`, `MembersArea`                                                                    |
 | Offers      | `BookingCard`, `BookingEmbed`, `MembershipCard`, `LeadMagnet`, `TipJar`, `DiscountCode`, `Countdown`, `EventCard`, `Collection`                                                                                                                                                                                                                |
 | Trust       | `Testimonials`, `FaqList`, `LogoStrip`, `MediaKit`, `StatsRow`, `Timeline`, `GoalTracker`, `ProgressList`                                                                                                                                                                                                                                      |
 | Text        | `SectionHeading`, `TextBlock`, `QuoteBlock`, `Spacer`, `RichText`                                                                                                                                                                                                                                                                              |
