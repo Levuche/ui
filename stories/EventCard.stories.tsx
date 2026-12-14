@@ -316,3 +316,105 @@ export const NoCalendarButton: Story = {
     await expect(card(canvasElement).querySelector('summary')).toBeNull();
   },
 };
+
+/** A made-up product: its event fills the card (ui#196). */
+const PRODUCT = { itemId: 'item1', variantId: 'var1', priceId: 'pri1' };
+const ON_SALE = {
+  href: undefined,
+  sell: PRODUCT,
+  buyHref: '/buy/event',
+  priceLine: 'From $25',
+};
+
+/**
+ * Selling tickets from its product: "Get tickets" is a plain link to the
+ * page's buy page, with the app's "From" price line under the place.
+ */
+export const SellsTickets: Story = {
+  globals: onScreen('desktop'),
+  args: ON_SALE,
+  play: async ({ canvas, canvasElement }) => {
+    const tickets = canvas.getByRole('link', {
+      name: /^Get tickets ?: Live cooking night$/,
+    });
+    await expect(tickets).toHaveAttribute('href', '/buy/event');
+    await expectTapSize(tickets, 'Tickets');
+    await expect(canvas.getByText('From $25')).toBeVisible();
+    const block = card(canvasElement);
+    await expect(block.querySelector('[data-sell]')).toBeNull();
+    await expect(block.querySelector('button')).toBeNull();
+  },
+};
+
+/** A free event from a product: the app's line says so. */
+export const SellsFreeTickets: Story = {
+  args: { ...ON_SALE, priceLine: 'Free' },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Free')).toBeVisible();
+    await expect(
+      canvas.getByRole('link', { name: /^Get tickets/ })
+    ).toHaveAttribute('href', '/buy/event');
+  },
+};
+
+/** Online: "Online" in place of a venue, with a globe, and in the calendar. */
+export const Online: Story = {
+  args: { ...ON_SALE, online: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Online')).toBeVisible();
+    await expect(canvas.queryByText(/The Old Hall/)).toBeNull();
+    await userEvent.click(canvas.getByText(/^Add to calendar/));
+    const google = canvas.getByRole('link', { name: 'Google Calendar' });
+    const params = new URL(google.getAttribute('href')!).searchParams;
+    await expect(params.get('location')).toBe('Online');
+  },
+};
+
+/** In person, on a phone: the place, the price line and both buttons fit. */
+export const SellsOnAPhone: Story = {
+  globals: onScreen('small'),
+  args: {
+    ...ON_SALE,
+    title: 'An evening of slow-cooked curries and long conversations',
+    venue: 'The Old Hall community kitchen and garden room',
+  },
+  play: async ({ canvas, canvasElement }) => {
+    const block = card(canvasElement);
+    await expect(
+      canvas.getByText(
+        wholeText('The Old Hall community kitchen and garden room, Leeds')
+      )
+    ).toBeVisible();
+    await expect(block.scrollWidth).toBeLessThanOrEqual(block.clientWidth);
+    await expectTapSize(
+      canvas.getByRole('link', { name: /^Get tickets/ }),
+      'Tickets'
+    );
+  },
+};
+
+/**
+ * Each published sale state with a product. Sold out is the buy page's to
+ * say, since a cached page can't know: the link stays, even with the old
+ * Sold out toggle on. The others close the press and say why.
+ */
+export const SellStates: Story = {
+  args: ON_SALE,
+  render: (args) => (
+    <div className="grid gap-4">
+      <EventCard {...args} sellState="idle" title="On sale" />
+      <EventCard {...args} sellState="sold_out" soldOut title="Sold out" />
+      <EventCard {...args} sellState="unavailable" title="Not on sale" />
+      <EventCard {...args} sellState="not_taking_orders" title="Paused" />
+      <EventCard {...args} buyHref={undefined} title="No buy page" />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const links = canvas.getAllByRole('link', { name: /^Get tickets/ });
+    await expect(links).toHaveLength(2);
+    await expect(links[1]).toHaveAccessibleName(/Sold out$/);
+    await expect(canvas.queryByText(/^Sold out$/)).toBeNull();
+    await expect(canvas.getAllByText('Not on sale right now')).toHaveLength(2);
+    await expect(canvas.getByText('Not taking orders right now')).toBeVisible();
+  },
+};

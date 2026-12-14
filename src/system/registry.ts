@@ -6945,13 +6945,20 @@ export const BLOCKS = [
         label: 'Title',
         type: 'text',
         maxLength: TEXT_LIMITS.title,
+        fromProduct: 'sell',
       },
       HIGHLIGHT_SETTING,
-      { name: 'start', label: 'Starts', type: 'dateTime' },
+      {
+        name: 'start',
+        label: 'Starts',
+        type: 'dateTime',
+        fromProduct: 'sell',
+      },
       {
         name: 'end',
         label: 'Ends',
         type: 'dateTime',
+        fromProduct: 'sell',
         help: 'Left empty, an hour after it starts, or the whole day.',
       },
       { name: 'allDay', label: 'All day', type: 'toggle', default: false },
@@ -6961,6 +6968,7 @@ export const BLOCKS = [
         type: 'text',
         maxLength: TEXT_LIMITS.name,
         kind: 'timeZone',
+        fromProduct: 'sell',
         help: 'Where it happens, as "Europe/London". Left empty, the time shows as written.',
         icon: 'clock',
       },
@@ -6969,6 +6977,7 @@ export const BLOCKS = [
         label: 'Venue',
         type: 'text',
         maxLength: TEXT_LIMITS.name,
+        fromProduct: 'sell',
         icon: 'place',
       },
       {
@@ -6976,6 +6985,16 @@ export const BLOCKS = [
         label: 'City',
         type: 'text',
         maxLength: TEXT_LIMITS.name,
+        fromProduct: 'sell',
+        icon: 'place',
+      },
+      {
+        name: 'online',
+        label: 'Online',
+        type: 'toggle',
+        default: false,
+        fromProduct: 'sell',
+        help: 'It happens online: the card says "Online" in place of a venue.',
         icon: 'place',
       },
       {
@@ -7009,7 +7028,14 @@ export const BLOCKS = [
         type: 'toggle',
         default: true,
       },
-      { name: 'soldOut', label: 'Sold out', type: 'toggle', default: false },
+      {
+        name: 'soldOut',
+        label: 'Sold out',
+        type: 'toggle',
+        default: false,
+        // With a product, the buy page says when it's sold out (E-S2).
+        when: { field: 'sell', blank: true },
+      },
       ...SELL_SETTINGS,
       ...LINK_BEHAVIOR_SETTINGS,
       {
@@ -7019,7 +7045,14 @@ export const BLOCKS = [
         from: 'EVENT_CARD_LABELS',
       },
     ],
-    appOnly: [...SELL_APP_ONLY, 'details', 'now', 'locale', 'headingAs'],
+    appOnly: [
+      ...SELL_APP_ONLY,
+      'priceLine',
+      'details',
+      'now',
+      'locale',
+      'headingAs',
+    ],
     privacy: SERVER_FETCHED,
     accessibility: {
       keyboard:

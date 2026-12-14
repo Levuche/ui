@@ -27,8 +27,9 @@ up"). Public API `src/index.ts`; `src/tokens.css`; gallery `gallery/` (e2e),
   Flags `required`, `slow`, `main` (≤1 link per block), `forApp`, `icon`.
   `LOOK_SETTINGS` are shared by every block.
 - Editor hints (ui#133, app#173), for people's editors only: `panel`
-  (content, style, more), `when` (`{ field, is }` or `{ field, filled:
-true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
+  (content, style, more), `when` (`{ field, is }`, `{ field, filled:
+true }` or `{ field, blank: true }` for a setting a product replaces, a
+  sibling or `../name`), `control` (segments, swatches, tiles,
   menu, slider, chips) and `optionIcons`. `settingsToJsonSchema` never
   writes them (`e2e/json-schema.spec.ts` compares every block's schema
   with them stripped), and settings-check fails on a `when` naming a
@@ -160,7 +161,15 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
     (`cleanCourseOutline`) and a sample in `APP_DATA`, never a setting. No fee or price is worked out in ui:
     `SaleSplit` shows kit's `feeSplit` output. The one sum ui does is the
     saving beside an old price: `src/system/saving.ts` (`savingLine`,
-    `priceSaving`, `percentSaving`). A block showing an old price passes
+    `priceSaving`, `percentSaving`). Facts a product sets other than a
+    price (a booking's length, an event's title, times, zone, place and
+    `online`) carry `fromProduct` too, on text, dateTime and toggle
+    settings, and the block marks them `editable('sell', 'setting')` while
+    the product is set. A card for something with limited seats (the event
+    card) leaves sold out to the buy page: with a product its Sold out
+    toggle is hidden (`when.blank`) and ignored, and a published `sold_out`
+    keeps the link, since a cached page can't know (ui#196);
+    every-setting.spec lists that state as one that looks like idle. A block showing an old price passes
     `saveLabel` to `Price` and never words the saving itself. The label is
     a template (`{amount}`, `{percent}`); left out it's the page's
     "Save {amount}", and words with neither show as written, so labels
