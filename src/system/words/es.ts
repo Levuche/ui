@@ -612,6 +612,7 @@ export const WORDS_ES: PageWords = {
       'Quiero descargarlo ahora y entiendo que pierdo mi derecho a cancelar en 14 días.',
     save: 'Ahorra {amount}',
     bookCall: 'Reservar una llamada',
+    seeTimes: 'Ver horarios',
     join: 'Unirme',
     free: 'Gratis',
     sendIt: 'Envíamelo',

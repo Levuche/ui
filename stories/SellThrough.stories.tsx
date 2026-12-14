@@ -170,7 +170,7 @@ export const Packs: Story = {
   },
 };
 
-/** A course and a call keep their own words on the link. */
+/** A course keeps its own words; a call on sale says "See times". */
 export const CourseAndCall: Story = {
   render: () => (
     <div className="flex flex-col gap-4">
@@ -191,9 +191,9 @@ export const CourseAndCall: Story = {
     </div>
   ),
   play: async ({ canvas }) => {
-    await expect(
-      hrefOf(canvas.getByRole('link', { name: 'Book a call' }))
-    ).toBe('/buy/call');
+    await expect(hrefOf(canvas.getByRole('link', { name: 'See times' }))).toBe(
+      '/buy/call'
+    );
   },
 };
 

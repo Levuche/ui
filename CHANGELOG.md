@@ -95,6 +95,22 @@ change when it moves to that version.
   (Levuche/app#381 for signing in and the purchases page,
   Levuche/app#384 for the membership and members pages).
 
+- A booking card that sells (ui#193). With `sell`, a booking's length
+  (`duration`) comes from its product like its price (`fromProduct:
+'sell'`) and is marked as the product in edit mode, the press says "See
+  times" (in every page language; `buttonLabel` still wins) and links to
+  the buy page, where the buyer picks a time, and `policyLine` shows one
+  line of the booking's rules under the price. Product settings can take
+  only some kinds of product: `itemKinds` on the setting, from
+  `ITEM_KINDS` (`download`, `tip`, `free`, `booking`, `event`,
+  `membership`, `course`, `service`, `physical`), with `productKinds`,
+  `itemKindFits` and `sellSettingsFor`; `BookingCard` and `SlotPicker`
+  take bookings only. A card without `sell` draws as before. An app must
+  change: map each item type to a kind, filter the product picker by the
+  setting's `itemKinds` and refuse any other kind in its server check
+  (gate `sell-kind`), fill `duration` from the product, and pass
+  `policyLine` from the booking's rules.
+
 ### Fixed
 
 - The back links on the course and buyer pages keep a space between the

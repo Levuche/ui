@@ -614,6 +614,7 @@ export const WORDS_DE: PageWords = {
       'Ich möchte jetzt herunterladen und weiß, dass ich damit mein 14-tägiges Widerrufsrecht verliere.',
     save: 'Spare {amount}',
     bookCall: 'Gespräch buchen',
+    seeTimes: 'Zeiten ansehen',
     join: 'Beitreten',
     free: 'Gratis',
     sendIt: 'Schick es mir',

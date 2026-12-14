@@ -61,6 +61,36 @@ export type SellKind = 'item' | 'plan' | 'credits';
 export const CREATOR_SELLS = ['item'] as const;
 export type CreatorSellKind = (typeof CREATOR_SELLS)[number];
 
+/**
+ * The kinds of product a creator sells, by what the buyer gets. The app
+ * maps each of its item types to one (a "call" item type is a `booking`),
+ * and a product setting can take only some (`ProductSetting.itemKinds`):
+ * a booking card sells bookings, never a download. The app's product
+ * picker filters by it, and its server check refuses any other kind.
+ */
+export const ITEM_KINDS = [
+  'download',
+  'tip',
+  'free',
+  'booking',
+  'event',
+  'membership',
+  'course',
+  'service',
+  'physical',
+] as const;
+export type ItemKind = (typeof ITEM_KINDS)[number];
+
+/** Whether a product of `kind` fits a setting that takes `kinds` (all, when left out). */
+export function itemKindFits(
+  kind: unknown,
+  kinds: readonly ItemKind[] | undefined
+): boolean {
+  if (typeof kind !== 'string') return false;
+  if (!(ITEM_KINDS as readonly string[]).includes(kind)) return false;
+  return !kinds || kinds.length === 0 || kinds.includes(kind as ItemKind);
+}
+
 export function sellKind(ref: SellRef): SellKind {
   if ('planVersionId' in ref) return 'plan';
   if ('creditPackageId' in ref) return 'credits';
