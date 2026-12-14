@@ -1451,6 +1451,23 @@ are drawn by the app with two organisms. Neither runs a script or writes
   the files and says every download is used. `invoiceHref` adds "Download
   the invoice" once paid or refunded. The receipt line and the consent
   line follow. The old `downloads` links still work.
+- A service's order (ui#204) also goes through `state="requested"` ("Request
+  sent"), `in-progress`, `late` and `delivered`, each with a line naming the
+  seller and nothing about why. `answers` (`{ label, value }[]`, up to 5)
+  shows the buyer's answers as plain text, `note` the seller's note, and
+  `balance` (`{ amount, action, fields }`) "{amount} left to pay" with Pay
+  the rest, a plain form that posts to a same-site `action`. A delivered
+  file and link come as `deliveries`, the same as a download.
+- A shipped order (ui#206) takes `items` (each a `name`, `options`,
+  `quantity` and `price`), `shippingMethod`, `shipsTo` (`{ city, country }`,
+  nothing more) and
+  `shipments` (`{ status, carrier, trackingHref, items }[]`, `status` one of
+  `preparing`, `shipped`, `delivered`, `refunded`), each parcel with a
+  tracking link in a new tab when the address is safe. `returnForm` is a
+  slot for the app's return or problem form, under the parcels. None of
+  this shows while the payment is confirming or once it's refunded. The
+  parts are also exported on their own: `OrderAnswers`, `OrderNote`,
+  `OrderBalanceForm` and `OrderShipping`.
 
 A course is read on two more pages, drawn the same way (ui#202, in
 `organisms/course-area.tsx`):
@@ -1473,8 +1490,8 @@ A course is read on two more pages, drawn the same way (ui#202, in
   and nothing else of the lesson reaches the page; a `preview` has no
   progress form.
 
-Their words are the page words `buySummary` and `orderSummary`, in every
-page language.
+Their words are the page words `buySummary`, `orderSummary` and
+`orderDetails`, in every page language.
 
 `SaleSplit` shows a creator what a sale splits into (Buyer pays, Levuche
 fee, Stripe's card fee about, You get about), or "Free. No fee.". It works

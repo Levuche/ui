@@ -150,7 +150,10 @@ true }` or `{ field, blank: true }` for a setting a product replaces, a
     registry (each product's own `/buy/<section>/<product>`, `buyPath`);
     `e2e/sell.spec.ts` fails when it's missing. A section that posts a
     sale itself never goes on a creator's page: flag it `appPagesOnly`
-    with the reason. A free product is the same link with
+    with the reason. The order page shows only what the app writes: a
+    state, answers, a note, the rest to pay (a POST form to a same-site
+    path, never a payment link) and parcels; no status, amount or place
+    is worked out in ui (`src/molecules/order-details.tsx`). A free product is the same link with
     `action="claim"` (Get it free, `LeadMagnet`), landing on
     `BuySummary` `mode: 'claim'`, then `OrderSummary` `check-email`;
     a block that has a form for when no product is set keeps it, and

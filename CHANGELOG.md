@@ -37,6 +37,14 @@ change when it moves to that version.
   draws exactly as before. An app must change: pass the new fields from
   the product, and map `optionValues` to its variant and check them again
   on the buy page.
+- The order page follows a service and a shipped order (ui#204, ui#206).
+  `OrderSummary` takes the states `requested`, `in-progress`, `late` and
+  `delivered`, the buyer's `answers`, the seller's `note`, the rest of a
+  deposit as `balance` (Pay the rest, a plain form), and for goods
+  `items`, `shippingMethod`, `shipsTo`, `shipments` with tracking links and
+  a `returnForm` slot. New page words `orderDetails` in every language. An
+  app passes these when it sells services or goods; orders it already
+  shows draw as before.
 
 ## 0.23.0 (2026-12-14)
 
