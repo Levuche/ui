@@ -13,6 +13,24 @@ change when it moves to that version.
   change: offer only event products in the event card's product picker
   (Levuche/app#345).
 
+- Bookings and tickets on the order page (ui#195, ui#198). `OrderSummary`
+  takes `booking` (`start`, `end`, `timeZone`, `buyerTimeZone`, `online`,
+  `venue`, `city`, `joinHref`, `over`, `length`, `moved`, `moveHref`,
+  `cancelHref`, `rule`): the buyer's time, then the creator's, length,
+  place or "Online", and once paid and not over Join online, Add to
+  calendar, the rule and Move and Cancel links. It takes `ticket` (the
+  same time and place fields plus `tier`, `quantity`, `code`): the event's
+  time, both zones when online, tier and how many, Add to calendar, and
+  the code as a 224 px QR code with the code in text (`ticketCode` keeps
+  only plain codes up to 200 characters). New state `cancelled` for one
+  called off with nothing back. New `OrderCancel` (the confirm page, a
+  POST form) and `OrderMove` (times to pick from, passed in as `times`,
+  then a POST form to confirm `to`). Words in six languages, new group
+  `orderChange`. An app must change: pass `booking` or `ticket` on
+  `/order` from the order (the join link only once paid), `state: 'cancelled'`
+  for a cancel with no refund, and serve the cancel and move
+  pages with these components, checking every post.
+
 - The buy page for tickets (ui#197). `BuySummary` takes `event`
   (`start`, `end`, `timeZone`, `online`, `venue`, `city`,
   `buyerTimeZone`): the event's date and time where it happens, with its

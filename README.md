@@ -1503,6 +1503,24 @@ are drawn by the app with two organisms. Neither runs a script or writes
   this shows while the payment is confirming or once it's refunded. The
   parts are also exported on their own: `OrderAnswers`, `OrderNote`,
   `OrderBalanceForm` and `OrderShipping`.
+- A booking or ticket (ui#195, ui#198). For a call or session, `booking`
+  (the buy page's `event` fields, plus `joinHref`, `over`, `length`,
+  `moved`, `moveHref`, `cancelHref`, `rule`) shows the time where the buyer
+  is first, then "{seller}'s time: …", the length, and the place or
+  "Online"; once paid and not over, Join online, Add to calendar, the
+  creator's rule and Move booking and Cancel booking as links to same-site
+  pages. For an event, `ticket` (the same fields, plus `tier`, `quantity`
+  and `code`) shows the event's time (both zones when online), place or Join
+  online, "Standard · 2 tickets", Add to calendar, and the code as a QR code
+  224 px wide with the code in text under it. `state="cancelled"` is one
+  called off with nothing back; closed, confirming or over, both show only
+  when and where.
+- `OrderCancel` asks before a booking is cancelled: the booking, what comes
+  back (`refund`, in the app's words), a plain form that posts to `action`
+  (with `fields` as hidden inputs) and Keep my booking. `OrderMove` shows
+  the booking's time now, the rule and the times to pick from (`times`,
+  the buy page's time list); with `to`, it asks to confirm the new time
+  with a plain form and Pick another time.
 
 A course is read on two more pages, drawn the same way (ui#202, in
 `organisms/course-area.tsx`):
@@ -1525,8 +1543,8 @@ A course is read on two more pages, drawn the same way (ui#202, in
   and nothing else of the lesson reaches the page; a `preview` has no
   progress form.
 
-Their words are the page words `buySummary`, `orderSummary` and
-`orderDetails`, in every page language.
+Their words are the page words `buySummary`, `orderSummary`,
+`orderDetails` and `orderChange`, in every page language.
 
 `SaleSplit` shows a creator what a sale splits into (Buyer pays, Levuche
 fee, Stripe's card fee about, You get about), or "Free. No fee.". It works
