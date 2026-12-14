@@ -379,6 +379,7 @@ export const WORDS_EN = {
     ended: 'Ended',
     loading: 'Loading the event',
     untitled: 'Event',
+    online: 'Online',
   },
   localTime: {
     title: 'My local time',

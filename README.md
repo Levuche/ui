@@ -2128,6 +2128,19 @@ accent colour when there's no picture, and it turns grey and says "Ended"
 once the event is over. The app can read the event's own page and pass what
 it found in `details`, to fill the fields the creator left empty.
 
+An event card that sells tickets from a product (ui#196) takes its title,
+start, end, time zone, venue, city and `online` from the product's event:
+the settings carry `fromProduct: 'sell'`, so an editor shows them locked
+and edit mode marks them as the product, never typed. `online` shows
+"Online" (a page word) in place of the venue and city, and in the calendar
+entry. "Get tickets" stays a plain link to `buyHref`, and sold out is the
+buy page's to say: with a product the Sold out toggle is hidden in the
+panel (`when: { field: 'sell', blank: true }`) and ignored, and a published
+`sold_out` keeps the link, because a cached page can't know (app#345
+E-S2). The other closed states still say why. `priceLine` is the app's own
+line under the place, as "From $25" or "Free", never typed: the price
+shown is the price charged.
+
 `AddToCalendar`, on `EventCard` and on each `EventList` row with a
 `dateTime`, opens a Google Calendar link and an .ics file for any other
 calendar. Both are made from the event's fields by plain functions in
