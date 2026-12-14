@@ -5,10 +5,11 @@ import { PlayIcon } from '../atoms/icons';
 import { cn } from '../system/cn';
 import { editable } from '../system/edit';
 import { isExternalHref, safeHref } from '../system/href';
-import { tintedSrc } from '../system/embeds';
+import { playsInPage, tintedSrc } from '../system/embeds';
 import { consentNotice, siteName, type ConsentLabels } from '../system/privacy';
 import { ConsentCover } from './consent-cover';
 import {
+  focusStyle,
   columnSizes,
   imageAttrs,
   toImageSource,
@@ -16,6 +17,7 @@ import {
 } from '../system/image';
 import { usePageWords } from '../system/page-words';
 import { usePreviewMode } from '../system/preview-mode';
+import { useInOverlay } from '../system/in-overlay';
 
 /** The shape of an embedded player. */
 export type FrameRatio =
@@ -53,6 +55,20 @@ const COVER_RATIOS: Record<FrameRatio, string> = {
  * link to that page: with script the press plays here, and on a page that
  * runs no script, such as a live levuche.page, it opens the other site, so
  * the button is never dead.
+ *
+ * In a sheet or pop-up (SiteOverlay) it plays in the page with no script
+ * (ui#364): the player is an <object> in the page's HTML. A closed sheet
+ * isn't drawn, and an <object> that hasn't been drawn hasn't loaded, so
+ * nothing loads from the other site until the visitor opens the sheet.
+ * Closing the sheet doesn't stop it: Chrome keeps a hidden <object>'s page
+ * running, so a playing song or video goes on until the visitor opens the
+ * sheet again and pauses it (chosen over reloading the page on
+ * close; ui#364). A link to the thing's own
+ * page is inside, for a browser that can't load it. An <object> takes no
+ * sandbox or allow list, so the visitor presses play in the player, and
+ * full screen stays on the other site; only the fixed players in embeds.ts
+ * reach it (IN_PAGE_PLAYER_ORIGINS), each at its own privacy-friendly
+ * address; any other player in a sheet works as it does elsewhere.
  */
 export function PlayFrame({
   src,
@@ -139,6 +155,36 @@ export function PlayFrame({
     className
   );
   const cover = toImageSource(poster);
+  const inSheet = useInOverlay();
+  const page = safeHref(href);
+  if (inSheet && !preview && consent !== false && playsInPage(src)) {
+    const label = playLabel ?? embedWords.play.replace('{title}', title);
+    return (
+      <div className={frame} data-player="in-page">
+        <object
+          data={src}
+          type="text/html"
+          title={title}
+          aria-label={title}
+          className={cn('absolute inset-0 size-full border-0', frameClassName)}
+        >
+          {page && isExternalHref(page) ? (
+            <a
+              href={page}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-action={action}
+              aria-label={label}
+              className="text-site-link absolute inset-0 flex items-center justify-center underline"
+              {...editable(hrefEdit, 'link')}
+            >
+              {title}
+            </a>
+          ) : null}
+        </object>
+      </div>
+    );
+  }
   if (playing && !preview) {
     return (
       <div className={frame}>
@@ -184,6 +230,7 @@ export function PlayFrame({
             <img
               {...imageAttrs(cover, columnSizes())}
               alt=""
+              style={focusStyle(cover)}
               className="rounded-block-inner absolute inset-0 size-full object-cover"
             />
           ) : null
@@ -198,6 +245,7 @@ export function PlayFrame({
         <img
           {...imageAttrs(cover, columnSizes())}
           alt=""
+          style={focusStyle(cover)}
           className="absolute inset-0 size-full object-cover"
         />
       ) : null}
@@ -209,7 +257,6 @@ export function PlayFrame({
       </span>
     </>
   );
-  const page = safeHref(href);
   if (page && isExternalHref(page) && !preview) {
     return (
       <a

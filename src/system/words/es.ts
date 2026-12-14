@@ -62,6 +62,15 @@ export const WORDS_ES: PageWords = {
     busy: 'Hay mucha gente comprando ahora. Inténtalo de nuevo en un minuto.',
     back: 'Volver a la página',
     tryAgain: 'Intentar de nuevo',
+    taxIncluded: 'Impuestos incluidos.',
+    taxAdded: 'Los impuestos, si los hay, se suman antes de pagar.',
+    refundWindow:
+      'Puedes pedir un reembolso hasta {days} días después de comprar.',
+    refundWindowOne:
+      'Puedes pedir un reembolso hasta 1 día después de comprar.',
+    refundMore: 'Lee la {refund} completa.',
+    policies: 'Políticas',
+    notSoldHere: 'No se vende donde estás.',
   },
   orderSummary: {
     soldBy: 'Vendido por {seller}',
@@ -71,6 +80,18 @@ export const WORDS_ES: PageWords = {
     download: 'Descargar {name}',
     receipt: 'Tu recibo va de camino a tu correo.',
     back: 'Volver a la página',
+    refunded: 'Este pedido se reembolsó',
+    refundedHint: 'El dinero volvió a tu forma de pago.',
+    items: 'Lo que compraste',
+    version: 'Versión {version}',
+    released: 'Publicada el {date}',
+    latest: 'Más reciente',
+    downloadsLeft: 'Descargas restantes: {n}',
+    downloadsUsed:
+      'Ya usaste todas las descargas. Pídele al vendedor si la necesitas otra vez.',
+    open: 'Abrir {title}',
+    key: 'Tu clave',
+    invoice: 'Descargar la factura',
   },
   creditPack: {
     credits: '{n} créditos',
@@ -123,12 +144,13 @@ export const WORDS_ES: PageWords = {
     name: 'Tu nombre',
     email: 'Tu correo',
     message: 'Mensaje',
-    button: 'Enviar',
+    required: 'Obligatorio',
+    button: 'Enviar mensaje',
     sent: '¡Gracias! Te responderé pronto.',
     error: 'No se pudo enviar. Inténtalo de nuevo.',
   },
   formSection: {
-    button: 'Enviar',
+    button: 'Enviar respuestas',
     sent: 'Gracias, hemos recibido tus respuestas.',
     error: 'No se pudo enviar. Inténtalo de nuevo.',
     required: 'Obligatorio',
@@ -427,6 +449,10 @@ export const WORDS_ES: PageWords = {
   logoStrip: {
     pause: 'Detener los logotipos en movimiento',
     play: 'Mover los logotipos de nuevo',
+  },
+  background: {
+    pause: 'Detener el fondo en movimiento',
+    play: 'Mover el fondo de nuevo',
   },
   calendarEmbed: {
     frame: 'Calendario: {title}',

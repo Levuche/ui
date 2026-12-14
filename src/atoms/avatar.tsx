@@ -1,6 +1,11 @@
 import type { CSSProperties } from 'react';
 import { cn } from '../system/cn';
-import { imageAttrs, toImageSource, type ImageSrc } from '../system/image';
+import {
+  focusStyle,
+  imageAttrs,
+  toImageSource,
+  type ImageSrc,
+} from '../system/image';
 import { part } from '../system/parts';
 import type { EditMarks } from '../system/edit';
 
@@ -80,7 +85,7 @@ export function Avatar({
         alt={alt}
         width={size}
         height={size}
-        style={style}
+        style={focusStyle(source, style)}
         className={cn('object-cover', classes)}
       />
     );

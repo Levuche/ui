@@ -49,7 +49,22 @@ export type LinkOpens = {
   handle?: boolean;
   /** A line under the heading. */
   divider?: boolean;
+  /**
+   * How it moves (ui#320): `in` slides it in as today, `in-out` slides it
+   * out again as it closes, `none` keeps it still. Left out, the page's
+   * own (SiteTheme `sheetMotion`), else `in`.
+   */
+  motion?: OverlayMotion;
 };
+
+/**
+ * How a sheet or pop-up moves (ui#320): `in` comes in and goes at once, as
+ * every sheet did before; `in-out` also slides a sheet down (and fades a
+ * pop-up) as it closes; `none` stays still. Always still for visitors who
+ * ask for less motion.
+ */
+export const OVERLAY_MOTIONS = ['in', 'in-out', 'none'] as const;
+export type OverlayMotion = (typeof OVERLAY_MOTIONS)[number];
 
 /** How heavy a sheet's heading is; left out, bold (700) as today. */
 export const OVERLAY_TITLE_WEIGHTS = [
@@ -72,6 +87,8 @@ export type LinkOverlay = {
   /** A sheet's grab handle; only sheets have one. */
   handle?: true;
   divider?: true;
+  /** Its own motion, only when set; else the page's. */
+  motion?: OverlayMotion;
   /** The <dialog>'s id, the same wherever the same overlay is asked for. */
   id: string;
 };
@@ -125,10 +142,8 @@ export function linkOverlay(
   opens: unknown
 ): LinkOverlay | null {
   if (!opens || typeof opens !== 'object') return null;
-  const { as, title, subtitle, titleWeight, handle, divider } = opens as Record<
-    string,
-    unknown
-  >;
+  const { as, title, subtitle, titleWeight, handle, divider, motion } =
+    opens as Record<string, unknown>;
   if (as !== 'sheet' && as !== 'popup') return null;
   const target = overlayTarget(href);
   if (!target) return null;
@@ -142,6 +157,9 @@ export function linkOverlay(
       : {}),
     ...(handle === true && as === 'sheet' ? { handle: true as const } : {}),
     ...(divider === true ? { divider: true as const } : {}),
+    ...(OVERLAY_MOTIONS.includes(motion as OverlayMotion)
+      ? { motion: motion as OverlayMotion }
+      : {}),
   };
   const key = [
     target,

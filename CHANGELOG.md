@@ -16,8 +16,270 @@ zoomed page. Blocks draw as before. An app must change: nothing is
 required, but editor tests or help that find a setting by its old label, or
 call the tick verified, should use the new words.
 
+### Added
+
+- Grain, a slow drift and a looping video for any section's background
+  and the page's (ui#368, ui#321, ui#367). `pattern: 'grain'` draws fine
+  dark and light specks from numbers alone, with `grainSize` (40 to 240
+  px) for the tile. `drift` (`up`, `down`, `start`, `end`) and
+  `driftSpeed` (`slow`, `slower`, `slowest`) move dots, grid, waves, grain
+  or a glow a few dozen px and back over 30 seconds. `type: 'video'` plays
+  a muted clip (`video`, MP4 or WebM, up to 15 s and 8 MB) round and round
+  over its still (`src`), under the same cover, fade and blur as a
+  picture. Anything that keeps moving comes with a pause button
+  (`BackgroundPause`, with words in every page language), and stays still
+  for visitors who ask for less motion; the clip isn't fetched for them or
+  for a device that asks to save data. A background saved before draws
+  exactly as it did. An app must change: offer the new fields in its
+  editor, check an uploaded clip's type, length and size against
+  `VIDEO_BACKGROUND_TYPES`, `MAX_VIDEO_BACKGROUND_SECONDS` and
+  `MAX_VIDEO_BACKGROUND_BYTES`, and let video load from its media host in
+  its security rules' `media-src`.
+
+- A badge's own colour in dark mode (ui#324). `tag.darkColor`, kept only
+  with a `color`, is the badge's colour on an Auto page when the device is
+  dark and in the editor's dark preview. A filled badge's words are worked
+  out to reach 4.5:1 on it; a tint or a line keeps the page's words. The
+  page-wide badge look (`sectionDefaults.badge`) takes it too, and the
+  editor and agents get it as a colour just after the badge's colour.
+  Without it, a badge draws as before.
+
+- The link list on the shared list layouts (ui#284). `itemLayout` takes
+  `shape` (the default, every shape drawn exactly as before, with
+  `columns`) or `stack`, `grid`, `carousel` and `masonry`, for rows,
+  square tiles and chips alike, with `perPhone`, `perTablet`,
+  `perComputer`, `peek`, `arrows` and `dots`. Left unset, the counts are
+  the shape's own: rows 1, 2 and 3, square tiles 2, 3 and 4, chips 3, 4
+  and 6. `columns` shows only with `shape`. New exports: `LINK_LAYOUTS`,
+  `LINK_SHAPE_LAYOUTS`, `linkLayout`, `linkLayoutSettings`,
+  `LinkLayoutName`. Nothing to change in an app: a saved link list draws
+  as before. Its name is read once, on the navigation, in every layout.
+- Shadows, see-through and frosted fills, and shaped edges on link rows
+  and buttons (ui#365, ui#366). `rowStyle` (link list and link card rows)
+  and `buttonStyle` (every section's buttons) take `shadowColor`,
+  `shadowOpacity`, `shadowBlur`, `shadowX` and `shadowY`, as a section's
+  surface shadow does, soft or hard; a hard shadow (blur 0) moves in as the
+  row is pressed. `fillOpacity` and `frost` make the fill see-through and
+  blur what's behind it; under 60 percent a row keeps the page's own words.
+  `edge` (`wavy`, `scalloped`, `zigzag` or `torn`) and `edgeDepth` shape
+  the top and bottom edges, with the fill, line and shadow following the
+  shape, the same on every visit; the row keeps its HTML, tap size, words
+  and focus ring. `rowStyleIssue` and `buttonStyleIssue` take `behind`, to
+  read a see-through fill over what's behind it. New exports:
+  `EDGE_SHAPES`, `FILL_EFFECT_LIMITS`, `DEFAULT_EDGE_DEPTH`,
+  `SEE_THROUGH_INK_FROM`, `cleanFillEffects`, `fillEffectFields`,
+  `fillEffectVars`, `fillAsSeen`, `atStrength`, `EdgeShape`, `FillEffects`.
+  A page saved before writes and draws exactly as it did. An app must
+  change: nothing to keep pages as they are. To offer the settings, the
+  editor shows the new fields of the row and button style groups (their
+  `when` hints say when each shows), and passes the page or section colour
+  as `behind` to the contrast checks.
+
+- `sectionContrastIssues(theme, look)` checks a section's own colours
+  (`colors` and `darkColors`, ui#324) over the page's, like
+  `contrastIssues` does for the page: each faint pair with a `label`, the
+  colour to `change` and a `suggestion` that passes. On an Auto page the
+  dark version is checked too, so a section whose light text stays on a
+  dark device is caught `inDark`, with the `darkColors` key to set. Only
+  pairs with one of the section's colours are listed, and a section with
+  none has no issues. Nothing draws differently.
+
+- A card style can have its own colour in dark mode (ui#324, third step).
+  `surface.darkColor` (and `darkColor2` for a gradient's end) is what the
+  card uses on an Auto page when the visitor's device is dark, and in an
+  editor's preview of the dark version. It's worked out like `color`, so
+  the words stay readable, and with `exact` on, `surfaceIssue` checks it
+  and says "in dark mode". It needs a `color`; left out, or not a plain
+  colour, the card draws the same HTML as before. The card style group has
+  the two new colour fields after the gradient end.
+
+- A section's own dark colours (ui#324, first step). On an Auto page, a
+  section's `darkColors`, the same keys as its `colors`, are what it uses
+  when the visitor's device is dark, and in an editor's preview of the dark
+  version, which `<CreatorTheme scheme="dark">` now marks with
+  `data-site-version="dark"` for an Auto theme. A key left out keeps its
+  light colour. Light and dark pages, and every section without dark
+  colours, draw exactly as before. The look settings have a new
+  `darkColors` group beside `colors`, and `schemeLook(look, scheme)` gives
+  each version for contrast checks. Card style, badge and highlight colours
+  come in a later step.
+
+- A card's own buttons can start with an icon from the set (ui#325, second
+  step). A button's `icon` (one of `SITE_ICON_NAMES`) draws a 16 px line
+  icon before its words, in each button style's own text colour, light and
+  dark. A button with none, or a name not in the set, draws the same HTML
+  as before. `CARD_ACTIONS_SETTINGS` has a new `icon` choice beside
+  `arrow`, so the editor and agents get it with the list.
+
+- Icons from a built-in set for link rows (ui#325, first step). A link's
+  `iconName` (one of `SITE_ICON_NAMES`: link, globe, mail, phone, music,
+  shop and about 25 more) draws a line icon in its small tile, in the
+  tile's colours, so on a tile of its own colour it reads at 3:1 as the
+  emoji does. They're inline SVG in this package, so a page loads nothing
+  more. An emoji wins over the icon, and a name not in the set draws
+  nothing, so saved pages are unchanged. The link list's links have a new
+  `iconName` choice. `<SiteIcon>` draws one anywhere. Icons for card
+  buttons, and uploading an icon of one's own, come later.
+
+- A tech stack can lay out its chips as a grid, one under another, a row to
+  swipe or masonry (ui#284), each chip the same width. Left out, or `wrap`,
+  the chips wrap as before and draw the same HTML. `chipLayoutSettings()`
+  and `chipLayout()` are for any section of chips.
+
+- Sheets and pop-ups can slide away as they close (ui#320). The page's
+  `sheetMotion` (`in`, `in-out` or `none`, in PAGE_MOTION_SETTINGS) and one
+  sheet's `opens.motion` (which wins) choose how it moves: `in-out` slides
+  a sheet down, and fades a pop-up and its backdrop, as it closes, with no
+  script; `none` keeps it still. Left out, every sheet comes in and goes
+  at once as before, with the same id and HTML. Still for visitors who ask
+  for less motion. Swiping a sheet down to close it needs a script, which a
+  live page doesn't run yet, so it waits on the app.
+
+- A picture's focal point (ui#326). A cropped picture (a profile photo, a
+  thumbnail, a player's or video's cover) keeps `focus: { x, y }`, in
+  percent from its left and top, in view instead of its middle: give it in
+  an `ImageSource`, or save a picture setting as `{ src, focus }` in place
+  of the address (`isSavedPicture` checks one). `pictureFocus` and
+  `focusStyle` give the CSS. Nothing changes for a picture with no focus or
+  for a saved page. Cropping is not part of this. The agent's schema still
+  takes a picture as an address.
+
+- A player in a sheet or pop-up plays in the page, with no script
+  (ui#364). Put a YouTube, Vimeo, Loom, TikTok, Instagram, Spotify,
+  SoundCloud, Apple Music or Deezer section in a sheet (`overlay`) and open
+  it from any link: the player is an `<object>` in the page's HTML
+  (`data-player="in-page"`). A closed sheet isn't drawn, so nothing loads
+  from the other site until the visitor opens it. The visitor presses play
+  inside the player. Closing the sheet doesn't stop it: in Chrome a
+  playing song or video goes on until the visitor opens the sheet again
+  and pauses it.
+  Outside a sheet, in the editor's preview and while a player waits for
+  consent, nothing changes. `IN_PAGE_PLAYER_ORIGINS` lists where these
+  players load from and `playsInPage(src)` checks one; a player from
+  anywhere else keeps its link out. An app must change: let these origins
+  load on a live page, in its security rules' `object-src` and
+  `frame-src`, or the sheet shows the link out instead of the player.
+
+- A page or section picture at any strength, with a fade and a blur
+  (ui#363). `ImageBackground.dim`, the cover of the page colour over the
+  picture, now goes from 0 (the photo as it is) to 100; it could not go
+  under 50 before. `fade` (`top`, `bottom`, `left` or `right`) runs the
+  cover as a gradient from that side, `fadeStrength` percent there (100 if
+  left out) easing to `dim` at the other. `blur` softens the picture by up
+  to 24 px with CSS alone, on a section and on the page, not in layers. A
+  picture layer takes `dim` from 0 and a fade. The contrast check measures
+  words at the faintest part of the cover over the darkest and lightest
+  picture there could be, so a faint cover over a photo still fails and
+  `fixBackground` / `fixPageBackground` raise it (and the fade's strength).
+  New exports: `MIN_COVER`, `MAX_BLUR`, `DEFAULT_FADE_STRENGTH`,
+  `PICTURE_SIDES`, `weakestCover`, `CleanImageBackground`, `PictureLayer`,
+  `PictureSide`. A picture saved before cleans and draws exactly as it did.
+  An app must change: nothing to keep pages as they are. `MIN_DIM` is still
+  50, so the app's lightest picture choice is unchanged; to offer fainter
+  covers, a fade and a blur, the design panel uses the new fields, and
+  `CreatorTheme` already writes the page's `data-page-picture-fade` and
+  `data-page-picture-blur`.
+
+- The buy page says whether tax is in the price, how long a refund can be
+  asked for and every policy (ui#187). `BuySummary` takes `tax`
+  (`included`, "Tax included.", or `added`, "Any tax is added before you
+  pay.") or the app's own `taxNote`, drawn under the price;
+  `refundWindowDays` ("You can ask for a refund up to 14 days after
+  buying."); and `policies`, more links such as Levuche's Privacy notice,
+  in a list named "Policies". With `refundHref`, `refundText` now shows its
+  first paragraph and "Read the whole Refund policy"; with no
+  `refundHref` it shows whole, as before. A new state, `not-sold-here`
+  ("Not sold where you are."), joins `BUY_SUMMARY_STATES`. New exports:
+  `BuyTax`, `BuyPolicyLink`, `refundWindow`, `shortRefund`. Words in all
+  six languages. An app must change: to show them, pass `tax` or
+  `taxNote`, `refundWindowDays` and `policies` from the buy route, and
+  pass `state="not-sold-here"` in place of its own `notOnSale` words for
+  that note. A long refund text with a Refund policy page is now cut to
+  its first paragraph on the buy page.
+
+- The order page gives everything an order can (ui#189). `OrderSummary`
+  takes `deliveries`: a `file` (name, size, version, version date, notes,
+  and a same-site form `action` with hidden `fields`, posted by default so
+  the app makes the download address only when it's pressed), a `link`
+  (Open {title}), a licence `key` shown as text to select, with an
+  activations line, and a `message` in rich text, all under "What you
+  bought". Files group by version, the newest first and marked Latest.
+  `downloadsLeft` says "Downloads left: 3", and at 0 hides the files and
+  says every download is used. `invoiceHref` adds "Download the invoice".
+  A new state, `refunded`, says "This order was refunded" and gives
+  nothing but the invoice; `ORDER_SUMMARY_STATES` lists the three. New
+  exports: `OrderDelivery` and its kinds, `OrderFileGroup`,
+  `cleanDeliveries`, `orderFileGroups`, `downloadsLeftCount`. Words in all
+  six languages. An app must change: nothing for what it shows today
+  (`downloads` still works). To use them, pass `deliveries` in place of
+  `downloads` and its own links, keys and notes, answer each file's form
+  at its `action`, and pass `state="refunded"`, `downloadsLeft` and
+  `invoiceHref` in place of drawing them itself.
+
 ### Fixed
 
+- A map tile shows the place's address and opening hours as words over its
+  map (ui#300). Before, a tile showed only the place's name, so a visitor
+  had to open a map to learn where or when. Now a panel at the tile's foot
+  holds the name, the address (two lines at most) and every row of hours,
+  and the directions link reads them: "Get directions to The studio, 12 High
+  Street, Opening hours: Mon–Fri 10 am – 7 pm". A square tile grows taller
+  to fit them; a tile with neither looks as it did. An app must change:
+  nothing; LocalBusiness data for search engines is its own follow-up.
+- Form buttons say what they do (ui#298). The contact form's button now
+  reads "Send message" and a form section's "Send answers", in all six
+  languages, so a page with both no longer has two buttons that say only
+  "Send". The newsletter tile's "Sign up" reads with the section's title
+  for a screen reader ("Sign up: The Friday letter"); what's seen doesn't
+  change. The editor's help for the button words and the tile asks for
+  words like "Get the Friday letter", and says the form in the section
+  asks for the email in one step. A creator's own words still win. An app
+  must change: nothing; pages with no button words of their own show the
+  new ones once it moves to this version.
+- Form questions read whole and text boxes have an edge you can see
+  (ui#297). The contact form's name, email and message now say "Required"
+  beside them, as a form section's required questions do, with a space so
+  a screen reader reads "Your email Required" (the form section's own fix
+  landed in #359). Both use the new `RequiredMark` (in the field
+  molecule) and a new `required` word in the contact form's labels,
+  in six languages. Text boxes draw their edge in `--site-field-border`,
+  60% of the box's text over the box, at least 3:1 against it in the light,
+  dark and sample creator themes, in place of the card border (pale mint on
+  white in a creator's theme). An app must change: nothing.
+- A social card's name and handle are a line of text, not a heading
+  (ui#296). A live page made every social card an h2, so its outline was a
+  list of handles ("@example", "Nova") while real sections had none.
+  `SocialCard` no longer takes `headingAs`, and it has left the
+  registry's `appOnly`, so the app no longer passes `h2`. The look is the
+  same. An app must change: nothing; once it moves to this version its
+  live pages draw the name as a paragraph. To keep the outline whole, put a
+  Section heading above a list of FAQs, quotes, links or pictures.
+
+- A price's "Save …" words show on a pill filled with the link colour
+  (ui#360). In a pill they take the pill's own words colour; a pill with
+  no colours of its own keeps them in the link colour. The words carry
+  `data-price-save`.
+
+- A collection's card titles keep their words whole on a phone (ui#361).
+  A title over 24 px shrinks with a narrow card, to a ninth of one card's
+  share of the width and never below 18 px, and breaks only a word longer
+  than the whole line. Before, a two-up grid at 26 px split "coordination"
+  and "Nachtblume" in the middle. `cardTitleCss` draws the size.
+
+- A social card's handle and platform are joined with nothing stray
+  (ui#299). The dot between them is drawn by CSS (`data-meta-sep`), seen
+  as " · " and heard as a short pause, so copied text reads "@example
+  YouTube" with no lone comma. With no handle there's no separator.
+
+- "Add to contacts" and "Save the QR code" checked as a visitor clicks
+  them (ui#302): both save a file (`.vcf`, `.svg`) and leave the visitor on
+  the page. A QR code with its own picture now saves with that picture's
+  file type (`pictureExtension`), and since a picture from another site
+  can't be saved by the link alone, it opens in a new tab to save there.
+
+- A buy or order page whose title, seller or policy is one long word with no
+  place to break (or an email) wraps inside a phone screen, as blocks do,
+  instead of running off the side (ui#187).
 - The box only bots fill on the form section and the contact form is now
   out of reach of screen readers, the keyboard and password managers
   (ui#294): it sits in an `inert`, `aria-hidden` wrapper (`SpamTrap`,

@@ -1,4 +1,5 @@
 import type { BlockKind, BlockSize } from './grid';
+import { SITE_ICON_LABELS, SITE_ICON_NAMES } from './site-icons';
 import { HEADER_STYLE_FIELDS } from './header-style';
 import { PRICE_STYLE_FIELDS } from './price-style';
 import {
@@ -8,7 +9,9 @@ import {
   PLAN_LAYOUT,
   PICTURE_LAYOUT,
   REEL_LAYOUT,
+  chipLayoutSettings,
   itemLayoutSettings,
+  linkLayoutSettings,
 } from './item-layout';
 import { BLOCK_TONES } from './look';
 import { CALENDAR_VIEWS, EMBED_SERVICES } from './embeds';
@@ -601,6 +604,14 @@ export const BLOCKS = [
             help: 'An emoji, as "📘", in a small tile before the words when there’s no picture.',
           },
           {
+            name: 'iconName',
+            label: 'Icon from the set',
+            type: 'choice',
+            options: SITE_ICON_NAMES,
+            optionLabels: SITE_ICON_LABELS,
+            help: 'A line icon in the small tile before the words, in the tile’s colours. An emoji above wins over it.',
+          },
+          {
             ...ICON_COLOUR_SETTING,
             help: 'The small tile behind its icon, over the list’s own.',
           },
@@ -690,7 +701,9 @@ export const BLOCKS = [
         default: 1,
         help: 'On a tablet and up.',
         icon: 'layout',
+        when: { field: 'itemLayout', is: ['shape'] },
       },
+      ...linkLayoutSettings(),
       {
         name: 'label',
         label: 'Name for screen readers',
@@ -2569,6 +2582,7 @@ export const BLOCKS = [
         label: 'Words on the button',
         type: 'text',
         maxLength: TEXT_LIMITS.label,
+        help: 'Say what a visitor gets, as "Get the Friday letter". Left empty, "Subscribe" in the page’s language.',
       },
       {
         name: 'placeholder',
@@ -2596,7 +2610,7 @@ export const BLOCKS = [
           tile: 'A small tile with a button',
         },
         default: 'band',
-        help: 'The tile’s button opens the form in a pop-up.',
+        help: 'The form in the section asks for the email right away. The tile’s button opens the form in a pop-up, one more press, so keep it for a row of tiles.',
       },
       {
         name: 'labels',
@@ -2616,7 +2630,7 @@ export const BLOCKS = [
     accessibility: {
       keyboard: 'Tab reaches the email box and the button; Enter sends.',
       screenReader:
-        'The heading, the labelled email box, and the form’s result read out when it arrives.',
+        'The heading, the labelled email box, and the form’s result read out when it arrives. On the tile, the button reads with the title (“Sign up: The Friday letter”).',
     },
   },
   {
@@ -3613,7 +3627,7 @@ export const BLOCKS = [
         label: 'Words on the button',
         type: 'text',
         maxLength: TEXT_LIMITS.label,
-        help: 'As "Pick a time". Left empty, "Send" in the page’s language.',
+        help: 'Say what pressing it does, as "Pick a time" or "Join the waitlist". Left empty, "Send answers" in the page’s language.',
       },
       BUTTON_ARROW_SETTING,
       BUTTON_STYLE_SETTING,
@@ -4422,11 +4436,11 @@ export const BLOCKS = [
         options: ['card', 'tile'],
         optionLabels: {
           card: 'Card, with the address and hours',
-          tile: 'Tile, the place on a map picture',
+          tile: 'Tile, the place on a map picture, with its address and hours',
         },
         default: 'card',
         panel: 'style',
-        help: 'A tile is one link to directions, small enough to sit among other tiles. It shows your picture, or a drawn map.',
+        help: 'A tile is one link to directions, small enough to sit among other tiles. It shows your picture, or a drawn map, with the address and hours over it; a square tile grows taller to fit them.',
       },
       {
         name: 'shape',
@@ -4493,7 +4507,7 @@ export const BLOCKS = [
       keyboard:
         'Tab reaches the map (or Load) button, then directions; Enter loads the map and moves focus into it.',
       screenReader:
-        'The place as a heading, the address, the opening hours as a labelled list, and the directions link.',
+        'The place as a heading, the address, the opening hours as a labelled list, and the directions link. A tile is one link that reads “Get directions to” the place, then its address and hours.',
     },
   },
   {
@@ -5862,6 +5876,7 @@ export const BLOCKS = [
         type: 'text',
         maxLength: TEXT_LIMITS.title,
       },
+      ...chipLayoutSettings(),
     ],
     appOnly: ['headingAs'],
     privacy: LOADS_NOTHING,
@@ -6658,13 +6673,15 @@ export const BLOCKS = [
         from: 'SOCIAL_CARD_LABELS',
       },
     ],
-    appOnly: ['posts', 'icon', 'locale', 'headingAs'],
+    // No headingAs: the name is a line of text, never one of the page's
+    // headings, so the app doesn't make it an h2 (ui#296).
+    appOnly: ['posts', 'icon', 'locale'],
     privacy: SERVER_FETCHED,
     accessibility: {
       keyboard:
         'Tab reaches the follow button, then each post; Enter opens it.',
       screenReader:
-        'The name as a heading with the tick in words, the handle and platform, the follower count, the button, and a labelled list of posts, each named by its alt text or number with its views in words.',
+        'The name as a line of text, not a heading (the tick beside it is skipped), the handle and platform, the follower count, the button, and a labelled list of posts, each named by its alt text or number with its views in words.',
     },
   },
   {

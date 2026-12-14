@@ -63,6 +63,15 @@ export const WORDS_FR: PageWords = {
     busy: 'Beaucoup de monde achète en ce moment. Réessayez dans une minute.',
     back: 'Retour à la page',
     tryAgain: 'Réessayer',
+    taxIncluded: 'Taxes comprises.',
+    taxAdded: 'Les taxes éventuelles sont ajoutées avant le paiement.',
+    refundWindow:
+      'Vous pouvez demander un remboursement jusqu’à {days} jours après l’achat.',
+    refundWindowOne:
+      'Vous pouvez demander un remboursement jusqu’à 1 jour après l’achat.',
+    refundMore: 'Lire toute la {refund}.',
+    policies: 'Politiques',
+    notSoldHere: 'Non vendu là où vous êtes.',
   },
   orderSummary: {
     soldBy: 'Vendu par {seller}',
@@ -72,6 +81,18 @@ export const WORDS_FR: PageWords = {
     download: 'Télécharger {name}',
     receipt: 'Votre reçu arrive par e-mail.',
     back: 'Retour à la page',
+    refunded: 'Cette commande a été remboursée',
+    refundedHint: 'L’argent est revenu sur votre moyen de paiement.',
+    items: 'Ce que vous avez acheté',
+    version: 'Version {version}',
+    released: 'Publiée le {date}',
+    latest: 'La plus récente',
+    downloadsLeft: 'Téléchargements restants : {n}',
+    downloadsUsed:
+      'Vous avez utilisé tous vos téléchargements. Demandez au vendeur si vous en avez encore besoin.',
+    open: 'Ouvrir {title}',
+    key: 'Votre clé',
+    invoice: 'Télécharger la facture',
   },
   creditPack: {
     credits: '{n} crédits',
@@ -124,12 +145,13 @@ export const WORDS_FR: PageWords = {
     name: 'Votre nom',
     email: 'Votre e-mail',
     message: 'Message',
-    button: 'Envoyer',
+    required: 'Obligatoire',
+    button: 'Envoyer le message',
     sent: 'Merci ! Je vous réponds bientôt.',
     error: 'Ça n’a pas marché. Veuillez réessayer.',
   },
   formSection: {
-    button: 'Envoyer',
+    button: 'Envoyer les réponses',
     sent: 'Merci, vos réponses sont bien arrivées.',
     error: 'Ça n’a pas marché. Veuillez réessayer.',
     required: 'Obligatoire',
@@ -427,6 +449,10 @@ export const WORDS_FR: PageWords = {
   logoStrip: {
     pause: 'Arrêter les logos qui défilent',
     play: 'Faire défiler les logos à nouveau',
+  },
+  background: {
+    pause: 'Arrêter l’arrière-plan animé',
+    play: 'Animer l’arrière-plan à nouveau',
   },
   calendarEmbed: {
     frame: 'Calendrier : {title}',

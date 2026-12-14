@@ -59,6 +59,9 @@ export const BADGE_LIMITS = {
  * A badge as the creator sets it. Only `text` is needed:
  *
  * - color: its colour; the page's button colour if left out
+ * - darkColor: its colour in dark mode, on a page that follows the
+ *   visitor's device or in the editor's dark preview (ui#324); kept only
+ *   with a colour, and checked the same way
  * - style: solid if left out
  * - place: above if left out
  * - corner: where an inside or edge badge is pinned; the top end corner if
@@ -80,6 +83,7 @@ export const BADGE_LIMITS = {
 export type BlockBadge = {
   text: string;
   color?: string;
+  darkColor?: string;
   style?: BadgeStyle;
   place?: BadgePlace;
   corner?: PlaceAnchor;
@@ -98,6 +102,7 @@ export type BlockBadge = {
 export type CleanBadge = {
   text: string;
   color?: string;
+  darkColor?: string;
   style: BadgeStyle;
   place: BadgePlace;
   corner: PlaceAnchor;
@@ -159,6 +164,12 @@ export function cleanBadge(badge: unknown): CleanBadge | undefined {
     typeof raw.color === 'string' && isSafeColor(raw.color)
       ? raw.color.trim()
       : undefined;
+  // Its dark colour only means something next to a colour of its own: with
+  // none, the page's button colour already follows the page into dark.
+  const darkColor =
+    color && typeof raw.darkColor === 'string' && isSafeColor(raw.darkColor)
+      ? raw.darkColor.trim()
+      : undefined;
   const tilt =
     typeof raw.tilt === 'number' && Number.isFinite(raw.tilt)
       ? Math.min(
@@ -188,6 +199,7 @@ export function cleanBadge(badge: unknown): CleanBadge | undefined {
   return {
     text: raw.text.trim(),
     ...(color ? { color } : {}),
+    ...(darkColor ? { darkColor } : {}),
     style: oneOf(BADGE_STYLES, raw.style) ?? 'solid',
     place: oneOf(BADGE_PLACES, raw.place) ?? 'above',
     corner: oneOf(PLACE_ANCHORS, raw.corner) ?? 'top-end',
@@ -207,6 +219,8 @@ export type BadgeProps = {
   style: Record<`--${string}`, string>;
   'data-badge': BadgeStyle;
   'data-badge-own'?: 'true';
+  /** Set when it has its own colour in dark mode (ui#324). */
+  'data-badge-dark'?: '';
   'data-place'?: PlaceAnchor;
   'data-place-overlap'?: 'inside' | 'edge';
   /** Set for each of its own details (ui#310) that is set. */
@@ -217,6 +231,32 @@ export type BadgeProps = {
   'data-badge-offset'?: '';
 };
 
+/**
+ * Writes one version of a badge's own colour: --badge-color and, on a
+ * filled badge, --badge-ink worked out to reach 4.5:1 on it; or the same
+ * under --badge-dark-. True if anything was written.
+ */
+function paintBadge(
+  style: BadgeProps['style'],
+  look: BadgeStyle,
+  color: string,
+  prefix: '' | 'dark-'
+): boolean {
+  if (look === 'solid') {
+    const paint = surfacePaint(color, { ink: 'auto' });
+    if (!paint) return false;
+    style[`--badge-${prefix}color`] = paint.from;
+    style[`--badge-${prefix}ink`] = paint.ink;
+    return true;
+  }
+  // A tint or a line keeps the section's own words, so the colour shows
+  // as chosen.
+  const hex = colorHex(color);
+  if (!hex) return false;
+  style[`--badge-${prefix}color`] = hex;
+  return true;
+}
+
 const rem = (px: number) => `${Math.round((px / 16) * 10000) / 10000}rem`;
 
 /**
@@ -225,6 +265,8 @@ const rem = (px: number) => `${Math.round((px / 16) * 10000) / 10000}rem`;
  *
  * - --badge-color: the fill (solid), the tint (soft) or the line (outline)
  * - --badge-ink: the words on a solid badge
+ * - --badge-dark-color, --badge-dark-ink: the same in dark mode, which the
+ *   page's CSS swaps in on a dark device or in the dark preview
  * - --badge-tilt: its lean
  * - --badge-line, --badge-line-width: its own line (ui#310)
  * - --badge-size, --badge-spacing: its words' size and letter spacing, in rem
@@ -235,22 +277,11 @@ const rem = (px: number) => `${Math.round((px / 16) * 10000) / 10000}rem`;
 export function badgeProps(badge: CleanBadge): BadgeProps {
   const style: BadgeProps['style'] = {};
   let own = false;
+  let dark = false;
   if (badge.color) {
-    if (badge.style === 'solid') {
-      const paint = surfacePaint(badge.color, { ink: 'auto' });
-      if (paint) {
-        style['--badge-color'] = paint.from;
-        style['--badge-ink'] = paint.ink;
-        own = true;
-      }
-    } else {
-      // A tint or a line keeps the section's own words, so the colour shows
-      // as chosen.
-      const hex = colorHex(badge.color);
-      if (hex) {
-        style['--badge-color'] = hex;
-        own = true;
-      }
+    own = paintBadge(style, badge.style, badge.color, '');
+    if (own && badge.darkColor) {
+      dark = paintBadge(style, badge.style, badge.darkColor, 'dark-');
     }
   }
   if (badge.tilt) style['--badge-tilt'] = `${badge.tilt}deg`;
@@ -279,6 +310,7 @@ export function badgeProps(badge: CleanBadge): BadgeProps {
     style,
     'data-badge': badge.style,
     ...(own ? { 'data-badge-own': 'true' as const } : {}),
+    ...(dark ? { 'data-badge-dark': '' as const } : {}),
     ...details,
     ...(badge.place === 'above'
       ? {}

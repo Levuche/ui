@@ -335,6 +335,8 @@ test('an agent is told what `opens` and a section’s pop-up name take, in plain
     'titleWeight',
     'handle',
     'divider',
+    // How it moves (ui#320, e2e/sheet-motion.spec.ts).
+    'motion',
   ]);
   const look = settingsToJsonSchema(
     LOOK_SETTINGS as unknown as readonly SettingField[]

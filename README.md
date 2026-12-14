@@ -137,6 +137,15 @@ Every block reads only `--site-*` CSS variables. `<CreatorTheme>` sets them:
   `link`, `accent`, `onAccent`, `band`, `onBand`. Only plain colour values
   (hex, `rgb()`, `hsl()`, `oklch()`) are used; anything else is dropped, since
   creators type these in.
+- A section's own `darkColors` (ui#324), the same keys as its `colors`,
+  are what it uses on an Auto page when the visitor's device is dark, and
+  in an editor's preview of the dark version (`<CreatorTheme scheme="dark">`
+  on an Auto theme). A key left out keeps the section's light colour, and a
+  colour the section doesn't set follows the page and its tone. Light and
+  dark pages ignore them. `sectionContrastIssues(theme, look)` checks a
+  section's own colours over the page's, in both versions on an Auto page:
+  light colours left on a dark device show up there `inDark`, with a
+  `darkColors` key to change and a suggestion that passes.
 - `corners`: `square`, `soft` or `round` for cards and tiles.
 - `buttonShape`: `square`, `rounded` or `pill`.
 - `width`, `sectionGap`, `radius` and `buttonRadius` (C18, each in px):
@@ -245,28 +254,29 @@ Buttons also take `variant` (`solid`, `outline`, `soft`, `text`) and `size`
 Every block also takes the same look props, on top of the page theme, so a
 creator can change one block without touching the others:
 
-| Prop                                   | Values                                                                      |
-| -------------------------------------- | --------------------------------------------------------------------------- |
-| `tone`                                 | `surface`, `muted`, `inset`, `accent`, `band`, `notice`, `outline`, `plain` |
-| `size`                                 | `sm`, `md`, `lg`: padding, gaps and type together                           |
-| `radius`                               | `theme` (the page's corners), `none`, `sm`, `md`, `lg`, `full`              |
-| `align`                                | `start`, `center`, `end`                                                    |
-| `shadow`                               | `none`, `sm`, `md`, `lg`                                                    |
-| `motion`                               | `none` (as the page), `fade`, `rise`, `scale`, `still`; off for less motion |
-| `itemEntrance`                         | `together`, `one-by-one`: a list's link rows or cards, within a second      |
-| `effect`                               | `none`, `float`, `pulse`, `shimmer`, `tilt` (a small loop)                  |
-| `attention`                            | `{ effect: 'shine' \| 'wiggle', plays }`: catches the eye once (see below)  |
-| `colors`                               | this block's own colours, the same keys as the theme                        |
-| `font`                                 | this block's own font, for its headings too unless `headingFont` is set     |
-| `headingFont`                          | this block's own font for its headings                                      |
-| `background`                           | a gradient, a faint pattern or a picture behind the words (see below)       |
-| `surface`                              | the card's own fill, colour and shadow, its words kept readable             |
-| `tag`                                  | a badge: short words, colour, place, tilt, hide-after date (see Badges)     |
-| `presence`                             | a live status on the picture or card, by hand or hours (see Live status)    |
-| `hideOn`                               | screens to hide it on: `phone`, `tablet`, `desktop`                         |
-| `hover`                                | its links' hover: `lift`, `tint`, `zoom`, `glow`, `none`                    |
-| `cardHover`, `buttonHover`, `rowHover` | its card, buttons and list rows under the pointer, over `hover`             |
-| `tap`                                  | `auto` (as the page), `press`, `none`                                       |
+| Prop                                   | Values                                                                              |
+| -------------------------------------- | ----------------------------------------------------------------------------------- |
+| `tone`                                 | `surface`, `muted`, `inset`, `accent`, `band`, `notice`, `outline`, `plain`         |
+| `size`                                 | `sm`, `md`, `lg`: padding, gaps and type together                                   |
+| `radius`                               | `theme` (the page's corners), `none`, `sm`, `md`, `lg`, `full`                      |
+| `align`                                | `start`, `center`, `end`                                                            |
+| `shadow`                               | `none`, `sm`, `md`, `lg`                                                            |
+| `motion`                               | `none` (as the page), `fade`, `rise`, `scale`, `still`; off for less motion         |
+| `itemEntrance`                         | `together`, `one-by-one`: a list's link rows or cards, within a second              |
+| `effect`                               | `none`, `float`, `pulse`, `shimmer`, `tilt` (a small loop)                          |
+| `attention`                            | `{ effect: 'shine' \| 'wiggle', plays }`: catches the eye once (see below)          |
+| `colors`                               | this block's own colours, the same keys as the theme                                |
+| `darkColors`                           | on an Auto page, its colours when the device is dark; a key left out keeps `colors` |
+| `font`                                 | this block's own font, for its headings too unless `headingFont` is set             |
+| `headingFont`                          | this block's own font for its headings                                              |
+| `background`                           | a gradient, a faint pattern or a picture behind the words (see below)               |
+| `surface`                              | the card's own fill, colour and shadow, its words kept readable                     |
+| `tag`                                  | a badge: short words, colour, place, tilt, hide-after date (see Badges)             |
+| `presence`                             | a live status on the picture or card, by hand or hours (see Live status)            |
+| `hideOn`                               | screens to hide it on: `phone`, `tablet`, `desktop`                                 |
+| `hover`                                | its links' hover: `lift`, `tint`, `zoom`, `glow`, `none`                            |
+| `cardHover`, `buttonHover`, `rowHover` | its card, buttons and list rows under the pointer, over `hover`                     |
+| `tap`                                  | `auto` (as the page), `press`, `none`                                               |
 
 `effect` keeps a block moving a little once it's on the page: `float`,
 `pulse` and `shimmer` each play for under five seconds, so they need no pause
@@ -341,6 +351,35 @@ page's own background (`SiteTheme.background`) takes the same list.
 />
 ```
 
+Grain, a slow drift and a video (ui#368, ui#321, ui#367) work on a block and
+on the page alike:
+
+```tsx
+// Fine dark and light specks, the same on every visit; `grainSize` is the
+// tile, 40 to 240 px (120 if left out). Its colour is ignored.
+<BookingCard background={{ type: 'pattern', pattern: 'grain', opacity: 15 }} />
+
+// Dots, grid, waves, grain or a glow drift slowly `up`, `down`, toward the
+// `start` or the `end` (which follow the page's direction), `slow`, `slower`
+// or `slowest`. Lines, rings and stars stay still.
+<BookingCard background={{ type: 'pattern', pattern: 'dots', drift: 'up' }} />
+
+// A muted clip that plays round and round over its still (`src`), under the
+// same cover, fade and blur as a picture. MP4 or WebM, up to 15 s and 8 MB
+// (VIDEO_BACKGROUND_TYPES, MAX_VIDEO_BACKGROUND_SECONDS, _BYTES).
+<BookingCard background={{ type: 'video', src: still, video: clip, dim: 70 }} />
+```
+
+Anything that keeps moving comes with a pause button (`BackgroundPause`):
+a section's sits at its bottom end, in a row of its own; the page's sits in
+the screen's bottom end corner and pauses every moving background on the
+page. Before the page runs a script it's a tick box that pauses with CSS
+alone. For visitors who ask for less motion nothing drifts, the clip isn't
+even fetched and the still shows in its place; the same goes for visitors
+whose device asks to save data. A clip whose address isn't safe leaves the
+still alone. `backgroundMotion(background)` says what moves, for an app
+that draws its own controls.
+
 - **Words stay readable.** `backgroundIssues(look, theme)` checks the
   block's text against every gradient colour, the pattern's lines and the
   worst picture there could be, as `contrastIssues` does for a theme. For
@@ -365,7 +404,11 @@ highlight along the top edge; `shadowColor` with `shadowOpacity` (%),
 `shadowBlur`, `shadowX` and `shadowY` (px) for its own shadow in place of
 `shadow`'s sizes; `radius` and `padding` in px (0 to 48), drawn in rem as
 the section's `--block-radius` and `--block-pad`, so what's inside follows.
-Collection items take the same.
+`darkColor` and `darkColor2` (ui#324, with a `color`) are its colours on an
+Auto page when the visitor's device is dark, and in an editor's preview of
+the dark version; they're worked out the same way, so the words stay
+readable, and `surfaceIssue` checks them too when `exact` is on. Collection
+items take the same.
 
 ```tsx
 <LinkCard
@@ -399,8 +442,10 @@ an optional `style` (`solid`, `outline`, `soft`, `text`) and the usual
 `newTab`, `sponsored` and `nofollow`. Left unset, the first is filled and
 the second an outline. They're plain links, drawn beside the card's own
 link, never inside it, and they take the card's colours, so on a card with
-its own surface they turn inside out like any button. A button with no
-words or no link isn't drawn, and a card with none draws as before.
+its own surface they turn inside out like any button. A button's `icon`
+(one of `SITE_ICON_NAMES`, ui#325) starts it with a line icon in the
+button's own text colour; a name not in the set draws nothing. A button with
+no words or no link isn't drawn, and a card with none draws as before.
 
 ```tsx
 <FeaturedLink
@@ -408,7 +453,7 @@ words or no link isn't drawn, and a card with none draws as before.
   title="Chai Festival, 14 March"
   actions={[
     { label: 'Watch trailer', href: 'https://example.com/trailer' },
-    { label: 'Buy ticket', href: '/tickets' },
+    { label: 'Buy ticket', href: '/tickets', icon: 'ticket' },
   ]}
 />
 ```
@@ -441,8 +486,48 @@ turns in right-to-left text).
 Block draws it: each field set becomes a CSS variable and a word in
 `data-button-style`, and `tokens.css` changes only what those words name.
 Left unset, nothing is written and buttons draw as before.
-`buttonStyleIssue(style, { fill, ink })` checks the words against the fill
-at 4.5:1, for the editor to show beside the setting.
+`buttonStyleIssue(style, { fill, ink, behind })` checks the words against
+the fill at 4.5:1, for the editor to show beside the setting; a see-through
+fill is read over `behind`, the colour behind the button.
+
+#### Shadows, glass and shaped edges on rows and buttons
+
+`rowStyle` and `buttonStyle` both take the same effects
+(`src/system/fill-effects.ts`, ui#365 and ui#366):
+
+- `shadowColor` with `shadowOpacity` (percent), `shadowBlur`, `shadowX` and
+  `shadowY` in px, as a section's own surface shadow takes them. Blur 0 is
+  a hard shadow: pressing the row or button moves it half way onto its
+  shadow, so a tap still reads.
+- `fillOpacity` (10 to 100 percent) and `frost` (a blur of what's behind,
+  0 to 24 px), for a see-through or frosted fill. Both need a `fill`. Under
+  60 percent a row keeps the page's own words, made to read on what shows
+  through; `rowStyleIssue` and `buttonStyleIssue` take `behind` to check
+  the words over it.
+- `edge` (`straight`, `wavy`, `scalloped`, `zigzag` or `torn`) and
+  `edgeDepth` (2 to 12 px, 6 if left out): the top and bottom edges. The
+  fill, line and shadow are drawn on the row's `::before`, masked to the
+  shape, so the row keeps its HTML, tap size, words and focus ring. Each
+  shape is one fixed outline in `tokens.css`, so a torn edge is the same on
+  every visit. On buttons it shapes filled buttons; an outline button keeps
+  straight edges.
+
+```tsx
+<LinkList
+  links={links}
+  rowStyle={{
+    fill: '#FFFFFF',
+    line: '#000000',
+    lineWidth: 2,
+    shadowColor: '#000000',
+    shadowX: 4,
+    shadowY: 4,
+    edge: 'torn',
+  }}
+/>
+```
+
+Left unset, nothing new is written and rows and buttons draw as before.
 
 #### Media beside a card's words
 
@@ -565,6 +650,20 @@ focus stays inside, Escape, its close button and a press outside close it,
 and focus goes back to the link. A desktop browser's back button needs
 script, so it doesn't close it.
 
+A sheet slides up, and a pop-up fades in, as it opens. The page's
+`sheetMotion` (or one sheet's `opens.motion`, which wins) can also slide
+it down as it closes (`in-out`), or keep it still (`none`); left out, it
+goes at once as before (`in`). Both are still for visitors who ask for
+less motion, and a browser that can't animate a close simply closes it.
+
+A player section (YouTube, Vimeo, Loom, TikTok, Instagram, Spotify,
+SoundCloud, Apple Music, Deezer) in a sheet or pop-up plays right there,
+with no script: nothing loads from the other site until the sheet opens.
+Closing the sheet doesn't stop it: in Chrome a playing song or video goes
+on until the visitor opens the sheet again and pauses it. The live page must let
+`IN_PAGE_PLAYER_ORIGINS` load in its `object-src` and `frame-src`; where it
+doesn't, the sheet shows a link to the thing on the other site.
+
 #### Page states
 
 Sections can show or hide once a visitor has done something: a thank-you
@@ -605,8 +704,10 @@ Its own details, each left out to keep the usual look: a `line` colour and
 `lineWidth` (0 to 4 px; the badge's colour if no line colour), the words'
 `size` (10 to 16 px), letter `spacing` (-1 to 4 px) and `caps`, and `x`
 and `y` (-24 to 24 px) to move it from its place, x towards the end side.
-A filled badge's words still reach 4.5:1. Collection items and link list
-rows (`links[].tag`) take the same badge.
+A filled badge's words still reach 4.5:1. With a `color`, a `darkColor`
+(ui#324) is its colour on an Auto page when the device is dark, and in the
+editor's dark preview; a filled badge's words are worked out for it too.
+Collection items and link list rows (`links[].tag`) take the same badge.
 
 ```tsx
 <LinkCard
@@ -692,12 +793,16 @@ A link list and a link card take
 `rowStyle` for their rows (`ROW_STYLE_FIELDS`): `fill`, `line` and
 `lineWidth`, `radius`, `height` (44 to 96 px, 48 or more on touch),
 `padding`, `tileSize`, `icon` and `iconSize`, and the round arrow's
-`arrowSize`, `arrowFill`, `arrowLine` and `arrowLineWidth`. An icon colour
+`arrowSize`, `arrowFill`, `arrowLine` and `arrowLineWidth`, and the
+shadow, glass and edge effects above. An icon colour
 under 3:1 on the list's `iconColor` tile is drawn a shade deeper or lighter;
 `rowStyleIssue` says so for the editor. Icon tiles take their own colour
 (`iconColor` on a link list and its links, `color` in a card's icon media),
 and the profile's tick takes `verifiedColor`; the icon and tick stay
-readable on it. The profile also takes `headerStyle`: a ring around
+readable on it. A link's `iconName` picks a line icon from the built-in set
+(`SITE_ICON_NAMES`, about 30, inline SVG with nothing to load; ui#325) for
+its tile, drawn in the tile's colours; an `emoji` wins over it, and
+`<SiteIcon name="music" />` draws one anywhere. The profile also takes `headerStyle`: a ring around
 the photo (`ringColor`, `ringWidth`) with a gap of its own colour (`gap`,
 `gapColor`), the tick on the photo (`tickPlace: 'photo'`) at its own
 `tickSize` with a line (`tickLine`, `tickLineWidth`), and the name's exact
@@ -1217,13 +1322,30 @@ are drawn by the app with two organisms. Neither runs a script or writes
   "Your price (USD)", in place of the price line, with the least and most
   under it; it posts as `amount`, and `invalid.amount` (`too-low`,
   `too-high`, `not-an-amount`) says what to pay. The app checks the
-  amount; the box only steps by the currency's smallest unit. `state`
-  (`sold-out`, `not-on-sale`, `not-taking-orders`, `busy`) shows why it
-  can't be bought, with Back to the page, and Try again when busy.
+  amount; the box only steps by the currency's smallest unit. Under the
+  price, `tax` (`included` or `added`) says whether tax is in it, in the
+  page's words, or `taxNote` says it in the app's own words. Above the
+  refund text, `refundWindowDays` (a whole number, 1 to 3650) says how long
+  a buyer can ask for a refund. With `refundHref`, the refund text shows
+  only its first paragraph, then "Read the whole Refund policy"; with no
+  page to link to, it shows whole. `policies` (`{ label, href }[]`) adds
+  more links in a row named "Policies", such as Levuche's own Privacy
+  notice. `state` (`sold-out`, `not-on-sale`, `not-taking-orders`, `busy`,
+  `not-sold-here`) shows why it can't be bought, with Back to the page,
+  and Try again when busy; a closed page shows no terms, refund or form.
 - `OrderSummary`, the body of `/order/<order>`: thanks (or "Confirming your
-  payment", while the app's page refreshes itself), the product, "Sold by",
-  a download link per file once `paid`, the receipt line and the consent
-  line.
+  payment", while the app's page refreshes itself, or "This order was
+  refunded" for `state="refunded"`), the product, "Sold by", then once
+  `paid`, under "What you bought", each of `deliveries`: a `file` is a
+  small form (`method` post by default, to a same-site `action`, with its
+  `fields` as hidden inputs) whose button the app answers with the
+  download, grouped by `version`, newest `versionDate` first and marked
+  Latest, with its `size` and `notes`; a `link` is an Open button; a `key`
+  is selectable text with its `activations` line; a `message` is rich
+  text. `downloadsLeft` says how many downloads are left, and at 0 hides
+  the files and says every download is used. `invoiceHref` adds "Download
+  the invoice" once paid or refunded. The receipt line and the consent
+  line follow. The old `downloads` links still work.
 
 Their words are the page words `buySummary` and `orderSummary`, in every
 page language.
@@ -1566,6 +1688,22 @@ Old pages: `testimonials`, `image-grid`, `reel-grid`, `pack-grid` and
 props)` turns a saved `columns` into the same grid, so an app runs it on a
 saved section before it reads the settings. Story **System/Item layouts**.
 
+A section of chips (the tech stack) takes `chipLayoutSettings()`: the same
+settings with `wrap` first and the default, the chips side by side and
+wrapping, each as wide as its words, as before. Any of the four layouts
+gives every chip the same width (`chipLayout(props)`, which is `null` for
+`wrap`), starting two, three and four to a row, each at least 8rem wide.
+
+The link list takes `linkLayoutSettings()`: the same settings with
+`shape` first and the default, which draws each shape exactly as before
+(rows one under another, square tiles two or three to a row, chips four),
+`columns` included. Any of the four layouts works for every shape and
+starts from the shape's own counts (`LINK_SHAPE_LAYOUTS`): rows 1, 2 and 3,
+square tiles 2, 3 and 4, chips 3, 4 and 6, each link at least 12, 7 or 5rem
+wide. The counts have no default, so a creator who leaves them unset gets
+the shape's. `linkLayout(props, shape)` gives the layout, or `null` for
+`shape`. Stories **Blocks/Links OnTheSharedLayouts** and **RowsToSwipe**.
+
 ### Pictures in the right size
 
 Every block that shows a picture takes a plain address or an `ImageSource`
@@ -1595,6 +1733,23 @@ with the other sizes it comes in, so a phone downloads a small copy:
   as it was uploaded, with no other sizes, and its uploads for an app's users
   are only workspace and profile pictures, so creator media needs an image
   service that resizes by address.
+
+### Keeping the face in view
+
+A picture cropped to fit its frame (a profile photo, a card, a video's
+cover) keeps its middle in view. Give it a `focus`, in percent from its left
+and top, to keep another point in view at every size (ui#326):
+
+```tsx
+<Avatar
+  src={{ src: 'https://cdn.example.com/me.jpg', focus: { x: 30, y: 20 } }}
+/>
+```
+
+A page saves a picture setting as its address, or as `{ src, focus }`
+(`isSavedPicture` checks one), and pages saved before draw the same. The
+editor sets the point when the creator taps the picture. A page or section
+background and a picture shown whole (`fit: 'contain'`) ignore it.
 
 ### The page's language
 

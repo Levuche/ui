@@ -1,7 +1,13 @@
 import type { CSSProperties, HTMLAttributes } from 'react';
-import { pageBackgroundProps, type PageBackground } from './background';
+import {
+  backgroundMotion,
+  pageBackgroundProps,
+  type PageBackground,
+} from './background';
+import { BackgroundPause, BackgroundVideo } from './background-motion';
 import type { SiteAttention } from './attention';
 import { cn } from './cn';
+import { OVERLAY_MOTIONS, type OverlayMotion } from './overlay';
 import { customStyleAttributes, customStyleSheet } from './custom-style';
 import { safeLanguage, type PageWordsInput } from './language';
 import { PageProvider, type PageSettings } from './page-context';
@@ -209,6 +215,12 @@ export type SiteTheme = SiteSizing & {
    */
   attention?: SiteAttention;
   /**
+   * How the page's sheets and pop-ups move (ui#320, OverlayMotion): slide
+   * in only, as before, slide in and out, or stay still. A sheet can pick
+   * its own (`opens.motion`). Left out, `in`.
+   */
+  sheetMotion?: OverlayMotion;
+  /**
    * The page's own background behind every block: a glow of the accent from
    * a corner, a gradient, a faint pattern or a dimmed picture, over the
    * page's colour (see PageBackground). Left out, the page is plain.
@@ -376,6 +388,35 @@ function colorVars(
 }
 
 /**
+ * A section's dark colours (BlockLook.darkColors, ui#324), for tokens.css to
+ * use on an Auto page when the visitor's device is dark. Each colour the
+ * section sets, light or dark, gets a `--block-dark-bg` and so on: its dark
+ * value, or its light value when it has no dark one, so an empty dark
+ * version keeps the section as it is today. `keys` names them ("bg
+ * text-2") for the data-dark-colors attribute, so a colour the section
+ * doesn't set keeps following the page and the section's tone. Empty when
+ * there's no valid dark colour, so nothing changes.
+ */
+export function sectionDarkStyle(
+  colors: SiteColors | undefined,
+  darkColors: SiteColors | undefined
+): { style: Record<string, string>; keys: string } {
+  const dark: Record<string, string> = {};
+  colorVars(dark, darkColors, '');
+  if (!Object.keys(dark).length) return { style: {}, keys: '' };
+  const both: Record<string, string> = {};
+  colorVars(both, colors, '');
+  Object.assign(both, dark);
+  const names = Object.keys(both).map((name) => name.slice('--site-'.length));
+  return {
+    style: Object.fromEntries(
+      names.map((name) => [`--block-dark-${name}`, both[`--site-${name}`]])
+    ),
+    keys: names.join(' '),
+  };
+}
+
+/**
  * The CSS variables for a theme, for a style attribute. For scheme `auto`,
  * each version's colours go in --site-light-* and --site-dark-*, and
  * tokens.css picks one by the visitor's device.
@@ -426,6 +467,9 @@ export function siteThemeAttributes(theme: SiteTheme = {}) {
   const hover = SITE_HOVERS.find((value) => value === theme.hover);
   const tap = SITE_TAPS.find((value) => value === theme.tap);
   const entrance = SITE_ENTRANCES.find((value) => value === theme.entrance);
+  const sheetMotion = OVERLAY_MOTIONS.find(
+    (value) => value === theme.sheetMotion
+  );
   const entranceWhen = SITE_ENTRANCE_TRIGGERS.find(
     (value) => value === theme.entranceWhen
   );
@@ -441,10 +485,28 @@ export function siteThemeAttributes(theme: SiteTheme = {}) {
     ...(entrance && entrance !== 'none' ? { 'data-entrance': entrance } : {}),
     ...(entranceWhen === 'scroll' ? { 'data-entrance-when': 'scroll' } : {}),
     ...(theme.attention === 'off' ? { 'data-attention-off': '' } : {}),
+    ...(sheetMotion && sheetMotion !== 'in'
+      ? { 'data-overlay-motion': sheetMotion }
+      : {}),
     ...sizingAttributes(theme),
     'data-page-background': page['data-page-background'],
     'data-page-pattern': page['data-page-pattern'],
     'data-page-background-move': page['data-page-background-move'],
+    ...(page['data-page-picture-fade']
+      ? { 'data-page-picture-fade': page['data-page-picture-fade'] }
+      : {}),
+    ...(page['data-page-picture-blur'] !== undefined
+      ? { 'data-page-picture-blur': '' }
+      : {}),
+    ...(page['data-page-background-list'] !== undefined
+      ? { 'data-page-background-list': '' }
+      : {}),
+    ...(page['data-page-background-drift'] !== undefined
+      ? { 'data-page-background-drift': '' }
+      : {}),
+    ...(page['data-page-background-video'] !== undefined
+      ? { 'data-page-background-video': '' }
+      : {}),
   };
 }
 
@@ -500,10 +562,17 @@ export function CreatorTheme({
       : null;
   if (page) rememberPage(page);
   const faces = fontFaceCss(theme?.fonts);
+  // A page background that keeps moving comes with its pause button.
+  const motion = backgroundMotion(drawn?.background);
   const custom = customStyleSheet(theme?.customCss, sectionCss);
   return (
     <div
       data-site={SITE_SCHEMES.includes(wanted) ? wanted : 'light'}
+      // The dark version of an auto theme, shown alone: sections draw their
+      // own dark colours in it, as on a dark device (ui#324).
+      {...(theme?.scheme === 'auto' && wanted === 'dark'
+        ? { 'data-site-version': 'dark' }
+        : {})}
       className={cn('bg-site-bg text-site-text', className)}
       style={{ ...siteThemeStyle(drawn), ...style }}
       lang={language}
@@ -521,7 +590,18 @@ export function CreatorTheme({
           dangerouslySetInnerHTML={{ __html: custom }}
         />
       ) : null}
-      {page ? <PageProvider value={page}>{children}</PageProvider> : children}
+      {motion?.video ? <BackgroundVideo video={motion.video} /> : null}
+      {page ? (
+        <PageProvider value={page}>
+          {children}
+          {motion ? <BackgroundPause page /> : null}
+        </PageProvider>
+      ) : (
+        <>
+          {children}
+          {motion ? <BackgroundPause page /> : null}
+        </>
+      )}
     </div>
   );
 }

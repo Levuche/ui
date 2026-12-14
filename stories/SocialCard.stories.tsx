@@ -53,12 +53,22 @@ const themedPage = (canvasElement: HTMLElement) =>
 
 /** Half a row (1x1): the button under the name, full width. */
 export const OneByOne: Story = {
-  play: async ({ canvas }) => {
-    await expect(
-      canvas.getByRole('heading', { name: 'Desi Origins' })
-    ).toBeVisible();
+  play: async ({ canvas, canvasElement }) => {
+    // The name is a line of text, not a heading: a profile card isn't a
+    // section of the page (ui#296).
+    const name = canvasElement.querySelector('[data-part="title"]')!;
+    await expect(name).toHaveTextContent('Desi Origins');
+    await expect(name.closest('p')).not.toBeNull();
+    await expect(canvas.queryByRole('heading')).toBeNull();
     await expect(canvas.getByText('@desiorigins')).toBeVisible();
     await expect(canvas.getByText('128K')).toBeVisible();
+    // The dot between handle and platform is drawn by CSS, so copied text
+    // has nothing stray in it (ui#299).
+    const handle = canvas.getByText('@desiorigins');
+    const line = handle.closest('p')!;
+    await expect(line.textContent).toBe('@desiorigins Instagram');
+    const sep = line.querySelector('[data-meta-sep]')!;
+    await expect(getComputedStyle(sep, '::before').content).toContain('·');
     const button = canvas.getByRole('link', {
       name: 'Follow Desi Origins on Instagram',
     });
@@ -85,7 +95,9 @@ export const TwoByOne: Story = {
     const button = canvas.getByRole('link', { name: /^Subscribe/ });
     const card = canvasElement.querySelector('[data-block="social-card"]')!;
     await expect(card).toHaveAttribute('data-tile', '2x1');
-    const heading = canvas.getByRole('heading').getBoundingClientRect();
+    const heading = canvasElement
+      .querySelector('[data-part="title"]')!
+      .getBoundingClientRect();
     const box = button.getBoundingClientRect();
     await expect(box.left).toBeGreaterThan(heading.right);
     await expect(box.width).toBeLessThan(
@@ -101,7 +113,9 @@ export const TwoByOneOnAPhone: Story = {
   globals: onScreen('phone'),
   play: async ({ canvas, canvasElement }) => {
     const button = canvas.getByRole('link', { name: /^Subscribe/ });
-    const heading = canvas.getByRole('heading').getBoundingClientRect();
+    const heading = canvasElement
+      .querySelector('[data-part="title"]')!
+      .getBoundingClientRect();
     await expect(button.getBoundingClientRect().top).toBeGreaterThan(
       heading.bottom
     );
@@ -166,7 +180,7 @@ const OWN_PICTURES = [
 export const WideWithOwnPictures: Story = {
   args: { tile: '2x1', pictures: [{ src: null }, ...OWN_PICTURES] },
   globals: onScreen('desktop'),
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
     const list = canvas.getByRole('list', { name: 'Pictures' });
     const pictures = within(list).getAllByRole('listitem');
     await expect(pictures).toHaveLength(4);
@@ -182,7 +196,9 @@ export const WideWithOwnPictures: Story = {
       within(list).getByRole('img', { name: 'Spices laid out in a row' })
     ).toBeVisible();
     // Beside the name, and the button under the count.
-    const heading = canvas.getByRole('heading').getBoundingClientRect();
+    const heading = canvasElement
+      .querySelector('[data-part="title"]')!
+      .getBoundingClientRect();
     const box = list.getBoundingClientRect();
     await expect(box.left).toBeGreaterThan(heading.right);
     const button = canvas.getByRole('link', { name: /^Follow/ });
@@ -229,7 +245,7 @@ export const PostsOverOwnPictures: Story = {
   render: (args) => (
     <div className="flex flex-col gap-3">
       <SocialCard {...args} />
-      <SocialCard {...args} posts={undefined} tile="1x1" headingAs="p" />
+      <SocialCard {...args} posts={undefined} tile="1x1" />
     </div>
   ),
   play: async ({ canvas }) => {
@@ -332,9 +348,7 @@ export const DiscordServer: Story = {
     href: 'https://discord.gg/example',
   },
   play: async ({ canvas }) => {
-    await expect(
-      canvas.getByRole('heading', { name: 'Desi Origins Club' })
-    ).toBeVisible();
+    await expect(canvas.getByText('Desi Origins Club')).toBeVisible();
     await expect(canvas.getByText(/members/)).toHaveTextContent('2.3K members');
     await expect(
       canvas.getByRole('link', { name: /^Join server/ })
@@ -392,7 +406,6 @@ export const EveryPlatform: Story = {
           platform={platform}
           href={`https://example.com/${platform}`}
           name={`Desi Origins ${SOCIAL_PLATFORM_INFO[platform].name}`}
-          headingAs="p"
         />
       ))}
     </div>
@@ -435,9 +448,7 @@ export const PastedProfileLink: Story = {
     name: undefined,
   },
   play: async ({ canvas }) => {
-    await expect(
-      canvas.getByRole('heading', { name: '@levuche' })
-    ).toBeVisible();
+    await expect(canvas.getByText('@levuche')).toBeVisible();
     await expect(canvas.queryByText(/@https/)).toBeNull();
     await expect(canvas.getByRole('link')).toHaveAttribute(
       'href',

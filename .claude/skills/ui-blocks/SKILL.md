@@ -99,7 +99,10 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
 5. `'use client'` only for state or effects. Client blocks that load
    another site, open a pop-up or play check `usePreviewMode()` and don't.
 6. Titles are headings: `h3` by default, `headingAs` in `appOnly`; nested
-   titles via `subHeading(level)`.
+   titles via `subHeading(level)`. A name that only says whose something
+   is (a social card's name or handle) is not a title: it's a `p` and its
+   block takes no `headingAs`, since the app makes every
+   `headingAs` block an h2 on a live page (ui#296).
 7. Nothing loops forever without a pause button (`<MotionToggle>`, WCAG
    2.2.2). Exactly 3 endless movers today; adding one means changing that
    count on purpose. Everything stills under reduced motion.
@@ -115,7 +118,12 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
    `LINK_ONLY_HOSTS` in `e2e/privacy.spec.ts`; a setting that shows only
    once the page runs (a consent cover's `consentLabels`) goes in
    `BROWSER_ONLY` with the story that tests it.
-10. Accessibility note per entry, matching behaviour.
+10. Accessibility note per entry, matching behaviour. A tile drawn as
+    one link shows the facts a visitor came for as words (a map tile its
+    address and hours, ui#300), and its link reads them: no `aria-label`
+    that hides them, an `sr-only` lead such as "Get directions to" in its
+    place. A square tile with words takes `overflow-clip min-h-fit` so it
+    grows to fit them instead of cutting them (`e2e/map-tile.spec.ts`).
 11. Blocks never fetch: live data comes in as `LiveProps` from the app.
 12. A blank field takes no space (owner, 30 Nov 2026). Show an optional
     field's element only when `filled(value)` (`src/system/filled.ts`: not
@@ -149,10 +157,18 @@ true }`, a sibling or `../name`), `control` (segments, swatches, tiles,
     already saved keep their look (B3, 5 Dec 2026: an agent read the old
     help as "Save" being added and sent `$132`).
 15. Forms: `status` idle/sending/sent/error, disabled button with spinner
-    while sending, result announced. The box only bots fill is
+    while sending, result announced. A required question carries
+    `required` and shows `RequiredMark` (a real space before "Required",
+    ui#297). Text boxes are `SiteInput`/`SiteTextarea`, whose edge is
+    `--site-field-border` (3:1 against the box), never the card border. The box only bots fill is
     `<SpamTrap />` (ui#294): an `inert`, `aria-hidden` wrapper, off screen
     and never `hidden` (bots skip hidden fields), so no screen reader or
     keyboard meets it; never draw a bare trap input (`e2e/spam-trap.spec.ts`).
+    A button says what it does, never a bare "Send" or "Sign up" (ui#298):
+    a default names what goes ("Send message", "Send answers"), and a
+    button that opens a pop-up reads with the section's title in an
+    `sr-only` span after its words ("Sign up: The Friday letter"), so the
+    seen words still start its name (`e2e/button-words.spec.ts`).
 16. Mark every creator-set visible part with `editable(path, kind)`.
 17. Survive bad settings: empty lists, unreadable dates, unknown time
     zones, NaN, broken emoji.
@@ -259,6 +275,29 @@ since `iconTileStyle` writes the tile's own `color` inline; with the list's
 `iconColor`, `rowStyleProps` moves it to 3:1 with `readableOn`
 (contrast.ts). Borders under 2 px draw on whole device pixels in Chrome,
 so tests accept 1px for 1.5 (`e2e/row-style.spec.ts`).
+
+Shadows, glass and edges on rows and buttons (ui#365, ui#366,
+`src/system/fill-effects.ts`): one set of fields both styles spread in
+(`fillEffectFields('row' | 'button')`), written as `--row-…` or
+`--button-…` variables and words. Things that bit while building it:
+
+- A shaped edge can't be a mask on the row: a mask cuts the row's own
+  shadow and focus ring. So the row's fill is drawn again on its `::before`
+  (`background: inherit`, masked), and the row's own background is kept to
+  its words with `background-clip: text`, where the opaque words cover it.
+  The line and the shadow are `drop-shadow`s on that `::before`, so they
+  follow the shape. `::before` is free on rows and site buttons; keep it so
+  (a stretched link uses `::after`).
+- A `drop-shadow` follows the alpha of what it shadows, so a see-through
+  fill casts a fainter line and shadow, and a transparent outline button
+  casts none: the edge applies to `.bg-site-button` only.
+- `opacity` under 1 on a row makes it a backdrop root, so a frosted
+  `::before` would stop seeing the page on hover: with an edge and frost,
+  the hover dims `::before`, not the row.
+- `filter: var(--edge-line,) var(--edge-shadow,)` is none when both are
+  empty (an empty filter is invalid, so it falls back to `none`).
+- The shapes are fixed SVG tiles in `tokens.css`, sized by
+  `--edge-depth × --edge-ratio`; never draw one with a random value.
 
 A Link card is a named container (`@container/link-card`): under 20rem a
 wide preview picture or its own media takes a line above the words
@@ -441,6 +480,24 @@ list item's names must be unique. The contrast check walks layers back to
 front keeping every colour they can make (each glow or pattern doubles the
 set), and the fix scales every layer by the same twentieth step. Story
 `System/Layered backgrounds`, tests e2e/layers.spec.ts.
+
+Grain, drift and video backgrounds (ui#368, ui#321, ui#367, 13 Dec 2026):
+grain is a pattern drawn by `grainImage` (feTurbulence, dark and light
+specks, `%` written `%25`), and grain or a drift sets `data-background-list`
+so tokens.css draws the `--*-layers*` list for a plain pattern or glow too.
+A drift writes `--*-drift-to` (each layer's position plus `DRIFT_DISTANCE`
+by speed, start/end times `--drift-sign`, -1 under `:dir(rtl)`); on a block
+it plays on a `[data-background-drift-layer]` span (z -2, under the stars'
+`::before`), on the page on `[data-site]` itself. A `video` is drawn as
+`data-background='image'` (its still) plus `data-background-video`, with the
+clip in `[data-background-video-layer]` written as an HTML string so the
+server's HTML carries `muted`, its `<source>` only for
+`prefers-reduced-motion: no-preference`. Anything that moves only moves
+beside a direct-child `[data-background-pause]` (`BackgroundPause`, in the
+system layer with its own icons; a tick box before hydration), which Block
+and CreatorTheme add from `backgroundMotion`. Keep lines, rings and stars out
+of `DRIFT_PATTERNS`. Story `System/Moving backgrounds`, tests
+e2e/background-motion.spec.ts.
 
 Typography (C11, 6 Dec 2026, `src/system/typography.ts`): `SiteTheme`
 takes `headingFont`, `textSize` and `fonts`; `BlockLook` takes
@@ -1022,6 +1079,20 @@ PR; `storybook.levuche.com` follows `dev`.
   never posts. It is `type="number"`, so stories find it by the
   `spinbutton` role, not `textbox`; and React writes `inputMode` with a
   capital M in `renderToString`.
+  The tax line (`tax` / `taxNote`) is drawn only beside a price or an
+  amount box, as the price's next sibling (a story checks that). The
+  refund text is cut to its first paragraph (`shortRefund`, split on a
+  blank line so a bold or a link is never cut) only when there's a Refund
+  policy page to link to: never hide words a buyer can't reach. Days and
+  counts have no plural helper in ui: use a `…One` word for 1 beside the
+  `{n}` word (`refundWindowOne`), or a sentence that needs no plural
+  ("Downloads left: {n}").
+  On the order page a file is a form, never a link: a link's address can
+  be shared and fetched ahead, a form's button makes the app mint the
+  download only when pressed (and a form needs no script). Its `action` is
+  `sameSitePath`, and hidden `fields` keep names to `[\w.-]`. A state the
+  page doesn't know reads as `paid`, and a refunded order gives nothing but
+  the invoice.
 - A selling block's sample needs its buy page: `appProps` gives `buyHref`
   to blocks whose `appOnly` has it, and `withBuyLinks(block, props)` (in
   `e2e/setting-samples.ts`) fills list items' `buyHref`/`yearlyBuyHref`.

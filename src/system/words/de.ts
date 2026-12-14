@@ -63,6 +63,15 @@ export const WORDS_DE: PageWords = {
     busy: 'Gerade kaufen sehr viele. Versuch es in einer Minute noch einmal.',
     back: 'Zurück zur Seite',
     tryAgain: 'Noch einmal versuchen',
+    taxIncluded: 'Inklusive Steuern.',
+    taxAdded: 'Steuern kommen, falls fällig, vor dem Bezahlen dazu.',
+    refundWindow:
+      'Du kannst bis zu {days} Tage nach dem Kauf eine Erstattung anfragen.',
+    refundWindowOne:
+      'Du kannst bis zu 1 Tag nach dem Kauf eine Erstattung anfragen.',
+    refundMore: 'Lies die ganze {refund}.',
+    policies: 'Richtlinien',
+    notSoldHere: 'Wird dort, wo du bist, nicht verkauft.',
   },
   orderSummary: {
     soldBy: 'Verkauft von {seller}',
@@ -72,6 +81,18 @@ export const WORDS_DE: PageWords = {
     download: '{name} herunterladen',
     receipt: 'Deine Quittung ist per E-Mail unterwegs.',
     back: 'Zurück zur Seite',
+    refunded: 'Diese Bestellung wurde erstattet',
+    refundedHint: 'Das Geld ging an deine Zahlungsart zurück.',
+    items: 'Was du gekauft hast',
+    version: 'Version {version}',
+    released: 'Veröffentlicht am {date}',
+    latest: 'Neueste',
+    downloadsLeft: 'Verbleibende Downloads: {n}',
+    downloadsUsed:
+      'Du hast alle Downloads genutzt. Frag den Verkäufer, wenn du sie noch einmal brauchst.',
+    open: '{title} öffnen',
+    key: 'Dein Schlüssel',
+    invoice: 'Rechnung herunterladen',
   },
   creditPack: {
     credits: '{n} Credits',
@@ -124,12 +145,13 @@ export const WORDS_DE: PageWords = {
     name: 'Dein Name',
     email: 'Deine E-Mail',
     message: 'Nachricht',
-    button: 'Senden',
+    required: 'Pflichtfeld',
+    button: 'Nachricht senden',
     sent: 'Danke! Ich melde mich bald.',
     error: 'Das hat nicht geklappt. Bitte versuch es noch einmal.',
   },
   formSection: {
-    button: 'Senden',
+    button: 'Antworten senden',
     sent: 'Danke, deine Antworten sind angekommen.',
     error: 'Das hat nicht geklappt. Bitte versuch es noch einmal.',
     required: 'Pflichtfeld',
@@ -428,6 +450,10 @@ export const WORDS_DE: PageWords = {
   logoStrip: {
     pause: 'Laufende Logos anhalten',
     play: 'Logos wieder laufen lassen',
+  },
+  background: {
+    pause: 'Bewegten Hintergrund anhalten',
+    play: 'Hintergrund wieder bewegen',
   },
   calendarEmbed: {
     frame: 'Kalender: {title}',
