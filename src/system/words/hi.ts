@@ -198,6 +198,9 @@ export const WORDS_HI: PageWords = {
     oneLesson: '1 पाठ',
     lessons: '{n} पाठ',
     button: 'सीखना शुरू करें',
+    inside: 'इसमें क्या है',
+    more: '{n} और',
+    preview: 'एक मुफ़्त पाठ देखें',
   },
   topPicks: {
     affiliate: 'एफ़िलिएट',
