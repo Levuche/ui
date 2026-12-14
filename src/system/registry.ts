@@ -74,6 +74,7 @@ import {
   SELL_APP_ONLY,
   PRODUCT_FACTS_APP_ONLY,
   SELL_SETTINGS,
+  sellSettingsFor,
   SURFACE_SETTING,
   TAG_SETTING,
   EMAIL_MAX_LENGTH,
@@ -1788,6 +1789,7 @@ export const BLOCKS = [
         label: 'Booking',
         type: 'product',
         sells: ['item'],
+        itemKinds: ['booking'],
         required: true,
         slow: true,
         help: 'Its free times are loaded from BuildBase.',
@@ -1937,7 +1939,8 @@ export const BLOCKS = [
         label: 'How long',
         type: 'text',
         maxLength: TEXT_LIMITS.label,
-        help: 'As "30 min". Leave empty to show no length.',
+        fromProduct: 'sell',
+        help: 'As "30 min". Leave empty to show no length. With a product, its length comes from the product.',
         icon: 'clock',
       },
       {
@@ -1946,7 +1949,7 @@ export const BLOCKS = [
         type: 'text',
         maxLength: TEXT_LIMITS.label,
         fromProduct: 'sell',
-        help: 'As "$40" or "Free". Leave empty to show no price.',
+        help: 'As "$40" or "Free". Leave empty to show no price. With a product, its price comes from the product.',
         icon: 'money',
       },
       { name: 'image', label: 'Picture', type: 'picture' },
@@ -1962,6 +1965,7 @@ export const BLOCKS = [
         label: 'Words on the button',
         type: 'text',
         maxLength: TEXT_LIMITS.label,
+        help: 'Left empty: "Book a call", or "See times" with a product.',
       },
       {
         name: 'buttonVariant',
@@ -1974,15 +1978,18 @@ export const BLOCKS = [
       BUTTON_ARROW_SETTING,
       BUTTON_STYLE_SETTING,
       CARD_MEDIA_SETTING,
-      ...SELL_SETTINGS,
+      ...sellSettingsFor(
+        ['booking'],
+        'One of this page’s bookings. Its price and length come from it, and the buyer picks a time on the buy page.'
+      ),
       ...LINK_BEHAVIOR_SETTINGS,
     ],
-    appOnly: [...SELL_APP_ONLY, 'headingAs'],
+    appOnly: [...SELL_APP_ONLY, 'policyLine', 'headingAs'],
     privacy: LOADS_NOTHING,
     accessibility: {
       keyboard: 'Tab reaches the book button; Enter or Space presses it.',
       screenReader:
-        'The session’s name, its length and price where they’re set, and the button; a picture beside the name is read by its alt text or skipped.',
+        'The session’s name, its length and price where they’re set, the booking’s rule when the app gives one, and the button; a picture beside the name is read by its alt text or skipped.',
     },
   },
   {

@@ -51,6 +51,7 @@ export function BookingCard({
   sellLabels,
   buyHref,
   renderBuy,
+  policyLine,
   buttonLabel: buttonLabelProp,
   buttonVariant = 'solid',
   buttonArrow = false,
@@ -69,7 +70,10 @@ export function BookingCard({
     /** Words of the title to set apart (see HIGHLIGHT_SETTING). */
     highlight?: string;
     detail?: ReactNode;
-    /** As "30 min". Left out or blank, no length shows. */
+    /**
+     * As "30 min". Left out or blank, no length shows. With `sell`, the app
+     * fills it from the product, and edit mode marks it as the product's.
+     */
     duration?: string;
     /**
      * As "$40" or "Free". Left out or blank, no price shows (a product
@@ -78,6 +82,11 @@ export function BookingCard({
     price?: string;
     /** The booking page. Not needed with `sell`. */
     href?: string;
+    /**
+     * One line of the booking's rules under the price, from the app (such
+     * as "Free to cancel until 24 hours before"). Plain words, never a link.
+     */
+    policyLine?: string;
     buttonLabel?: string;
     buttonVariant?: SiteButtonVariant;
     /** Ends the button with an arrow (see BUTTON_ARROW_SETTING). */
@@ -91,8 +100,16 @@ export function BookingCard({
     headingAs?: HeadingTag;
   }) {
   const own = usePageWords('props');
+  // With a product the buyer picks a time on the buy page, so the press
+  // says so; without one it is the creator's own booking link.
+  const sells = sellJson(sell) !== '';
   const buttonLabel =
-    buttonLabelProp === undefined ? own.bookCall : buttonLabelProp;
+    buttonLabelProp === undefined
+      ? sells
+        ? own.seeTimes
+        : own.bookCall
+      : buttonLabelProp;
+  const rule = typeof policyLine === 'string' ? policyLine.trim() : '';
   const shownMedia = cleanCardMedia(media);
   const head = (
     <ItemHead
@@ -123,7 +140,12 @@ export function BookingCard({
           {filled(duration) ? (
             <span className="text-site-text-2 inline-flex items-center gap-1.5">
               <ClockIcon size={16} />
-              <span data-part="meta" {...editable('duration')}>
+              <span
+                data-part="meta"
+                {...(sells
+                  ? editable('sell', 'setting')
+                  : editable('duration'))}
+              >
                 {duration}
               </span>
             </span>
@@ -131,11 +153,20 @@ export function BookingCard({
           {filled(price) ? (
             <Price
               value={price}
-              locked={sellJson(sell) ? 'sell' : undefined}
+              locked={sells ? 'sell' : undefined}
               edit={{ value: 'price' }}
               className={filled(duration) ? undefined : 'ms-auto'}
             />
           ) : null}
+        </p>
+      ) : null}
+      {rule ? (
+        <p
+          data-part="meta"
+          {...editable(sells ? 'sell' : undefined, 'setting')}
+          className="text-site-text-2 m-0 text-xs [overflow-wrap:anywhere]"
+        >
+          {rule}
         </p>
       ) : null}
       <SellButton
