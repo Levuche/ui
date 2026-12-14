@@ -53,6 +53,8 @@ test('the check finds presses with no link and controls that need a script', () 
     '<button hidden="" type="button" data-action="copy">Copy</button>',
     // A closed sale is words, drawn like a button that can't be pressed.
     '<span data-sell-state="sold_out" class="rounded-site-button">Sold out</span>',
+    // A choice CSS alone reads, as PricingTable's monthly or yearly (ui#199).
+    '<fieldset class="rounded-site-button"><label class="rounded-site-button"><input type="radio" name="p" value="yearly" data-css-switch=""/>Yearly</label></fieldset>',
   ];
   for (const html of ok) expect(noScriptProblems(html), html).toEqual([]);
   const bad: [string, string][] = [
@@ -63,6 +65,7 @@ test('the check finds presses with no link and controls that need a script', () 
     ['<dialog></dialog>', 'a <dialog>'],
     ['<form><input name="email"/></form>', 'a <form>'],
     ['<iframe src="https://example.com"></iframe>', 'a <iframe>'],
+    ['<label><input type="radio" name="p"/>Yearly</label>', 'a <input>'],
     [
       '<span class="x rounded-site-button y">Send</span>',
       'a button drawn as a <span> with no link',
@@ -106,9 +109,8 @@ test('the blocks that need a script are the ones we know of', () => {
       .map((block) => block.id)
       .sort()
   ).toEqual([
-    // All three sell, and wait for selling (ui#193, #194, #199).
+    // Both sell, and wait for selling (ui#193, #194).
     'pack-checkout',
-    'pricing-table',
     'slot-picker',
   ]);
 });

@@ -378,6 +378,7 @@ export const WORDS_PT: PageWords = {
     ended: 'Encerrado',
     loading: 'Carregando o evento',
     untitled: 'Evento',
+    online: 'Online',
   },
   localTime: {
     title: 'Meu horário local',

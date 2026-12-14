@@ -376,6 +376,7 @@ export const WORDS_HI: PageWords = {
     ended: 'समाप्त',
     loading: 'इवेंट लोड हो रहा है',
     untitled: 'इवेंट',
+    online: 'ऑनलाइन',
   },
   localTime: {
     title: 'मेरा स्थानीय समय',

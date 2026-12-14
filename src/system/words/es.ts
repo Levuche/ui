@@ -381,6 +381,7 @@ export const WORDS_ES: PageWords = {
     ended: 'Terminado',
     loading: 'Cargando el evento',
     untitled: 'Evento',
+    online: 'En línea',
   },
   localTime: {
     title: 'Mi hora local',
