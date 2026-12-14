@@ -2315,7 +2315,8 @@ panel (`when: { field: 'sell', blank: true }`) and ignored, and a published
 `sold_out` keeps the link, because a cached page can't know (app#345
 E-S2). The other closed states still say why. `priceLine` is the app's own
 line under the place, as "From $25" or "Free", never typed: the price
-shown is the price charged.
+shown is the price charged. The product setting takes event products only
+(`itemKinds: ['event']`), so an editor offers no download or booking there.
 
 `AddToCalendar`, on `EventCard` and on each `EventList` row with a
 `dateTime`, opens a Google Calendar link and an .ics file for any other
