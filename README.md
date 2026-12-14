@@ -1347,6 +1347,27 @@ are drawn by the app with two organisms. Neither runs a script or writes
   the invoice" once paid or refunded. The receipt line and the consent
   line follow. The old `downloads` links still work.
 
+A course is read on two more pages, drawn the same way (ui#202, in
+`organisms/course-area.tsx`):
+
+- `CourseOutline`, the body of the course's own page: its `title`, "{done}
+  of {total} done" with a bar (free previews don't count), then each of
+  `modules` with its lessons. A lesson's `state` is `open`, `done`,
+  `preview` ("Free preview") or `locked` ("Opens on {date}" from
+  `opensOn`, or "Locked"); every lesson but a locked one is a link to its
+  same-site `href`, and `current` marks the one the buyer is on.
+  `cleanOutlineModules` and `courseProgress` are what it draws from.
+- `LessonPage`, the body of one lesson: the course and lesson names, the
+  video (`video.kind: 'file'` is the browser's own player with
+  `controls playsinline preload="metadata"` and its caption `tracks`;
+  `kind: 'link'` is "Watch the video" on another site), `text` as rich
+  text, `files` as download forms like the order page's, Mark as done (a
+  form posting `done=1` or `done=0` with `doneFields` to the same-site
+  `doneAction`), `previous` and `next` lessons and Back to the course
+  (`outlineHref`). A `locked` lesson shows its name and the day it opens,
+  and nothing else of the lesson reaches the page; a `preview` has no
+  progress form.
+
 Their words are the page words `buySummary` and `orderSummary`, in every
 page language.
 
@@ -2020,7 +2041,7 @@ Left empty, a title draws exactly as typed.
 | Page        | `SitePage`, `SiteGrid`, `CreatorFooter`, `PolicyPage`, `MapCard`, `QrCode`, `TextStrip`                                                                                                                                                                                                                                                        |
 | Profile     | `CreatorHeader`, `SocialIcons`, `SocialCard`, `SaveContact`, `LocalTime`                                                                                                                                                                                                                                                                       |
 | Links       | `ActionCard`, `LinkList`, `FeaturedLink`, `LockedLink`, `LinkCard`, `LogoTile`, `LinkChip`, `AppBadges`                                                                                                                                                                                                                                        |
-| Selling     | `FeaturedPack`, `PackRow`, `PackGrid`, `BuyButton`, `PackCheckout`, `CourseCard`, `PricingTable`, `CreditPack`, `SlotPicker`, `TopPicks`, `BuySummary`, `OrderSummary`                                                                                                                                                                         |
+| Selling     | `FeaturedPack`, `PackRow`, `PackGrid`, `BuyButton`, `PackCheckout`, `CourseCard`, `PricingTable`, `CreditPack`, `SlotPicker`, `TopPicks`, `BuySummary`, `OrderSummary`, `CourseOutline`, `LessonPage`                                                                                                                                          |
 | Offers      | `BookingCard`, `BookingEmbed`, `MembershipCard`, `LeadMagnet`, `TipJar`, `DiscountCode`, `Countdown`, `EventCard`, `Collection`                                                                                                                                                                                                                |
 | Trust       | `Testimonials`, `FaqList`, `LogoStrip`, `MediaKit`, `StatsRow`, `Timeline`, `GoalTracker`, `ProgressList`                                                                                                                                                                                                                                      |
 | Text        | `SectionHeading`, `TextBlock`, `QuoteBlock`, `Spacer`, `RichText`                                                                                                                                                                                                                                                                              |
