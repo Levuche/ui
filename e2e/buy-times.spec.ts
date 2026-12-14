@@ -319,7 +319,7 @@ test('no times and ended are states, with words and no form', () => {
   ] as const) {
     const html = buy({ state, backHref: '/' });
     expect(html).toContain(`data-buy-state="${state}"`);
-    expect(html).toContain(words.replace('’', '’'));
+    expect(html).toContain(words);
     expect(html).not.toContain('<form');
     expect(html).toContain('Back to the page');
   }
