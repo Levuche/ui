@@ -8,6 +8,35 @@ change when it moves to that version.
 
 ### Added
 
+- A pick-one list and a quantity box on the buy page (ui#204, ui#206,
+  ui#197). `BuySummary` takes `choices` (a `label` and up to 12
+  `options`, each a `value`, `name`, and optional `price`, `detail` and
+  `soldOut`, with one `selected`) drawn as radio buttons posted as
+  `variant`, and `quantity` (`min`, `max` up to 999, `value`) drawn as a
+  number box posted as `quantity`, with "Up to {max}" under it. Both come
+  first in the form, before name and email; `invalid.variant` and
+  `invalid.quantity` say what to fix. A sold-out option can't be picked
+  and says so. `cleanBuyChoices` and `cleanBuyQuantity` drop what the
+  page can't draw, and the pieces (`BuyChoicesField`, `BuyQuantityField`,
+  `BuyRadioGroup`) are exported for the order and booking pages to reuse.
+  Words in all six page languages under `buyOptions`. An app must change: pass `choices` and
+  `quantity` when a product has tiers or a stock count, and read and
+  check `variant` and `quantity` on the posted `/buy` form; the page
+  decides nothing about price or stock.
+- A shipped product's pictures, options, stock and shipping (ui#205).
+  `FeaturedPack` takes `images` (up to 6, with alt words), shown as a row
+  of pictures that swipes and snaps with no script, and `PackGrid` shows
+  each product's first. Both take `options` (up to 3 ways it comes, each
+  a name and its values, shown as text), `stockLeft` with `lowStockAt`
+  ("Only {n} left" at or under it), `shippingLine` (the app's words) and
+  `priceFrom` ("From {price}"; `Price` gained `from` for it). All are
+  app-owned (`PRODUCT_FACTS_APP_ONLY`), with words in six languages under
+  `productFacts` (`productLabels`). `ItemSell` gains `optionValues`: up
+  to 3 keys and values, each matching `OPTION_VALUE`, kept by
+  `cleanSellRef` only when all of it is valid. A product without them
+  draws exactly as before. An app must change: pass the new fields from
+  the product, and map `optionValues` to its variant and check them again
+  on the buy page.
 - The order page follows a service and a shipped order (ui#204, ui#206).
   `OrderSummary` takes the states `requested`, `in-progress`, `late` and
   `delivered`, the buyer's `answers`, the seller's `note`, the rest of a
@@ -16,6 +45,38 @@ change when it moves to that version.
   a `returnForm` slot. New page words `orderDetails` in every language. An
   app passes these when it sells services or goods; orders it already
   shows draw as before.
+
+## 0.23.0 (2026-12-14)
+
+Page looks Linktree's templates use, selling from a creator's page with
+plain links, and fixes in words and screen readers. A page or section
+picture now goes from the photo as it is to fully covered, with a fade from
+one side and a blur; a player in a sheet plays in the page with no script;
+link rows and buttons take shadows, see-through and frosted fills and
+shaped edges; backgrounds take grain, a slow drift and a looping video. For
+selling: each product gets its own buy page, the buy and order pages say
+more, a tip jar, a pricing table's monthly and yearly switch and free
+products work with no script, course, event and booking cards sell from
+their product, a buyer picks a booking's time on the buy page, and there
+are pages for a buyer's course, lessons, purchases and membership. Also:
+sections, card styles and badges take their own dark colours, link rows and
+card buttons take icons from a set, a picture keeps a focal point, sheets
+can slide away, and the link list and tech stack take the shared list
+layouts. Pages saved before draw exactly as they did, apart from fixes
+listed below and a tip jar's amounts, which are now in the currency's minor
+units. `SocialCard` no longer takes `headingAs`, and the tip jar's
+"Currency sign" and "Picked at first" settings are gone. An app must
+change: build every `buyHref` with `buyPath` and keep `appPagesOnly`
+sections off a creator's page; follow each selling entry below for the tip
+jar, pricing table, lead magnet, course, event and booking cards, the
+booking times and the buyer pages; let the in-page player origins load in
+its live page's `object-src` and `frame-src`, and video in `media-src`; to
+offer the new settings, show them in the editor and design panel and pass
+`behind` to the row and button contrast checks. The entries below say what
+each change asks of an app.
+
+### Added
+
 - Free products from a creator's page with plain links only (ui#192). A
   `LeadMagnet` given a free product in `sell` draws one "Get it free" link
   to `buyHref` (`SellButton`, `action="claim"`) and no form, so the block
@@ -44,6 +105,7 @@ change when it moves to that version.
   course card that sells (Levuche/app#347), offer `previewHref` in its
   editor, and treat `lessons` and `duration` as locked with a product
   (`NumberSetting` now takes `fromProduct`).
+
 - An event card that sells tickets from its product (ui#196, app#345).
   With `sell`, the title, start, end, time zone, venue, city and the new
   `online` setting are the product's event (`fromProduct: 'sell'`, which a
@@ -103,27 +165,35 @@ change when it moves to that version.
   (Levuche/app#381 for signing in and the purchases page,
   Levuche/app#384 for the membership and members pages).
 
-## 0.23.0 (2026-12-14)
+- A booking card that sells (ui#193). With `sell`, a booking's length
+  (`duration`) comes from its product like its price (`fromProduct:
+'sell'`) and is marked as the product in edit mode, the press says "See
+  times" (in every page language; `buttonLabel` still wins) and links to
+  the buy page, where the buyer picks a time, and `policyLine` shows one
+  line of the booking's rules under the price. Product settings can take
+  only some kinds of product: `itemKinds` on the setting, from
+  `ITEM_KINDS` (`download`, `tip`, `free`, `booking`, `event`,
+  `membership`, `course`, `service`, `physical`), with `productKinds`,
+  `itemKindFits` and `sellSettingsFor`; `BookingCard` and `SlotPicker`
+  take bookings only. A card without `sell` draws as before. An app must
+  change: map each item type to a kind, filter the product picker by the
+  setting's `itemKinds` and refuse any other kind in its server check
+  (gate `sell-kind`), fill `duration` from the product, and pass
+  `policyLine` from the booking's rules.
 
-Page looks Linktree's templates use, selling downloads, and fixes in words
-and screen readers. A page or section picture now goes from the photo as it
-is to fully covered, with a fade from one side and a blur; a player in a
-sheet plays in the page with no script; link rows and buttons take shadows,
-see-through and frosted fills and shaped edges; backgrounds take grain, a
-slow drift and a looping video. Also: each product sold gets its own buy
-page, the buy and order pages say more, sections, card styles and badges
-take their own dark colours, link rows and card buttons take icons from a
-set, a picture keeps a focal point, sheets can slide away, and the link list
-and tech stack take the shared list layouts. Pages saved before draw exactly
-as they did, apart from fixes listed below. `SocialCard` no longer takes
-`headingAs`. An app must change: build every `buyHref` with `buyPath` and
-keep `appPagesOnly` sections off a creator's page; let the in-page player
-origins load in its live page's `object-src` and `frame-src`, and video in
-`media-src`; to offer the new settings, show them in the editor and design
-panel and pass `behind` to the row and button contrast checks. The entries
-below say what each change asks of an app.
-
-### Added
+- Picking a time on the buy page, with no script (ui#194). `BuyTimes`
+  draws a booking's free times as days and times, each a link the app
+  builds (`?day=`, `?slot=`), grouped in the buyer's zone with the
+  creator's time beside each when their clock reads differently, with
+  Earlier and Later dates (`?from=`) and a plain GET form to change the zone
+  (`tz`). `BuySummary` takes `booking` (the picked time in both zones, its
+  length and Change time, sent as `slot`) and two new states, `no-times`
+  and `ended`. Words in every page language (`buyTimes`, and new
+  `buySummary` words). The no-script check now accepts a GET form to a
+  path on the site. An app must change: draw `BuyTimes` on a booking's buy
+  page with the slots it reads and its own links, pass `booking` once a
+  time is picked, read `slot` from the form, and pass `no-times` or
+  `ended` when they hold.
 
 - Selling downloads from a creator's page with plain links only (ui#188).
   A section that sells several products now says so in the registry,
@@ -360,6 +430,10 @@ below say what each change asks of an app.
   `invoiceHref` in place of drawing them itself.
 
 ### Fixed
+
+- The back links on the course and buyer pages keep a space between the
+  arrow and their words, and an open lesson's ring in `CourseOutline` shows
+  on a dark scheme and on the lesson the buyer is on (ui#200, ui#202).
 
 - A map tile shows the place's address and opening hours as words over its
   map (ui#300). Before, a tile showed only the place's name, so a visitor

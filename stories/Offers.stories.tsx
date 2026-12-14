@@ -1,7 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { FormEvent } from 'react';
 import { expect, fn } from 'storybook/test';
-import { BookingCard, LeadMagnet, MembershipCard, type ItemSell } from '../src';
+import {
+  BookingCard,
+  LeadMagnet,
+  MembershipCard,
+  type ItemSell,
+  type SellState,
+} from '../src';
 import { expectTapSize } from './expect-tap-size';
 import { onScreen } from './screens';
 import { wholeText } from './whole-text';
@@ -37,6 +43,116 @@ export const Booking: Story = {
 
 export const FreeCall: Story = {
   args: { price: 'Free', duration: '15 min', buttonLabel: 'Pick a time' },
+};
+
+/*
+ * A booking card that sells (ui#193): `sell` names one of the creator's
+ * booking products, whose length and price the app fills in, and the press
+ * is a plain link to the buy page, where the buyer picks a time.
+ */
+const SESSION: ItemSell = {
+  itemId: 'call1',
+  variantId: 'session',
+  priceId: 'usd',
+};
+const RULE = 'Free to cancel until 24 hours before';
+
+/** On sale: "See times" links to the buy page; the rule sits under the price. */
+export const BookingOnSale: Story = {
+  args: {
+    href: undefined,
+    sell: SESSION,
+    buyHref: '/buy/b1',
+    policyLine: RULE,
+  },
+  globals: onScreen('small'),
+  play: async ({ canvas, canvasElement }) => {
+    const times = canvas.getByRole('link', { name: 'See times' });
+    await expect(times).toHaveAttribute('href', '/buy/b1');
+    await expect(times).not.toHaveAttribute('target');
+    await expect(canvas.queryByRole('button')).toBeNull();
+    await expect(canvasElement.querySelector('[data-sell]')).toBeNull();
+    await expect(canvas.getByText('30 min')).toBeVisible();
+    await expect(canvas.getByText(RULE)).toBeVisible();
+    await expectTapSize(times, 'see times link');
+    // Nothing spills off a 320 px phone.
+    const root = document.documentElement;
+    await expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth);
+  },
+};
+
+/** A free intro call: the product says Free. */
+export const BookingFree: Story = {
+  args: {
+    ...BookingOnSale.args,
+    title: 'Free intro call',
+    price: 'Free',
+    duration: '15 min',
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Free')).toBeVisible();
+    await expect(canvas.getByRole('link', { name: 'See times' })).toBeVisible();
+  },
+};
+
+/** A small group class: the same card, the buy page asks how many seats. */
+export const BookingGroupSession: Story = {
+  args: {
+    ...BookingOnSale.args,
+    title: 'Sourdough class, 6 seats',
+    duration: '90 min',
+    policyLine: 'Free to cancel until 2 days before',
+  },
+  globals: onScreen('desktop'),
+};
+
+const CLOSED: [SellState, string][] = [
+  ['sold_out', 'Sold out'],
+  ['unavailable', 'Not on sale right now'],
+  ['not_taking_orders', 'Not taking orders right now'],
+];
+
+/** Each state the app can give: words, never a link. */
+export const BookingStates: Story = {
+  render: (args) => (
+    <div className="flex flex-col gap-4">
+      {CLOSED.map(([sellState]) => (
+        <BookingCard key={sellState} {...args} sellState={sellState} />
+      ))}
+    </div>
+  ),
+  args: { ...BookingOnSale.args },
+  play: async ({ canvas }) => {
+    for (const [, words] of CLOSED) {
+      await expect(canvas.getByText(words)).toBeVisible();
+    }
+    await expect(canvas.queryByRole('link')).toBeNull();
+  },
+};
+
+/** The app gave no buy page: not on sale, never a link that goes nowhere. */
+export const BookingNoBuyPage: Story = {
+  args: { ...BookingOnSale.args, buyHref: undefined },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Not on sale right now')).toBeVisible();
+    await expect(canvas.queryByRole('link')).toBeNull();
+  },
+};
+
+/** The longest words on the narrowest phone: a long title, rule and length. */
+export const BookingLongWords: Story = {
+  args: {
+    ...BookingOnSale.args,
+    title: 'Ninety-minute deep-dive portfolio and pricing review',
+    duration: '1 hr 30 min',
+    policyLine:
+      'Free to cancel until 48 hours before; move it twice, up to 2 hours before. Pneumonoultramicroscopicsilicovolcanoconiosis',
+  },
+  globals: onScreen('small'),
+  play: async () => {
+    const root = document.documentElement;
+    await expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth);
+  },
 };
 
 /** A membership tier; `featured` marks the one to pick. */

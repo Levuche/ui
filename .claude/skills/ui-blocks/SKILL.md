@@ -161,9 +161,14 @@ true }` or `{ field, blank: true }` for a setting a product replaces, a
     settings beside a product get `fromProduct: '<product field>'` and the
     block passes `locked` to `Price`, so edit mode marks them as the
     product (`setting`), not text. A count or length the product
-    sets (a course's `lessons` and `duration`, ui#201) takes `fromProduct`
-    too (`NumberSetting` has it) and is marked `editable('sell',
-'setting')` while the product is set. Data only the app knows (a
+    sets (a course's `lessons` and `duration`, ui#201; a booking's
+    `duration`, ui#193) takes `fromProduct` too (`NumberSetting` has it)
+    and is marked `editable('sell', 'setting')` while the product is set.
+    A block that sells only some kinds of product (a booking card sells
+    bookings) spreads `sellSettingsFor(['booking'], help)` instead of
+    `SELL_SETTINGS`: the product setting gets `itemKinds` (from
+    `ITEM_KINDS`), which the app's picker and server check filter by
+    (ui#193). Data only the app knows (a
     course's `outline`) is an `appOnly` prop with a cleaner in `system/`
     (`cleanCourseOutline`) and a sample in `APP_DATA`, never a setting. No fee or price is worked out in ui:
     `SaleSplit` shows kit's `feeSplit` output. The one sum ui does is the
@@ -1104,6 +1109,13 @@ PR; `storybook.levuche.com` follows `dev`.
   `data-block` (registry.spec fails on any unknown `data-block` in the
   gallery), take no settings and no edit marks, and run no script. Their
   form posts to a same-site `action`; the app decides every state.
+  `BuyTimes` (organisms/buy-times.tsx, ui#194) is the same kind of page
+  piece: every day and time is a link the app builds, the zone is a GET
+  form (the no-script check accepts GET or POST to a same-site path), and
+  it groups slots by the day their start falls on in the shown zone. Test
+  any change with a slot at 04:30 UTC in Kolkata, London and Los Angeles
+  and a week across each clock change (e2e/buy-times.spec.ts); Intl puts
+  narrow spaces in ranges ("10:00 – 10:30 AM"), so match with `\s`.
   `BuySummary`'s pay what you want box (`amount`, ui#190) sits where the
   price line is, above the terms, outside the `<form>`: it joins the form
   by `form={formId}`. Keep that link if the layout moves, or the amount
@@ -1198,6 +1210,21 @@ controls playsInline preload="metadata">` (not `VideoFrame`, which is a
   elements and closed sale words (`data-sell-state` off a link). `client`
   doesn't mean "needs a script" and server blocks can need one (a `<form>`
   or `<button>` in a Server Component is still dead).
+- A row of pictures with no script (ui#205, `ProductGallery`): flex with
+  `snap-x snap-mandatory overflow-x-auto`, each picture `snap-start` at
+  88% so the next one peeks in, and the row itself `tabIndex={0}` with
+  `role="region"` and a name, as `ItemList`'s swipe track, so a keyboard
+  can scroll it (axe asks that a scrolling region can take focus). No
+  links inside. App-owned facts that a words setting is for
+  (`productLabels`) need a context in `e2e/every-setting.spec.ts` that
+  passes them (`PRODUCT_APP_DATA`), or the words read as a setting that
+  changes nothing.
+  `noScriptProblems` doesn't read an input's `form=` attribute, so a box
+  joined to a form from outside it is flagged: draw it inside the
+  `<form>` (BuySummary's `choices` and `quantity` sit first in its form,
+  ui#204, ui#206). It also flags any element with `rounded-site-button`
+  that isn't a link, so a pick-one option drawn as a `<label>` takes
+  `rounded-block-inner` (`molecules/buy-choices.tsx`).
 - A block's `summary` says what a visitor gets on a live page, which runs
   no script (website#434): another site's player is its cover, and tapping
   it opens the service in a new tab; a booking page, tickets and a calendar

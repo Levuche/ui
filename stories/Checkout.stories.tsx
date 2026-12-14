@@ -567,7 +567,13 @@ export const BuyEveryLook: Story = {
 /** Each state where it can't be bought: why, and the way back. */
 const closedStory = (
   state:
-    'sold-out' | 'not-on-sale' | 'not-taking-orders' | 'busy' | 'not-sold-here',
+    | 'sold-out'
+    | 'not-on-sale'
+    | 'not-taking-orders'
+    | 'busy'
+    | 'not-sold-here'
+    | 'no-times'
+    | 'ended',
   words: string,
   dark = false
 ): Story => ({
@@ -613,6 +619,19 @@ export const BuyNotSoldHere = closedStory(
   'Not sold where you are.'
 );
 
+/** A booking with no free time left to pick (ui#194). */
+export const BuyNoTimes = closedStory(
+  'no-times',
+  'No free times right now. Check back soon.'
+);
+
+/** A booking or event whose time has passed (ui#194). */
+export const BuyEnded = closedStory(
+  'ended',
+  'This has already happened.',
+  true
+);
+
 /**
  * Every state side by side, so each one is seen in dark on a computer and
  * right to left on a phone: open, refused, and each closed state.
@@ -650,6 +669,8 @@ const everyState = (globals: Story['globals']): Story => ({
       'Not taking orders right now.',
       'Lots of people are buying right now. Try again in a minute.',
       'Not sold where you are.',
+      'No free times right now. Check back soon.',
+      'This has already happened.',
     ])
       await expect(canvas.getByText(words)).toBeVisible();
     await expect(canvasElement.scrollWidth).toBeLessThanOrEqual(

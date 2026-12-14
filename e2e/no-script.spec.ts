@@ -49,6 +49,9 @@ test('the check finds presses with no link and controls that need a script', () 
     '<a href="data:text/vcard;charset=utf-8,BEGIN" download="me.vcf">Save</a>',
     '<details><summary>Why?</summary>Because.</details>',
     '<form method="post" action="?form=b1"><input name="q0"/><button type="submit">Send</button></form>',
+    // A GET form that opens a page on this site: the buy page's zone list.
+    '<form method="get" action="/buy/b1"><select name="tz"><option>UTC</option></select><button type="submit">Show times</button></form>',
+    '<form method="get" action="?"><select name="tz"><option>UTC</option></select><button type="submit">Show times</button></form>',
     // Hidden until a script shows it: a visitor with none never meets it.
     '<button hidden="" type="button" data-action="copy">Copy</button>',
     // A closed sale is words, drawn like a button that can't be pressed.
@@ -64,6 +67,10 @@ test('the check finds presses with no link and controls that need a script', () 
     ['<button type="button">Pick</button>', 'a <button>'],
     ['<dialog></dialog>', 'a <dialog>'],
     ['<form><input name="email"/></form>', 'a <form>'],
+    [
+      '<form method="get" action="https://example.com/x"><input name="q"/></form>',
+      'a <form>',
+    ],
     ['<iframe src="https://example.com"></iframe>', 'a <iframe>'],
     ['<label><input type="radio" name="p"/>Yearly</label>', 'a <input>'],
     [

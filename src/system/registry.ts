@@ -72,7 +72,9 @@ import {
   RATIO_OPTIONS,
   SAVE_LABEL_SETTING,
   SELL_APP_ONLY,
+  PRODUCT_FACTS_APP_ONLY,
   SELL_SETTINGS,
+  sellSettingsFor,
   SURFACE_SETTING,
   TAG_SETTING,
   EMAIL_MAX_LENGTH,
@@ -1370,13 +1372,25 @@ export const BLOCKS = [
         help: 'For a product you sell on another site.',
       },
       ...LINK_BEHAVIOR_SETTINGS,
+      {
+        name: 'productLabels',
+        label: 'Words for the product’s details',
+        type: 'words',
+        from: 'PRODUCT_FACTS_LABELS',
+      },
     ],
-    appOnly: [...SELL_APP_ONLY, 'headingAs', 'action'],
+    appOnly: [
+      ...SELL_APP_ONLY,
+      ...PRODUCT_FACTS_APP_ONLY,
+      'headingAs',
+      'action',
+    ],
     privacy: LOADS_NOTHING,
     accessibility: {
-      keyboard: 'Tab reaches the buy button; Enter or Space presses it.',
+      keyboard:
+        'Tab reaches the row of pictures, which the arrow keys scroll, then the buy button; Enter or Space presses it.',
       screenReader:
-        'The product as a heading with its picture and line about it, how long it takes, the price and the button; buying news is read out.',
+        'The product as a heading with its pictures and line about it, how long it takes, the ways it comes, the price, how few are left, shipping and the button; buying news is read out.',
     },
   },
   {
@@ -1430,7 +1444,7 @@ export const BLOCKS = [
           },
           ...LINK_BEHAVIOR_SETTINGS,
         ],
-        appOnly: ['sellState', 'buyHref'],
+        appOnly: ['sellState', 'buyHref', ...PRODUCT_FACTS_APP_ONLY],
       },
       ...itemLayoutSettings(PACK_LAYOUT),
       {
@@ -1446,13 +1460,20 @@ export const BLOCKS = [
         type: 'words',
         from: 'SELL_LABELS',
       },
+      {
+        name: 'productLabels',
+        label: 'Words for each product’s details',
+        type: 'words',
+        from: 'PRODUCT_FACTS_LABELS',
+      },
     ],
     appOnly: ['renderBuy'],
     privacy: LOADS_NOTHING,
     accessibility: {
       keyboard:
         'Tab moves from product to product; Enter or Space presses a buy button.',
-      screenReader: 'A list of products, each with its name, price and button.',
+      screenReader:
+        'A list of products, each with its name, price, the ways it comes, how few are left, shipping and button.',
     },
   },
   {
@@ -1768,6 +1789,7 @@ export const BLOCKS = [
         label: 'Booking',
         type: 'product',
         sells: ['item'],
+        itemKinds: ['booking'],
         required: true,
         slow: true,
         help: 'Its free times are loaded from BuildBase.',
@@ -1917,7 +1939,8 @@ export const BLOCKS = [
         label: 'How long',
         type: 'text',
         maxLength: TEXT_LIMITS.label,
-        help: 'As "30 min". Leave empty to show no length.',
+        fromProduct: 'sell',
+        help: 'As "30 min". Leave empty to show no length. With a product, its length comes from the product.',
         icon: 'clock',
       },
       {
@@ -1926,7 +1949,7 @@ export const BLOCKS = [
         type: 'text',
         maxLength: TEXT_LIMITS.label,
         fromProduct: 'sell',
-        help: 'As "$40" or "Free". Leave empty to show no price.',
+        help: 'As "$40" or "Free". Leave empty to show no price. With a product, its price comes from the product.',
         icon: 'money',
       },
       { name: 'image', label: 'Picture', type: 'picture' },
@@ -1942,6 +1965,7 @@ export const BLOCKS = [
         label: 'Words on the button',
         type: 'text',
         maxLength: TEXT_LIMITS.label,
+        help: 'Left empty: "Book a call", or "See times" with a product.',
       },
       {
         name: 'buttonVariant',
@@ -1954,15 +1978,18 @@ export const BLOCKS = [
       BUTTON_ARROW_SETTING,
       BUTTON_STYLE_SETTING,
       CARD_MEDIA_SETTING,
-      ...SELL_SETTINGS,
+      ...sellSettingsFor(
+        ['booking'],
+        'One of this page’s bookings. Its price and length come from it, and the buyer picks a time on the buy page.'
+      ),
       ...LINK_BEHAVIOR_SETTINGS,
     ],
-    appOnly: [...SELL_APP_ONLY, 'headingAs'],
+    appOnly: [...SELL_APP_ONLY, 'policyLine', 'headingAs'],
     privacy: LOADS_NOTHING,
     accessibility: {
       keyboard: 'Tab reaches the book button; Enter or Space presses it.',
       screenReader:
-        'The session’s name, its length and price where they’re set, and the button; a picture beside the name is read by its alt text or skipped.',
+        'The session’s name, its length and price where they’re set, the booking’s rule when the app gives one, and the button; a picture beside the name is read by its alt text or skipped.',
     },
   },
   {
