@@ -222,9 +222,12 @@ const lessonStory = (
     await expect(
       canvas.getByRole('link', { name: /Next Garam masala/ })
     ).toHaveAttribute('href', '/learn/spice/garam');
-    // Tab reaches the player first, then the file, the form and the links.
+    // Tab reaches the lesson first: the player where the browser lets it
+    // take focus (headless Chromium skips a player with no media), else the
+    // file, and never the links below it.
     await userEvent.tab();
-    await expect(video).toHaveFocus();
+    const download = canvasElement.querySelector('[data-action="download"]');
+    await expect([video, download]).toContain(document.activeElement);
     await expectNoSideScroll(canvasElement);
     await expectNothingDead(canvasElement);
   },
