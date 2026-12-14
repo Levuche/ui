@@ -75,6 +75,9 @@ export const BUY_SUMMARY_STATES: readonly BuySummaryState[] = [
   'not-sold-here',
 ];
 
+/** The buy page for a price (`pay`) or for a free item (`claim`). */
+export type BuyMode = 'pay' | 'claim';
+
 /**
  * Whether tax is in the price (`included`) or added before paying
  * (`added`), in the page's words. The app's own `taxNote` wins over both.
@@ -153,7 +156,8 @@ export function amountStep(decimals: number): string {
  * Where an order stands: the payment is being confirmed, it's paid, or it
  * was refunded. A service also goes through `requested` (the seller has
  * the request), `in-progress`, `late` (past the day it was due) and
- * `delivered` (ui#204).
+ * `delivered` (ui#204). `check-email` follows a free claim: the link to the
+ * item went to the buyer's email, and the page shows nothing to download.
  */
 export type OrderSummaryState =
   | 'confirming'
@@ -162,7 +166,8 @@ export type OrderSummaryState =
   | 'in-progress'
   | 'late'
   | 'delivered'
-  | 'refunded';
+  | 'refunded'
+  | 'check-email';
 
 /** Every state the order page draws, in the order a buyer meets them. */
 export const ORDER_SUMMARY_STATES: readonly OrderSummaryState[] = [
@@ -173,6 +178,7 @@ export const ORDER_SUMMARY_STATES: readonly OrderSummaryState[] = [
   'late',
   'delivered',
   'refunded',
+  'check-email',
 ];
 
 /** The states that show what the buyer has so far, with the receipt line. */
@@ -462,6 +468,13 @@ function ProductHead({
  * box, `euConsent=yes`. The app checks them, then sends the buyer on to pay.
  * `values` and `invalid` draw the form again after a check failed. When
  * the item can't be bought, `state` says why and the form isn't shown.
+ *
+ * `mode: 'claim'` is the same page for a free item, such as a lead
+ * magnet's: "Free" in place of the price, the terms line without a refund
+ * policy, "We'll send it here" under the email box and Get it free. With
+ * `honeypot` it adds a box no person sees or reaches (a bot fills it in,
+ * and the app drops that claim). `newsConsent` adds an unticked box to
+ * get the seller's news, posted as `newsConsent=yes`, in either mode.
  */
 export function BuySummary({
   title,
@@ -480,7 +493,10 @@ export function BuySummary({
   refundText,
   refundWindowDays,
   euConsent,
+  newsConsent,
   smallPrint,
+  mode = 'pay',
+  honeypot,
   state = 'open',
   action,
   values = {},
@@ -537,8 +553,21 @@ export function BuySummary({
    * No box without them; with them, it must be ticked to continue.
    */
   euConsent?: ReactNode;
+  /**
+   * An unticked box to get the seller's news, posted as `newsConsent=yes`:
+   * `true` for the page's words ("Send me news from {seller}."), or your
+   * own. None when left out.
+   */
+  newsConsent?: boolean | ReactNode;
   /** Levuche's small print, under the form. */
   smallPrint?: ReactNode;
+  /** `pay` for a price, `claim` for a free item (see above). */
+  mode?: BuyMode;
+  /**
+   * The name of a box only a bot fills in, such as "website". It is
+   * hidden from sight and from screen readers, and Tab skips it.
+   */
+  honeypot?: string;
   state?: BuySummaryState;
   /** Where the form posts, a path on this site such as "/buy/b1". */
   action?: string;
@@ -570,6 +599,20 @@ export function BuySummary({
       : Object.hasOwn(CLOSED, state)
         ? CLOSED[state]
         : 'notOnSale';
+  const claim = mode === 'claim';
+  // Never one of the form's own names, which a person fills in.
+  const trap =
+    filled(honeypot) &&
+    FIELD_NAME.test(honeypot) &&
+    !['name', 'email', 'amount', 'euConsent', 'newsConsent'].includes(honeypot)
+      ? honeypot
+      : null;
+  const news =
+    newsConsent === true
+      ? fill(words.newsConsent, { seller })
+      : filled(newsConsent)
+        ? newsConsent
+        : null;
   const subHeading = headingAs === 'h1' ? 'h2' : 'h3';
   const taxLine = filled(taxNote)
     ? taxNote
@@ -578,13 +621,15 @@ export function BuySummary({
       : tax === 'added'
         ? words.taxAdded
         : undefined;
-  const days = refundWindow(refundWindowDays);
+  // A free item has nothing to refund.
+  const days = claim ? undefined : refundWindow(refundWindowDays);
   // Never cut the refund text without a link to read all of it.
-  const refund = !filled(refundText)
-    ? { short: '', cut: false }
-    : safeHref(refundHref)
-      ? shortRefund(refundText)
-      : { short: refundText, cut: false };
+  const refund =
+    claim || !filled(refundText)
+      ? { short: '', cut: false }
+      : safeHref(refundHref)
+        ? shortRefund(refundText)
+        : { short: refundText, cut: false };
   const head = (
     <ProductHead
       title={title}
@@ -618,10 +663,15 @@ export function BuySummary({
     <section
       data-checkout="buy"
       data-buy-state="open"
+      data-buy-mode={mode === 'claim' ? 'claim' : 'pay'}
       className={cn('text-site-text flex flex-col gap-5', className)}
     >
       {head}
-      {amount ? (
+      {claim ? (
+        <p className="m-0 text-2xl font-bold" data-price="">
+          {words.free}
+        </p>
+      ) : amount ? (
         <AmountBox
           amount={amount}
           problem={invalid.amount}
@@ -633,13 +683,13 @@ export function BuySummary({
           {price}
         </p>
       ) : null}
-      {taxLine && (amount || filled(price)) ? (
+      {!claim && taxLine && (amount || filled(price)) ? (
         <SiteText muted className="-mt-3 text-sm" data-tax-note="">
           {taxLine}
         </SiteText>
       ) : null}
       <SiteText className="text-sm">
-        {fill(words.terms, {
+        {fill(claim ? words.claimTerms : words.terms, {
           seller,
           terms: policyLink(termsHref, words.termsLink),
           refund: policyLink(refundHref, words.refundLink),
@@ -701,9 +751,25 @@ export function BuySummary({
           required
           maxLength={254}
           defaultValue={values.email}
-          hint={words.emailHint}
+          hint={claim ? words.claimEmailHint : words.emailHint}
           error={invalid.email ? words.emailError : undefined}
         />
+        {trap ? (
+          // For bots only: off the screen, out of the tab order and hidden
+          // from screen readers, so no person fills it in.
+          <div aria-hidden="true" data-honeypot="" className="sr-only">
+            <label>
+              {words.honeypot}
+              <input
+                type="text"
+                name={trap}
+                tabIndex={-1}
+                autoComplete="off"
+                defaultValue=""
+              />
+            </label>
+          </div>
+        ) : null}
         {filled(euConsent) ? (
           <div className="flex flex-col gap-1">
             <label className="flex items-start gap-2.5 text-sm leading-normal">
@@ -725,13 +791,27 @@ export function BuySummary({
             ) : null}
           </div>
         ) : null}
+        {news ? (
+          <label
+            className="flex items-start gap-2.5 text-sm leading-normal"
+            data-news-consent=""
+          >
+            <input
+              type="checkbox"
+              name="newsConsent"
+              value="yes"
+              className="accent-site-button m-0 size-5.5 flex-none"
+            />
+            <span>{news}</span>
+          </label>
+        ) : null}
         {filled(smallPrint) ? (
           <div className="text-site-text-2 text-xs leading-normal">
             {smallPrint}
           </div>
         ) : null}
         <SiteButton type="submit" size="lg" fullWidth>
-          {words.continue}
+          {claim ? words.claim : words.continue}
         </SiteButton>
       </form>
       <BackLink href={backHref}>{words.back}</BackLink>
@@ -802,7 +882,9 @@ function AmountBox({
  * and "Sold by {seller}", then once it's paid what the buyer bought: each
  * file as a download button grouped by version, newest first, and each
  * link, licence key and message; the downloads left, the receipt line, the
- * invoice and the consent line when the buyer ticked the EU box.
+ * invoice and the consent line when the buyer ticked the EU box. After a
+ * free claim (`check-email`) it says the link went to the buyer's email,
+ * without the address, and shows nothing to download.
  *
  * It runs no script: each file is a small form that posts to the page
  * itself, and while it's `confirming` the app's page refreshes itself (a
@@ -894,7 +976,7 @@ export function OrderSummary({
     ? state
     : 'paid';
   const paid = HAS_ITEMS.includes(shown);
-  const open = shown !== 'confirming' && shown !== 'refunded';
+  const open = paid || shown === 'requested';
   const service = Object.hasOwn(SERVICE_STATE, shown)
     ? SERVICE_STATE[shown as keyof typeof SERVICE_STATE]
     : undefined;
@@ -939,7 +1021,9 @@ export function OrderSummary({
               ? words.thanks
               : shown === 'refunded'
                 ? words.refunded
-                : words.confirming}
+                : shown === 'check-email'
+                  ? words.checkEmail
+                  : words.confirming}
         </SiteHeading>
         {service ? (
           <SiteText muted className="text-sm" data-order-hint="">
@@ -947,7 +1031,11 @@ export function OrderSummary({
           </SiteText>
         ) : shown === 'paid' ? null : (
           <SiteText muted className="text-sm">
-            {shown === 'refunded' ? words.refundedHint : words.confirmingHint}
+            {shown === 'refunded'
+              ? words.refundedHint
+              : shown === 'check-email'
+                ? fill(words.checkEmailHint, { title })
+                : words.confirmingHint}
           </SiteText>
         )}
       </div>
@@ -1047,7 +1135,7 @@ export function OrderSummary({
           {words.receipt}
         </SiteText>
       ) : null}
-      {shown !== 'confirming' && safeHref(invoiceHref) ? (
+      {(open || shown === 'refunded') && safeHref(invoiceHref) ? (
         <SiteLink
           href={invoiceHref}
           newTab={false}
@@ -1057,7 +1145,7 @@ export function OrderSummary({
           {words.invoice}
         </SiteLink>
       ) : null}
-      {shown !== 'refunded' && filled(consentLine) ? (
+      {(open || shown === 'confirming') && filled(consentLine) ? (
         <SiteText muted className="text-sm" data-consent-line="">
           {consentLine}
         </SiteText>
