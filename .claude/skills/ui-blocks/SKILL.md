@@ -1207,6 +1207,15 @@ controls playsInline preload="metadata">` (not `VideoFrame`, which is a
   elements and closed sale words (`data-sell-state` off a link). `client`
   doesn't mean "needs a script" and server blocks can need one (a `<form>`
   or `<button>` in a Server Component is still dead).
+- A row of pictures with no script (ui#205, `ProductGallery`): flex with
+  `snap-x snap-mandatory overflow-x-auto`, each picture `snap-start` at
+  88% so the next one peeks in, and the row itself `tabIndex={0}` with
+  `role="region"` and a name, as `ItemList`'s swipe track, so a keyboard
+  can scroll it (axe asks that a scrolling region can take focus). No
+  links inside. App-owned facts that a words setting is for
+  (`productLabels`) need a context in `e2e/every-setting.spec.ts` that
+  passes them (`PRODUCT_APP_DATA`), or the words read as a setting that
+  changes nothing.
   `noScriptProblems` doesn't read an input's `form=` attribute, so a box
   joined to a form from outside it is flagged: draw it inside the
   `<form>` (BuySummary's `choices` and `quantity` sit first in its form,

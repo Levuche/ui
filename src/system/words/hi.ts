@@ -255,6 +255,11 @@ export const WORDS_HI: PageWords = {
     bonus: '+{n} बोनस',
     button: 'क्रेडिट खरीदें',
   },
+  productFacts: {
+    from: '{price} से शुरू',
+    onlyLeft: 'सिर्फ़ {n} बचे हैं',
+    pictures: '{title} की तस्वीरें',
+  },
   slotPicker: {
     day: 'दिन',
     time: 'समय',

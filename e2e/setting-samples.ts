@@ -366,6 +366,23 @@ export function leastProps(
   return props;
 }
 
+/**
+ * What the app gives a shipped product (ui#205, PRODUCT_FACTS_APP_ONLY):
+ * every-setting draws each block and list that takes it once with these,
+ * so the words for them show.
+ */
+export const PRODUCT_APP_DATA = {
+  images: [1, 2].map((n) => ({
+    src: `${SITE}/products/${n}.jpg`,
+    alt: `Product picture ${n}`,
+  })),
+  options: [{ name: 'Size', values: ['S', 'M', 'L'] }],
+  stockLeft: 2,
+  lowStockAt: 5,
+  shippingLine: '+ shipping',
+  priceFrom: true,
+};
+
 /** The buy page the app gives a block that sells, a path on the site. */
 export const SAMPLE_BUY_HREF = '/buy/sample';
 

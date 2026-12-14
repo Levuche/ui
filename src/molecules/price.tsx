@@ -23,6 +23,7 @@ export function Price({
   period,
   was,
   note,
+  from,
   saveLabel: saveLabelProp,
   size = 'md',
   edit = {},
@@ -39,6 +40,11 @@ export function Price({
   was?: string;
   /** Words after the price and its period, as "one-time" or "bundle". */
   note?: string;
+  /**
+   * Words around the lowest of several prices, as "From {price}": the
+   * price goes where {price} is. Words without it are left out.
+   */
+  from?: string;
   /**
    * With `was`, the line saying what the visitor saves. Left out, the page's
    * "Save {amount}". {amount} is the money saved and {percent} the whole
@@ -61,6 +67,13 @@ export function Price({
   const sizes = { sm: 'text-sm', md: 'text-base', lg: 'text-2xl' };
   const saving = savingLine({ label: saveLabel, value, was });
   const shownPeriod = cleanPeriod(period);
+  const fromParts =
+    typeof from === 'string' && from.includes('{price}')
+      ? from.split('{price}')
+      : null;
+  const fromWords = fromParts
+    ? [fromParts[0].trim(), fromParts.slice(1).join('').trim()]
+    : null;
   const valuePath = locked ? undefined : edit.value;
   const wasPath = locked ? undefined : edit.was;
   return (
@@ -78,6 +91,11 @@ export function Price({
           <span {...editable(wasPath)}>{was}</span>
         </s>
       ) : null}
+      {fromWords && fromWords[0] ? (
+        <span data-price-from="" className="text-site-text-2 text-sm">
+          {fromWords[0]}
+        </span>
+      ) : null}
       <span
         className={cn(
           'font-bold whitespace-nowrap tabular-nums',
@@ -86,6 +104,11 @@ export function Price({
       >
         <span {...editable(valuePath)}>{value}</span>
       </span>
+      {fromWords && fromWords[1] ? (
+        <span data-price-from="" className="text-site-text-2 text-sm">
+          {fromWords[1]}
+        </span>
+      ) : null}
       {shownPeriod ? (
         <span className="text-site-text-2 text-sm">
           / <span {...editable(edit.period)}>{shownPeriod}</span>
