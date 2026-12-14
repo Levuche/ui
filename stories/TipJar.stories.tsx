@@ -108,7 +108,12 @@ export const EurosOnACreatorsPage: Story = {
   play: async ({ canvasElement }) => {
     await expectLinks(
       canvasElement,
-      ['/buy/b4?amount=200', '/buy/b4?amount=450', '/buy/b4?amount=1000'],
+      [
+        '/buy/b4?amount=200',
+        '/buy/b4?amount=450',
+        '/buy/b4?amount=1000',
+        '/buy/b4',
+      ],
       ['Tip 2 €', 'Tip 4,50 €', 'Tip 10 €']
     );
   },

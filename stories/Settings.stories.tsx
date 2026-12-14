@@ -58,7 +58,8 @@ export const TipJar: Story = {
       BLOCK_TONES.length
     );
     // Defaults fill the fields, and a toggle can be changed.
-    await expect(within(own).getByLabelText(/^Currency sign/)).toHaveValue('$');
+    // The currency comes from the product, so the panel has no field for it.
+    await expect(own.querySelector('[data-setting="currency"]')).toBeNull();
     const other = within(own).getByLabelText(/^Any amount/);
     await expect(other).toBeChecked();
     await userEvent.click(other);
