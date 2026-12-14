@@ -1344,6 +1344,13 @@ export {
   type TopPicksLabels,
 } from './organisms/store';
 export {
+  COURSE_OUTLINE_SHOWN,
+  cleanCourseOutline,
+  lessonCount,
+  outlineShown,
+  type CourseModule,
+} from './system/course';
+export {
   PRICING_TABLE_LABELS,
   PricingTable,
   type BillingPeriod,

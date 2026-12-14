@@ -201,6 +201,9 @@ export const WORDS_ES: PageWords = {
     oneLesson: '1 lección',
     lessons: '{n} lecciones',
     button: 'Empezar a aprender',
+    inside: 'Qué incluye',
+    more: 'Y {n} más',
+    preview: 'Ver una lección gratis',
   },
   topPicks: {
     affiliate: 'Afiliado',

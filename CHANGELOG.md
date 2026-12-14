@@ -6,6 +6,19 @@ change when it moves to that version.
 
 ## Unreleased
 
+### Added
+
+- A course card's outline and free lesson (ui#201). `outline`, from the
+  app, lists the course's first five modules with their lessons under
+  "What's inside", then "And {n} more"; `previewHref` links to a lesson
+  anyone can watch ("Watch a free lesson"). `lessons` and `duration` are
+  now `fromProduct: 'sell'`, like the price, so a card with a product
+  marks them as the product's. A card without them draws as before. An app
+  must change: pass `outline` and the product's lessons and length to a
+  course card that sells (Levuche/app#347), offer `previewHref` in its
+  editor, and treat `lessons` and `duration` as locked with a product
+  (`NumberSetting` now takes `fromProduct`).
+
 ## 0.23.0 (2026-12-14)
 
 Page looks Linktree's templates use, selling downloads, and fixes in words
@@ -50,7 +63,6 @@ each change asks of an app.
   is `'each'`; keep `appPagesOnly` sections out of a creator's menu and
   refuse them there; write pay what you want prices with
   `payWhatYouWantPrice`.
-
 - A tip jar that works on a creator's page, with no script and no form
   (ui#191). `TipJar` is now a Server Component: each amount is a plain
   link to the item's buy page (`buyHref?amount=<minor units>`), "Other
