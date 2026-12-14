@@ -221,3 +221,17 @@ test('German words', () => {
   expect(page).toContain('Deine Buchung');
   expect(page).toContain('Bei Mia Lane:');
 });
+
+test('given both a booking and a ticket, the booking wins and no ticket code shows', () => {
+  const page = renderToStaticMarkup(
+    createElement(OrderSummary, {
+      title: 'Portfolio review',
+      seller: 'Mia Lane',
+      booking: { start: '2027-03-15T10:00:00Z', timeZone: 'Europe/Berlin' },
+      ticket: { start: '2027-03-15T19:00', code: 'TK-1', quantity: 2 },
+    })
+  );
+  expect(page).toContain('data-order-plan="booking"');
+  expect(page).not.toContain('TK-1');
+  expect(page).not.toContain('2 tickets');
+});

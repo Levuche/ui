@@ -56,6 +56,8 @@ const TICKETED = {
   seller: 'Mia Lane',
   price: '$[PRICE]',
   backHref: '/',
+  // The meta's booking would win over the ticket, so it's cleared here.
+  booking: undefined,
   ticket: TICKET,
 };
 

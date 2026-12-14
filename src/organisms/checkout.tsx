@@ -1691,7 +1691,7 @@ function calendarEvent(title: string, when: OrderWhen, online: string) {
  */
 function OrderPlan({
   booking,
-  ticket,
+  ticket: ticketGiven,
   title,
   seller,
   paid,
@@ -1708,6 +1708,8 @@ function OrderPlan({
   locale?: string;
   headingAs: 'h2' | 'h3';
 }) {
+  // An order is a booking or a ticket; given both, the booking wins whole.
+  const ticket = booking ? undefined : ticketGiven;
   const plan: OrderWhen = (booking ?? ticket)!;
   const live = paid && !plan.over;
   const count =
