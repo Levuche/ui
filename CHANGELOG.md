@@ -95,6 +95,12 @@ change when it moves to that version.
   (Levuche/app#381 for signing in and the purchases page,
   Levuche/app#384 for the membership and members pages).
 
+### Fixed
+
+- The back links on the course and buyer pages keep a space between the
+  arrow and their words, and an open lesson's ring in `CourseOutline` shows
+  on a dark scheme and on the lesson the buyer is on (ui#200, ui#202).
+
 ## 0.23.0 (2026-12-14)
 
 Page looks Linktree's templates use, selling downloads, and fixes in words
