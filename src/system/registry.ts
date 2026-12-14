@@ -2057,7 +2057,7 @@ export const BLOCKS = [
       ...SELL_SETTINGS,
       ...LINK_BEHAVIOR_SETTINGS,
     ],
-    appOnly: [...SELL_APP_ONLY, 'headingAs'],
+    appOnly: [...SELL_APP_ONLY, 'headingAs', 'trialLine', 'renewsLine'],
     privacy: LOADS_NOTHING,
     accessibility: {
       keyboard: 'Tab reaches the join button; Enter or Space presses it.',
@@ -4830,10 +4830,8 @@ export const BLOCKS = [
     component: 'PricingTable',
     kind: 'band',
     group: 'selling',
-    client: true,
+    client: false,
     buyPages: 'each',
-    needsScript:
-      'The Monthly and Yearly switch is a script, so only one period shows (ui#199).',
     pack: 'core',
     summary: 'Plans side by side, with a monthly or yearly switch',
     settings: [
@@ -4932,7 +4930,18 @@ export const BLOCKS = [
             maxLength: TEXT_LIMITS.label,
           },
         ],
-        appOnly: ['sellState', 'buyHref', 'yearlyBuyHref'],
+        appOnly: [
+          'sellState',
+          'yearlySellState',
+          'buyHref',
+          'yearlyBuyHref',
+          'amount',
+          'yearlyAmount',
+          'trialLine',
+          'renewsLine',
+          'yearlyTrialLine',
+          'yearlyRenewsLine',
+        ],
       },
       {
         name: 'title',
@@ -4982,9 +4991,9 @@ export const BLOCKS = [
     privacy: LOADS_NOTHING,
     accessibility: {
       keyboard:
-        'Arrow keys switch monthly and yearly; Tab moves through each plan’s button.',
+        'Arrow keys switch monthly and yearly, with no script; Tab moves through each plan’s button for the period shown.',
       screenReader:
-        'A labelled monthly or yearly choice, then each plan with its price, what’s in it and its button.',
+        'A labelled monthly or yearly choice, then each plan with the price, trial and renewal lines and button of the period picked; the other period is hidden from everyone.',
     },
   },
   {

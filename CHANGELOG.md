@@ -31,6 +31,21 @@ change when it moves to that version.
   them on the course and lesson pages, give each lesson's state for the
   buyer, and answer the progress and file forms (Levuche/app#347).
 
+- PricingTable's Monthly and Yearly switch works with no script (ui#199).
+  Each plan draws both periods, each in a `data-period` wrapper with its
+  own price, lines and buy link, and the radios show one with CSS, so the
+  table no longer carries `needsScript` and a live page can show it.
+  `period` and `onPeriodChange` still let an app own the switch. A plan
+  takes `yearlySellState`, `amount` and `yearlyAmount` (minor units, for
+  the saving: `yearlySavingFromAmounts`), and `trialLine`, `renewsLine`,
+  `yearlyTrialLine` and `yearlyRenewsLine`; `MembershipCard` takes
+  `trialLine` and `renewsLine`. All are app-only. `Segmented` takes
+  `defaultValue` for a choice the browser keeps, and the no-script check
+  accepts a radio marked `data-css-switch`. An app must change: let the
+  table on live pages, sell the monthly and yearly prices of one item,
+  give the amounts and the trial and renewal words, and copy the radio
+  rule into its own no-script check (`src/test/no-script.ts`).
+
 ## 0.23.0 (2026-12-14)
 
 Page looks Linktree's templates use, selling downloads, and fixes in words

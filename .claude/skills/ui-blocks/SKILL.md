@@ -1180,8 +1180,12 @@ controls playsInline preload="metadata">` (not `VideoFrame`, which is a
   place", "in the page" or "a pop-up" unless the live page does it (the
   browser's own `<video>` or `<audio>`). `e2e/no-script.spec.ts` checks
   every summary against the block's live drawing.
-- No script, the twelve fixed on 7 Dec 2026 (ui#149): only the five that
-  sell still carry `needsScript`. The pattern is one component, two
+- No script, the twelve fixed on 7 Dec 2026 (ui#149): only the ones that
+  sell still carry `needsScript` (PricingTable came off on 14 Dec, ui#199).
+  A choice between drawings that must work with no script draws every
+  option and lets radios pick one with CSS: `Segmented` with only
+  `defaultValue` marks its radios `data-css-switch`, and an unlayered rule
+  in `tokens.css` hides the rest with `:has(:checked)`. The pattern is one component, two
   drawings: `useHydrated()` is false on the server and on a live page for
   ever, so draw the no-script form then and the scripted one after. What
   each used: video and audio get `controls` (the checker now asks for
