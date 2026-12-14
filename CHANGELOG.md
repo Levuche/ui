@@ -37,6 +37,15 @@ change when it moves to that version.
   draws exactly as before. An app must change: pass the new fields from
   the product, and map `optionValues` to its variant and check them again
   on the buy page.
+- The order page follows a service and a shipped order (ui#204, ui#206).
+  `OrderSummary` takes the states `requested`, `in-progress`, `late` and
+  `delivered`, the buyer's `answers`, the seller's `note`, the rest of a
+  deposit as `balance` (Pay the rest, a plain form), and for goods
+  `items`, `shippingMethod`, `shipsTo`, `shipments` with tracking links and
+  a `returnForm` slot. New page words `orderDetails` in every language. An
+  app passes these when it sells services or goods; orders it already
+  shows draw as before.
+
 - `ServiceCard` (`service-card`, Offers, core pack) for selling a service
   through BuildBase (ui#203): a call, a review, a custom piece. The
   creator types the title, detail, picture, "What you get" (up to 6
@@ -49,6 +58,14 @@ change when it moves to that version.
   `serviceClosed`. An app must change: add the block to its section
   picker for pages that sell and pass the app-owned fields from the
   product.
+
+### Fixed
+
+- A video background stops while the visitor's tab is hidden and plays on
+  when they come back (app#3). `BackgroundPause` stops only the clips that
+  were playing, so one paused with its button stays paused. A drift needs
+  nothing, as browsers don't run CSS animations in a hidden tab. Nothing
+  for an app to change.
 
 ## 0.23.0 (2026-12-14)
 

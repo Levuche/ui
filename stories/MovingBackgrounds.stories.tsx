@@ -176,5 +176,46 @@ export const Video: Story = {
     await expect(
       card.querySelector('[data-background-pause] button')
     ).not.toBeNull();
+
+    // A hidden tab stops the clips that were playing, and coming back
+    // plays them again; a clip already paused stays paused.
+    const [playing, stopped] = clips;
+    const calls: string[] = [];
+    Object.defineProperty(playing, 'paused', {
+      configurable: true,
+      get: () => calls.at(-1) === 'pause playing',
+    });
+    Object.defineProperty(stopped, 'paused', {
+      configurable: true,
+      get: () => true,
+    });
+    for (const [clip, name] of [
+      [playing!, 'playing'],
+      [stopped!, 'stopped'],
+    ] as const) {
+      clip.pause = () => void calls.push(`pause ${name}`);
+      clip.play = () => (calls.push(`play ${name}`), Promise.resolve());
+    }
+    const tab = (state: 'hidden' | 'visible') => {
+      Object.defineProperty(document, 'visibilityState', {
+        configurable: true,
+        get: () => state,
+      });
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+    try {
+      tab('hidden');
+      await expect(calls).toEqual(['pause playing']);
+      tab('visible');
+      await expect(calls).toEqual(['pause playing', 'play playing']);
+      await expect(playing!.dataset.hiddenPause).toBeUndefined();
+    } finally {
+      delete (document as { visibilityState?: unknown }).visibilityState;
+      for (const clip of clips) {
+        delete (clip as { paused?: unknown }).paused;
+        delete (clip as { pause?: unknown }).pause;
+        delete (clip as { play?: unknown }).play;
+      }
+    }
   },
 };
