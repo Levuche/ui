@@ -1,7 +1,16 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from '@playwright/test';
-import { EventCard, blockInfo, settingShown, type ItemSell } from '../src';
+import {
+  EventCard,
+  blockInfo,
+  itemKindFits,
+  productKinds,
+  settingShown,
+  settingsToJsonSchema,
+  type ItemSell,
+} from '../src';
+import { BLOCKS } from '../src/system/registry';
 
 /*
  * An event card that sells tickets from its product (ui#196, app#345). The
@@ -115,4 +124,16 @@ test('the registry locks the event facts to the product', () => {
   expect(settingShown(soldOut, {})).toBe(true);
   expect(settingShown(soldOut, { sell: SELL })).toBe(false);
   expect(card.appOnly).toContain('priceLine');
+});
+
+test('only event products fit an event card', () => {
+  const card = BLOCKS.find((block) => block.id === 'event-card')!;
+  expect(productKinds(card.settings)).toEqual({ sell: ['event'] });
+  expect(itemKindFits('event', ['event'])).toBe(true);
+  expect(itemKindFits('booking', ['event'])).toBe(false);
+  expect(itemKindFits('download', ['event'])).toBe(false);
+  const schema = settingsToJsonSchema(card.settings);
+  expect(JSON.stringify(schema.properties?.sell)).toContain(
+    'of these kinds only: event'
+  );
 });

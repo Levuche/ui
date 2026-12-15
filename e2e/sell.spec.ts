@@ -928,8 +928,13 @@ test('files group by version, the newest first', () => {
   expect(ORDER_SUMMARY_STATES).toEqual([
     'confirming',
     'paid',
+    'requested',
+    'in-progress',
+    'late',
+    'delivered',
     'refunded',
     'check-email',
+    'cancelled',
   ]);
 });
 

@@ -6,6 +6,123 @@ change when it moves to that version.
 
 ## Unreleased
 
+## 0.24.0 (2026-12-15)
+
+Selling services, shipped goods and event tickets from a creator's page.
+A new service card sells a call, a review or a custom piece; a shipped
+product shows its pictures, options, stock and shipping; the buy page asks
+a buyer's questions, takes a size or colour, a country and a way to ship,
+and shows an event's date, place and tickets left; and the order page
+follows a booking, a ticket with its QR code, a service and a parcel, with
+pages to cancel or move a booking. A video background stops while the tab
+is hidden. Pages saved before draw exactly as they did. An app must
+change: offer only event products in an event card's product picker; add
+the service card to the section picker for pages that sell; pass the new
+product fields to the cards, the buy page and the order page, and check
+every posted answer, option, country, shipping pick, tier and quantity on
+the server; serve the cancel and move pages for bookings. The entries
+below say what each change asks of an app.
+
+### Added
+
+- An event card's product setting takes event products only (ui#196):
+  `itemKinds: ['event']`, as a booking card takes bookings. An app must
+  change: offer only event products in the event card's product picker
+  (Levuche/app#345).
+
+- Bookings and tickets on the order page (ui#195, ui#198). `OrderSummary`
+  takes `booking` (`start`, `end`, `timeZone`, `buyerTimeZone`, `online`,
+  `venue`, `city`, `joinHref`, `over`, `length`, `moved`, `moveHref`,
+  `cancelHref`, `rule`): the buyer's time, then the creator's, length,
+  place or "Online", and once paid and not over Join online, Add to
+  calendar, the rule and Move and Cancel links. It takes `ticket` (the
+  same time and place fields plus `tier`, `quantity`, `code`): the event's
+  time, both zones when online, tier and how many, Add to calendar, and
+  the code as a 224 px QR code with the code in text (`ticketCode` keeps
+  only plain codes up to 200 characters). New state `cancelled` for one
+  called off with nothing back. New `OrderCancel` (the confirm page, a
+  POST form) and `OrderMove` (times to pick from, passed in as `times`,
+  then a POST form to confirm `to`). Words in six languages, new group
+  `orderChange`. An app must change: pass `booking` or `ticket` on
+  `/order` from the order (the join link only once paid), `state: 'cancelled'`
+  for a cancel with no refund, and serve the cancel and move
+  pages with these components, checking every post.
+
+- The buy page for tickets (ui#197). `BuySummary` takes `event`
+  (`start`, `end`, `timeZone`, `online`, `venue`, `city`,
+  `buyerTimeZone`): the event's date and time where it happens, with its
+  UTC offset, and its place or "Online", under the product and also on a
+  closed page. For an online event whose clock differs where the buyer
+  is, "Your time: …" follows. `left` says "{n} left" (`leftCount` keeps
+  only 1 to 99,999). Every closed state, `sold-out` and `ended` too, keeps
+  the event shown. `spanInZone` (calendar) moves an event's moments onto
+  another zone's clock. Words in six languages. An app must change: on
+  `/buy` for an event product, pass `event` from the product (and
+  `buyerTimeZone` when the request carries one), `left` from what's left,
+  `choices` for tiers and `quantity`, and `state: 'ended'` once the event
+  is over (app#345 E-S2: the buy page, not the card, says sold out or
+  over).
+
+- What a buy page asks before paying, with no script (ui#204, ui#206).
+  `BuySummary` takes `axes` (a product's size and colour, radio groups
+  posted as `option.<name>`, sold out values turned off), `questions`
+  (up to 5, each a plain field posted as `q.<key>`: a line, a box, radio
+  buttons or a link), `deposit` ("Pay {now} now and {later} when it's
+  delivered"), `deliveryLine`, `country` (a list posted as `country`, with
+  an Update button that posts `refresh=1`) and `shipping` (ways to ship
+  posted as `shipping`, or "{seller} doesn't ship to {country}" with no
+  Continue). `values.answers` and `invalid.answers`, `invalid.options`,
+  `invalid.country` and `invalid.shipping` draw the form again. Words in
+  six languages under `buyDetails`; the parts are exported from
+  `molecules/buy-details`. A buy page without them draws as before. An app
+  must change: pass them from the product, answer `refresh=1` by drawing
+  the page again with the shipping for the posted country, and check
+  every answer, option and shipping pick on the server.
+
+- A shipped product's pictures, options, stock and shipping (ui#205).
+  `FeaturedPack` takes `images` (up to 6, with alt words), shown as a row
+  of pictures that swipes and snaps with no script, and `PackGrid` shows
+  each product's first. Both take `options` (up to 3 ways it comes, each
+  a name and its values, shown as text), `stockLeft` with `lowStockAt`
+  ("Only {n} left" at or under it), `shippingLine` (the app's words) and
+  `priceFrom` ("From {price}"; `Price` gained `from` for it). All are
+  app-owned (`PRODUCT_FACTS_APP_ONLY`), with words in six languages under
+  `productFacts` (`productLabels`). `ItemSell` gains `optionValues`: up
+  to 3 keys and values, each matching `OPTION_VALUE`, kept by
+  `cleanSellRef` only when all of it is valid. A product without them
+  draws exactly as before. An app must change: pass the new fields from
+  the product, and map `optionValues` to its variant and check them again
+  on the buy page.
+- The order page follows a service and a shipped order (ui#204, ui#206).
+  `OrderSummary` takes the states `requested`, `in-progress`, `late` and
+  `delivered`, the buyer's `answers`, the seller's `note`, the rest of a
+  deposit as `balance` (Pay the rest, a plain form), and for goods
+  `items`, `shippingMethod`, `shipsTo`, `shipments` with tracking links and
+  a `returnForm` slot. New page words `orderDetails` in every language. An
+  app passes these when it sells services or goods; orders it already
+  shows draw as before.
+
+- `ServiceCard` (`service-card`, Offers, core pack) for selling a service
+  through BuildBase (ui#203): a call, a review, a custom piece. The
+  creator types the title, detail, picture, "What you get" (up to 6
+  lines) and the button words (default "Request"); the app gives the
+  price, up to 3 `tiers` ("From {price}" when their prices differ),
+  `deliveryDays`, `slotsLeft` with `lowSlotsAt` ("Only {n} left") and
+  `deposit`. The press is a link to `buyHref` only, and the closed states
+  use service words ("Not taking requests right now",
+  `SERVICE_SELL_LABELS`). Words in six languages under `serviceCard` and
+  `serviceClosed`. An app must change: add the block to its section
+  picker for pages that sell and pass the app-owned fields from the
+  product.
+
+### Fixed
+
+- A video background stops while the visitor's tab is hidden and plays on
+  when they come back (app#3). `BackgroundPause` stops only the clips that
+  were playing, so one paused with its button stays paused. A drift needs
+  nothing, as browsers don't run CSS animations in a hidden tab. Nothing
+  for an app to change.
+
 ## 0.23.0 (2026-12-14)
 
 Page looks Linktree's templates use, selling from a creator's page with

@@ -55,7 +55,7 @@ Install a released version straight from GitHub (no npm account or token
 needed):
 
 ```bash
-npm install github:Levuche/ui#v0.23.0
+npm install github:Levuche/ui#v0.24.0
 ```
 
 The package ships TypeScript source. In a Next.js app:
@@ -1363,6 +1363,25 @@ page says what it sells: no `data-sell`, no item ids.
   is the BuildBase way.
 - A product sold on another site: give `FeaturedPack` (or `PackRow`) an
   `href` to that checkout instead of `sell`.
+- A shipped product (ui#205): the app gives `FeaturedPack` `images` (up
+  to 6, each `src` and `alt`), drawn as a row that swipes and snaps with
+  CSS alone, and `PackGrid` each product's first one; both take `options`
+  (up to 3, each a `name` and its `values`, shown as text), `stockLeft`
+  with `lowStockAt` ("Only {n} left" at or under it), `shippingLine` (the
+  app's own words, as "Free shipping over $50") and `priceFrom` ("From
+  {price}"). All of them are app-owned (`PRODUCT_FACTS_APP_ONLY`); the
+  words are `productLabels` (`PRODUCT_FACTS_LABELS`). A buy that carries
+  the buyer's options puts them in `sell.optionValues` (up to 3 keys and
+  values, each 1 to 16 letters, digits, `-` or `_`, `OPTION_VALUE`);
+  `cleanSellRef` keeps them whole or drops them.
+- A service (ui#203): `ServiceCard` (`service-card`, Offers) sells a
+  call, a review or a custom piece. The creator types the title, detail,
+  picture, "What you get" (`includes`, up to 6) and the button words
+  ("Request"); the app gives the price, `tiers` (up to 3, each a `name` and
+  `price`, "From {price}" when they differ), `deliveryDays` ("Delivered
+  within {n} days"), `slotsLeft` with `lowSlotsAt` ("Only {n} left") and
+  `deposit` (its own words). Its closed states say "No spots left right
+  now" and "Not taking requests right now" (`SERVICE_SELL_LABELS`).
 
 The buyer's pages, on the creator's own address in the creator's theme,
 are drawn by the app with two organisms. Neither runs a script or writes
@@ -1404,6 +1423,24 @@ are drawn by the app with two organisms. Neither runs a script or writes
   `quantity`; both come first in the form, a sold-out option can't be
   picked, and `invalid.variant` or `invalid.quantity` says what to fix.
   The app checks the pick, the number and the price.
+  A shipped product's `axes` (up to 3, each a `name` and `label`, with
+  `values` of `value`, `label` and `soldOut`) are radio groups posted as
+  `option.<name>`, named so they map to `sell.optionValues`. A service's
+  `questions` (up to 5: `key`, `label`, `help`, `kind` of `text`,
+  `longText`, `choice` or `link`, `options`, `required`, `maxLength`) come
+  after the email, each posted as `q.<key>`, with `values.answers` and
+  `invalid.answers` by key; one that can be skipped says "(optional)".
+  `deposit` (`now`, `later`, written by the app) says "Pay {now} now and
+  {later} when it's delivered" and `deliveryLine` is the app's own words,
+  both under the price. `country` (`options` of `code` and `name`,
+  `selected`) is a list posted as `country`, beside an Update button that
+  posts the form with `refresh=1` and no checks, so the app can draw
+  `shipping` for the new country: its `options` (`value`, `name`,
+  `amount`, `days`) posted as `shipping`, then "Shipping is added on the
+  next page." With `shipping.none` it says "{seller} doesn't ship to
+  {country}" and leaves out Continue. `invalid.options`, `invalid.country`
+  and `invalid.shipping` say what to fix; the words are `buyDetails`
+  (`detailLabels`).
   `mode: 'claim'` is the page for a free product (ui#192): "Free" in place
   of the price, "By getting it, you agree to {seller}'s Terms", no amount,
   tax or refunds, "We'll send it here" under the email and Get it free.
@@ -1412,6 +1449,15 @@ are drawn by the app with two organisms. Neither runs a script or writes
   leaves it empty, so the app drops a claim that fills it. `newsConsent`
   (`true` for the page's words, or your own) adds an unticked box, not
   required, posted as `newsConsent=yes`, in either mode.
+  For a ticket, `event` (`start`, `end`, `timeZone`, `online`, `venue`,
+  `city`, `buyerTimeZone`) shows the event's date and time where it
+  happens with its UTC offset, and its place, under the product; an online
+  event says "Online" and, when the app knows the buyer's zone from the
+  request and its clock differs, "Your time: …" too. `left` (a whole
+  number, 1 to 99,999) says "{n} left" under the price. Every closed state, `sold-out` and
+  `ended` too, keeps the event shown. Tiers
+  are `choices` (each tier's seats in its `detail`), how many is
+  `quantity`.
 - `BuyTimes`, above `BuySummary` on a booking's buy page before a time is
   picked: the days with free times, then the chosen day's times, each a
   link, with the creator's time beside each when their clock reads
@@ -1440,6 +1486,41 @@ are drawn by the app with two organisms. Neither runs a script or writes
   the files and says every download is used. `invoiceHref` adds "Download
   the invoice" once paid or refunded. The receipt line and the consent
   line follow. The old `downloads` links still work.
+- A service's order (ui#204) also goes through `state="requested"` ("Request
+  sent"), `in-progress`, `late` and `delivered`, each with a line naming the
+  seller and nothing about why. `answers` (`{ label, value }[]`, up to 5)
+  shows the buyer's answers as plain text, `note` the seller's note, and
+  `balance` (`{ amount, action, fields }`) "{amount} left to pay" with Pay
+  the rest, a plain form that posts to a same-site `action`. A delivered
+  file and link come as `deliveries`, the same as a download.
+- A shipped order (ui#206) takes `items` (each a `name`, `options`,
+  `quantity` and `price`), `shippingMethod`, `shipsTo` (`{ city, country }`,
+  nothing more) and
+  `shipments` (`{ status, carrier, trackingHref, items }[]`, `status` one of
+  `preparing`, `shipped`, `delivered`, `refunded`), each parcel with a
+  tracking link in a new tab when the address is safe. `returnForm` is a
+  slot for the app's return or problem form, under the parcels. None of
+  this shows while the payment is confirming or once it's refunded. The
+  parts are also exported on their own: `OrderAnswers`, `OrderNote`,
+  `OrderBalanceForm` and `OrderShipping`.
+- A booking or ticket (ui#195, ui#198). For a call or session, `booking`
+  (the buy page's `event` fields, plus `joinHref`, `over`, `length`,
+  `moved`, `moveHref`, `cancelHref`, `rule`) shows the time where the buyer
+  is first, then "{seller}'s time: …", the length, and the place or
+  "Online"; once paid and not over, Join online, Add to calendar, the
+  creator's rule and Move booking and Cancel booking as links to same-site
+  pages. For an event, `ticket` (the same fields, plus `tier`, `quantity`
+  and `code`) shows the event's time (both zones when online), place or Join
+  online, "Standard · 2 tickets", Add to calendar, and the code as a QR code
+  224 px wide with the code in text under it. `state="cancelled"` is one
+  called off with nothing back; closed, confirming or over, both show only
+  when and where.
+- `OrderCancel` asks before a booking is cancelled: the booking, what comes
+  back (`refund`, in the app's words), a plain form that posts to `action`
+  (with `fields` as hidden inputs) and Keep my booking. `OrderMove` shows
+  the booking's time now, the rule and the times to pick from (`times`,
+  the buy page's time list); with `to`, it asks to confirm the new time
+  with a plain form and Pick another time.
 
 A course is read on two more pages, drawn the same way (ui#202, in
 `organisms/course-area.tsx`):
@@ -1462,8 +1543,8 @@ A course is read on two more pages, drawn the same way (ui#202, in
   and nothing else of the lesson reaches the page; a `preview` has no
   progress form.
 
-Their words are the page words `buySummary` and `orderSummary`, in every
-page language.
+Their words are the page words `buySummary`, `orderSummary`,
+`orderDetails` and `orderChange`, in every page language.
 
 `SaleSplit` shows a creator what a sale splits into (Buyer pays, Levuche
 fee, Stripe's card fee about, You get about), or "Free. No fee.". It works
@@ -2172,7 +2253,7 @@ Left empty, a title draws exactly as typed.
 | Profile     | `CreatorHeader`, `SocialIcons`, `SocialCard`, `SaveContact`, `LocalTime`                                                                                                                                                                                                                                                                       |
 | Links       | `ActionCard`, `LinkList`, `FeaturedLink`, `LockedLink`, `LinkCard`, `LogoTile`, `LinkChip`, `AppBadges`                                                                                                                                                                                                                                        |
 | Selling     | `FeaturedPack`, `PackRow`, `PackGrid`, `BuyButton`, `PackCheckout`, `CourseCard`, `PricingTable`, `CreditPack`, `SlotPicker`, `TopPicks`, `BuySummary`, `BuyTimes`, `OrderSummary`, `CourseOutline`, `LessonPage`, `AccessRequest`, `BuyerAccount`, `SubscriptionManage`, `MembersArea`                                                        |
-| Offers      | `BookingCard`, `BookingEmbed`, `MembershipCard`, `LeadMagnet`, `TipJar`, `DiscountCode`, `Countdown`, `EventCard`, `Collection`                                                                                                                                                                                                                |
+| Offers      | `BookingCard`, `BookingEmbed`, `ServiceCard`, `MembershipCard`, `LeadMagnet`, `TipJar`, `DiscountCode`, `Countdown`, `EventCard`, `Collection`                                                                                                                                                                                                 |
 | Trust       | `Testimonials`, `FaqList`, `LogoStrip`, `MediaKit`, `StatsRow`, `Timeline`, `GoalTracker`, `ProgressList`                                                                                                                                                                                                                                      |
 | Text        | `SectionHeading`, `TextBlock`, `QuoteBlock`, `Spacer`, `RichText`                                                                                                                                                                                                                                                                              |
 | Media       | `YouTubeVideo`, `ReelGrid`, `ImageGrid`, `SiteImage`, `ImageCarousel`, `TileGallery`, `VideoTile`, `BeforeAfter`, `SpotifyEmbed`, `SoundCloudEmbed`, `AppleMusicEmbed`, `DeezerEmbed`, `TikTokVideo`, `InstagramPost`, `LinkEmbed`, `AudioPlayer`, `PodcastEpisodes`                                                                           |
@@ -2252,7 +2333,8 @@ panel (`when: { field: 'sell', blank: true }`) and ignored, and a published
 `sold_out` keeps the link, because a cached page can't know (app#345
 E-S2). The other closed states still say why. `priceLine` is the app's own
 line under the place, as "From $25" or "Free", never typed: the price
-shown is the price charged.
+shown is the price charged. The product setting takes event products only
+(`itemKinds: ['event']`), so an editor offers no download or booking there.
 
 `AddToCalendar`, on `EventCard` and on each `EventList` row with a
 `dateTime`, opens a Google Calendar link and an .ics file for any other

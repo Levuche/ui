@@ -72,6 +72,7 @@ import {
   RATIO_OPTIONS,
   SAVE_LABEL_SETTING,
   SELL_APP_ONLY,
+  PRODUCT_FACTS_APP_ONLY,
   SELL_SETTINGS,
   sellSettingsFor,
   SURFACE_SETTING,
@@ -1371,13 +1372,25 @@ export const BLOCKS = [
         help: 'For a product you sell on another site.',
       },
       ...LINK_BEHAVIOR_SETTINGS,
+      {
+        name: 'productLabels',
+        label: 'Words for the product’s details',
+        type: 'words',
+        from: 'PRODUCT_FACTS_LABELS',
+      },
     ],
-    appOnly: [...SELL_APP_ONLY, 'headingAs', 'action'],
+    appOnly: [
+      ...SELL_APP_ONLY,
+      ...PRODUCT_FACTS_APP_ONLY,
+      'headingAs',
+      'action',
+    ],
     privacy: LOADS_NOTHING,
     accessibility: {
-      keyboard: 'Tab reaches the buy button; Enter or Space presses it.',
+      keyboard:
+        'Tab reaches the row of pictures, which the arrow keys scroll, then the buy button; Enter or Space presses it.',
       screenReader:
-        'The product as a heading with its picture and line about it, how long it takes, the price and the button; buying news is read out.',
+        'The product as a heading with its pictures and line about it, how long it takes, the ways it comes, the price, how few are left, shipping and the button; buying news is read out.',
     },
   },
   {
@@ -1431,7 +1444,7 @@ export const BLOCKS = [
           },
           ...LINK_BEHAVIOR_SETTINGS,
         ],
-        appOnly: ['sellState', 'buyHref'],
+        appOnly: ['sellState', 'buyHref', ...PRODUCT_FACTS_APP_ONLY],
       },
       ...itemLayoutSettings(PACK_LAYOUT),
       {
@@ -1447,13 +1460,20 @@ export const BLOCKS = [
         type: 'words',
         from: 'SELL_LABELS',
       },
+      {
+        name: 'productLabels',
+        label: 'Words for each product’s details',
+        type: 'words',
+        from: 'PRODUCT_FACTS_LABELS',
+      },
     ],
     appOnly: ['renderBuy'],
     privacy: LOADS_NOTHING,
     accessibility: {
       keyboard:
         'Tab moves from product to product; Enter or Space presses a buy button.',
-      screenReader: 'A list of products, each with its name, price and button.',
+      screenReader:
+        'A list of products, each with its name, price, the ways it comes, how few are left, shipping and button.',
     },
   },
   {
@@ -1970,6 +1990,104 @@ export const BLOCKS = [
       keyboard: 'Tab reaches the book button; Enter or Space presses it.',
       screenReader:
         'The session’s name, its length and price where they’re set, the booking’s rule when the app gives one, and the button; a picture beside the name is read by its alt text or skipped.',
+    },
+  },
+  {
+    id: 'service-card',
+    component: 'ServiceCard',
+    kind: 'card',
+    group: 'offers',
+    client: false,
+    pack: 'core',
+    summary:
+      'Work done for one buyer, with what they get, how long it takes and a button to request it',
+    settings: [
+      {
+        name: 'title',
+        label: 'Title',
+        type: 'text',
+        maxLength: TEXT_LIMITS.title,
+        required: true,
+      },
+      HIGHLIGHT_SETTING,
+      {
+        name: 'detail',
+        label: 'Description',
+        type: 'longText',
+        maxLength: TEXT_LIMITS.long,
+      },
+      { name: 'image', label: 'Picture', type: 'picture' },
+      {
+        name: 'imageAlt',
+        label: 'What the picture shows',
+        type: 'text',
+        maxLength: TEXT_LIMITS.short,
+        default: '',
+      },
+      {
+        name: 'includes',
+        label: 'What you get',
+        type: 'list',
+        of: 'text',
+        max: 6,
+        maxLength: TEXT_LIMITS.short,
+        itemLabel: 'Line',
+      },
+      {
+        name: 'price',
+        label: 'Price',
+        type: 'text',
+        maxLength: TEXT_LIMITS.label,
+        fromProduct: 'sell',
+        icon: 'money',
+      },
+      {
+        name: 'was',
+        label: 'Old price',
+        type: 'text',
+        maxLength: TEXT_LIMITS.label,
+        fromProduct: 'sell',
+        icon: 'money',
+      },
+      SAVE_LABEL_SETTING,
+      {
+        name: 'buttonLabel',
+        label: 'Words on the button',
+        type: 'text',
+        maxLength: TEXT_LIMITS.label,
+      },
+      {
+        name: 'buttonVariant',
+        label: 'Button style',
+        type: 'choice',
+        options: BUTTON_VARIANT_OPTIONS,
+        optionLabels: BUTTON_VARIANT_LABELS,
+        default: 'solid',
+      },
+      BUTTON_ARROW_SETTING,
+      SELL_SETTINGS[0],
+      { ...SELL_SETTINGS[1], from: 'SERVICE_SELL_LABELS' },
+      {
+        name: 'labels',
+        label: 'Words on the card',
+        type: 'words',
+        from: 'SERVICE_CARD_LABELS',
+      },
+    ],
+    appOnly: [
+      ...SELL_APP_ONLY,
+      'tiers',
+      'deliveryDays',
+      'slotsLeft',
+      'lowSlotsAt',
+      'deposit',
+      'headingAs',
+    ],
+    privacy: LOADS_NOTHING,
+    accessibility: {
+      keyboard: 'Tab reaches the request button; Enter or Space presses it.',
+      screenReader:
+        'The service as a heading with its picture and description, what you get as a list, the packages, how long it takes, how few spots are left, the deposit, the price and the button.',
     },
   },
   {
@@ -7058,7 +7176,10 @@ export const BLOCKS = [
         // With a product, the buy page says when it's sold out (E-S2).
         when: { field: 'sell', blank: true },
       },
-      ...SELL_SETTINGS,
+      ...sellSettingsFor(
+        ['event'],
+        'One of this page’s events. Its name, time and place come from it, and the buyer picks tickets on the buy page.'
+      ),
       ...LINK_BEHAVIOR_SETTINGS,
       {
         name: 'labels',

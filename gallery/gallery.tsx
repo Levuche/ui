@@ -5,6 +5,7 @@ import {
   AppIcon,
   TileGallery,
   BookingCard,
+  ServiceCard,
   Countdown,
   DiscountCode,
   EventCard,
@@ -363,6 +364,13 @@ export function Panel({
             duration="30 min"
             price="$40"
             href="https://example.com/book"
+            headingAs="p"
+          />
+          <ServiceCard
+            title="Script review"
+            detail="I read your script and send notes on what to cut."
+            includes={['Line-by-line notes', 'A 10-minute voice memo']}
+            price="$40"
             headingAs="p"
           />
           <MembershipCard

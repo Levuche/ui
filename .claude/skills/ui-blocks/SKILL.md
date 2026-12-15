@@ -150,7 +150,10 @@ true }` or `{ field, blank: true }` for a setting a product replaces, a
     registry (each product's own `/buy/<section>/<product>`, `buyPath`);
     `e2e/sell.spec.ts` fails when it's missing. A section that posts a
     sale itself never goes on a creator's page: flag it `appPagesOnly`
-    with the reason. A free product is the same link with
+    with the reason. The order page shows only what the app writes: a
+    state, answers, a note, the rest to pay (a POST form to a same-site
+    path, never a payment link) and parcels; no status, amount or place
+    is worked out in ui (`src/molecules/order-details.tsx`). A free product is the same link with
     `action="claim"` (Get it free, `LeadMagnet`), landing on
     `BuySummary` `mode: 'claim'`, then `OrderSummary` `check-email`;
     a block that has a form for when no product is set keeps it, and
@@ -528,7 +531,11 @@ server's HTML carries `muted`, its `<source>` only for
 `prefers-reduced-motion: no-preference`. Anything that moves only moves
 beside a direct-child `[data-background-pause]` (`BackgroundPause`, in the
 system layer with its own icons; a tick box before hydration), which Block
-and CreatorTheme add from `backgroundMotion`. Keep lines, rings and stars out
+and CreatorTheme add from `backgroundMotion`. Its script also stops the
+clips in its scope on `visibilitychange` to hidden, marking those it stopped
+(`data-hidden-pause`) so only they play again when the tab is back; with a
+page and a section button both over one clip, the first handler marks it and
+the second sees it paused. Keep lines, rings and stars out
 of `DRIFT_PATTERNS`. Story `System/Moving backgrounds`, tests
 e2e/background-motion.spec.ts.
 
@@ -1119,6 +1126,18 @@ PR; `storybook.levuche.com` follows `dev`.
   never posts. It is `type="number"`, so stories find it by the
   `spinbutton` role, not `textbox`; and React writes `inputMode` with a
   capital M in `renderToString`.
+  `BuySummary`'s `event` (ui#197) draws under the product in every state,
+  closed too, so a sold-out or ended page still says which event; `left`
+  only on an open page. Its times come from `eventSpan`/`eventWhen`, and
+  the buyer's from `spanInZone(span, zone)`, which is the shared way to
+  show the same moments on another zone's clock (bookings use it too).
+  `OrderSummary`'s `booking` and `ticket` (ui#195, ui#198) share the same
+  `EventFacts` part: a booking puts the buyer's time first and the
+  creator's after it; a ticket puts the event's first and the buyer's only
+  when online. Join, calendar, QR code, Move and Cancel show only while
+  paid and not `over`; the QR is an `<img>` of `qrSvg` as a data address,
+  224 px and dark on light whatever the theme. `OrderMove` takes the time
+  list as a `times` slot so it doesn't depend on the buy page's component.
   The tax line (`tax` / `taxNote`) is drawn only beside a price or an
   amount box, as the price's next sibling (a story checks that). The
   refund text is cut to its first paragraph (`shortRefund`, split on a
@@ -1207,12 +1226,26 @@ controls playsInline preload="metadata">` (not `VideoFrame`, which is a
   elements and closed sale words (`data-sell-state` off a link). `client`
   doesn't mean "needs a script" and server blocks can need one (a `<form>`
   or `<button>` in a Server Component is still dead).
+- A row of pictures with no script (ui#205, `ProductGallery`): flex with
+  `snap-x snap-mandatory overflow-x-auto`, each picture `snap-start` at
+  88% so the next one peeks in, and the row itself `tabIndex={0}` with
+  `role="region"` and a name, as `ItemList`'s swipe track, so a keyboard
+  can scroll it (axe asks that a scrolling region can take focus). No
+  links inside. App-owned facts that a words setting is for
+  (`productLabels`) need a context in `e2e/every-setting.spec.ts` that
+  passes them (`PRODUCT_APP_DATA`), or the words read as a setting that
+  changes nothing.
   `noScriptProblems` doesn't read an input's `form=` attribute, so a box
   joined to a form from outside it is flagged: draw it inside the
   `<form>` (BuySummary's `choices` and `quantity` sit first in its form,
   ui#204, ui#206). It also flags any element with `rounded-site-button`
   that isn't a link, so a pick-one option drawn as a `<label>` takes
   `rounded-block-inner` (`molecules/buy-choices.tsx`).
+- A selling block with its own closed-state words (ui#203, `ServiceCard`):
+  keep them out of the block's `labels` group and pass them only through
+  `sellLabels` (`serviceClosed`, `SERVICE_SELL_LABELS`). Two settings that
+  write the same words make every-setting call one of them a setting that
+  changes nothing.
 - A block's `summary` says what a visitor gets on a live page, which runs
   no script (website#434): another site's player is its cover, and tapping
   it opens the service in a new tab; a booking page, tickets and a calendar

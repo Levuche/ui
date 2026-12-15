@@ -1,5 +1,12 @@
 import { Fragment, useId, type ReactNode } from 'react';
 import { SiteButton, SiteLinkButton } from '../atoms/button';
+import {
+  CalendarIcon,
+  ClockIcon,
+  GlobeIcon,
+  MapPinIcon,
+  TicketIcon,
+} from '../atoms/icons';
 import { SiteLink } from '../atoms/link';
 import { SiteHeading, SiteText } from '../atoms/text';
 import { Thumb } from '../atoms/thumb';
@@ -9,8 +16,37 @@ import {
   type BuyChoices,
   type BuyQuantity,
 } from '../molecules/buy-choices';
+import {
+  BuyAxesField,
+  BuyDepositLine,
+  BuyQuestionsField,
+  BuyShippingFields,
+  cleanBuyCountries,
+  type BuyAxis,
+  type BuyCountry,
+  type BuyDeposit,
+  type BuyDetailsLabels,
+  type BuyQuestion,
+  type BuyShipping,
+} from '../molecules/buy-details';
+import { AddToCalendar } from '../molecules/add-to-calendar';
 import { Field } from '../molecules/field';
+import {
+  OrderAnswers,
+  OrderBalanceForm,
+  OrderNote,
+  OrderShipping,
+  cleanOrderItems,
+  cleanShipments,
+  type OrderAnswer,
+  type OrderBalance,
+  type OrderDetailsLabels,
+  type OrderItem,
+  type OrderShipment,
+  type OrderShipsTo,
+} from '../molecules/order-details';
 import { RichText } from '../molecules/rich-text';
+import { eventSpan, eventWhen, spanInZone } from '../system/calendar';
 import { cn } from '../system/cn';
 import { filled } from '../system/filled';
 import { safeHref, sameSitePath } from '../system/href';
@@ -20,6 +56,7 @@ import { WORDS_EN } from '../system/words/en';
 import { isTimeZone } from '../system/calendar';
 import { buyZone, zoneCity } from './buy-times';
 import { policyDate } from './policy';
+import { qrEncode, qrLevelFor, qrSvg } from './qr-code';
 
 /*
  * The two pages a buyer sees between a creator's page and their download,
@@ -191,6 +228,43 @@ export interface BuyPolicyLink {
 /** The longest refund window drawn, in days; more reads as a mistake. */
 const MOST_REFUND_DAYS = 3650;
 
+/**
+ * The event a ticket is for, as the app reads it from the event product:
+ * its times as the event card takes them, and where it happens.
+ */
+export interface BuyEvent {
+  /** When it starts: "2027-03-15T19:00", read in `timeZone`. */
+  start: string;
+  end?: string;
+  /** Where it happens, as an IANA name such as "Europe/London". */
+  timeZone?: string;
+  /** It happens online: "Online" in place of a venue. */
+  online?: boolean;
+  venue?: string;
+  city?: string;
+  /**
+   * The buyer's zone, when the app knows it from the request. For an online
+   * event whose clock there differs, the buyer's time shows too.
+   */
+  buyerTimeZone?: string;
+}
+
+/** The most "N left" says: more reads as a mistake. */
+const MOST_LEFT = 99_999;
+
+/**
+ * How many are left, as the app counts them, when it's a whole number from
+ * 1 to 99,999; otherwise nothing is said (none left is the `sold-out` state).
+ */
+export function leftCount(left: unknown): number | undefined {
+  return typeof left === 'number' &&
+    Number.isInteger(left) &&
+    left >= 1 &&
+    left <= MOST_LEFT
+    ? left
+    : undefined;
+}
+
 /** A refund window worth saying: a whole number of days, 1 to 3650. */
 export function refundWindow(days: unknown): number | undefined {
   return typeof days === 'number' &&
@@ -250,19 +324,108 @@ export function amountStep(decimals: number): string {
 
 /**
  * Where an order stands: the payment is being confirmed, it's paid, or it
- * was refunded. `check-email` follows a free claim: the link to the item
- * went to the buyer's email, and the page shows nothing to download.
+ * was refunded. A service also goes through `requested` (the seller has
+ * the request), `in-progress`, `late` (past the day it was due) and
+ * `delivered` (ui#204). `check-email` follows a free claim: the link to the
+ * item went to the buyer's email, and the page shows nothing to download.
  */
 export type OrderSummaryState =
-  'confirming' | 'paid' | 'refunded' | 'check-email';
+  | 'confirming'
+  | 'paid'
+  | 'requested'
+  | 'in-progress'
+  | 'late'
+  | 'delivered'
+  | 'refunded'
+  | 'check-email'
+  | 'cancelled';
 
-/** Every state the order page draws, in the order a buyer meets them. */
+/**
+ * Every state the order page draws, in the order a buyer meets them.
+ * `cancelled` is a booking or ticket called off with no money back (a free
+ * one, or past its refund window); called off with money back is
+ * `refunded`.
+ */
 export const ORDER_SUMMARY_STATES: readonly OrderSummaryState[] = [
   'confirming',
   'paid',
+  'requested',
+  'in-progress',
+  'late',
+  'delivered',
   'refunded',
   'check-email',
+  'cancelled',
 ];
+
+/** The states that show what the buyer has so far, with the receipt line. */
+const HAS_ITEMS: readonly OrderSummaryState[] = [
+  'paid',
+  'in-progress',
+  'late',
+  'delivered',
+];
+
+/** The heading and line under it for each state past paid. */
+const SERVICE_STATE = {
+  requested: ['requested', 'requestedHint'],
+  'in-progress': ['inProgress', 'inProgressHint'],
+  late: ['late', 'lateHint'],
+  delivered: ['delivered', 'deliveredHint'],
+} as const;
+
+/**
+ * When and where a booking or an event happens, as the order page shows it:
+ * the buy page's event, with the link to join an online one and whether
+ * it's over. The app reads all of it from the order.
+ */
+export interface OrderWhen extends BuyEvent {
+  /**
+   * The meeting or stream link, given only to a buyer who paid; shown as
+   * Join online until it's over.
+   */
+  joinHref?: string;
+  /** It already happened: nothing to join, add, move or cancel. */
+  over?: boolean;
+}
+
+/** A booked call or session on the order page (ui#195). */
+export interface OrderBooking extends OrderWhen {
+  /** How long, written by the app: "45 minutes". */
+  length?: string;
+  /** It was moved: "Moved to a new time." above the time. */
+  moved?: boolean;
+  /** The page to pick a new time, a path on this site. */
+  moveHref?: string;
+  /** The page to cancel, a path on this site. */
+  cancelHref?: string;
+  /**
+   * The creator's rule for moving and cancelling, written by the app:
+   * "Free to move or cancel until 24 hours before."
+   */
+  rule?: string;
+}
+
+/** An event ticket on the order page (ui#198). */
+export interface OrderTicket extends OrderWhen {
+  /** The tier, as "Standard". */
+  tier?: string;
+  /** How many tickets, 1 to 999. */
+  quantity?: number;
+  /**
+   * The code a door scanner reads: drawn as a QR code at least 200 px wide,
+   * with the code in text under it. Letters, digits, `-`, `_`, `.`, `:`
+   * and `/`, up to 200 of them.
+   */
+  code?: string;
+}
+
+/** A ticket code worth drawing, or nothing. */
+export function ticketCode(code: unknown): string | undefined {
+  return typeof code === 'string' && /^[\w.:/-]{1,200}$/.test(code.trim())
+    ? code.trim()
+    : undefined;
+}
 
 /**
  * A file the order gives: a button in a small form that posts to the page
@@ -535,7 +698,10 @@ function ProductHead({
  * It is a plain form that posts to `action` (a path on this site, the
  * page's own address when left out) with `name`, `email` and, with the
  * box, `euConsent=yes`; with `choices` and `quantity`, also `variant` and
- * `quantity`, drawn first in the form. The app checks them, then sends the buyer on to pay.
+ * `quantity`, drawn first in the form; with `axes`, `option.<name>`; with
+ * `questions`, `q.<key>`; with `country` and `shipping`, those two, and
+ * an Update button that posts `refresh=1` for the app to draw again. The app
+ * checks them, then sends the buyer on to pay.
  * `values` and `invalid` draw the form again after a check failed. When
  * the item can't be bought, `state` says why and the form isn't shown.
  *
@@ -555,6 +721,14 @@ export function BuySummary({
   amount,
   choices,
   quantity,
+  axes,
+  questions,
+  deposit,
+  deliveryLine,
+  country,
+  shipping,
+  event,
+  left,
   tax,
   taxNote,
   seller,
@@ -579,6 +753,7 @@ export function BuySummary({
   retryHref,
   headingAs = 'h1',
   labels,
+  detailLabels,
   className,
 }: {
   /** The product's name. */
@@ -600,6 +775,38 @@ export function BuySummary({
   choices?: BuyChoices;
   /** How many, a number box posted as `quantity`, under the choices. */
   quantity?: BuyQuantity;
+  /**
+   * A product's options (Size, Colour, up to 3) as radio groups, each
+   * posted as `option.<name>`. Sold out values are turned off.
+   */
+  axes?: readonly BuyAxis[];
+  /**
+   * The seller's questions (up to 5), each a field posted as `q.<key>`,
+   * after the buyer's name and email.
+   */
+  questions?: readonly BuyQuestion[];
+  /** A deposit: "Pay {now} now and {later} when it's delivered." */
+  deposit?: BuyDeposit;
+  /** When it arrives, in the app's words: "Delivered within 5 days". */
+  deliveryLine?: string;
+  /**
+   * Where it ships, a list posted as `country`, with an Update button
+   * that posts `refresh=1` so the app can draw the shipping again.
+   */
+  country?: BuyCountry;
+  /**
+   * The ways to ship for the picked country, posted as `shipping`; with
+   * `none`, "{seller} doesn't ship to {country}" and no Continue.
+   */
+  shipping?: BuyShipping;
+  /**
+   * The event a ticket is for: its date and time where it happens (and
+   * where the buyer is, for an online event), and its place or "Online".
+   * Shown under the product, also when the page is closed.
+   */
+  event?: BuyEvent;
+  /** How many are left, as the app counts them: "{n} left". */
+  left?: number;
   /** Whether tax is in the price or added before paying, in page words. */
   tax?: BuyTax;
   /**
@@ -655,13 +862,18 @@ export function BuySummary({
    * `quantity` too.
    */
   booking?: BuyBooking;
-  /** The locale to write the time in; the page's language when left out. */
+  /** The locale to write dates, times and numbers in; the page’s language when left out. */
   locale?: string;
   state?: BuySummaryState;
   /** Where the form posts, a path on this site such as "/buy/b1". */
   action?: string;
   /** What the buyer typed, to draw the form again. */
-  values?: { name?: string; email?: string };
+  values?: {
+    name?: string;
+    email?: string;
+    /** The answers to `questions`, by key. */
+    answers?: Readonly<Record<string, string>>;
+  };
   /** The fields the app's check refused, and why it refused the amount. */
   invalid?: {
     name?: boolean;
@@ -672,6 +884,12 @@ export function BuySummary({
     variant?: boolean;
     /** A quantity outside what the app sells at once. */
     quantity?: boolean;
+    /** The `axes` names left unpicked or refused. */
+    options?: Readonly<Record<string, boolean>>;
+    /** The `questions` keys left unanswered or refused. */
+    answers?: Readonly<Record<string, boolean>>;
+    country?: boolean;
+    shipping?: boolean;
   };
   /** The creator's page, for Back to the page. */
   backHref?: string;
@@ -680,10 +898,19 @@ export function BuySummary({
   /** The product name's level: `h1` on a page of its own. */
   headingAs?: 'h1' | 'h2';
   labels?: Partial<BuySummaryLabels>;
+  /** Words for questions, deposits, options and shipping. */
+  detailLabels?: Partial<BuyDetailsLabels>;
   className?: string;
 }) {
   const words = usePageWords('buySummary', labels);
+  const optionWords = usePageWords('buyOptions');
+  const noShipping =
+    shipping?.none === true &&
+    cleanBuyCountries(country?.options).some(
+      (c) => c.code === country?.selected
+    );
   const shownLocale = usePageLocale(locale);
+  const leftNow = leftCount(left);
   const consentError = useId();
   const formId = useId();
   // A state the page doesn't know reads as not on sale, never as open.
@@ -725,14 +952,19 @@ export function BuySummary({
         ? shortRefund(refundText)
         : { short: refundText, cut: false };
   const head = (
-    <ProductHead
-      title={title}
-      detail={detail}
-      image={image}
-      imageAlt={imageAlt}
-      soldBy={fill(words.soldBy, { seller })}
-      headingAs={headingAs}
-    />
+    <>
+      <ProductHead
+        title={title}
+        detail={detail}
+        image={image}
+        imageAlt={imageAlt}
+        soldBy={fill(words.soldBy, { seller })}
+        headingAs={headingAs}
+      />
+      {event ? (
+        <EventFacts event={event} words={words} locale={shownLocale} />
+      ) : null}
+    </>
   );
   if (closed) {
     const retry = state === 'busy' ? sameSitePath(retryHref) : undefined;
@@ -777,6 +1009,13 @@ export function BuySummary({
           {price}
         </p>
       ) : null}
+      {leftNow ? (
+        <p className="m-0 text-sm font-semibold" data-buy-left="">
+          {fill(words.left, {
+            n: new Intl.NumberFormat(shownLocale).format(leftNow),
+          })}
+        </p>
+      ) : null}
       {!claim && taxLine && (amount || filled(price)) ? (
         <SiteText muted className="-mt-3 text-sm" data-tax-note="">
           {taxLine}
@@ -789,6 +1028,18 @@ export function BuySummary({
           locale={shownLocale}
           heading={subHeading}
         />
+      ) : null}
+      {deposit ? (
+        <BuyDepositLine
+          deposit={deposit}
+          labels={detailLabels}
+          className="text-sm"
+        />
+      ) : null}
+      {filled(deliveryLine) ? (
+        <SiteText className="text-sm" data-delivery-line="">
+          {deliveryLine}
+        </SiteText>
       ) : null}
       <SiteText className="text-sm">
         {fill(claim ? words.claimTerms : words.terms, {
@@ -846,6 +1097,14 @@ export function BuySummary({
         {choices ? (
           <BuyChoicesField choices={choices} invalid={invalid.variant} />
         ) : null}
+        {axes ? (
+          <BuyAxesField
+            axes={axes}
+            invalid={invalid.options}
+            soldOutLabel={optionWords.soldOut}
+            errorLabel={optionWords.chooseError}
+          />
+        ) : null}
         {quantity ? (
           <BuyQuantityField quantity={quantity} invalid={invalid.quantity} />
         ) : null}
@@ -869,6 +1128,24 @@ export function BuySummary({
           hint={claim ? words.claimEmailHint : words.emailHint}
           error={invalid.email ? words.emailError : undefined}
         />
+        {questions ? (
+          <BuyQuestionsField
+            questions={questions}
+            values={values.answers}
+            invalid={invalid.answers}
+            seller={seller}
+            labels={detailLabels}
+          />
+        ) : null}
+        {country || shipping ? (
+          <BuyShippingFields
+            country={country}
+            shipping={shipping}
+            seller={seller}
+            invalid={{ country: invalid.country, shipping: invalid.shipping }}
+            labels={detailLabels}
+          />
+        ) : null}
         {trap ? (
           // For bots only: off the screen, out of the tab order and hidden
           // from screen readers, so no person fills it in.
@@ -925,12 +1202,99 @@ export function BuySummary({
             {smallPrint}
           </div>
         ) : null}
-        <SiteButton type="submit" size="lg" fullWidth>
-          {claim ? words.claim : words.continue}
-        </SiteButton>
+        {noShipping ? null : (
+          <SiteButton type="submit" size="lg" fullWidth>
+            {claim ? words.claim : words.continue}
+          </SiteButton>
+        )}
       </form>
       <BackLink href={backHref}>{words.back}</BackLink>
     </section>
+  );
+}
+
+/** "Mon, Mar 15, 2027, 7:00 – 10:00 PM UTC+1": the time and its zone. */
+const whenText = (when: { text: string; zone?: string }) =>
+  [when.text, when.zone].filter(Boolean).join(' ');
+
+/**
+ * An event's or a booking's date and time with its zone as an offset, then
+ * its place or "Online". The same times where the buyer is follow when
+ * their clock differs: for an online event, or always with `buyerFirst`,
+ * which puts the buyer's time first and the other zone's after it (a
+ * booking: the buyer's time, then the creator's). `extra` adds rows under
+ * them, such as a booking's length or a ticket's tier.
+ */
+function EventFacts({
+  event,
+  words,
+  locale,
+  buyerFirst = false,
+  theirTime,
+  extra,
+}: {
+  event: BuyEvent;
+  words: { online: string; yourTime: string };
+  locale?: string;
+  buyerFirst?: boolean;
+  /** The line for the other zone's time when the buyer's comes first. */
+  theirTime?: (when: string) => ReactNode;
+  extra?: ReactNode;
+}) {
+  const span = filled(event.start) ? eventSpan(event) : null;
+  const when = span ? eventWhen(span, locale) : null;
+  const buyerSpan =
+    span && (event.online || buyerFirst) && filled(event.buyerTimeZone)
+      ? spanInZone(span, event.buyerTimeZone)
+      : null;
+  const yours = buyerSpan ? eventWhen(buyerSpan, locale) : null;
+  const differs =
+    when && yours && (yours.text !== when.text || yours.zone !== when.zone)
+      ? yours
+      : null;
+  const main = buyerFirst && differs ? differs : when;
+  const second =
+    !when || !differs
+      ? null
+      : buyerFirst
+        ? theirTime?.(whenText(when))
+        : fill(words.yourTime, { when: whenText(differs) });
+  const place = event.online
+    ? words.online
+    : [event.venue, event.city]
+        .filter((part): part is string => filled(part))
+        .map((part) => part.trim())
+        .join(', ');
+  if (!main && !place && !extra) return null;
+  const Icon = event.online ? GlobeIcon : MapPinIcon;
+  return (
+    <div data-buy-event="" className="flex flex-col gap-1.5 text-sm">
+      {main ? (
+        <p className="m-0 flex items-start gap-1.5" data-buy-when="">
+          <CalendarIcon size={16} className="mt-0.5 flex-none" />
+          <span>
+            <time dateTime={main.dateTime} className="font-semibold">
+              {main.text}
+            </time>
+            {main.zone ? (
+              <span className="text-site-text-2"> {main.zone}</span>
+            ) : null}
+          </span>
+        </p>
+      ) : null}
+      {second ? (
+        <p className="text-site-text-2 m-0 ps-5.5" data-buy-your-time="">
+          {second}
+        </p>
+      ) : null}
+      {place ? (
+        <p className="m-0 flex items-start gap-1.5" data-buy-place="">
+          <Icon size={16} className="mt-0.5 flex-none" />
+          <span className="[overflow-wrap:anywhere]">{place}</span>
+        </p>
+      ) : null}
+      {extra}
+    </div>
   );
 }
 
@@ -1017,9 +1381,20 @@ export function OrderSummary({
   downloadsLeft,
   invoiceHref,
   consentLine,
+  answers,
+  note,
+  balance,
+  items: lines,
+  shippingMethod,
+  shipsTo,
+  shipments,
+  returnForm,
+  booking,
+  ticket,
   backHref,
   headingAs = 'h1',
   labels,
+  detailLabels,
   locale,
   className,
 }: {
@@ -1045,21 +1420,66 @@ export function OrderSummary({
   invoiceHref?: string;
   /** What the buyer agreed to with the EU box, when they ticked it. */
   consentLine?: ReactNode;
+  /** The buyer's answers to the seller's questions, as plain text. */
+  answers?: readonly OrderAnswer[];
+  /** The seller's note to the buyer, as plain text. */
+  note?: string;
+  /**
+   * The rest of a deposit: "{amount} left to pay" and Pay the rest, a form
+   * that posts to a path on this site.
+   */
+  balance?: OrderBalance;
+  /** A shipped order's lines, with their options and quantity. */
+  items?: readonly OrderItem[];
+  /** How it ships, in the app's words, as "Standard". */
+  shippingMethod?: string;
+  /** Where it ships: the city and country only. */
+  shipsTo?: OrderShipsTo;
+  /** Each parcel, with its status and tracking link. */
+  shipments?: readonly OrderShipment[];
+  /** A return or problem form, drawn by the app under the parcels. */
+  returnForm?: ReactNode;
+  /**
+   * A booked call or session: its time where the buyer is and where the
+   * creator is, length, meeting link or place, Add to calendar, and Move
+   * and Cancel with the creator's rule while it's paid and not over.
+   */
+  booking?: OrderBooking;
+  /**
+   * An event ticket: the event's time (both zones when online), place or
+   * join link, tier and how many, Add to calendar, and its code as a QR
+   * code while it's paid and not over.
+   */
+  ticket?: OrderTicket;
   /** The creator's page, for Back to the page. */
   backHref?: string;
   /** The page heading's level: `h1` on a page of its own. */
   headingAs?: 'h1' | 'h2';
   labels?: Partial<OrderSummaryLabels>;
+  /** Words for answers, notes, the rest to pay and parcels. */
+  detailLabels?: Partial<OrderDetailsLabels>;
   /** The locale for version dates; the page's language when unset. */
   locale?: string;
   className?: string;
 }) {
   const words = usePageWords('orderSummary', labels);
+  const detailWords = usePageWords('orderDetails', detailLabels);
   const shownLocale = usePageLocale(locale);
   const shown: OrderSummaryState = ORDER_SUMMARY_STATES.includes(state)
     ? state
     : 'paid';
-  const paid = shown === 'paid';
+  const paid = HAS_ITEMS.includes(shown);
+  const open = paid || shown === 'requested';
+  const service = Object.hasOwn(SERVICE_STATE, shown)
+    ? SERVICE_STATE[shown as keyof typeof SERVICE_STATE]
+    : undefined;
+  const goods =
+    open &&
+    (cleanOrderItems(lines).length > 0 ||
+      cleanShipments(shipments).length > 0 ||
+      filled(shippingMethod) ||
+      filled(shipsTo?.country) ||
+      filled(returnForm));
   const left = downloadsLeftCount(downloadsLeft);
   const usedUp = left === 0;
   const items = paid ? cleanDeliveries(deliveries) : [];
@@ -1078,6 +1498,7 @@ export function OrderSummary({
     groups.length > 0 ||
     links.length > 0 ||
     others.length > 0 ||
+    goods ||
     (left !== undefined && hadFiles);
   return (
     <section
@@ -1087,21 +1508,31 @@ export function OrderSummary({
     >
       <div className="flex flex-col gap-1">
         <SiteHeading as={headingAs} size="lg">
-          {paid
-            ? words.thanks
-            : shown === 'refunded'
-              ? words.refunded
-              : shown === 'check-email'
-                ? words.checkEmail
-                : words.confirming}
+          {service
+            ? fill(detailWords[service[0]], { seller })
+            : shown === 'paid'
+              ? words.thanks
+              : shown === 'refunded'
+                ? words.refunded
+                : shown === 'check-email'
+                  ? words.checkEmail
+                  : shown === 'cancelled'
+                    ? words.cancelled
+                    : words.confirming}
         </SiteHeading>
-        {paid ? null : (
+        {service ? (
+          <SiteText muted className="text-sm" data-order-hint="">
+            {fill(detailWords[service[1]], { seller })}
+          </SiteText>
+        ) : shown === 'paid' ? null : (
           <SiteText muted className="text-sm">
             {shown === 'refunded'
               ? words.refundedHint
               : shown === 'check-email'
                 ? fill(words.checkEmailHint, { title })
-                : words.confirmingHint}
+                : shown === 'cancelled'
+                  ? words.cancelledHint
+                  : words.confirmingHint}
           </SiteText>
         )}
       </div>
@@ -1125,6 +1556,29 @@ export function OrderSummary({
           ) : null}
         </div>
       </div>
+      {open && filled(note) ? (
+        <OrderNote
+          note={note}
+          seller={seller}
+          headingAs={subHeading}
+          labels={detailLabels}
+        />
+      ) : null}
+      {open && balance ? (
+        <OrderBalanceForm balance={balance} labels={detailLabels} />
+      ) : null}
+      {booking || ticket ? (
+        <OrderPlan
+          booking={booking}
+          ticket={ticket}
+          title={title}
+          seller={seller}
+          paid={shown === 'paid'}
+          words={words}
+          locale={shownLocale}
+          headingAs={subHeading}
+        />
+      ) : null}
       {showItems ? (
         <div className="flex flex-col gap-4" data-order-items="">
           <SiteHeading as={subHeading} size="sm">
@@ -1165,14 +1619,32 @@ export function OrderSummary({
           {others.map((item, i) => (
             <Delivery key={i} item={item} words={words} />
           ))}
+          {goods ? (
+            <OrderShipping
+              items={lines}
+              shippingMethod={shippingMethod}
+              shipsTo={shipsTo}
+              shipments={shipments}
+              returnForm={returnForm}
+              headingAs="h3"
+              labels={detailLabels}
+            />
+          ) : null}
         </div>
       ) : null}
-      {paid ? (
+      {open && answers ? (
+        <OrderAnswers
+          answers={answers}
+          headingAs={subHeading}
+          labels={detailLabels}
+        />
+      ) : null}
+      {paid || shown === 'requested' ? (
         <SiteText muted className="text-sm">
           {words.receipt}
         </SiteText>
       ) : null}
-      {(paid || shown === 'refunded') && safeHref(invoiceHref) ? (
+      {(open || shown === 'refunded') && safeHref(invoiceHref) ? (
         <SiteLink
           href={invoiceHref}
           newTab={false}
@@ -1182,12 +1654,444 @@ export function OrderSummary({
           {words.invoice}
         </SiteLink>
       ) : null}
-      {(paid || shown === 'confirming') && filled(consentLine) ? (
+      {(open || shown === 'confirming') && filled(consentLine) ? (
         <SiteText muted className="text-sm" data-consent-line="">
           {consentLine}
         </SiteText>
       ) : null}
       <BackLink href={backHref}>{words.back}</BackLink>
+    </section>
+  );
+}
+
+/** The most tickets one order says it holds: more reads as a mistake. */
+const MOST_TICKETS = 999;
+
+/** A calendar entry for a booking or ticket, with its join link when https. */
+function calendarEvent(title: string, when: OrderWhen, online: string) {
+  const join = safeHref(when.joinHref);
+  const place = when.online
+    ? online
+    : [when.venue, when.city].filter((p) => filled(p)).join(', ');
+  return {
+    title,
+    start: when.start,
+    end: when.end,
+    timeZone: when.timeZone,
+    ...(place ? { location: place } : {}),
+    ...(join && /^https:\/\//i.test(join) ? { url: join } : {}),
+  };
+}
+
+/**
+ * A booking's or ticket's part of the order page: when and where, then,
+ * once it's paid and not over, Join online, Add to calendar and the
+ * ticket's code or the booking's Move and Cancel with the creator's rule.
+ * Closed or still confirming, it shows only when and where.
+ */
+function OrderPlan({
+  booking,
+  ticket: ticketGiven,
+  title,
+  seller,
+  paid,
+  words,
+  locale,
+  headingAs,
+}: {
+  booking?: OrderBooking;
+  ticket?: OrderTicket;
+  title: string;
+  seller: string;
+  paid: boolean;
+  words: OrderSummaryLabels;
+  locale?: string;
+  headingAs: 'h2' | 'h3';
+}) {
+  // An order is a booking or a ticket; given both, the booking wins whole.
+  const ticket = booking ? undefined : ticketGiven;
+  const plan: OrderWhen = (booking ?? ticket)!;
+  const live = paid && !plan.over;
+  const count =
+    ticket &&
+    typeof ticket.quantity === 'number' &&
+    Number.isInteger(ticket.quantity) &&
+    ticket.quantity >= 1 &&
+    ticket.quantity <= MOST_TICKETS
+      ? ticket.quantity
+      : undefined;
+  const code = ticket ? ticketCode(ticket.code) : undefined;
+  const join = plan.online ? safeHref(plan.joinHref) : undefined;
+  const move = booking ? sameSitePath(booking.moveHref) : undefined;
+  const cancel = booking ? sameSitePath(booking.cancelHref) : undefined;
+  const number = new Intl.NumberFormat(locale);
+  const ticketLine = [
+    filled(ticket?.tier) ? ticket.tier.trim() : null,
+    count
+      ? count === 1
+        ? words.ticketOne
+        : fill(words.ticketCount, { n: number.format(count) })
+      : null,
+  ].filter(Boolean);
+  const extra = (
+    <>
+      {booking && filled(booking.length) ? (
+        <p className="m-0 flex items-start gap-1.5" data-order-length="">
+          <ClockIcon size={16} className="mt-0.5 flex-none" />
+          <span>{booking.length.trim()}</span>
+        </p>
+      ) : null}
+      {ticketLine.length ? (
+        <p className="m-0 flex items-start gap-1.5" data-order-tier="">
+          <TicketIcon size={16} className="mt-0.5 flex-none" />
+          <span className="[overflow-wrap:anywhere]">
+            {ticketLine.map((part, i) => (
+              <Fragment key={i}>
+                {i > 0 ? <span aria-hidden="true"> · </span> : null}
+                {part}
+              </Fragment>
+            ))}
+          </span>
+        </p>
+      ) : null}
+    </>
+  );
+  return (
+    <div
+      className="flex flex-col gap-3"
+      data-order-plan={booking ? 'booking' : 'ticket'}
+      data-order-over={plan.over ? '' : undefined}
+    >
+      <SiteHeading as={headingAs} size="sm">
+        {booking
+          ? words.booking
+          : count && count > 1
+            ? words.tickets
+            : words.ticket}
+      </SiteHeading>
+      {booking?.moved && live ? (
+        <p className="m-0 text-sm font-semibold" data-order-moved="">
+          {words.moved}
+        </p>
+      ) : null}
+      {plan.over ? (
+        <SiteText muted className="text-sm" data-order-over-note="">
+          {words.over}
+        </SiteText>
+      ) : null}
+      <EventFacts
+        event={plan}
+        words={words}
+        locale={locale}
+        buyerFirst={Boolean(booking)}
+        theirTime={(when) => fill(words.theirTime, { seller, when })}
+        extra={extra}
+      />
+      {live && join ? (
+        <SiteLinkButton href={join} fullWidth action="open" data-order-join="">
+          {words.join}
+        </SiteLinkButton>
+      ) : null}
+      {live ? (
+        <AddToCalendar
+          event={calendarEvent(title, plan, words.online)}
+          context={title}
+          className="self-start"
+        />
+      ) : null}
+      {live && code ? <TicketCode code={code} words={words} /> : null}
+      {live && booking && (move || cancel || filled(booking.rule)) ? (
+        <div className="flex flex-col gap-2" data-order-change="">
+          {filled(booking.rule) ? (
+            <SiteText className="text-sm">{booking.rule}</SiteText>
+          ) : null}
+          {move || cancel ? (
+            <div className="flex flex-wrap gap-2">
+              {move ? (
+                <SiteLinkButton
+                  href={move}
+                  newTab={false}
+                  variant="outline"
+                  size="sm"
+                >
+                  {words.move}
+                </SiteLinkButton>
+              ) : null}
+              {cancel ? (
+                <SiteLinkButton
+                  href={cancel}
+                  newTab={false}
+                  variant="outline"
+                  size="sm"
+                >
+                  {words.cancel}
+                </SiteLinkButton>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * A ticket's code as a QR code a door scanner reads, 224 px wide and always
+ * dark on light, with the code in text under it for a person to read out.
+ */
+function TicketCode({
+  code,
+  words,
+}: {
+  code: string;
+  words: OrderSummaryLabels;
+}) {
+  const level = qrLevelFor(code, 'M');
+  const modules = level ? qrEncode(code, level) : [];
+  const svg = modules.length ? qrSvg(modules) : null;
+  return (
+    <div className="flex flex-col items-center gap-2" data-order-code="">
+      <p className="m-0 self-start text-sm font-semibold">{words.ticketCode}</p>
+      {svg ? (
+        <img
+          src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`}
+          alt={words.qrAlt.replace('{code}', code)}
+          width={224}
+          height={224}
+          className="rounded-block-inner size-56 max-w-full bg-white"
+        />
+      ) : null}
+      <code className="bg-site-surface-2 rounded-block-inner px-3 py-1.5 font-mono text-base tracking-wider break-all select-all">
+        {code}
+      </code>
+      <SiteText muted className="text-center text-sm">
+        {words.ticketCodeHint}
+      </SiteText>
+    </div>
+  );
+}
+
+/** Hidden fields for a confirm form, with only safe names and string values. */
+function HiddenFields({ fields }: { fields?: Record<string, string> }) {
+  return (
+    <>
+      {Object.entries(fields ?? {})
+        .filter(
+          ([name, value]) => FIELD_NAME.test(name) && typeof value === 'string'
+        )
+        .map(([name, value]) => (
+          <input key={name} type="hidden" name={name} value={value} />
+        ))}
+    </>
+  );
+}
+
+/** The words of the pages that cancel or move a booking. */
+export type OrderChangeLabels = typeof WORDS_EN.orderChange;
+
+export const ORDER_CHANGE_LABELS: OrderChangeLabels = WORDS_EN.orderChange;
+
+/**
+ * The page that asks before a booking is cancelled (ui#195): the booking,
+ * when it is, what comes back (in the app's words), then a plain form that
+ * posts to `action` with Cancel booking, and Keep my booking back to the
+ * order. No script.
+ */
+export function OrderCancel({
+  title,
+  seller,
+  booking,
+  refund,
+  action,
+  fields,
+  backHref,
+  headingAs = 'h1',
+  labels,
+  locale,
+  className,
+}: {
+  /** The booking's name. */
+  title: string;
+  seller: string;
+  booking: OrderBooking;
+  /**
+   * What comes back, written by the app: "You get $45 back to how you
+   * paid." or "This booking isn't refunded now."
+   */
+  refund?: string;
+  /** Where the form posts, a path on this site. */
+  action?: string;
+  /** Hidden fields the app checks, such as a form token. */
+  fields?: Record<string, string>;
+  /** The order page, for Keep my booking. */
+  backHref?: string;
+  headingAs?: 'h1' | 'h2';
+  labels?: Partial<OrderChangeLabels>;
+  locale?: string;
+  className?: string;
+}) {
+  const words = usePageWords('orderChange', labels);
+  const facts = usePageWords('orderSummary');
+  const shownLocale = usePageLocale(locale);
+  return (
+    <section
+      data-checkout="cancel"
+      className={cn('text-site-text flex flex-col gap-5', className)}
+    >
+      <div className="flex flex-col gap-1">
+        <SiteHeading as={headingAs} size="lg">
+          {words.cancelTitle}
+        </SiteHeading>
+        <p className="m-0 font-bold">{title}</p>
+      </div>
+      <EventFacts
+        event={booking}
+        words={facts}
+        locale={shownLocale}
+        buyerFirst
+        theirTime={(when) => fill(facts.theirTime, { seller, when })}
+      />
+      {filled(refund) ? (
+        <p className="m-0 font-semibold" data-cancel-refund="">
+          {refund}
+        </p>
+      ) : null}
+      <form
+        method="post"
+        action={sameSitePath(action)}
+        className="flex flex-col gap-3"
+      >
+        <HiddenFields fields={fields} />
+        <SiteButton type="submit" size="lg" fullWidth>
+          {words.cancelButton}
+        </SiteButton>
+      </form>
+      <BackLink href={backHref}>{words.keep}</BackLink>
+    </section>
+  );
+}
+
+/**
+ * The page that moves a booking (ui#195): the booking and its time now, the
+ * creator's rule, then the times to pick from (the buy page's time list,
+ * passed in as `times`). Once the app has a new time (`to`), it asks
+ * "Move to …?" with a plain form that posts to `action`, and Pick another
+ * time. No script.
+ */
+export function OrderMove({
+  title,
+  seller,
+  booking,
+  times,
+  to,
+  action,
+  fields,
+  pickAgainHref,
+  backHref,
+  headingAs = 'h1',
+  labels,
+  locale,
+  className,
+}: {
+  title: string;
+  seller: string;
+  booking: OrderBooking;
+  /** The times to pick from, as links: the buy page's time list. */
+  times?: ReactNode;
+  /** The new time the buyer picked, to confirm. */
+  to?: Pick<OrderWhen, 'start' | 'end' | 'timeZone' | 'buyerTimeZone'>;
+  /** Where the confirm form posts, a path on this site. */
+  action?: string;
+  /** Hidden fields the app checks, such as the new time's id. */
+  fields?: Record<string, string>;
+  /** This page again without a new time, for Pick another time. */
+  pickAgainHref?: string;
+  /** The order page, for Keep this time. */
+  backHref?: string;
+  headingAs?: 'h1' | 'h2';
+  labels?: Partial<OrderChangeLabels>;
+  locale?: string;
+  className?: string;
+}) {
+  const words = usePageWords('orderChange', labels);
+  const facts = usePageWords('orderSummary');
+  const shownLocale = usePageLocale(locale);
+  const subHeading = headingAs === 'h1' ? 'h2' : 'h3';
+  const theirTime = (when: string) => fill(facts.theirTime, { seller, when });
+  const newTime = to && filled(to.start) ? { ...booking, ...to } : null;
+  const again = sameSitePath(pickAgainHref);
+  return (
+    <section
+      data-checkout="move"
+      data-move-step={newTime ? 'confirm' : 'pick'}
+      className={cn('text-site-text flex flex-col gap-5', className)}
+    >
+      <div className="flex flex-col gap-1">
+        <SiteHeading as={headingAs} size="lg">
+          {words.moveTitle}
+        </SiteHeading>
+        <p className="m-0 font-bold">{title}</p>
+      </div>
+      <div className="flex flex-col gap-2" data-move-now="">
+        <SiteHeading as={subHeading} size="sm">
+          {words.now}
+        </SiteHeading>
+        <EventFacts
+          event={booking}
+          words={facts}
+          locale={shownLocale}
+          buyerFirst
+          theirTime={theirTime}
+        />
+      </div>
+      {filled(booking.rule) ? (
+        <SiteText className="text-sm">{booking.rule}</SiteText>
+      ) : null}
+      {newTime ? (
+        <>
+          <div className="flex flex-col gap-2" data-move-to="">
+            <SiteHeading as={subHeading} size="sm">
+              {words.moveTo}
+            </SiteHeading>
+            <EventFacts
+              event={newTime}
+              words={facts}
+              locale={shownLocale}
+              buyerFirst
+              theirTime={theirTime}
+            />
+          </div>
+          <form
+            method="post"
+            action={sameSitePath(action)}
+            className="flex flex-col gap-3"
+          >
+            <HiddenFields fields={fields} />
+            <SiteButton type="submit" size="lg" fullWidth>
+              {words.moveButton}
+            </SiteButton>
+          </form>
+          {again ? (
+            <SiteLink
+              href={again}
+              newTab={false}
+              className="text-site-link self-start text-sm font-semibold"
+            >
+              {words.pickAnother}
+            </SiteLink>
+          ) : null}
+        </>
+      ) : times ? (
+        <div className="flex flex-col gap-2" data-move-times="">
+          <SiteHeading as={subHeading} size="sm">
+            {words.pickTime}
+          </SiteHeading>
+          {times}
+        </div>
+      ) : (
+        <p className="m-0 font-semibold">{words.noTimes}</p>
+      )}
+      <BackLink href={backHref}>{words.keep}</BackLink>
     </section>
   );
 }
