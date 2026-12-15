@@ -25,6 +25,13 @@ most amounts. The entries below say what each change asks of an app.
 
 ### Added
 
+- Footer and policy words for the creator page, in six languages under
+  `props` (Levuche/app#10): the creator's own policy links by kind
+  (`privacyPolicy`, `termsPolicy`, `refundPolicy`, `legalNotice`),
+  Levuche's small print (`levucheTerms`, `levuchePrivacy`,
+  `cookiePolicy`) and `reportPage`. **An app must change:** draw
+  `SiteFooter` and `LEGAL_LABELS` from these with the page's language,
+  so a page in German no longer shows an English footer.
 - `ShareAndEarn` (`share-and-earn`, Offers, core pack) invites fans to
   join the creator's own affiliate program from the page (ui#430,
   Levuche/app#1018): a title (default "Share and earn"), the creator's

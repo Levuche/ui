@@ -83,6 +83,10 @@ true }` or `{ field, blank: true }` for a setting a product replaces, a
    `src/system/words/en.ts`, same keys in de, es, fr, hi, pt; read with
    `usePageWords(group, labels)`. Words settings get no English default.
    Numbers and dates with `usePageLocale`.
+   Words the app draws itself on a creator page (the footer's small print,
+   policy link names, Report this page) live here too, under `props`, so
+   the app reads them with `usePageWords('props')` and never hard-codes
+   English (Levuche/app#10).
 4. Links only through `SiteLink` (unsafe hrefs render as text); creator
    text parsed to data (`parseRichText`), never HTML. Headings (`## `,
    `### `) are read only with `{ headings: true }`, which only `PolicyPage`
