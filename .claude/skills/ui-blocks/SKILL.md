@@ -129,6 +129,13 @@ true }` or `{ field, blank: true }` for a setting a product replaces, a
    Threads posts (like Instagram's) use each site's own `/embed` page,
    which their script-based embed codes frame; neither site documents it,
    so if one stops drawing, check that address first.
+   The player stories (Media `Playlist`, Embeds `PodcastAndTwitch` and
+   `XAndThreadsPosts`) use real public items from the services' own
+   accounts, so pressing play in the Storybook preview shows the real
+   player; a made-up id only shows the service's "not found". The string
+   tests in `e2e/` keep made-up ids. A YouTube embed opened on its own
+   (not framed) shows Error 153, because it needs the page as referrer:
+   test it framed, in the preview.
 10. Accessibility note per entry, matching behaviour. A tile drawn as
     one link shows the facts a visitor came for as words (a map tile its
     address and hours, ui#300), and its link reads them: no `aria-label`
