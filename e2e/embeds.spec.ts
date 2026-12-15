@@ -21,6 +21,7 @@ import {
   tiktokEmbed,
   tintedSrc,
   vimeoEmbed,
+  youtubePlaylistId,
 } from '../src/system/embeds';
 
 /* Pasted links become players only for the right host, and only by id. */
@@ -265,6 +266,81 @@ test('a player’s button is a link to the song or video itself', () => {
   );
   expect(typed).toContain('href="https://www.youtube.com/shorts/dQw4w9WgXcQ"');
   expect(typed).toBe(short);
+});
+
+test('a YouTube playlist plays the playlist, with no script a link to it (app#12)', () => {
+  const list = 'PLbpi6ZahtOH6Blw3RGYpWkSByi_T7Rygb';
+  for (const link of [
+    `https://www.youtube.com/playlist?list=${list}`,
+    `https://m.youtube.com/playlist?list=${list}&si=abc`,
+    `https://music.youtube.com/playlist?list=${list}`,
+    `https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=${list}`,
+    `https://youtu.be/dQw4w9WgXcQ?list=${list}`,
+  ]) {
+    expect(youtubePlaylistId(link), link).toBe(list);
+  }
+  for (const link of [
+    'https://www.youtube.com/playlist?list=WL',
+    'https://www.youtube.com/playlist?list=LL',
+    `https://evil.test/playlist?list=${list}`,
+    `https://youtube.com.evil.test/playlist?list=${list}`,
+    'https://www.youtube.com/playlist?list=<script>',
+    'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    `list=${list}`,
+    '',
+  ]) {
+    expect(youtubePlaylistId(link), link).toBeNull();
+  }
+
+  // The playlist's own link plays from its first video.
+  expect(
+    embedFor(`https://www.youtube.com/playlist?list=${list}`, { youtubeId })
+  ).toEqual({
+    service: 'youtube',
+    src: `https://www.youtube-nocookie.com/embed/videoseries?list=${list}&autoplay=1&rel=0`,
+    shape: 'video',
+  });
+  // A video in a playlist plays that video, then the rest of the list.
+  expect(
+    embedFor(`https://youtu.be/dQw4w9WgXcQ?list=${list}`, { youtubeId })?.src
+  ).toBe(
+    `https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0&list=${list}`
+  );
+
+  const playlist = html(
+    createElement(YouTubeVideo, {
+      video: `https://www.youtube.com/playlist?list=${list}`,
+      title: 'A playlist',
+      start: 42,
+      vertical: true,
+    })
+  );
+  // No script: the button opens the playlist on YouTube. No video means no
+  // YouTube picture, no start time and no upright Short.
+  expect(playlist).toContain(
+    `href="https://www.youtube.com/playlist?list=${list}"`
+  );
+  expect(playlist).not.toContain('i.ytimg.com');
+  expect(playlist).not.toContain('aspect-[9/16]');
+  const inList = html(
+    createElement(YouTubeVideo, {
+      video: `https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=${list}`,
+      title: 'A video in a playlist',
+      start: 42,
+    })
+  );
+  expect(inList).toContain(
+    `href="https://www.youtube.com/watch?v=dQw4w9WgXcQ&amp;list=${list}&amp;t=42"`
+  );
+  expect(inList).toContain('i.ytimg.com/vi/dQw4w9WgXcQ/');
+  expect(
+    html(
+      createElement(YouTubeVideo, {
+        video: 'https://www.youtube.com/@channel',
+        title: 'x',
+      })
+    )
+  ).toBe('');
 });
 
 test('a Shorts link is told from any other YouTube link', () => {

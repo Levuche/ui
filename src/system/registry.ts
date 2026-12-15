@@ -2563,7 +2563,7 @@ export const BLOCKS = [
         required: true,
         main: true,
         slow: true,
-        help: 'Its address, as a youtube.com, youtu.be or Shorts link.',
+        help: 'Its address, as a youtube.com, youtu.be or Shorts link, or a playlist’s.',
         icon: 'video',
       },
       {
@@ -2578,7 +2578,7 @@ export const BLOCKS = [
         name: 'poster',
         label: 'Cover picture',
         type: 'picture',
-        help: 'Left empty: YouTube’s own.',
+        help: 'Left empty: YouTube’s own (a playlist has none).',
       },
       {
         name: 'vertical',
