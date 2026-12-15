@@ -22,8 +22,10 @@ import {
   spotifyEmbed,
   tiktokEmbed,
   tintedSrc,
+  threadsPostEmbed,
   twitchEmbed,
   vimeoEmbed,
+  xPostEmbed,
   youtubePlaylistId,
 } from '../src/system/embeds';
 
@@ -270,6 +272,59 @@ test('Twitch plays a past broadcast or a clip, told the page’s host (app#12)',
   ).toBeNull();
 });
 
+test('an X or Threads post shows by its id, nothing else (app#12)', () => {
+  const tweet = {
+    service: 'x',
+    src: 'https://platform.twitter.com/embed/Tweet.html?id=1868123456789012345&dnt=true',
+    shape: 'vertical',
+  };
+  for (const link of [
+    'https://x.com/chef/status/1868123456789012345',
+    'https://twitter.com/Chef_99/status/1868123456789012345?s=20',
+    'https://mobile.twitter.com/chef/status/1868123456789012345',
+    'https://x.com/chef/status/1868123456789012345/photo/1',
+    'https://x.com/i/web/status/1868123456789012345',
+  ])
+    expect(xPostEmbed(link), link).toEqual(tweet);
+  for (const bad of [
+    'https://x.com/chef',
+    'https://x.com/chef/status/abc',
+    'https://x.com.evil.test/chef/status/1868123456789012345',
+    'https://x.com/status/1868123456789012345',
+    'https://x.com/a-b/status/1868123456789012345',
+    'https://x.com/chef/status/1868123456789012345/photo/1/x/y',
+  ])
+    expect(xPostEmbed(bad), bad).toBeNull();
+  expect(
+    threadsPostEmbed(
+      'https://www.threads.net/@chef.cooks/post/DDa1B2c3D4e?xmt=1'
+    )
+  ).toEqual({
+    service: 'threads',
+    src: 'https://www.threads.com/@chef.cooks/post/DDa1B2c3D4e/embed',
+    shape: 'vertical',
+  });
+  for (const bad of [
+    'https://www.threads.com/@chef',
+    'https://www.threads.com/chef/post/DDa1B2c3D4e',
+    'https://www.threads.com/@chef/post/<script>',
+    'https://threads.com.evil.test/@chef/post/DDa1B2c3D4e',
+    'https://www.threads.com/@chef/post/DDa1B2c3D4e/media',
+  ])
+    expect(threadsPostEmbed(bad), bad).toBeNull();
+  expect(
+    embedFor('https://x.com/chef/status/1868123456789012345')?.service
+  ).toBe('x');
+  expect(
+    embedFor('https://www.threads.com/@chef/post/DDa1B2c3D4e')?.service
+  ).toBe('threads');
+  expect(
+    embedFor('https://x.com/chef/status/1868123456789012345', {
+      services: ['threads'],
+    })
+  ).toBeNull();
+});
+
 test('the page’s host goes in only as a plain host', () => {
   const src = 'https://player.twitch.tv/?video=v2245678901&autoplay=true';
   expect(
@@ -374,10 +429,12 @@ test('a player’s button is a link to the song or video itself', () => {
   expect(typed).toBe(short);
 });
 
-test('with no script a Twitch or podcast link opens the thing itself', () => {
+test('with no script a Twitch, podcast or post link opens the thing itself', () => {
   for (const url of [
     'https://www.twitch.tv/videos/2245678901',
     'https://podcasts.apple.com/us/podcast/chai-talks/id1535809341',
+    'https://x.com/chef/status/1868123456789012345',
+    'https://www.threads.com/@chef/post/DDa1B2c3D4e',
   ]) {
     const page = html(createElement(LinkEmbed, { url, title: 'A show' }));
     expect(page, url).toContain(`href="${url}"`);

@@ -85,6 +85,12 @@ export const OUTSIDE_SERVICES = {
     cookies: 'marketing',
   },
   loom: { name: 'Loom', hosts: ['www.loom.com'], cookies: 'statistics' },
+  x: { name: 'X', hosts: ['platform.twitter.com'], cookies: 'marketing' },
+  threads: {
+    name: 'Threads',
+    hosts: ['www.threads.com'],
+    cookies: 'marketing',
+  },
   twitch: {
     name: 'Twitch',
     hosts: ['player.twitch.tv', 'clips.twitch.tv'],

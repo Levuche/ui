@@ -125,7 +125,10 @@ true }` or `{ field, blank: true }` for a setting a product replaces, a
    the page's host (Twitch's `parent`) sets `Embed.host`; `PlayFrame` fills
    it in on the press (`hostedSrc`), so it never loads with `autoLoad` and
    never plays in a sheet with no script: keep its origin out of
-   `IN_PAGE_PLAYER_ORIGINS` (`e2e/player-sheet.spec.ts` checks that).
+   `IN_PAGE_PLAYER_ORIGINS` (`e2e/player-sheet.spec.ts` checks that). X and
+   Threads posts (like Instagram's) use each site's own `/embed` page,
+   which their script-based embed codes frame; neither site documents it,
+   so if one stops drawing, check that address first.
 10. Accessibility note per entry, matching behaviour. A tile drawn as
     one link shows the facts a visitor came for as words (a map tile its
     address and hours, ui#300), and its link reads them: no `aria-label`

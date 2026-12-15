@@ -46,6 +46,8 @@ export const EMBED_SERVICES = [
   'deezer',
   'applepodcasts',
   'twitch',
+  'x',
+  'threads',
 ] as const;
 export type EmbedService = (typeof EMBED_SERVICES)[number];
 
@@ -68,6 +70,8 @@ export const IN_PAGE_PLAYER_ORIGINS = [
   'https://embed.music.apple.com',
   'https://widget.deezer.com',
   'https://embed.podcasts.apple.com',
+  'https://platform.twitter.com',
+  'https://www.threads.com',
 ] as const;
 
 /** Whether a player's address may play in the page; see above. */
@@ -363,6 +367,63 @@ export function twitchEmbed(input: string): Embed | null {
 }
 
 /**
+ * One post on X, as x.com/name/status/123 (or twitter.com, or a photo or
+ * video link inside the post), through X's own post page for embedding,
+ * with X's "do not track" on.
+ */
+export function xPostEmbed(input: string): Embed | null {
+  const url = parse(input);
+  if (!url) return null;
+  const host = hostOf(url).replace(/^mobile\./, '');
+  if (host !== 'x.com' && host !== 'twitter.com') return null;
+  const path = parts(url);
+  const at = path.indexOf('status');
+  const user = path[at - 1];
+  const id = path[at + 1];
+  if (
+    at < 1 ||
+    !user ||
+    !(/^\w{1,15}$/.test(user) || (at === 2 && path[0] === 'i')) ||
+    !id ||
+    !/^\d{5,25}$/.test(id) ||
+    path.length > at + 4
+  )
+    return null;
+  return {
+    service: 'x',
+    src: `https://platform.twitter.com/embed/Tweet.html?id=${id}&dnt=true`,
+    // Like an Instagram post: room for a picture under the words.
+    shape: 'vertical',
+  };
+}
+
+/**
+ * One Threads post, as threads.com/@name/post/Code (or threads.net), through
+ * the post's own page for embedding.
+ */
+export function threadsPostEmbed(input: string): Embed | null {
+  const url = parse(input);
+  if (!url) return null;
+  const host = hostOf(url);
+  if (host !== 'threads.com' && host !== 'threads.net') return null;
+  const [user, kind, code, ...extra] = parts(url);
+  if (
+    !user ||
+    !/^@[\w.]{1,30}$/.test(user) ||
+    kind !== 'post' ||
+    !code ||
+    !/^[A-Za-z0-9_-]{5,40}$/.test(code) ||
+    extra.length
+  )
+    return null;
+  return {
+    service: 'threads',
+    src: `https://www.threads.com/${user}/post/${code}/embed`,
+    shape: 'vertical',
+  };
+}
+
+/**
  * The playlist id from a YouTube address with `list=`: a playlist's own
  * page (youtube.com/playlist?list=…) or a video's link inside one
  * (watch?v=…&list=…, youtu.be/…?list=…). Null when it has none. A list
@@ -410,6 +471,8 @@ const PARSERS = [
   deezerEmbed,
   applePodcastsEmbed,
   twitchEmbed,
+  xPostEmbed,
+  threadsPostEmbed,
 ];
 
 /**

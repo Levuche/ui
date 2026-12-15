@@ -212,8 +212,8 @@ export function InstagramPost(props: EmbedProps) {
 
 /**
  * Any link from a service on the list (YouTube, Spotify, TikTok, Instagram,
- * Vimeo, SoundCloud, Loom, Apple Music, Deezer, Apple Podcasts and Twitch
- * videos and clips) shows a cover. With
+ * Vimeo, SoundCloud, Loom, Apple Music, Deezer, Apple Podcasts, Twitch
+ * videos and clips, and X and Threads posts) shows a cover. With
  * script it plays in place; on a live page (no script) the cover opens it on
  * the service in a new tab. Anything else is shown as a link. `services`
  * narrows the list; empty allows all.

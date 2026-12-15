@@ -50,6 +50,19 @@ change when it moves to that version.
   `player.twitch.tv` and `clips.twitch.tv` in `frame-src` wherever a page
   with script plays players, and name Apple Podcasts and Twitch on its
   privacy page.
+- The any-link section (`LinkEmbed`, and `embedFor`) shows a post from X
+  or Threads (Levuche/app#12). `xPostEmbed` reads a post's id from
+  `x.com/name/status/123` (or `twitter.com`, `mobile.twitter.com`,
+  `x.com/i/web/status/123`, or a photo or video link inside the post) and
+  shows X's own embed page, `platform.twitter.com/embed/Tweet.html`, with
+  "do not track" on. `threadsPostEmbed` reads `threads.com/@name/post/Code`
+  (or `threads.net`) and shows `www.threads.com/@name/post/Code/embed`.
+  Both load only on press, upright like an Instagram post, and play in a
+  sheet too; with no script the button opens the post. `EMBED_SERVICES`
+  and `OUTSIDE_SERVICES` gain `x` and `threads`, and the any-link
+  section's privacy note lists both. **An app must change:** add
+  `https://platform.twitter.com` and `https://www.threads.com` to the
+  levuche.page Worker's `PLAYER_ORIGINS`, as for Apple Podcasts above.
 
 ### Fixed
 
