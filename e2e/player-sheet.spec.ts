@@ -95,6 +95,8 @@ test('every player service loads from an address the app lets in', () => {
     applepodcasts:
       'https://podcasts.apple.com/us/podcast/chai-talks/id1535809341?i=1000650123456',
     twitch: 'https://www.twitch.tv/videos/2245678901',
+    x: 'https://x.com/chef/status/1868123456789012345',
+    threads: 'https://www.threads.com/@chef/post/DDa1B2c3D4e',
   };
   for (const service of EMBED_SERVICES) {
     const embed = embedFor(samples[service] ?? '', { youtubeId });

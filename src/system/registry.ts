@@ -6560,6 +6560,8 @@ export const BLOCKS = [
         'applepodcasts',
         'loom',
         'twitch',
+        'x',
+        'threads',
       ],
       cookies: 'marketing',
       reason:

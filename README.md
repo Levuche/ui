@@ -657,9 +657,9 @@ goes at once as before (`in`). Both are still for visitors who ask for
 less motion, and a browser that can't animate a close simply closes it.
 
 A player section (YouTube, Vimeo, Loom, TikTok, Instagram, Spotify,
-SoundCloud, Apple Music, Deezer, Apple Podcasts) in a sheet or pop-up plays
-right there, with no script: nothing loads from the other site until the
-sheet opens. A Twitch video or clip in `LinkEmbed` doesn't: Twitch's player
+SoundCloud, Apple Music, Deezer, Apple Podcasts, and X and Threads posts)
+in a sheet or pop-up plays right there, with no script: nothing loads from
+the other site until the sheet opens. A Twitch video or clip in `LinkEmbed` doesn't: Twitch's player
 must be told the page's host (`Embed.host`, filled in on the press by
 `hostedSrc`), which takes script, so in a sheet it opens Twitch instead.
 Closing the sheet doesn't stop it: in Chrome a playing song or video goes

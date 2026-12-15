@@ -254,6 +254,41 @@ export const PodcastAndTwitch: StoryObj<typeof LinkEmbed> = {
   },
 };
 
+/** A post from X and one from Threads in the any-link block (app#12). */
+export const XAndThreadsPosts: StoryObj<typeof LinkEmbed> = {
+  globals: onScreen('tablet'),
+  render: () => (
+    <div className="flex flex-col gap-4">
+      <LinkEmbed
+        url="https://x.com/chef/status/1868123456789012345"
+        title="My post about the new menu"
+      />
+      <LinkEmbed
+        url="https://www.threads.com/@chef/post/DDa1B2c3D4e"
+        title="Behind the kitchen door"
+      />
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvasElement.querySelector('iframe')).toBeNull();
+    const blocks = canvasElement.querySelectorAll('[data-block="link-embed"]');
+    await expect(blocks[0]).toHaveAttribute('data-service', 'x');
+    await expect(blocks[1]).toHaveAttribute('data-service', 'threads');
+    const x = canvas.getByRole('link', {
+      name: 'Play: My post about the new menu',
+    });
+    await expect(x).toHaveAttribute('data-action', 'play_x');
+    await expect(x).toHaveAttribute(
+      'href',
+      'https://x.com/chef/status/1868123456789012345'
+    );
+    await expectTapSize(x, 'Play');
+    await expect(
+      canvas.getByRole('link', { name: 'Play: Behind the kitchen door' })
+    ).toHaveAttribute('data-action', 'play_threads');
+  },
+};
+
 /** One track with its own controls. */
 export const Audio: StoryObj<typeof AudioPlayer> = {
   globals: onScreen('desktop'),
