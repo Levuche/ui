@@ -6,6 +6,21 @@ change when it moves to that version.
 
 ## Unreleased
 
+### Added
+
+- The YouTube video section plays a playlist (Levuche/app#12). A
+  playlist's own link (`youtube.com/playlist?list=…`) plays it from its
+  first video through `youtube-nocookie.com/embed/videoseries`, and with no
+  script its button opens the playlist on YouTube; a playlist's link has no
+  video to take YouTube's picture from, so it shows the cover picture or
+  none, and ignores `start` and `vertical`. A video's link inside a
+  playlist (`watch?v=…&list=…`) plays that video, then the rest of the list.
+  `embedFor` does the same, and the new `youtubePlaylistId` reads the list
+  id (12 to 64 letters, digits, `-`, `_`; a visitor's own WL and LL lists
+  never count). **An app must change:** nothing, but an app that checks a
+  YouTube section's `video` with `youtubeId` alone should take
+  `youtubePlaylistId` too, or it turns playlists away.
+
 ### Fixed
 
 - The moving row of Scrolling words and of a scrolling Logo strip, and the

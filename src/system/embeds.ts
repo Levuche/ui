@@ -275,13 +275,40 @@ export function loomEmbed(input: string): Embed | null {
   };
 }
 
-/** A YouTube video, through the privacy-enhanced player. */
+/**
+ * The playlist id from a YouTube address with `list=`: a playlist's own
+ * page (youtube.com/playlist?list=…) or a video's link inside one
+ * (watch?v=…&list=…, youtu.be/…?list=…). Null when it has none. A list
+ * id is letters, digits, "-" and "_", 12 to 64 of them, so a visitor's own
+ * private lists (WL, LL) never count.
+ */
+export function youtubePlaylistId(input: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(input.trim());
+  } catch {
+    return null;
+  }
+  const host = url.hostname.replace(/^(www|m|music)\./, '');
+  if (!['youtu.be', 'youtube.com', 'youtube-nocookie.com'].includes(host))
+    return null;
+  const list = url.searchParams.get('list');
+  return list && /^[\w-]{12,64}$/.test(list) ? list : null;
+}
+
+/**
+ * A YouTube video, through the privacy-enhanced player: in its playlist
+ * when the link has one, or a playlist's own link from its first video.
+ */
 export function youtubeEmbed(input: string, id: string | null): Embed | null {
-  if (!id) return null;
+  const list = parse(input) ? youtubePlaylistId(input) : null;
+  if (!id && !list) return null;
   return {
     service: 'youtube',
-    src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`,
-    shape: /\/shorts\//.test(input) ? 'vertical' : 'video',
+    src: id
+      ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0${list ? `&list=${list}` : ''}`
+      : `https://www.youtube-nocookie.com/embed/videoseries?list=${list}&autoplay=1&rel=0`,
+    shape: id && /\/shorts\//.test(input) ? 'vertical' : 'video',
   };
 }
 
