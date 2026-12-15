@@ -30,6 +30,26 @@ change when it moves to that version.
   never count). **An app must change:** nothing, but an app that checks a
   YouTube section's `video` with `youtubeId` alone should take
   `youtubePlaylistId` too, or it turns playlists away.
+- The any-link section (`LinkEmbed`, and `embedFor`) plays Apple Podcasts
+  and Twitch links (Levuche/app#12). `applePodcastsEmbed` reads a show
+  (`podcasts.apple.com/us/podcast/name/id123`, a tall player) or one
+  episode of it (`?i=456`, a slim one) by id, and plays it from
+  `embed.podcasts.apple.com`, in a sheet too. `twitchEmbed` reads a past
+  broadcast (`twitch.tv/videos/123`, with `?t=1h2m3s` to start there) or a
+  clip (`twitch.tv/name/clip/Slug`, `clips.twitch.tv/Slug`); a channel's own
+  address stays the Live status block's. Twitch's player must be told which
+  site it's on, so its `Embed` carries `host: 'parent'` and `PlayFrame`
+  (new `host` prop) puts the page's host in when play is pressed, through
+  the new `hostedSrc`; with no script, and in a sheet, its button opens the
+  video on Twitch. `EMBED_SERVICES` gains `applepodcasts` and `twitch`,
+  `OUTSIDE_SERVICES` gains `applepodcasts` (Twitch's hosts gain
+  `clips.twitch.tv`), and the any-link section's privacy note lists both.
+  **An app must change:** add `https://embed.podcasts.apple.com` to its own
+  copy of `IN_PAGE_PLAYER_ORIGINS` (the levuche.page Worker's
+  `PLAYER_ORIGINS`, which a test checks against this list), let
+  `player.twitch.tv` and `clips.twitch.tv` in `frame-src` wherever a page
+  with script plays players, and name Apple Podcasts and Twitch on its
+  privacy page.
 
 ### Fixed
 

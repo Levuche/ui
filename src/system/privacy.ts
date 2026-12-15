@@ -79,10 +79,15 @@ export const OUTSIDE_SERVICES = {
     hosts: ['widget.deezer.com'],
     cookies: 'marketing',
   },
+  applepodcasts: {
+    name: 'Apple Podcasts',
+    hosts: ['embed.podcasts.apple.com'],
+    cookies: 'marketing',
+  },
   loom: { name: 'Loom', hosts: ['www.loom.com'], cookies: 'statistics' },
   twitch: {
     name: 'Twitch',
-    hosts: ['player.twitch.tv'],
+    hosts: ['player.twitch.tv', 'clips.twitch.tv'],
     cookies: 'marketing',
   },
   openstreetmap: {

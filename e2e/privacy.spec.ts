@@ -151,6 +151,9 @@ test('every pasted-link player loads from its listed hosts', () => {
     soundcloud: 'https://soundcloud.com/artist/track-name',
     applemusic: 'https://music.apple.com/us/album/chai-at-dawn/1440857781',
     deezer: 'https://www.deezer.com/album/302127',
+    applepodcasts:
+      'https://podcasts.apple.com/us/podcast/chai-talks/id1535809341',
+    twitch: 'https://www.twitch.tv/videos/2245678901',
     loom: 'https://www.loom.com/share/0123456789abcdef0123456789abcdef',
   };
   const linkEmbed = blockInfo('link-embed')?.privacy.services ?? [];

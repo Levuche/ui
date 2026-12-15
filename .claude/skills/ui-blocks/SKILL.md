@@ -121,7 +121,11 @@ true }` or `{ field, blank: true }` for a setting a product replaces, a
    `BROWSER_ONLY` with the story that tests it. A YouTube section's
    `video` is a video (`youtubeId`) or a playlist (`youtubePlaylistId`,
    app#12): check both wherever one is checked, and remember a playlist
-   has no YouTube picture, `start` or Short shape.
+   has no YouTube picture, `start` or Short shape. A player that must be told
+   the page's host (Twitch's `parent`) sets `Embed.host`; `PlayFrame` fills
+   it in on the press (`hostedSrc`), so it never loads with `autoLoad` and
+   never plays in a sheet with no script: keep its origin out of
+   `IN_PAGE_PLAYER_ORIGINS` (`e2e/player-sheet.spec.ts` checks that).
 10. Accessibility note per entry, matching behaviour. A tile drawn as
     one link shows the facts a visitor came for as words (a map tile its
     address and hours, ui#300), and its link reads them: no `aria-label`

@@ -25,6 +25,13 @@ export type Embed = {
    * (see tintedSrc).
    */
   tint?: string;
+  /**
+   * For a player that must be told which site it's on (Twitch): the name of
+   * the address's setting that the page's own host goes in when play is
+   * pressed (see hostedSrc). Such a player can't play in a sheet on a page
+   * that runs no script, so it isn't in IN_PAGE_PLAYER_ORIGINS.
+   */
+  host?: string;
 };
 
 export const EMBED_SERVICES = [
@@ -37,6 +44,8 @@ export const EMBED_SERVICES = [
   'loom',
   'applemusic',
   'deezer',
+  'applepodcasts',
+  'twitch',
 ] as const;
 export type EmbedService = (typeof EMBED_SERVICES)[number];
 
@@ -45,7 +54,8 @@ export type EmbedService = (typeof EMBED_SERVICES)[number];
  * the page on a live page that runs no script (ui#364), so the live page's
  * security rules must let these, and only these, load there: the app adds
  * them to the live page's object-src and frame-src. A player from anywhere
- * else in a sheet keeps its plain link out.
+ * else in a sheet keeps its plain link out. Twitch isn't here: its player
+ * needs the page's host, which only script can fill in (see `host`).
  */
 export const IN_PAGE_PLAYER_ORIGINS = [
   'https://www.youtube-nocookie.com',
@@ -57,6 +67,7 @@ export const IN_PAGE_PLAYER_ORIGINS = [
   'https://www.loom.com',
   'https://embed.music.apple.com',
   'https://widget.deezer.com',
+  'https://embed.podcasts.apple.com',
 ] as const;
 
 /** Whether a player's address may play in the page; see above. */
@@ -276,6 +287,82 @@ export function loomEmbed(input: string): Embed | null {
 }
 
 /**
+ * An Apple Podcasts show or one episode of it, as
+ * podcasts.apple.com/us/podcast/name/id123, with ?i=456 for an episode.
+ */
+export function applePodcastsEmbed(input: string): Embed | null {
+  const url = parse(input);
+  if (!url || hostOf(url) !== 'podcasts.apple.com') return null;
+  const [store, kind, ...rest] = parts(url);
+  if (
+    !store ||
+    !/^[a-z]{2}$/i.test(store) ||
+    kind !== 'podcast' ||
+    rest.length < 1 ||
+    rest.length > 2
+  )
+    return null;
+  const id = rest[rest.length - 1] ?? '';
+  if (!/^id\d{4,15}$/.test(id)) return null;
+  // As with Apple Music, a name in another script (or anything odd) is left
+  // out, and the player still finds the show by id.
+  const name = rest.length === 2 && /^[\w-]{1,120}$/.test(rest[0] ?? '');
+  const episode = url.searchParams.get('i');
+  if (episode !== null && !/^\d{4,20}$/.test(episode)) return null;
+  const path = [store.toLowerCase(), kind, ...(name ? [rest[0]] : []), id];
+  return {
+    service: 'applepodcasts',
+    src: `https://embed.podcasts.apple.com/${path.join('/')}${episode ? `?i=${episode}` : ''}`,
+    shape: episode ? 'track' : 'tall',
+  };
+}
+
+/** A start time in a Twitch video's link, as 1h2m3s, 95s or 95. */
+const TWITCH_TIME = /^(?=\d)(\d{1,2}h)?(\d{1,4}m)?(\d{1,6}s?)?$/;
+
+/**
+ * A past Twitch broadcast or a clip: twitch.tv/videos/123 (with ?t=1h2m3s to
+ * start there), twitch.tv/name/clip/Slug or clips.twitch.tv/Slug. Twitch's
+ * player must be told the page's host, which the press fills in (`host`).
+ * A channel's own address isn't here: its live player is the Live status
+ * block's.
+ */
+export function twitchEmbed(input: string): Embed | null {
+  const url = parse(input);
+  if (!url) return null;
+  const host = hostOf(url);
+  const path = parts(url);
+  const clipSlug = /^[A-Za-z0-9_-]{6,100}$/;
+  let clip: string | undefined;
+  if (host === 'clips.twitch.tv') {
+    if (path.length !== 1) return null;
+    clip = path[0];
+  } else if (host === 'twitch.tv') {
+    if (path.length === 2 && path[0] === 'videos') {
+      const id = path[1] ?? '';
+      if (!/^\d{5,15}$/.test(id)) return null;
+      const t = url.searchParams.get('t');
+      const time = t && TWITCH_TIME.test(t) ? t : null;
+      return {
+        service: 'twitch',
+        src: `https://player.twitch.tv/?video=v${id}&autoplay=true${time ? `&time=${time}` : ''}`,
+        shape: 'video',
+        host: 'parent',
+      };
+    }
+    if (path.length !== 3 || path[1] !== 'clip') return null;
+    clip = path[2];
+  } else return null;
+  if (!clip || !clipSlug.test(clip)) return null;
+  return {
+    service: 'twitch',
+    src: `https://clips.twitch.tv/embed?clip=${clip}&autoplay=true`,
+    shape: 'video',
+    host: 'parent',
+  };
+}
+
+/**
  * The playlist id from a YouTube address with `list=`: a playlist's own
  * page (youtube.com/playlist?list=…) or a video's link inside one
  * (watch?v=…&list=…, youtu.be/…?list=…). Null when it has none. A list
@@ -321,6 +408,8 @@ const PARSERS = [
   loomEmbed,
   appleMusicEmbed,
   deezerEmbed,
+  applePodcastsEmbed,
+  twitchEmbed,
 ];
 
 /**
@@ -338,6 +427,28 @@ export function tintedSrc(
   try {
     const url = new URL(src);
     url.searchParams.set(tint, hex);
+    return url.toString();
+  } catch {
+    return src;
+  }
+}
+
+/**
+ * A player's address with the page's own host put in, for a player that
+ * must be told which site it's on (`host` names its setting, as Twitch's
+ * `parent`). A host is letters, digits, dots and dashes only; anything else
+ * (or none) leaves the address as it was.
+ */
+export function hostedSrc(
+  src: string,
+  host: string | undefined,
+  pageHost: string | null | undefined
+): string {
+  if (!host || !pageHost || !/^[a-z0-9]([a-z0-9.-]{0,252})$/i.test(pageHost))
+    return src;
+  try {
+    const url = new URL(src);
+    url.searchParams.set(host, pageHost.toLowerCase());
     return url.toString();
   } catch {
     return src;
