@@ -341,6 +341,13 @@ wide preview picture or its own media takes a line above the words
 few letters a line (#268, `e2e/link-card-narrow.spec.ts`). Name a
 container when a row's classes must only answer to one block.
 
+The same 20rem rule holds for any block that puts a button beside words:
+under 20rem of room the button goes under them (Discount code: root is the
+`@container`, `@[20rem]:flex-row`), so a 320 px phone never leaves the
+words a word a line (ui#429, `e2e/discount-code-layout.spec.ts`). A block
+whose button is `hidden` until hydrated still stacks; the words just keep
+the whole width with no script.
+
 A Link card row with no picture or icon has `min-h-control`, not
 `min-h-14`: 56 px left a band under one line of words (#301). Never set
 `min-height: 0` on a card to remove space: the line box is shorter than

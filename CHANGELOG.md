@@ -8,6 +8,11 @@ change when it moves to that version.
 
 ### Fixed
 
+- The Discount code card puts its Copy button under the code when the card
+  has under 20rem of room, as on a 320 px phone, so the words and the code
+  keep the card's whole width instead of breaking into a word a line
+  (ui#429). Wider cards look as before. Nothing for an app to change.
+
 - BuySummary's pay what you want box takes `amount.min` and `amount.max`, so the browser holds the buyer to the product's own limits instead of `min="0"` and no most (Levuche/app#1038). Without them the box keeps `min="0"`.
 
 ## 0.24.0 (2026-12-15)
