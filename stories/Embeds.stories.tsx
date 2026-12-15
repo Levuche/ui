@@ -211,6 +211,49 @@ export const AnyLink: StoryObj<typeof LinkEmbed> = {
   },
 };
 
+/**
+ * An Apple Podcasts episode and a Twitch video in the any-link block, on a
+ * phone (app#12). Twitch's player is told the page's host when play is
+ * pressed, as Twitch asks.
+ */
+export const PodcastAndTwitch: StoryObj<typeof LinkEmbed> = {
+  globals: onScreen('phone'),
+  render: () => (
+    <div className="flex flex-col gap-4">
+      <LinkEmbed
+        url="https://podcasts.apple.com/us/podcast/chai-talks/id1535809341?i=1000650123456"
+        title="Chai talks, episode 12"
+      />
+      <LinkEmbed
+        url="https://www.twitch.tv/videos/2245678901"
+        title="The great bake-off stream"
+      />
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const blocks = canvasElement.querySelectorAll('[data-block="link-embed"]');
+    await expect(blocks[0]).toHaveAttribute('data-service', 'applepodcasts');
+    await expect(blocks[1]).toHaveAttribute('data-service', 'twitch');
+    const podcast = canvas.getByRole('link', {
+      name: 'Play: Chai talks, episode 12',
+    });
+    await expect(podcast).toHaveAttribute('data-action', 'play_applepodcasts');
+    await expectTapSize(podcast, 'Play');
+    const twitch = canvas.getByRole('link', {
+      name: 'Play: The great bake-off stream',
+    });
+    await expect(twitch).toHaveAttribute(
+      'href',
+      'https://www.twitch.tv/videos/2245678901'
+    );
+    await userEvent.click(twitch);
+    const frame = await canvas.findByTitle('The great bake-off stream');
+    await expect(
+      new URL(frame.getAttribute('src') ?? '').searchParams.get('parent')
+    ).toBe(window.location.hostname);
+  },
+};
+
 /** One track with its own controls. */
 export const Audio: StoryObj<typeof AudioPlayer> = {
   globals: onScreen('desktop'),

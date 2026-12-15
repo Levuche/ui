@@ -6508,7 +6508,9 @@ export const BLOCKS = [
         'soundcloud',
         'applemusic',
         'deezer',
+        'applepodcasts',
         'loom',
+        'twitch',
       ],
       cookies: 'marketing',
       reason:

@@ -5,7 +5,7 @@ import { PlayIcon } from '../atoms/icons';
 import { cn } from '../system/cn';
 import { editable } from '../system/edit';
 import { isExternalHref, safeHref } from '../system/href';
-import { playsInPage, tintedSrc } from '../system/embeds';
+import { hostedSrc, playsInPage, tintedSrc } from '../system/embeds';
 import { consentNotice, siteName, type ConsentLabels } from '../system/privacy';
 import { ConsentCover } from './consent-cover';
 import {
@@ -84,6 +84,7 @@ export function PlayFrame({
   hrefEdit,
   action = 'play',
   tint,
+  host,
   onPlay,
   consent,
   site,
@@ -122,6 +123,12 @@ export function PlayFrame({
    * page's button colour, as #rrggbb, when play is pressed.
    */
   tint?: string;
+  /**
+   * For a player that must be told which site it's on (Twitch): the setting
+   * in `src` that gets the page's own host when play is pressed (so it
+   * never loads with `autoLoad`).
+   */
+  host?: string;
   onPlay?: () => void;
   /** False until the visitor agrees to the site; see above. */
   consent?: boolean;
@@ -144,6 +151,10 @@ export function PlayFrame({
   // render agree and the player matches the theme around it.
   const [color, setColor] = useState<string | null>(null);
   const [pressed, setPressed] = useState(false);
+  // Like the colour, read in the browser when play is pressed: the server
+  // doesn't know which address the page is opened at. So a player with
+  // `host` loads on a press only, never with autoLoad.
+  const [pageHost, setPageHost] = useState<string | null>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
   // After a press, focus moves into what loaded, not back to the page.
   useEffect(() => {
@@ -188,16 +199,22 @@ export function PlayFrame({
   if (playing && !preview) {
     return (
       <div className={frame}>
-        <iframe
-          ref={frameRef}
-          src={tintedSrc(src, tint, color)}
-          sandbox={sandbox}
-          title={title}
-          allow={allow}
-          allowFullScreen
-          loading={autoLoad ? 'lazy' : undefined}
-          className={cn('absolute inset-0 size-full border-0', frameClassName)}
-        />
+        {/* A player that needs the host waits the moment it takes to read it. */}
+        {host && !pageHost ? null : (
+          <iframe
+            ref={frameRef}
+            src={hostedSrc(tintedSrc(src, tint, color), host, pageHost)}
+            sandbox={sandbox}
+            title={title}
+            allow={allow}
+            allowFullScreen
+            loading={autoLoad ? 'lazy' : undefined}
+            className={cn(
+              'absolute inset-0 size-full border-0',
+              frameClassName
+            )}
+          />
+        )}
       </div>
     );
   }
@@ -210,6 +227,7 @@ export function PlayFrame({
           .trim() || null
       );
     }
+    if (host) setPageHost(window.location.hostname);
     setPlaying(true);
     setPressed(true);
     onPlay?.();
