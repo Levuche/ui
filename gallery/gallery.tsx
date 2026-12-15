@@ -6,6 +6,7 @@ import {
   TileGallery,
   BookingCard,
   ServiceCard,
+  ShareAndEarn,
   Countdown,
   DiscountCode,
   EventCard,
@@ -371,6 +372,15 @@ export function Panel({
             detail="I read your script and send notes on what to cut."
             includes={['Line-by-line notes', 'A 10-minute voice memo']}
             price="$40"
+            headingAs="p"
+          />
+          <ShareAndEarn
+            detail="Love the presets? Share them and earn on every sale."
+            program={{
+              joinHref: 'https://app.levuche.com/affiliates/join/p_1',
+              rate: 20,
+              joining: 'approval',
+            }}
             headingAs="p"
           />
           <MembershipCard

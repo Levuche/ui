@@ -356,6 +356,12 @@ export const WORDS_EN = {
     unavailable: 'Not available right now',
     notTakingOrders: 'Not taking requests right now',
   },
+  shareAndEarn: {
+    title: 'Share and earn',
+    rate: 'Earn {percent} on every sale you bring',
+    join: 'Join the program',
+    apply: 'Apply to join',
+  },
   policy: {
     updated: 'Last updated {date}',
     back: 'Back to {name}',

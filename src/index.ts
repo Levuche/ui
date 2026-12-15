@@ -1298,6 +1298,16 @@ export {
   type ServiceTier,
 } from './organisms/offers';
 export { TIP_JAR_LABELS, TipJar, type TipJarLabels } from './organisms/tip-jar';
+export {
+  SHARE_AND_EARN_LABELS,
+  ShareAndEarn,
+  type ShareAndEarnLabels,
+} from './organisms/share-and-earn';
+export {
+  affiliateRate,
+  cleanAffiliateProgram,
+  type AffiliateProgram,
+} from './system/affiliate';
 export { TipJarForm } from './organisms/tip-jar-form';
 export { DiscountCode, DISCOUNT_CODE_LABELS } from './organisms/discount';
 export {

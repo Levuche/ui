@@ -1255,6 +1255,12 @@ controls playsInline preload="metadata">` (not `VideoFrame`, which is a
   ui#204, ui#206). It also flags any element with `rounded-site-button`
   that isn't a link, so a pick-one option drawn as a `<label>` takes
   `rounded-block-inner` (`molecules/buy-choices.tsx`).
+- A card that exists only for something the app sets up (ui#430,
+  `ShareAndEarn` and the creator's affiliate program): the thing is one
+  `appOnly` prop with a cleaner in `system/` (`cleanAffiliateProgram`) and
+  a sample in `APP_DATA`, and with none the card returns `null`, never a
+  dead link. Its link to another site (the app's join page) still goes
+  through `SiteLinkButton`, held to https or a same-site path.
 - A selling block with its own closed-state words (ui#203, `ServiceCard`):
   keep them out of the block's `labels` group and pass them only through
   `sellLabels` (`serviceClosed`, `SERVICE_SELL_LABELS`). Two settings that
