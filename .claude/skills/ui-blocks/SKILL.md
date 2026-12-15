@@ -118,7 +118,10 @@ true }` or `{ field, blank: true }` for a setting a product replaces, a
    is only ever a link (like `www.youtube.com/watch`) goes in
    `LINK_ONLY_HOSTS` in `e2e/privacy.spec.ts`; a setting that shows only
    once the page runs (a consent cover's `consentLabels`) goes in
-   `BROWSER_ONLY` with the story that tests it.
+   `BROWSER_ONLY` with the story that tests it. A YouTube section's
+   `video` is a video (`youtubeId`) or a playlist (`youtubePlaylistId`,
+   app#12): check both wherever one is checked, and remember a playlist
+   has no YouTube picture, `start` or Short shape.
 10. Accessibility note per entry, matching behaviour. A tile drawn as
     one link shows the facts a visitor came for as words (a map tile its
     address and hours, ui#300), and its link reads them: no `aria-label`

@@ -16,6 +16,7 @@ import {
   type ItemLayoutProps,
 } from '../system/item-layout';
 import { OUTSIDE_SERVICES, type ConsentLabels } from '../system/privacy';
+import { youtubePlaylistId } from '../system/embeds';
 import { usePageWords } from '../system/page-words';
 
 /** Reel thumbnails (9:14), three to a row unless set otherwise, each one a link if given. */
@@ -117,6 +118,11 @@ export function isShortsLink(input: string): boolean {
  * when the visitor presses play, so the page stays fast and sets no YouTube
  * cookies until then. With `consent={false}` it also skips YouTube's picture
  * and says what loading will share before the visitor presses Load.
+ *
+ * A playlist's link (youtube.com/playlist?list=…) plays the playlist, and a
+ * video's link inside a playlist plays that video, then the rest of the
+ * list. A playlist's own link has no video to take a picture from, so it
+ * shows the cover picture, or none, until play.
  */
 export function YouTubeVideo({
   video,
@@ -130,7 +136,7 @@ export function YouTubeVideo({
   consentLabels,
   ...root
 }: BlockRootProps & {
-  /** The video's address or id. */
+  /** The video's or playlist's address, or a video's id. */
   video: string;
   /** What the video is, for screen readers, such as "How tea came to India". */
   title: string;
@@ -153,14 +159,23 @@ export function YouTubeVideo({
   consentLabels?: Partial<ConsentLabels>;
 }) {
   const id = youtubeId(video);
-  if (!id) return null;
+  const list = youtubePlaylistId(video);
+  if (!id && !list) return null;
   // A Shorts link is upright however the toggle was left.
-  const upright = vertical || isShortsLink(video);
-  const from = start && start > 0 ? `&start=${Math.floor(start)}` : '';
-  // The video on YouTube itself, for a page that runs no script.
-  const watch = upright
-    ? `https://www.youtube.com/shorts/${id}`
-    : `https://www.youtube.com/watch?v=${id}${start && start > 0 ? `&t=${Math.floor(start)}` : ''}`;
+  const upright = Boolean(id) && (vertical || isShortsLink(video));
+  const seconds = id && start && start > 0 ? Math.floor(start) : 0;
+  const inList = list ? `&list=${list}` : '';
+  // The player: the video (in its playlist, when the link has one), or
+  // the playlist from its first video.
+  const src = id
+    ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0${inList}${seconds ? `&start=${seconds}` : ''}`
+    : `https://www.youtube-nocookie.com/embed/videoseries?list=${list}&autoplay=1&rel=0`;
+  // The video or playlist on YouTube itself, for a page that runs no script.
+  const watch = !id
+    ? `https://www.youtube.com/playlist?list=${list}`
+    : upright
+      ? `https://www.youtube.com/shorts/${id}`
+      : `https://www.youtube.com/watch?v=${id}${inList}${seconds ? `&t=${seconds}` : ''}`;
   return (
     <Block name="youtube-video" defaults={{ tone: 'plain' }} {...root}>
       {/* The cover picture, or YouTube's own when it's left empty. */}
@@ -173,11 +188,11 @@ export function YouTubeVideo({
       >
         <PlayFrame
           className="lv-tile-grow"
-          src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0${from}`}
+          src={src}
           title={title}
           playLabel={playLabel}
           poster={
-            poster === undefined && consent !== false
+            poster === undefined && consent !== false && id
               ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg`
               : poster
           }

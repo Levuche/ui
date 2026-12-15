@@ -1598,6 +1598,7 @@ export {
   tiktokEmbed,
   tintedSrc,
   vimeoEmbed,
+  youtubePlaylistId,
   IN_PAGE_PLAYER_ORIGINS,
   playsInPage,
   type CalendarPage,

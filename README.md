@@ -948,6 +948,13 @@ under the player; play is the press that loads it. The words are
 <YouTubeVideo video={url} title="How tea came to India" consent={agreed} />
 ```
 
+`video` also takes a YouTube playlist's link (`youtube.com/playlist?list=…`,
+read by `youtubePlaylistId`): it plays the playlist from its first video,
+and with no script its button opens the playlist on YouTube. A playlist has
+no video to take YouTube's picture from, so give it a `poster` or it shows
+none. A video's link with `list=` plays that video, then the rest of the
+list.
+
 Each entry also has an `accessibility` note: how the block is used with a
 keyboard and what a screen reader hears. **Docs/Every block** in Storybook
 lists both notes for every block. A test (`e2e/privacy.spec.ts`) fails when
