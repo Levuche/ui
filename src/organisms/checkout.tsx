@@ -302,6 +302,10 @@ export interface BuyAmount {
   minimumText: string;
   /** The most, when there is one, as "$50.00". */
   maximumText?: string;
+  /** The least, as a buyer types it ("5.00"): the box's `min`. */
+  min?: string;
+  /** The most, when there is one, as a buyer types it: the box's `max`. */
+  max?: string;
   /** The amount the box starts at, as a buyer types it: "10.00". */
   suggested?: string;
   /** What the buyer typed, to draw the form again. */
@@ -1332,7 +1336,8 @@ function AmountBox({
         type="number"
         inputMode={amount.decimals > 0 ? 'decimal' : 'numeric'}
         step={amountStep(amount.decimals)}
-        min="0"
+        min={filled(amount.min) ? amount.min : '0'}
+        max={filled(amount.max) ? amount.max : undefined}
         autoComplete="transaction-amount"
         required
         form={form}

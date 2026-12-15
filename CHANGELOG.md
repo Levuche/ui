@@ -6,6 +6,10 @@ change when it moves to that version.
 
 ## Unreleased
 
+### Fixed
+
+- BuySummary's pay what you want box takes `amount.min` and `amount.max`, so the browser holds the buyer to the product's own limits instead of `min="0"` and no most (Levuche/app#1038). Without them the box keeps `min="0"`.
+
 ## 0.24.0 (2026-12-15)
 
 Selling services, shipped goods and event tickets from a creator's page.

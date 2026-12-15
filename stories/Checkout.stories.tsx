@@ -168,6 +168,8 @@ const PAY_WHAT_YOU_WANT = {
     decimals: 2,
     minimumText: '$5.00',
     maximumText: '$50.00',
+    min: '5.00',
+    max: '50.00',
     suggested: '10.00',
   },
   eur: {
@@ -212,6 +214,14 @@ const amountStory = (
     await expect(box).toBeRequired();
     await expect(box).toHaveAttribute('name', 'amount');
     await expect(box).toHaveAttribute('step', step);
+    // The box holds the buyer to the product's own limits, when the app
+    // gives them; without, it keeps min="0" and no most.
+    await expect(box).toHaveAttribute(
+      'min',
+      'min' in amount ? amount.min : '0'
+    );
+    if ('max' in amount) await expect(box).toHaveAttribute('max', amount.max);
+    else await expect(box).not.toHaveAttribute('max');
     await expect(box).toHaveValue(Number(amount.suggested));
     await expect(box).toHaveAccessibleDescription(hint);
     // It posts with the buy form, though it sits above the terms.
