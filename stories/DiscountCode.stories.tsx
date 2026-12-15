@@ -56,3 +56,54 @@ export const CopyThrows: Story = {
     );
   },
 };
+
+/**
+ * On a small phone the button goes under the code, so the words keep the
+ * card's width and a long code breaks only where it must (ui#429).
+ */
+export const OnASmallPhone: Story = {
+  args: {
+    code: 'SPRINGBAKINGCOURSE2027',
+    detail: '10% off the baking course until Sunday',
+  },
+  decorators: [
+    (Story) => (
+      <div style={{ width: 288 }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole('button', { name: 'Copy code' });
+    const code = canvas.getByText('SPRINGBAKINGCOURSE2027');
+    const detail = canvas.getByText('10% off the baking course until Sunday');
+    const codeBox = code.getBoundingClientRect();
+    await expect(button.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      codeBox.bottom - 1
+    );
+    // The words take the card's width: no more than two lines.
+    const lineHeight = parseFloat(getComputedStyle(detail).lineHeight);
+    await expect(detail.getBoundingClientRect().height).toBeLessThanOrEqual(
+      lineHeight * 2 + 1
+    );
+    await expectTapSize(button, 'copy button');
+  },
+};
+
+/** On a wide card the button stays beside the code. */
+export const OnAWideCard: Story = {
+  decorators: [
+    (Story) => (
+      <div style={{ width: 560 }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole('button', { name: 'Copy code' });
+    const code = canvas.getByText('ORIGINS10');
+    await expect(button.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+      code.getBoundingClientRect().right - 1
+    );
+  },
+};
