@@ -8,6 +8,13 @@ change when it moves to that version.
 
 ### Fixed
 
+- The moving row of Scrolling words and of a scrolling Logo strip, and the
+  slid-back fill of a smooth bar in Goal and Progress bars, carry
+  `data-layout-ignore`, so the layout checks on levuche.com and in the app
+  leave out what's clipped on purpose (ui#428). Nothing looks different.
+  An app or site can take these parts out of its own list of known
+  problems once it uses this release.
+
 - BuySummary's pay what you want box takes `amount.min` and `amount.max`, so the browser holds the buyer to the product's own limits instead of `min="0"` and no most (Levuche/app#1038). Without them the box keeps `min="0"`.
 
 ## 0.24.0 (2026-12-15)

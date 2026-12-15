@@ -1046,6 +1046,13 @@ request and the issue with the test or story that covers each row.
 Where the browser can't start (see Checking), run the string specs here and
 say in the pull request which rows wait on CI's browser and story runs.
 
+levuche.com and the app run a layout check (`e2e/layout.ts` there) on
+every page: text cut, squeezed or off-screen. A part drawn past its box on
+purpose carries `data-layout-ignore="<why>"`, which skips it and all inside
+it: the marquee box of Scrolling words and Logo strip, a smooth bar's
+slid-back fill (ui#428, `e2e/layout-ignore.spec.ts`). Mark the smallest
+part, never the block, so its words are still checked.
+
 ## Checking
 
 `npm run check && npm run build`, `npm run test:e2e`,
