@@ -86,6 +86,7 @@ export const BLOCK_PARTS: Record<string, readonly PartName[]> = {
     'button-icon',
     'price',
   ],
+  'share-and-earn': ['title', 'detail', 'text', 'button'],
   'membership-card': ['title', 'text', 'picture', 'tag', 'button', 'price'],
   'lead-magnet': ['title', 'detail', 'label', 'picture', 'button', 'input'],
   'tip-jar': ['title', 'detail', 'button'],

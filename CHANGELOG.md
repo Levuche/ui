@@ -8,6 +8,16 @@ change when it moves to that version.
 
 ### Added
 
+- `ShareAndEarn` (`share-and-earn`, Offers, core pack) invites fans to
+  join the creator's own affiliate program from the page (ui#430,
+  Levuche/app#1018): a title (default "Share and earn"), the creator's
+  description, what an affiliate earns ("Earn {percent} on every sale you
+  bring") and one link to the program's join page in the app ("Join the
+  program", or "Apply to join" when the creator approves each fan). The
+  app passes `program` (`joinHref`, `rate`, `joining`); with none the card
+  draws nothing. Words in six languages under `shareAndEarn`. An app must
+  change: offer the block on a page whose program is open or by approval,
+  and pass the program from Sales > Affiliates (Levuche/app#1022).
 - The YouTube video section plays a playlist (Levuche/app#12). A
   playlist's own link (`youtube.com/playlist?list=…`) plays it from its
   first video through `youtube-nocookie.com/embed/videoseries`, and with no

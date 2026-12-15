@@ -350,6 +350,12 @@ export const WORDS_ES: PageWords = {
     unavailable: 'No disponible por ahora',
     notTakingOrders: 'No acepta solicitudes por ahora',
   },
+  shareAndEarn: {
+    title: 'Comparte y gana',
+    rate: 'Gana un {percent} de cada venta que traigas',
+    join: 'Unirme al programa',
+    apply: 'Pedir unirme',
+  },
   policy: {
     updated: 'Última actualización: {date}',
     back: 'Volver a {name}',

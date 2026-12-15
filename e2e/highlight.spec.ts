@@ -169,6 +169,7 @@ test('headings, card titles and text blocks take words to set apart', () => {
       'newsletter-band',
       'section-heading',
       'service-card',
+      'share-and-earn',
       'text-block',
     ].sort()
   );

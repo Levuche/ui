@@ -1389,6 +1389,17 @@ page says what it sells: no `data-sell`, no item ids.
   within {n} days"), `slotsLeft` with `lowSlotsAt` ("Only {n} left") and
   `deposit` (its own words). Its closed states say "No spots left right
   now" and "Not taking requests right now" (`SERVICE_SELL_LABELS`).
+- A creator's own affiliate program (ui#430): `ShareAndEarn`
+  (`share-and-earn`, Offers, core) invites fans to join it. The creator
+  types the title (default "Share and earn"), a description and the button
+  words; the app gives `program` (`AffiliateProgram`: `joinHref`, the
+  program's join page, an https page or a path on this site; `rate` in
+  percent, "Earn {percent} on every sale you bring"; `joining`, `open` or
+  `approval`, which makes the link "Apply to join"). It takes no money and
+  runs no script: the join page in the app holds the terms, earnings and
+  payouts. With no program, or a join page that isn't safe
+  (`cleanAffiliateProgram`), it draws nothing, so a program that's closed
+  or by invitation only leaves no dead link.
 
 The buyer's pages, on the creator's own address in the creator's theme,
 are drawn by the app with two organisms. Neither runs a script or writes
@@ -2260,7 +2271,7 @@ Left empty, a title draws exactly as typed.
 | Profile     | `CreatorHeader`, `SocialIcons`, `SocialCard`, `SaveContact`, `LocalTime`                                                                                                                                                                                                                                                                       |
 | Links       | `ActionCard`, `LinkList`, `FeaturedLink`, `LockedLink`, `LinkCard`, `LogoTile`, `LinkChip`, `AppBadges`                                                                                                                                                                                                                                        |
 | Selling     | `FeaturedPack`, `PackRow`, `PackGrid`, `BuyButton`, `PackCheckout`, `CourseCard`, `PricingTable`, `CreditPack`, `SlotPicker`, `TopPicks`, `BuySummary`, `BuyTimes`, `OrderSummary`, `CourseOutline`, `LessonPage`, `AccessRequest`, `BuyerAccount`, `SubscriptionManage`, `MembersArea`                                                        |
-| Offers      | `BookingCard`, `BookingEmbed`, `ServiceCard`, `MembershipCard`, `LeadMagnet`, `TipJar`, `DiscountCode`, `Countdown`, `EventCard`, `Collection`                                                                                                                                                                                                 |
+| Offers      | `BookingCard`, `BookingEmbed`, `ServiceCard`, `ShareAndEarn`, `MembershipCard`, `LeadMagnet`, `TipJar`, `DiscountCode`, `Countdown`, `EventCard`, `Collection`                                                                                                                                                                                 |
 | Trust       | `Testimonials`, `FaqList`, `LogoStrip`, `MediaKit`, `StatsRow`, `Timeline`, `GoalTracker`, `ProgressList`                                                                                                                                                                                                                                      |
 | Text        | `SectionHeading`, `TextBlock`, `QuoteBlock`, `Spacer`, `RichText`                                                                                                                                                                                                                                                                              |
 | Media       | `YouTubeVideo`, `ReelGrid`, `ImageGrid`, `SiteImage`, `ImageCarousel`, `TileGallery`, `VideoTile`, `BeforeAfter`, `SpotifyEmbed`, `SoundCloudEmbed`, `AppleMusicEmbed`, `DeezerEmbed`, `TikTokVideo`, `InstagramPost`, `LinkEmbed`, `AudioPlayer`, `PodcastEpisodes`                                                                           |
