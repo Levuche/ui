@@ -798,6 +798,20 @@ export const WORDS_EN = {
     madeWith: 'Made with Levuche',
     /** CreatorFooter `menuLabel`, the small links' name. */
     siteLinks: 'Site links',
+    /**
+     * A creator's own policy links in the footer, by kind, when they link to
+     * a page they already have (Levuche/app#10).
+     */
+    privacyPolicy: 'Privacy policy',
+    termsPolicy: 'Terms',
+    refundPolicy: 'Refund policy',
+    legalNotice: 'Legal notice',
+    /** Levuche's own policy links, in the footer's small print. */
+    levucheTerms: 'Levuche Terms',
+    levuchePrivacy: 'Levuche Privacy',
+    cookiePolicy: 'Cookie policy',
+    /** The footer's link to report a page to Levuche. */
+    reportPage: 'Report this page',
     /** Read out before a price struck through. */
     was: 'Was',
   },
