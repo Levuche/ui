@@ -6,6 +6,23 @@ change when it moves to that version.
 
 ## Unreleased
 
+## 0.24.0 (2026-12-15)
+
+Selling services, shipped goods and event tickets from a creator's page.
+A new service card sells a call, a review or a custom piece; a shipped
+product shows its pictures, options, stock and shipping; the buy page asks
+a buyer's questions, takes a size or colour, a country and a way to ship,
+and shows an event's date, place and tickets left; and the order page
+follows a booking, a ticket with its QR code, a service and a parcel, with
+pages to cancel or move a booking. A video background stops while the tab
+is hidden. Pages saved before draw exactly as they did. An app must
+change: offer only event products in an event card's product picker; add
+the service card to the section picker for pages that sell; pass the new
+product fields to the cards, the buy page and the order page, and check
+every posted answer, option, country, shipping pick, tier and quantity on
+the server; serve the cancel and move pages for bookings. The entries
+below say what each change asks of an app.
+
 ### Added
 
 - An event card's product setting takes event products only (ui#196):
@@ -62,21 +79,6 @@ change when it moves to that version.
   the page again with the shipping for the posted country, and check
   every answer, option and shipping pick on the server.
 
-- A pick-one list and a quantity box on the buy page (ui#204, ui#206,
-  ui#197). `BuySummary` takes `choices` (a `label` and up to 12
-  `options`, each a `value`, `name`, and optional `price`, `detail` and
-  `soldOut`, with one `selected`) drawn as radio buttons posted as
-  `variant`, and `quantity` (`min`, `max` up to 999, `value`) drawn as a
-  number box posted as `quantity`, with "Up to {max}" under it. Both come
-  first in the form, before name and email; `invalid.variant` and
-  `invalid.quantity` say what to fix. A sold-out option can't be picked
-  and says so. `cleanBuyChoices` and `cleanBuyQuantity` drop what the
-  page can't draw, and the pieces (`BuyChoicesField`, `BuyQuantityField`,
-  `BuyRadioGroup`) are exported for the order and booking pages to reuse.
-  Words in all six page languages under `buyOptions`. An app must change: pass `choices` and
-  `quantity` when a product has tiers or a stock count, and read and
-  check `variant` and `quantity` on the posted `/buy` form; the page
-  decides nothing about price or stock.
 - A shipped product's pictures, options, stock and shipping (ui#205).
   `FeaturedPack` takes `images` (up to 6, with alt words), shown as a row
   of pictures that swipes and snaps with no script, and `PackGrid` shows
@@ -152,6 +154,21 @@ each change asks of an app.
 
 ### Added
 
+- A pick-one list and a quantity box on the buy page (ui#204, ui#206,
+  ui#197). `BuySummary` takes `choices` (a `label` and up to 12
+  `options`, each a `value`, `name`, and optional `price`, `detail` and
+  `soldOut`, with one `selected`) drawn as radio buttons posted as
+  `variant`, and `quantity` (`min`, `max` up to 999, `value`) drawn as a
+  number box posted as `quantity`, with "Up to {max}" under it. Both come
+  first in the form, before name and email; `invalid.variant` and
+  `invalid.quantity` say what to fix. A sold-out option can't be picked
+  and says so. `cleanBuyChoices` and `cleanBuyQuantity` drop what the
+  page can't draw, and the pieces (`BuyChoicesField`, `BuyQuantityField`,
+  `BuyRadioGroup`) are exported for the order and booking pages to reuse. Words in all six page
+  languages under `buyOptions`. An app must change: pass `choices` and
+  `quantity` when a product has tiers or a stock count, and read and
+  check `variant` and `quantity` on the posted `/buy` form; the page
+  decides nothing about price or stock.
 - Free products from a creator's page with plain links only (ui#192). A
   `LeadMagnet` given a free product in `sell` draws one "Get it free" link
   to `buyHref` (`SellButton`, `action="claim"`) and no form, so the block
