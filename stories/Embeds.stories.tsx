@@ -221,11 +221,11 @@ export const PodcastAndTwitch: StoryObj<typeof LinkEmbed> = {
   render: () => (
     <div className="flex flex-col gap-4">
       <LinkEmbed
-        url="https://podcasts.apple.com/us/podcast/chai-talks/id1535809341?i=1000650123456"
+        url="https://podcasts.apple.com/us/podcast/introducing-apple-events/id1473854035?i=1000485307531"
         title="Chai talks, episode 12"
       />
       <LinkEmbed
-        url="https://www.twitch.tv/videos/2245678901"
+        url="https://www.twitch.tv/videos/2929921638"
         title="The great bake-off stream"
       />
     </div>
@@ -244,7 +244,7 @@ export const PodcastAndTwitch: StoryObj<typeof LinkEmbed> = {
     });
     await expect(twitch).toHaveAttribute(
       'href',
-      'https://www.twitch.tv/videos/2245678901'
+      'https://www.twitch.tv/videos/2929921638'
     );
     await userEvent.click(twitch);
     const frame = await canvas.findByTitle('The great bake-off stream');
@@ -260,7 +260,7 @@ export const XAndThreadsPosts: StoryObj<typeof LinkEmbed> = {
   render: () => (
     <div className="flex flex-col gap-4">
       <LinkEmbed
-        url="https://x.com/chef/status/1868123456789012345"
+        url="https://x.com/Interior/status/463440424141459456"
         title="My post about the new menu"
       />
       <LinkEmbed
@@ -280,7 +280,7 @@ export const XAndThreadsPosts: StoryObj<typeof LinkEmbed> = {
     await expect(x).toHaveAttribute('data-action', 'play_x');
     await expect(x).toHaveAttribute(
       'href',
-      'https://x.com/chef/status/1868123456789012345'
+      'https://x.com/Interior/status/463440424141459456'
     );
     await expectTapSize(x, 'Play');
     await expect(

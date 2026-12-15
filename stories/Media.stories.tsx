@@ -51,7 +51,7 @@ export const Vertical: Story = {
 export const Playlist: Story = {
   args: {
     video:
-      'https://www.youtube.com/playlist?list=PLbpi6ZahtOH6Blw3RGYpWkSByi_T7Rygb',
+      'https://www.youtube.com/playlist?list=PLOU2XLYxmsILxA2bQ2zNylxpjso-CCKds',
     title: 'Tea, start to finish',
   },
   play: async ({ canvas, canvasElement, userEvent }) => {
@@ -60,7 +60,7 @@ export const Playlist: Story = {
     });
     await expect(play).toHaveAttribute(
       'href',
-      'https://www.youtube.com/playlist?list=PLbpi6ZahtOH6Blw3RGYpWkSByi_T7Rygb'
+      'https://www.youtube.com/playlist?list=PLOU2XLYxmsILxA2bQ2zNylxpjso-CCKds'
     );
     await expect(canvasElement.querySelector('iframe')).toBeNull();
     await userEvent.click(play);
@@ -70,7 +70,7 @@ export const Playlist: Story = {
     await expect(
       canvasElement.querySelector('iframe')?.getAttribute('src')
     ).toMatch(
-      /^https:\/\/www\.youtube-nocookie\.com\/embed\/videoseries\?list=PLbpi6ZahtOH6Blw3RGYpWkSByi_T7Rygb&/
+      /^https:\/\/www\.youtube-nocookie\.com\/embed\/videoseries\?list=PLOU2XLYxmsILxA2bQ2zNylxpjso-CCKds&/
     );
   },
 };
