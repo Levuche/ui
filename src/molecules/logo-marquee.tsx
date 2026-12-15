@@ -62,6 +62,9 @@ export function LogoMarquee({
     <div className="group/motion flex w-full items-center gap-2">
       <div
         ref={view}
+        // The moving row is wider than its box on purpose: the layout
+        // checks on levuche.com and in the app leave it out (ui#428).
+        data-layout-ignore="marquee"
         className="group mask-fade-x min-w-0 flex-1 overflow-hidden motion-reduce:[mask-image:none]"
       >
         <ul

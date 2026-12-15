@@ -8,6 +8,12 @@ change when it moves to that version.
 
 ### Fixed
 
+- The moving row of Scrolling words and of a scrolling Logo strip, and the
+  slid-back fill of a smooth bar in Goal and Progress bars, carry
+  `data-layout-ignore`, so the layout checks on levuche.com and in the app
+  leave out what's clipped on purpose (ui#428). Nothing looks different.
+  An app or site can take these parts out of its own list of known
+  problems once it uses this release.
 - The Discount code card puts its Copy button under the code when the card
   has under 20rem of room, as on a 320 px phone, so the words and the code
   keep the card's whole width instead of breaking into a word a line

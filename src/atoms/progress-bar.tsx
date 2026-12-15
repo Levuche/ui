@@ -90,8 +90,11 @@ export function ProgressBar({
       ) : (
         // A full-width fill slid back by what's left, so it animates a
         // transform; the track's overflow clips it, and its rounded end keeps
-        // its shape, which scaling would squash.
+        // its shape, which scaling would squash. Its clipped part sits past
+        // the track's start on purpose, so layout checks leave it out
+        // (ui#428).
         <span
+          data-layout-ignore="clipped fill"
           className="bg-site-button block h-full w-full -translate-x-(--progress-gap) rounded-[inherit] motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out rtl:translate-x-(--progress-gap)"
           style={
             { '--progress-gap': `${100 - progress.percent}%` } as CSSProperties
