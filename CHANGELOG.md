@@ -7,6 +7,7 @@ change when it moves to that version.
 ## Unreleased
 
 - The licence is now the PolyForm Noncommercial License 1.0.0 (`LICENSE.md`, `NOTICE`): free for noncommercial use; any commercial use needs a commercial licence from Jagodana LLC. It replaces the "free to use, with no reselling" licence.
+- Pull requests are now merged from the Levuche team only, until there is a contributor agreement. Ideas and fixes from outside the team go in issues (`.github/CONTRIBUTING.md`).
 
 ## 0.25.0 (2026-12-15)
 

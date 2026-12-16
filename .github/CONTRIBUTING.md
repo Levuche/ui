@@ -1,7 +1,8 @@
 # Contributing to Levuche UI
 
-Thanks for helping make the blocks on Levuche pages better. Reports, ideas,
-fixes and new blocks are all welcome.
+Thanks for helping make the blocks on Levuche pages better. Reports and ideas
+are welcome from everyone. Code changes come from the Levuche team only: see
+"Pull requests" below.
 
 ## Where things go
 
@@ -20,18 +21,25 @@ issue tells us more people need it, and is better than a "+1" comment.
 ## How issues move
 
 - **New issues** are read and labelled, usually within a few working days.
-- **`good first issue`** marks small, well-described work for a first pull
-  request. **`help wanted`** marks work we'd welcome help with.
 - **`priority: high`** goes first. Accessibility and security problems are
   always high.
 - An issue that needs more detail gets a question. If nobody answers in two
   weeks, it's closed; it can be reopened any time.
 
-## Making a change
+## Pull requests
+
+Because the code here is source-available under the PolyForm Noncommercial
+License 1.0.0, not open source, and there's no contributor agreement yet, we
+can only merge pull requests from the Levuche team. If you've found a fix,
+please describe it in an issue instead; we're glad to make the change and
+credit you in it. Pull requests from outside the team are closed with a
+pointer back to this section.
+
+## Making a change (Levuche team)
 
 1. For anything bigger than a small fix, comment on the issue first, so
    nobody does the same work twice and we can agree on the approach.
-2. Fork the repository and branch from `dev` as `type/short-name`:
+2. Branch from `dev` as `type/short-name`:
    `feature/`, `fix/`, `chore/`, `docs/`, `ci/` or `hotfix/`, for example
    `fix/tip-jar-focus`.
 3. Set up and run the checks (see "Work on it" in the [README](../README.md)):
@@ -69,12 +77,13 @@ issue tells us more people need it, and is better than a "+1" comment.
   why in the pull request.
 - **Plain words.** Docs, labels and messages are short and clear.
 
-## Licence of contributions
+## Licence
 
 This repository is source-available under the PolyForm Noncommercial
-License 1.0.0, not open source: see [LICENSE.md](../LICENSE.md). By opening a
-pull request you confirm the work is your own and agree that it can be used
-under the same terms as the rest of the repository.
+License 1.0.0, not open source: see [LICENSE.md](../LICENSE.md) and
+[NOTICE](../NOTICE). Ideas and reports you share in issues and discussions
+help us decide what to build; the code that ships is written by the Levuche
+team.
 
 ## Be kind
 
