@@ -11,7 +11,8 @@ change when it moves to that version.
 A Share and earn card for a creator's own affiliate program, footer and
 policy words in six languages, and more players in the media sections: a
 YouTube section plays a playlist, and the any-link section plays Apple
-Podcasts and Twitch and shows posts from X and Threads. The Discount code
+Podcasts and Twitch and shows posts from X and Threads. A page can give its
+headings and subheadings colours of their own. The Discount code
 card fits a 320 px phone, the pay what you want box keeps to the product's
 limits, and the moving parts of Scrolling words, a scrolling Logo strip and
 a smooth progress bar are marked for the layout checks. Pages saved before
@@ -23,7 +24,9 @@ language; add `https://embed.podcasts.apple.com`,
 levuche.page Worker's `PLAYER_ORIGINS`, let `player.twitch.tv` and
 `clips.twitch.tv` in `frame-src`, and name Apple Podcasts, Twitch, X and
 Threads on its privacy page; pass a pay what you want product's least and
-most amounts. The entries below say what each change asks of an app.
+most amounts; offer the page's heading and subheading colours in the
+design panel and to agents, checked with `headingColorIssue`. The entries
+below say what each change asks of an app.
 
 ### Added
 
