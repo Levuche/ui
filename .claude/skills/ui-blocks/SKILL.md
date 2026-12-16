@@ -1387,6 +1387,11 @@ controls playsInline preload="metadata">` (not `VideoFrame`, which is a
   (`sectionCss`, `iconSvg`) also needs its cap in
   `e2e/setting-kinds.spec.ts` and a clean sample under its field name in
   `e2e/setting-samples.ts`.
+- A picture setting may hold `{ src, focus }` (ui#326), not only an
+  address: read it through `toImageSource` and draw a cropped `<img>` with
+  `focusStyle`, and a CSS background with `picturePosition` (the point wins
+  over the position word). Never write the focus into CSS by hand:
+  `pictureFocus` drops anything that isn't two numbers.
 
 ## When you learn something
 

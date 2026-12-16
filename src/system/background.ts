@@ -1,5 +1,10 @@
 import { isSafeMediaSrc } from './href';
-import { cssImageUrl, toImageSource, type ImageSrc } from './image';
+import {
+  cssImageUrl,
+  pictureFocus,
+  toImageSource,
+  type ImageSrc,
+} from './image';
 import { PLACE_ANCHORS } from './placement';
 import { isSafeColor } from './theme';
 
@@ -911,7 +916,7 @@ export function backgroundProps(
           }
         : {}),
       '--block-picture': cssImageUrl(clean.src)!,
-      '--block-picture-position': clean.position,
+      '--block-picture-position': picturePosition(clean),
       '--block-dim': `${clean.dim}%`,
       ...(clean.fade
         ? { '--block-cover': coverCss(clean, '--block-fill') }
@@ -926,10 +931,24 @@ export function backgroundProps(
   };
 }
 
+/**
+ * Where a picture background keeps its picture (ui#326): the picture's own
+ * focal point when the creator set one (as "30% 20%"), else the position
+ * word, so a page saved before draws as it did.
+ */
+export function picturePosition(
+  clean: Pick<CleanImageBackground, 'src' | 'position'>
+): string {
+  return pictureFocus(clean.src) ?? clean.position;
+}
+
 /** What moves in a background, for Block and CreatorTheme to draw. */
 export type BackgroundMotion = {
-  /** The clip of a video background, with its still and where it's kept. */
-  video?: { src: string; still: string; position: BackgroundPosition };
+  /**
+   * The clip of a video background, with its still and where it's kept: a
+   * position word, or the still's focal point as "30% 20%".
+   */
+  video?: { src: string; still: string; position: string };
   /** Some of it drifts (ui#321). */
   drift: boolean;
 };
@@ -949,7 +968,7 @@ export function backgroundMotion(
       video: {
         src: clean.video,
         still: toImageSource(clean.src)!.src.trim(),
-        position: clean.position,
+        position: picturePosition(clean),
       },
       drift: false,
     };
@@ -1166,7 +1185,7 @@ export function pageBackgroundProps(
           }
         : {}),
       '--page-picture': cssImageUrl(clean.src)!,
-      '--page-picture-position': clean.position,
+      '--page-picture-position': picturePosition(clean),
       '--page-dim': `${clean.dim}%`,
       ...(clean.fade ? { '--page-cover': coverCss(clean, '--site-bg') } : {}),
       ...(clean.blur ? { '--page-blur': `${clean.blur}px` } : {}),

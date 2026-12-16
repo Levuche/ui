@@ -3,9 +3,14 @@ import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { Avatar } from '../src/atoms/avatar';
 import {
+  backgroundMotion,
+  backgroundProps,
+  BackgroundVideo,
   Collection,
   isSavedPicture,
+  pageBackgroundProps,
   pictureFocus,
+  picturePosition,
   Thumb,
   type SettingField,
 } from '../src';
@@ -106,5 +111,65 @@ test('a page may save a picture as an address or with its focal point', () => {
   ]) {
     expect(ok(bad), JSON.stringify(bad)).toBe(false);
     expect(isSavedPicture(bad)).toBe(false);
+  }
+});
+
+const FOCUSED = { src: SRC, focus: { x: 30, y: 20 } };
+
+test('a picture background keeps its focal point in view, on a block and the page', () => {
+  const block = backgroundProps({
+    type: 'image',
+    src: FOCUSED,
+    position: 'top',
+  });
+  expect(block.style).toMatchObject({
+    '--block-picture': `url("${SRC}")`,
+    '--block-picture-position': '30% 20%',
+  });
+  const page = pageBackgroundProps({ type: 'image', src: FOCUSED });
+  expect(page.style).toMatchObject({ '--page-picture-position': '30% 20%' });
+  expect(picturePosition({ src: FOCUSED, position: 'bottom' })).toBe('30% 20%');
+});
+
+test('a background saved before keeps its position word', () => {
+  for (const src of [
+    SRC,
+    { src: SRC },
+    { src: SRC, focus: { x: 50, y: 50 } },
+  ]) {
+    expect(
+      backgroundProps({ type: 'image', src, position: 'bottom' }).style
+    ).toMatchObject({ '--block-picture-position': 'bottom' });
+    expect(pageBackgroundProps({ type: 'image', src }).style).toMatchObject({
+      '--page-picture-position': 'center',
+    });
+  }
+  // Junk in the focal point is dropped, not written into the style.
+  const junk = backgroundProps({
+    type: 'image',
+    src: { src: SRC, focus: { x: '1;color:red', y: 2 } } as never,
+  });
+  expect(junk.style).toMatchObject({ '--block-picture-position': 'center' });
+});
+
+test('a video background keeps its still and clip on the focal point', () => {
+  const motion = backgroundMotion({
+    type: 'video',
+    src: FOCUSED,
+    video: 'https://example.com/garden.mp4',
+  });
+  expect(motion?.video?.position).toBe('30% 20%');
+  const html = renderToString(
+    createElement(BackgroundVideo, { video: motion!.video! })
+  );
+  expect(html).toContain('object-position:30% 20%');
+  // Anything else handed to it straight is the centre.
+  for (const position of ['30% 20%;color:red', '1000% 2%', 'middle', '"><b>']) {
+    const drawn = renderToString(
+      createElement(BackgroundVideo, {
+        video: { ...motion!.video!, position },
+      })
+    );
+    expect(drawn, position).toContain('object-position:center"');
   }
 });

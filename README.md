@@ -2021,7 +2021,9 @@ and top, to keep another point in view at every size (ui#326):
 A page saves a picture setting as its address, or as `{ src, focus }`
 (`isSavedPicture` checks one), and pages saved before draw the same. The
 editor sets the point when the creator taps the picture. A page or section
-background and a picture shown whole (`fit: 'contain'`) ignore it.
+background keeps it in view too, for a picture and a video's still and clip,
+over its `position` word (`picturePosition`); a picture shown whole
+(`fit: 'contain'`) ignores it.
 
 ### The page's language
 
