@@ -45,6 +45,12 @@ export type CardAction = LinkBehavior & {
    * text colour. Left out, or a name not in the set, the button has none.
    */
   icon?: SiteIconName;
+  /**
+   * The creator's own icon before the words (ui#325): an SVG cleanOwnIcon
+   * wrote, in the button's own text colour. It wins over `icon`; anything
+   * that isn't a clean icon draws nothing.
+   */
+  iconSvg?: string;
 };
 
 /** A button ready to draw, with its place in the list kept for edit marks. */

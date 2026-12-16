@@ -1377,6 +1377,21 @@ controls playsInline preload="metadata">` (not `VideoFrame`, which is a
   goes in the list in `e2e/words.spec.ts`. The gallery and the sample
   page hold only some blocks; add a new one to `gallery/gallery.tsx` so
   axe and the tap-size check see it.
+- Never draw an SVG a creator uploaded as it is (ui#325). Own icons go
+  through `cleanOwnIcon` (src/system/own-icon.ts), which reads the file
+  with its own small XML reader (no DOMParser, so it runs in Workers),
+  refuses scripts, handlers, DOCTYPEs and links elsewhere, and rebuilds
+  only whitelisted shapes in `currentColor`; `<OwnIcon />` runs the saved
+  text through the same cleaner and draws it with React elements, never
+  `dangerouslySetInnerHTML`. A text kind that is code with its own cap
+  (`sectionCss`, `iconSvg`) also needs its cap in
+  `e2e/setting-kinds.spec.ts` and a clean sample under its field name in
+  `e2e/setting-samples.ts`.
+- A picture setting may hold `{ src, focus }` (ui#326), not only an
+  address: read it through `toImageSource` and draw a cropped `<img>` with
+  `focusStyle`, and a CSS background with `picturePosition` (the point wins
+  over the position word). Never write the focus into CSS by hand:
+  `pictureFocus` drops anything that isn't two numbers.
 
 ## When you learn something
 

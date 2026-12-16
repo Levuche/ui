@@ -252,6 +252,7 @@ export {
   cleanPageBackground,
   grainImage,
   pageBackgroundProps,
+  picturePosition,
   weakestCover,
   type BackgroundCorner,
   type BackgroundFill,
@@ -1829,3 +1830,17 @@ export {
   isSiteIconName,
   type SiteIconName,
 } from './system/site-icons';
+export { OwnIcon } from './atoms/own-icon';
+export {
+  OWN_ICON_MAX,
+  OWN_ICON_MAX_SHAPES,
+  OWN_ICON_PROBLEMS,
+  OWN_ICON_PROBLEM_WORDS,
+  OWN_ICON_UPLOAD_MAX,
+  cleanOwnIcon,
+  ownIconDrawing,
+  type OwnIconDrawing,
+  type OwnIconProblem,
+  type OwnIconResult,
+  type OwnIconShape,
+} from './system/own-icon';

@@ -56,7 +56,7 @@ Install a released version straight from GitHub (no npm account or token
 needed):
 
 ```bash
-npm install github:Levuche/ui#v0.25.0
+npm install github:Levuche/ui#v0.26.0
 ```
 
 The package ships TypeScript source. In a Next.js app:
@@ -817,7 +817,14 @@ and the profile's tick takes `verifiedColor`; the icon and tick stay
 readable on it. A link's `iconName` picks a line icon from the built-in set
 (`SITE_ICON_NAMES`, about 30, inline SVG with nothing to load; ui#325) for
 its tile, drawn in the tile's colours; an `emoji` wins over it, and
-`<SiteIcon name="music" />` draws one anywhere. The profile also takes `headerStyle`: a ring around
+`<SiteIcon name="music" />` draws one anywhere. A creator's own icon goes in
+`iconSvg` on a link or a card button (`CardAction.iconSvg`), and wins over
+the icon from the set: the editor runs the uploaded file through
+`cleanOwnIcon`, which keeps only plain shapes in `currentColor` (no script,
+link, text, picture or colour of the file's own) and answers a `problem`
+with words in `OWN_ICON_PROBLEM_WORDS`, and the page draws the cleaned text
+again through the same cleaner (`<OwnIcon svg={...} />`), so a saved value
+that isn't a clean icon draws nothing. The profile also takes `headerStyle`: a ring around
 the photo (`ringColor`, `ringWidth`) with a gap of its own colour (`gap`,
 `gapColor`), the tick on the photo (`tickPlace: 'photo'`) at its own
 `tickSize` with a line (`tickLine`, `tickLineWidth`), and the name's exact
@@ -2014,7 +2021,9 @@ and top, to keep another point in view at every size (ui#326):
 A page saves a picture setting as its address, or as `{ src, focus }`
 (`isSavedPicture` checks one), and pages saved before draw the same. The
 editor sets the point when the creator taps the picture. A page or section
-background and a picture shown whole (`fit: 'contain'`) ignore it.
+background keeps it in view too, for a picture and a video's still and clip,
+over its `position` word (`picturePosition`); a picture shown whole
+(`fit: 'contain'`) ignores it.
 
 ### The page's language
 

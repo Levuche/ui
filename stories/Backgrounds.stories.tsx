@@ -212,6 +212,16 @@ const pictureLooks: { label: string; look: BlockLook }[] = [
       }),
     },
   },
+  {
+    label: 'The point tapped on the picture kept in view',
+    look: {
+      background: {
+        type: 'image',
+        src: { src: PICTURE, focus: { x: 80, y: 30 } },
+        position: 'top',
+      },
+    },
+  },
 ];
 
 const Pictures: Story = {
@@ -232,7 +242,7 @@ const Pictures: Story = {
     const pictures = cards.filter(
       (card) => card.dataset.background === 'image'
     );
-    await expect(pictures).toHaveLength(3);
+    await expect(pictures).toHaveLength(4);
     for (const card of pictures) {
       const image = style(card).backgroundImage;
       // A dim layer of the block's own fill, over the picture.
@@ -240,6 +250,8 @@ const Pictures: Story = {
       await expect(style(card).backgroundSize).toBe('cover');
     }
     await expect(style(pictures[1]!).backgroundPosition).toBe('50% 0%');
+    // A focal point wins over the position word (ui#326).
+    await expect(style(pictures[3]!).backgroundPosition).toBe('80% 30%');
     // A plain block gets its padding back over a picture.
     await expect(parseFloat(style(pictures[1]!).paddingTop)).toBeGreaterThan(0);
     // The accent block's layer was raised until its words can be read.
