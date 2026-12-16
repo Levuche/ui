@@ -7,6 +7,7 @@ import {
   SectionHeading,
   headingColorIssue,
   lookProps,
+  schemeTheme,
   siteThemeAttributes,
   siteThemeStyle,
   type SiteTheme,
@@ -22,6 +23,13 @@ import {
 
 const HEADING = '#9A3E16';
 const SUBHEADING = '#1F4E79';
+const DARK_HEADING = '#F2A97E';
+const DARK_SUBHEADING = '#9CC7F0';
+const AUTO: SiteTheme = {
+  scheme: 'auto',
+  colors: { bg: '#FFFFFF' },
+  darkColors: { bg: '#111111' },
+};
 
 type Props = Record<string, unknown>;
 const el = (type: unknown, props: Props) =>
@@ -97,6 +105,101 @@ test('a heading colour has to read on the page and on cards', () => {
   expect(headingColorIssue(HEADING, auto)?.inDark).toBe(true);
   expect(headingColorIssue('url(x)')).toBe(null);
   expect(headingColorIssue(undefined)).toBe(null);
+});
+
+test('an Auto page writes each version’s heading colours', () => {
+  const theme: SiteTheme = {
+    ...AUTO,
+    headingColor: HEADING,
+    subheadingColor: SUBHEADING,
+    darkHeadingColor: ` ${DARK_HEADING} `,
+    darkSubheadingColor: DARK_SUBHEADING,
+  };
+  const style = siteThemeStyle(theme) as Record<string, string>;
+  expect(style['--site-light-heading-color']).toBe(HEADING);
+  expect(style['--site-light-subheading-color']).toBe(SUBHEADING);
+  expect(style['--site-dark-heading-color']).toBe(DARK_HEADING);
+  expect(style['--site-dark-subheading-color']).toBe(DARK_SUBHEADING);
+  // tokens.css picks the version, so no single colour is written.
+  expect(style['--site-heading-color']).toBeUndefined();
+  // With no dark colour of its own, the dark version uses the light one.
+  const one = siteThemeStyle({
+    ...AUTO,
+    headingColor: HEADING,
+  }) as Record<string, string>;
+  expect(one['--site-dark-heading-color']).toBe(HEADING);
+  // A dark colour alone turns the rule on and leaves the light version be.
+  const darkOnly: SiteTheme = { ...AUTO, darkHeadingColor: DARK_HEADING };
+  const darkStyle = siteThemeStyle(darkOnly) as Record<string, string>;
+  expect(darkStyle['--site-light-heading-color']).toBeUndefined();
+  expect(darkStyle['--site-dark-heading-color']).toBe(DARK_HEADING);
+  const attributes = siteThemeAttributes(darkOnly) as Record<string, unknown>;
+  expect(attributes['data-heading-color']).toBe('dark');
+  expect(attributes['data-subheading-color']).toBeUndefined();
+  // The attribute names the versions that have a colour.
+  const both = siteThemeAttributes(theme) as Record<string, unknown>;
+  expect(both['data-heading-color']).toBe('light dark');
+  const lightOnly = siteThemeAttributes({
+    ...AUTO,
+    subheadingColor: SUBHEADING,
+    darkSubheadingColor: 'url(x)',
+  }) as Record<string, unknown>;
+  // A dark colour that isn't a plain colour falls back to the light one.
+  expect(lightOnly['data-subheading-color']).toBe('light dark');
+});
+
+test('a light or dark page ignores the dark version’s colours', () => {
+  const theme = {
+    darkHeadingColor: DARK_HEADING,
+    darkSubheadingColor: DARK_SUBHEADING,
+  } as SiteTheme;
+  for (const scheme of [undefined, 'light', 'dark'] as const) {
+    const style = siteThemeStyle({ ...theme, scheme }) as Record<
+      string,
+      string
+    >;
+    expect(Object.keys(style).some((key) => key.includes('heading'))).toBe(
+      false
+    );
+    const attributes = siteThemeAttributes({ ...theme, scheme }) as Record<
+      string,
+      unknown
+    >;
+    expect(attributes['data-heading-color']).toBeUndefined();
+  }
+});
+
+test('each version of an Auto page carries its own heading colours', () => {
+  const theme: SiteTheme = {
+    ...AUTO,
+    headingColor: HEADING,
+    darkHeadingColor: DARK_HEADING,
+    subheadingColor: SUBHEADING,
+  };
+  const light = schemeTheme(theme, 'light');
+  expect(light.headingColor).toBe(HEADING);
+  expect(light.darkHeadingColor).toBeUndefined();
+  const dark = schemeTheme(theme, 'dark');
+  expect(dark.headingColor).toBe(DARK_HEADING);
+  // No dark colour of its own: the light one carries over.
+  expect(dark.subheadingColor).toBe(SUBHEADING);
+  expect(dark.darkHeadingColor).toBeUndefined();
+});
+
+test('each version’s heading colour is checked on that version alone', () => {
+  // One colour can't read on both, so it's refused for the page as a whole.
+  expect(headingColorIssue(HEADING, AUTO)?.inDark).toBe(true);
+  expect(headingColorIssue(HEADING, AUTO, 'light')).toBe(null);
+  expect(headingColorIssue(DARK_HEADING, AUTO, 'dark')).toBe(null);
+  const dark = headingColorIssue(HEADING, AUTO, 'dark');
+  expect(dark?.inDark).toBe(true);
+  expect(dark?.ratio).toBeLessThan(4.5);
+  expect(headingColorIssue(DARK_HEADING, AUTO, 'light')?.inDark).toBe(
+    undefined
+  );
+  // A light or dark page has one version, checked as before.
+  const page: SiteTheme = { colors: { bg: '#F6F0E6' } };
+  expect(headingColorIssue(HEADING, page, 'dark')).toBe(null);
 });
 
 async function draw(page: Page, theme: SiteTheme) {
@@ -228,5 +331,42 @@ test.describe('in a browser', () => {
     const sub = await draw(page, { subheadingColor: SUBHEADING });
     expect(sub.title).toBe(sub.text);
     expect(sub.sub).toBe(sub.subheading);
+  });
+
+  test('an Auto page’s headings follow the visitor’s device', async ({
+    page,
+  }) => {
+    const theme: SiteTheme = {
+      ...AUTO,
+      headingColor: HEADING,
+      subheadingColor: SUBHEADING,
+      darkHeadingColor: DARK_HEADING,
+      darkSubheadingColor: DARK_SUBHEADING,
+    };
+    await page.emulateMedia({ colorScheme: 'light' });
+    const light = await draw(page, theme);
+    expect(light.title).toBe(light.heading);
+    expect(light.sub).toBe(light.subheading);
+    await page.emulateMedia({ colorScheme: 'dark' });
+    const dark = await draw(page, theme);
+    expect(dark.title).toBe('rgb(242, 169, 126)');
+    expect(dark.name).toBe('rgb(242, 169, 126)');
+    expect(dark.sub).toBe('rgb(156, 199, 240)');
+    // Words that aren't headings keep the dark version's text colour.
+    expect(dark.detail).not.toBe('rgb(242, 169, 126)');
+  });
+
+  test('a version with no heading colour keeps the text’s colour', async ({
+    page,
+  }) => {
+    const theme: SiteTheme = { ...AUTO, darkHeadingColor: DARK_HEADING };
+    await page.emulateMedia({ colorScheme: 'light' });
+    const light = await draw(page, theme);
+    expect(light.title).toBe(light.text);
+    expect(light.name).toBe(light.text);
+    await page.emulateMedia({ colorScheme: 'dark' });
+    const dark = await draw(page, theme);
+    expect(dark.title).toBe('rgb(242, 169, 126)');
+    expect(dark.sub).toBe(dark.text);
   });
 });
