@@ -2520,7 +2520,7 @@ Tags are never moved or deleted once an app uses them.
 - Making a change: [CONTRIBUTING.md](.github/CONTRIBUTING.md), and our
   [Code of Conduct](.github/CODE_OF_CONDUCT.md)
 
-## License
+## Licence
 
 Source-available, not open source. Copyright (c) 2026 Jagodana LLC. This repository is under the [PolyForm Noncommercial License 1.0.0](LICENSE.md).
 
