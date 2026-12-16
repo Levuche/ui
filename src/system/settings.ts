@@ -1255,6 +1255,7 @@ export const BACKGROUND_LAYERS_SETTING = {
         right: 'Right',
       },
       default: 'center',
+      help: 'A point set by tapping the picture wins over this.',
       when: { field: 'type', is: ['image'] },
     },
     {
@@ -2091,6 +2092,7 @@ export const LOOK_SETTINGS = [
           right: 'Right',
         },
         default: 'center',
+        help: 'A point set by tapping the picture wins over this.',
         when: { field: 'type', is: ['image', 'video'] },
       },
       {

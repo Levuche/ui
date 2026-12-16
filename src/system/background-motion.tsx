@@ -57,6 +57,9 @@ const Play = ({ className }: { className?: string }) => (
 /** The clips of video backgrounds inside a block or page. */
 const CLIPS = '[data-background-video-layer] video';
 
+/** A focal point as pictureFocus writes it: "30% 20%", each 0 to 100. */
+const FOCUS_POSITION = /^(100|\d{1,2}(\.\d)?)% (100|\d{1,2}(\.\d)?)%$/;
+
 /** Text made safe to sit inside an HTML attribute in double quotes. */
 const attribute = (value: string) =>
   value
@@ -74,7 +77,8 @@ const attribute = (value: string) =>
  * the browser reads the <source>'s media. It checks what it's given
  * again, so a caller that skips cleanBackground can't put HTML in: a
  * still or clip that isn't a safe address draws nothing, and a position
- * that isn't one of the five words is the centre.
+ * that isn't one of the five words or a focal point ("30% 20%") is the
+ * centre.
  */
 export function BackgroundVideo({
   video,
@@ -91,11 +95,11 @@ export function BackgroundVideo({
   ) {
     return null;
   }
-  const position = (BACKGROUND_POSITIONS as readonly string[]).includes(
-    video.position
-  )
-    ? video.position
-    : 'center';
+  const position =
+    (BACKGROUND_POSITIONS as readonly string[]).includes(video.position) ||
+    FOCUS_POSITION.test(String(video.position))
+      ? video.position
+      : 'center';
   const html =
     `<video autoplay muted loop playsinline disablepictureinpicture disableremoteplayback preload="auto"` +
     ` poster="${attribute(still)}" style="object-position:${position}">` +

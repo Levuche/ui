@@ -252,6 +252,7 @@ export {
   cleanPageBackground,
   grainImage,
   pageBackgroundProps,
+  picturePosition,
   weakestCover,
   type BackgroundCorner,
   type BackgroundFill,
