@@ -6,6 +6,10 @@ change when it moves to that version.
 
 ## Unreleased
 
+### Added
+
+- Own icons (ui#325, Levuche/app#1002): a link row's `iconSvg` and a card button's `iconSvg` draw an SVG the creator uploads, in the tile's or the button's own colours. An emoji wins over it on a row; it wins over the icon from the set. `cleanOwnIcon(text)` rebuilds the file from its plain shapes (paths, circles, rectangles, lines, polygons) in `currentColor`, keeping strokes, moves and sizes, and refuses a file with a script, a handler, a link elsewhere, text or a picture, with a `problem` and words for it in `OWN_ICON_PROBLEM_WORDS`. The cleaned text is at most `OWN_ICON_MAX` (8000) characters; `<OwnIcon />` draws it, decorative, and a value that isn't a clean icon draws nothing. The new `iconSvg` text kind checks it in `fitsSetting` (`not-an-icon`), and the JSON schema says what it holds. Pages saved before draw exactly as they did. An app must change: offer an upload beside the icon from the set on link rows and card buttons, run the file through `cleanOwnIcon` in the editor, show the problem's words when it refuses one, and save the cleaned `svg`.
+
 - The licence is now the PolyForm Noncommercial License 1.0.0 (`LICENSE.md`, `NOTICE`): free for noncommercial use; any commercial use needs a commercial licence from Jagodana LLC. It replaces the "free to use, with no reselling" licence.
 - Pull requests are now merged from the Levuche team only, until there is a contributor agreement. Ideas and fixes from outside the team go in issues (`.github/CONTRIBUTING.md`).
 

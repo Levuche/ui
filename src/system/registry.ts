@@ -1,5 +1,6 @@
 import type { BlockKind, BlockSize } from './grid';
 import { SITE_ICON_LABELS, SITE_ICON_NAMES } from './site-icons';
+import { OWN_ICON_MAX } from './own-icon';
 import { HEADER_STYLE_FIELDS } from './header-style';
 import { PRICE_STYLE_FIELDS } from './price-style';
 import {
@@ -626,6 +627,14 @@ export const BLOCKS = [
             options: SITE_ICON_NAMES,
             optionLabels: SITE_ICON_LABELS,
             help: 'A line icon in the small tile before the words, in the tile’s colours. An emoji above wins over it.',
+          },
+          {
+            name: 'iconSvg',
+            label: 'Your own icon',
+            type: 'text',
+            kind: 'iconSvg',
+            maxLength: OWN_ICON_MAX,
+            help: 'An SVG of your own, cleaned when it’s uploaded and drawn in the tile’s colours. An emoji wins over it; it wins over the icon from the set.',
           },
           {
             ...ICON_COLOUR_SETTING,

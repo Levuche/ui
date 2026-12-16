@@ -38,7 +38,9 @@ import { usePageWords } from '../system/page-words';
 import { socialPlatformFromHref } from '../system/social';
 import { filled } from '../system/filled';
 import { SiteIcon } from '../atoms/site-icon';
+import { OwnIcon } from '../atoms/own-icon';
 import { isSiteIconName, type SiteIconName } from '../system/site-icons';
+import { ownIconDrawing } from '../system/own-icon';
 
 /** One link in a list. */
 export type LinkItem = LinkBehavior & {
@@ -69,6 +71,13 @@ export type LinkItem = LinkBehavior & {
    * it wins over the app's `icon`. A name not in the set draws nothing.
    */
   iconName?: SiteIconName;
+  /**
+   * The creator's own icon (ui#325): an SVG cleanOwnIcon wrote, drawn in
+   * the same tile in the tile's colours. An emoji wins over it; it wins
+   * over `iconName` and the app's `icon`. Anything that isn't a clean icon
+   * draws nothing.
+   */
+  iconSvg?: string;
   /** The colour of that tile, over the list's `iconColor` (see iconTileStyle). */
   iconColor?: string;
   /**
@@ -170,6 +179,7 @@ export function LinkList({
         trailing: ownTrailing,
         emoji,
         iconName,
+        iconSvg,
         iconColor: ownIconColor,
         tag,
         ...link
@@ -211,19 +221,31 @@ export function LinkList({
                     </span>
                   ),
                 }
-              : isSiteIconName(iconName)
+              : ownIconDrawing(iconSvg)
                 ? {
                     icon: (
                       <span
                         className="inline-flex leading-none"
                         data-part="icon"
-                        {...editable(editPath('links', i, 'iconName'))}
+                        {...editable(editPath('links', i, 'iconSvg'))}
                       >
-                        <SiteIcon name={iconName} />
+                        <OwnIcon svg={iconSvg} />
                       </span>
                     ),
                   }
-                : {})}
+                : isSiteIconName(iconName)
+                  ? {
+                      icon: (
+                        <span
+                          className="inline-flex leading-none"
+                          data-part="icon"
+                          {...editable(editPath('links', i, 'iconName'))}
+                        >
+                          <SiteIcon name={iconName} />
+                        </span>
+                      ),
+                    }
+                  : {})}
             {...(tileColor ? { markColor: tileColor } : {})}
             detail={
               detail ? (

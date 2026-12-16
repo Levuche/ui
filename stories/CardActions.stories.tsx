@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 import {
+  cleanOwnIcon,
   FeaturedLink,
   LinkCard,
   SiteImage,
@@ -256,5 +257,33 @@ export const WithIcons: Story = {
         getComputedStyle(button).color
       );
     }
+  },
+};
+
+/**
+ * A button that starts with the creator's own icon (ui#325), cleaned and
+ * drawn in the button's own text colour, over the icon from the set.
+ */
+export const WithOwnIcon: Story = {
+  args: {
+    actions: [
+      {
+        label: 'Visit the garden',
+        href: 'https://example.com/garden',
+        icon: 'ticket',
+        iconSvg: cleanOwnIcon(
+          '<svg viewBox="0 0 24 24"><path fill="#15803d" d="M20 4c-9 0-15 5-15 12 0 2 1 4 2 4 6 0 13-6 13-16z"/></svg>'
+        ).svg,
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const [button] = await checkButtons(canvasElement, 1);
+    await expect(button.querySelector('[data-site-icon]')).toBeNull();
+    const icon = button.querySelector<SVGElement>('[data-own-icon]');
+    await expect(icon).not.toBeNull();
+    await expect(getComputedStyle(icon!.querySelector('path')!).fill).toBe(
+      getComputedStyle(button).color
+    );
   },
 };

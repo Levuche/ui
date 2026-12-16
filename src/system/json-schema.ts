@@ -86,6 +86,8 @@ const KIND_NOTES: Record<TextKind, (from?: string) => string> = {
   timeZone: () => 'A time zone by its name, as Asia/Kolkata or Europe/London.',
   sectionCss: () =>
     'CSS scoped to this section: declarations alone style the section itself, rules style what is inside it; & or :scope at the start of a selector is the section. Allowed: @media, @supports, @container, @keyframes, !important, custom properties. Refused: url(), image-set(), @import, @font-face, expression(), position: fixed, nested rules, backslashes outside quotes, html, body and :root.',
+  iconSvg: () =>
+    'An SVG icon as text, written by cleanOwnIcon: plain shapes (path, circle, ellipse, rect, line, polyline, polygon) in currentColor, with a viewBox. Refused: scripts, event handlers, links to elsewhere, text, pictures and use. Anything else is left out when drawn.',
   siteCss: () =>
     'CSS scoped to the whole page: declarations alone style the page itself, rules style what is inside it; body, html, :root or & at the start of a selector is the page. Allowed: @media, @supports, @container, @keyframes, !important, custom properties. Refused: url(), image-set(), @import, @font-face, expression(), position: fixed, nested rules and backslashes outside quotes.',
 };
