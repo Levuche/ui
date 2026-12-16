@@ -56,7 +56,7 @@ Install a released version straight from GitHub (no npm account or token
 needed):
 
 ```bash
-npm install github:Levuche/ui#v0.26.0
+npm install github:Levuche/ui#v0.27.0
 ```
 
 The package ships TypeScript source. In a Next.js app:
@@ -201,6 +201,13 @@ Every block reads only `--site-*` CSS variables. `<CreatorTheme>` sets them:
   one wouldn't read (4.5:1 on the page and on plain, filled and muted
   cards, in both versions of an Auto page). Left out, headings stay in the
   text's colour.
+- `darkHeadingColor` and `darkSubheadingColor` (app#3): on an Auto page,
+  the headings' and subheadings' colours in the dark version, since one
+  colour rarely reads on both a light and a dark page. `headingColor` and
+  `subheadingColor` are then the light version's. Left out, the dark
+  version uses the light one. `headingColorIssue(color, theme, version)`
+  checks one version's colour on that version alone. Ignored for light and
+  dark pages.
 - `fonts`: the creator's own uploaded fonts, each a family name, an https
   address or a path on the site, its weight (or a variable font's range)
   and style. `<CreatorTheme>` writes them as `@font-face` rules with

@@ -1249,6 +1249,21 @@ controls playsInline preload="metadata">` (not `VideoFrame`, which is a
   `bg`, `surface`, `surface2` or `text`, light or dark). Check with
   `headingColorIssue`; tests e2e/heading-colors.spec.ts, story
   `System/Typography` Heading colours.
+- An Auto page's heading colours have a dark version
+  (`darkHeadingColor`, `darkSubheadingColor`), because one colour almost
+  never reads at 4.5:1 on both a light and a dark page, so the app refused
+  every heading colour on Auto pages. On `auto`, siteThemeStyle writes
+  `--site-light-heading-color` / `--site-dark-heading-color` (dark falls
+  back to light) and no `--site-heading-color`; the attribute lists the
+  versions that have one (`light dark`, `light`, `dark`), and tokens.css
+  gates each version's rule with `prefers-color-scheme`. Don't give the
+  version rules a `var(--site-text)` fallback for a version with no
+  colour: that would replace a filled row's or a tone's own text colour
+  with the page's. `schemeTheme(theme, 'dark')` moves the dark colours into
+  `headingColor` for the editor's dark preview; `headingColorIssue(color,
+theme, version)` checks one version. Same idea would fix the page's
+  `highlightColor` on Auto pages, which still has one colour. Story
+  `System/Typography` Dark version heading colours.
 - Source links (ui#147, 7 Dec 2026): a link the app loads data from
   (`forApp`, `slow`) names what it must be with `source` on the setting,
   and `system/sources.ts` has the parser (`sourceId(kind, value)`). A new

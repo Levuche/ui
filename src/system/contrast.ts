@@ -943,13 +943,22 @@ export function highlightColorIssue(
  * too. Checked where the colour shows: on the page and on plain, filled and
  * muted cards (a card with its own fill, a coloured tone or a section with
  * its own colours keeps its headings' colour, tokens.css), in both versions
- * of an Auto page. Null when it reads, or when the colour isn't one
+ * of an Auto page. With `version`, an Auto page's colour for that version
+ * alone (headingColor for `light`, darkHeadingColor for `dark`) is checked
+ * on that version only. Null when it reads, or when the colour isn't one
  * isSafeColor lets through.
  */
 export function headingColorIssue(
   color: unknown,
-  theme: SiteTheme = {}
+  theme: SiteTheme = {},
+  version?: 'light' | 'dark'
 ): NameColorIssue | null {
+  if (version && theme.scheme === 'auto') {
+    // One version's own colour (SiteTheme darkHeadingColor): checked only
+    // where it shows.
+    const issue = highlightColorIssue(color, schemeTheme(theme, version));
+    return issue && version === 'dark' ? { ...issue, inDark: true } : issue;
+  }
   return highlightColorIssue(color, theme);
 }
 
