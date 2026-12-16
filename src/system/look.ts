@@ -19,6 +19,7 @@ import { surfaceProps, type BlockSurface, type SurfaceFill } from './surface';
 import {
   SITE_HOVERS,
   SITE_TAPS,
+  isSafeColor,
   sectionDarkStyle,
   siteThemeStyle,
   type SiteColors,
@@ -352,6 +353,11 @@ export type LookProps = {
   'data-attention'?: 'shine' | 'wiggle';
   /** The colours this block sets for an Auto page's dark version (ui#324). */
   'data-dark-colors'?: string;
+  /**
+   * The section sets its own page, card or text colour, so the page's
+   * heading colours (SiteTheme headingColor) leave its headings alone.
+   */
+  'data-own-colors'?: '';
   /** Set when the block picks its own shadow, which wins over the card style. */
   'data-shadow'?: BlockShadow;
   /** Set when the block has its own surface (see surface.ts). */
@@ -496,9 +502,24 @@ export function lookProps(
     ...(overlay ? { 'data-overlay': overlay } : {}),
     ...(showWhen ? { 'data-show-when': showWhen } : {}),
     ...(darkKeys ? { 'data-dark-colors': darkKeys } : {}),
+    ...(ownsColors(look.colors ?? defaults.colors) ||
+    ownsColors(look.darkColors ?? defaults.darkColors)
+      ? { 'data-own-colors': '' as const }
+      : {}),
     ...customStyleAttributes(look.customCss ?? defaults.customCss, 'section'),
     ...buttons,
   };
+}
+
+/**
+ * Whether a section's colours change what its headings sit on or are
+ * written in (its page, card or text colour), as a safe colour.
+ */
+function ownsColors(colors: SiteColors | undefined): boolean {
+  return (['bg', 'surface', 'surface2', 'text'] as const).some((key) => {
+    const value = colors?.[key];
+    return typeof value === 'string' && isSafeColor(value);
+  });
 }
 
 /**

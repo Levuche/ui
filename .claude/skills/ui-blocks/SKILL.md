@@ -1236,6 +1236,19 @@ controls playsInline preload="metadata">` (not `VideoFrame`, which is a
   can't be checked against; a section's own `highlightColor` is written on
   its element and wins there. Its check is body-text contrast
   (`highlightColorIssue`), because marks can sit in a paragraph.
+- Page heading colours (app#3, `SiteTheme.headingColor` for `h1`/`h2`,
+  `subheadingColor` for `h3`–`h6`) don't add a colour class to headings:
+  `tokens.css` sets `--site-text` on the heading element, only under
+  `[data-heading-color]` / `[data-subheading-color]` on the theme root.
+  That way a heading drawn with `text-site-accent`, a name tint or
+  `text-site-text-2` keeps its colour, with no edit to any block. A new
+  block gets it free if its titles are real headings drawn in
+  `text-site-text`; a title that's a `span` (link card) doesn't take it.
+  The rules skip `[data-surface]`, the accent, band and notice tones and
+  `[data-own-colors]` (lookProps writes it when a section sets its own
+  `bg`, `surface`, `surface2` or `text`, light or dark). Check with
+  `headingColorIssue`; tests e2e/heading-colors.spec.ts, story
+  `System/Typography` Heading colours.
 - Source links (ui#147, 7 Dec 2026): a link the app loads data from
   (`forApp`, `slow`) names what it must be with `source` on the setting,
   and `system/sources.ts` has the parser (`sourceId(kind, value)`). A new

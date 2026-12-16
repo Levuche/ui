@@ -8,6 +8,16 @@ change when it moves to that version.
 
 ### Added
 
+- Heading and subheading colours for the whole page (Levuche/app#3):
+  `SiteTheme.headingColor` colours the creator's name and section titles
+  (`h1`, `h2`), and `subheadingColor` the titles inside sections (`h3` to
+  `h6`). A heading given another colour (the accent, a name tint, the
+  softer text) keeps it, and so do headings on a card with its own fill, a
+  coloured tone or a section with its own colours, which lookProps now
+  marks with `data-own-colors`. `headingColorIssue(color, theme)` says
+  when one wouldn't read. Left out, every page draws as before. **An app
+  must change:** offer both colours in the design panel and to agents,
+  check them with `headingColorIssue`, and save them with the page's theme.
 - Footer and policy words for the creator page, in six languages under
   `props` (Levuche/app#10): the creator's own policy links by kind
   (`privacyPolicy`, `termsPolicy`, `refundPolicy`, `legalNotice`),

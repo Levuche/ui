@@ -189,6 +189,17 @@ Every block reads only `--site-*` CSS variables. `<CreatorTheme>` sets them:
   the page uses it, and headings too unless `headingFont` is set.
 - `headingFont`: the font for headings (`h1` to `h6`) and the creator's
   name. Left out, headings keep `font`, as they always have.
+- `headingColor` and `subheadingColor` (app#3): plain colours for the
+  page's headings, the creator's name and section titles (`h1`, `h2`), and
+  for its subheadings, the titles inside sections (`h3` to `h6`). Each
+  changes `--site-text` on the heading itself, so a heading the creator or
+  a block gave another colour (the accent, a name tint, the softer text)
+  keeps it, and so do headings on a card with its own fill, a coloured tone
+  (accent, band, notice) or a section with its own page, card or text
+  colour (`data-own-colors`). `headingColorIssue(color, theme)` says when
+  one wouldn't read (4.5:1 on the page and on plain, filled and muted
+  cards, in both versions of an Auto page). Left out, headings stay in the
+  text's colour.
 - `fonts`: the creator's own uploaded fonts, each a family name, an https
   address or a path on the site, its weight (or a variable font's range)
   and style. `<CreatorTheme>` writes them as `@font-face` rules with

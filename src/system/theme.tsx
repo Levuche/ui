@@ -189,6 +189,23 @@ export type SiteTheme = SiteSizing & {
    * Left out, words set apart are in the text's colour, as before.
    */
   highlightColor?: string;
+  /**
+   * The colour of the page's headings (app#3): the creator's name and each
+   * section's title (h1 and h2), as a plain colour (isSafeColor). It shows on
+   * the page and on plain, filled and muted cards; a card with its own fill,
+   * a coloured tone or a section with its own colours keeps its own
+   * headings' colour (tokens.css). A heading the creator or the block gave
+   * another colour, such as the accent or a name tint, keeps it.
+   * headingColorIssue checks it reads. Left out, headings are in the text's
+   * colour, as before.
+   */
+  headingColor?: string;
+  /**
+   * The colour of the page's subheadings (app#3): the titles inside a
+   * section, such as a card's, a link's or a question's (h3 to h6). The same
+   * rules as headingColor. Left out, they are in the text's colour.
+   */
+  subheadingColor?: string;
   /** How cards look; see SiteCardStyle. */
   cards?: SiteCardStyle;
   /**
@@ -452,13 +469,19 @@ export function siteThemeStyle(theme: SiteTheme = {}): CSSProperties {
   if (theme.highlightColor && isSafeColor(theme.highlightColor)) {
     style['--site-highlight-color'] = theme.highlightColor;
   }
+  if (theme.headingColor && isSafeColor(theme.headingColor)) {
+    style['--site-heading-color'] = theme.headingColor.trim();
+  }
+  if (theme.subheadingColor && isSafeColor(theme.subheadingColor)) {
+    style['--site-subheading-color'] = theme.subheadingColor.trim();
+  }
   Object.assign(style, pageBackgroundProps(theme.background).style);
   return style as CSSProperties;
 }
 
 /**
  * The data attributes for a theme's card style, hover, entrance, page
- * background, content width and section gap, which tokens.css turns into
+ * background, content width, section gap and heading colours, which tokens.css turns into
  * styles. Unknown values are dropped, so the
  * defaults apply.
  */
@@ -475,7 +498,11 @@ export function siteThemeAttributes(theme: SiteTheme = {}) {
   );
   const page = pageBackgroundProps(theme.background);
   const textSize = SITE_TEXT_SIZES.find((value) => value === theme.textSize);
+  const ownColor = (value: unknown) =>
+    typeof value === 'string' && isSafeColor(value);
   return {
+    ...(ownColor(theme.headingColor) ? { 'data-heading-color': '' } : {}),
+    ...(ownColor(theme.subheadingColor) ? { 'data-subheading-color': '' } : {}),
     ...(cards && cards !== 'flat' ? { 'data-cards': cards } : {}),
     ...(textSize && textSize !== 'normal'
       ? { 'data-text-size': textSize }

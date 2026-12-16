@@ -11,7 +11,7 @@ import {
 } from '../src';
 
 /*
- * Type on a page (C11): a heading font apart from the page's font, picked
+ * Type on a page (C11): a heading font apart from the page’s font, picked
  * from a wider list of fonts devices already have, or the creator's own
  * uploaded font, and a text size for the whole page. A section can take its
  * own heading font too. Left unset, every page draws as it did.
@@ -121,5 +121,41 @@ export const SectionHeadingFont: Story = {
     await expect(family('[data-block="section-heading"] h3')).toContain(
       'Bahnschrift'
     );
+  },
+};
+
+/**
+ * Headings and subheadings in the page's colours for them (app#3): the
+ * section's title takes one, a title inside it the other, the words under
+ * them keep the text's colour, and a heading on a band keeps the band's.
+ */
+export const HeadingColours: Story = {
+  render: () => (
+    <CreatorTheme
+      theme={{
+        colors: { bg: '#F6F0E6' },
+        headingColor: '#9A3E16',
+        subheadingColor: '#1F4E79',
+      }}
+      className="flex flex-col gap-3 p-6"
+    >
+      <SiteHeading>New recipes</SiteHeading>
+      <SectionHeading
+        title="Breakfast"
+        detail="Quick ones for weekdays."
+        headingAs="h3"
+      />
+      <SectionHeading title="On a band" tone="band" />
+    </CreatorTheme>
+  ),
+  play: async ({ canvasElement }) => {
+    const color = (selector: string) =>
+      getComputedStyle(canvasElement.querySelector(selector)!).color;
+    await expect(color('h2')).toBe('rgb(154, 62, 22)');
+    await expect(color('h3')).toBe('rgb(31, 78, 121)');
+    await expect(color('[data-block="section-heading"] p')).not.toBe(
+      'rgb(31, 78, 121)'
+    );
+    await expect(color('[data-tone="band"] h2')).not.toBe('rgb(154, 62, 22)');
   },
 };

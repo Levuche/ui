@@ -133,6 +133,7 @@ export {
   fixPageBackground,
   nameColorIssue,
   highlightColorIssue,
+  headingColorIssue,
   pageBackgroundIssues,
   mixHex,
   surfacePaint,
