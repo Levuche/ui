@@ -3,6 +3,7 @@ import { createElement, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import {
   IN_PAGE_PLAYER_ORIGINS,
+  LinkEmbed,
   PreviewMode,
   SiteOverlay,
   SoundCloudEmbed,
@@ -91,12 +92,20 @@ test('every player service loads from an address the app lets in', () => {
     loom: 'https://www.loom.com/share/0123456789abcdef0123456789abcdef',
     applemusic: 'https://music.apple.com/us/album/chai/1440857781',
     deezer: 'https://www.deezer.com/track/3135556',
+    applepodcasts:
+      'https://podcasts.apple.com/us/podcast/chai-talks/id1535809341?i=1000650123456',
+    twitch: 'https://www.twitch.tv/videos/2245678901',
+    x: 'https://x.com/chef/status/1868123456789012345',
+    threads: 'https://www.threads.com/@chef/post/DDa1B2c3D4e',
   };
   for (const service of EMBED_SERVICES) {
     const embed = embedFor(samples[service] ?? '', { youtubeId });
     expect(embed, service).not.toBeNull();
-    expect(playsInPage(embed!.src), service).toBe(true);
+    // A player that must be told the page's host needs script to learn it,
+    // so in a sheet with no script it stays a link (app#12).
+    expect(playsInPage(embed!.src), service).toBe(!embed!.host);
   }
+  expect(embedFor(samples.twitch!)?.host).toBe('parent');
   // Only https, only these exact origins.
   for (const origin of IN_PAGE_PLAYER_ORIGINS) {
     expect(origin.startsWith('https://')).toBe(true);
@@ -108,6 +117,25 @@ test('every player service loads from an address the app lets in', () => {
   );
   expect(playsInPage('javascript:alert(1)')).toBe(false);
   expect(playsInPage('not a link')).toBe(false);
+});
+
+test('Apple Podcasts plays in a sheet; Twitch, which needs the host, opens Twitch (app#12)', () => {
+  const podcast = inSheet(
+    createElement(LinkEmbed, {
+      url: 'https://podcasts.apple.com/us/podcast/chai-talks/id1535809341?i=1000650123456',
+      title: 'Chai talks',
+    })
+  );
+  expect(podcast).toMatch(
+    /<object[^>]*data="https:\/\/embed\.podcasts\.apple\.com\/us\/podcast\/chai-talks\/id1535809341\?i=1000650123456"/
+  );
+  const url = 'https://www.twitch.tv/videos/2245678901';
+  const twitch = inSheet(
+    createElement(LinkEmbed, { url, title: 'The bake-off' })
+  );
+  expect(twitch).not.toContain('<object');
+  expect(twitch).not.toContain('<iframe');
+  expect(twitch).toContain(`href="${url}"`);
 });
 
 test('in the editor’s preview a sheet’s player stays a picture', () => {

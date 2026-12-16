@@ -133,6 +133,7 @@ export {
   fixPageBackground,
   nameColorIssue,
   highlightColorIssue,
+  headingColorIssue,
   pageBackgroundIssues,
   mixHex,
   surfacePaint,
@@ -1298,6 +1299,16 @@ export {
   type ServiceTier,
 } from './organisms/offers';
 export { TIP_JAR_LABELS, TipJar, type TipJarLabels } from './organisms/tip-jar';
+export {
+  SHARE_AND_EARN_LABELS,
+  ShareAndEarn,
+  type ShareAndEarnLabels,
+} from './organisms/share-and-earn';
+export {
+  affiliateRate,
+  cleanAffiliateProgram,
+  type AffiliateProgram,
+} from './system/affiliate';
 export { TipJarForm } from './organisms/tip-jar-form';
 export { DiscountCode, DISCOUNT_CODE_LABELS } from './organisms/discount';
 export {
@@ -1571,12 +1582,14 @@ export {
   EMBED_SERVICES,
   TICKET_SERVICES,
   appleMusicEmbed,
+  applePodcastsEmbed,
   calendarEmbed,
   deezerEmbed,
   embedFor,
   eventbriteTickets,
   googleCalendarEmbed,
   googleCalendarIds,
+  hostedSrc,
   isPrivateCalendarAddress,
   instagramEmbed,
   loomEmbed,
@@ -1586,8 +1599,12 @@ export {
   spotifyEmbed,
   ticketsFor,
   tiktokEmbed,
+  threadsPostEmbed,
   tintedSrc,
+  twitchEmbed,
   vimeoEmbed,
+  xPostEmbed,
+  youtubePlaylistId,
   IN_PAGE_PLAYER_ORIGINS,
   playsInPage,
   type CalendarPage,

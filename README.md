@@ -55,7 +55,7 @@ Install a released version straight from GitHub (no npm account or token
 needed):
 
 ```bash
-npm install github:Levuche/ui#v0.24.0
+npm install github:Levuche/ui#v0.25.0
 ```
 
 The package ships TypeScript source. In a Next.js app:
@@ -189,6 +189,17 @@ Every block reads only `--site-*` CSS variables. `<CreatorTheme>` sets them:
   the page uses it, and headings too unless `headingFont` is set.
 - `headingFont`: the font for headings (`h1` to `h6`) and the creator's
   name. Left out, headings keep `font`, as they always have.
+- `headingColor` and `subheadingColor` (app#3): plain colours for the
+  page's headings, the creator's name and section titles (`h1`, `h2`), and
+  for its subheadings, the titles inside sections (`h3` to `h6`). Each
+  changes `--site-text` on the heading itself, so a heading the creator or
+  a block gave another colour (the accent, a name tint, the softer text)
+  keeps it, and so do headings on a card with its own fill, a coloured tone
+  (accent, band, notice) or a section with its own page, card or text
+  colour (`data-own-colors`). `headingColorIssue(color, theme)` says when
+  one wouldn't read (4.5:1 on the page and on plain, filled and muted
+  cards, in both versions of an Auto page). Left out, headings stay in the
+  text's colour.
 - `fonts`: the creator's own uploaded fonts, each a family name, an https
   address or a path on the site, its weight (or a variable font's range)
   and style. `<CreatorTheme>` writes them as `@font-face` rules with
@@ -657,8 +668,11 @@ goes at once as before (`in`). Both are still for visitors who ask for
 less motion, and a browser that can't animate a close simply closes it.
 
 A player section (YouTube, Vimeo, Loom, TikTok, Instagram, Spotify,
-SoundCloud, Apple Music, Deezer) in a sheet or pop-up plays right there,
-with no script: nothing loads from the other site until the sheet opens.
+SoundCloud, Apple Music, Deezer, Apple Podcasts, and X and Threads posts)
+in a sheet or pop-up plays right there, with no script: nothing loads from
+the other site until the sheet opens. A Twitch video or clip in `LinkEmbed` doesn't: Twitch's player
+must be told the page's host (`Embed.host`, filled in on the press by
+`hostedSrc`), which takes script, so in a sheet it opens Twitch instead.
 Closing the sheet doesn't stop it: in Chrome a playing song or video goes
 on until the visitor opens the sheet again and pauses it. The live page must let
 `IN_PAGE_PLAYER_ORIGINS` load in its `object-src` and `frame-src`; where it
@@ -947,6 +961,13 @@ under the player; play is the press that loads it. The words are
 ```tsx
 <YouTubeVideo video={url} title="How tea came to India" consent={agreed} />
 ```
+
+`video` also takes a YouTube playlist's link (`youtube.com/playlist?list=…`,
+read by `youtubePlaylistId`): it plays the playlist from its first video,
+and with no script its button opens the playlist on YouTube. A playlist has
+no video to take YouTube's picture from, so give it a `poster` or it shows
+none. A video's link with `list=` plays that video, then the rest of the
+list.
 
 Each entry also has an `accessibility` note: how the block is used with a
 keyboard and what a screen reader hears. **Docs/Every block** in Storybook
@@ -1382,6 +1403,17 @@ page says what it sells: no `data-sell`, no item ids.
   within {n} days"), `slotsLeft` with `lowSlotsAt` ("Only {n} left") and
   `deposit` (its own words). Its closed states say "No spots left right
   now" and "Not taking requests right now" (`SERVICE_SELL_LABELS`).
+- A creator's own affiliate program (ui#430): `ShareAndEarn`
+  (`share-and-earn`, Offers, core) invites fans to join it. The creator
+  types the title (default "Share and earn"), a description and the button
+  words; the app gives `program` (`AffiliateProgram`: `joinHref`, the
+  program's join page, an https page or a path on this site; `rate` in
+  percent, "Earn {percent} on every sale you bring"; `joining`, `open` or
+  `approval`, which makes the link "Apply to join"). It takes no money and
+  runs no script: the join page in the app holds the terms, earnings and
+  payouts. With no program, or a join page that isn't safe
+  (`cleanAffiliateProgram`), it draws nothing, so a program that's closed
+  or by invitation only leaves no dead link.
 
 The buyer's pages, on the creator's own address in the creator's theme,
 are drawn by the app with two organisms. Neither runs a script or writes
@@ -2253,7 +2285,7 @@ Left empty, a title draws exactly as typed.
 | Profile     | `CreatorHeader`, `SocialIcons`, `SocialCard`, `SaveContact`, `LocalTime`                                                                                                                                                                                                                                                                       |
 | Links       | `ActionCard`, `LinkList`, `FeaturedLink`, `LockedLink`, `LinkCard`, `LogoTile`, `LinkChip`, `AppBadges`                                                                                                                                                                                                                                        |
 | Selling     | `FeaturedPack`, `PackRow`, `PackGrid`, `BuyButton`, `PackCheckout`, `CourseCard`, `PricingTable`, `CreditPack`, `SlotPicker`, `TopPicks`, `BuySummary`, `BuyTimes`, `OrderSummary`, `CourseOutline`, `LessonPage`, `AccessRequest`, `BuyerAccount`, `SubscriptionManage`, `MembersArea`                                                        |
-| Offers      | `BookingCard`, `BookingEmbed`, `ServiceCard`, `MembershipCard`, `LeadMagnet`, `TipJar`, `DiscountCode`, `Countdown`, `EventCard`, `Collection`                                                                                                                                                                                                 |
+| Offers      | `BookingCard`, `BookingEmbed`, `ServiceCard`, `ShareAndEarn`, `MembershipCard`, `LeadMagnet`, `TipJar`, `DiscountCode`, `Countdown`, `EventCard`, `Collection`                                                                                                                                                                                 |
 | Trust       | `Testimonials`, `FaqList`, `LogoStrip`, `MediaKit`, `StatsRow`, `Timeline`, `GoalTracker`, `ProgressList`                                                                                                                                                                                                                                      |
 | Text        | `SectionHeading`, `TextBlock`, `QuoteBlock`, `Spacer`, `RichText`                                                                                                                                                                                                                                                                              |
 | Media       | `YouTubeVideo`, `ReelGrid`, `ImageGrid`, `SiteImage`, `ImageCarousel`, `TileGallery`, `VideoTile`, `BeforeAfter`, `SpotifyEmbed`, `SoundCloudEmbed`, `AppleMusicEmbed`, `DeezerEmbed`, `TikTokVideo`, `InstagramPost`, `LinkEmbed`, `AudioPlayer`, `PodcastEpisodes`                                                                           |

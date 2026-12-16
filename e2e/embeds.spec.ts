@@ -2,7 +2,7 @@ import { isSafeMediaSrc } from '../src/system/href';
 import { expect, test } from '@playwright/test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { SpotifyEmbed } from '../src/organisms/embeds';
+import { LinkEmbed, SpotifyEmbed } from '../src/organisms/embeds';
 import { YouTubeVideo } from '../src/organisms/media';
 import { PreviewMode } from '../src/system/preview-mode';
 import { isShortsLink, youtubeId } from '../src';
@@ -11,7 +11,9 @@ import { fitsSetting } from '../src/system/settings';
 import { colorHex } from '../src/system/contrast';
 import {
   appleMusicEmbed,
+  applePodcastsEmbed,
   deezerEmbed,
+  hostedSrc,
   lumaTickets,
   embedFor,
   instagramEmbed,
@@ -20,7 +22,11 @@ import {
   spotifyEmbed,
   tiktokEmbed,
   tintedSrc,
+  threadsPostEmbed,
+  twitchEmbed,
   vimeoEmbed,
+  xPostEmbed,
+  youtubePlaylistId,
 } from '../src/system/embeds';
 
 /* Pasted links become players only for the right host, and only by id. */
@@ -177,6 +183,162 @@ test('Deezer plays tracks, albums and playlists by id', () => {
   expect(deezerEmbed('https://www.deezer.com/en/track/31/extra')).toBeNull();
 });
 
+test('Apple Podcasts plays a show or one episode by id (app#12)', () => {
+  expect(
+    applePodcastsEmbed(
+      'https://podcasts.apple.com/us/podcast/chai-talks/id1535809341'
+    )
+  ).toEqual({
+    service: 'applepodcasts',
+    src: 'https://embed.podcasts.apple.com/us/podcast/chai-talks/id1535809341',
+    shape: 'tall',
+  });
+  expect(
+    applePodcastsEmbed(
+      'https://podcasts.apple.com/IN/podcast/chai-talks/id1535809341?i=1000650123456&uo=4'
+    )
+  ).toMatchObject({
+    src: 'https://embed.podcasts.apple.com/in/podcast/chai-talks/id1535809341?i=1000650123456',
+    shape: 'track',
+  });
+  // A name in another script is left out; the id still finds the show.
+  expect(
+    applePodcastsEmbed('https://podcasts.apple.com/fr/podcast/thé/id1535809341')
+      ?.src
+  ).toBe('https://embed.podcasts.apple.com/fr/podcast/id1535809341');
+  expect(
+    applePodcastsEmbed('https://podcasts.apple.com/us/podcast/id1535809341')
+      ?.src
+  ).toBe('https://embed.podcasts.apple.com/us/podcast/id1535809341');
+  for (const bad of [
+    'https://podcasts.apple.com.evil.test/us/podcast/x/id1535809341',
+    'https://podcasts.apple.com/us/podcast/x/1535809341',
+    'https://podcasts.apple.com/us/channel/x/id1535809341',
+    'https://podcasts.apple.com/us/podcast/x/id1535809341?i=<script>',
+    'https://podcasts.apple.com/podcast/x/id1535809341',
+    'https://music.apple.com/us/podcast/x/id1535809341',
+  ])
+    expect(applePodcastsEmbed(bad), bad).toBeNull();
+});
+
+test('Twitch plays a past broadcast or a clip, told the page’s host (app#12)', () => {
+  expect(twitchEmbed('https://www.twitch.tv/videos/2245678901')).toEqual({
+    service: 'twitch',
+    src: 'https://player.twitch.tv/?video=v2245678901&autoplay=true',
+    shape: 'video',
+    host: 'parent',
+  });
+  expect(
+    twitchEmbed('https://m.twitch.tv/videos/2245678901?t=1h2m3s')?.src
+  ).toBe(
+    'https://player.twitch.tv/?video=v2245678901&autoplay=true&time=1h2m3s'
+  );
+  // A start time that isn't one is dropped, not passed on.
+  expect(
+    twitchEmbed('https://www.twitch.tv/videos/2245678901?t=1h%26x%3Dy')?.src
+  ).toBe('https://player.twitch.tv/?video=v2245678901&autoplay=true');
+  expect(
+    twitchEmbed('https://www.twitch.tv/chef/clip/BraveSpicySamosaKappa-a1B2c3')
+      ?.src
+  ).toBe(
+    'https://clips.twitch.tv/embed?clip=BraveSpicySamosaKappa-a1B2c3&autoplay=true'
+  );
+  expect(
+    twitchEmbed('https://clips.twitch.tv/BraveSpicySamosaKappa')?.src
+  ).toBe(
+    'https://clips.twitch.tv/embed?clip=BraveSpicySamosaKappa&autoplay=true'
+  );
+  for (const bad of [
+    // A channel is the Live status block's, and a profile card's.
+    'https://www.twitch.tv/chef',
+    'https://www.twitch.tv/videos/abc',
+    'https://www.twitch.tv/videos/12',
+    'https://twitch.tv.evil.test/videos/2245678901',
+    'https://www.twitch.tv/chef/clip/<script>',
+    'https://clips.twitch.tv/embed',
+    'https://clips.twitch.tv/a/b',
+  ])
+    expect(twitchEmbed(bad), bad).toBeNull();
+  expect(embedFor('https://www.twitch.tv/videos/2245678901')?.service).toBe(
+    'twitch'
+  );
+  expect(
+    embedFor('https://podcasts.apple.com/us/podcast/x/id1535809341')?.service
+  ).toBe('applepodcasts');
+  expect(
+    embedFor('https://www.twitch.tv/videos/2245678901', {
+      services: ['youtube'],
+    })
+  ).toBeNull();
+});
+
+test('an X or Threads post shows by its id, nothing else (app#12)', () => {
+  const tweet = {
+    service: 'x',
+    src: 'https://platform.twitter.com/embed/Tweet.html?id=1868123456789012345&dnt=true',
+    shape: 'vertical',
+  };
+  for (const link of [
+    'https://x.com/chef/status/1868123456789012345',
+    'https://twitter.com/Chef_99/status/1868123456789012345?s=20',
+    'https://mobile.twitter.com/chef/status/1868123456789012345',
+    'https://x.com/chef/status/1868123456789012345/photo/1',
+    'https://x.com/i/web/status/1868123456789012345',
+  ])
+    expect(xPostEmbed(link), link).toEqual(tweet);
+  for (const bad of [
+    'https://x.com/chef',
+    'https://x.com/chef/status/abc',
+    'https://x.com.evil.test/chef/status/1868123456789012345',
+    'https://x.com/status/1868123456789012345',
+    'https://x.com/a-b/status/1868123456789012345',
+    'https://x.com/chef/status/1868123456789012345/photo/1/x/y',
+  ])
+    expect(xPostEmbed(bad), bad).toBeNull();
+  expect(
+    threadsPostEmbed(
+      'https://www.threads.net/@chef.cooks/post/DDa1B2c3D4e?xmt=1'
+    )
+  ).toEqual({
+    service: 'threads',
+    src: 'https://www.threads.com/@chef.cooks/post/DDa1B2c3D4e/embed',
+    shape: 'vertical',
+  });
+  for (const bad of [
+    'https://www.threads.com/@chef',
+    'https://www.threads.com/chef/post/DDa1B2c3D4e',
+    'https://www.threads.com/@chef/post/<script>',
+    'https://threads.com.evil.test/@chef/post/DDa1B2c3D4e',
+    'https://www.threads.com/@chef/post/DDa1B2c3D4e/media',
+  ])
+    expect(threadsPostEmbed(bad), bad).toBeNull();
+  expect(
+    embedFor('https://x.com/chef/status/1868123456789012345')?.service
+  ).toBe('x');
+  expect(
+    embedFor('https://www.threads.com/@chef/post/DDa1B2c3D4e')?.service
+  ).toBe('threads');
+  expect(
+    embedFor('https://x.com/chef/status/1868123456789012345', {
+      services: ['threads'],
+    })
+  ).toBeNull();
+});
+
+test('the page’s host goes in only as a plain host', () => {
+  const src = 'https://player.twitch.tv/?video=v2245678901&autoplay=true';
+  expect(
+    new URL(hostedSrc(src, 'parent', 'Chai.levuche.page')).searchParams.get(
+      'parent'
+    )
+  ).toBe('chai.levuche.page');
+  expect(hostedSrc(src, 'parent', 'localhost')).toContain('parent=localhost');
+  for (const bad of ['', 'a b', 'x&parent=evil.test', '.evil', 'évil.test'])
+    expect(hostedSrc(src, 'parent', bad), bad).toBe(src);
+  expect(hostedSrc(src, undefined, 'levuche.page')).toBe(src);
+  expect(hostedSrc(src, 'parent', null)).toBe(src);
+});
+
 test('a player takes the page’s colour as hex, and only a plain colour', () => {
   const src = 'https://w.soundcloud.com/player/?url=x&visual=false';
   expect(
@@ -265,6 +427,94 @@ test('a player’s button is a link to the song or video itself', () => {
   );
   expect(typed).toContain('href="https://www.youtube.com/shorts/dQw4w9WgXcQ"');
   expect(typed).toBe(short);
+});
+
+test('with no script a Twitch, podcast or post link opens the thing itself', () => {
+  for (const url of [
+    'https://www.twitch.tv/videos/2245678901',
+    'https://podcasts.apple.com/us/podcast/chai-talks/id1535809341',
+    'https://x.com/chef/status/1868123456789012345',
+    'https://www.threads.com/@chef/post/DDa1B2c3D4e',
+  ]) {
+    const page = html(createElement(LinkEmbed, { url, title: 'A show' }));
+    expect(page, url).toContain(`href="${url}"`);
+    expect(page, url).not.toContain('<iframe');
+  }
+});
+
+test('a YouTube playlist plays the playlist, with no script a link to it (app#12)', () => {
+  const list = 'PLbpi6ZahtOH6Blw3RGYpWkSByi_T7Rygb';
+  for (const link of [
+    `https://www.youtube.com/playlist?list=${list}`,
+    `https://m.youtube.com/playlist?list=${list}&si=abc`,
+    `https://music.youtube.com/playlist?list=${list}`,
+    `https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=${list}`,
+    `https://youtu.be/dQw4w9WgXcQ?list=${list}`,
+  ]) {
+    expect(youtubePlaylistId(link), link).toBe(list);
+  }
+  for (const link of [
+    'https://www.youtube.com/playlist?list=WL',
+    'https://www.youtube.com/playlist?list=LL',
+    `https://evil.test/playlist?list=${list}`,
+    `https://youtube.com.evil.test/playlist?list=${list}`,
+    'https://www.youtube.com/playlist?list=<script>',
+    'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    `list=${list}`,
+    '',
+  ]) {
+    expect(youtubePlaylistId(link), link).toBeNull();
+  }
+
+  // The playlist's own link plays from its first video.
+  expect(
+    embedFor(`https://www.youtube.com/playlist?list=${list}`, { youtubeId })
+  ).toEqual({
+    service: 'youtube',
+    src: `https://www.youtube-nocookie.com/embed/videoseries?list=${list}&autoplay=1&rel=0`,
+    shape: 'video',
+  });
+  // A video in a playlist plays that video, then the rest of the list.
+  expect(
+    embedFor(`https://youtu.be/dQw4w9WgXcQ?list=${list}`, { youtubeId })?.src
+  ).toBe(
+    `https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0&list=${list}`
+  );
+
+  const playlist = html(
+    createElement(YouTubeVideo, {
+      video: `https://www.youtube.com/playlist?list=${list}`,
+      title: 'A playlist',
+      start: 42,
+      vertical: true,
+    })
+  );
+  // No script: the button opens the playlist on YouTube. No video means no
+  // YouTube picture, no start time and no upright Short.
+  expect(playlist).toContain(
+    `href="https://www.youtube.com/playlist?list=${list}"`
+  );
+  expect(playlist).not.toContain('i.ytimg.com');
+  expect(playlist).not.toContain('aspect-[9/16]');
+  const inList = html(
+    createElement(YouTubeVideo, {
+      video: `https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=${list}`,
+      title: 'A video in a playlist',
+      start: 42,
+    })
+  );
+  expect(inList).toContain(
+    `href="https://www.youtube.com/watch?v=dQw4w9WgXcQ&amp;list=${list}&amp;t=42"`
+  );
+  expect(inList).toContain('i.ytimg.com/vi/dQw4w9WgXcQ/');
+  expect(
+    html(
+      createElement(YouTubeVideo, {
+        video: 'https://www.youtube.com/@channel',
+        title: 'x',
+      })
+    )
+  ).toBe('');
 });
 
 test('a Shorts link is told from any other YouTube link', () => {

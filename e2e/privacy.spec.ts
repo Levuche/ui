@@ -151,6 +151,11 @@ test('every pasted-link player loads from its listed hosts', () => {
     soundcloud: 'https://soundcloud.com/artist/track-name',
     applemusic: 'https://music.apple.com/us/album/chai-at-dawn/1440857781',
     deezer: 'https://www.deezer.com/album/302127',
+    applepodcasts:
+      'https://podcasts.apple.com/us/podcast/chai-talks/id1535809341',
+    twitch: 'https://www.twitch.tv/videos/2245678901',
+    x: 'https://x.com/chef/status/1868123456789012345',
+    threads: 'https://www.threads.com/@chef/post/DDa1B2c3D4e',
     loom: 'https://www.loom.com/share/0123456789abcdef0123456789abcdef',
   };
   const linkEmbed = blockInfo('link-embed')?.privacy.services ?? [];

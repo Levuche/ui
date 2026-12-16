@@ -2091,6 +2091,55 @@ export const BLOCKS = [
     },
   },
   {
+    id: 'share-and-earn',
+    component: 'ShareAndEarn',
+    kind: 'card',
+    group: 'offers',
+    client: false,
+    pack: 'core',
+    summary:
+      'Invites fans to join your affiliate program, with what they earn and a link to its join page',
+    settings: [
+      {
+        name: 'title',
+        label: 'Title',
+        type: 'text',
+        maxLength: TEXT_LIMITS.title,
+        help: 'Left empty, it says "Share and earn" in the page’s language.',
+      },
+      HIGHLIGHT_SETTING,
+      {
+        name: 'detail',
+        label: 'Description',
+        type: 'longText',
+        maxLength: TEXT_LIMITS.long,
+        help: 'As "Love the presets? Share them and earn on every sale."',
+      },
+      {
+        name: 'buttonLabel',
+        label: 'Words on the button',
+        type: 'text',
+        maxLength: TEXT_LIMITS.label,
+        help: 'Left empty, it says "Join the program", or "Apply to join" when you approve each fan.',
+      },
+      {
+        name: 'labels',
+        label: 'Words on the card',
+        type: 'words',
+        from: 'SHARE_AND_EARN_LABELS',
+      },
+    ],
+    // The program, its join page and its rate are set up in the app's Sales >
+    // Affiliates (Levuche/app#1022), never typed on the card.
+    appOnly: ['program', 'locale', 'headingAs'],
+    privacy: LOADS_NOTHING,
+    accessibility: {
+      keyboard: 'Tab reaches the join link; Enter opens the join page.',
+      screenReader:
+        'The title as a heading, the description, what an affiliate earns and the join link, named by its words.',
+    },
+  },
+  {
     id: 'membership-card',
     component: 'MembershipCard',
     kind: 'card',
@@ -2563,7 +2612,7 @@ export const BLOCKS = [
         required: true,
         main: true,
         slow: true,
-        help: 'Its address, as a youtube.com, youtu.be or Shorts link.',
+        help: 'Its address, as a youtube.com, youtu.be or Shorts link, or a playlist’s.',
         icon: 'video',
       },
       {
@@ -2578,7 +2627,7 @@ export const BLOCKS = [
         name: 'poster',
         label: 'Cover picture',
         type: 'picture',
-        help: 'Left empty: YouTube’s own.',
+        help: 'Left empty: YouTube’s own (a playlist has none).',
       },
       {
         name: 'vertical',
@@ -6508,7 +6557,11 @@ export const BLOCKS = [
         'soundcloud',
         'applemusic',
         'deezer',
+        'applepodcasts',
         'loom',
+        'twitch',
+        'x',
+        'threads',
       ],
       cookies: 'marketing',
       reason:

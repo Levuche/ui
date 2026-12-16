@@ -246,10 +246,15 @@ for (const [id, expected] of Object.entries(THEMES)) {
       await expect(
         offers.getByRole('link', { name: 'Book a call' })
       ).toHaveAttribute('href', 'https://example.com/book');
-      await expect(offers.getByRole('link', { name: 'Join' })).toHaveAttribute(
+      await expect(
+        offers.getByRole('link', { name: 'Join', exact: true })
+      ).toHaveAttribute('href', 'https://example.com/join');
+      const share = offers.getByRole('link', { name: 'Apply to join' });
+      await expect(share).toHaveAttribute(
         'href',
-        'https://example.com/join'
+        'https://app.levuche.com/affiliates/join/p_1'
       );
+      await expect(share).toHaveAttribute('data-action', 'affiliate_join');
     });
 
     test('the free guide checks the address before sending', async () => {

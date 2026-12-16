@@ -345,6 +345,12 @@ export const WORDS_HI: PageWords = {
     unavailable: 'अभी उपलब्ध नहीं',
     notTakingOrders: 'अभी अनुरोध नहीं लिए जा रहे',
   },
+  shareAndEarn: {
+    title: 'शेयर करें और कमाएँ',
+    rate: 'आपकी लाई हर बिक्री पर {percent} कमाएँ',
+    join: 'प्रोग्राम से जुड़ें',
+    apply: 'जुड़ने का अनुरोध करें',
+  },
   policy: {
     updated: 'अंतिम अपडेट: {date}',
     back: '{name} पर वापस जाएँ',
@@ -744,6 +750,14 @@ export const WORDS_HI: PageWords = {
     policies: 'साइट नीतियाँ',
     madeWith: 'Levuche से बनाया गया',
     siteLinks: 'साइट के लिंक',
+    privacyPolicy: 'गोपनीयता नीति',
+    termsPolicy: 'शर्तें',
+    refundPolicy: 'रिफ़ंड नीति',
+    legalNotice: 'कानूनी सूचना',
+    levucheTerms: 'Levuche की शर्तें',
+    levuchePrivacy: 'Levuche की गोपनीयता',
+    cookiePolicy: 'कुकी नीति',
+    reportPage: 'इस पेज की शिकायत करें',
     was: 'पहले',
   },
 };

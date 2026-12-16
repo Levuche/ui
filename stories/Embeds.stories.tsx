@@ -211,6 +211,84 @@ export const AnyLink: StoryObj<typeof LinkEmbed> = {
   },
 };
 
+/**
+ * An Apple Podcasts episode and a Twitch video in the any-link block, on a
+ * phone (app#12). Twitch's player is told the page's host when play is
+ * pressed, as Twitch asks.
+ */
+export const PodcastAndTwitch: StoryObj<typeof LinkEmbed> = {
+  globals: onScreen('phone'),
+  render: () => (
+    <div className="flex flex-col gap-4">
+      <LinkEmbed
+        url="https://podcasts.apple.com/us/podcast/introducing-apple-events/id1473854035?i=1000485307531"
+        title="Chai talks, episode 12"
+      />
+      <LinkEmbed
+        url="https://www.twitch.tv/videos/2929921638"
+        title="The great bake-off stream"
+      />
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const blocks = canvasElement.querySelectorAll('[data-block="link-embed"]');
+    await expect(blocks[0]).toHaveAttribute('data-service', 'applepodcasts');
+    await expect(blocks[1]).toHaveAttribute('data-service', 'twitch');
+    const podcast = canvas.getByRole('link', {
+      name: 'Play: Chai talks, episode 12',
+    });
+    await expect(podcast).toHaveAttribute('data-action', 'play_applepodcasts');
+    await expectTapSize(podcast, 'Play');
+    const twitch = canvas.getByRole('link', {
+      name: 'Play: The great bake-off stream',
+    });
+    await expect(twitch).toHaveAttribute(
+      'href',
+      'https://www.twitch.tv/videos/2929921638'
+    );
+    await userEvent.click(twitch);
+    const frame = await canvas.findByTitle('The great bake-off stream');
+    await expect(
+      new URL(frame.getAttribute('src') ?? '').searchParams.get('parent')
+    ).toBe(window.location.hostname);
+  },
+};
+
+/** A post from X and one from Threads in the any-link block (app#12). */
+export const XAndThreadsPosts: StoryObj<typeof LinkEmbed> = {
+  globals: onScreen('tablet'),
+  render: () => (
+    <div className="flex flex-col gap-4">
+      <LinkEmbed
+        url="https://x.com/Interior/status/463440424141459456"
+        title="My post about the new menu"
+      />
+      <LinkEmbed
+        url="https://www.threads.com/@chef/post/DDa1B2c3D4e"
+        title="Behind the kitchen door"
+      />
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvasElement.querySelector('iframe')).toBeNull();
+    const blocks = canvasElement.querySelectorAll('[data-block="link-embed"]');
+    await expect(blocks[0]).toHaveAttribute('data-service', 'x');
+    await expect(blocks[1]).toHaveAttribute('data-service', 'threads');
+    const x = canvas.getByRole('link', {
+      name: 'Play: My post about the new menu',
+    });
+    await expect(x).toHaveAttribute('data-action', 'play_x');
+    await expect(x).toHaveAttribute(
+      'href',
+      'https://x.com/Interior/status/463440424141459456'
+    );
+    await expectTapSize(x, 'Play');
+    await expect(
+      canvas.getByRole('link', { name: 'Play: Behind the kitchen door' })
+    ).toHaveAttribute('data-action', 'play_threads');
+  },
+};
+
 /** One track with its own controls. */
 export const Audio: StoryObj<typeof AudioPlayer> = {
   globals: onScreen('desktop'),

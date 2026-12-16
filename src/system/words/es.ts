@@ -350,6 +350,12 @@ export const WORDS_ES: PageWords = {
     unavailable: 'No disponible por ahora',
     notTakingOrders: 'No acepta solicitudes por ahora',
   },
+  shareAndEarn: {
+    title: 'Comparte y gana',
+    rate: 'Gana un {percent} de cada venta que traigas',
+    join: 'Unirme al programa',
+    apply: 'Pedir unirme',
+  },
   policy: {
     updated: 'Última actualización: {date}',
     back: 'Volver a {name}',
@@ -751,6 +757,14 @@ export const WORDS_ES: PageWords = {
     policies: 'Políticas del sitio',
     madeWith: 'Hecho con Levuche',
     siteLinks: 'Enlaces del sitio',
+    privacyPolicy: 'Política de privacidad',
+    termsPolicy: 'Términos',
+    refundPolicy: 'Política de reembolso',
+    legalNotice: 'Aviso legal',
+    levucheTerms: 'Términos de Levuche',
+    levuchePrivacy: 'Privacidad de Levuche',
+    cookiePolicy: 'Política de cookies',
+    reportPage: 'Denunciar esta página',
     was: 'Antes',
   },
 };

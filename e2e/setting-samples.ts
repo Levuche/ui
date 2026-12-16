@@ -129,6 +129,14 @@ export const APP_DATA: Record<string, Record<string, unknown>> = {
       { title: 'Blends to keep', lessons: 5 },
     ],
   },
+  // The creator's own affiliate program, from the app (ui#430).
+  'share-and-earn': {
+    program: {
+      joinHref: 'https://app.levuche.com/affiliates/join/p_1',
+      rate: 20,
+      joining: 'approval',
+    },
+  },
   // The product's currency: the amounts are in its minor units (ui#191).
   'tip-jar': { currencyCode: 'USD' },
   // The app's price line for a product (made-up price).

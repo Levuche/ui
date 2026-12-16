@@ -6,6 +6,121 @@ change when it moves to that version.
 
 ## Unreleased
 
+## 0.25.0 (2026-12-15)
+
+A Share and earn card for a creator's own affiliate program, heading and
+subheading colours for the whole page, footer and policy words in six
+languages, and more players in the media sections: a YouTube section plays
+a playlist, and the any-link section plays Apple Podcasts and Twitch and
+shows posts from X and Threads. The Discount code card fits a 320 px phone,
+the pay what you want box keeps to the product's limits, and the moving
+parts of Scrolling words, a scrolling Logo strip and a smooth progress bar
+are marked for the layout checks. Pages saved before draw exactly as they
+did. An app must change: offer the Share and earn block on pages whose
+affiliate program is open and pass the program to it; offer, check and save
+the two heading colours with the page's theme; draw the footer and its
+policy links from the new words in the page's language; add
+`https://embed.podcasts.apple.com`, `https://platform.twitter.com` and
+`https://www.threads.com` to the levuche.page Worker's `PLAYER_ORIGINS`,
+let `player.twitch.tv` and `clips.twitch.tv` in `frame-src`, and name Apple
+Podcasts, Twitch, X and Threads on its privacy page; pass a pay what you
+want product's least and most amounts. The entries below say what each
+change asks of an app.
+
+### Added
+
+- Heading and subheading colours for the whole page (ui#444, Levuche/app#3):
+  `SiteTheme.headingColor` colours the creator's name and section titles
+  (`h1`, `h2`), and `subheadingColor` the titles inside sections (`h3` to
+  `h6`). A heading given another colour (the accent, a name tint, the softer
+  text) keeps it, and so do headings on a card with its own fill, a coloured
+  tone or a section with its own colours, which lookProps now marks with
+  `data-own-colors`. `headingColorIssue(color, theme)` says when one
+  wouldn't read. Left out, every page draws as before. **An app must
+  change:** offer both colours in the design panel and to agents, check them
+  with `headingColorIssue`, and save them with the page's theme.
+- Footer and policy words for the creator page, in six languages under
+  `props` (ui#443, Levuche/app#10): the creator's own policy links by kind
+  (`privacyPolicy`, `termsPolicy`, `refundPolicy`, `legalNotice`),
+  Levuche's small print (`levucheTerms`, `levuchePrivacy`,
+  `cookiePolicy`) and `reportPage`. **An app must change:** draw
+  `SiteFooter` and `LEGAL_LABELS` from these with the page's language,
+  so a page in German no longer shows an English footer.
+- `ShareAndEarn` (`share-and-earn`, Offers, core pack) invites fans to
+  join the creator's own affiliate program from the page (ui#430,
+  Levuche/app#1018): a title (default "Share and earn"), the creator's
+  description, what an affiliate earns ("Earn {percent} on every sale you
+  bring") and one link to the program's join page in the app ("Join the
+  program", or "Apply to join" when the creator approves each fan). The
+  app passes `program` (`joinHref`, `rate`, `joining`); with none the card
+  draws nothing. Words in six languages under `shareAndEarn`. An app must
+  change: offer the block on a page whose program is open or by approval,
+  and pass the program from Sales > Affiliates (Levuche/app#1022).
+- The YouTube video section plays a playlist (Levuche/app#12). A
+  playlist's own link (`youtube.com/playlist?list=…`) plays it from its
+  first video through `youtube-nocookie.com/embed/videoseries`, and with no
+  script its button opens the playlist on YouTube; a playlist's link has no
+  video to take YouTube's picture from, so it shows the cover picture or
+  none, and ignores `start` and `vertical`. A video's link inside a
+  playlist (`watch?v=…&list=…`) plays that video, then the rest of the list.
+  `embedFor` does the same, and the new `youtubePlaylistId` reads the list
+  id (12 to 64 letters, digits, `-`, `_`; a visitor's own WL and LL lists
+  never count). **An app must change:** nothing, but an app that checks a
+  YouTube section's `video` with `youtubeId` alone should take
+  `youtubePlaylistId` too, or it turns playlists away.
+- The any-link section (`LinkEmbed`, and `embedFor`) plays Apple Podcasts
+  and Twitch links (Levuche/app#12). `applePodcastsEmbed` reads a show
+  (`podcasts.apple.com/us/podcast/name/id123`, a tall player) or one
+  episode of it (`?i=456`, a slim one) by id, and plays it from
+  `embed.podcasts.apple.com`, in a sheet too. `twitchEmbed` reads a past
+  broadcast (`twitch.tv/videos/123`, with `?t=1h2m3s` to start there) or a
+  clip (`twitch.tv/name/clip/Slug`, `clips.twitch.tv/Slug`); a channel's own
+  address stays the Live status block's. Twitch's player must be told which
+  site it's on, so its `Embed` carries `host: 'parent'` and `PlayFrame`
+  (new `host` prop) puts the page's host in when play is pressed, through
+  the new `hostedSrc`; with no script, and in a sheet, its button opens the
+  video on Twitch. `EMBED_SERVICES` gains `applepodcasts` and `twitch`,
+  `OUTSIDE_SERVICES` gains `applepodcasts` (Twitch's hosts gain
+  `clips.twitch.tv`), and the any-link section's privacy note lists both.
+  **An app must change:** add `https://embed.podcasts.apple.com` to its own
+  copy of `IN_PAGE_PLAYER_ORIGINS` (the levuche.page Worker's
+  `PLAYER_ORIGINS`, which a test checks against this list), let
+  `player.twitch.tv` and `clips.twitch.tv` in `frame-src` wherever a page
+  with script plays players, and name Apple Podcasts and Twitch on its
+  privacy page.
+- The any-link section (`LinkEmbed`, and `embedFor`) shows a post from X
+  or Threads (Levuche/app#12). `xPostEmbed` reads a post's id from
+  `x.com/name/status/123` (or `twitter.com`, `mobile.twitter.com`,
+  `x.com/i/web/status/123`, or a photo or video link inside the post) and
+  shows X's own embed page, `platform.twitter.com/embed/Tweet.html`, with
+  "do not track" on. `threadsPostEmbed` reads `threads.com/@name/post/Code`
+  (or `threads.net`) and shows `www.threads.com/@name/post/Code/embed`.
+  Both load only on press, upright like an Instagram post, and play in a
+  sheet too; with no script the button opens the post. `EMBED_SERVICES`
+  and `OUTSIDE_SERVICES` gain `x` and `threads`, and the any-link
+  section's privacy note lists both. **An app must change:** add
+  `https://platform.twitter.com` and `https://www.threads.com` to the
+  levuche.page Worker's `PLAYER_ORIGINS`, as for Apple Podcasts above.
+
+### Fixed
+
+- The moving row of Scrolling words and of a scrolling Logo strip, and the
+  slid-back fill of a smooth bar in Goal and Progress bars, carry
+  `data-layout-ignore`, so the layout checks on levuche.com and in the app
+  leave out what's clipped on purpose (ui#428). Nothing looks different.
+  An app or site can take these parts out of its own list of known
+  problems once it uses this release.
+- The Discount code card puts its Copy button under the code when the card
+  has under 20rem of room, as on a 320 px phone, so the words and the code
+  keep the card's whole width instead of breaking into a word a line
+  (ui#429). Wider cards look as before. Nothing for an app to change.
+- BuySummary's pay what you want box takes `amount.min` and `amount.max`,
+  so the browser holds the buyer to the product's own limits instead of
+  `min="0"` and no most (Levuche/app#1038, ui#433). Without them the box
+  keeps `min="0"`. An app must change: pass the product's least and most
+  amounts as `amount.min` and `amount.max`, and keep checking the amount on
+  the server.
+
 ## 0.24.0 (2026-12-15)
 
 Selling services, shipped goods and event tickets from a creator's page.

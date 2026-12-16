@@ -738,6 +738,44 @@
 }
 
 /*
+ * Headings in the page's colours for them (SiteTheme headingColor and
+ * subheadingColor, app#3): the name and section titles (h1, h2), and the
+ * titles inside sections (h3 to h6). Each changes --site-text on the heading
+ * itself, so every heading drawn in the text's colour follows it, while one
+ * the creator or the block gave another colour (the accent, a name tint, the
+ * softer text) keeps that colour. Not inside a card with its own fill, a
+ * coloured tone or a section with its own colours, which the colours were
+ * never checked against (headingColorIssue checks the page and plain,
+ * filled and muted cards).
+ */
+[data-site][data-heading-color]
+  :is(h1, h2):not(
+    :is(
+        [data-surface],
+        [data-tone='accent'],
+        [data-tone='band'],
+        [data-tone='notice'],
+        [data-own-colors]
+      )
+      *
+  ) {
+  --site-text: var(--site-heading-color);
+}
+[data-site][data-subheading-color]
+  :is(h3, h4, h5, h6):not(
+    :is(
+        [data-surface],
+        [data-tone='accent'],
+        [data-tone='band'],
+        [data-tone='notice'],
+        [data-own-colors]
+      )
+      *
+  ) {
+  --site-text: var(--site-subheading-color);
+}
+
+/*
  * A card's own surface (BlockLook.surface, src/system/surface.ts): its fill,
  * its colour over the page's accent, and a shadow in that colour. surface.ts
  * writes data-surface and, for a colour of the creator's own,

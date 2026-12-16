@@ -83,6 +83,10 @@ true }` or `{ field, blank: true }` for a setting a product replaces, a
    `src/system/words/en.ts`, same keys in de, es, fr, hi, pt; read with
    `usePageWords(group, labels)`. Words settings get no English default.
    Numbers and dates with `usePageLocale`.
+   Words the app draws itself on a creator page (the footer's small print,
+   policy link names, Report this page) live here too, under `props`, so
+   the app reads them with `usePageWords('props')` and never hard-codes
+   English (Levuche/app#10).
 4. Links only through `SiteLink` (unsafe hrefs render as text); creator
    text parsed to data (`parseRichText`), never HTML. Headings (`## `,
    `### `) are read only with `{ headings: true }`, which only `PolicyPage`
@@ -118,7 +122,24 @@ true }` or `{ field, blank: true }` for a setting a product replaces, a
    is only ever a link (like `www.youtube.com/watch`) goes in
    `LINK_ONLY_HOSTS` in `e2e/privacy.spec.ts`; a setting that shows only
    once the page runs (a consent cover's `consentLabels`) goes in
-   `BROWSER_ONLY` with the story that tests it.
+   `BROWSER_ONLY` with the story that tests it. A YouTube section's
+   `video` is a video (`youtubeId`) or a playlist (`youtubePlaylistId`,
+   app#12): check both wherever one is checked, and remember a playlist
+   has no YouTube picture, `start` or Short shape. A player that must be told
+   the page's host (Twitch's `parent`) sets `Embed.host`; `PlayFrame` fills
+   it in on the press (`hostedSrc`), so it never loads with `autoLoad` and
+   never plays in a sheet with no script: keep its origin out of
+   `IN_PAGE_PLAYER_ORIGINS` (`e2e/player-sheet.spec.ts` checks that). X and
+   Threads posts (like Instagram's) use each site's own `/embed` page,
+   which their script-based embed codes frame; neither site documents it,
+   so if one stops drawing, check that address first.
+   The player stories (Media `Playlist`, Embeds `PodcastAndTwitch` and
+   `XAndThreadsPosts`) use real public items from the services' own
+   accounts, so pressing play in the Storybook preview shows the real
+   player; a made-up id only shows the service's "not found". The string
+   tests in `e2e/` keep made-up ids. A YouTube embed opened on its own
+   (not framed) shows Error 153, because it needs the page as referrer:
+   test it framed, in the preview.
 10. Accessibility note per entry, matching behaviour. A tile drawn as
     one link shows the facts a visitor came for as words (a map tile its
     address and hours, ui#300), and its link reads them: no `aria-label`
@@ -340,6 +361,13 @@ wide preview picture or its own media takes a line above the words
 (`NARROW_WRAP`, `NARROW_ABOVE` in link-tile.tsx), so the words never get a
 few letters a line (#268, `e2e/link-card-narrow.spec.ts`). Name a
 container when a row's classes must only answer to one block.
+
+The same 20rem rule holds for any block that puts a button beside words:
+under 20rem of room the button goes under them (Discount code: root is the
+`@container`, `@[20rem]:flex-row`), so a 320 px phone never leaves the
+words a word a line (ui#429, `e2e/discount-code-layout.spec.ts`). A block
+whose button is `hidden` until hydrated still stacks; the words just keep
+the whole width with no script.
 
 A Link card row with no picture or icon has `min-h-control`, not
 `min-h-14`: 56 px left a band under one line of words (#301). Never set
@@ -1046,6 +1074,13 @@ request and the issue with the test or story that covers each row.
 Where the browser can't start (see Checking), run the string specs here and
 say in the pull request which rows wait on CI's browser and story runs.
 
+levuche.com and the app run a layout check (`e2e/layout.ts` there) on
+every page: text cut, squeezed or off-screen. A part drawn past its box on
+purpose carries `data-layout-ignore="<why>"`, which skips it and all inside
+it: the marquee box of Scrolling words and Logo strip, a smooth bar's
+slid-back fill (ui#428, `e2e/layout-ignore.spec.ts`). Mark the smallest
+part, never the block, so its words are still checked.
+
 ## Checking
 
 `npm run check && npm run build`, `npm run test:e2e`,
@@ -1201,6 +1236,19 @@ controls playsInline preload="metadata">` (not `VideoFrame`, which is a
   can't be checked against; a section's own `highlightColor` is written on
   its element and wins there. Its check is body-text contrast
   (`highlightColorIssue`), because marks can sit in a paragraph.
+- Page heading colours (app#3, `SiteTheme.headingColor` for `h1`/`h2`,
+  `subheadingColor` for `h3`–`h6`) don't add a colour class to headings:
+  `tokens.css` sets `--site-text` on the heading element, only under
+  `[data-heading-color]` / `[data-subheading-color]` on the theme root.
+  That way a heading drawn with `text-site-accent`, a name tint or
+  `text-site-text-2` keeps its colour, with no edit to any block. A new
+  block gets it free if its titles are real headings drawn in
+  `text-site-text`; a title that's a `span` (link card) doesn't take it.
+  The rules skip `[data-surface]`, the accent, band and notice tones and
+  `[data-own-colors]` (lookProps writes it when a section sets its own
+  `bg`, `surface`, `surface2` or `text`, light or dark). Check with
+  `headingColorIssue`; tests e2e/heading-colors.spec.ts, story
+  `System/Typography` Heading colours.
 - Source links (ui#147, 7 Dec 2026): a link the app loads data from
   (`forApp`, `slow`) names what it must be with `source` on the setting,
   and `system/sources.ts` has the parser (`sourceId(kind, value)`). A new
@@ -1241,6 +1289,12 @@ controls playsInline preload="metadata">` (not `VideoFrame`, which is a
   ui#204, ui#206). It also flags any element with `rounded-site-button`
   that isn't a link, so a pick-one option drawn as a `<label>` takes
   `rounded-block-inner` (`molecules/buy-choices.tsx`).
+- A card that exists only for something the app sets up (ui#430,
+  `ShareAndEarn` and the creator's affiliate program): the thing is one
+  `appOnly` prop with a cleaner in `system/` (`cleanAffiliateProgram`) and
+  a sample in `APP_DATA`, and with none the card returns `null`, never a
+  dead link. Its link to another site (the app's join page) still goes
+  through `SiteLinkButton`, held to https or a same-site path.
 - A selling block with its own closed-state words (ui#203, `ServiceCard`):
   keep them out of the block's `labels` group and pass them only through
   `sellLabels` (`serviceClosed`, `SERVICE_SELL_LABELS`). Two settings that
