@@ -6,6 +6,14 @@ change when it moves to that version.
 
 ## Unreleased
 
+## 0.27.0 (2026-12-16)
+
+A dark version of the page's heading colours, so a page that follows the
+visitor's device can colour its headings and subheadings in both versions.
+Pages saved before draw exactly as they did. An app must change: on an Auto
+page, offer a heading and subheading colour for the dark version and check
+each version's colour on that version.
+
 ### Added
 
 - A dark version of the page's heading colours (Levuche/app#3): on an Auto
@@ -18,8 +26,9 @@ change when it moves to that version.
   `data-heading-color` and `data-subheading-color` now name the versions
   that have a colour (`light dark`, `light` or `dark`); on a light or dark
   page they stay empty. **An app must change:** on an Auto page, offer a
-  colour for each version, check each with `headingColorIssue(color, theme,
-'light' | 'dark')` and save the dark ones with the page's theme.
+  colour for each version, check each with
+  `headingColorIssue(color, theme, version)` and save the dark ones with the
+  page's theme.
 
 ## 0.26.0 (2026-12-16)
 
