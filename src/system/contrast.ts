@@ -934,6 +934,25 @@ export function highlightColorIssue(
   return null;
 }
 
+/* ---------- The page's heading colours ---------- */
+
+/**
+ * Whether the page's colour for headings or subheadings (SiteTheme
+ * `headingColor` or `subheadingColor`, app#3) can be read, by WCAG 2.2 AA.
+ * It asks for 4.5:1, as for any text, so a small title inside a card reads
+ * too. Checked where the colour shows: on the page and on plain, filled and
+ * muted cards (a card with its own fill, a coloured tone or a section with
+ * its own colours keeps its headings' colour, tokens.css), in both versions
+ * of an Auto page. Null when it reads, or when the colour isn't one
+ * isSafeColor lets through.
+ */
+export function headingColorIssue(
+  color: unknown,
+  theme: SiteTheme = {}
+): NameColorIssue | null {
+  return highlightColorIssue(color, theme);
+}
+
 /* ---------- A card's own surface ---------- */
 
 /**
