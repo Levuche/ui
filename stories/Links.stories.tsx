@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
 import {
   CameraIcon,
+  cleanOwnIcon,
   CreatorTheme,
   FeaturedLink,
   LinkList,
@@ -239,6 +240,53 @@ export const IconsFromTheSet: Story = {
     for (const icon of icons) {
       await expect(icon).toHaveAttribute('aria-hidden', 'true');
     }
+  },
+};
+
+/** A creator's own leaf, as a drawing app saves it: colours and a title. */
+const OWN_LEAF = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24">
+  <title>Leaf</title>
+  <path fill="#15803d" d="M20 4c-9 0-15 5-15 12 0 2 1 4 2 4 6 0 13-6 13-16z"/>
+  <path fill="none" stroke="#14532d" stroke-width="2" stroke-linecap="round" d="M4 20 14 10"/>
+</svg>`;
+
+/**
+ * Own icons (ui#325): an SVG the creator uploads, cleaned to plain shapes
+ * and drawn in the tile's colours, plain and in a tile of its own colour.
+ * An emoji still wins over it.
+ */
+export const OwnIcons: Story = {
+  args: {
+    label: 'Desi Origins links',
+    links: [
+      {
+        label: 'Tea garden',
+        href: 'https://example.com/garden',
+        iconSvg: cleanOwnIcon(OWN_LEAF).svg,
+      },
+      {
+        label: 'Tea garden, in its own colour',
+        href: 'https://example.com/garden-tile',
+        iconSvg: cleanOwnIcon(OWN_LEAF).svg,
+        iconColor: '#facc15',
+      },
+      {
+        label: 'Emoji first',
+        href: 'https://example.com/emoji',
+        emoji: '🍵',
+        iconSvg: cleanOwnIcon(OWN_LEAF).svg,
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const icons = canvasElement.querySelectorAll('[data-own-icon]');
+    await expect(icons).toHaveLength(2);
+    for (const icon of icons) {
+      await expect(icon).toHaveAttribute('aria-hidden', 'true');
+      // Drawn in the tile's colours, none of the file's own.
+      await expect(icon.innerHTML).not.toMatch(/#15803d|#14532d|title/);
+    }
+    await expect(within(canvasElement).getByText('🍵')).toBeVisible();
   },
 };
 

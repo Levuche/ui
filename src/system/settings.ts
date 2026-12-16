@@ -123,6 +123,7 @@ import { isSavedPicture, safeImageSource } from './image';
 import type { CreatorSellKind, ItemKind } from './sell';
 import { PAGE_LANGUAGES, type PageLanguage } from './language';
 import { SITE_ICON_LABELS, SITE_ICON_NAMES } from './site-icons';
+import { cleanOwnIcon, OWN_ICON_MAX } from './own-icon';
 import {
   SITE_ENTRANCES,
   SITE_ENTRANCE_TRIGGERS,
@@ -341,6 +342,9 @@ export const PHONE_MAX_LENGTH = 30;
  *   names: a phone number, a username or an email (cleanMessageTarget)
  * - timeZone: a time zone by its name, as "Asia/Kolkata" (isTimeZone); the
  *   app offers timeZoneNames() to pick from
+ * - sectionCss, siteCss: custom style (customStyleIssues)
+ * - iconSvg: a creator's own icon, an SVG cleanOwnIcon can clean (ui#325);
+ *   the app keeps the SVG it answers
  */
 export const TEXT_KINDS = [
   'email',
@@ -350,6 +354,7 @@ export const TEXT_KINDS = [
   'timeZone',
   'sectionCss',
   'siteCss',
+  'iconSvg',
 ] as const;
 export type TextKind = (typeof TEXT_KINDS)[number];
 
@@ -585,7 +590,8 @@ export type TextProblem =
   | 'not-a-phone'
   | 'not-a-username'
   | 'not-a-time-zone'
-  | 'not-safe-css';
+  | 'not-safe-css'
+  | 'not-an-icon';
 
 /**
  * What's wrong with a text field's value, for the editor to say beside the
@@ -606,6 +612,8 @@ export type TextProblem =
  * - not-a-time-zone: not a time zone's name ("Asia/Kolkatta")
  * - not-safe-css: custom style that isn't drawn as written (customStyleIssues
  *   in custom-style.ts says what and on which line)
+ * - not-an-icon: an SVG that can't be used as an icon (cleanOwnIcon in
+ *   own-icon.ts says why, OWN_ICON_PROBLEM_WORDS in words a creator reads)
  */
 export function textProblem(
   field: TextSetting,
@@ -647,6 +655,8 @@ export function textProblem(
     }
     case 'timeZone':
       return isTimeZone(text) ? null : 'not-a-time-zone';
+    case 'iconSvg':
+      return cleanOwnIcon(text).problem ? 'not-an-icon' : null;
     case 'sectionCss':
     case 'siteCss':
       return customStyleIssues(
@@ -2664,6 +2674,14 @@ export const CARD_ACTIONS_SETTINGS = [
         help: 'A line icon from the set, in the button’s own text colour.',
       },
       BUTTON_ARROW_FIELD,
+      {
+        name: 'iconSvg',
+        label: 'Your own icon',
+        type: 'text',
+        kind: 'iconSvg',
+        maxLength: OWN_ICON_MAX,
+        help: 'An SVG of your own, cleaned when it’s uploaded and drawn in the button’s own text colour. It wins over the icon from the set.',
+      },
       ...LINK_BEHAVIOR_SETTINGS,
     ],
   },
