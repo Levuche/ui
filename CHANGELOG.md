@@ -6,6 +6,21 @@ change when it moves to that version.
 
 ## Unreleased
 
+### Added
+
+- A dark version of the page's heading colours (Levuche/app#3): on an Auto
+  page, `SiteTheme.darkHeadingColor` and `darkSubheadingColor` colour the
+  headings and subheadings when the visitor's device is dark, and
+  `headingColor` and `subheadingColor` become the light version's, so each
+  version can have a colour that reads on it. Left out, the dark version
+  uses the light one, as before. `headingColorIssue(color, theme, version)`
+  checks one version's colour on that version alone. On an Auto page
+  `data-heading-color` and `data-subheading-color` now name the versions
+  that have a colour (`light dark`, `light` or `dark`); on a light or dark
+  page they stay empty. **An app must change:** on an Auto page, offer a
+  colour for each version, check each with `headingColorIssue(color, theme,
+'light' | 'dark')` and save the dark ones with the page's theme.
+
 ## 0.26.0 (2026-12-16)
 
 Own icons on link rows and card buttons, and page and section backgrounds

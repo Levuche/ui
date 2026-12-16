@@ -159,3 +159,43 @@ export const HeadingColours: Story = {
     await expect(color('[data-tone="band"] h2')).not.toBe('rgb(154, 62, 22)');
   },
 };
+
+/**
+ * An Auto page's dark version with heading colours of its own (app#3): the
+ * light version's maroon and blue wouldn't read on the dark page, so it
+ * takes a lighter orange and a lighter blue. Drawn as an editor's
+ * preview of the dark version, so it looks the same on every device.
+ */
+export const DarkVersionHeadingColours: Story = {
+  render: () => (
+    <CreatorTheme
+      theme={{
+        scheme: 'auto',
+        colors: { bg: '#F6F0E6' },
+        darkColors: { bg: '#141414' },
+        headingColor: '#9A3E16',
+        darkHeadingColor: '#F2A97E',
+        subheadingColor: '#1F4E79',
+        darkSubheadingColor: '#9CC7F0',
+      }}
+      scheme="dark"
+      className="flex flex-col gap-3 p-6"
+    >
+      <SiteHeading>New recipes</SiteHeading>
+      <SectionHeading
+        title="Breakfast"
+        detail="Quick ones for weekdays."
+        headingAs="h3"
+      />
+    </CreatorTheme>
+  ),
+  play: async ({ canvasElement }) => {
+    const color = (selector: string) =>
+      getComputedStyle(canvasElement.querySelector(selector)!).color;
+    await expect(color('h2')).toBe('rgb(242, 169, 126)');
+    await expect(color('h3')).toBe('rgb(156, 199, 240)');
+    await expect(color('[data-block="section-heading"] p')).not.toBe(
+      'rgb(156, 199, 240)'
+    );
+  },
+};

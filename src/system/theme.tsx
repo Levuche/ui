@@ -206,6 +206,20 @@ export type SiteTheme = SiteSizing & {
    * rules as headingColor. Left out, they are in the text's colour.
    */
   subheadingColor?: string;
+  /**
+   * With scheme `auto`, the headings' colour in the dark version (app#3): one
+   * colour rarely reads on both a light and a dark page, so each version can
+   * have its own. headingColor is then the light version's. Left out, the
+   * dark version uses headingColor, or the text's colour when that's left
+   * out too. Ignored for light and dark. headingColorIssue with the version
+   * `dark` checks it reads.
+   */
+  darkHeadingColor?: string;
+  /**
+   * With scheme `auto`, the subheadings' colour in the dark version. The same
+   * rules as darkHeadingColor, with subheadingColor as the light version's.
+   */
+  darkSubheadingColor?: string;
   /** How cards look; see SiteCardStyle. */
   cards?: SiteCardStyle;
   /**
@@ -385,9 +399,35 @@ export function schemeTheme(
   const version: SiteTheme = { ...theme, scheme };
   delete version.darkColors;
   delete version.colors;
+  delete version.darkHeadingColor;
+  delete version.darkSubheadingColor;
   const colors = scheme === 'dark' ? theme.darkColors : theme.colors;
   if (colors) version.colors = colors;
+  if (scheme === 'dark') {
+    const heading = darkHeadingColors(theme);
+    if (heading.heading) version.headingColor = heading.heading;
+    if (heading.subheading) version.subheadingColor = heading.subheading;
+  }
   return version;
+}
+
+/** A plain colour (isSafeColor), trimmed, or nothing. */
+function ownColor(value: unknown): string | undefined {
+  return typeof value === 'string' && isSafeColor(value)
+    ? value.trim()
+    : undefined;
+}
+
+/**
+ * The heading colours of an Auto page's dark version: its own, or the light
+ * version's when it has none of its own.
+ */
+function darkHeadingColors(theme: SiteTheme) {
+  return {
+    heading: ownColor(theme.darkHeadingColor) ?? ownColor(theme.headingColor),
+    subheading:
+      ownColor(theme.darkSubheadingColor) ?? ownColor(theme.subheadingColor),
+  };
 }
 
 /** A theme's colours as CSS variables, `--site-<prefix>bg` and so on. */
@@ -469,14 +509,49 @@ export function siteThemeStyle(theme: SiteTheme = {}): CSSProperties {
   if (theme.highlightColor && isSafeColor(theme.highlightColor)) {
     style['--site-highlight-color'] = theme.highlightColor;
   }
-  if (theme.headingColor && isSafeColor(theme.headingColor)) {
-    style['--site-heading-color'] = theme.headingColor.trim();
-  }
-  if (theme.subheadingColor && isSafeColor(theme.subheadingColor)) {
-    style['--site-subheading-color'] = theme.subheadingColor.trim();
+  const heading = ownColor(theme.headingColor);
+  const subheading = ownColor(theme.subheadingColor);
+  if (theme.scheme === 'auto') {
+    // Each version's heading colours; tokens.css picks one by the device.
+    const dark = darkHeadingColors(theme);
+    if (heading) style['--site-light-heading-color'] = heading;
+    if (subheading) style['--site-light-subheading-color'] = subheading;
+    if (dark.heading) style['--site-dark-heading-color'] = dark.heading;
+    if (dark.subheading) {
+      style['--site-dark-subheading-color'] = dark.subheading;
+    }
+  } else {
+    if (heading) style['--site-heading-color'] = heading;
+    if (subheading) style['--site-subheading-color'] = subheading;
   }
   Object.assign(style, pageBackgroundProps(theme.background).style);
   return style as CSSProperties;
+}
+
+/**
+ * data-heading-color and data-subheading-color, which turn on tokens.css's
+ * heading colour rules: empty on a light or dark page; on an Auto page, the
+ * versions that have a colour ("light dark", "light" or "dark").
+ */
+function headingColorAttributes(theme: SiteTheme) {
+  const attributes: Record<string, string> = {};
+  const dark =
+    theme.scheme === 'auto'
+      ? darkHeadingColors(theme)
+      : { heading: undefined, subheading: undefined };
+  for (const [name, light, inDark] of [
+    ['data-heading-color', theme.headingColor, dark.heading],
+    ['data-subheading-color', theme.subheadingColor, dark.subheading],
+  ] as const) {
+    const versions =
+      theme.scheme === 'auto'
+        ? [ownColor(light) && 'light', inDark && 'dark'].filter(Boolean)
+        : ownColor(light)
+          ? ['']
+          : [];
+    if (versions.length) attributes[name] = versions.join(' ');
+  }
+  return attributes;
 }
 
 /**
@@ -498,11 +573,8 @@ export function siteThemeAttributes(theme: SiteTheme = {}) {
   );
   const page = pageBackgroundProps(theme.background);
   const textSize = SITE_TEXT_SIZES.find((value) => value === theme.textSize);
-  const ownColor = (value: unknown) =>
-    typeof value === 'string' && isSafeColor(value);
   return {
-    ...(ownColor(theme.headingColor) ? { 'data-heading-color': '' } : {}),
-    ...(ownColor(theme.subheadingColor) ? { 'data-subheading-color': '' } : {}),
+    ...headingColorAttributes(theme),
     ...(cards && cards !== 'flat' ? { 'data-cards': cards } : {}),
     ...(textSize && textSize !== 'normal'
       ? { 'data-text-size': textSize }

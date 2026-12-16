@@ -748,7 +748,7 @@
  * never checked against (headingColorIssue checks the page and plain,
  * filled and muted cards).
  */
-[data-site][data-heading-color]
+[data-site][data-heading-color='']
   :is(h1, h2):not(
     :is(
         [data-surface],
@@ -761,7 +761,7 @@
   ) {
   --site-text: var(--site-heading-color);
 }
-[data-site][data-subheading-color]
+[data-site][data-subheading-color='']
   :is(h3, h4, h5, h6):not(
     :is(
         [data-surface],
@@ -773,6 +773,70 @@
       *
   ) {
   --site-text: var(--site-subheading-color);
+}
+
+/*
+ * On an Auto page each version has its own heading colours
+ * (--site-light-heading-color and --site-dark-heading-color, written by
+ * siteThemeStyle), and data-heading-color names the versions that have one
+ * ("light dark", "light" or "dark"), so a version without one keeps its
+ * headings as they are.
+ */
+@media not (prefers-color-scheme: dark) {
+  [data-site='auto'][data-heading-color~='light']
+    :is(h1, h2):not(
+      :is(
+          [data-surface],
+          [data-tone='accent'],
+          [data-tone='band'],
+          [data-tone='notice'],
+          [data-own-colors]
+        )
+        *
+    ) {
+    --site-text: var(--site-light-heading-color);
+  }
+  [data-site='auto'][data-subheading-color~='light']
+    :is(h3, h4, h5, h6):not(
+      :is(
+          [data-surface],
+          [data-tone='accent'],
+          [data-tone='band'],
+          [data-tone='notice'],
+          [data-own-colors]
+        )
+        *
+    ) {
+    --site-text: var(--site-light-subheading-color);
+  }
+}
+@media (prefers-color-scheme: dark) {
+  [data-site='auto'][data-heading-color~='dark']
+    :is(h1, h2):not(
+      :is(
+          [data-surface],
+          [data-tone='accent'],
+          [data-tone='band'],
+          [data-tone='notice'],
+          [data-own-colors]
+        )
+        *
+    ) {
+    --site-text: var(--site-dark-heading-color);
+  }
+  [data-site='auto'][data-subheading-color~='dark']
+    :is(h3, h4, h5, h6):not(
+      :is(
+          [data-surface],
+          [data-tone='accent'],
+          [data-tone='band'],
+          [data-tone='notice'],
+          [data-own-colors]
+        )
+        *
+    ) {
+    --site-text: var(--site-dark-subheading-color);
+  }
 }
 
 /*
