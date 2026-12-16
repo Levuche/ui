@@ -71,7 +71,8 @@ issue tells us more people need it, and is better than a "+1" comment.
 
 ## Licence of contributions
 
-This repository is not open source: see [LICENSE](../LICENSE). By opening a
+This repository is source-available under the PolyForm Noncommercial
+License 1.0.0, not open source: see [LICENSE.md](../LICENSE.md). By opening a
 pull request you confirm the work is your own and agree that it can be used
 under the same terms as the rest of the repository.
 

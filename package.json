@@ -3,7 +3,7 @@
   "version": "0.25.0",
   "private": true,
   "description": "The blocks creator sites on levuche.page are built from, themeable per creator.",
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "SEE LICENSE IN LICENSE.md",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Levuche/ui.git"
@@ -20,7 +20,8 @@
   "files": [
     "src",
     "README.md",
-    "LICENSE",
+    "LICENSE.md",
+    "NOTICE",
     "TRADEMARKS.md"
   ],
   "scripts": {
