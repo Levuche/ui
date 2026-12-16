@@ -8,35 +8,37 @@ change when it moves to that version.
 
 ## 0.25.0 (2026-12-15)
 
-A Share and earn card for a creator's own affiliate program, footer and
-policy words in six languages, and more players in the media sections: a
-YouTube section plays a playlist, and the any-link section plays Apple
-Podcasts and Twitch and shows posts from X and Threads. The Discount code
-card fits a 320 px phone, the pay what you want box keeps to the product's
-limits, and the moving parts of Scrolling words, a scrolling Logo strip and
-a smooth progress bar are marked for the layout checks. Pages saved before
-draw exactly as they did. An app must change: offer the Share and earn
-block on pages whose affiliate program is open and pass the program to it;
-draw the footer and its policy links from the new words in the page's
-language; add `https://embed.podcasts.apple.com`,
-`https://platform.twitter.com` and `https://www.threads.com` to the
-levuche.page Worker's `PLAYER_ORIGINS`, let `player.twitch.tv` and
-`clips.twitch.tv` in `frame-src`, and name Apple Podcasts, Twitch, X and
-Threads on its privacy page; pass a pay what you want product's least and
-most amounts. The entries below say what each change asks of an app.
+A Share and earn card for a creator's own affiliate program, heading and
+subheading colours for the whole page, footer and policy words in six
+languages, and more players in the media sections: a YouTube section plays
+a playlist, and the any-link section plays Apple Podcasts and Twitch and
+shows posts from X and Threads. The Discount code card fits a 320 px phone,
+the pay what you want box keeps to the product's limits, and the moving
+parts of Scrolling words, a scrolling Logo strip and a smooth progress bar
+are marked for the layout checks. Pages saved before draw exactly as they
+did. An app must change: offer the Share and earn block on pages whose
+affiliate program is open and pass the program to it; offer, check and save
+the two heading colours with the page's theme; draw the footer and its
+policy links from the new words in the page's language; add
+`https://embed.podcasts.apple.com`, `https://platform.twitter.com` and
+`https://www.threads.com` to the levuche.page Worker's `PLAYER_ORIGINS`,
+let `player.twitch.tv` and `clips.twitch.tv` in `frame-src`, and name Apple
+Podcasts, Twitch, X and Threads on its privacy page; pass a pay what you
+want product's least and most amounts. The entries below say what each
+change asks of an app.
 
 ### Added
 
-- Heading and subheading colours for the whole page (Levuche/app#3):
+- Heading and subheading colours for the whole page (ui#444, Levuche/app#3):
   `SiteTheme.headingColor` colours the creator's name and section titles
   (`h1`, `h2`), and `subheadingColor` the titles inside sections (`h3` to
-  `h6`). A heading given another colour (the accent, a name tint, the
-  softer text) keeps it, and so do headings on a card with its own fill, a
-  coloured tone or a section with its own colours, which lookProps now
-  marks with `data-own-colors`. `headingColorIssue(color, theme)` says
-  when one wouldn't read. Left out, every page draws as before. **An app
-  must change:** offer both colours in the design panel and to agents,
-  check them with `headingColorIssue`, and save them with the page's theme.
+  `h6`). A heading given another colour (the accent, a name tint, the softer
+  text) keeps it, and so do headings on a card with its own fill, a coloured
+  tone or a section with its own colours, which lookProps now marks with
+  `data-own-colors`. `headingColorIssue(color, theme)` says when one
+  wouldn't read. Left out, every page draws as before. **An app must
+  change:** offer both colours in the design panel and to agents, check them
+  with `headingColorIssue`, and save them with the page's theme.
 - Footer and policy words for the creator page, in six languages under
   `props` (ui#443, Levuche/app#10): the creator's own policy links by kind
   (`privacyPolicy`, `termsPolicy`, `refundPolicy`, `legalNotice`),
