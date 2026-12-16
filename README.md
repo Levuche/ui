@@ -14,10 +14,11 @@ Built from the boards in [Levuche/design](https://github.com/Levuche/design)
 (`canvas/Organisms` "Creator kit" and the creator-site screens) and the
 `--site-*` tokens in `tokens/levuche-tokens.css` (v1.1).
 
-Levuche is a product managed by Jagodana LLC. See [LICENSE](LICENSE): the
-code is free to use, change and ship in your own sites and apps, including
-commercial ones, but not to resell as a component library, kit or template,
-or to use for training AI models.
+Levuche is a product managed by Jagodana LLC. The code is under the
+[PolyForm Noncommercial License 1.0.0](LICENSE.md): free for personal,
+hobby, study and other noncommercial use. Using it in a business or
+anything that earns money needs a commercial licence from Jagodana LLC. See
+[Licence](#licence).
 
 ## Start here
 
@@ -1621,8 +1622,8 @@ Their words are the page words `accessRequest`, `buyerAccount`,
 
 ### Free and paid blocks
 
-Every block's code is free for anyone building with this package, under the
-[licence](LICENSE): free to use, with no reselling. Packs only say what a
+Every block's code is under the [licence](LICENSE.md): free for
+noncommercial use, with a commercial licence for anything else. Packs only say what a
 creator gets in the Levuche editor: core blocks are free, and a creator
 unlocks each other pack once, with a one-time purchase. Using the code
 doesn't unlock a pack in Levuche.
@@ -2518,3 +2519,13 @@ Tags are never moved or deleted once an app uses them.
 - A security problem: report it privately, as [SECURITY.md](.github/SECURITY.md) says
 - Making a change: [CONTRIBUTING.md](.github/CONTRIBUTING.md), and our
   [Code of Conduct](.github/CODE_OF_CONDUCT.md)
+
+## Licence
+
+Source-available, not open source. Copyright (c) 2026 Jagodana LLC. This repository is under the [PolyForm Noncommercial License 1.0.0](LICENSE.md).
+
+- **Free:** reading and learning from the code, and running or changing it for personal use, hobby projects, study, research or testing. Charities, schools, public research bodies and government institutions can use it free too.
+- **Needs a commercial licence:** any use by or for a business, including use inside a company, client work, and anything that earns money, such as selling it or running it as a paid service.
+- **Not licensed:** the Levuche name and logo, which are trademarks of Jagodana LLC. See [TRADEMARKS.md](TRADEMARKS.md).
+
+Copies and forks must keep [LICENSE.md](LICENSE.md) and the `Required Notice:` lines in [NOTICE](NOTICE). For a commercial licence, contact Jagodana LLC through [jagodana.com](https://jagodana.com).
