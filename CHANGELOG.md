@@ -6,10 +6,29 @@ change when it moves to that version.
 
 ## Unreleased
 
+## 0.25.0 (2026-12-15)
+
+A Share and earn card for a creator's own affiliate program, footer and
+policy words in six languages, and more players in the media sections: a
+YouTube section plays a playlist, and the any-link section plays Apple
+Podcasts and Twitch and shows posts from X and Threads. The Discount code
+card fits a 320 px phone, the pay what you want box keeps to the product's
+limits, and the moving parts of Scrolling words, a scrolling Logo strip and
+a smooth progress bar are marked for the layout checks. Pages saved before
+draw exactly as they did. An app must change: offer the Share and earn
+block on pages whose affiliate program is open and pass the program to it;
+draw the footer and its policy links from the new words in the page's
+language; add `https://embed.podcasts.apple.com`,
+`https://platform.twitter.com` and `https://www.threads.com` to the
+levuche.page Worker's `PLAYER_ORIGINS`, let `player.twitch.tv` and
+`clips.twitch.tv` in `frame-src`, and name Apple Podcasts, Twitch, X and
+Threads on its privacy page; pass a pay what you want product's least and
+most amounts. The entries below say what each change asks of an app.
+
 ### Added
 
 - Footer and policy words for the creator page, in six languages under
-  `props` (Levuche/app#10): the creator's own policy links by kind
+  `props` (ui#443, Levuche/app#10): the creator's own policy links by kind
   (`privacyPolicy`, `termsPolicy`, `refundPolicy`, `legalNotice`),
   Levuche's small print (`levucheTerms`, `levuchePrivacy`,
   `cookiePolicy`) and `reportPage`. **An app must change:** draw
@@ -83,8 +102,12 @@ change when it moves to that version.
   has under 20rem of room, as on a 320 px phone, so the words and the code
   keep the card's whole width instead of breaking into a word a line
   (ui#429). Wider cards look as before. Nothing for an app to change.
-
-- BuySummary's pay what you want box takes `amount.min` and `amount.max`, so the browser holds the buyer to the product's own limits instead of `min="0"` and no most (Levuche/app#1038). Without them the box keeps `min="0"`.
+- BuySummary's pay what you want box takes `amount.min` and `amount.max`,
+  so the browser holds the buyer to the product's own limits instead of
+  `min="0"` and no most (Levuche/app#1038, ui#433). Without them the box
+  keeps `min="0"`. An app must change: pass the product's least and most
+  amounts as `amount.min` and `amount.max`, and keep checking the amount on
+  the server.
 
 ## 0.24.0 (2026-12-15)
 
