@@ -865,6 +865,18 @@ opacity (motion) stays free. No style means no `style` attribute, which
 editor shows; axe in the story fails on the test page's 85% white detail
 over the default amber accent (4.17:1), so the story uses 95%.
 
+Type scale (`SiteTheme.typeScale`, `src/system/type-scale.ts`, ui#465): five
+named TextStyles drawn by CreatorTheme as one sheet, `[data-type-scale]
+[data-block] <selector>`, unlayered so it beats Tailwind's utilities; inline
+styles (a card's `titleStyle`) and a section's own styles win over it.
+Selectors lean on parts (`data-part`, checked by `e2e/parts.spec.ts`) and on
+section titles being h1 or h2: a new section must keep that for the scale
+to reach it. The font goes in its own rule, `:not([style*='--site-font:'])`
+(or the heading variable), so a section with its own font keeps it without
+any new attribute on old pages. No scale writes no attribute and no sheet,
+which `e2e/type-scale.spec.ts` pins. Card styles clamp at MAX_TEXT_SIZE
+(48), the scale at MAX_SCALE_SIZE (96).
+
 Button style (`buttonStyle`, `src/system/button-style.ts`, ui#307, 9 Dec
 2026): a look key (BlockLook, splitLook) drawn by Block, but offered only by
 sections with buttons, so `settings-check.ts` lists it as `OwnLook` instead
