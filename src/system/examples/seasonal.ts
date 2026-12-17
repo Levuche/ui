@@ -1,3 +1,4 @@
+import { CHRISTMAS_EXAMPLES, PHONE, pic } from './christmas';
 import type { CategoryId, Example } from './types';
 
 /*
@@ -17,11 +18,6 @@ import type { CategoryId, Example } from './types';
  * dates are examples, links go to example.com, and pictures are the
  * illustrations levuche.com serves.
  */
-
-/** A made-up phone number in a range kept for fiction (NANP 555-01xx). */
-const PHONE = '+1 202 555 0143';
-
-const pic = (name: string) => `/examples/${name}.jpg`;
 
 const CAFE: Example = {
   slug: 'hollyberry-cafe',
@@ -380,9 +376,28 @@ const LOVED_ONE: Example = {
   ],
 };
 
-/** The Christmas pages, by the category each joins. */
-export const SEASONAL_EXAMPLES: Partial<Record<CategoryId, Example[]>> = {
+const FIRST_THREE: Partial<Record<CategoryId, Example[]>> = {
   food: [GUIDE],
   local: [CAFE],
   travel: [LOVED_ONE],
 };
+
+/**
+ * The Christmas pages, by the category each joins: these three first, then
+ * the twelve in christmas.ts.
+ */
+export const SEASONAL_EXAMPLES: Partial<Record<CategoryId, Example[]>> =
+  Object.fromEntries(
+    [
+      ...new Set([
+        ...Object.keys(FIRST_THREE),
+        ...Object.keys(CHRISTMAS_EXAMPLES),
+      ]),
+    ].map((category) => [
+      category,
+      [
+        ...(FIRST_THREE[category as CategoryId] ?? []),
+        ...(CHRISTMAS_EXAMPLES[category as CategoryId] ?? []),
+      ],
+    ])
+  );
