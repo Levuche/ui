@@ -56,7 +56,7 @@ Install a released version straight from GitHub (no npm account or token
 needed):
 
 ```bash
-npm install github:Levuche/ui#v0.27.0
+npm install github:Levuche/ui#v0.28.0
 ```
 
 The package ships TypeScript source. In a Next.js app:
@@ -1866,9 +1866,12 @@ and anything longer than `MAX_COMPONENT_LINK_LENGTH` is not a link.
 
 ### Example pages
 
-`EXAMPLES` are 220 whole example pages, 22 made-up brands in each of 10
+`EXAMPLES` are 235 whole example pages, 22 made-up brands in each of 10
 categories (`EXAMPLE_CATEGORIES`), each one of 9 layouts
-(`EXAMPLE_LAYOUTS`) in one of 20 brand themes (`EXAMPLE_THEMES`). They live
+(`EXAMPLE_LAYOUTS`) in one of 20 brand themes (`EXAMPLE_THEMES`), plus 15
+Christmas pages made by hand (`SEASONAL_EXAMPLES`, in `seasonal.ts` and
+`christmas.ts`), last in their categories, in two Christmas themes,
+Christmas Eve and Snowfall (`EXAMPLE_THEMES` has 22). They live
 in `src/system/examples/`, and levuche.com draws them at /examples. Every
 name, offer and quote is made up, links go to example.com, and pictures are
 named `/examples/<name>.jpg`, illustrations levuche.com serves
@@ -1890,7 +1893,7 @@ empty, required words blank, other words, links, pictures, dates, a verified
 tick and a map's place gone. So nothing made up goes live: the editor asks
 for what's missing, as on a new page. `exampleIssues(example)` lists any
 section that isn't in `BLOCKS` or has a setting its block doesn't take; the
-story Pages/Example pages runs it on all 220, checks every theme with
+story Pages/Example pages runs it on all 235, checks every theme with
 `contrastIssues` and checks that starters keep none of the words.
 
 The last two in each category are pages of tiles (layout `tiles`). Such an

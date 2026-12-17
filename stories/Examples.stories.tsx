@@ -122,7 +122,7 @@ export const EverySectionFits: Story = {
     </p>
   ),
   play: async () => {
-    await expect(EXAMPLES.length).toBe(220);
+    await expect(EXAMPLES.length).toBe(235);
     const slugs = new Set(EXAMPLES.map((e) => `${e.category}/${e.slug}`));
     await expect(slugs.size).toBe(EXAMPLES.length);
     for (const example of EXAMPLES) {

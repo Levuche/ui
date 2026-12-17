@@ -4,7 +4,36 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
-## Unreleased
+## 0.28.0 (2026-12-17)
+
+Fifteen Christmas example pages and two Christmas themes. Nothing on an
+existing example or theme moves. Nothing is required of an app; levuche.com
+reads `SEASONAL_EXAMPLES` for its Christmas examples.
+
+### Added
+
+- Three Christmas example pages, made by hand from existing sections and
+  added last in their categories (`SEASONAL_EXAMPLES`, also in `EXAMPLES`):
+  Hollyberry Café (Local businesses: holiday hours on the map card, a
+  Christmas menu made from Collection, a WhatsApp message button), Clove and
+  Crumb Kitchen (Food: a Christmas baking guide to download) and For Sam,
+  with love (Travel and lifestyle: pictures, a letter, a song and a video).
+  `EXAMPLES` grows from 220 to 223; no earlier example moves. levuche.com
+  reads `SEASONAL_EXAMPLES` instead of keeping its own copy.
+- Two Christmas themes in `EXAMPLE_THEMES`, which the Christmas pages use:
+  Christmas Eve (dark pine green with cranberry and gold, twinkling stars)
+  and Snowfall (snowy white with berry red and pine, dots drifting down).
+  They're theme data only, in no category's rotation, so no earlier
+  example's theme moves. `EXAMPLE_THEMES` grows from 20 to 22.
+- Twelve more Christmas example pages, made by hand from existing sections
+  (`src/system/examples/christmas.ts`, added to `SEASONAL_EXAMPLES` after the
+  first three): four that sell a digital product (Fireside Knits, Pine &
+  Pixel, Calm Christmas Planner, Candlelight Carols), four shops with
+  Christmas hours (Evergreen Flower Shop, Little Lantern Bakery, Juniper
+  Books, Holly & Hue) and four pages for someone you love (Merry Christmas,
+  Grandma; Our first Christmas; For Mum, from all of us; Twelve days of
+  Maya). They use both Christmas themes. `EXAMPLES` grows from 223 to 235;
+  no earlier example moves.
 
 ## 0.27.0 (2026-12-16)
 

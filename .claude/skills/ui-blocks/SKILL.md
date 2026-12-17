@@ -56,8 +56,8 @@ true }` or `{ field, blank: true }` for a setting a product replaces, a
   lacks, values that don't fit and every picture (even inside list items),
   so a pasted link never brings a stranger's picture. Keep the address
   shape stable: links people already copied must keep working.
-- Example pages (`src/system/examples/`): 220 made-up pages (`EXAMPLES`)
-  built from 9 layouts (`layouts.ts`) and 20 themes (`themes.ts`) with each
+- Example pages (`src/system/examples/`): 235 made-up pages (`EXAMPLES`), 15 of them Christmas pages made by hand (`seasonal.ts`, `christmas.ts`; new ones go at the end of a category)
+  built from 9 layouts (`layouts.ts`) and 20 themes (`themes.ts`, plus the two Christmas themes, 22 in all) with each
   category's words (`content-a.ts`, `content-b.ts`). levuche.com draws them;
   the app starts a page from one with `exampleTheme` and `exampleStarter`,
   which keeps only design settings (choice, toggle, number, colour), empties
@@ -69,7 +69,7 @@ true }` or `{ field, blank: true }` for a setting a product replaces, a
   order, for even rows. The app keeps its own copy of nothing: it reads
   `exampleBySlug` from here, so an example added only on levuche.com can't
   be copied in the app (that happened with the first tile examples). Changing a block's settings can break an
-  example: the Pages/Example pages story runs `exampleIssues` on all 220,
+  example: the Pages/Example pages story runs `exampleIssues` on all 235,
   `contrastIssues` on every theme and checks starters keep no made-up words.
 
 ## The rules every block follows

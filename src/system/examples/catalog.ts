@@ -1,6 +1,7 @@
 import { FOOD, FITNESS, MUSIC, ART, BEAUTY } from './content-a';
 import { COACHING, DIGITAL, WRITERS, LOCAL, TRAVEL } from './content-b';
 import { RECIPES } from './layouts';
+import { SEASONAL_EXAMPLES } from './seasonal';
 import { themeById } from './themes';
 import { TILE_BRANDS } from './tiles';
 import type { CategoryContent, CategoryId, Example } from './types';
@@ -95,9 +96,12 @@ function buildTiles(category: CategoryContent): Example[] {
   });
 }
 
+// The Christmas pages (seasonal.ts) go last in their category, after the
+// pages of tiles, so no earlier example moves.
 export const EXAMPLES: Example[] = CATEGORIES.flatMap((category) => [
   ...build(category),
   ...buildTiles(category),
+  ...(SEASONAL_EXAMPLES[category.id] ?? []),
 ]);
 
 export function categoryById(id: string): CategoryContent | undefined {
