@@ -154,23 +154,6 @@ function reviews(
   };
 }
 
-/** Christmas Eve morning, in UTC, for every countdown here. */
-const CHRISTMAS_EVE = '2026-12-24T08:00:00Z';
-
-function countdown(title: string, doneContent: string): ExampleBlock {
-  return {
-    type: 'countdown',
-    props: {
-      to: CHRISTMAS_EVE,
-      title,
-      doneLabel: 'Merry Christmas',
-      doneContent,
-      showSeconds: false,
-      ...STARS,
-    },
-  };
-}
-
 /** A shop's map with its holiday hours: the usual week, then the days that differ. */
 function map(
   place: string,
@@ -258,13 +241,6 @@ function quote(text: string, name: string, detail: string): ExampleBlock {
   return {
     type: 'quote-block',
     props: { quote: text, name, detail, tone: 'muted' },
-  };
-}
-
-function strip(items: string[]): ExampleBlock {
-  return {
-    type: 'text-strip',
-    props: { items, separator: '✦', speed: 24, direction: 'start' },
   };
 }
 
@@ -390,7 +366,10 @@ const PRESETS = page({
       'glowing',
       { layout: 'row', nameWeight: 'black', verified: true }
     ),
-    strip(['Twinkle lights', 'Candle glow', 'Snowy mornings', 'Fireside']),
+    heading(
+      'Twinkle lights, candle glow, snowy mornings',
+      'Twelve presets for the light of the season.'
+    ),
     product(
       'digital',
       'christmas-glow-presets',
@@ -456,10 +435,7 @@ const PLANNER = page({
       'enjoy the day',
       { avatarShape: 'rounded', nameColor: 'accent' }
     ),
-    countdown(
-      'Christmas Eve is in',
-      'Merry Christmas. The planner works for next year too.'
-    ),
+    heading('Plan the gifts, the food and the guests', 'Then enjoy the day.'),
     product(
       'coaching',
       'calm-christmas-planner',
@@ -623,9 +599,9 @@ const BAKERY = page({
       'baked to order',
       { avatarShape: 'rounded' }
     ),
-    countdown(
-      'Last cake orders close in',
-      'Merry Christmas from all of us. See you on 27 December.'
+    heading(
+      'Cake orders close 20 December',
+      'Collect on 23 or 24 December. We are closed on 25 and 26 December.'
     ),
     menu(
       'Christmas cakes',
@@ -683,7 +659,10 @@ const BOOKSHOP = page({
       'open late',
       { nameWeight: 'black', layout: 'row' }
     ),
-    strip(['Open till 9 pm on Thursdays', 'Free gift wrapping', 'Book tokens']),
+    heading(
+      'Open till 9 pm on Thursdays',
+      'Free gift wrapping and book tokens all December.'
+    ),
     {
       type: 'timeline',
       props: {
@@ -944,11 +923,6 @@ const FRIEND = page({
       'best friend',
       { nameWeight: 'black' }
     ),
-    strip([
-      'Merry Christmas, Maya',
-      'Best friend since 2014',
-      'Twelve reasons',
-    ]),
     heading('Twelve reasons', 'Shortened, because there are many more.'),
     words(
       '1. You answer at 2 am.\n2. You remember every birthday, even mine.\n3. The road trip with the flat tyre.\n4. Your terrible singing, loudly.\n5. You came to the hospital with snacks.\n6. You tell me the truth about haircuts.\n7. You still have my book. Keep it.\n8. The cake that collapsed and we ate anyway.\n9. You make every plan happen.\n10. You laugh at my jokes, mostly.\n11. You moved cities and nothing changed.\n12. You’re you.',
