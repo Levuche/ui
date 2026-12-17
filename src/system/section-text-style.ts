@@ -212,7 +212,8 @@ export const SECTION_TEXT_STYLE_FIELDS = [
     optionLabels: Object.fromEntries(
       TYPE_ROLES.map((role) => [role, TYPE_ROLE_LABELS[role].label])
     ) as Record<TypeRole, string>,
-    control: 'segments',
+    // Five styles with longer names than fit a row of buttons on a phone.
+    control: 'menu',
     help: 'One of the page’s text styles to start from, as Body for a title that should read like a paragraph. Left unset, the page’s own style for these words. The fields below change it further.',
   },
   ...TEXT_STYLE_FIELDS.map((field) =>
