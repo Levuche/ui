@@ -45,6 +45,7 @@ export {
   HEADING_FONT_VAR,
   isSafeFontFamily,
   MAX_FONT_FACES,
+  MAX_FONT_FAMILIES,
   parseFontRef,
   resolveFont,
   SITE_FONT_KINDS,
