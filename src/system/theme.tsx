@@ -737,15 +737,25 @@ export function CreatorTheme({
       {...(typeScale ? { 'data-type-scale': '' } : {})}
       {...props}
     >
-      {faces ? (
-        <style data-site-fonts="" dangerouslySetInnerHTML={{ __html: faces }} />
-      ) : null}
-      {typeScale ? (
-        // Written from checked fields only (type-scale.ts): no `<`.
-        <style
-          data-site-type=""
-          dangerouslySetInnerHTML={{ __html: typeScale }}
-        />
+      {/* The fonts and the type scale share one place among the children,
+          so a page with no type scale keeps the very markup it had before
+          (React's ids for the sections after it come from that place). */}
+      {faces || typeScale ? (
+        <>
+          {faces ? (
+            <style
+              data-site-fonts=""
+              dangerouslySetInnerHTML={{ __html: faces }}
+            />
+          ) : null}
+          {typeScale ? (
+            // Written from checked fields only (type-scale.ts): no `<`.
+            <style
+              data-site-type=""
+              dangerouslySetInnerHTML={{ __html: typeScale }}
+            />
+          ) : null}
+        </>
       ) : null}
       {custom ? (
         // Checked and re-written by custom-style.ts: it can't hold a `<`.
