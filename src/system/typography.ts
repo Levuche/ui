@@ -31,6 +31,7 @@
  * Plain data and plain functions only.
  */
 import {
+  catalogueFallbackFamily,
   catalogueFamily,
   catalogueFontKind,
   catalogueWeight,
@@ -453,9 +454,14 @@ export function resolveFont(
       return siteFont(ref.id)?.stack;
     case 'catalogue': {
       const family = catalogueFamily(ref.id);
-      return family
-        ? siteFontStack(family.family, catalogueFontKind(family))
-        : undefined;
+      if (!family) return undefined;
+      const kind = catalogueFontKind(family);
+      // The sized device font comes first while the family loads, so words
+      // take the same room before and after (font-catalogue.ts).
+      const fallback = catalogueFallbackFamily(family);
+      return fallback
+        ? `'${family.family}', '${fallback}', ${FONT_FALLBACKS[kind]}`
+        : siteFontStack(family.family, kind);
     }
     case 'upload': {
       const font = context.uploads?.find((one) => one.id === ref.id);

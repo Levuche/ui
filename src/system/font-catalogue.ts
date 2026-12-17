@@ -17,6 +17,12 @@
  * a browser downloads only the files whose letters appear on the page, and
  * only for the weights and styles words use.
  *
+ * While a family loads, words show in a font every device has, sized by the
+ * measurements the build job takes (CatalogueFallback), so they take the
+ * same room and nothing on the page jumps when the family arrives
+ * (Levuche/app#1139). catalogueFontPreloads names the one file of a page's
+ * words font and heading font worth starting at once.
+ *
  * Plain data and plain functions only.
  */
 import { CATALOGUE_DATA as catalogue } from './font-catalogue-data';
@@ -52,6 +58,20 @@ export type CatalogueFace = {
   bytes: number;
 };
 
+/**
+ * How to size a font every device has so its words take the same room as
+ * the family's, while the family loads: CSS size-adjust and the ascent,
+ * descent and line gap overrides, in percent, measured by the build job
+ * from the family's regular face.
+ */
+export type CatalogueFallback = {
+  local: 'Arial' | 'Times New Roman' | 'Courier New';
+  sizeAdjust: number;
+  ascent: number;
+  descent: number;
+  lineGap: number;
+};
+
 export type CatalogueFamily = {
   /** The id a page names it by, as "playfair-display". */
   id: string;
@@ -67,6 +87,8 @@ export type CatalogueFamily = {
   licence: string;
   licenceFile: string;
   faces: readonly CatalogueFace[];
+  /** Missing when the build job couldn't measure it. */
+  fallback?: CatalogueFallback;
 };
 
 /** A ready-made pair: a font for headings and one for everything else. */
@@ -156,6 +178,44 @@ export function cleanCatalogueIds(ids: unknown): string[] {
   return kept;
 }
 
+/** The device fonts a fallback may be drawn from. */
+const LOCAL_FONTS = new Set(['Arial', 'Times New Roman', 'Courier New']);
+
+/** A percentage the build job wrote: a plain number in a sane range. */
+function percent(value: unknown, min: number, max: number): string | null {
+  return typeof value === 'number' &&
+    Number.isFinite(value) &&
+    value >= min &&
+    value <= max
+    ? `${Math.round(value * 100) / 100}%`
+    : null;
+}
+
+/**
+ * The name of the sized device font a catalogue family waits on, as
+ * "Inter Fallback", or undefined when the family has no measurements.
+ */
+export function catalogueFallbackFamily(
+  family: CatalogueFamily
+): string | undefined {
+  return fallbackRule(family) ? `${family.family} Fallback` : undefined;
+}
+
+/** The @font-face rule for a family's sized device font, or null. */
+function fallbackRule(family: CatalogueFamily): string | null {
+  const fallback = family.fallback;
+  if (!fallback || !LOCAL_FONTS.has(fallback.local)) return null;
+  const size = percent(fallback.sizeAdjust, 10, 400);
+  const ascent = percent(fallback.ascent, 0, 400);
+  const descent = percent(fallback.descent, 0, 400);
+  const gap = percent(fallback.lineGap, 0, 400);
+  if (!size || !ascent || !descent || !gap) return null;
+  return (
+    `@font-face{font-family:"${family.family} Fallback";src:local("${fallback.local}");` +
+    `size-adjust:${size};ascent-override:${ascent};descent-override:${descent};line-gap-override:${gap}}`
+  );
+}
+
 /** A plain https origin with nothing after the host but a port. */
 const ORIGIN = /^https:\/\/[a-z0-9.-]+(?::\d{1,5})?$/i;
 /** A catalogue file's path, as the build job names it. */
@@ -170,6 +230,9 @@ const RANGE =
  * words show at once in the fallback. Families that don't exist are left
  * out; empty when none do. Built only from the catalogue, so nothing a
  * creator types reaches the CSS. `origin` is for tests and local copies.
+ *
+ * Each family also gets its sized device font ("Inter Fallback", see
+ * CatalogueFallback), which loads nothing.
  */
 export function catalogueFontFaceCss(
   ids: unknown,
@@ -193,6 +256,46 @@ export function catalogueFontFaceCss(
           `font-display:swap;unicode-range:${face.unicodeRange}}`
       );
     }
+    const fallback = fallbackRule(family);
+    if (fallback) rules.push(fallback);
   }
   return rules.join('\n');
+}
+
+/**
+ * The catalogue files worth starting with a page's first answer: for each
+ * catalogue font in `fonts` (the page's words font and heading font), the
+ * upright Latin file nearest regular weight, so the first paint swaps once.
+ * At most two; none for fonts that aren't catalogue references.
+ */
+export function catalogueFontPreloads(
+  fonts: readonly unknown[],
+  origin: string = CATALOGUE_FONT_ORIGIN
+): { href: string; type: string }[] {
+  if (!ORIGIN.test(origin)) return [];
+  const found: { href: string; type: string }[] = [];
+  for (const value of fonts) {
+    const id =
+      typeof value === 'string' && value.startsWith('g:')
+        ? value.slice(2)
+        : undefined;
+    const family = catalogueFamily(id);
+    if (!family) continue;
+    const near = (face: CatalogueFace) =>
+      Math.abs(Math.min(Math.max(400, face.weight[0]), face.weight[1]) - 400);
+    const face = family.faces
+      .filter(
+        (one) =>
+          one.style === 'normal' &&
+          one.script === 'latin' &&
+          FILE.test(one.file) &&
+          !one.file.includes('..')
+      )
+      .sort((a, b) => near(a) - near(b))[0];
+    if (!face) continue;
+    const href = `${origin}/${face.file}`;
+    if (!found.some((one) => one.href === href))
+      found.push({ href, type: 'font/woff2' });
+  }
+  return found.slice(0, 2);
 }
