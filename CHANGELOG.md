@@ -6,6 +6,17 @@ change when it moves to that version.
 
 ## Unreleased
 
+### Added
+
+- Three Christmas example pages, made by hand from existing sections and
+  added last in their categories (`SEASONAL_EXAMPLES`, also in `EXAMPLES`):
+  Hollyberry Café (Local businesses: holiday hours on the map card, a
+  Christmas menu made from Collection, a WhatsApp message button), Clove and
+  Crumb Kitchen (Food: a Christmas baking guide to download) and For Sam,
+  with love (Travel and lifestyle: pictures, a letter, a song and a video).
+  `EXAMPLES` grows from 220 to 223; no earlier example moves. levuche.com
+  reads `SEASONAL_EXAMPLES` instead of keeping its own copy.
+
 ## 0.27.0 (2026-12-16)
 
 A dark version of the page's heading colours, so a page that follows the
