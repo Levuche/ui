@@ -607,6 +607,17 @@ snaps with `catalogueWeight` (heavier on a tie); no italic face means no
 families a page. Story `System/Font references`, tests
 e2e/font-catalogue.spec.ts.
 
+Fallback sizing (Levuche/app#1139): each family's `fallback` (local Arial,
+Times New Roman or Courier New by category; size-adjust and the three
+overrides in percent) comes from the app's `build.py` (`--measure` adds it
+without cutting files), measured from the regular face against widths of
+Liberation Sans, Serif and Mono, which match those three. The
+`"<Family> Fallback"` rule is written only when every number passes a range
+check and `local` is one of the three; `resolveFont` names it right after
+the family only then, so an unmeasured family keeps the old stack.
+`catalogueFontPreloads` picks the upright latin face nearest 400 per `g:`
+value, deduped, at most two; the app adds them after any uploaded ones.
+
 A section's own space (#309, `src/system/space.ts`): the `space` look
 key (`{ top, bottom }`, px 0 to 96) writes `data-space-top/-bottom` and
 `--block-space-top/-bottom` in rem. tokens.css, in `[data-site-page]` only,

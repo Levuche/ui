@@ -2,8 +2,10 @@ import { expect, test } from '@playwright/test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
+  catalogueFallbackFamily,
   catalogueFamily,
   catalogueFontFaceCss,
+  catalogueFontPreloads,
   catalogueFontsIn,
   catalogueWeight,
   cleanCatalogueIds,
@@ -58,7 +60,7 @@ test('every family is in a category and falls back to its kind', () => {
   expect(catalogueFontKind(catalogueFamily('jetbrains-mono')!)).toBe('mono');
   expect(catalogueFontKind(catalogueFamily('caveat')!)).toBe('hand');
   expect(resolveFont('g:space-mono')).toBe(
-    `'Space Mono', ${FONT_FALLBACKS.mono}`
+    `'Space Mono', 'Space Mono Fallback', ${FONT_FALLBACKS.mono}`
   );
 });
 
@@ -99,9 +101,11 @@ test('references resolve to font-family lists', () => {
   expect(resolveFont('d:humanist')).toBe(humanist.stack);
   expect(resolveFont('humanist')).toBe(humanist.stack);
   expect(resolveFont('g:playfair-display')).toBe(
-    "'Playfair Display', Georgia, 'Times New Roman', serif"
+    "'Playfair Display', 'Playfair Display Fallback', Georgia, 'Times New Roman', serif"
   );
-  expect(resolveFont('g:inter')).toMatch(/^'Inter', system-ui/);
+  expect(resolveFont('g:inter')).toMatch(
+    /^'Inter', 'Inter Fallback', system-ui/
+  );
   expect(
     resolveFont('u:f1', {
       uploads: [{ id: 'f1', family: 'My Brand', kind: 'serif' }],
@@ -187,7 +191,8 @@ test('a page draws @font-face rules only for the families it uses', () => {
 
   const css = catalogueFontFaceCss(['hind']);
   const hind = catalogueFamily('hind')!;
-  expect(css.split('\n')).toHaveLength(hind.faces.length);
+  // One rule per file, and one for the sized device font it waits on.
+  expect(css.split('\n')).toHaveLength(hind.faces.length + 1);
   expect(css).toContain('font-family:"Hind"');
   expect(css).toContain(
     'src:url("https://fonts.levuche.page/hind/hind-normal-400-latin.'
@@ -199,6 +204,71 @@ test('a page draws @font-face rules only for the families it uses', () => {
   // Only a plain https origin is used.
   expect(catalogueFontFaceCss(['hind'], 'javascript:alert(1)')).toBe('');
   expect(catalogueFontFaceCss(['hind'], 'https://x.test/a")')).toBe('');
+});
+
+test('words wait in a device font sized like the family (app#1139)', () => {
+  // Every family was measured, and each measurement is sane.
+  for (const family of FONT_CATALOGUE) {
+    expect(catalogueFallbackFamily(family)).toBe(`${family.family} Fallback`);
+    const fallback = family.fallback!;
+    expect(fallback.local).toBe(
+      family.category === 'serif'
+        ? 'Times New Roman'
+        : family.category === 'mono'
+          ? 'Courier New'
+          : 'Arial'
+    );
+    expect(fallback.sizeAdjust).toBeGreaterThan(40);
+    expect(fallback.sizeAdjust).toBeLessThan(200);
+  }
+  const inter = catalogueFamily('inter')!;
+  const css = catalogueFontFaceCss(['inter']);
+  expect(css).toContain(
+    `@font-face{font-family:"Inter Fallback";src:local("Arial");size-adjust:${inter.fallback!.sizeAdjust}%;`
+  );
+  expect(css).toMatch(
+    /ascent-override:[\d.]+%;descent-override:[\d.]+%;line-gap-override:[\d.]+%\}/
+  );
+  // A family with no measurements, or bad ones, waits as before.
+  const unmeasured = { ...inter, fallback: undefined };
+  expect(catalogueFallbackFamily(unmeasured)).toBeUndefined();
+  const odd = {
+    ...inter,
+    fallback: { ...inter.fallback!, local: 'Comic Sans' as 'Arial' },
+  };
+  expect(catalogueFallbackFamily(odd)).toBeUndefined();
+  const huge = {
+    ...inter,
+    fallback: { ...inter.fallback!, sizeAdjust: Number.POSITIVE_INFINITY },
+  };
+  expect(catalogueFallbackFamily(huge)).toBeUndefined();
+});
+
+test('a page starts loading its words and heading fonts at once (app#1139)', () => {
+  const preloads = catalogueFontPreloads(['g:inter', 'g:playfair-display']);
+  expect(preloads).toHaveLength(2);
+  expect(preloads[0]!.href).toMatch(
+    /^https:\/\/fonts\.levuche\.page\/inter\/inter-normal-[\d-]+-latin\.[0-9a-f]+\.woff2$/
+  );
+  expect(preloads[1]!.href).toContain(
+    '/playfair-display/playfair-display-normal-'
+  );
+  expect(preloads.every((one) => one.type === 'font/woff2')).toBe(true);
+  // A family of single weights starts its regular file, not the lightest.
+  expect(catalogueFontPreloads(['g:lato'])[0]!.href).toContain(
+    '/lato/lato-normal-400-latin.'
+  );
+  // The same family twice is one file; device fonts and lists load nothing.
+  expect(catalogueFontPreloads(['g:inter', 'g:inter'])).toHaveLength(1);
+  expect(
+    catalogueFontPreloads([
+      'd:humanist',
+      "'Sora', sans-serif",
+      undefined,
+      'g:nope',
+    ])
+  ).toEqual([]);
+  expect(catalogueFontPreloads(['g:inter'], 'javascript:alert(1)')).toEqual([]);
 });
 
 test('a theme loads the catalogue fonts it names or lists', () => {
@@ -220,6 +290,7 @@ test('a theme loads the catalogue fonts it names or lists', () => {
   expect(html).toContain('font-family:"Inter"');
   expect(html).toContain('font-family:"Playfair Display"');
   expect(html).toContain('font-family:"Hind"');
+  expect(html).toContain('font-family:"Hind Fallback"');
   // A theme with no catalogue fonts draws no font rules, as before.
   const plain = renderToStaticMarkup(
     createElement(CreatorTheme, { theme: { font: "'Sora', sans-serif" } }, 'Hi')

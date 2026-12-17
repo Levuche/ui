@@ -29,6 +29,14 @@ change when it moves to that version.
   before. The app's font security policy must allow
   `https://fonts.levuche.page` before a catalogue font loads
   (Levuche/app#1137).
+- While a catalogue family loads, words wait in Arial, Times New Roman or
+  Courier New sized to take the same room (`"<Family> Fallback"`, with
+  `size-adjust` and ascent, descent and line gap overrides the app's font
+  build measured), so nothing on the page moves when the family arrives.
+  `resolveFont('g:<id>')` names it second, and `catalogueFontFaceCss`
+  writes its rule beside the family's. `catalogueFontPreloads(fonts)` gives
+  the upright Latin file nearest regular weight of each catalogue font in
+  `fonts`, at most two, for `<link rel="preload">` (Levuche/app#1139).
 
 ## 0.28.0 (2026-12-17)
 
