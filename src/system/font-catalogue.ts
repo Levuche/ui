@@ -31,11 +31,11 @@ export type CatalogueScript = (typeof CATALOGUE_SCRIPTS)[number];
 
 /** The kinds of font in the catalogue, as Google Fonts groups them. */
 export const CATALOGUE_CATEGORIES = [
-  'sans-serif',
+  'sans',
   'serif',
   'display',
   'handwriting',
-  'monospace',
+  'mono',
 ] as const;
 export type CatalogueCategory = (typeof CATALOGUE_CATEGORIES)[number];
 
@@ -103,11 +103,11 @@ export function fontPair(id: unknown): FontPair | undefined {
 
 /** The device fonts a catalogue family falls back to while it loads. */
 const KIND_OF: Record<CatalogueCategory, SiteFontKind> = {
-  'sans-serif': 'sans',
+  sans: 'sans',
   serif: 'serif',
   display: 'display',
   handwriting: 'hand',
-  monospace: 'mono',
+  mono: 'mono',
 };
 
 /** The kind of device font a catalogue family falls back to. */

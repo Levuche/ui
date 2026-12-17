@@ -7,8 +7,11 @@ import {
   catalogueFontsIn,
   catalogueWeight,
   cleanCatalogueIds,
+  CATALOGUE_CATEGORIES,
+  catalogueFontKind,
   CreatorTheme,
   FONT_CATALOGUE,
+  FONT_FALLBACKS,
   FONT_PAIRS,
   fontRefCss,
   HEADING_FONT_VAR,
@@ -45,6 +48,18 @@ test('the catalogue has the families and pairs the build job wrote', () => {
   for (const pair of hindi) {
     expect(catalogueFamily(pair.text)?.scripts).toContain('devanagari');
   }
+});
+
+test('every family is in a category and falls back to its kind', () => {
+  for (const family of FONT_CATALOGUE) {
+    expect(CATALOGUE_CATEGORIES).toContain(family.category);
+  }
+  // A monospace family waits on the device's monospace fonts, not sans.
+  expect(catalogueFontKind(catalogueFamily('jetbrains-mono')!)).toBe('mono');
+  expect(catalogueFontKind(catalogueFamily('caveat')!)).toBe('hand');
+  expect(resolveFont('g:space-mono')).toBe(
+    `'Space Mono', ${FONT_FALLBACKS.mono}`
+  );
 });
 
 test('every kind of reference is read', () => {
