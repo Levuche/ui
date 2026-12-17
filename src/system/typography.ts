@@ -21,8 +21,20 @@
  * A browser loads a face only when words on the page use it, so weights and
  * styles that aren't used cost nothing.
  *
+ * A font can also be named by a reference (FontRef), as a text style or a
+ * section's setting stores it: the page's two fonts, a device font, a family
+ * from the free catalogue (font-catalogue.ts) or an uploaded font.
+ * resolveFont turns one into a font-family list, and fontRefCss into the CSS
+ * for a font with its weight and style. Free-text lists saved before
+ * references existed still read as they are.
+ *
  * Plain data and plain functions only.
  */
+import {
+  catalogueFamily,
+  catalogueFontKind,
+  catalogueWeight,
+} from './font-catalogue';
 
 /**
  * The page's text size. `normal` is the size every page has today; `compact`
@@ -351,4 +363,160 @@ export function fontPreloads(
     }
   }
   return found.slice(0, 2);
+}
+
+/**
+ * A reference to a font, as a setting stores it:
+ *
+ *   heading       the page's heading font (or its font, when it has none)
+ *   text          the page's font
+ *   d:<id>        a device font from SITE_FONTS, as "d:humanist"; a bare id,
+ *                 as text styles saved before references, means the same
+ *   g:<id>        a family from the free catalogue, as "g:playfair-display"
+ *   u:<id>        a font the creator uploaded, by its id
+ */
+export type FontRef =
+  'heading' | 'text' | `d:${string}` | `g:${string}` | `u:${string}`;
+
+/** What a reference names, once read. */
+export type ParsedFontRef =
+  | { kind: 'heading' }
+  | { kind: 'text' }
+  | { kind: 'device'; id: string }
+  | { kind: 'catalogue'; id: string }
+  | { kind: 'upload'; id: string };
+
+/** An id after a reference's prefix: lowercase letters, digits and hyphens. */
+const REF_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
+
+/**
+ * What a font reference names, or undefined when it isn't one (a free-text
+ * font list, an empty value, anything else). Only checks the shape: whether
+ * the font exists is resolveFont's job.
+ */
+export function parseFontRef(value: unknown): ParsedFontRef | undefined {
+  if (typeof value !== 'string') return undefined;
+  if (value === 'heading' || value === 'text') return { kind: value };
+  if (siteFont(value)) return { kind: 'device', id: value };
+  const prefix = value.slice(0, 2);
+  const id = value.slice(2);
+  if (!REF_ID.test(id)) return undefined;
+  if (prefix === 'd:') return { kind: 'device', id };
+  if (prefix === 'g:') return { kind: 'catalogue', id };
+  if (prefix === 'u:') return { kind: 'upload', id };
+  return undefined;
+}
+
+/** A font the creator uploaded, as a reference finds it. */
+export type UploadedFont = {
+  /** The id `u:<id>` names it by. */
+  id: string;
+  /** Its family, as its SiteFontFace rules name it (isSafeFontFamily). */
+  family: string;
+  /** The device fonts it falls back to: sans if left out. */
+  kind?: SiteFontKind;
+};
+
+/** What resolving a reference can use beyond the built-in lists. */
+export type FontContext = {
+  /** The page's uploaded fonts, for `u:` references. */
+  uploads?: readonly UploadedFont[];
+};
+
+/** The page's heading font, falling back to its font, as CSS. */
+export const HEADING_FONT_VAR = 'var(--site-heading-font, var(--site-font))';
+/** The page's font, as CSS. */
+export const TEXT_FONT_VAR = 'var(--site-font)';
+
+/**
+ * The font-family list for a font reference, or for a free-text list saved
+ * before references (kept as it is when it's safe). Undefined for a
+ * reference to a font that doesn't exist and for anything unsafe, so the
+ * words keep the font around them.
+ */
+export function resolveFont(
+  value: unknown,
+  context: FontContext = {}
+): string | undefined {
+  const ref = parseFontRef(value);
+  if (!ref) {
+    return typeof value === 'string' && value.trim() && isSafeFont(value)
+      ? value
+      : undefined;
+  }
+  switch (ref.kind) {
+    case 'heading':
+      return HEADING_FONT_VAR;
+    case 'text':
+      return TEXT_FONT_VAR;
+    case 'device':
+      return siteFont(ref.id)?.stack;
+    case 'catalogue': {
+      const family = catalogueFamily(ref.id);
+      return family
+        ? siteFontStack(family.family, catalogueFontKind(family))
+        : undefined;
+    }
+    case 'upload': {
+      const font = context.uploads?.find((one) => one.id === ref.id);
+      return font && isSafeFontFamily(font.family)
+        ? siteFontStack(font.family, font.kind)
+        : undefined;
+    }
+  }
+}
+
+/** A font with its weight and style, as a setting stores them. */
+export type FontChoice = {
+  font?: unknown;
+  /** 1 to 1000; for a catalogue family, the nearest weight it has. */
+  weight?: unknown;
+  italic?: unknown;
+};
+
+/**
+ * The CSS for a font choice: its font-family list, weight and style, each
+ * only when it's set and safe. A catalogue family's weight snaps to one it
+ * has, so the browser never draws a fake bold; a family with no italic gets
+ * no font-style, so the browser never slants it.
+ */
+export function fontRefCss(
+  choice: FontChoice,
+  context: FontContext = {}
+): { fontFamily?: string; fontWeight?: number; fontStyle?: 'italic' } {
+  const css: {
+    fontFamily?: string;
+    fontWeight?: number;
+    fontStyle?: 'italic';
+  } = {};
+  const family = resolveFont(choice.font, context);
+  if (family) css.fontFamily = family;
+  const ref = parseFontRef(choice.font);
+  const catalogued =
+    ref?.kind === 'catalogue' ? catalogueFamily(ref.id) : undefined;
+  const weight = weightOf(choice.weight);
+  if (weight)
+    css.fontWeight = catalogued ? catalogueWeight(catalogued, weight) : weight;
+  if (choice.italic === true && (!catalogued || catalogued.italic))
+    css.fontStyle = 'italic';
+  return css;
+}
+
+/**
+ * The catalogue families a page's font values name, each once, in order:
+ * what a page loads @font-face rules for (catalogueFontFaceCss). Values
+ * that aren't `g:` references to a family that exists are skipped.
+ */
+export function catalogueFontsIn(values: Iterable<unknown>): string[] {
+  const found: string[] = [];
+  for (const value of values) {
+    const ref = parseFontRef(value);
+    if (
+      ref?.kind === 'catalogue' &&
+      catalogueFamily(ref.id) &&
+      !found.includes(ref.id)
+    )
+      found.push(ref.id);
+  }
+  return found;
 }

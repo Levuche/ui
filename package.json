@@ -36,7 +36,8 @@
     "test:e2e": "playwright test",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "test:stories": "vitest run"
+    "test:stories": "vitest run",
+    "fonts:catalogue": "node scripts/font-catalogue.mjs"
   },
   "peerDependencies": {
     "clsx": "^2.1.1",
