@@ -1,6 +1,10 @@
 import type { CSSProperties } from 'react';
 import { buttonStyleProps, type ButtonStyle } from './button-style';
 import {
+  sectionTextStyleProps,
+  type SectionTextStyles,
+} from './section-text-style';
+import {
   backgroundProps,
   type BackgroundPattern,
   type BackgroundType,
@@ -245,6 +249,13 @@ export type BlockLook = {
    * as CSS variables and data-button-style; nothing when empty.
    */
   buttonStyle?: ButtonStyle;
+  /**
+   * This section's own text styles, by kind of words (ui#466, see
+   * section-text-style.ts): its titles, the lines under them, paragraphs,
+   * labels and so on, each one of the page's named styles and any field
+   * over it. Drawn as CSS variables and data-text-style; nothing when empty.
+   */
+  textStyles?: SectionTextStyles;
 };
 
 const LOOK_KEYS = [
@@ -277,6 +288,7 @@ const LOOK_KEYS = [
   'space',
   'customCss',
   'buttonStyle',
+  'textStyles',
 ] as const satisfies readonly (keyof BlockLook)[];
 
 /**
@@ -380,6 +392,8 @@ export type LookProps = {
   'data-show-when'?: string;
   /** The button style's fields set, as words (see button-style.ts). */
   'data-button-style'?: string;
+  /** The text styles' fields set, as words (see section-text-style.ts). */
+  'data-text-style'?: string;
   /** Set when the block has its own space above or below (see space.ts). */
   'data-space-top'?: '';
   'data-space-bottom'?: '';
@@ -438,6 +452,9 @@ export function lookProps(
   const { style: buttonStyle, ...buttons } = buttonStyleProps(
     look.buttonStyle ?? defaults.buttonStyle
   );
+  const { style: textStyle, ...texts } = sectionTextStyleProps(
+    look.textStyles ?? defaults.textStyles
+  );
   const { style: attentionStyle, ...attention } = attentionProps(
     look.attention ?? defaults.attention
   );
@@ -476,6 +493,7 @@ export function lookProps(
       ...backgroundStyle,
       ...surfaceStyle,
       ...buttonStyle,
+      ...textStyle,
       ...spaceStyle,
       ...attentionStyle,
     } as CSSProperties,
@@ -508,6 +526,7 @@ export function lookProps(
       : {}),
     ...customStyleAttributes(look.customCss ?? defaults.customCss, 'section'),
     ...buttons,
+    ...texts,
   };
 }
 

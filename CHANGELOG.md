@@ -38,6 +38,17 @@ change when it moves to that version.
   the upright Latin file nearest regular weight of each catalogue font in
   `fonts`, at most two, for `<link rel="preload">` (Levuche/app#1139).
 
+- A section's own text styles (ui#466, Levuche/app#1141): BlockLook
+  `textStyles`, one style per kind of words a section draws (titles, the
+  lines under them, paragraphs, labels, names, large numbers, dates, quotes,
+  captions, messages and prices, `TEXT_PARTS`), each a page style to start
+  from (`role`) and any text style field over it. Drawn as `--ts-*`
+  variables and `data-text-style` words that fixed rules in `tokens.css`
+  read; a picked page style is drawn by the type scale's sheet. A card's
+  own style still wins. In LOOK_SETTINGS as `textStyles` (one group per
+  kind); `blockTextParts(id)` lists the kinds a section draws,
+  `sectionTextStyleCatalogueFonts` the free fonts to load. A section with
+  none writes nothing, so it draws exactly as before.
 - The page's type scale (ui#465, Levuche/app#1141): `SiteTheme.typeScale`
   takes five named text styles, `title`, `subtitle`, `body`, `small` and
   `button`, and `<CreatorTheme>` draws them as one style sheet under the
