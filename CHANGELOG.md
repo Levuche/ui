@@ -4,7 +4,11 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
-## Unreleased
+## 0.28.0 (2026-12-17)
+
+Three Christmas example pages and two Christmas themes. Nothing on an
+existing example or theme moves. Nothing is required of an app; levuche.com
+reads `SEASONAL_EXAMPLES` for its Christmas examples.
 
 ### Added
 
