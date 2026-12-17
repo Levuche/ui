@@ -1,0 +1,213 @@
+import { expect, test } from '@playwright/test';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import {
+  catalogueFamily,
+  catalogueFontFaceCss,
+  catalogueFontsIn,
+  catalogueWeight,
+  cleanCatalogueIds,
+  CreatorTheme,
+  FONT_CATALOGUE,
+  FONT_PAIRS,
+  fontRefCss,
+  HEADING_FONT_VAR,
+  MAX_CATALOGUE_FONTS,
+  parseFontRef,
+  resolveFont,
+  SITE_FONTS,
+  siteThemeStyle,
+  TEXT_FONT_VAR,
+} from '../src';
+
+/*
+ * Font references and the free font catalogue (ui#463, Levuche/app#1135):
+ * every kind of reference resolves, bad ones fall back, and font lists saved
+ * before references draw exactly as before.
+ */
+
+test('the catalogue has the families and pairs the build job wrote', () => {
+  expect(FONT_CATALOGUE.length).toBeGreaterThanOrEqual(50);
+  const ids = new Set(FONT_CATALOGUE.map((family) => family.id));
+  expect(ids.size).toBe(FONT_CATALOGUE.length);
+  for (const family of FONT_CATALOGUE) {
+    expect(family.faces.length).toBeGreaterThan(0);
+    expect(family.scripts).toContain('latin');
+    expect(family.family).toMatch(/^[A-Za-z0-9 ]+$/);
+  }
+  for (const pair of FONT_PAIRS) {
+    expect(ids.has(pair.heading)).toBe(true);
+    expect(ids.has(pair.text)).toBe(true);
+  }
+  // Hindi comes first after English: pairs made for Devanagari text.
+  const hindi = FONT_PAIRS.filter((pair) => pair.script === 'devanagari');
+  expect(hindi.length).toBeGreaterThanOrEqual(2);
+  for (const pair of hindi) {
+    expect(catalogueFamily(pair.text)?.scripts).toContain('devanagari');
+  }
+});
+
+test('every kind of reference is read', () => {
+  expect(parseFontRef('heading')).toEqual({ kind: 'heading' });
+  expect(parseFontRef('text')).toEqual({ kind: 'text' });
+  expect(parseFontRef('d:humanist')).toEqual({
+    kind: 'device',
+    id: 'humanist',
+  });
+  // A bare device id, as text styles saved it before references.
+  expect(parseFontRef('humanist')).toEqual({ kind: 'device', id: 'humanist' });
+  expect(parseFontRef('g:playfair-display')).toEqual({
+    kind: 'catalogue',
+    id: 'playfair-display',
+  });
+  expect(parseFontRef('u:f1a2b3')).toEqual({ kind: 'upload', id: 'f1a2b3' });
+  for (const bad of [
+    "'Sora', sans-serif",
+    'g:',
+    'g:Playfair Display',
+    'g:../x',
+    'x:inter',
+    'u:a;b',
+    '',
+    7,
+    null,
+    undefined,
+  ]) {
+    expect(parseFontRef(bad), String(bad)).toBeUndefined();
+  }
+});
+
+test('references resolve to font-family lists', () => {
+  expect(resolveFont('heading')).toBe(HEADING_FONT_VAR);
+  expect(resolveFont('text')).toBe(TEXT_FONT_VAR);
+  const humanist = SITE_FONTS.find((font) => font.id === 'humanist')!;
+  expect(resolveFont('d:humanist')).toBe(humanist.stack);
+  expect(resolveFont('humanist')).toBe(humanist.stack);
+  expect(resolveFont('g:playfair-display')).toBe(
+    "'Playfair Display', Georgia, 'Times New Roman', serif"
+  );
+  expect(resolveFont('g:inter')).toMatch(/^'Inter', system-ui/);
+  expect(
+    resolveFont('u:f1', {
+      uploads: [{ id: 'f1', family: 'My Brand', kind: 'serif' }],
+    })
+  ).toBe("'My Brand', Georgia, 'Times New Roman', serif");
+});
+
+test('unknown or bad references fall back to the font around them', () => {
+  expect(resolveFont('g:no-such-font')).toBeUndefined();
+  expect(resolveFont('d:no-such-font')).toBeUndefined();
+  expect(resolveFont('u:missing', { uploads: [] })).toBeUndefined();
+  expect(resolveFont('u:f1')).toBeUndefined();
+  // An upload whose family could end the name inside CSS is never used.
+  expect(
+    resolveFont('u:f1', { uploads: [{ id: 'f1', family: "x'; color: red" }] })
+  ).toBeUndefined();
+  expect(resolveFont('url(evil)')).toBeUndefined();
+  expect(resolveFont("x'}body{color:red")).toBeUndefined();
+  expect(resolveFont('')).toBeUndefined();
+  expect(fontRefCss({ font: 'g:no-such-font', weight: 700 })).toEqual({
+    fontWeight: 700,
+  });
+});
+
+test('font lists saved before references read exactly as before', () => {
+  const stack = "'Sora', sans-serif";
+  expect(resolveFont(stack)).toBe(stack);
+  // A theme's fonts without a prefix are set exactly as they were, even a
+  // word that is also a device font's id.
+  const style = siteThemeStyle({
+    font: stack,
+    headingFont: 'plain',
+    displayFont: 'Georgia, serif',
+  }) as Record<string, string>;
+  expect(style['--site-font']).toBe(stack);
+  expect(style['--site-heading-font']).toBe('plain');
+  expect(style['--site-display-font']).toBe('Georgia, serif');
+  expect(siteThemeStyle({}) as Record<string, string>).not.toHaveProperty(
+    '--site-font'
+  );
+});
+
+test('weight and style snap to what a catalogue family has', () => {
+  const playfair = catalogueFamily('playfair-display')!;
+  expect(playfair.variable).toBe(true);
+  // A variable family draws any weight in its range, else the nearest end.
+  expect(catalogueWeight(playfair, 650)).toBe(650);
+  expect(catalogueWeight(playfair, 100)).toBe(400);
+  const pacifico = catalogueFamily('pacifico')!;
+  expect(pacifico.weights).toEqual([400]);
+  expect(catalogueWeight(pacifico, 700)).toBe(400);
+  expect(fontRefCss({ font: 'g:pacifico', weight: 700, italic: true })).toEqual(
+    {
+      fontFamily: resolveFont('g:pacifico'),
+      fontWeight: 400,
+    }
+  );
+  expect(
+    fontRefCss({ font: 'g:playfair-display', weight: 700, italic: true })
+  ).toEqual({
+    fontFamily: resolveFont('g:playfair-display'),
+    fontWeight: 700,
+    fontStyle: 'italic',
+  });
+  // Device and page fonts keep the weight asked for; bad weights are dropped.
+  expect(fontRefCss({ font: 'text', weight: 600 })).toEqual({
+    fontFamily: TEXT_FONT_VAR,
+    fontWeight: 600,
+  });
+  expect(fontRefCss({ font: 'text', weight: 'bold' })).toEqual({
+    fontFamily: TEXT_FONT_VAR,
+  });
+});
+
+test('a page draws @font-face rules only for the families it uses', () => {
+  expect(
+    catalogueFontsIn(['g:inter', 'text', 'g:inter', 'g:nope', 'g:hind'])
+  ).toEqual(['inter', 'hind']);
+  expect(cleanCatalogueIds(['inter', 'nope', 'inter', 5])).toEqual(['inter']);
+  expect(
+    cleanCatalogueIds(FONT_CATALOGUE.map((family) => family.id))
+  ).toHaveLength(MAX_CATALOGUE_FONTS);
+
+  const css = catalogueFontFaceCss(['hind']);
+  const hind = catalogueFamily('hind')!;
+  expect(css.split('\n')).toHaveLength(hind.faces.length);
+  expect(css).toContain('font-family:"Hind"');
+  expect(css).toContain(
+    'src:url("https://fonts.levuche.page/hind/hind-normal-400-latin.'
+  );
+  expect(css).toContain('font-display:swap');
+  expect(css).toMatch(/unicode-range:U\+0900-097F/);
+  expect(catalogueFontFaceCss([])).toBe('');
+  expect(catalogueFontFaceCss(['nope'])).toBe('');
+  // Only a plain https origin is used.
+  expect(catalogueFontFaceCss(['hind'], 'javascript:alert(1)')).toBe('');
+  expect(catalogueFontFaceCss(['hind'], 'https://x.test/a")')).toBe('');
+});
+
+test('a theme loads the catalogue fonts it names or lists', () => {
+  const html = renderToStaticMarkup(
+    createElement(
+      CreatorTheme,
+      {
+        theme: {
+          font: 'g:inter',
+          headingFont: 'g:playfair-display',
+          catalogueFonts: ['hind'],
+        },
+      },
+      'Hi'
+    )
+  );
+  expect(html).toContain('--site-font:&#x27;Inter&#x27;');
+  expect(html).toContain('data-site-fonts');
+  expect(html).toContain('font-family:"Inter"');
+  expect(html).toContain('font-family:"Playfair Display"');
+  expect(html).toContain('font-family:"Hind"');
+  // A theme with no catalogue fonts draws no font rules, as before.
+  const plain = renderToStaticMarkup(
+    createElement(CreatorTheme, { theme: { font: "'Sora', sans-serif" } }, 'Hi')
+  );
+  expect(plain).not.toContain('data-site-fonts');
+});

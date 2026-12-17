@@ -588,6 +588,25 @@ serves the files and sets `font-src`. `SITE_FONTS` are device font stacks
 them in step. Story `System/Typography`, tests e2e/typography.spec.ts and
 the gallery's "type" group.
 
+Font references and the free catalogue (ui#463, `typography.ts` and
+`src/system/font-catalogue.ts`): a font is named `heading`, `text`,
+`d:<SITE_FONTS id>`, `g:<catalogue id>` or `u:<upload id>`; a bare device
+id (text styles before references) still means `d:`. `resolveFont` gives
+the CSS list, or a pre-reference free-text list as it is when `isSafeFont`;
+anything else is `undefined` so the words keep the font around them. Theme
+font fields without an `x:` prefix are read exactly as before (even
+`plain`), with one only `d:` and `g:` count. `font-catalogue-data.ts` is
+the app's build output (Levuche/app scripts/fonts) as a TS module, not
+JSON, because Node's test loader refuses a JSON import without an import
+attribute: copy it with `npm run fonts:catalogue`, never edit it.
+`catalogueFontFaceCss` builds rules only from catalogue data (file and
+unicode-range checked by pattern, origin a plain https origin), one per
+file, so unicode-range keeps Devanagari files off Latin-only pages. Weight
+snaps with `catalogueWeight` (heavier on a tie); no italic face means no
+`font-style`, so nothing is slanted by the browser. At most 20 catalogue
+families a page. Story `System/Font references`, tests
+e2e/font-catalogue.spec.ts.
+
 A section's own space (#309, `src/system/space.ts`): the `space` look
 key (`{ top, bottom }`, px 0 to 96) writes `data-space-top/-bottom` and
 `--block-space-top/-bottom` in rem. tokens.css, in `[data-site-page]` only,

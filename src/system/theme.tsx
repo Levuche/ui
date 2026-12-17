@@ -15,12 +15,16 @@ import { rememberPage } from './page-words';
 import { hasSectionDefaults, type SectionDefaults } from './section-defaults';
 import { sizingAttributes, sizingStyle, type SiteSizing } from './sizing';
 import {
+  catalogueFontsIn,
   fontFaceCss,
   isSafeFont,
+  parseFontRef,
+  resolveFont,
   SITE_TEXT_SIZES,
   type SiteFontFace,
   type SiteTextSize,
 } from './typography';
+import { catalogueFontFaceCss, cleanCatalogueIds } from './font-catalogue';
 
 export { isSafeFont };
 
@@ -167,6 +171,14 @@ export type SiteTheme = SiteSizing & {
    * @font-face rules. `font` and `headingFont` name them by family.
    */
   fonts?: SiteFontFace[];
+  /**
+   * Families from the free catalogue (font-catalogue.ts) the page uses
+   * anywhere, by id, as "playfair-display": drawn as @font-face rules from
+   * fonts.levuche.page, at most MAX_CATALOGUE_FONTS. A family that `font`,
+   * `headingFont`, `displayFont` or `highlightFont` names as "g:<id>" is
+   * drawn without being listed here.
+   */
+  catalogueFonts?: readonly string[];
   /** The page's text size; see SiteTextSize. Left out, `normal`. */
   textSize?: SiteTextSize;
   /**
@@ -474,6 +486,36 @@ export function sectionDarkStyle(
 }
 
 /**
+ * A theme's font field as CSS: a font-family list as before, or a
+ * prefixed reference to a device or catalogue font ("d:humanist",
+ * "g:inter", typography.ts FontRef). An uploaded font is named here by its
+ * family, as before.
+ */
+function themeFont(value: unknown): string | undefined {
+  if (typeof value !== 'string' || !value) return undefined;
+  // No prefix: a font list, read exactly as before references.
+  if (!/^[a-z]:/.test(value)) return isSafeFont(value) ? value : undefined;
+  const ref = parseFontRef(value);
+  if (ref && ref.kind !== 'device' && ref.kind !== 'catalogue')
+    return undefined;
+  return resolveFont(value);
+}
+
+/** The catalogue families a theme draws: those listed, then those its fonts name. */
+function themeCatalogueFonts(theme: SiteTheme | undefined): string[] {
+  if (!theme) return [];
+  return cleanCatalogueIds([
+    ...(Array.isArray(theme.catalogueFonts) ? theme.catalogueFonts : []),
+    ...catalogueFontsIn([
+      theme.font,
+      theme.headingFont,
+      theme.displayFont,
+      theme.highlightFont,
+    ]),
+  ]);
+}
+
+/**
  * The CSS variables for a theme, for a style attribute. For scheme `auto`,
  * each version's colours go in --site-light-* and --site-dark-*, and
  * tokens.css picks one by the visitor's device.
@@ -494,18 +536,14 @@ export function siteThemeStyle(theme: SiteTheme = {}): CSSProperties {
   }
   // Width, gap, and an exact roundness that wins over the shapes above.
   Object.assign(style, sizingStyle(theme));
-  if (theme.font && isSafeFont(theme.font)) {
-    style['--site-font'] = theme.font;
-  }
-  if (theme.headingFont && isSafeFont(theme.headingFont)) {
-    style['--site-heading-font'] = theme.headingFont;
-  }
-  if (theme.displayFont && isSafeFont(theme.displayFont)) {
-    style['--site-display-font'] = theme.displayFont;
-  }
-  if (theme.highlightFont && isSafeFont(theme.highlightFont)) {
-    style['--site-highlight-font'] = theme.highlightFont;
-  }
+  const font = themeFont(theme.font);
+  if (font) style['--site-font'] = font;
+  const headingFont = themeFont(theme.headingFont);
+  if (headingFont) style['--site-heading-font'] = headingFont;
+  const displayFont = themeFont(theme.displayFont);
+  if (displayFont) style['--site-display-font'] = displayFont;
+  const highlightFont = themeFont(theme.highlightFont);
+  if (highlightFont) style['--site-highlight-font'] = highlightFont;
   if (theme.highlightColor && isSafeColor(theme.highlightColor)) {
     style['--site-highlight-color'] = theme.highlightColor;
   }
@@ -660,7 +698,12 @@ export function CreatorTheme({
       ? { language, words, ...(sectionDefaults ? { sectionDefaults } : {}) }
       : null;
   if (page) rememberPage(page);
-  const faces = fontFaceCss(theme?.fonts);
+  const faces = [
+    fontFaceCss(theme?.fonts),
+    catalogueFontFaceCss(themeCatalogueFonts(theme)),
+  ]
+    .filter(Boolean)
+    .join('\n');
   // A page background that keeps moving comes with its pause button.
   const motion = backgroundMotion(drawn?.background);
   const custom = customStyleSheet(theme?.customCss, sectionCss);

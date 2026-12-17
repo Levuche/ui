@@ -4,6 +4,32 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## Unreleased
+
+### Added
+
+- Font references and the free font catalogue (ui#463, Levuche/app#1135).
+  A setting can name a font as `heading`, `text`, `d:<device font>`,
+  `g:<catalogue family>` or `u:<uploaded font>`: `parseFontRef` reads one,
+  `resolveFont(value, { uploads })` turns it into a font-family list and
+  `fontRefCss({ font, weight, italic })` into CSS, snapping a catalogue
+  family's weight to one it has and leaving out italic when it has none. A
+  bare device id and a font list saved before references read as they
+  always did; a reference to a font that doesn't exist keeps the font
+  around it. `FONT_CATALOGUE` (61 families, Latin, Latin Extended and
+  Devanagari) and `FONT_PAIRS` (15 pairs, 3 for Hindi) are a copy of the
+  app's font build (`npm run fonts:catalogue` copies it again).
+  `catalogueFontFaceCss(ids)` writes their `@font-face` rules from
+  `fonts.levuche.page`, each with its script's `unicode-range`, and
+  `catalogueFontsIn(values)` lists the families a page's values name.
+  `SiteTheme.catalogueFonts` lists the catalogue families a page uses, and
+  `font`, `headingFont`, `displayFont` and `highlightFont` also take
+  `g:<id>` and `d:<id>`; `<CreatorTheme>` draws the rules for both. Nothing
+  is required of an app yet: pages that use none of this draw exactly as
+  before. The app's font security policy must allow
+  `https://fonts.levuche.page` before a catalogue font loads
+  (Levuche/app#1137).
+
 ## 0.28.0 (2026-12-17)
 
 Fifteen Christmas example pages and two Christmas themes. Nothing on an
