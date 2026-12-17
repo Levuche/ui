@@ -894,6 +894,15 @@ only tokens.css rules that read `data-part`, and only under
 the editor offers. Adding a part needs regenerated rules and a CHANGELOG
 note.
 
+Readability warnings (`src/system/text-readability.ts`, ui#467):
+`textReadabilityIssues(style, { kind, fill, ink, text, language })` gives
+contrast (via textStyleIssue), small (body under MIN_BODY_SIZE 14, small
+print under 12, titles never), thin (weight 300 or lighter under 20 px, not
+titles) and script (a catalogue font whose `scripts` lack the words' or the
+page language's letters; other fonts can't be checked and never warn), each
+with a `message` and a `fix`. `typeScaleIssues` and `sectionTextStyleIssues`
+key them by role and by part. They only warn: nothing may block a save.
+
 Button style (`buttonStyle`, `src/system/button-style.ts`, ui#307, 9 Dec
 2026): a look key (BlockLook, splitLook) drawn by Block, but offered only by
 sections with buttons, so `settings-check.ts` lists it as `OwnLook` instead
