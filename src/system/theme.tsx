@@ -25,6 +25,11 @@ import {
   type SiteTextSize,
 } from './typography';
 import { catalogueFontFaceCss, cleanCatalogueIds } from './font-catalogue';
+import {
+  typeScaleCatalogueFonts,
+  typeScaleCss,
+  type TypeScale,
+} from './type-scale';
 
 export { isSafeFont };
 
@@ -181,6 +186,13 @@ export type SiteTheme = SiteSizing & {
   catalogueFonts?: readonly string[];
   /** The page's text size; see SiteTextSize. Left out, `normal`. */
   textSize?: SiteTextSize;
+  /**
+   * The page's named text styles: title, subtitle, body, small and button,
+   * each a TextStyle every section takes unless it sets its own (ui#465,
+   * type-scale.ts). A free font a style names is loaded like `font`'s.
+   * Left out, or a style left out, the page draws as before.
+   */
+  typeScale?: TypeScale;
   /**
    * A second font for a few words set apart, such as the highlighted words of
    * the header's tagline. Left out, they use `font`.
@@ -512,6 +524,7 @@ function themeCatalogueFonts(theme: SiteTheme | undefined): string[] {
       theme.displayFont,
       theme.highlightFont,
     ]),
+    ...typeScaleCatalogueFonts(theme.typeScale),
   ]);
 }
 
@@ -707,6 +720,7 @@ export function CreatorTheme({
   // A page background that keeps moving comes with its pause button.
   const motion = backgroundMotion(drawn?.background);
   const custom = customStyleSheet(theme?.customCss, sectionCss);
+  const typeScale = typeScaleCss(theme?.typeScale);
   return (
     <div
       data-site={SITE_SCHEMES.includes(wanted) ? wanted : 'light'}
@@ -720,10 +734,18 @@ export function CreatorTheme({
       lang={language}
       {...siteThemeAttributes(drawn)}
       {...customStyleAttributes(theme?.customCss, 'site')}
+      {...(typeScale ? { 'data-type-scale': '' } : {})}
       {...props}
     >
       {faces ? (
         <style data-site-fonts="" dangerouslySetInnerHTML={{ __html: faces }} />
+      ) : null}
+      {typeScale ? (
+        // Written from checked fields only (type-scale.ts): no `<`.
+        <style
+          data-site-type=""
+          dangerouslySetInnerHTML={{ __html: typeScale }}
+        />
       ) : null}
       {custom ? (
         // Checked and re-written by custom-style.ts: it can't hold a `<`.

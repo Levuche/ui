@@ -38,6 +38,20 @@ change when it moves to that version.
   the upright Latin file nearest regular weight of each catalogue font in
   `fonts`, at most two, for `<link rel="preload">` (Levuche/app#1139).
 
+- The page's type scale (ui#465, Levuche/app#1141): `SiteTheme.typeScale`
+  takes five named text styles, `title`, `subtitle`, `body`, `small` and
+  `button`, and `<CreatorTheme>` draws them as one style sheet under the
+  page (`data-type-scale`, `<style data-site-type>`), reaching each
+  section's title, the titles inside it, its paragraphs, its small print
+  and its buttons (`TYPE_ROLE_SELECTORS`). Large sizes shrink on phones
+  (`scaleSizeCss`). A style's font skips sections with their own font, a
+  card's own text style still wins, and a free font a style names is
+  loaded with the page. `LOOK_TYPE_SCALES` offers a starting scale per
+  look, drawn only once picked. Text styles also take a free font
+  (`g:<id>` in `TEXT_STYLE_FONTS`), `lineHeight`, `case` and `italic`, and
+  the weights 100 to 300. Nothing is required of an app: a page without a
+  scale draws exactly as before.
+
 ## 0.28.0 (2026-12-17)
 
 Fifteen Christmas example pages and two Christmas themes. Nothing on an
