@@ -29,7 +29,7 @@ const CAFE: Example = {
   tagline: 'Christmas bakes, warm drinks and our holiday hours.',
   category: 'local',
   recipe: 'local',
-  theme: 'forest-night',
+  theme: 'christmas-eve',
   goals: ['reach', 'sell'],
   blocks: [
     {
@@ -170,7 +170,7 @@ const GUIDE: Example = {
   tagline: 'Christmas baking, step by step, from my kitchen to yours.',
   category: 'food',
   recipe: 'shop',
-  theme: 'terracotta',
+  theme: 'snowfall',
   goals: ['sell', 'trust'],
   blocks: [
     {
@@ -285,7 +285,7 @@ const LOVED_ONE: Example = {
   tagline: 'A year of trips, one song and a message for you.',
   category: 'travel',
   recipe: 'story',
-  theme: 'sunset',
+  theme: 'christmas-eve',
   goals: ['trust', 'links'],
   blocks: [
     {

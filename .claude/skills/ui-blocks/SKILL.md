@@ -57,7 +57,7 @@ true }` or `{ field, blank: true }` for a setting a product replaces, a
   so a pasted link never brings a stranger's picture. Keep the address
   shape stable: links people already copied must keep working.
 - Example pages (`src/system/examples/`): 223 made-up pages (`EXAMPLES`)
-  built from 9 layouts (`layouts.ts`) and 20 themes (`themes.ts`) with each
+  built from 9 layouts (`layouts.ts`) and 20 themes (`themes.ts`, plus the two Christmas themes, 22 in all) with each
   category's words (`content-a.ts`, `content-b.ts`). levuche.com draws them;
   the app starts a page from one with `exampleTheme` and `exampleStarter`,
   which keeps only design settings (choice, toggle, number, colour), empties

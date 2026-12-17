@@ -1870,7 +1870,8 @@ and anything longer than `MAX_COMPONENT_LINK_LENGTH` is not a link.
 categories (`EXAMPLE_CATEGORIES`), each one of 9 layouts
 (`EXAMPLE_LAYOUTS`) in one of 20 brand themes (`EXAMPLE_THEMES`), plus three
 Christmas pages made by hand (`SEASONAL_EXAMPLES`), last in their
-categories. They live
+categories, in two Christmas themes, Christmas Eve and Snowfall
+(`EXAMPLE_THEMES` has 22). They live
 in `src/system/examples/`, and levuche.com draws them at /examples. Every
 name, offer and quote is made up, links go to example.com, and pictures are
 named `/examples/<name>.jpg`, illustrations levuche.com serves

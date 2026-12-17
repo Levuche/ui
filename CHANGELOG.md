@@ -16,6 +16,11 @@ change when it moves to that version.
   with love (Travel and lifestyle: pictures, a letter, a song and a video).
   `EXAMPLES` grows from 220 to 223; no earlier example moves. levuche.com
   reads `SEASONAL_EXAMPLES` instead of keeping its own copy.
+- Two Christmas themes in `EXAMPLE_THEMES`, which the Christmas pages use:
+  Christmas Eve (dark pine green with cranberry and gold, twinkling stars)
+  and Snowfall (snowy white with berry red and pine, dots drifting down).
+  They're theme data only, in no category's rotation, so no earlier
+  example's theme moves. `EXAMPLE_THEMES` grows from 20 to 22.
 
 ## 0.27.0 (2026-12-16)
 

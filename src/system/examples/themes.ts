@@ -552,6 +552,68 @@ export const THEMES: ExampleTheme[] = [
     hover: 'tint',
     background: { type: 'pattern', pattern: 'waves', color: 'accent' },
   },
+  // Two Christmas themes (17 Dec 2026), for the Christmas example pages.
+  // They're in no category's rotation, so no earlier example's theme moves.
+  {
+    id: 'christmas-eve',
+    name: 'Christmas Eve',
+    feel: 'Deep pine green with cranberry and gold, under twinkling stars.',
+    scheme: 'dark',
+    colors: colors(
+      '#0f1f17',
+      '#16291f',
+      '#1f3a2c',
+      '#2f5240',
+      '#fbf5e9',
+      '#d8cbb0',
+      '#f3c969',
+      '#d12f42',
+      '#ffffff'
+    ),
+    font: 'serif',
+    cards: 'raised',
+    corners: 'soft',
+    buttonShape: 'pill',
+    hover: 'glow',
+    background: {
+      type: 'pattern',
+      pattern: 'stars',
+      color: 'link',
+      opacity: 18,
+      move: true,
+    },
+  },
+  {
+    id: 'snowfall',
+    name: 'Snowfall',
+    feel: 'Snowy white with berry red and pine, and snow drifting down.',
+    scheme: 'light',
+    colors: colors(
+      '#fbfaf7',
+      '#ffffff',
+      '#f1ece4',
+      '#e2d9cc',
+      '#1f2b24',
+      '#4c5a51',
+      '#1f6b45',
+      '#b3122e',
+      '#ffffff'
+    ),
+    font: 'rounded',
+    display: 'serif',
+    cards: 'raised',
+    corners: 'round',
+    buttonShape: 'pill',
+    hover: 'lift',
+    background: {
+      type: 'pattern',
+      pattern: 'dots',
+      color: 'accent',
+      opacity: 10,
+      drift: 'down',
+      driftSpeed: 'slowest',
+    },
+  },
 ];
 
 /** The SiteTheme a creator would set for an example's theme. */
