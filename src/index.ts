@@ -737,6 +737,7 @@ export {
   exampleThemeFacts,
   mixedExamples,
   relatedExamples,
+  SEASONAL_EXAMPLES,
   type Example,
   type ExampleBlock,
   type ExampleCategory,
