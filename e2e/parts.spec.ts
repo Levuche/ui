@@ -169,10 +169,20 @@ test('a custom style reaches a part by its name', () => {
 });
 
 test('the names only add hooks: nothing is drawn from them', () => {
-  // A page looks exactly as before: no built-in style reads data-part.
+  // A page looks exactly as before: no built-in style reads data-part,
+  // except a section's own text styles (ui#466), which apply only under
+  // the data-text-style words a creator's own setting writes.
   const tokens = readFileSync(
     new URL('../src/tokens.css', import.meta.url),
     'utf8'
-  );
-  expect(tokens).not.toContain('data-part');
+  )
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ');
+  const selectors = tokens
+    .split('}')
+    .map((rule) => rule.slice(0, rule.indexOf('{')))
+    .filter((selector) => selector.includes('data-part'));
+  expect(selectors.length).toBeGreaterThan(0);
+  for (const selector of selectors)
+    expect(selector, selector).toContain('[data-text-style~=');
 });

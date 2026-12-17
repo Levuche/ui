@@ -59,8 +59,10 @@ test('each named style reaches its words in every section', () => {
     small: { size: 13, italic: true },
     button: { spacing: 0.5 },
   });
-  const lines = css.split('\n');
+  // Each style's own rule, then the rule for sections that pick it (ui#466).
+  const lines = css.split('\n').filter((line) => !line.includes('~='));
   expect(lines).toHaveLength(5);
+  expect(css.split('\n')).toHaveLength(10);
   expect(lines[0]).toBe(
     "[data-type-scale] [data-block] :is(h1, h2):not([data-part='name']){font-size:clamp(1.875rem, 1.5rem + 2.5vw, 2.5rem);font-weight:800;text-transform:uppercase}"
   );

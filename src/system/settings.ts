@@ -78,6 +78,7 @@ import { MAX_SECTION_SPACE } from './space';
 import { ROW_STYLE_FIELDS } from './row-style';
 import { STATE_NAME_MAX, STATE_SHOWS } from './page-state';
 import { TEXT_STYLE_FIELDS } from './text-style';
+import { SECTION_TEXT_STYLE_GROUPS } from './section-text-style';
 import {
   customStyleIssues,
   MAX_SECTION_CSS,
@@ -2329,6 +2330,14 @@ export const LOOK_SETTINGS = [
     type: 'text',
     maxLength: TEXT_LIMITS.title,
     help: 'A font list for this section’s headings, as "\'Inter Tight\', sans-serif". Left empty, its own font or the page’s heading font.',
+    panel: 'style',
+  },
+  {
+    name: 'textStyles',
+    label: 'Own text styles',
+    type: 'group',
+    fields: SECTION_TEXT_STYLE_GROUPS,
+    help: 'For each kind of words in this section (its titles, the lines under them, paragraphs, labels…), one of the page’s text styles and any change over it: font, size, weight, spacing, line height, case, italic or colour. Left empty, the page’s styles. blockTextParts says which kinds a section draws.',
     panel: 'style',
   },
   {

@@ -6,6 +6,7 @@ import {
   textStyleFont,
   type TextStyle,
 } from './text-style';
+import { TEXT_PARTS, TEXT_PART_SELECTORS } from './text-parts';
 
 /*
  * The page's type scale (ui#465, Levuche/app#1141): five named text styles
@@ -171,6 +172,21 @@ export function typeScaleCss(scale: unknown): string {
     if (font)
       rules.push(
         `[data-type-scale] [data-block]:not([style*='${OWN_FONT_VAR[role]}']) ${selector}{font-family:${font}}`
+      );
+    // Words a section points at this style (its `textStyles`, ui#466, as
+    // the word `detail:title` in data-text-style) take all of it, font too:
+    // the section picked it. The word is written twice so these outrank
+    // every rule above, its font rules included (0,4,1); the section's own
+    // fields outrank these in turn (tokens.css).
+    const picked = font
+      ? [...declarations, `font-family:${font}`]
+      : declarations;
+    if (picked.length)
+      rules.push(
+        `${TEXT_PARTS.map(
+          (part) =>
+            `[data-type-scale] [data-block]${`[data-text-style~='${part}:${role}']`.repeat(2)} ${TEXT_PART_SELECTORS[part]}`
+        ).join(',')}{${picked.join(';')}}`
       );
   }
   return rules.join('\n');

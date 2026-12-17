@@ -174,6 +174,26 @@ export {
   type TypeScale,
 } from './system/type-scale';
 export {
+  TEXT_PARTS,
+  TEXT_PART_LABELS,
+  TEXT_PART_SELECTORS,
+  type TextPart,
+} from './system/text-parts';
+export {
+  blockTextParts,
+  cleanSectionTextStyles,
+  SECTION_TEXT_STYLE_FIELDS,
+  SECTION_TEXT_STYLE_GROUPS,
+  sectionTextStyleCatalogueFonts,
+  sectionTextStyleProps,
+  sectionTextStyleRules,
+  TEXT_STYLE_PROPS,
+  textStyleVar,
+  type SectionTextStyle,
+  type SectionTextStyles,
+  type TextStyleProp,
+} from './system/section-text-style';
+export {
   CONTROL_CONTRAST,
   SCHEME_COLORS,
   TEXT_CONTRAST,
