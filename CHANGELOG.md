@@ -70,6 +70,14 @@ change when it moves to that version.
   the weights 100 to 300. Nothing is required of an app: a page without a
   scale draws exactly as before.
 
+### Changed
+
+- A page can upload 20 font families (ui#481, Levuche/app#1144).
+  `MAX_FONT_FAMILIES` is 20 and `MAX_FONT_FACES` rises from 8 to 80, four
+  styles each. `cleanFontFaces` leaves out a face of a 21st family. A browser
+  still fetches only the faces that words on the page use. An app that
+  counted its own room against `MAX_FONT_FACES` gets ten times the room.
+
 ## 0.28.0 (2026-12-17)
 
 Fifteen Christmas example pages and two Christmas themes. Nothing on an

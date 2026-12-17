@@ -11,6 +11,7 @@ import {
   LinkCard,
   lookProps,
   MAX_FONT_FACES,
+  MAX_FONT_FAMILIES,
   SITE_FONTS,
   SITE_LOOKS,
   SITE_TEXT_SIZES,
@@ -194,11 +195,22 @@ test('an uploaded font is drawn with swap, from a plain address only', () => {
     [700, 700],
   ]);
   // At most MAX_FONT_FACES.
-  const many = Array.from({ length: 12 }, (_, n) => ({
+  const many = Array.from({ length: MAX_FONT_FACES + 4 }, (_, n) => ({
     family: 'A',
     src: `/a${n}.woff2`,
   }));
   expect(cleanFontFaces(many)).toHaveLength(MAX_FONT_FACES);
+  // At most MAX_FONT_FAMILIES families: a face of one more family is left out,
+  // and more faces of a family already kept still come in.
+  const families = Array.from({ length: MAX_FONT_FAMILIES + 1 }, (_, n) => ({
+    family: `F${n}`,
+    src: `/f${n}.woff2`,
+  }));
+  families.push({ family: 'F0', src: '/f0-bold.woff2' });
+  expect(cleanFontFaces(families).map(({ family }) => family)).toEqual([
+    ...Array.from({ length: MAX_FONT_FAMILIES }, (_, n) => `F${n}`),
+    'F0',
+  ]);
   expect(isSafeFontFamily('Inter Tight')).toBe(true);
   expect(isSafeFontFamily('Noto Sans Devanagari')).toBe(true);
   expect(isSafeFontFamily('Inter;')).toBe(false);

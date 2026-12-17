@@ -246,8 +246,15 @@ const FORMAT_ENDINGS: Record<string, FontFormat> = {
   otf: 'opentype',
 };
 
-/** The most faces a page can load, such as two families in three styles. */
-export const MAX_FONT_FACES = 8;
+/**
+ * The most font families a page can upload. A family can have several faces
+ * (MAX_FONT_FACES in all), and a browser only fetches a face that words on
+ * the page use, so many faces cost the page nothing until they're drawn.
+ */
+export const MAX_FONT_FAMILIES = 20;
+
+/** The most faces a page can load: MAX_FONT_FAMILIES in four styles each. */
+export const MAX_FONT_FACES = MAX_FONT_FAMILIES * 4;
 
 /**
  * One file of a font the creator uploaded. A page loads it only when words
@@ -289,11 +296,13 @@ const weightOf = (value: unknown): number | undefined =>
 /**
  * The faces that can be drawn, cleaned: a safe family name, a plain address
  * whose kind is known, a weight from 1 to 1000 and a style. Anything else is
- * left out, and at most MAX_FONT_FACES are kept.
+ * left out, and at most MAX_FONT_FACES are kept, from at most
+ * MAX_FONT_FAMILIES families.
  */
 export function cleanFontFaces(faces: unknown): Required<SiteFontFace>[] {
   if (!Array.isArray(faces)) return [];
   const kept: Required<SiteFontFace>[] = [];
+  const families = new Set<string>();
   for (const face of faces) {
     if (kept.length >= MAX_FONT_FACES) break;
     if (!face || typeof face !== 'object') continue;
@@ -306,6 +315,8 @@ export function cleanFontFaces(faces: unknown): Required<SiteFontFace>[] {
       FONT_FORMATS.find((one) => one === format) ??
       (ending ? FORMAT_ENDINGS[ending] : undefined);
     if (!kind) continue;
+    if (!families.has(family) && families.size >= MAX_FONT_FAMILIES) continue;
+    families.add(family);
     const light = weightOf(weight) ?? 400;
     const heavy = weightOf(weightTo);
     kept.push({
