@@ -38,6 +38,13 @@ change when it moves to that version.
   the upright Latin file nearest regular weight of each catalogue font in
   `fonts`, at most two, for `<link rel="preload">` (Levuche/app#1139).
 
+- Readability warnings for text styles (ui#467, Levuche/app#1141):
+  `textReadabilityIssues` warns about words too faint for their card,
+  paragraphs under 14 px, small print under 12 px, letters 300 or lighter
+  under 20 px, and a free font without the letters the words or the page's
+  language use (`textScripts`, `missingScripts`), each with a fix.
+  `typeScaleIssues` and `sectionTextStyleIssues` check the page's named
+  styles and a section's own. Warnings only: nothing blocks saving.
 - A section's own text styles (ui#466, Levuche/app#1141): BlockLook
   `textStyles`, one style per kind of words a section draws (titles, the
   lines under them, paragraphs, labels, names, large numbers, dates, quotes,

@@ -194,6 +194,26 @@ export {
   type TextStyleProp,
 } from './system/section-text-style';
 export {
+  MIN_BODY_SIZE,
+  MIN_SMALL_SIZE,
+  missingScripts,
+  READABILITY_KINDS,
+  sectionTextStyleIssues,
+  TEXT_PART_KINDS,
+  TEXT_SCRIPT_LABELS,
+  textReadabilityIssues,
+  textScripts,
+  THIN_UNDER,
+  THIN_WEIGHT,
+  TYPE_ROLE_KINDS,
+  typeScaleIssues,
+  type ReadabilityContext,
+  type ReadabilityIssue,
+  type ReadabilityKind,
+  type WordsKind,
+  type TextScript,
+} from './system/text-readability';
+export {
   CONTROL_CONTRAST,
   SCHEME_COLORS,
   TEXT_CONTRAST,
