@@ -50,16 +50,6 @@ const CAFE: Example = {
       },
     },
     {
-      type: 'countdown',
-      props: {
-        to: '2026-12-24T08:00:00Z',
-        title: 'Christmas Eve is in',
-        doneLabel: 'Merry Christmas',
-        doneContent:
-          'Thank you for a lovely year. Our holiday hours are below.',
-      },
-    },
-    {
       type: 'map-card',
       props: {
         place: 'Hollyberry Café',
