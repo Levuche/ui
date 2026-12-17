@@ -4,23 +4,9 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
-## Unreleased
-
-### Added
-
-- Twelve more Christmas example pages, made by hand from existing sections
-  (`src/system/examples/christmas.ts`, added to `SEASONAL_EXAMPLES` after the
-  first three): four that sell a digital product (Fireside Knits, Pine &
-  Pixel, Calm Christmas Planner, Candlelight Carols), four shops with
-  Christmas hours (Evergreen Flower Shop, Little Lantern Bakery, Juniper
-  Books, Holly & Hue) and four pages for someone you love (Merry Christmas,
-  Grandma; Our first Christmas; For Mum, from all of us; Twelve days of
-  Maya). They use both Christmas themes. `EXAMPLES` grows from 223 to 235;
-  no earlier example moves.
-
 ## 0.28.0 (2026-12-17)
 
-Three Christmas example pages and two Christmas themes. Nothing on an
+Fifteen Christmas example pages and two Christmas themes. Nothing on an
 existing example or theme moves. Nothing is required of an app; levuche.com
 reads `SEASONAL_EXAMPLES` for its Christmas examples.
 
@@ -39,6 +25,15 @@ reads `SEASONAL_EXAMPLES` for its Christmas examples.
   and Snowfall (snowy white with berry red and pine, dots drifting down).
   They're theme data only, in no category's rotation, so no earlier
   example's theme moves. `EXAMPLE_THEMES` grows from 20 to 22.
+- Twelve more Christmas example pages, made by hand from existing sections
+  (`src/system/examples/christmas.ts`, added to `SEASONAL_EXAMPLES` after the
+  first three): four that sell a digital product (Fireside Knits, Pine &
+  Pixel, Calm Christmas Planner, Candlelight Carols), four shops with
+  Christmas hours (Evergreen Flower Shop, Little Lantern Bakery, Juniper
+  Books, Holly & Hue) and four pages for someone you love (Merry Christmas,
+  Grandma; Our first Christmas; For Mum, from all of us; Twelve days of
+  Maya). They use both Christmas themes. `EXAMPLES` grows from 223 to 235;
+  no earlier example moves.
 
 ## 0.27.0 (2026-12-16)
 
