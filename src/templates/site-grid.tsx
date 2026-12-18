@@ -35,8 +35,8 @@ const SCREEN_KEYS: Record<GridScreen, string> = {
  */
 const PLACE =
   '[grid-column:var(--grid-p-col)] [grid-row:var(--grid-p-row)] ' +
-  '@2xl:[grid-column:var(--grid-t-col)] @2xl:[grid-row:var(--grid-t-row)] ' +
-  '@4xl:[grid-column:var(--grid-d-col)] @4xl:[grid-row:var(--grid-d-row)]';
+  '@3xl:[grid-column:var(--grid-t-col)] @3xl:[grid-row:var(--grid-t-row)] ' +
+  '@5xl:[grid-column:var(--grid-d-col)] @5xl:[grid-row:var(--grid-d-row)]';
 
 function placeStyle(places: Record<GridScreen, GridItem | undefined>) {
   const style: Record<string, string> = {};
@@ -60,7 +60,8 @@ function placeStyle(places: Record<GridScreen, GridItem | undefined>) {
  * with little in it, like a profile with only a name, leaves no empty space
  * under it, however many rows it spans. The kinds' heights in BLOCK_SIZES
  * only guide an editor. The screen is chosen by the page's own width: a tablet from
- * 42rem and a desktop from 56rem. Screen readers and the Tab key follow the
+ * 48rem and a desktop from 64rem (GRID_BREAKPOINTS). The grid is the page's
+ * `site-screen` container, so a section's items and Hide on switch with it. Screen readers and the Tab key follow the
  * phone's arrangement (the order of `blocks` when none is saved), and each
  * screen's own rows in browsers that know reading-flow.
  *
@@ -89,7 +90,7 @@ export type GridRows = (typeof GRID_ROWS)[number];
  */
 const EVEN_ROWS =
   '[grid-auto-rows:minmax(calc((100cqw+1rem)/6),auto)] ' +
-  '@4xl:[grid-auto-rows:minmax(calc((100cqw+1rem)/15),auto)]';
+  '@5xl:[grid-auto-rows:minmax(calc((100cqw+1rem)/15),auto)]';
 
 export function SiteGrid({
   blocks,
@@ -136,7 +137,7 @@ export function SiteGrid({
   return (
     <Tag
       className={cn(
-        '@container mx-auto w-full max-w-[var(--site-page-width,72rem)]',
+        '@container/site-screen mx-auto w-full max-w-[var(--site-page-width,72rem)]',
         className
       )}
       {...props}
@@ -165,7 +166,7 @@ export function SiteGrid({
             className={cn(
               PLACE,
               'mb-4 flex min-w-0 flex-col *:grow',
-              block.sticky && '@2xl:sticky @2xl:top-6 @2xl:self-start'
+              block.sticky && '@3xl:sticky @3xl:top-6 @3xl:self-start'
             )}
             style={placeStyle({
               phone: placeOf('phone', block.id),
