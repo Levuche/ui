@@ -6,9 +6,6 @@ change when it moves to that version.
 
 ## Unreleased
 
-The ring of words around a creator's photo no longer overlaps the photo's
-border, and moving parts have no pause button any more (ui#482).
-
 ### Added
 
 - Players from other sites play on a live page itself, with no script
@@ -36,13 +33,6 @@ border, and moving parts have no pause button any more (ui#482).
 
 ### Fixed
 
-- `CreatorHeader`'s word ring sat right on the photo's outline, so the
-  letters ran over the border, and more so with the photo's own ring and
-  gap (`headerStyle`). The words now sit a small gap (`WORD_RING_GAP`, 6px)
-  past whichever ring the photo has. `wordRingShape` takes a fourth
-  argument, `reach`, and `WordRing` a `reach` prop, for how far the photo's
-  ring reaches; `photoRingReach(look)` gives it for a header style. A ring
-  of words grows a few px wider, and nothing else moves.
 - The editor's section buttons no longer cover the section they belong to
   (#489, Levuche/app#700): `BlockFrame`'s bar now stands on the section's top
   edge, all of it above the section, where it used to sit half over it and
@@ -59,6 +49,26 @@ border, and moving parts have no pause button any more (ui#482).
   its button under the price with the words whole (#491, Levuche/app#1039): on
   one line with the price, the button was squeezed until "I'll take it"
   broke one letter a line.
+
+## 0.29.0 (2026-12-18)
+
+The ring of words around a creator's photo no longer overlaps the photo's
+border, the dot where the ring closes has its space, and moving parts have
+no pause button any more (ui#482, ui#490).
+
+### Fixed
+
+- `CreatorHeader`'s word ring sat right on the photo's outline, so the
+  letters ran over the border, and more so with the photo's own ring and
+  gap (`headerStyle`). The words now sit a small gap (`WORD_RING_GAP`, 6px)
+  past whichever ring the photo has. `wordRingShape` takes a fourth
+  argument, `reach`, and `WordRing` a `reach` prop, for how far the photo's
+  ring reaches; `photoRingReach(look)` gives it for a header style. A ring
+  of words grows a few px wider, and nothing else moves.
+- The word ring's last separator sat right against the first word where
+  the circle closes, because the repeated words were trimmed at the end.
+  The ring now ends with a non-breaking space, so every separator has the
+  same space on both sides (ui#490).
 
 ### Changed
 
