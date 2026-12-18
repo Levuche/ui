@@ -4,10 +4,11 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
-## Unreleased
+## 0.29.0 (2026-12-18)
 
 The ring of words around a creator's photo no longer overlaps the photo's
-border, and moving parts have no pause button any more (ui#482).
+border, the dot where the ring closes has its space, and moving parts have
+no pause button any more (ui#482, ui#490).
 
 ### Fixed
 
@@ -18,6 +19,10 @@ border, and moving parts have no pause button any more (ui#482).
   argument, `reach`, and `WordRing` a `reach` prop, for how far the photo's
   ring reaches; `photoRingReach(look)` gives it for a header style. A ring
   of words grows a few px wider, and nothing else moves.
+- The word ring's last separator sat right against the first word where
+  the circle closes, because the repeated words were trimmed at the end.
+  The ring now ends with a non-breaking space, so every separator has the
+  same space on both sides (ui#490).
 
 ### Changed
 
