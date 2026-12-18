@@ -1030,6 +1030,19 @@ kind)` (`text`, `longText` typed in place; `link`, `picture`, `setting`
   inside it, so the button never covers a block's last line (app#104: with
   0.7.0's snug grid a profile with only a name had the 44 px touch button
   over the name).
+  The bar stands on the frame's top edge (`bottom: 100%`), all of it above
+  the section, never over it (app#700: half over the section, it hid a
+  profile's picture in a phone preview). It must keep touching the frame: a
+  gap between them loses the hover on the way up to the bar. Because the
+  bar is above its section, the page's first row needs room for it, or an
+  editor that scrolls its preview cuts it off: `tokens.css` pads a
+  top-level `[data-site-page]` or `[data-site-grid]` that `:has` a bar by
+  `--block-frame-headroom` (the bar's height, 2.5rem, 3.25rem for a coarse
+  pointer) and lowers a framed `[data-grid-block]`'s sticky `top` by the
+  same (unlayered, so it beats `@2xl:top-6`; `top` does nothing to a block
+  that isn't sticky, so never give a grid block another `position`). The
+  app tunes the variable when its page has its own space on top. The
+  `EveryBlockOneFrame` and `ArrangeOnThePage` stories measure both.
 - Words a creator reads (setting labels, help, summaries, `BLOCK_FRAME_LABELS`)
   say **section**, never "block" (30 Nov 2026, app#94): creators call
   them sections. Code, ids and comments keep "block". Check with

@@ -1184,6 +1184,13 @@ the block itself needs no `data-edit-block`:
   it has the keyboard, and while the block is selected. A click or tap
   anywhere in a block selects it and still reaches its words, so typing in
   place works as before, and on a touch screen a tap shows the buttons.
+- **Where the buttons sit.** Above the section, standing on its top edge,
+  so they never cover what's in it (app#700). A `SitePage` or `SiteGrid`
+  that holds frames gets room above its first row for them: 40 px, 52 px on
+  a touch screen. An editor whose page already has space above it sets
+  `--block-frame-headroom` on the page or any box around it to what's
+  still missing, or `0`. A `SiteGrid` section that stays in view stops
+  that much lower while it has a frame, so its buttons stay in view too.
 - **From the keyboard.** Tab reaches each block. On the block itself,
   Delete or Backspace deletes it, Alt+Up and Alt+Down move it, and Ctrl+D
   (Cmd+D) duplicates it; in a text box these keys type as usual.

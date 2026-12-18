@@ -4,6 +4,23 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## Unreleased
+
+### Fixed
+
+- The editor's section buttons no longer cover the section they belong to
+  (#489, Levuche/app#700): `BlockFrame`'s bar now stands on the section's top
+  edge, all of it above the section, where it used to sit half over it and
+  hid a profile's picture on a phone. A `SitePage` or `SiteGrid` that holds
+  frames gets room above its first row for the bar (40 px, 52 px on a touch
+  screen), and a `SiteGrid` section that stays in view stops that much
+  lower, so no bar is cut off at the top of an editor that scrolls its
+  preview. The live page is unchanged. **An app may change:** an editor
+  whose page already has space above its first section sets
+  `--block-frame-headroom` to what's still missing, or `0`; and a test that
+  presses something just above a selected section should check the bar
+  isn't over it now.
+
 ## 0.28.0 (2026-12-17)
 
 Fifteen Christmas example pages and two Christmas themes. Nothing on an
