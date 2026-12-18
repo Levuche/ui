@@ -369,6 +369,13 @@ words a word a line (ui#429, `e2e/discount-code-layout.spec.ts`). A block
 whose button is `hidden` until hydrated still stacks; the words just keep
 the whole width with no script.
 
+A button beside a price, never words, goes in a `flex-wrap` row (Featured
+product, Offers, Store): in a narrow card it drops under the price. With
+no wrap the price keeps its width and the button is squeezed, and since a
+section's words may break anywhere (`overflow-wrap: anywhere` on
+`[data-block]`), "I'll take it" broke one letter a line (app#1039, the
+`NarrowCard` story in `Selling.stories.tsx`).
+
 A Link card row with no picture or icon has `min-h-control`, not
 `min-h-14`: 56 px left a band under one line of words (#301). Never set
 `min-height: 0` on a card to remove space: the line box is shorter than

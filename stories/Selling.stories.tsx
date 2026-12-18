@@ -102,6 +102,38 @@ export const WhatYouSave: StoryObj<typeof FeaturedPack> = {
 };
 
 /**
+ * In a narrow card, as half a phone's width, the button goes under the
+ * price with its words whole. On one line it was squeezed until "I'll take
+ * it" broke one letter a line (app#1039).
+ */
+export const NarrowCard: StoryObj<typeof FeaturedPack> = {
+  render: () => (
+    <div style={{ width: 200 }}>
+      <FeaturedPack
+        title="Origins reel pack"
+        price="$12.00"
+        was="$20.00"
+        href="https://example.com/checkout"
+      />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const words = canvas.getByText('I’ll take it');
+    const price = canvas.getByText('$12.00');
+    // Under the price, not beside it...
+    await expect(words.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      Math.floor(price.getBoundingClientRect().bottom)
+    );
+    // ...and on one line.
+    const lines = Math.round(
+      words.getBoundingClientRect().height /
+        parseFloat(getComputedStyle(words).lineHeight)
+    );
+    await expect(lines).toBe(1);
+  },
+};
+
+/**
  * Sold on another site: the button links to that checkout, and a service
  * shows how long it takes beside a price written as the creator likes.
  */

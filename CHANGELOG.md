@@ -20,6 +20,10 @@ change when it moves to that version.
   `--block-frame-headroom` to what's still missing, or `0`; and a test that
   presses something just above a selected section should check the bar
   isn't over it now.
+- A Featured product in a narrow card, as at half a phone's width, puts
+  its button under the price with the words whole (#491, Levuche/app#1039): on
+  one line with the price, the button was squeezed until "I'll take it"
+  broke one letter a line.
 
 ## 0.28.0 (2026-12-17)
 
