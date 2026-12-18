@@ -184,6 +184,16 @@ export function cleanHeaderStyle(style: unknown): HeaderStyle | null {
  * the ring and gap as shadows, and keeps their room clear with a margin),
  * or nothing with no ring and no gap.
  */
+/**
+ * How far past the photo's edge its own ring and gap reach, in px, or 0
+ * when it has none. The word ring sits just outside this (ui#482).
+ */
+export function photoRingReach(clean: HeaderStyle | null): number {
+  if (!clean) return 0;
+  const ring = clean.ringColor || clean.ringWidth ? (clean.ringWidth ?? 2) : 0;
+  return ring + (clean.gap ?? 0);
+}
+
 export function photoRingStyle(clean: HeaderStyle | null) {
   if (!clean) return undefined;
   const ring = clean.ringColor || clean.ringWidth ? (clean.ringWidth ?? 2) : 0;

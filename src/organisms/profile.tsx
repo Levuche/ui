@@ -9,6 +9,7 @@ import { cn } from '../system/cn';
 import {
   cleanHeaderStyle,
   nameSizeStyle,
+  photoRingReach,
   photoRingStyle,
   tickStyle,
   type HeaderStyle,
@@ -252,6 +253,10 @@ export function CreatorHeader({
     <WordRing
       words={wordRing}
       size={avatarSize}
+      // The words clear the photo's ring: its own ring and gap when it has
+      // one (tokens.css draws it in place of the outline), else the
+      // outline, 2px wide 2px out (ui#482).
+      reach={ring ? photoRingReach(look) : avatarRing ? 4 : 0}
       speed={wordRingSpeed}
       labels={wordRingLabels}
       edit="wordRing"

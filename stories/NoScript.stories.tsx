@@ -210,10 +210,10 @@ const motionOf = (root: HTMLElement, block: string) =>
     ?.getAnimations()[0];
 
 /**
- * Words and logos that keep moving can be stopped with no script: the pause
- * button is a tick box, and CSS stops the row while it's ticked (WCAG 2.2.2).
+ * Words and logos that keep moving, on a page with no script: no pause
+ * button or tick box (ui#482), and they keep moving.
  */
-export const MovingStripsPause: Story = {
+export const MovingStripsKeepMoving: Story = {
   render: () => (
     <AsLivePage>
       <div className="flex flex-col gap-6">
@@ -232,22 +232,14 @@ export const MovingStripsPause: Story = {
   ),
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelectorAll('button')).toHaveLength(0);
-    for (const [block, name] of [
-      ['text-strip', 'Stop the moving words'],
-      ['logo-strip', 'Stop the moving logos'],
-    ] as const) {
+    await expect(
+      canvasElement.querySelectorAll('input[type="checkbox"]')
+    ).toHaveLength(0);
+    for (const block of ['text-strip', 'logo-strip']) {
       const motion = motionOf(canvasElement, block);
-      // Nothing moves for visitors who ask for less motion: no switch either.
+      // Nothing moves for visitors who ask for less motion.
       if (!motion) continue;
-      const box = canvasElement.querySelector<HTMLInputElement>(
-        `[data-block="${block}"] input[type="checkbox"]`
-      )!;
-      await expect(box).toHaveAccessibleName(name);
       await expect(motion.playState).toBe('running');
-      await userEvent.click(box);
-      await waitFor(() => expect(motion.playState).toBe('paused'));
-      await userEvent.click(box);
-      await waitFor(() => expect(motion.playState).toBe('running'));
     }
     await expectNothingDead(canvasElement);
   },

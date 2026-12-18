@@ -6,10 +6,7 @@ import { cn } from '../system/cn';
 import { editable, editPath } from '../system/edit';
 import { useOnScreen } from '../system/effects';
 import { motionSeconds, stripRepeats } from '../system/motion';
-import {
-  MotionToggle,
-  type MotionToggleLabels,
-} from '../molecules/motion-toggle';
+import { type MotionToggleLabels } from '../molecules/motion-toggle';
 import { WORDS_EN } from '../system/words/en';
 import { usePageWords } from '../system/page-words';
 
@@ -23,8 +20,8 @@ const lessMotion = () =>
 
 /**
  * A band of words that scrolls across, such as "New drop ✦ Free shipping ✦
- * Made in Pune". It has a pause button (WCAG 2.2.2), stops under the pointer
- * or keyboard, holds still while it's off screen, and shows the words still
+ * Made in Pune". It has no pause button (the owner's call, ui#482): it stops
+ * under the pointer or keyboard, holds still while it's off screen, and shows the words still
  * and wrapped for visitors who ask for less motion. Screen readers hear each
  * phrase once, in order.
  */
@@ -52,7 +49,9 @@ export function TextStrip({
   label?: string;
   labels?: Partial<TextStripLabels>;
 }) {
-  const words = usePageWords('textStrip', labels);
+  // No pause button any more (ui#482); the labels are still taken, so an
+  // app that passes them builds.
+  void labels;
   const own = usePageWords('props');
   const label = labelProp ?? own.highlights;
   // Each phrase keeps its place in `items`, for its edit path.
@@ -63,7 +62,6 @@ export function TextStrip({
   const view = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const onScreen = useOnScreen(view);
-  const [playing, setPlaying] = useState(true);
   // Each half of the row draws the phrases this many times, so a half is at
   // least as wide as the strip. One on the server; measured in the browser.
   const [repeats, setRepeats] = useState(1);
@@ -132,7 +130,7 @@ export function TextStrip({
       defaults={{ tone: 'band' }}
       {...root}
     >
-      <div className="group/motion flex items-center gap-2">
+      <div className="flex items-center">
         <div
           ref={view}
           // The moving row is wider than its box on purpose: the layout
@@ -143,11 +141,11 @@ export function TextStrip({
           <ul
             ref={list}
             className={cn(
-              'text-block-title m-0 flex w-max list-none gap-4 p-0 pe-4 font-bold group-focus-within:[animation-play-state:paused] group-hover:[animation-play-state:paused] group-has-[[data-css-switch]:checked]/motion:[animation-play-state:paused] motion-safe:animate-[levuche-marquee_var(--marquee)_linear_infinite] motion-reduce:w-full motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:gap-y-1 motion-reduce:pe-0 rtl:[--marquee-to:50%]'
+              'text-block-title m-0 flex w-max list-none gap-4 p-0 pe-4 font-bold group-focus-within:[animation-play-state:paused] group-hover:[animation-play-state:paused] motion-safe:animate-[levuche-marquee_var(--marquee)_linear_infinite] motion-reduce:w-full motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:gap-y-1 motion-reduce:pe-0 rtl:[--marquee-to:50%]'
             )}
             style={{
               ['--marquee' as string]: `${motionSeconds(speed, 16) * repeats}s`,
-              animationPlayState: playing && onScreen ? undefined : 'paused',
+              animationPlayState: onScreen ? undefined : 'paused',
               // Inline, so the animation shorthand can't reset it.
               animationDirection: direction === 'end' ? 'reverse' : undefined,
             }}
@@ -157,11 +155,6 @@ export function TextStrip({
             )}
           </ul>
         </div>
-        <MotionToggle
-          playing={playing}
-          onToggle={() => setPlaying(!playing)}
-          labels={words}
-        />
       </div>
     </Block>
   );

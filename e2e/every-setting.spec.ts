@@ -34,7 +34,7 @@ const BROWSER_ONLY: Record<string, string> = {
   'image-carousel.defaultIndex':
     'Scrolled to once the page runs: CarouselIndexPastEnd in Pictures.stories.tsx',
   'image-carousel.autoplay':
-    'Moves, with its pause button, once the page runs: CarouselAutoplay in Pictures.stories.tsx',
+    'Moves once the page runs: CarouselAutoplay in Pictures.stories.tsx',
   'image-carousel.loop':
     'The arrows show once the page runs: Carousel in Pictures.stories.tsx',
   'image-carousel.showDots':
@@ -47,8 +47,6 @@ const BROWSER_ONLY: Record<string, string> = {
     'The Load notice waits for the page to run: Privacy.stories.tsx',
   'booking-embed.consentLabels':
     'The Load notice waits for the page to run: Privacy.stories.tsx',
-  'creator-header.wordRingLabels':
-    "The ring's pause button waits for the page to run: Profile.stories.tsx",
   'ticket-embed.display':
     'Without script it is a plain link either way: LumaTickets and LumaTicketsInThePage in EventEmbeds.stories.tsx',
   'ticket-embed.height':
@@ -77,6 +75,16 @@ const SERVER_ONLY: Record<string, string> = {
     'Whether the app adds answers to the next link: form.spec.ts',
   'form-section.setsState':
     'The page state the app turns on once sent: page-state.spec.ts',
+};
+
+/**
+ * Settings kept only so saved pages still load: the pause buttons they
+ * named are gone (ui#482). They must change nothing on the page.
+ */
+const RETIRED: Record<string, string> = {
+  'creator-header.wordRingLabels': 'The ring has no pause button (ui#482)',
+  'logo-strip.labels': 'The strip has no pause button (ui#482)',
+  'text-strip.labels': 'The strip has no pause button (ui#482)',
 };
 
 /**
@@ -289,6 +297,10 @@ for (const block of BLOCKS) {
       const key = `${block.id}.${field.name}`;
       if (SERVER_ONLY[key]) {
         expect(changes, `${key} must not reach the page`).toBe(false);
+        continue;
+      }
+      if (RETIRED[key]) {
+        expect(changes, `${key} is retired, so it shows nowhere`).toBe(false);
         continue;
       }
       if (!changes && !BROWSER_ONLY[key]) still.push(key);

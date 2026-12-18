@@ -13,7 +13,6 @@ import { Block, type BlockRootProps } from '../atoms/block';
 import { SiteLinkButton } from '../atoms/button';
 import { ChevronLeftIcon, ChevronRightIcon } from '../atoms/icons';
 import { Thumb, type ThumbRatio } from '../atoms/thumb';
-import { MotionToggle } from '../molecules/motion-toggle';
 import type { HeadingTag } from '../molecules/item-head';
 import { cn } from '../system/cn';
 import { editable, editPath } from '../system/edit';
@@ -40,7 +39,9 @@ export type CarouselLabels = {
   next: string;
   /** {n} and {total} are filled in. */
   slide: string;
+  /** No longer shown: there's no pause button (ui#482). */
   pause: string;
+  /** No longer shown: there's no pause button (ui#482). */
   play: string;
 };
 
@@ -66,12 +67,12 @@ const watchLessMotion = (change: () => void) => {
 /**
  * Pictures to swipe through, or step with the arrows and the arrow keys,
  * each with an optional caption and button. It moves on its own only when
- * `autoplay` is set, stops on hover or focus, has a pause button, and never
- * moves for visitors who ask their device for less motion.
+ * `autoplay` is set, stops on hover or focus, has no pause button (ui#482),
+ * and never moves for visitors who ask their device for less motion.
  *
  * On a page that runs no script (a live creator page) the slides still
- * scroll by hand and every slide's button works; the arrows, dots, counter
- * and pause button show only once the page runs one, and nothing moves on
+ * scroll by hand and every slide's button works; the arrows, dots and
+ * counter show only once the page runs one, and nothing moves on
  * its own (ui#149).
  *
  * The slide shown can be the block's own (`defaultIndex`) or the app's
@@ -133,13 +134,6 @@ export function ImageCarousel({
     typeof autoplay === 'number' && Number.isFinite(autoplay) && autoplay > 0
       ? Math.max(2, autoplay)
       : 0;
-  const [playing, setPlaying] = useState(every > 0);
-  // Autoplay turned on or off after the first render starts or stops it.
-  const [autoOn, setAutoOn] = useState(every > 0);
-  if (autoOn !== every > 0) {
-    setAutoOn(every > 0);
-    setPlaying(every > 0);
-  }
   const [held, setHeld] = useState(false);
   // False on the server and while hydrating, then the browser's setting.
   const lessMotion = useSyncExternalStore(
@@ -148,7 +142,9 @@ export function ImageCarousel({
     () => false
   );
   // Moving on its own right now; while it is, the slide isn't read out.
-  const turning = every > 0 && playing && !held && !lessMotion && total > 1;
+  // No pause button (ui#482): it holds still under the pointer or keyboard
+  // and for visitors who ask for less motion.
+  const turning = every > 0 && !held && !lessMotion && total > 1;
 
   const go = (next: number) => {
     if (total === 0) return;
@@ -184,7 +180,7 @@ export function ImageCarousel({
   }, [current]);
   useEffect(() => release, []);
 
-  // Move on its own, unless paused, held, or less motion is asked for.
+  // Move on its own, unless held or less motion is asked for.
   useEffect(() => {
     if (!turning) return;
     const timer = setTimeout(() => go(current + 1), every * 1000);
@@ -343,15 +339,8 @@ export function ImageCarousel({
           </>
         ) : null}
       </div>
-      {hydrated && total > 1 && (showDots || every > 0) ? (
+      {hydrated && total > 1 && showDots ? (
         <div className="flex items-center justify-center gap-1">
-          {every > 0 ? (
-            <MotionToggle
-              playing={playing}
-              onToggle={() => setPlaying(!playing)}
-              labels={words}
-            />
-          ) : null}
           {showDots
             ? slides.map((_, i) => (
                 <button
