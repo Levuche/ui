@@ -2643,6 +2643,18 @@
     opacity 120ms ease,
     visibility 120ms;
 }
+/* A first Delete on the frame asks before it deletes (#1183). */
+[data-block-frame-name][data-asking] {
+  color: var(--block-frame-danger);
+}
+[data-block-frame-said] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 [data-block-frame-buttons] {
   display: flex;
   align-items: center;
