@@ -7,6 +7,8 @@
  * `src/test/no-script.ts` is the same check; keep the two in step.
  */
 
+import { playsInPage } from './embeds';
+
 /** Elements that need a script, a frame or a form to do anything. */
 const NEEDS_SCRIPT = [
   'button',
@@ -105,6 +107,12 @@ const SENDS_WITH_FORM = (tag: string, attributes: Map<string, string>) =>
     )) ||
   (tag === 'button' && (attributes.get('type') ?? 'submit') === 'submit');
 
+/** Where an <object> loads from, with the HTML's `&amp;` read back as `&`. */
+const playerAddress = (attributes: Map<string, string>) =>
+  attributes.get('type') === 'text/html'
+    ? (attributes.get('data') ?? '').replaceAll('&amp;', '&')
+    : '';
+
 /** One line for each element that wouldn't work, in page order. */
 export function noScriptProblems(html: string): string[] {
   const problems: string[] = [];
@@ -138,6 +146,10 @@ export function noScriptProblems(html: string): string[] {
       attributes.has('data-css-switch')
     )
       continue;
+    // Another site's player the page itself holds (ui#364, ui#495): the
+    // browser loads it with no script once it's drawn, in an open sheet or
+    // an opened <details>. Only the fixed players, at their own addresses.
+    if (tag === 'object' && playsInPage(playerAddress(attributes))) continue;
     // Sound or video plays with no script only on the browser's own player.
     if ((tag === 'video' || tag === 'audio') && !attributes.has('controls')) {
       problems.push(`a <${tag}> with no controls`);

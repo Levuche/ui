@@ -684,6 +684,16 @@ on until the visitor opens the sheet again and pauses it. The live page must let
 `IN_PAGE_PLAYER_ORIGINS` load in its `object-src` and `frame-src`; where it
 doesn't, the sheet shows a link to the thing on the other site.
 
+The same players placed straight on the page play there too, with no
+script (#495): the cover is the `<summary>` of a `<details>`, and the
+visitor's press opens it and puts the player where the cover was. Nothing
+loads from the other site before that press. The player is an `<object>`,
+which takes no allow list, so the visitor presses play once more in the
+player itself and full screen stays on the other site. Twitch keeps its
+link out, as in a sheet. Once a page runs script, a press plays at once in
+a frame, as before. The cover isn't a link any more, so a live page that
+counts presses by link (`ping`) doesn't count this one.
+
 #### Page states
 
 Sections can show or hide once a visitor has done something: a thank-you
@@ -1703,7 +1713,8 @@ shows the date and time it ends (`countdownDate`), a discount code is the
 code to select while its Copy button stays `hidden` until a page runs. A
 section whose controls need a script draws another form of itself until
 the page runs one (`useHydrated`): a video or a track is the browser's own
-player, a carousel is a row to scroll, before and after stand side by
+player, another site's player opens in place of its cover in a `<details>`
+(#495), a carousel is a row to scroll, before and after stand side by
 side, a pop-up's contents open under its button in a `<details>`, a clock shows its
 place. A form posts to a string `action` on the page's own site, and a
 locked link posts its code to `unlockAction`; the app takes both. A

@@ -411,13 +411,53 @@ test('the check asks for the browser’s own player on sound and video', () => {
 });
 
 test('a summary promises playing in place only where a live page plays it (website#434)', () => {
-  // A live page has no other site's player: what plays there is the
-  // browser's own <video> or <audio>. Every other block's summary says what
-  // visitors really get, such as a cover that opens the service.
-  const promises = /\bplay(s|ed|er|ing)?\b|in place|in the page|pop-up/;
+  // What plays on a live page is the browser's own <video> or <audio>, or
+  // another site's player that a press on its cover opens in place
+  // (ui#495). Every other block's summary says what visitors really get,
+  // such as a button that opens the service.
+  const promises =
+    /\bplay(s|ed|er|ing)?\b|in place|in the page|on your page|pop-up/;
+  const plays = /<(video|audio)\b|<details[^>]*data-player="in-place"/;
   const overpromise = BLOCKS.filter((block) => {
     const html = liveHtml(block);
-    return promises.test(block.summary) && !/<(video|audio)\b/.test(html);
+    return promises.test(block.summary) && !plays.test(html);
   }).map((block) => `${block.id}: ${block.summary}`);
   expect(overpromise).toEqual([]);
+  // And the other way round: a section whose live page plays another
+  // site's player in place says so, not that it opens the service.
+  const undersold = BLOCKS.filter(
+    (block) =>
+      /data-player="in-place"/.test(liveHtml(block)) &&
+      /\bopens\b/.test(block.summary)
+  ).map((block) => `${block.id}: ${block.summary}`);
+  expect(undersold).toEqual([]);
+});
+
+test('another site’s player plays in place on a live page (ui#495)', () => {
+  const html = draw('youtube-video', {
+    video: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+    title: 'How tea came to India',
+  });
+  // The cover is the summary of a <details>; the press that opens it needs
+  // no script, and the player is inside, not yet drawn.
+  expect(html).toMatch(
+    /<details[^>]*data-player="in-place"[^>]*><summary[^>]*data-action="[^"]+"[^>]*aria-label="[^"]*How tea came to India"/
+  );
+  expect(html).toMatch(
+    /<summary[\s\S]*<\/summary><object[^>]*data="https:\/\/www\.youtube-nocookie\.com\/embed\/M7lc1UVf-VE/
+  );
+  expect(html).not.toMatch(/<details[^>]* open/);
+  expect(html).not.toContain('<iframe');
+  expect(noScriptProblems(html)).toEqual([]);
+  // Only the fixed players pass: any other <object> still needs a script.
+  expect(
+    noScriptProblems(
+      '<object data="https://evil.example/embed" type="text/html"></object>'
+    )
+  ).toEqual(['a <object>']);
+  expect(
+    noScriptProblems(
+      '<object data="https://www.youtube-nocookie.com/v/x" type="application/x-shockwave-flash"></object>'
+    )
+  ).toEqual(['a <object>']);
 });

@@ -117,9 +117,23 @@ true }` or `{ field, blank: true }` for a setting a product replaces, a
    `SENDS_ON_SUBMIT`, or services + cookies + reason). Anything loading
    another site lists the service and takes `consent`; players load only on
    press. A player's button must work with no script (a live levuche.page
-   runs none): give `PlayFrame` an `href` to the thing at the other site,
-   and `hrefEdit` (as `'url'`) when that address is the creator's own
-   setting, or the edit-in-place test finds the link unmarked. A host that
+   runs none). Since ui#495 a player in `IN_PAGE_PLAYER_ORIGINS` plays in
+   place there: until the page hydrates, `PlayFrame` draws the cover as the
+   `<summary>` of a `<details data-player="in-place">` and the player as an
+   `<object>` inside it, kept `display: none` until the `<details>` is open
+   (`hidden group-open/player:block`), because an `<object>` that isn't
+   drawn hasn't loaded. Don't draw the `<object>` any earlier, and don't
+   swap it for an `<iframe>`, which loads even when hidden. Still give
+   `PlayFrame` an `href` to the thing at the other site: it's the link a
+   player outside those origins (Twitch) opens with no script, and the
+   fallback inside the `<object>` for a browser that can't load it (the
+   cover again, with no words, so the edit-in-place test has no unmarked
+   text). Give `hrefEdit` (as `'url'`) when that address is the creator's
+   own setting, or the edit-in-place test finds the link unmarked. The
+   owner chose playing on the page over opening the other site (18 Dec
+   2026); what it costs is one more press on play inside the player, since
+   an `<object>` takes no allow list, and a press on the cover is no longer
+   a link a live page can count by `ping`. A host that
    is only ever a link (like `www.youtube.com/watch`) goes in
    `LINK_ONLY_HOSTS` in `e2e/privacy.spec.ts`; a setting that shows only
    once the page runs (a consent cover's `consentLabels`) goes in
@@ -1336,12 +1350,15 @@ theme, version)` checks one version. Same idea would fix the page's
   write the same words make every-setting call one of them a setting that
   changes nothing.
 - A block's `summary` says what a visitor gets on a live page, which runs
-  no script (website#434): another site's player is its cover, and tapping
-  it opens the service in a new tab; a booking page, tickets and a calendar
-  are a button that opens them in a new tab. Don't promise playing "in
-  place", "in the page" or "a pop-up" unless the live page does it (the
-  browser's own `<video>` or `<audio>`). `e2e/no-script.spec.ts` checks
-  every summary against the block's live drawing.
+  no script (website#434): another site's player plays on the page once its
+  cover is pressed (ui#495; before that the cover opened the service in a
+  new tab); a booking page, tickets and a calendar are a button that opens
+  them in a new tab. Don't promise playing "in place", "in the page", "on
+  your page" or "a pop-up" unless the live page does it (the browser's own
+  `<video>` or `<audio>`, or a `<details data-player="in-place">`), and
+  don't say a player "opens" the service when it plays in place.
+  `e2e/no-script.spec.ts` checks every summary against the block's live
+  drawing, both ways.
 - No script, the twelve fixed on 7 Dec 2026 (ui#149): only the ones that
   sell still carry `needsScript` (PricingTable came off on 14 Dec, ui#199).
   A choice between drawings that must work with no script draws every
@@ -1351,7 +1368,12 @@ theme, version)` checks one version. Same idea would fix the page's
   drawings: `useHydrated()` is false on the server and on a live page for
   ever, so draw the no-script form then and the scripted one after. What
   each used: video and audio get `controls` (the checker now asks for
-  it); a carousel drops `inert`, arrows, dots and counter and shows its
+  it); another site's player is a `<details>` whose `<summary>` is the
+  cover and whose `<object>` is the player (ui#495; `noScriptProblems`
+  lets an `<object type="text/html">` from `IN_PAGE_PLAYER_ORIGINS` pass
+  and no other, and `e2e/player-in-place-browser.spec.ts` presses it in a
+  real browser with JavaScript off, drawn with `page.setContent` and the
+  gallery's stylesheet); a carousel drops `inert`, arrows, dots and counter and shows its
   scroll bar; before and after go side by side; the moving strips and the
   word ring have no pause button at all since ui#482; `DialogButton` and
   LockedLink are a `<details>` whose `<summary>` is drawn as the button

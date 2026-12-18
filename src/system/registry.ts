@@ -2614,7 +2614,7 @@ export const BLOCKS = [
     group: 'media',
     client: false,
     pack: 'core',
-    summary: 'A YouTube video’s cover; tapping it opens the video on YouTube',
+    summary: 'A YouTube video that plays on your page when its cover is tapped',
     settings: [
       {
         name: 'video',
@@ -6128,7 +6128,7 @@ export const BLOCKS = [
     client: false,
     pack: 'media',
     summary:
-      'A Spotify track, album, playlist or podcast; its cover opens Spotify',
+      'A Spotify track, album, playlist or podcast that plays on your page',
     settings: [
       {
         name: 'url',
@@ -6190,7 +6190,7 @@ export const BLOCKS = [
     group: 'media',
     client: false,
     pack: 'media',
-    summary: 'A SoundCloud track or playlist; its cover opens SoundCloud',
+    summary: 'A SoundCloud track or playlist that plays on your page',
     settings: [
       {
         name: 'url',
@@ -6262,8 +6262,7 @@ export const BLOCKS = [
     group: 'media',
     client: false,
     pack: 'media',
-    summary:
-      'An Apple Music song, album or playlist; its cover opens Apple Music',
+    summary: 'An Apple Music song, album or playlist that plays on your page',
     settings: [
       {
         name: 'url',
@@ -6325,7 +6324,7 @@ export const BLOCKS = [
     group: 'media',
     client: false,
     pack: 'media',
-    summary: 'A Deezer track, album or playlist; its cover opens Deezer',
+    summary: 'A Deezer track, album or playlist that plays on your page',
     settings: [
       {
         name: 'url',
@@ -6387,7 +6386,8 @@ export const BLOCKS = [
     group: 'media',
     client: false,
     pack: 'media',
-    summary: 'One TikTok video’s cover; tapping it opens the video on TikTok',
+    summary:
+      'One TikTok video that plays on your page when its cover is tapped',
     settings: [
       {
         name: 'url',
@@ -6448,7 +6448,8 @@ export const BLOCKS = [
     group: 'media',
     client: false,
     pack: 'media',
-    summary: 'One Instagram post or reel’s cover; tapping it opens Instagram',
+    summary:
+      'One Instagram post or reel, shown on your page when its cover is tapped',
     settings: [
       {
         name: 'url',
@@ -6510,7 +6511,7 @@ export const BLOCKS = [
     group: 'media',
     client: false,
     pack: 'media',
-    summary: 'A link from a listed service, as a cover that opens it there',
+    summary: 'A link from a listed service, as a player on your page',
     settings: [
       {
         name: 'url',

@@ -9,6 +9,31 @@ change when it moves to that version.
 The ring of words around a creator's photo no longer overlaps the photo's
 border, and moving parts have no pause button any more (ui#482).
 
+### Added
+
+- Players from other sites play on a live page itself, with no script
+  (#495, Levuche/app#1170), as the owner asked: YouTube, Vimeo, Loom,
+  TikTok, Instagram, Spotify, SoundCloud, Apple Music, Deezer, Apple
+  Podcasts, and X and Threads posts. On a page that runs no script,
+  `PlayFrame` draws its cover as the `<summary>` of a `<details>` (marked
+  `data-player="in-place"`) and the player as an `<object>` inside it, which
+  isn't drawn, so hasn't loaded, until the visitor's press opens it; the
+  player then takes the cover's place. Until now the cover was a link that
+  opened the other site in a new tab, and a player played in the page only
+  in a sheet or pop-up. The visitor presses play once more in the player
+  itself, and full screen stays on the other site, as in a sheet. Twitch
+  keeps its link out, a player waiting for consent keeps its notice, the
+  editor's preview keeps its still picture, and a page that runs script
+  plays on the press as before. The eight player sections' `summary` now
+  say they play on the page, and `noScriptProblems` lets an `<object>` from
+  `IN_PAGE_PLAYER_ORIGINS` pass. **An app must change:** its copy of the
+  no-script check lets the same `<object>` pass; its words that say a
+  player opens the other site (a section's line, the help guide, what
+  agents are told) say it plays on the page; and a live page that counts a
+  press on play by the link's `ping` finds another way, since the cover is
+  no longer a link. A live page already lets these players load in
+  `object-src` and `frame-src`, for sheets.
+
 ### Fixed
 
 - `CreatorHeader`'s word ring sat right on the photo's outline, so the

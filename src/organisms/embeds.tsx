@@ -190,8 +190,8 @@ export function DeezerEmbed(props: EmbedProps) {
 }
 
 /**
- * One TikTok video. On a live page (no script) visitors see its cover, and
- * tapping it opens the video on TikTok; with script it plays in place.
+ * One TikTok video. Visitors see its cover, and tapping it plays the video
+ * in place, also on a live page, which runs no script (ui#495).
  */
 export function TikTokVideo(props: EmbedProps) {
   return (
@@ -213,10 +213,11 @@ export function InstagramPost(props: EmbedProps) {
 /**
  * Any link from a service on the list (YouTube, Spotify, TikTok, Instagram,
  * Vimeo, SoundCloud, Loom, Apple Music, Deezer, Apple Podcasts, Twitch
- * videos and clips, and X and Threads posts) shows a cover. With
- * script it plays in place; on a live page (no script) the cover opens it on
- * the service in a new tab. Anything else is shown as a link. `services`
- * narrows the list; empty allows all.
+ * videos and clips, and X and Threads posts) shows a cover, and a press
+ * plays it in place, also on a live page, which runs no script (ui#495).
+ * Twitch must be told the page's host, which takes script, so on a live
+ * page its cover opens Twitch in a new tab. Anything else is shown as a
+ * link. `services` narrows the list; empty allows all.
  */
 export function LinkEmbed({
   services,

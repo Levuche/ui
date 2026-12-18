@@ -17,6 +17,7 @@ import {
   PricingTable,
   TextStrip,
   VideoTile,
+  YouTubeVideo,
 } from '../src';
 import type { BlockInfo } from '../src/system/registry';
 
@@ -268,6 +269,52 @@ export const NewsletterTileOpensInThePage: Story = {
     await expect(form.method).toBe('post');
     await expect(form.getAttribute('action')).toBe('?form=b1');
     await expectNothingDead(canvasElement);
+  },
+};
+
+/**
+ * Another site's player plays in place (ui#495): the cover is the summary of
+ * a `<details>`, and the press that opens it puts the player where the cover
+ * was. Nothing loads from the other site before the press.
+ */
+export const PlayerPlaysInPlace: Story = {
+  render: () => (
+    <AsLivePage>
+      <YouTubeVideo
+        video="https://www.youtube.com/watch?v=M7lc1UVf-VE"
+        title="How tea came to India"
+        poster={picture('#0f766e', 'Tea')}
+      />
+    </AsLivePage>
+  ),
+  play: async ({ canvasElement }) => {
+    const frame = canvasElement.querySelector<HTMLDetailsElement>(
+      'details[data-player="in-place"]'
+    )!;
+    const cover = frame.querySelector('summary')!;
+    const player = frame.querySelector('object')!;
+    await expect(frame.open).toBe(false);
+    await expect(cover).toBeVisible();
+    await expect(cover.getAttribute('aria-label')).toBe(
+      'Play: How tea came to India'
+    );
+    await expect(player).not.toBeVisible();
+    await expect(canvasElement.querySelector('iframe')).toBeNull();
+    await expectNothingDead(canvasElement);
+    const before = frame.getBoundingClientRect();
+    await userEvent.click(cover);
+    await expect(frame.open).toBe(true);
+    await waitFor(() => expect(player).toBeVisible());
+    await expect(cover).not.toBeVisible();
+    await expect(player.data).toContain(
+      'https://www.youtube-nocookie.com/embed/M7lc1UVf-VE'
+    );
+    // The player has the cover's place: the frame didn't change size.
+    const after = frame.getBoundingClientRect();
+    await expect(Math.round(after.height)).toBe(Math.round(before.height));
+    await expect(Math.round(player.getBoundingClientRect().width)).toBe(
+      Math.round(after.width)
+    );
   },
 };
 
