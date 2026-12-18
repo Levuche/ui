@@ -2478,11 +2478,17 @@
  * no place to break, so nothing spills off a phone. In the base layer, so a
  * block's own classes still win. The buy and order pages aren't blocks, so
  * they name themselves here.
+ *
+ * break-word, not anywhere (app#1180): a word is only split when it alone is
+ * wider than its line, so "Instagram" stays whole in a narrow card on a
+ * phone. anywhere also let a grid squeeze an item below one word's width,
+ * which split short words mid-way. Addresses and emails, which can be one
+ * long unbroken run, keep [overflow-wrap:anywhere] on their own element.
  */
 @layer base {
   [data-block],
   [data-checkout] {
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 }
 

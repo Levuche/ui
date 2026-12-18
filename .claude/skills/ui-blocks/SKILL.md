@@ -369,6 +369,12 @@ words a word a line (ui#429, `e2e/discount-code-layout.spec.ts`). A block
 whose button is `hidden` until hydrated still stacks; the words just keep
 the whole width with no script.
 
+Every block's base rule in `tokens.css` is `overflow-wrap: break-word`, not
+`anywhere`: `anywhere` split short words ("Instagra / m") in a two-up card on
+a phone and let a grid shrink an item below one word (app#1180,
+`e2e/words-whole.spec.ts`). Put `[overflow-wrap:anywhere]` only on an
+element that holds one long unbroken string, such as an address or email.
+
 A Link card row with no picture or icon has `min-h-control`, not
 `min-h-14`: 56 px left a band under one line of words (#301). Never set
 `min-height: 0` on a card to remove space: the line box is shorter than

@@ -4,6 +4,18 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## Unreleased
+
+### Fixed
+
+- Words in a narrow card stay whole on phones (Levuche/app#1180). Every
+  block's base rule was `overflow-wrap: anywhere`, which split short words
+  such as "Instagram" in the detail of a two-up card at 320 to 390 px and
+  let a grid squeeze an item below one word's width. It's now
+  `overflow-wrap: break-word`: a word only splits when it alone is wider
+  than its line. Addresses and emails that set `[overflow-wrap:anywhere]` on
+  their own element keep it.
+
 ## 0.28.0 (2026-12-17)
 
 Fifteen Christmas example pages and two Christmas themes. Nothing on an
