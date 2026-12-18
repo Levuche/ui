@@ -14,7 +14,9 @@ change when it moves to that version.
   let a grid squeeze an item below one word's width. It's now
   `overflow-wrap: break-word`: a word only splits when it alone is wider
   than its line. Addresses and emails that set `[overflow-wrap:anywhere]` on
-  their own element keep it.
+  their own element keep it. The buy and order pages (`[data-checkout]`)
+  keep `anywhere`, since a seller's long unbroken words there sit in flex
+  rows that would otherwise widen past a phone.
 
 ## 0.28.0 (2026-12-17)
 
