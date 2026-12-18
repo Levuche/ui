@@ -2999,10 +2999,11 @@ dialog[data-overlay-kind][data-overlay-motion='none']::backdrop {
  * How a section lays out its items (item-layout.ts, ItemList): one under
  * another, a grid, a row to swipe or masonry, with a count for each screen.
  *
- * The screen is the page's outer frame, `[data-site]`, so a page shown in a
- * phone-wide editor preview takes the phone count however wide the window
- * is: a phone below 40rem, a tablet from 40rem, a computer from 64rem (keep
- * in step with ITEM_SCREENS). Every item stays at least --items-min wide, so
+ * The screen is the page's outer frame, `[data-site]`, or the SiteGrid
+ * inside it, so a page shown in a phone-wide editor preview takes the phone
+ * count however wide the window is: a phone below 48rem, a tablet from
+ * 48rem, a computer from 64rem (keep in step with ITEM_SCREENS and
+ * GRID_BREAKPOINTS). Every item stays at least --items-min wide, so
  * a narrow section shows fewer side by side, never squashed ones.
  */
 [data-site] {
@@ -3018,7 +3019,7 @@ dialog[data-overlay-kind][data-overlay-motion='none']::backdrop {
     calc((100% - (var(--items-n) - 1) * var(--items-gap)) / var(--items-n))
   );
 }
-@container site-screen (min-width: 40rem) {
+@container site-screen (min-width: 48rem) {
   [data-items] {
     --items-n: var(--items-tablet, 2);
   }

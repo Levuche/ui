@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { cn } from './cn';
+import { GRID_BREAKPOINTS } from './grid';
 
 /*
  * The page editor's frame around each block: the block's name, and buttons to
@@ -83,8 +84,8 @@ export interface BlockFrameSize {
 
 /** A row's height when the grid's rows fit what is in them, for a drag. */
 const AUTO_ROW = 40;
-/** From this width (56rem, SiteGrid's desktop) even rows are a fifteenth. */
-const EVEN_DESKTOP = 896;
+/** From this width (SiteGrid's desktop) even rows are a fifteenth. */
+const EVEN_DESKTOP = GRID_BREAKPOINTS.desktop * 16;
 
 /** What the frame's buttons say, for screen readers and as their tooltips. */
 export interface BlockFrameLabels {
@@ -231,7 +232,7 @@ export function BlockFrame({
     const width = grid.offsetWidth;
     const zoom = width ? grid.getBoundingClientRect().width / width || 1 : 1;
     // Even rows (SiteGrid's EVEN_ROWS): a sixth of the grid and its gap,
-    // a fifteenth from 56rem, where a small tile is 2 columns.
+    // a fifteenth from 64rem, where a small tile is 2 columns.
     const even = grid.hasAttribute('data-rows')
       ? (width + gap) / (width >= EVEN_DESKTOP ? 15 : 6)
       : 0;

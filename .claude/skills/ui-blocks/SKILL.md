@@ -435,8 +435,13 @@ e2e/scheme.spec.ts check the switch in a real browser
 (`page.emulateMedia({ colorScheme })`); there's no browser locally. The
 gallery's built CSS writes `#ffffff` as `#fff`, so a browser test reads a
 token from tokens.css as the colour drawn (`backgroundColor`), not as text.
-Grid: `SiteGrid` 10 columns, tablet ≥42rem, desktop ≥56rem measured on the
-page. A kind's smallest width (`BLOCK_SIZES`) is 3 columns on a desktop and
+Grid: `SiteGrid` 10 columns, tablet ≥48rem, desktop ≥64rem measured on the
+page (`GRID_BREAKPOINTS`). One set of widths for the whole page (app#1189):
+the grid, item counts and Hide on all switch at 48 and 64rem on the nearest
+`site-screen` container, which is `SiteGrid` (`@container/site-screen`) or
+the page frame `[data-site]`. Hide on is a container class
+(`@max-3xl/site-screen:hidden` and so on), never `md:`/`lg:`, so it follows
+the editor's preview; `e2e/screen-widths.spec.ts` keeps the three in step. A kind's smallest width (`BLOCK_SIZES`) is 3 columns on a desktop and
 7 on a phone for cards, text and media; a section that reads smaller says
 so with `grid: { minWidth: 9 }` in the registry (2 columns on a desktop, 5
 on a phone; social-card, site-image, text-block so far, ui#248), and an app
@@ -986,7 +991,7 @@ for that. Chrome gives the dots' group no height, so the frame keeps
 No script: a swipe row is a scroll-snap region; arrows and dots are CSS
 `::scroll-button` / `::scroll-marker` (Chrome and Edge only, named from
 `data-previous`, `data-next`, `data-item-label`). Counts follow the
-`site-screen` container on `[data-site]` (40rem tablet, 64rem computer),
+`site-screen` container (SiteGrid, or `[data-site]`; 48rem tablet, 64rem computer),
 not the section, so a narrow tile on a computer still says 3 but shows
 fewer (min width). Traps: Chrome lets Tab reach scroll buttons and dots
 behind a modal sheet, so they're hidden under `:root:has(:modal)`

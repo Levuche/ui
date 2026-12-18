@@ -1960,10 +1960,11 @@ Chrome and Edge draw (135+), named in the page's language, and other
 browsers leave out while the row still swipes and scrolls. Nothing moves by
 itself. Masonry is CSS columns, or grid lanes where a browser has them.
 
-The screen is measured on the page's outer frame (`[data-site]`, the
-`site-screen` container), so a page in a phone-wide editor preview takes
-the phone count: a phone below 40rem, a tablet from 40rem and a computer
-from 64rem (`ITEM_SCREENS`). An item stays at least 12rem wide (pictures
+The screen is measured on the page's `site-screen` container (the
+`SiteGrid`, or the page's outer frame `[data-site]` on a page without one),
+so a page in a phone-wide editor preview takes the phone count: a phone
+below 48rem, a tablet from 48rem and a computer from 64rem (`ITEM_SCREENS`,
+the same widths as the grid and Hide on). An item stays at least 12rem wide (pictures
 5rem), so a narrow section shows fewer, never squashed ones.
 
 Old pages: `testimonials`, `image-grid`, `reel-grid`, `pack-grid` and
@@ -2144,9 +2145,12 @@ import { SiteGrid, type PageLayouts } from '@levuche/ui';
   gap, which would be added for every row spanned. A row is 3rem
   (`GRID_ROW`) only in an editor's grid and in a `Spacer`; the heights in
   `BLOCK_SIZES` guide an editor and never stretch a block on the page.
-- **Screens:** a tablet from 42rem (672 px) wide and a desktop from 56rem
-  (896 px), measured on the page itself rather than the window, so a page in
-  an editor's preview pane switches at the same sizes.
+- **Screens:** a tablet from 48rem (768 px) wide and a desktop from 64rem
+  (1024 px) (`GRID_BREAKPOINTS`), measured on the page itself rather than
+  the window, so a page in an editor's preview pane switches at the same
+  sizes. These are the page's only screen widths: a section's item counts
+  and Hide on switch at them too, on the same `site-screen` container
+  (`SiteGrid` is one).
 - **Starting arrangement:** a screen with nothing saved gets
   `defaultLayout`. A phone has everything one under the other. A tablet has
   the profile on the left and the rest on the right. A desktop has the rest
