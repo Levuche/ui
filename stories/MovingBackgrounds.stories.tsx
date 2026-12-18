@@ -14,8 +14,7 @@ import {
 /*
  * Backgrounds with texture or a little movement: grain (ui#368), dots or a
  * glow that drift slowly (ui#321) and a looping video over its still
- * (ui#367). Anything that keeps moving comes with a pause button, at the
- * bottom end of its section or in the screen's corner for the page, and
+ * (ui#367). Anything that keeps moving has no pause button (ui#482), and
  * stays still for visitors who ask for less motion. The clip below points
  * at a sample address, so the still shows in its place here.
  */
@@ -103,7 +102,7 @@ export const Grain: Story = {
       await expect(getComputedStyle(page).backgroundImage).toContain(
         'feTurbulence'
       );
-      // Still: nothing on the page moves, so there's no pause button.
+      // Still: nothing on the page moves, so there's no marker.
       await expect(page.querySelector('[data-background-pause]')).toBeNull();
     }
     const small = pages[1]!.querySelector<HTMLElement>('[data-pattern]')!;
@@ -137,10 +136,11 @@ export const Drift: Story = {
       await expect(page.dataset.pageBackgroundDrift).toBe('');
       const layer = page.querySelector('[data-background-drift-layer]')!;
       await expect(layer).not.toBeNull();
-      // One button for the card, one for the page.
+      // One marker for the card, one for the page, and no buttons.
       await expect(
         page.querySelectorAll('[data-background-pause]')
       ).toHaveLength(2);
+      await expect(page.querySelectorAll('button')).toHaveLength(0);
     }
     await expect(
       getComputedStyle(rtl!).getPropertyValue('--drift-sign').trim()
@@ -148,7 +148,7 @@ export const Drift: Story = {
   },
 };
 
-/** A card with a looping clip over its still, and its pause button. */
+/** A card with a looping clip over its still, with no pause button. */
 export const Video: Story = {
   render: () => (
     <div className="flex flex-col gap-4">
@@ -173,9 +173,8 @@ export const Video: Story = {
       '[data-background-video]'
     )!;
     await expect(card.dataset.background).toBe('image');
-    await expect(
-      card.querySelector('[data-background-pause] button')
-    ).not.toBeNull();
+    await expect(card.querySelector('[data-background-pause]')).not.toBeNull();
+    await expect(card.querySelector('button')).toBeNull();
 
     // A hidden tab stops the clips that were playing, and coming back
     // plays them again; a clip already paused stays paused.
