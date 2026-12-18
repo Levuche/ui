@@ -423,9 +423,9 @@ export function FeaturedPack({
           </span>
         </p>
       ) : null}
-      {/* In a narrow card the button goes under the price. On one line it
-          was squeezed until its words broke one letter a line, since a
-          section's words may break anywhere (app#1039). */}
+      {/* In a narrow card the button goes under the price. Kept on one
+          line with it, the button was squeezed until its words broke one
+          letter a line (app#1039). */}
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <Price
           saveLabel={saveLabel}
