@@ -59,9 +59,12 @@ true }` or `{ field, blank: true }` for a setting a product replaces, a
 - Example pages (`src/system/examples/`): 235 made-up pages (`EXAMPLES`), 15 of them Christmas pages made by hand (`seasonal.ts`, `christmas.ts`; new ones go at the end of a category)
   built from 9 layouts (`layouts.ts`) and 20 themes (`themes.ts`, plus the two Christmas themes, 22 in all) with each
   category's words (`content-a.ts`, `content-b.ts`). levuche.com draws them;
-  the app starts a page from one with `exampleTheme` and `exampleStarter`,
-  which keeps only design settings (choice, toggle, number, colour), empties
-  lists, blanks required words and drops `verified`, `lat` and `lng`. A
+  the app starts a page from one with `exampleTheme` and its own
+  `exampleCopy` (`src/lib/example-start.ts`), a copy with the sample words
+  and lists kept and only the verified tick dropped (app#1193).
+  `exampleStarter`, which keeps only design settings, empties lists, blanks
+  required words and drops `verified`, `lat` and `lng`, is still exported
+  but the app's new-page flow no longer uses it. A
   brand's slug is its address on levuche.com, so never rename a brand or
   reorder a category's list. The 2 pages of tiles in each category
   (`tiles.ts`, layout `tiles`) are built after its 20 for that reason, and
@@ -109,8 +112,12 @@ true }` or `{ field, blank: true }` for a setting a product replaces, a
    block takes no `headingAs`, since the app makes every
    `headingAs` block an h2 on a live page (ui#296).
 7. Nothing loops forever without a pause button (`<MotionToggle>`, WCAG
-   2.2.2). Exactly 3 endless movers today; adding one means changing that
-   count on purpose. Everything stills under reduced motion.
+   2.2.2). What loops today, each with its pause (app#1193): the moving
+   text strip, word ring and logo marquee (`<MotionToggle>`), a carousel
+   that plays by itself (`<MotionToggle>` in `carousel.tsx`), and drifting
+   backgrounds and background video (the page's pause button,
+   `background-motion.tsx`). A new endless mover joins this list on
+   purpose. Everything stills under reduced motion.
 8. Status lines (live regions) exist in the DOM from the start.
 9. Privacy note per entry (`LOADS_NOTHING`, `SERVER_FETCHED`,
    `SENDS_ON_SUBMIT`, or services + cookies + reason). Anything loading
