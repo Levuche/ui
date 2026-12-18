@@ -54,6 +54,21 @@ test('a scrolling strip repeats its words to fill its width', () => {
   expect(stripRepeats(300, 0)).toBe(1);
 });
 
+test('the separator where the ring closes has a space after it too (ui#490)', () => {
+  for (const [picture, words] of [
+    [76, 'Chai • Stories • Since 2019'],
+    [120, 'Chai'],
+    [190, 'Chai • Stories'],
+  ] as const) {
+    const { text } = wordRingShape(picture, words);
+    // Read round the circle: the end runs on into the start.
+    const round = `${text}${text}`;
+    expect(text.endsWith('•\u00a0')).toBe(true);
+    expect(round).not.toMatch(/•\S/);
+    expect(round).not.toMatch(/\S•/);
+  }
+});
+
 test('a ring of words goes round the picture, outside it', () => {
   const ring = wordRingShape(76, 'Chai • Stories • Since 2019');
   expect(ring.radius).toBeGreaterThan(76 / 2);

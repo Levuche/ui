@@ -58,7 +58,11 @@ export type WordRingShape = {
   /** The circle the words sit on, from the middle. */
   radius: number;
   fontSize: number;
-  /** The words, repeated to go round once, each time followed by the separator. */
+  /**
+   * The words, repeated to go round once, each time followed by the
+   * separator and a space, so the separator where the circle closes has a
+   * space on both sides like every other one.
+   */
   text: string;
   /** Length of the circle, which the words are spread to fill. */
   length: number;
@@ -114,7 +118,10 @@ export function wordRingShape(
     size,
     radius: r,
     fontSize,
-    text: once.repeat(repeats).trimEnd(),
+    // SVG drops a trailing space, so the last one is a no-break space:
+    // without it the last separator touches the first word where the
+    // circle closes (ui#490).
+    text: `${once.repeat(repeats).trimEnd()}\u00a0`,
     length: round(length),
     path: `M ${round(middle - radius)} ${middle} a ${r} ${r} 0 1 1 ${round(
       2 * radius
