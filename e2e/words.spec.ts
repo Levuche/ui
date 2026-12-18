@@ -237,14 +237,14 @@ test('the moving words and the social card follow the page language', () => {
       })
     )
   );
-  expect(html).toContain(WORDS_DE.textStrip.pause);
-  expect(html).toContain(WORDS_DE.logoStrip.pause);
-  expect(html).not.toContain(WORDS_EN.logoStrip.pause);
-  // The ring's button only comes once the page runs its script (see
-  // motion.spec.ts), and its words come from the page then too.
-  expect(html).not.toContain(WORDS_EN.wordRing.pause);
+  // The strips and the ring have no pause button (ui#482), so no pause
+  // words in any language.
+  for (const words of [WORDS_DE, WORDS_EN]) {
+    expect(html).not.toContain(words.textStrip.pause);
+    expect(html).not.toContain(words.logoStrip.pause);
+    expect(html).not.toContain(words.wordRing.pause);
+  }
   expect(html).toContain(WORDS_DE.socialCard.follow);
-  expect(html).not.toContain(WORDS_EN.textStrip.pause);
 });
 
 test('consent notices, stars, the QR code and counts follow the page language', () => {

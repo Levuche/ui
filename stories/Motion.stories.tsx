@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useRef } from 'react';
-import { expect, userEvent, waitFor } from 'storybook/test';
+import { expect, userEvent } from 'storybook/test';
 import {
   ActionCard,
   BLOCK_EFFECTS,
@@ -83,28 +83,15 @@ export const ScrollingWords: Story = {
   },
 };
 
-/** The pause button stops the words, and plays them again. */
-export const PauseButton: Story = {
+/** No pause button (ui#482): the words keep moving. */
+export const NoPauseButton: Story = {
   play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.queryByRole('button')).toBeNull();
     if (lessMotion()) {
-      // Nothing moves, so there's nothing to pause.
-      await expect(canvas.queryByRole('button')).toBeNull();
+      await expect(rowMotion(canvasElement)).toBeUndefined();
       return;
     }
-    const pause = canvas.getByRole('button', {
-      name: 'Stop the moving words',
-    });
-    await expectTapSize(pause, 'pause button');
-    await userEvent.click(pause);
-    await waitFor(() =>
-      expect(rowMotion(canvasElement)?.playState).toBe('paused')
-    );
-    await userEvent.click(
-      canvas.getByRole('button', { name: 'Move the words again' })
-    );
-    await waitFor(() =>
-      expect(rowMotion(canvasElement)?.playState).toBe('running')
-    );
+    await expect(rowMotion(canvasElement)?.playState).toBe('running');
   },
 };
 

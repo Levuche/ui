@@ -3,17 +3,16 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useOnScreen } from '../system/effects';
 import { stripRepeats } from '../system/motion';
-import { usePageWords } from '../system/page-words';
-import { MotionToggle, type MotionToggleLabels } from './motion-toggle';
+import { type MotionToggleLabels } from './motion-toggle';
 
 const lessMotion = () =>
   typeof matchMedia === 'function' &&
   matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
- * The moving row of a scrolling LogoStrip, with its pause button (WCAG
- * 2.2.2). It holds still under the pointer or keyboard, while it's off
- * screen and once paused, and stands still and wraps for visitors who ask
+ * The moving row of a scrolling LogoStrip. It has no pause button (the
+ * owner's call, ui#482): it holds still under the pointer or keyboard and
+ * while it's off screen, and stands still and wraps for visitors who ask
  * for less motion. The logos themselves are drawn by LogoStrip, so they
  * stay server-rendered. Like TextStrip, each half of the row repeats the
  * logos until it's as wide as the strip, so a few small logos leave no gap.
@@ -26,17 +25,17 @@ export function LogoMarquee({
 }: {
   /** Seconds for one pass of the logos, already held to the least allowed. */
   seconds: number;
+  /** Taken and unused since the pause button went (ui#482). */
   labels?: Partial<MotionToggleLabels>;
   /** The logos' list items, read by screen readers. */
   logos: ReactNode[];
   /** The same list items hidden from screen readers, for the seamless loop. */
   copies: ReactNode[];
 }) {
-  const words = usePageWords('logoStrip', labels);
+  void labels;
   const view = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const onScreen = useOnScreen(view);
-  const [playing, setPlaying] = useState(true);
   // Each half of the row draws the logos this many times. One on the
   // server; measured in the browser.
   const [repeats, setRepeats] = useState(1);
@@ -59,7 +58,7 @@ export function LogoMarquee({
   }, [count]);
 
   return (
-    <div className="group/motion flex w-full items-center gap-2">
+    <div className="flex w-full items-center">
       <div
         ref={view}
         // The moving row is wider than its box on purpose: the layout
@@ -69,11 +68,11 @@ export function LogoMarquee({
       >
         <ul
           ref={list}
-          className="m-0 flex w-max list-none gap-10 p-0 pe-10 group-focus-within:[animation-play-state:paused] group-hover:[animation-play-state:paused] group-has-[[data-css-switch]:checked]/motion:[animation-play-state:paused] motion-safe:animate-[levuche-marquee_var(--marquee)_linear_infinite] motion-reduce:w-full motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:gap-y-4 motion-reduce:pe-0 rtl:[--marquee-to:50%]"
+          className="m-0 flex w-max list-none gap-10 p-0 pe-10 group-focus-within:[animation-play-state:paused] group-hover:[animation-play-state:paused] motion-safe:animate-[levuche-marquee_var(--marquee)_linear_infinite] motion-reduce:w-full motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:gap-y-4 motion-reduce:pe-0 rtl:[--marquee-to:50%]"
           style={{
             // The same speed per logo, however many times they repeat.
             ['--marquee' as string]: `${seconds * repeats}s`,
-            animationPlayState: playing && onScreen ? undefined : 'paused',
+            animationPlayState: onScreen ? undefined : 'paused',
           }}
         >
           {logos}
@@ -82,11 +81,6 @@ export function LogoMarquee({
           ))}
         </ul>
       </div>
-      <MotionToggle
-        playing={playing}
-        onToggle={() => setPlaying(!playing)}
-        labels={words}
-      />
     </div>
   );
 }

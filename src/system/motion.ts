@@ -72,17 +72,29 @@ const LETTER_WIDTH = 0.72;
 const round = (n: number) => Math.round(n * 100) / 100;
 
 /**
+ * Px between the edge of the photo's ring (or the photo, with no ring)
+ * and the line the ring's words sit on. Small on purpose: enough for the
+ * letters' tails to clear the ring, no more.
+ */
+export const WORD_RING_GAP = 6;
+
+/**
  * Lays out a ring of words around a picture `pictureSize` px wide: the font
  * size, how often the words go round, and the circle they sit on. The words
  * repeat to fill the circle, and very long words get smaller to fit once.
+ * `reach` is how far the photo's own ring reaches past its edge, in px.
  */
 export function wordRingShape(
   pictureSize: number,
   words: string,
-  separator = '•'
+  separator = '•',
+  reach = 0
 ): WordRingShape {
   const picture = Math.min(400, Math.max(32, Number(pictureSize) || 76));
-  const radius = picture / 2 + 4;
+  // The words' line sits a small gap past the photo's ring (ui#482), so
+  // the letters' tails clear it and the ring and the words never touch.
+  const out = Math.min(40, Math.max(0, Number(reach) || 0));
+  const radius = picture / 2 + out + WORD_RING_GAP;
   const length = 2 * Math.PI * radius;
   const once = `${words.replace(/\s+/g, ' ').trim()} ${separator.trim()} `;
   const wanted = Math.min(16, Math.max(10, picture * 0.14));
