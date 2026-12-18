@@ -2486,9 +2486,16 @@
  * long unbroken run, keep [overflow-wrap:anywhere] on their own element.
  */
 @layer base {
-  [data-block],
-  [data-checkout] {
+  [data-block] {
     overflow-wrap: break-word;
+  }
+  /*
+   * The buy and order pages keep anywhere: a seller's policy names, emails
+   * and titles there can be one long unbroken run inside a flex row, which
+   * break-word would let widen the page past a phone (the Longest stories).
+   */
+  [data-checkout] {
+    overflow-wrap: anywhere;
   }
 }
 

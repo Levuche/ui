@@ -17,9 +17,7 @@ test('the base rule keeps words whole unless one is wider than its line', () => 
     new URL('../src/tokens.css', import.meta.url),
     'utf8'
   );
-  const rule = /\[data-block\],\s*\[data-checkout\]\s*\{([^}]*)\}/.exec(
-    css
-  )?.[1];
+  const rule = /\[data-block\]\s*\{([^}]*)\}/.exec(css)?.[1];
   expect(rule).toBeTruthy();
   expect(rule).toMatch(/overflow-wrap:\s*break-word/);
   expect(rule).not.toMatch(/anywhere/);
