@@ -36,8 +36,8 @@ import { WORDS_PT } from '../src/system/words/pt';
  * Backgrounds that move or have texture: grain (ui#368), a pattern or glow
  * that drifts slowly (ui#321) and a looping video over its still (ui#367).
  * A background saved before has none of them, so it draws exactly as it
- * did; anything that keeps moving comes with a pause button and stops for
- * visitors who ask for less motion.
+ * did; anything that keeps moving stops for visitors who ask for less
+ * motion, and has no pause button (ui#482).
  */
 
 /** Anything a saved page could hold, typed or not. */
@@ -64,7 +64,7 @@ const css = () => readFileSync('src/tokens.css', 'utf8');
 
 test.describe('settings and HTML', () => {
   test('a background saved before draws exactly as before', () => {
-    // The same dots as always: no list, no drift, no pause button.
+    // The same dots as always: no list, no drift, no marker.
     expect(backgroundProps({ type: 'pattern', pattern: 'dots' })).toEqual({
       style: {
         '--block-ink':
@@ -244,7 +244,7 @@ test.describe('settings and HTML', () => {
     });
   });
 
-  test('a section with a clip has it muted, looping, inline, under a pause button', () => {
+  test('a section with a clip has it muted, looping, inline, with no pause button', () => {
     const html = renderToStaticMarkup(
       h(Block, { name: 'x', background: { ...VIDEO, position: 'top' } }, 'Hi')
     );
@@ -256,14 +256,19 @@ test.describe('settings and HTML', () => {
     expect(html).toContain(
       `<source src="${CLIP}" media="(prefers-reduced-motion: no-preference)">`
     );
-    // Hidden from screen readers; the pause button comes after the words.
+    // Hidden from screen readers; the marker after the words shows nothing.
     expect(html).toContain(
       '<span aria-hidden="true" data-background-video-layer'
     );
     expect(html.indexOf('Hi')).toBeLessThan(
       html.indexOf('data-background-pause')
     );
-    expect(html).toContain('aria-label="Stop the moving background"');
+    expect(html).toContain(
+      '<div data-background-pause="" hidden="" aria-hidden="true"></div>'
+    );
+    expect(html).not.toContain('Stop the moving background');
+    expect(html).not.toContain('<button');
+    expect(html).not.toContain('data-css-switch');
   });
 
   test('the clip checks what it is given, so no HTML gets in', () => {
@@ -300,7 +305,7 @@ test.describe('settings and HTML', () => {
     expect(html).toContain('data-background-pause');
   });
 
-  test('the page’s pause button sits in the corner and pauses the page', () => {
+  test('the page’s moving background has its marker and no button', () => {
     const page: PageBackground = {
       type: 'pattern',
       pattern: 'dots',
@@ -310,9 +315,10 @@ test.describe('settings and HTML', () => {
       h(CreatorTheme, { theme: { background: page } }, 'Hi')
     );
     expect(html).toContain('data-page-background-drift=""');
-    expect(html).toMatch(
-      /<div data-background-pause="" class="motion-reduce:hidden fixed end-3 bottom-3 z-40">/
+    expect(html).toContain(
+      '<div data-background-pause="" hidden="" aria-hidden="true"></div>'
     );
+    expect(html).not.toContain('<button');
     const video = renderToStaticMarkup(
       h(
         CreatorTheme,
@@ -329,7 +335,7 @@ test.describe('settings and HTML', () => {
     });
   });
 
-  test('moving backgrounds only move beside their pause button, and never for less motion', () => {
+  test('moving backgrounds only move beside their marker, and never for less motion', () => {
     const sheet = css();
     expect(sheet).toMatch(
       /@media \(prefers-reduced-motion: no-preference\) \{\s*\[data-block\]:has\(> \[data-background-pause\]\) > \[data-background-drift-layer\] \{\s*animation: levuche-block-drift 30s steps\(120\) infinite alternate both;/
@@ -341,9 +347,11 @@ test.describe('settings and HTML', () => {
       /@media \(prefers-reduced-data: reduce\) \{\s*\[data-background-video-layer\] \{\s*display: none;/
     );
     expect(sheet).not.toMatch(/random\(/);
+    // No tick box or button pauses them any more (ui#482).
+    expect(sheet).not.toContain('[data-background-pause] [data-css-switch]');
   });
 
-  test('the pause button speaks every language the page does', () => {
+  test('the old pause words stay in every language, for saved settings', () => {
     for (const words of [
       WORDS_EN,
       WORDS_DE,
@@ -410,7 +418,7 @@ const drift = (page: Page) =>
     });
 
 test.describe('in a browser', () => {
-  test('a drift moves, and its tick box pauses it with CSS alone', async ({
+  test('a drift moves and keeps moving, with nothing to pause it', async ({
     page,
   }) => {
     await show(page, section(DRIFTING_DOTS));
@@ -418,10 +426,8 @@ test.describe('in a browser', () => {
       name: 'levuche-block-drift',
       state: 'running',
     });
-    await page
-      .getByRole('checkbox', { name: 'Stop the moving background' })
-      .check();
-    expect((await drift(page)).state).toBe('paused');
+    await expect(page.getByRole('checkbox')).toHaveCount(0);
+    await expect(page.getByRole('button')).toHaveCount(0);
   });
 
   test('a visitor who asks for less motion gets no drift, no clip and no button', async ({
@@ -434,9 +440,7 @@ test.describe('in a browser', () => {
     await expect(page.locator('[data-background-pause]').first()).toBeHidden();
   });
 
-  test('the clip covers the section under the words, and the tick box shows the still', async ({
-    page,
-  }) => {
+  test('the clip covers the section under the words', async ({ page }) => {
     await show(page, section(VIDEO));
     const layer = page.locator('[data-background-video-layer]');
     const block = page.locator('[data-block="x"]');
@@ -452,28 +456,8 @@ test.describe('in a browser', () => {
         )?.tagName;
       })
     ).toBe('P');
-    await page
-      .getByRole('checkbox', { name: 'Stop the moving background' })
-      .check();
-    await expect(layer).toBeHidden();
-  });
-
-  test('the pause button is big enough to tap and sits inside the section', async ({
-    page,
-    isMobile,
-  }) => {
-    await show(page, section(DRIFTING_DOTS));
-    const button = (await page
-      .locator('[data-background-pause] label')
-      .boundingBox())!;
-    const block = (await page.locator('[data-block="x"]').boundingBox())!;
-    // 44 px, 48 on a touch screen.
-    expect(button.width).toBeGreaterThanOrEqual(isMobile ? 48 : 44);
-    expect(button.height).toBeGreaterThanOrEqual(isMobile ? 48 : 44);
-    expect(button.x + button.width).toBeLessThanOrEqual(block.x + block.width);
-    expect(button.y + button.height).toBeLessThanOrEqual(
-      block.y + block.height
-    );
+    await expect(layer).toBeVisible();
+    await expect(page.getByRole('checkbox')).toHaveCount(0);
   });
 
   test('the drift runs toward the start in right-to-left pages too', async ({

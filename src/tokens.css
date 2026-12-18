@@ -1648,33 +1648,6 @@
   }
 }
 /*
- * Paused by its own button, or the page's: a tick box before the page runs
- * a script, which stops the drift and puts the still in place of the clip
- * with CSS alone; then a button, whose script pauses the clip where it is.
- */
-[data-block]:has(
-    > [data-background-pause] [data-css-switch]:checked,
-    > [data-background-pause][data-paused]
-  )
-  > [data-background-drift-layer],
-[data-site]:has(
-    > [data-background-pause] [data-css-switch]:checked,
-    > [data-background-pause][data-paused]
-  )
-  [data-background-drift-layer],
-[data-site][data-page-background-drift]:has(
-    > [data-background-pause] [data-css-switch]:checked,
-    > [data-background-pause][data-paused]
-  ) {
-  animation-play-state: paused;
-}
-:is([data-block], [data-site]):has(
-    > [data-background-pause] [data-css-switch]:checked
-  )
-  [data-background-video-layer] {
-  display: none;
-}
-/*
  * A live dot that pulses and a picture's ping that spreads: each plays a
  * few times, under five seconds in all, then rests (WCAG 2.2.2).
  */

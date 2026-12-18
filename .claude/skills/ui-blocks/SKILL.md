@@ -108,9 +108,10 @@ true }` or `{ field, blank: true }` for a setting a product replaces, a
    is (a social card's name or handle) is not a title: it's a `p` and its
    block takes no `headingAs`, since the app makes every
    `headingAs` block an h2 on a live page (ui#296).
-7. Nothing loops forever without a pause button (`<MotionToggle>`, WCAG
-   2.2.2). Exactly 3 endless movers today; adding one means changing that
-   count on purpose. Everything stills under reduced motion.
+7. Nothing loops forever for visitors who ask for less motion: an endless
+   animation is `motion-safe:` only. The owner took the pause buttons off
+   every moving part (ui#482), so don't add `<MotionToggle>` back. Exactly 3
+   endless movers today; adding one means changing that count on purpose.
 8. Status lines (live regions) exist in the DOM from the start.
 9. Privacy note per entry (`LOADS_NOTHING`, `SERVER_FETCHED`,
    `SENDS_ON_SUBMIT`, or services + cookies + reason). Anything loading
@@ -564,11 +565,11 @@ clip in `[data-background-video-layer]` written as an HTML string so the
 server's HTML carries `muted`, its `<source>` only for
 `prefers-reduced-motion: no-preference`. Anything that moves only moves
 beside a direct-child `[data-background-pause]` (`BackgroundPause`, in the
-system layer with its own icons; a tick box before hydration), which Block
-and CreatorTheme add from `backgroundMotion`. Its script also stops the
+system layer; an empty hidden marker with no button since ui#482), which
+Block and CreatorTheme add from `backgroundMotion`. Its script also stops the
 clips in its scope on `visibilitychange` to hidden, marking those it stopped
 (`data-hidden-pause`) so only they play again when the tab is back; with a
-page and a section button both over one clip, the first handler marks it and
+page and a section marker both over one clip, the first handler marks it and
 the second sees it paused. Keep lines, rings and stars out
 of `DRIFT_PATTERNS`. Story `System/Moving backgrounds`, tests
 e2e/background-motion.spec.ts.
@@ -1351,10 +1352,8 @@ theme, version)` checks one version. Same idea would fix the page's
   ever, so draw the no-script form then and the scripted one after. What
   each used: video and audio get `controls` (the checker now asks for
   it); a carousel drops `inert`, arrows, dots and counter and shows its
-  scroll bar; before and after go side by side; `MotionToggle` is a tick
-  box (`data-css-switch`) and the row carries
-  `group-has-[[data-css-switch]:checked]/motion:[animation-play-state:paused]`
-  inside a `group/motion` wrapper holding both; `DialogButton` and
+  scroll bar; before and after go side by side; the moving strips and the
+  word ring have no pause button at all since ui#482; `DialogButton` and
   LockedLink are a `<details>` whose `<summary>` is drawn as the button
   (`NO_MARKER` hides the triangle; give `open` when what it holds must
   show on the page drawn after a send, as a newsletter tile's thanks,

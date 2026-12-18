@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, userEvent, waitFor } from 'storybook/test';
+import { expect } from 'storybook/test';
 import { Avatar, CreatorHeader, CreatorTheme } from '../src';
-import { expectTapSize } from './expect-tap-size';
 
 const meta = {
   title: 'Blocks/Profile',
@@ -268,7 +267,7 @@ export const HeaderWithPicture: Story = {
 
 /**
  * Words in a ring that turns slowly around the picture. Screen readers hear
- * them once, in order; the pause button stops the ring, and it stays still
+ * them once, in order. It has no pause button (ui#482), and it stays still
  * for visitors who ask for less motion.
  */
 export const WordRing: Story = {
@@ -291,6 +290,12 @@ export const WordRing: Story = {
     const picture = canvas.getByText('DO').getBoundingClientRect();
     const box = ring.getBoundingClientRect();
     await expect(box.width).toBeGreaterThan(picture.width + 20);
+    // The words' circle clears the picture by a small gap, and no more.
+    const radius = Number(
+      ring.querySelector('path')?.getAttribute('d')?.split(' ')[4]
+    );
+    await expect(radius).toBeGreaterThan(picture.width / 2);
+    await expect(radius).toBeLessThanOrEqual(picture.width / 2 + 12);
     await expect(
       Math.abs(box.left + box.width / 2 - (picture.left + picture.width / 2))
     ).toBeLessThan(1);
@@ -300,15 +305,9 @@ export const WordRing: Story = {
       return;
     }
     await expect(turn).toBeDefined();
-    const pause = canvas.getByRole('button', {
-      name: 'Stop the turning words',
-    });
-    await expectTapSize(pause, 'ring pause button');
-    await userEvent.click(pause);
-    await waitFor(() => expect(turn?.playState).toBe('paused'));
-    await expect(
-      canvas.getByRole('button', { name: 'Turn the words again' })
-    ).toBeVisible();
+    await expect(turn?.playState).toBe('running');
+    // No pause button on the ring (ui#482).
+    await expect(header.querySelector('[data-word-ring] button')).toBeNull();
   },
 };
 

@@ -11,6 +11,7 @@ import {
   noScriptTurnSeconds,
   stripRepeats,
   wordRingShape,
+  WORD_RING_GAP,
 } from '../src/system/motion';
 import { BLOCKS } from '../src/system/registry';
 
@@ -81,6 +82,22 @@ test('a ring of words goes round the picture, outside it', () => {
   expect(wordRingShape(Number.NaN, 'Chai').size).toBeGreaterThan(76);
 });
 
+test('the ring of words clears the photo’s own ring by a small gap', () => {
+  // ui#482: the words' line sits WORD_RING_GAP past whatever ring the photo
+  // has, so the two never overlap, and no further, so they stay close.
+  for (const reach of [0, 4, 7]) {
+    const ring = wordRingShape(190, 'Chai • Stories', '•', reach);
+    expect(ring.radius).toBeCloseTo(190 / 2 + reach + WORD_RING_GAP, 1);
+    // The letters' tails (about a quarter of the font size) clear the ring.
+    expect(ring.radius - ring.fontSize * 0.25).toBeGreaterThan(190 / 2 + reach);
+  }
+  expect(WORD_RING_GAP).toBeLessThanOrEqual(8);
+  // A reach that makes no sense counts as none.
+  expect(wordRingShape(190, 'Chai', '•', Number.NaN)).toEqual(
+    wordRingShape(190, 'Chai')
+  );
+});
+
 test('the scrolling text strip is in the registry', () => {
   expect(BLOCKS.find((block) => block.id === 'text-strip')).toMatchObject({
     component: 'TextStrip',
@@ -115,4 +132,26 @@ test('with no script, the ring of words turns once and stops', () => {
     // The words are still read once.
     expect(html).toContain('Chai • Stories • Since 2019</span>');
   }
+});
+
+test('the header’s ring of words sits past the photo’s outline or own ring', () => {
+  const ringBox = (props: Record<string, unknown>) => {
+    const html = renderToStaticMarkup(
+      createElement(CreatorHeader, {
+        name: 'Desi Origins',
+        avatarSize: 120,
+        wordRing: 'Chai • Stories',
+        ...props,
+      })
+    );
+    return Number(/data-word-ring=""[^>]*width:(\d+)px/.exec(html)?.[1]);
+  };
+  const bare = ringBox({});
+  const outlined = ringBox({ avatarRing: true });
+  const ringed = ringBox({ headerStyle: { ringWidth: 4, gap: 3 } });
+  expect(bare).toBe(wordRingShape(120, 'Chai • Stories').size);
+  // The outline reaches 4px out (2px wide, 2px off), so the words move out.
+  expect(outlined).toBe(wordRingShape(120, 'Chai • Stories', '•', 4).size);
+  // The photo's own ring and gap take the outline's place.
+  expect(ringed).toBe(wordRingShape(120, 'Chai • Stories', '•', 7).size);
 });
