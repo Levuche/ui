@@ -1016,7 +1016,11 @@ kind)` (`text`, `longText` typed in place; `link`, `picture`, `setting`
   live page was right (2 Dec 2026; the `PartsKeepTheirShape` story).
 - `BlockFrame`: one per block from the editor (select, move, drop,
   duplicate, settings, delete, add); a button shows only if its callback is
-  given; uses kit `--lv-*` colours. It also arranges a block on its
+  given; uses kit `--lv-*` colours. Delete or Backspace on the frame
+  asks first (#1183): the first press shows "Press again to delete" in the
+  bar and says it in the frame's `role="status"`; a second press within
+  `DELETE_AGAIN_MS` (4 s) deletes, and any other key or leaving the frame
+  forgets it. The Delete button deletes at once. It also arranges a block on its
   `SiteGrid` in place (app#551, the owner wanted no separate arranging
   screen): `onArrange` gives the place handle and the resize corner and
   reports a drag in the grid's columns and rows, which the frame measures

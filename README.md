@@ -1185,7 +1185,8 @@ the block itself needs no `data-edit-block`:
   anywhere in a block selects it and still reaches its words, so typing in
   place works as before, and on a touch screen a tap shows the buttons.
 - **From the keyboard.** Tab reaches each block. On the block itself,
-  Delete or Backspace deletes it, Alt+Up and Alt+Down move it, and Ctrl+D
+  Delete or Backspace asks first and a second press within 4 seconds
+  deletes it, so a stray key loses nothing; Alt+Up and Alt+Down move it, and Ctrl+D
   (Cmd+D) duplicates it; in a text box these keys type as usual.
 - **Dragging.** The grip drags the block; a line shows where it will land,
   and `onDrop` hears the dragged block's id and `before` or `after`.

@@ -477,6 +477,12 @@ export const EveryBlockOneFrame: Story = {
       await userEvent.keyboard('{Alt>}{ArrowUp}{/Alt}');
       await expect(order(canvasElement).at(-2)).toBe('Links');
       await waitFor(() => expect(links).toHaveFocus());
+      // One press only asks (#1183): a stray key loses nothing.
+      await userEvent.keyboard('{Delete}');
+      await expect(frames(canvasElement, 'Links')).toHaveLength(1);
+      await expect(links.querySelector('[role="status"]')).toHaveTextContent(
+        'Press again to delete: Links'
+      );
       await userEvent.keyboard('{Delete}');
       await expect(frames(canvasElement, 'Links')).toHaveLength(0);
       await userEvent.click(canvas.getByRole('button', { name: 'Undo' }));

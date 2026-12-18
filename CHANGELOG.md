@@ -8,6 +8,7 @@ change when it moves to that version.
 
 ### Fixed
 
+- The editor's frame asks before it deletes a section from the keyboard: the first Delete or Backspace shows and says "Press again to delete", and a second press within 4 seconds deletes it (app#1183). New label `deleteAgain`.
 - Words in a narrow card stay whole on phones (Levuche/app#1180). Every
   block's base rule was `overflow-wrap: anywhere`, which split short words
   such as "Instagram" in the detail of a two-up card at 320 to 390 px and
