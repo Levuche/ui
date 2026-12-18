@@ -260,7 +260,7 @@ test('before and after stand side by side, each named', () => {
   expect(html).toContain('>After<');
 });
 
-test('a moving strip can be paused with a tick box that CSS reads', () => {
+test('a moving strip has no tick box and no button (ui#482)', () => {
   const logos = draw('logo-strip', {
     mode: 'scroll',
     logos: [
@@ -271,15 +271,13 @@ test('a moving strip can be paused with a tick box that CSS reads', () => {
   const words = draw('text-strip', { items: ['Tea', 'Spice', 'Calm'] });
   for (const html of [logos, words]) {
     expect(noScriptProblems(html)).toEqual([]);
-    expect(html).toMatch(/<input[^>]*type="checkbox"[^>]*data-css-switch=""/);
-    // The row stops while the box in its group is ticked.
-    expect(html).toContain('group/motion');
-    expect(html).toContain(
-      'group-has-[[data-css-switch]:checked]/motion:[animation-play-state:paused]'
-    );
+    expect(html).not.toContain('data-css-switch');
+    expect(html).not.toContain('<input');
     expect(html).not.toContain('<button');
+    // It still moves only for visitors who don't ask for less motion.
+    expect(html).toContain('motion-safe:animate-[levuche-marquee');
   }
-  expect(logos).toContain('aria-label="Stop the moving logos"');
+  expect(logos).not.toContain('Stop the moving logos');
   // The check still refuses any other tick box outside a form.
   expect(noScriptProblems('<input type="checkbox"/>')).toEqual(['a <input>']);
 });

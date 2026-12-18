@@ -4,6 +4,42 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## 0.29.0 (2026-12-18)
+
+The ring of words around a creator's photo no longer overlaps the photo's
+border, the dot where the ring closes has its space, and moving parts have
+no pause button any more (ui#482, ui#490).
+
+### Fixed
+
+- `CreatorHeader`'s word ring sat right on the photo's outline, so the
+  letters ran over the border, and more so with the photo's own ring and
+  gap (`headerStyle`). The words now sit a small gap (`WORD_RING_GAP`, 6px)
+  past whichever ring the photo has. `wordRingShape` takes a fourth
+  argument, `reach`, and `WordRing` a `reach` prop, for how far the photo's
+  ring reaches; `photoRingReach(look)` gives it for a header style. A ring
+  of words grows a few px wider, and nothing else moves.
+- The word ring's last separator sat right against the first word where
+  the circle closes, because the repeated words were trimmed at the end.
+  The ring now ends with a non-breaking space, so every separator has the
+  same space on both sides (ui#490).
+
+### Changed
+
+- No pause button on any moving part, as the owner asked: the word ring,
+  `TextStrip`, a scrolling `LogoStrip`, an autoplaying `ImageCarousel`, and
+  a moving section or page background (`BackgroundPause` now draws an empty
+  hidden marker). The no-script tick boxes for the strips and backgrounds
+  are gone too. Motion keeps running, still holds off screen and on hover
+  or focus where it did, and stays still for visitors who ask for less
+  motion, as before.
+- The settings `wordRingLabels` and the strips' `labels` stay so saved
+  pages load, but show nowhere; their panel labels say so. The pause and
+  play words stay in every language for the same reason.
+
+Nothing is required of an app. A page that hid the ring's overlap with its
+own custom CSS can drop that CSS once it moves to this version.
+
 ## 0.28.0 (2026-12-17)
 
 Fifteen Christmas example pages and two Christmas themes. Nothing on an

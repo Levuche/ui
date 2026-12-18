@@ -1,58 +1,20 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { BACKGROUND_POSITIONS, type BackgroundMotion } from './background';
-import { cn } from './cn';
 import { isSafeMediaSrc } from './href';
 import { cssImageUrl } from './image';
-import { useHydrated } from './locale';
-import { usePageWords } from './page-words';
 
-/** What a background's pause button says to screen readers. */
+/**
+ * Words a background's pause button used to say to screen readers. The
+ * button is gone (ui#482); the type stays so saved settings still load.
+ */
 export type BackgroundPauseLabels = {
   /** Said while it moves. */
   pause: string;
   /** Said while it's paused. */
   play: string;
 };
-
-/**
- * The pause button's look, as MotionToggle's (the moving strips' pause
- * button), over a fill of its own so it shows on any background.
- */
-const LOOK =
-  'text-site-text size-control bg-site-surface/85 border-site-border inline-flex flex-none cursor-pointer items-center justify-center rounded-full border border-solid p-0 shadow-sm backdrop-blur-md';
-
-/** MotionToggle's icons, drawn here, as the system can't use atoms. */
-const Pause = ({ className }: { className?: string }) => (
-  <svg
-    width={18}
-    height={18}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={2}
-    strokeLinecap="round"
-    aria-hidden="true"
-    focusable="false"
-    className={className}
-  >
-    <path d="M9 5v14M15 5v14" />
-  </svg>
-);
-const Play = ({ className }: { className?: string }) => (
-  <svg
-    width={18}
-    height={18}
-    viewBox="0 0 24 24"
-    fill="currentColor"
-    aria-hidden="true"
-    focusable="false"
-    className={className}
-  >
-    <path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z" />
-  </svg>
-);
 
 /** The clips of video backgrounds inside a block or page. */
 const CLIPS = '[data-background-video-layer] video';
@@ -115,29 +77,28 @@ export function BackgroundVideo({
 }
 
 /**
- * The pause button for a background that keeps moving, a drift or a
- * video's clip, as WCAG 2.2.2 asks for anything that moves for more than
- * five seconds. A section's sits at its bottom end, in a row of its own so
- * it never covers the words; the page's sits in the bottom end corner of
- * the screen and pauses every moving background on the page. Before the
- * page runs a script it's a tick box that pauses with CSS alone (see
- * tokens.css), as MotionToggle is; hidden for visitors who ask for less motion, as nothing
- * moves for them. For a visitor whose device asks to save data, a clip
- * stops loading and its still takes its place. While the tab is hidden,
- * a clip that was playing stops, and plays on when the visitor is back.
+ * The marker a background that keeps moving, a drift or a video's clip,
+ * sits beside. It shows nothing: the owner asked for no pause button on
+ * any moving part (ui#482), so the motion keeps running. Visitors who ask
+ * for less motion still see none, as the drift and the clip only run for
+ * prefers-reduced-motion: no-preference (see tokens.css). The drift's CSS
+ * looks for this marker, so it stays in the page. For a visitor whose
+ * device asks to save data, a clip stops loading and its still takes its
+ * place. While the tab is hidden, a clip that was playing stops, and plays
+ * on when the visitor is back.
  */
 export function BackgroundPause({
   page = false,
   labels,
 }: {
-  /** The page's own button, fixed to the screen's corner. */
+  /** The page's own marker, for the page's background. */
   page?: boolean;
+  /** No longer used: there's no button to label. */
   labels?: Partial<BackgroundPauseLabels>;
 }) {
-  const words = usePageWords('background', labels);
-  const hydrated = useHydrated();
+  void page;
+  void labels;
   const box = useRef<HTMLDivElement>(null);
-  const [playing, setPlaying] = useState(true);
 
   useEffect(() => {
     const scope = box.current?.parentElement;
@@ -159,8 +120,8 @@ export function BackgroundPause({
   // A clip stops while the visitor's tab is hidden and goes on when they
   // come back, so a page left open in a tab doesn't keep playing a video
   // nobody sees. Only the clips that were playing stop, and only those
-  // start again, so a clip paused with its button stays paused. A drift
-  // needs nothing: browsers don't run CSS animations in a hidden tab.
+  // start again. A drift needs nothing: browsers don't run CSS animations
+  // in a hidden tab.
   useEffect(() => {
     const scope = box.current?.parentElement;
     if (!scope) return;
@@ -184,54 +145,5 @@ export function BackgroundPause({
     return () => document.removeEventListener('visibilitychange', onVisibility);
   }, []);
 
-  const toggle = () => {
-    const next = !playing;
-    setPlaying(next);
-    box.current?.parentElement
-      ?.querySelectorAll<HTMLVideoElement>(CLIPS)
-      .forEach((clip) => {
-        if (next) clip.play().catch(() => undefined);
-        else clip.pause();
-      });
-  };
-
-  return (
-    <div
-      ref={box}
-      data-background-pause=""
-      data-paused={playing ? undefined : ''}
-      className={cn(
-        'motion-reduce:hidden',
-        page ? 'fixed end-3 bottom-3 z-40' : 'flex justify-end'
-      )}
-    >
-      {hydrated ? (
-        <button
-          type="button"
-          aria-label={playing ? words.pause : words.play}
-          data-action={playing ? 'background_pause' : 'background_play'}
-          onClick={toggle}
-          className={LOOK}
-        >
-          {playing ? <Pause /> : <Play />}
-        </button>
-      ) : (
-        <label
-          className={cn(
-            LOOK,
-            'relative has-focus-visible:outline-2 has-focus-visible:outline-offset-2'
-          )}
-        >
-          <input
-            type="checkbox"
-            data-css-switch=""
-            aria-label={words.pause}
-            className="peer absolute inset-0 m-0 size-full cursor-pointer opacity-0"
-          />
-          <Pause className="peer-checked:hidden" />
-          <Play className="hidden peer-checked:block" />
-        </label>
-      )}
-    </div>
-  );
+  return <div ref={box} data-background-pause="" hidden aria-hidden="true" />;
 }

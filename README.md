@@ -56,7 +56,7 @@ Install a released version straight from GitHub (no npm account or token
 needed):
 
 ```bash
-npm install github:Levuche/ui#v0.28.0
+npm install github:Levuche/ui#v0.29.0
 ```
 
 The package ships TypeScript source. In a Next.js app:
@@ -389,11 +389,9 @@ on the page alike:
 <BookingCard background={{ type: 'video', src: still, video: clip, dim: 70 }} />
 ```
 
-Anything that keeps moving comes with a pause button (`BackgroundPause`):
-a section's sits at its bottom end, in a row of its own; the page's sits in
-the screen's bottom end corner and pauses every moving background on the
-page. Before the page runs a script it's a tick box that pauses with CSS
-alone. For visitors who ask for less motion nothing drifts, the clip isn't
+A moving background has no pause button (ui#482): it keeps moving beside
+an empty marker (`BackgroundPause`, which shows nothing) that the drift's
+CSS looks for. For visitors who ask for less motion nothing drifts, the clip isn't
 even fetched and the still shows in its place; the same goes for visitors
 whose device asks to save data. A clip whose address isn't safe leaves the
 still alone. `backgroundMotion(background)` says what moves, for an app
@@ -1699,8 +1697,7 @@ code to select while its Copy button stays `hidden` until a page runs. A
 section whose controls need a script draws another form of itself until
 the page runs one (`useHydrated`): a video or a track is the browser's own
 player, a carousel is a row to scroll, before and after stand side by
-side, a moving strip's pause is a tick box CSS reads (`data-css-switch`), a
-pop-up's contents open under its button in a `<details>`, a clock shows its
+side, a pop-up's contents open under its button in a `<details>`, a clock shows its
 place. A form posts to a string `action` on the page's own site, and a
 locked link posts its code to `unlockAction`; the app takes both. A
 section that can't do its job that way says so in the registry:
@@ -2330,9 +2327,11 @@ so `##` typed in any other block stays as typed.
 seconds a pass, `direction` `start` or `end`, and a `separator`).
 `CreatorHeader` can turn a ring of words around the picture (`wordRing`,
 `wordRingSpeed`), and `LogoStrip` with `mode="scroll"` moves its logos
-across. All three have a pause button (WCAG 2.2.2), hold still while off
-screen, stand still for visitors who ask for less motion, and are read to
-screen readers once, in order.
+across. None of the three has a pause button (ui#482); they hold still
+while off screen, stand still for visitors who ask for less motion, and are
+read to screen readers once, in order. The ring's words sit a small gap
+(`WORD_RING_GAP`, 6px) past the photo's outline or its own ring and gap, so
+they never touch it.
 
 `CreatorHeader` can set the creator's name apart from the rest of the text:
 `nameColor` (`text`, `accent` or `link` from the theme), `nameTint` (a

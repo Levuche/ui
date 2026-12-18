@@ -206,6 +206,7 @@ export {
   NO_SCRIPT_MOTION_SECONDS,
   noScriptTurnSeconds,
   stripRepeats,
+  WORD_RING_GAP,
   wordRingShape,
   type WordRingShape,
 } from './system/motion';
@@ -434,6 +435,7 @@ export {
   cleanHeaderStyle,
   HEADER_STYLE_FIELDS,
   HEADER_STYLE_LIMITS,
+  photoRingReach,
   TICK_PLACES,
   type HeaderStyle,
   type TickPlace,
