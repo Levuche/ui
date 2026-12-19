@@ -52,7 +52,7 @@ each piece of work has one issue, linked or opened first and kept current.
 Shared skills (in `Levuche/design`, used by every repo): `levuche-skills`, `levuche-map`,
 `levuche-brand`, `levuche-design-system`, `levuche-release`,
 `levuche-new-section`,
-`levuche-live-check`, `levuche-sign-in-billing`, `buildbase`, `cloudflare`,
+`levuche-live-check`, `levuche-design-sense`, `levuche-sign-in-billing`, `buildbase`, `cloudflare`,
 `github`, `stripe-checkout`, `google-analytics`, `nextjs`, `testing`.
 
 ## Before you push

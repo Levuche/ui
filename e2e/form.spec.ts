@@ -18,7 +18,7 @@ import {
 } from '../src';
 
 /*
- * The form section (C7 of the Gui Paulino clone test): which questions it
+ * The form section (C7 of the reference page rebuild test): which questions it
  * draws, how the server checks a visitor's answers, where the visitor goes
  * next, and what reaches the page (never where the answers go).
  */

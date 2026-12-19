@@ -30,7 +30,7 @@ const WITH_STYLE = BLOCKS.filter((block) =>
   block.settings.some((field) => field.name === BUTTON_STYLE_SETTING.name)
 );
 
-/** The test page's button: Gui Paulino rebuild, ui#307's evidence. */
+/** The test page's button: reference page rebuild, ui#307's evidence. */
 const TEST_VALUES = {
   fill: '#FFF8F1',
   ink: '#9A3D1A',

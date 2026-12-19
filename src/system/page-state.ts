@@ -1,7 +1,7 @@
 import { filled } from './filled';
 
 /*
- * Page states (C14 of the Gui Paulino clone test, 6 Dec 2026): sections that
+ * Page states (C14 of the reference page rebuild test, 6 Dec 2026): sections that
  * show or hide once a visitor has done something, as a thank-you after a
  * signup, resources unlocked by an email, or next steps after a booking,
  * with a way back ("← Change my answers"), remembered for that visitor.

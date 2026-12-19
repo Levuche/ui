@@ -397,7 +397,7 @@ below say what each change asks of an app.
 
 ## 0.23.0 (2026-12-14)
 
-Page looks Linktree's templates use, selling from a creator's page with
+Page looks that common link-in-bio templates use, selling from a creator's page with
 plain links, and fixes in words and screen readers. A page or section
 picture now goes from the photo as it is to fully covered, with a fade from
 one side and a blur; a player in a sheet plays in the page with no script;
@@ -1564,7 +1564,7 @@ value)` in the editor and at publish, and fetch by the id it answers
 
 ## 0.16.0 (2026-12-07)
 
-Everything the Gui Paulino rebuild needed, each a shared setting that
+Everything the reference page rebuild needed, each a shared setting that
 leaves a page as it was until it's set: buttons, badges, media and prices
 on cards, sheets and pop-ups, form and collection sections, live statuses,
 layered backgrounds, fonts, motion, footers, page states, words set apart,
@@ -1572,7 +1572,7 @@ link markers, sizing and custom style.
 
 ### Added
 
-- What the Gui Paulino rebuild found missing (6 Dec 2026), each a shared
+- What the reference page rebuild found missing (6 Dec 2026), each a shared
   setting, and every page draws as before until it's set:
   - A card button can go across the card (`width: 'full'` on an action,
     `CARD_BUTTON_WIDTHS`) and end in an arrow (`arrow`). The booking card

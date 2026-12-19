@@ -176,7 +176,7 @@ export type SiteTheme = SiteSizing & {
   displayFont?: string;
   /**
    * The font for words set apart (the tagline's and any title's or text's
-   * `highlight`) on its own, apart from headings (gap 4 of the Gui Paulino
+   * `highlight`) on its own, apart from headings (gap 4 of the reference page
    * rebuild, 6 Dec 2026), as a CSS font-family list. Left out, they use
    * `displayFont`, then `font`, as before.
    */
