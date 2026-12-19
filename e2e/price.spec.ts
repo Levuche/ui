@@ -36,7 +36,7 @@ test('works out the percent saved on the old price', () => {
 });
 
 /*
- * The saving line (B3, Gui Paulino clone test): an agent sent "$132" as
+ * The saving line (B3, reference page rebuild test): an agent sent "$132" as
  * saveLabel, believing "Save" would be added, and the card showed "$132".
  * The amount is worked out from the two prices; the label is an optional
  * template.

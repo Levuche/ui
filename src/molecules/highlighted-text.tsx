@@ -110,7 +110,7 @@ export function TitleWords({
 }
 
 /**
- * A card's detail line with its marks drawn (gap 2 of the Gui Paulino
+ * A card's detail line with its marks drawn (gap 2 of the reference page
  * rebuild, 6 Dec 2026): **bold**, *italic* and ~~struck through~~, as "instead
  * of ~~$181~~". Links aren't read, so a line inside a card's link never
  * holds a second link. A line with no marks is the string as typed, so its
