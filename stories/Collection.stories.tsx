@@ -5,7 +5,7 @@ import { expectTapSize } from './expect-tap-size';
 import { onScreen } from './screens';
 
 /*
- * The collection section (C8 of the Gui Paulino clone test): many items as
+ * The collection section (C8 of the reference page rebuild test): many items as
  * a list, a grid or a row to scroll, each a small card with the shared card
  * groups, and an optional closing row such as a bundle of them all.
  */

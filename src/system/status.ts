@@ -14,7 +14,7 @@ import { WORDS_EN } from './words/en';
 import { PLACE_ANCHORS, PLACE_OVERLAPS, type PlaceAnchor } from './placement';
 
 /*
- * A live status on a picture or a card (C9 of the Gui Paulino clone test,
+ * A live status on a picture or a card (C9 of the reference page rebuild test,
  * 6 Dec 2026): "Online", "Open now", "Busy", "Live now", "Away", "Closed",
  * set by hand or worked out from a week of opening hours in a time zone.
  *

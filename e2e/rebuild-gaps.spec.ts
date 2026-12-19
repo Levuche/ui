@@ -20,7 +20,7 @@ import {
 import { BLOCKS } from './setting-samples';
 
 /*
- * The settings the Gui Paulino rebuild (6 Dec 2026) found missing, each one
+ * The settings the reference page rebuild (6 Dec 2026) found missing, each one
  * shared rather than for that page: a card button across the card ending in
  * an arrow (1), struck-through words (2), a booking with no price or length
  * (3), a font (4) and a colour (5) for words set apart, a form's button

@@ -3,7 +3,7 @@ import { sameSitePath } from './href';
 import { anchorId } from './rich-text';
 
 /*
- * Sheets and pop-ups over the page (C6 of the Gui Paulino clone test, 5 Dec
+ * Sheets and pop-ups over the page (C6 of the reference page rebuild test, 5 Dec
  * 2026): any link can open a group of sections, or later another page of the
  * site, over the current page instead of going there, as "Pick your guide"
  * or "Book a free call" on a link-in-bio page.

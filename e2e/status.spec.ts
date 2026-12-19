@@ -369,7 +369,7 @@ test('a live dot that stays still keeps a shape of its own', () => {
 test('on the profile photo, round, at its bottom end', () => {
   const out = html(
     createElement(CreatorHeader, {
-      name: 'Gui Paulino',
+      name: 'Grey Pine',
       presence: { state: 'online' },
     })
   );
@@ -382,7 +382,7 @@ test('on the profile photo, round, at its bottom end', () => {
   // A square photo isn't round.
   const square = html(
     createElement(CreatorHeader, {
-      name: 'Gui Paulino',
+      name: 'Grey Pine',
       avatarShape: 'square',
       presence: { state: 'online' },
     })
@@ -391,7 +391,7 @@ test('on the profile photo, round, at its bottom end', () => {
 });
 
 test('on a card’s photo, in place of its live dot', () => {
-  const media = { type: 'photo', name: 'Gui Paulino', live: true } as const;
+  const media = { type: 'photo', name: 'Grey Pine', live: true } as const;
   const props = {
     title: 'Book a free call',
     buttonLabel: 'Pick a time',
@@ -417,7 +417,7 @@ test('on a booking card’s photo, as on the clone test’s page', () => {
       price: 'Free',
       duration: '15 min',
       href: 'https://cal.com/example',
-      media: { type: 'photo', name: 'Gui Paulino' },
+      media: { type: 'photo', name: 'Grey Pine' },
       presence: { state: 'online' },
     })
   );
@@ -440,7 +440,7 @@ test('a card with no picture, or one set to the card, shows it on the card', () 
     createElement(LinkCard, {
       href: '/guides',
       title: 'Guides',
-      media: { type: 'photo', name: 'Gui' },
+      media: { type: 'photo', name: 'Grey' },
       presence: { state: 'online', on: 'card' },
     })
   );

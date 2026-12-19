@@ -691,8 +691,8 @@ part, update `BLOCK_PARTS` (its order is `PARTS`'). `tokens.css` must
 never read `data-part`: the names change no look. Story
 `System/Custom style/Part names`.
 
-Card surface (`BlockLook.surface`, `src/system/surface.ts`, C1 of the Gui
-Paulino clone test, 5 Dec 2026): one shared group on every block, not a
+Card surface (`BlockLook.surface`, `src/system/surface.ts`, C1 of the reference
+page rebuild test, 5 Dec 2026): one shared group on every block, not a
 field per block: `fill` (solid, gradient, soft, outline, glass), `color`,
 `color2`, `angle`, `ink` (auto, light, dark) and `shadow` (in the card's
 colour). It's the slot later card-wide groups (buttons, badges, media)

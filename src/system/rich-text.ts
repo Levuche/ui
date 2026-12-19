@@ -188,7 +188,7 @@ export function parseInline(
       }
     }
     if (src.startsWith('~~', i)) {
-      // Struck through (gap 2 of the Gui Paulino rebuild, 6 Dec 2026).
+      // Struck through (gap 2 of the reference page rebuild, 6 Dec 2026).
       const end = findClose(src, '~~', i + 2);
       const inner = end > i + 2 ? src.slice(i + 2, end) : '';
       if (inner !== '' && inner.trim() === inner) {

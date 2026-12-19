@@ -126,7 +126,7 @@ export const EveryKind: Story = {
         duration="30 min"
         price="$40"
         href="https://example.com/book"
-        media={{ type: 'photo', name: 'Gui Paulino', size: 'sm' }}
+        media={{ type: 'photo', name: 'Grey Pine', size: 'sm' }}
       />
       <MembershipCard
         title="Insiders"
@@ -152,7 +152,7 @@ export const EveryKind: Story = {
         detail="Thirty minutes on your brand."
         buttonLabel="Pick a time"
         href="https://example.com/call"
-        media={{ name: 'Gui Paulino', live: true }}
+        media={{ name: 'Grey Pine', live: true }}
       />
     </div>
   ),
