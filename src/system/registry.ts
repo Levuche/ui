@@ -6380,6 +6380,68 @@ export const BLOCKS = [
     },
   },
   {
+    id: 'amazon-music-embed',
+    component: 'AmazonMusicEmbed',
+    kind: 'media',
+    group: 'media',
+    client: false,
+    pack: 'media',
+    summary: 'An Amazon Music song, album or playlist that plays on your page',
+    settings: [
+      {
+        name: 'url',
+        label: 'Amazon Music link',
+        type: 'link',
+        required: true,
+        main: true,
+        slow: true,
+        help: 'A song, an album or a playlist, from any Amazon Music country site.',
+        icon: 'music',
+      },
+      {
+        name: 'title',
+        label: 'What’s playing',
+        type: 'text',
+        maxLength: TEXT_LIMITS.title,
+        required: true,
+        help: 'For screen readers, and the heading.',
+      },
+      {
+        name: 'showTitle',
+        label: 'Show the title',
+        type: 'toggle',
+        default: false,
+      },
+      {
+        name: 'detail',
+        label: 'Description',
+        type: 'longText',
+        maxLength: TEXT_LIMITS.long,
+      },
+      {
+        name: 'poster',
+        label: 'Cover picture',
+        type: 'picture',
+        help: 'Shown until play is pressed.',
+      },
+      { name: 'labels', label: 'Words', type: 'words', from: 'EMBED_LABELS' },
+      CONSENT_LABELS_SETTING,
+    ],
+    appOnly: ['headingAs', 'consent'],
+    privacy: {
+      services: ['amazonmusic'],
+      cookies: 'marketing',
+      reason:
+        'Plays from Amazon Music once you press play; Amazon then sees your IP address and may set cookies.',
+    },
+    accessibility: {
+      keyboard:
+        'Tab reaches the play (or Load) button; Enter or Space loads the player and moves focus into it.',
+      screenReader:
+        'A button named by what’s playing; Amazon Music’s own player once it loads.',
+    },
+  },
+  {
     id: 'tiktok-video',
     component: 'TikTokVideo',
     kind: 'media',
@@ -6575,6 +6637,7 @@ export const BLOCKS = [
         'twitch',
         'x',
         'threads',
+        'amazonmusic',
       ],
       cookies: 'marketing',
       reason:

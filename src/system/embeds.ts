@@ -48,6 +48,7 @@ export const EMBED_SERVICES = [
   'twitch',
   'x',
   'threads',
+  'amazonmusic',
 ] as const;
 export type EmbedService = (typeof EMBED_SERVICES)[number];
 
@@ -58,6 +59,7 @@ export type EmbedService = (typeof EMBED_SERVICES)[number];
  * them to the live page's object-src and frame-src. A player from anywhere
  * else in a sheet keeps its plain link out. Twitch isn't here: its player
  * needs the page's host, which only script can fill in (see `host`).
+ * Amazon Music has one address for each country site (AMAZON_MUSIC_HOSTS).
  */
 export const IN_PAGE_PLAYER_ORIGINS = [
   'https://www.youtube-nocookie.com',
@@ -72,6 +74,19 @@ export const IN_PAGE_PLAYER_ORIGINS = [
   'https://embed.podcasts.apple.com',
   'https://platform.twitter.com',
   'https://www.threads.com',
+  // Amazon Music plays from the country site the link is on (ui#498).
+  'https://music.amazon.com',
+  'https://music.amazon.co.uk',
+  'https://music.amazon.de',
+  'https://music.amazon.fr',
+  'https://music.amazon.it',
+  'https://music.amazon.es',
+  'https://music.amazon.co.jp',
+  'https://music.amazon.in',
+  'https://music.amazon.ca',
+  'https://music.amazon.com.au',
+  'https://music.amazon.com.br',
+  'https://music.amazon.com.mx',
 ] as const;
 
 /** Whether a player's address may play in the page; see above. */
@@ -269,6 +284,62 @@ export function deezerEmbed(input: string): Embed | null {
     service: 'deezer',
     src: `https://widget.deezer.com/widget/auto/${kind}/${id}`,
     shape: kind === 'track' ? 'track' : 'tall',
+  };
+}
+
+/** Amazon Music's country sites: a link plays from the one it is on. */
+export const AMAZON_MUSIC_HOSTS = [
+  'music.amazon.com',
+  'music.amazon.co.uk',
+  'music.amazon.de',
+  'music.amazon.fr',
+  'music.amazon.it',
+  'music.amazon.es',
+  'music.amazon.co.jp',
+  'music.amazon.in',
+  'music.amazon.ca',
+  'music.amazon.com.au',
+  'music.amazon.com.br',
+  'music.amazon.com.mx',
+] as const;
+const AMAZON_MUSIC_KINDS = new Set([
+  'albums',
+  'tracks',
+  'playlists',
+  'user-playlists',
+]);
+/** Amazon's id for a song, an album or one of its own playlists. */
+const AMAZON_MUSIC_ID = /^B[0-9A-Z]{9}$/;
+/** A listener's own playlist: 32 hex digits and its store's four letters. */
+const AMAZON_USER_PLAYLIST = /^[0-9a-f]{32}[a-z]{4}$/;
+
+/**
+ * An Amazon Music song, album or playlist, as music.amazon.com/albums/B0…
+ * (with ?trackAsin=B0… for one song of an album), /tracks/B0…,
+ * /playlists/B0… or /user-playlists/…, on any of Amazon Music's country
+ * sites. Amazon's player finds the music by its id alone, and plays from
+ * the country site the link is on. Its own code asks for 250 px for a song
+ * and 550 px for a list; every one takes the `tall` shape here, so a song's
+ * player is never cut and a list scrolls inside (ui#498). An artist's page
+ * and a podcast aren't here: they stay a plain link.
+ */
+export function amazonMusicEmbed(input: string): Embed | null {
+  const url = parse(input);
+  if (!url) return null;
+  const host = hostOf(url);
+  if (!(AMAZON_MUSIC_HOSTS as readonly string[]).includes(host)) return null;
+  const [kind, id, ...extra] = parts(url);
+  if (!kind || !AMAZON_MUSIC_KINDS.has(kind) || !id || extra.length)
+    return null;
+  const valid =
+    kind === 'user-playlists' ? AMAZON_USER_PLAYLIST : AMAZON_MUSIC_ID;
+  if (!valid.test(id)) return null;
+  const song = kind === 'albums' ? url.searchParams.get('trackAsin') : null;
+  if (song !== null && !AMAZON_MUSIC_ID.test(song)) return null;
+  return {
+    service: 'amazonmusic',
+    src: `https://${host}/embed/${song ?? id}/`,
+    shape: 'tall',
   };
 }
 
@@ -473,6 +544,7 @@ const PARSERS = [
   twitchEmbed,
   xPostEmbed,
   threadsPostEmbed,
+  amazonMusicEmbed,
 ];
 
 /**

@@ -194,6 +194,7 @@ export const BLOCK_PARTS: Record<string, readonly PartName[]> = {
   'soundcloud-embed': ['title', 'detail', 'media'],
   'apple-music-embed': ['title', 'detail', 'media'],
   'deezer-embed': ['title', 'detail', 'media'],
+  'amazon-music-embed': ['title', 'detail', 'media'],
   'tiktok-video': ['title', 'detail', 'media'],
   'instagram-post': ['title', 'detail', 'media'],
   'link-embed': ['title', 'detail', 'media'],

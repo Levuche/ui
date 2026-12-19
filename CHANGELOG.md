@@ -8,6 +8,21 @@ change when it moves to that version.
 
 ### Added
 
+- An Amazon Music player (#498, Levuche/app#1170), as the owner asked:
+  the section `amazon-music-embed` (`AmazonMusicEmbed`, in the media pack,
+  shaped like `DeezerEmbed`) and the service `amazonmusic`, so `LinkEmbed`
+  plays an Amazon Music link too. `amazonMusicEmbed(link)` takes an album
+  (`/albums/B0…`, with `?trackAsin=B0…` for one song of it), a song
+  (`/tracks/B0…`), a playlist (`/playlists/B0…`) and a listener's own
+  playlist (`/user-playlists/…`) on `music.amazon.com` and eleven country
+  sites (`AMAZON_MUSIC_HOSTS`), and plays it from the country site the link
+  is on, at `/embed/<id>/`. An artist's page and a podcast stay a plain
+  link. Every one takes the `tall` shape. Nobody has seen Amazon's player
+  in a page yet: look at it on dev before offering it. **An app must
+  change:** offer the section (its name, line, group and drawing), and let
+  the twelve new origins in `IN_PAGE_PLAYER_ORIGINS` load wherever it keeps
+  its own list of players beside a live page's `object-src` and
+  `frame-src`, which read the list.
 - Players from other sites play on a live page itself, with no script
   (#495, Levuche/app#1170), as the owner asked: YouTube, Vimeo, Loom,
   TikTok, Instagram, Spotify, SoundCloud, Apple Music, Deezer, Apple

@@ -674,7 +674,8 @@ goes at once as before (`in`). Both are still for visitors who ask for
 less motion, and a browser that can't animate a close simply closes it.
 
 A player section (YouTube, Vimeo, Loom, TikTok, Instagram, Spotify,
-SoundCloud, Apple Music, Deezer, Apple Podcasts, and X and Threads posts)
+SoundCloud, Apple Music, Deezer, Amazon Music, Apple Podcasts, and X and
+Threads posts)
 in a sheet or pop-up plays right there, with no script: nothing loads from
 the other site until the sheet opens. A Twitch video or clip in `LinkEmbed` doesn't: Twitch's player
 must be told the page's host (`Embed.host`, filled in on the press by
@@ -2323,7 +2324,7 @@ Left empty, a title draws exactly as typed.
 | Offers      | `BookingCard`, `BookingEmbed`, `ServiceCard`, `ShareAndEarn`, `MembershipCard`, `LeadMagnet`, `TipJar`, `DiscountCode`, `Countdown`, `EventCard`, `Collection`                                                                                                                                                                                 |
 | Trust       | `Testimonials`, `FaqList`, `LogoStrip`, `MediaKit`, `StatsRow`, `Timeline`, `GoalTracker`, `ProgressList`                                                                                                                                                                                                                                      |
 | Text        | `SectionHeading`, `TextBlock`, `QuoteBlock`, `Spacer`, `RichText`                                                                                                                                                                                                                                                                              |
-| Media       | `YouTubeVideo`, `ReelGrid`, `ImageGrid`, `SiteImage`, `ImageCarousel`, `TileGallery`, `VideoTile`, `BeforeAfter`, `SpotifyEmbed`, `SoundCloudEmbed`, `AppleMusicEmbed`, `DeezerEmbed`, `TikTokVideo`, `InstagramPost`, `LinkEmbed`, `AudioPlayer`, `PodcastEpisodes`                                                                           |
+| Media       | `YouTubeVideo`, `ReelGrid`, `ImageGrid`, `SiteImage`, `ImageCarousel`, `TileGallery`, `VideoTile`, `BeforeAfter`, `SpotifyEmbed`, `SoundCloudEmbed`, `AppleMusicEmbed`, `DeezerEmbed`, `AmazonMusicEmbed`, `TikTokVideo`, `InstagramPost`, `LinkEmbed`, `AudioPlayer`, `PodcastEpisodes`                                                       |
 | Forms       | `NewsletterBand`, `ContactForm`, `FormSection`, `MessageCard`                                                                                                                                                                                                                                                                                  |
 | Feeds       | `LatestVideos`, `LatestPosts`, `LiveStatus`, `EventList`, `ReviewSummary`, `NowPlaying`                                                                                                                                                                                                                                                        |
 | Developer   | `GitHubProfile`, `ContributionGraph`, `RepoCard`, `RepoList`, `PackageStats`, `TechStack`                                                                                                                                                                                                                                                      |

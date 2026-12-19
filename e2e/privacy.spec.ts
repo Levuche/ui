@@ -157,6 +157,7 @@ test('every pasted-link player loads from its listed hosts', () => {
     x: 'https://x.com/chef/status/1868123456789012345',
     threads: 'https://www.threads.com/@chef/post/DDa1B2c3D4e',
     loom: 'https://www.loom.com/share/0123456789abcdef0123456789abcdef',
+    amazonmusic: 'https://music.amazon.in/albums/B0CHAI2024',
   };
   const linkEmbed = blockInfo('link-embed')?.privacy.services ?? [];
   for (const service of EMBED_SERVICES) {
@@ -172,6 +173,7 @@ test('every pasted-link player loads from its listed hosts', () => {
     ['soundcloud-embed', 'soundcloud'],
     ['apple-music-embed', 'applemusic'],
     ['deezer-embed', 'deezer'],
+    ['amazon-music-embed', 'amazonmusic'],
     ['tiktok-video', 'tiktok'],
     ['instagram-post', 'instagram'],
     ['youtube-video', 'youtube'],

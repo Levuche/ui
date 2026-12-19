@@ -139,6 +139,7 @@ test('every player service loads from an address the app lets in', () => {
     twitch: 'https://www.twitch.tv/videos/2245678901',
     x: 'https://x.com/chef/status/1868123456789012345',
     threads: 'https://www.threads.com/@chef/post/DDa1B2c3D4e',
+    amazonmusic: 'https://music.amazon.co.jp/playlists/B0PLAYLIST',
   };
   for (const service of EMBED_SERVICES) {
     const embed = embedFor(samples[service] ?? '', { youtubeId });

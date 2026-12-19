@@ -1583,8 +1583,10 @@ export {
 export {
   CALENDAR_SERVICES,
   CALENDAR_VIEWS,
+  AMAZON_MUSIC_HOSTS,
   EMBED_SERVICES,
   TICKET_SERVICES,
+  amazonMusicEmbed,
   appleMusicEmbed,
   applePodcastsEmbed,
   calendarEmbed,
@@ -1647,6 +1649,7 @@ export {
   MEDIA_KIT_MAX_RATES,
 } from './system/media-kit';
 export {
+  AmazonMusicEmbed,
   AppleMusicEmbed,
   DeezerEmbed,
   EMBED_LABELS,

@@ -5,6 +5,7 @@ import { ItemHead, type HeadingTag } from '../molecules/item-head';
 import { LinkTile } from '../molecules/link-tile';
 import { PlayFrame } from '../molecules/play-frame';
 import {
+  amazonMusicEmbed,
   appleMusicEmbed,
   deezerEmbed,
   embedFor,
@@ -190,6 +191,20 @@ export function DeezerEmbed(props: EmbedProps) {
 }
 
 /**
+ * An Amazon Music song, album or playlist, from any of Amazon Music's
+ * country sites (ui#498).
+ */
+export function AmazonMusicEmbed(props: EmbedProps) {
+  return (
+    <EmbedBody
+      name="amazon-music-embed"
+      embed={amazonMusicEmbed(props.url)}
+      {...props}
+    />
+  );
+}
+
+/**
  * One TikTok video. Visitors see its cover, and tapping it plays the video
  * in place, also on a live page, which runs no script (ui#495).
  */
@@ -212,8 +227,8 @@ export function InstagramPost(props: EmbedProps) {
 
 /**
  * Any link from a service on the list (YouTube, Spotify, TikTok, Instagram,
- * Vimeo, SoundCloud, Loom, Apple Music, Deezer, Apple Podcasts, Twitch
- * videos and clips, and X and Threads posts) shows a cover, and a press
+ * Vimeo, SoundCloud, Loom, Apple Music, Deezer, Amazon Music, Apple
+ * Podcasts, Twitch videos and clips, and X and Threads posts) shows a cover, and a press
  * plays it in place, also on a live page, which runs no script (ui#495).
  * Twitch must be told the page's host, which takes script, so on a live
  * page its cover opens Twitch in a new tab. Anything else is shown as a

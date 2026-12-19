@@ -148,6 +148,15 @@ true }` or `{ field, blank: true }` for a setting a product replaces, a
    Threads posts (like Instagram's) use each site's own `/embed` page,
    which their script-based embed codes frame; neither site documents it,
    so if one stops drawing, check that address first.
+   Amazon Music (ui#498) plays from the country site its link is on
+   (`AMAZON_MUSIC_HOSTS`, twelve of them, each its own origin in
+   `IN_PAGE_PLAYER_ORIGINS`), at `/embed/<id>/` with the id alone: the
+   address shape was read from pages that embed Amazon's own code, and
+   nobody had seen it in a Levuche page when it was added, so look at it
+   on dev before trusting its shape (`tall` for a song too, since Amazon's
+   code asks for 250 px for a song and 550 px for a list). A new country
+   site is one line in `AMAZON_MUSIC_HOSTS` and one in
+   `IN_PAGE_PLAYER_ORIGINS`; `e2e/embeds.spec.ts` fails if they differ.
    The player stories (Media `Playlist`, Embeds `PodcastAndTwitch` and
    `XAndThreadsPosts`) use real public items from the services' own
    accounts, so pressing play in the Storybook preview shows the real

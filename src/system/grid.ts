@@ -78,8 +78,8 @@ export type PageLayouts = Partial<Record<GridScreen, GridLayout>>;
  *   MapCard, QrCode, CourseCard, BookingEmbed, GitHubProfile, RepoCard,
  *   PackageStats, AudioPlayer, LocalTime
  * - media: YouTubeVideo, SiteImage, ImageCarousel, BeforeAfter, SpotifyEmbed,
- *   SoundCloudEmbed, AppleMusicEmbed, DeezerEmbed, TikTokVideo, InstagramPost,
- *   LinkEmbed
+ *   SoundCloudEmbed, AppleMusicEmbed, DeezerEmbed, AmazonMusicEmbed,
+ *   TikTokVideo, InstagramPost, LinkEmbed
  * - gallery: ImageGrid, ReelGrid, PackGrid, RepoList
  * - text: SiteText, Testimonials, FaqList, Timeline, TechStack, SectionHeading,
  *   TextBlock, Spacer
