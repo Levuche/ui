@@ -14,7 +14,8 @@ change when it moves to that version.
   16, 24 and 32 px between sections (or the theme's `sectionGap`) and up to
   1152 px wide (or the theme's `width`). Cards in a row of equal widths
   line up; beside a wider section, and always for buttons, each keeps its
-  own height. Each registry entry can say how
+  own height, and buttons one after another stack in one column
+  (`columnCells`). Each registry entry can say how
   wide it is (`columns`: `one`, `two` or `all`), read with
   `blockColumnSpan(type)`; `columnPlaces`, `columnLayouts`,
   `KIND_COLUMN_SPANS`, `COLUMN_BREAKPOINTS`, `COLUMN_COUNTS` and

@@ -2,6 +2,7 @@ import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
 import { cn } from '../system/cn';
 import {
   KEEP_HEIGHT_KINDS,
+  columnCells,
   columnLayouts,
   type ColumnBlockSpec,
   type ColumnSpan,
@@ -51,7 +52,9 @@ const GROW =
  * the sections already in it, so no row has a hole (columnPlaces). In a row
  * of sections as wide as each other they stretch to the row's height, so
  * cards line up; beside a wider one each keeps its own height, and a button
- * never grows into a tall box.
+ * never grows into a tall box. Two or more buttons in a row of the page
+ * stack in one column (columnCells), 16 px apart, as a column of buttons
+ * reads.
  *
  * The screen is chosen by the page's own width: two columns from 42rem and
  * three from 64rem, so a column is never narrower than about 20rem. It grows
@@ -71,12 +74,15 @@ export function SiteColumns({
   blocks: SiteColumnsBlock[];
   as?: 'div' | 'main';
 }) {
-  const specs: ColumnBlockSpec[] = blocks.map(({ id, kind, span }) => ({
-    i: id,
-    kind,
-    span,
-  }));
-  const places = columnLayouts(specs);
+  const cells = columnCells<ColumnBlockSpec & { block: SiteColumnsBlock }>(
+    blocks.map((block) => ({
+      i: block.id,
+      kind: block.kind,
+      span: block.span,
+      block,
+    }))
+  );
+  const places = columnLayouts(cells);
   return (
     <Tag
       className={cn(
@@ -89,9 +95,9 @@ export function SiteColumns({
         data-site-columns=""
         className="grid grid-cols-6 gap-4 @2xl:gap-6 @5xl:gap-8"
       >
-        {blocks.map((block) => {
-          const own = places.get(block.id);
-          const keep = KEEP_HEIGHT_KINDS.includes(block.kind);
+        {cells.map((cell) => {
+          const own = places.get(cell.i);
+          const keep = KEEP_HEIGHT_KINDS.includes(cell.kind);
           const style: Record<string, string> = {};
           for (const [screen, key] of Object.entries(SCREEN_KEYS)) {
             const place = own?.[screen as GridScreen];
@@ -100,17 +106,41 @@ export function SiteColumns({
             style[`--align-${key}`] = stretch ? 'stretch' : 'start';
             style[`--grow-${key}`] = stretch ? '1' : '0';
           }
+          const [only] = cell.members;
+          if (cell.members.length === 1) {
+            return (
+              <div
+                key={cell.i}
+                data-columns-cell={cell.i}
+                // Read by the app's sites Worker to count link presses per
+                // section (app#457), as on a page in one column.
+                data-page-block={only.block.id}
+                data-columns-block={only.block.id}
+                className={cn(PLACE, GROW, 'flex min-w-0 flex-col')}
+                style={style as CSSProperties}
+              >
+                {only.block.children}
+              </div>
+            );
+          }
+          // Buttons in a row of the page, stacked in one cell (columnCells).
           return (
             <div
-              key={block.id}
-              // Read by the app's sites Worker to count link presses per
-              // section (app#457), as on a page in one column.
-              data-page-block={block.id}
-              data-columns-block={block.id}
-              className={cn(PLACE, GROW, 'flex min-w-0 flex-col')}
+              key={cell.i}
+              data-columns-cell={cell.i}
+              className={cn(PLACE, 'flex min-w-0 flex-col gap-4')}
               style={style as CSSProperties}
             >
-              {block.children}
+              {cell.members.map(({ block }) => (
+                <div
+                  key={block.id}
+                  data-page-block={block.id}
+                  data-columns-block={block.id}
+                  className="flex min-w-0 flex-col"
+                >
+                  {block.children}
+                </div>
+              ))}
             </div>
           );
         })}

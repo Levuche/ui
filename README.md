@@ -2355,6 +2355,10 @@ import { SiteColumns, blockColumnSpan } from '@levuche/ui';
   they stretch to the row's height, so they line up. Beside a wider one (a
   card by a video) each keeps its own height at the top of the row, and a
   button or chip (`KEEP_HEIGHT_KINDS`) never grows into a tall box.
+- **Buttons stack:** two or more buttons or chips one after another share
+  one column, 16 px apart, as a column of buttons reads, instead of sitting
+  side by side over empty space (`columnCells`). Each cell carries
+  `data-columns-cell`.
 - **Looks stay the creator's own:** only the arrangement changes. Theme,
   fonts, colours, section styles, entrances and custom style apply as on a
   page in one column. CSS only: it works on a page that runs no script.

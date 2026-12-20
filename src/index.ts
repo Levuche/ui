@@ -891,10 +891,13 @@ export {
   COLUMN_COUNTS,
   COLUMN_SPANS,
   COLUMN_TRACKS,
+  KEEP_HEIGHT_KINDS,
   KIND_COLUMN_SPANS,
+  columnCells,
   columnLayouts,
   columnPlaces,
   type ColumnBlockSpec,
+  type ColumnCell,
   type ColumnPlace,
   type ColumnSpan,
 } from './system/columns';

@@ -7,7 +7,8 @@ import { SCREENS, onScreen, type ScreenName } from './screens';
  * The sample creator's page in columns (ui#507): one column on a phone, two
  * on a tablet and three on a computer. The profile, the bands and the
  * newsletter go across; the video, the photos and the testimonials take two
- * columns where there are three; every row is full, in page order.
+ * columns where there are three; the two buttons stack in one column; every
+ * row is full, in page order.
  */
 const meta = {
   title: 'Pages/Column page',
@@ -40,9 +41,9 @@ async function expectColumnsFit(root: HTMLElement, screen: ScreenName) {
   const page = document.documentElement;
   await expect(page.scrollWidth).toBeLessThanOrEqual(page.clientWidth);
   const cells = [
-    ...root.querySelectorAll<HTMLElement>('[data-columns-block]'),
+    ...root.querySelectorAll<HTMLElement>('[data-columns-cell]'),
   ].map((cell) => ({
-    id: cell.dataset.columnsBlock,
+    id: cell.dataset.columnsCell,
     box: cell.getBoundingClientRect(),
   }));
   const covered: string[] = [];
@@ -71,7 +72,7 @@ async function expectColumnsFit(root: HTMLElement, screen: ScreenName) {
       true
     );
   }
-  // Page order is reading order: each section starts on the row of the one
+  // Page order is reading order: each cell starts on the row of the one
   // before it, to its right, or on a lower row.
   for (let index = 1; index < cells.length; index += 1) {
     const [before, now] = [cells[index - 1].box, cells[index].box];
@@ -114,16 +115,22 @@ export const OnTablet: Story = {
     const presets = boxOf(canvasElement, 'presets');
     const app = boxOf(canvasElement, 'app');
     const video = boxOf(canvasElement, 'video');
-    // Two columns: two links share a row, half and half, under the profile.
+    const featured = boxOf(canvasElement, 'featured');
+    // Two columns. The two buttons stack in one, under the profile, and the
+    // featured card is beside them, as wide.
     await expect(profile.bottom).toBeLessThanOrEqual(presets.top);
-    await expect(near(presets.top, app.top)).toBe(true);
-    await expect(presets.right).toBeLessThan(app.left);
-    await expect(near(presets.right - presets.left, app.right - app.left)).toBe(
-      true
-    );
+    await expect(presets.bottom).toBeLessThanOrEqual(app.top);
+    await expect(near(presets.left, app.left)).toBe(true);
+    await expect(near(presets.top, featured.top)).toBe(true);
+    await expect(presets.right).toBeLessThan(featured.left);
+    await expect(
+      near(presets.right - presets.left, featured.right - featured.left)
+    ).toBe(true);
+    // A button keeps its own height: not stretched to the card beside it.
+    await expect(presets.bottom - presets.top).toBeLessThan(80);
     // A video goes across both columns.
     await expect(near(video.left, presets.left)).toBe(true);
-    await expect(near(video.right, app.right)).toBe(true);
+    await expect(near(video.right, featured.right)).toBe(true);
   },
 };
 
@@ -133,14 +140,18 @@ async function expectThreeColumns(root: HTMLElement) {
   const featured = boxOf(root, 'featured');
   const pack = boxOf(root, 'pack');
   const video = boxOf(root, 'video');
-  // Three cards in a row, all as wide.
+  const booking = boxOf(root, 'booking');
+  // Three in a row, all as wide: the two buttons stacked, then two cards.
   await expect(near(presets.top, featured.top)).toBe(true);
-  await expect(presets.right).toBeLessThan(app.left);
-  await expect(app.right).toBeLessThan(featured.left);
+  await expect(near(featured.top, pack.top)).toBe(true);
+  await expect(presets.bottom).toBeLessThanOrEqual(app.top);
+  await expect(presets.right).toBeLessThan(featured.left);
+  await expect(featured.right).toBeLessThan(pack.left);
   const one = presets.right - presets.left;
-  await expect(near(app.right - app.left, one)).toBe(true);
+  await expect(near(featured.right - featured.left, one)).toBe(true);
+  await expect(near(pack.right - pack.left, one)).toBe(true);
   // The video takes two columns beside a card.
-  await expect(near(pack.top, video.top)).toBe(true);
+  await expect(near(video.top, booking.top)).toBe(true);
   await expect(video.right - video.left).toBeGreaterThan(one * 2);
   // No column is squeezed under about 20rem.
   await expect(one).toBeGreaterThanOrEqual(300);
@@ -164,9 +175,9 @@ export const OnDesktop: Story = {
     // take the whole row: no hole beside them.
     const reviews = boxOf(canvasElement, 'reviews');
     const presets = boxOf(canvasElement, 'presets');
-    const featured = boxOf(canvasElement, 'featured');
+    const pack = boxOf(canvasElement, 'pack');
     await expect(near(reviews.left, presets.left)).toBe(true);
-    await expect(near(reviews.right, featured.right)).toBe(true);
+    await expect(near(reviews.right, pack.right)).toBe(true);
   },
 };
 
@@ -175,7 +186,7 @@ export const OnDesktopRightToLeft: Story = {
   globals: { theme: 'light', direction: 'rtl', ...onScreen('desktop') },
   play: async ({ canvasElement }) => {
     const presets = boxOf(canvasElement, 'presets');
-    const app = boxOf(canvasElement, 'app');
-    await expect(app.right).toBeLessThan(presets.left);
+    const featured = boxOf(canvasElement, 'featured');
+    await expect(featured.right).toBeLessThan(presets.left);
   },
 };

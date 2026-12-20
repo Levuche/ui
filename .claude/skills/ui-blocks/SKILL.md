@@ -458,7 +458,9 @@ drawn on 6 tracks so two cards left in a row of three share it 3 and 3.
 `columnPlaces` fills a row a wider section can't join with what's in it, in
 page order, never reordering. Only a row of equal widths stretches its
 sections (`stretch`); a link or chip never grows (a stretched button read as
-a big empty coloured box on the first preview). A new section gets a
+a big empty coloured box on the first preview), and buttons one after
+another stack in one cell (`columnCells`): side by side beside a tall card
+they left a tall empty space under each. A new section gets a
 `columns` entry in the
 registry when its kind's width (`KIND_COLUMN_SPANS`) is wrong for it: across
 (`all`) for anything that heads or frames a group, `one` for a small player,

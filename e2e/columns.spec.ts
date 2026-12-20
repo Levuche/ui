@@ -5,6 +5,7 @@ import { SiteColumns } from '../src/templates/site-columns';
 import {
   COLUMN_TRACKS,
   KIND_COLUMN_SPANS,
+  columnCells,
   columnLayouts,
   columnPlaces,
   type ColumnBlockSpec,
@@ -194,13 +195,37 @@ test('a column page is drawn with no script: each section carries its tracks', (
   );
   expect(html).toContain('data-site-columns=""');
   expect(html).not.toContain('<script');
-  // A link: across on a phone, half a tablet, a third of a computer.
+  // Two buttons, stacked in one cell: across on a phone, half a tablet, a
+  // third of a computer.
   expect(html).toMatch(
-    /data-columns-block="shop"[^>]*style="--cols-p:6;[^"]*--cols-t:3;[^"]*--cols-d:2;--align-d:start;--grow-d:0"/
+    /data-columns-cell="shop"[^>]*style="--cols-p:6;[^"]*--cols-t:3;[^"]*--cols-d:2;--align-d:start;--grow-d:0"/
   );
   // Written in page order.
   const order = [...html.matchAll(/data-columns-block="([^"]+)"/g)].map(
     (match) => match[1]
   );
   expect(order).toEqual(PAGE.map((block) => block.i));
+});
+
+test('buttons next to each other stack in one cell, in order', () => {
+  const cells = columnCells(PAGE);
+  expect(cells.map((cell) => cell.members.map((m) => m.i))).toEqual([
+    ['profile'],
+    ['shop', 'app'],
+    ['pack'],
+    ['book'],
+    ['video'],
+    ['links'],
+    ['reviews'],
+    ['footer'],
+  ]);
+  // A button set across the page isn't stacked with its neighbours.
+  expect(
+    columnCells([
+      { i: 'a', kind: 'link' },
+      { i: 'b', kind: 'link', span: 'all' },
+      { i: 'c', kind: 'chip' },
+      { i: 'd', kind: 'link' },
+    ]).map((cell) => cell.members.map((m) => m.i))
+  ).toEqual([['a'], ['b'], ['c', 'd']]);
 });

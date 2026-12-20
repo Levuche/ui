@@ -75,6 +75,35 @@ export type ColumnBlockSpec = {
 };
 
 /**
+ * The cells of a column page: each section on its own, except that two or
+ * more buttons or chips in a row of the page (KEEP_HEIGHT_KINDS, one column
+ * wide) share one cell, stacked, as a column of buttons reads. Side by side,
+ * two buttons beside a tall card left a tall empty space under each. A cell
+ * keeps the id of its first section; `members` are its sections in order.
+ */
+export type ColumnCell<T extends ColumnBlockSpec = ColumnBlockSpec> = T & {
+  members: T[];
+};
+
+export function columnCells<T extends ColumnBlockSpec>(
+  blocks: readonly T[]
+): ColumnCell<T>[] {
+  const cells: ColumnCell<T>[] = [];
+  const stackable = (block: T) =>
+    KEEP_HEIGHT_KINDS.includes(block.kind) &&
+    (block.span ?? KIND_COLUMN_SPANS[block.kind]) === 'one';
+  for (const block of blocks) {
+    const last = cells.at(-1);
+    if (last && stackable(block) && last.members.every(stackable)) {
+      last.members.push(block);
+      continue;
+    }
+    cells.push({ ...block, members: [block] });
+  }
+  return cells;
+}
+
+/**
  * A section's place on one screen: the tracks it takes, of COLUMN_TRACKS,
  * and whether it stretches to its row's height. Sections stretch only in a
  * row of sections as wide as each other (three cards, two links), so they
