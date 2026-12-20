@@ -1883,12 +1883,19 @@ and anything longer than `MAX_COMPONENT_LINK_LENGTH` is not a link.
 
 ### Example pages
 
-`EXAMPLES` are 235 whole example pages, 22 made-up brands in each of 10
+`EXAMPLES` are 240 whole example pages, 22 made-up brands in each of 10
 categories (`EXAMPLE_CATEGORIES`), each one of 9 layouts
 (`EXAMPLE_LAYOUTS`) in one of 20 brand themes (`EXAMPLE_THEMES`), plus 15
 Christmas pages made by hand (`SEASONAL_EXAMPLES`, in `seasonal.ts` and
-`christmas.ts`), last in their categories, in two Christmas themes,
-Christmas Eve and Snowfall (`EXAMPLE_THEMES` has 22). They live
+`christmas.ts`), in two Christmas themes, Christmas Eve and Snowfall
+(`EXAMPLE_THEMES` has 22), and 5 pages in columns made by hand
+(`COLUMN_EXAMPLES`, in `columns.ts`), last in their categories. The pages
+in columns are pages of tiles that show what the grid can do, each screen
+arranged on its own: two equal columns (Lantern Letters), three columns of
+different widths (Basil & Brass), five small tiles across (Quarry Press),
+a wide column beside a narrow one (Clearwater Coaching) and a mixed grid
+(Night Tram Sound). Every place is one `fitLayout` keeps as it is with even
+rows, so a copy draws exactly like the example. They live
 in `src/system/examples/`, and levuche.com draws them at /examples. Every
 name, offer and quote is made up, links go to example.com, and pictures are
 named `/examples/<name>.jpg`, illustrations levuche.com serves
