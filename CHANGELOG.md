@@ -46,6 +46,25 @@ change when it moves to that version.
   no longer a link. A live page already lets these players load in
   `object-src` and `frame-src`, for sheets.
 
+### Changed
+
+- One set of screen widths for a page (Levuche/app#1189): the grid, how a
+  section lays out its items and Hide on all switch to a tablet at 48rem
+  (768 px) and a computer at 64rem (1024 px), measured on the page, not the
+  window. `GRID_BREAKPOINTS` is now `{ tablet: 48, desktop: 64 }` and
+  `ITEM_SCREENS` `{ tablet: 48, computer: 64 }`. `SiteGrid` is now the
+  page's `site-screen` container, so item counts and Hide on inside it
+  measure the grid, and Hide on follows an editor's preview width.
+
+  **Old pages:** between 672 and 767 px a page now gets its phone
+  arrangement (it was the tablet one), and between 896 and 1023 px its
+  tablet arrangement (it was the desktop one). Item counts take the phone
+  count up to 767 px (it was 639 px). Hide on keeps 768 and 1024 px but
+  counts the page's width, which is the window less the page's side space,
+  so a window just over 768 or 1024 px can now count as the smaller screen.
+  An app that turns these widths into pixels (picture sizes, an editor's
+  preview) should read `GRID_BREAKPOINTS`.
+
 ### Fixed
 
 - The editor's section buttons no longer cover the section they belong to
@@ -74,6 +93,16 @@ change when it moves to that version.
   its own line follows the card's alignment. In a grid row taller than a
   card's words, the media and words now sit at the top of the card
   together instead of in its middle (app#1180).
+- The editor's frame asks before it deletes a section from the keyboard: the first Delete or Backspace shows and says "Press again to delete", and a second press within 4 seconds deletes it (app#1183). New label `deleteAgain`.
+- Words in a narrow card stay whole on phones (Levuche/app#1180). Every
+  block's base rule was `overflow-wrap: anywhere`, which split short words
+  such as "Instagram" in the detail of a two-up card at 320 to 390 px and
+  let a grid squeeze an item below one word's width. It's now
+  `overflow-wrap: break-word`: a word only splits when it alone is wider
+  than its line. Addresses and emails that set `[overflow-wrap:anywhere]` on
+  their own element keep it. The buy and order pages (`[data-checkout]`)
+  keep `anywhere`, since a seller's long unbroken words there sit in flex
+  rows that would otherwise widen past a phone.
 
 ## 0.29.0 (2026-12-18)
 

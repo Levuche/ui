@@ -59,9 +59,12 @@ true }` or `{ field, blank: true }` for a setting a product replaces, a
 - Example pages (`src/system/examples/`): 235 made-up pages (`EXAMPLES`), 15 of them Christmas pages made by hand (`seasonal.ts`, `christmas.ts`; new ones go at the end of a category)
   built from 9 layouts (`layouts.ts`) and 20 themes (`themes.ts`, plus the two Christmas themes, 22 in all) with each
   category's words (`content-a.ts`, `content-b.ts`). levuche.com draws them;
-  the app starts a page from one with `exampleTheme` and `exampleStarter`,
-  which keeps only design settings (choice, toggle, number, colour), empties
-  lists, blanks required words and drops `verified`, `lat` and `lng`. A
+  the app starts a page from one with `exampleTheme` and its own
+  `exampleCopy` (`src/lib/example-start.ts`), a copy with the sample words
+  and lists kept and only the verified tick dropped (app#1193).
+  `exampleStarter`, which keeps only design settings, empties lists, blanks
+  required words and drops `verified`, `lat` and `lng`, is still exported
+  but the app's new-page flow no longer uses it. A
   brand's slug is its address on levuche.com, so never rename a brand or
   reorder a category's list. The 2 pages of tiles in each category
   (`tiles.ts`, layout `tiles`) are built after its 20 for that reason, and
@@ -393,6 +396,12 @@ words a word a line (ui#429, `e2e/discount-code-layout.spec.ts`). A block
 whose button is `hidden` until hydrated still stacks; the words just keep
 the whole width with no script.
 
+Every block's base rule in `tokens.css` is `overflow-wrap: break-word`, not
+`anywhere`: `anywhere` split short words ("Instagra / m") in a two-up card on
+a phone and let a grid shrink an item below one word (app#1180,
+`e2e/words-whole.spec.ts`). Put `[overflow-wrap:anywhere]` only on an
+element that holds one long unbroken string, such as an address or email.
+
 A button beside a price, never words, goes in a `flex-wrap` row (Featured
 product, Offers, Store): in a narrow card it drops under the price. With
 no wrap the price keeps its width and the button is squeezed to its
@@ -452,8 +461,13 @@ e2e/scheme.spec.ts check the switch in a real browser
 (`page.emulateMedia({ colorScheme })`); there's no browser locally. The
 gallery's built CSS writes `#ffffff` as `#fff`, so a browser test reads a
 token from tokens.css as the colour drawn (`backgroundColor`), not as text.
-Grid: `SiteGrid` 10 columns, tablet ≥42rem, desktop ≥56rem measured on the
-page. A kind's smallest width (`BLOCK_SIZES`) is 3 columns on a desktop and
+Grid: `SiteGrid` 10 columns, tablet ≥48rem, desktop ≥64rem measured on the
+page (`GRID_BREAKPOINTS`). One set of widths for the whole page (app#1189):
+the grid, item counts and Hide on all switch at 48 and 64rem on the nearest
+`site-screen` container, which is `SiteGrid` (`@container/site-screen`) or
+the page frame `[data-site]`. Hide on is a container class
+(`@max-3xl/site-screen:hidden` and so on), never `md:`/`lg:`, so it follows
+the editor's preview; `e2e/screen-widths.spec.ts` keeps the three in step. A kind's smallest width (`BLOCK_SIZES`) is 3 columns on a desktop and
 7 on a phone for cards, text and media; a section that reads smaller says
 so with `grid: { minWidth: 9 }` in the registry (2 columns on a desktop, 5
 on a phone; social-card, site-image, text-block so far, ui#248), and an app
@@ -1010,7 +1024,7 @@ for that. Chrome gives the dots' group no height, so the frame keeps
 No script: a swipe row is a scroll-snap region; arrows and dots are CSS
 `::scroll-button` / `::scroll-marker` (Chrome and Edge only, named from
 `data-previous`, `data-next`, `data-item-label`). Counts follow the
-`site-screen` container on `[data-site]` (40rem tablet, 64rem computer),
+`site-screen` container (SiteGrid, or `[data-site]`; 48rem tablet, 64rem computer),
 not the section, so a narrow tile on a computer still says 3 but shows
 fewer (min width). Traps: Chrome lets Tab reach scroll buttons and dots
 behind a modal sheet, so they're hidden under `:root:has(:modal)`
@@ -1047,7 +1061,11 @@ kind)` (`text`, `longText` typed in place; `link`, `picture`, `setting`
   live page was right (2 Dec 2026; the `PartsKeepTheirShape` story).
 - `BlockFrame`: one per block from the editor (select, move, drop,
   duplicate, settings, delete, add); a button shows only if its callback is
-  given; uses kit `--lv-*` colours. It also arranges a block on its
+  given; uses kit `--lv-*` colours. Delete or Backspace on the frame
+  asks first (#1183): the first press shows "Press again to delete" in the
+  bar and says it in the frame's `role="status"`; a second press within
+  `DELETE_AGAIN_MS` (4 s) deletes, and any other key or leaving the frame
+  forgets it. The Delete button deletes at once. It also arranges a block on its
   `SiteGrid` in place (app#551, the owner wanted no separate arranging
   screen): `onArrange` gives the place handle and the resize corner and
   reports a drag in the grid's columns and rows, which the frame measures
