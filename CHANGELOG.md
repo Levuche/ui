@@ -93,6 +93,16 @@ change when it moves to that version.
   its button under the price with the words whole (#491, Levuche/app#1039): on
   one line with the price, the button was squeezed until "I'll take it"
   broke one letter a line.
+- A card's icon, photo or pictures beside its words (`MediaBeside`, card
+  media) go on top of the words when the card is too narrow to keep the
+  words beside them, about 9rem. Before, a two-up Collection on a phone
+  squeezed the words into a column a few letters wide, so ordinary words
+  split ("chocolat / e", "Snickerd / oodles"). It is the row wrapping, so it
+  follows the card's own width on every block that takes card media; a
+  wide card looks as before. On a centred or end-aligned card the media on
+  its own line follows the card's alignment. In a grid row taller than a
+  card's words, the media and words now sit at the top of the card
+  together instead of in its middle (app#1180).
 - The editor's frame asks before it deletes a section from the keyboard: the first Delete or Backspace shows and says "Press again to delete", and a second press within 4 seconds deletes it (app#1183). New label `deleteAgain`.
 - Words in a narrow card stay whole on phones (Levuche/app#1180). Every
   block's base rule was `overflow-wrap: anywhere`, which split short words
