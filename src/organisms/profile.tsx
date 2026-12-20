@@ -215,6 +215,7 @@ export function CreatorHeader({
   const avatarImage = (
     <Avatar
       name={name}
+      alt={`${name} profile photo`}
       src={picture}
       size={avatarSize}
       // On a page of tiles it grows into the tile's free room (#273).
