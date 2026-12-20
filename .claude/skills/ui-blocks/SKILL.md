@@ -690,7 +690,16 @@ refused (they'd reach a neighbour). The subject compound gets
 never styled; add `data-edit-ui` to any new editor control drawn inside a
 page. `position: fixed` is refused, and tokens.css makes both scopes
 `position: relative; isolation: isolate` (layer base), so nothing climbs
-over the editor. Keyframes are renamed `k…-name` and `animation(-name)`
+over the editor. On the section itself (declarations
+alone, or a selector that is only `&`/`:scope` plus pseudo-classes) a
+section's style can't set `SECTION_SELF_REFUSED` (position, offsets,
+z-index, transforms, animation) or a negative margin; what's inside keeps
+them, and the page's own style is not limited this way. `content:` strings
+hold at most `MAX_CONTENT_TEXT` (3) characters, escapes counted as one, so
+no words reach the page outside its DOM. Every rule that animates or
+transitions is written inside `@media (prefers-reduced-motion:
+no-preference)`, since creator CSS would otherwise beat the reduced-motion
+switch. Keyframes are renamed `k…-name` and `animation(-name)`
 values rewritten. CreatorTheme draws one `<style data-site-custom>` from
 `customStyleSheet(theme.customCss, sectionCss)`, site first then each
 section once. The live page's CSP (`style-src 'unsafe-inline'`, no

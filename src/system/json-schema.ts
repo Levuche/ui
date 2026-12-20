@@ -85,7 +85,7 @@ const KIND_NOTES: Record<TextKind, (from?: string) => string> = {
     `Where the message goes on the channel ${from ? `"${from}" names` : 'it is for'}: a phone number with its country code after a "+", a username, or an email address for email.`,
   timeZone: () => 'A time zone by its name, as Asia/Kolkata or Europe/London.',
   sectionCss: () =>
-    'CSS scoped to this section: declarations alone style the section itself, rules style what is inside it; & or :scope at the start of a selector is the section. Allowed: @media, @supports, @container, @keyframes, !important, custom properties. Refused: url(), image-set(), @import, @font-face, expression(), position: fixed, nested rules, backslashes outside quotes, html, body and :root.',
+    'CSS scoped to this section: declarations alone style the section itself, rules style what is inside it; & or :scope at the start of a selector is the section. Allowed: @media, @supports, @container, @keyframes, !important, custom properties. Refused: url(), image-set(), @import, @font-face, expression(), position: fixed, nested rules, backslashes outside quotes, html, body and :root; on the section itself (declarations alone, & or :scope) also position, inset, top/right/bottom/left, z-index, transform, translate, scale, rotate, animation and negative margins; content: strings over 3 characters. Animations and transitions only run without prefers-reduced-motion: reduce.',
   iconSvg: () =>
     'An SVG icon as text, written by cleanOwnIcon: plain shapes (path, circle, ellipse, rect, line, polyline, polygon) in currentColor, with a viewBox. Refused: scripts, event handlers, links to elsewhere, text, pictures and use. Anything else is left out when drawn.',
   siteCss: () =>
