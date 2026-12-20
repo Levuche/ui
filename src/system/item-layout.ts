@@ -17,9 +17,10 @@ import type { SettingField } from './settings';
  * itself (WCAG 2.2.2), so there's no autoplay.
  *
  * The counts follow the screen the page is shown on, measured on the page's
- * outer frame (`[data-site]` is the `site-screen` container), so a phone
- * preview inside a wide editor shows the phone count: a phone below 40rem,
- * a tablet from 40rem and a computer from 64rem. Each item stays at least
+ * outer frame (`[data-site]` is the `site-screen` container, and so is a
+ * SiteGrid inside it), so a phone preview inside a wide editor shows the
+ * phone count: a phone below 48rem, a tablet from 48rem and a computer from
+ * 64rem, the same widths as the grid and Hide on (GRID_BREAKPOINTS). Each item stays at least
  * ITEM_MIN_WIDTH wide, so a narrow section shows fewer, never squashed ones.
  */
 
@@ -36,7 +37,7 @@ export type ItemsPerTablet = (typeof ITEMS_PER_TABLET)[number];
 export type ItemsPerComputer = (typeof ITEMS_PER_COMPUTER)[number];
 
 /** Where the counts change, in rem of the page's screen. */
-export const ITEM_SCREENS = { tablet: 40, computer: 64 } as const;
+export const ITEM_SCREENS = { tablet: 48, computer: 64 } as const;
 
 /** The narrowest an item is drawn, in rem, before fewer show side by side. */
 export const ITEM_MIN_WIDTH = 12;

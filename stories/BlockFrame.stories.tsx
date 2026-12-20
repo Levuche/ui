@@ -434,8 +434,11 @@ export const EveryBlockOneFrame: Story = {
       const copy = frames(canvasElement, 'Picture')[1];
       await userEvent.click(await button(copy, 'Delete'));
       await expect(frames(canvasElement, 'Picture')).toHaveLength(1);
-      await expect(canvas.getByRole('status')).toHaveTextContent(
-        'Deleted Picture.'
+      // Each frame has its own (empty) status line now (#1183), so find the
+      // page's Deleted line by its words.
+      await expect(canvas.getByText('Deleted Picture.')).toHaveAttribute(
+        'role',
+        'status'
       );
       await userEvent.click(canvas.getByRole('button', { name: 'Undo' }));
       await expect(frames(canvasElement, 'Picture')).toHaveLength(2);
@@ -508,6 +511,12 @@ export const EveryBlockOneFrame: Story = {
       await userEvent.keyboard('{Alt>}{ArrowUp}{/Alt}');
       await expect(order(canvasElement).at(-2)).toBe('Links');
       await waitFor(() => expect(links).toHaveFocus());
+      // One press only asks (#1183): a stray key loses nothing.
+      await userEvent.keyboard('{Delete}');
+      await expect(frames(canvasElement, 'Links')).toHaveLength(1);
+      await expect(links.querySelector('[role="status"]')).toHaveTextContent(
+        'Press again to delete: Links'
+      );
       await userEvent.keyboard('{Delete}');
       await expect(frames(canvasElement, 'Links')).toHaveLength(0);
       await userEvent.click(canvas.getByRole('button', { name: 'Undo' }));
