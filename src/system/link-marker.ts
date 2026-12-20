@@ -3,7 +3,7 @@ import { CONTROL_CONTRAST, contrastRatio, surfacePaint } from './contrast';
 import { isExternalHref, safeHref } from './href';
 
 /*
- * Icons and markers (C16 of the Gui Paulino clone test, 6 Dec 2026): what a
+ * Icons and markers (C16 of the reference page rebuild test, 6 Dec 2026): what a
  * link shows at its far end, the colour of the small tile its icon sits in,
  * and the colour of the verified tick. Each one is optional, and left out a
  * block draws exactly as it did.

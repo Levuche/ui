@@ -3,7 +3,7 @@ import type { LinkBehavior } from './href';
 import type { SiteIconName } from './site-icons';
 
 /*
- * Buttons inside a card (C2 of the Gui Paulino clone test, 5 Dec 2026): a
+ * Buttons inside a card (C2 of the reference page rebuild test, 5 Dec 2026): a
  * card can carry up to two buttons of its own under its words, as "Watch
  * trailer" and "Buy ticket" on an event, or "Read more" under a text. One
  * shared setting (CARD_ACTIONS_SETTINGS in settings.ts) on every card that
@@ -17,7 +17,7 @@ export type CardButtonStyle = (typeof CARD_BUTTON_STYLES)[number];
 
 /**
  * How wide a card's button is: as wide as its words, or across the card
- * (gap 1 of the Gui Paulino rebuild, 6 Dec 2026). Left out, as its words.
+ * (gap 1 of the reference page rebuild, 6 Dec 2026). Left out, as its words.
  */
 export const CARD_BUTTON_WIDTHS = ['fit', 'full'] as const;
 export type CardButtonWidth = (typeof CARD_BUTTON_WIDTHS)[number];

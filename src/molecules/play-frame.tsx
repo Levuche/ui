@@ -8,6 +8,7 @@ import { isExternalHref, safeHref } from '../system/href';
 import { hostedSrc, playsInPage, tintedSrc } from '../system/embeds';
 import { consentNotice, siteName, type ConsentLabels } from '../system/privacy';
 import { ConsentCover } from './consent-cover';
+import { NO_MARKER } from './dialog-button';
 import {
   focusStyle,
   columnSizes,
@@ -15,6 +16,7 @@ import {
   toImageSource,
   type ImageSrc,
 } from '../system/image';
+import { useHydrated } from '../system/locale';
 import { usePageWords } from '../system/page-words';
 import { usePreviewMode } from '../system/preview-mode';
 import { useInOverlay } from '../system/in-overlay';
@@ -51,10 +53,22 @@ const COVER_RATIOS: Record<FrameRatio, string> = {
  * In preview mode (the page editor) it never loads: the picture and button
  * stay as a still placeholder, and a press does nothing.
  *
- * With `href` (the thing's own page at the other site) the play button is a
- * link to that page: with script the press plays here, and on a page that
- * runs no script, such as a live levuche.page, it opens the other site, so
- * the button is never dead.
+ * On a page that runs no script, such as a live levuche.page, it plays in
+ * place too (ui#495): the picture and button are the `<summary>` of a
+ * `<details>`, and the player is an <object> inside it that isn't drawn,
+ * so hasn't loaded, until the visitor's press opens the `<details>`. Then
+ * the player takes the picture's place. As in a sheet (below), an <object>
+ * takes no allow list, so the visitor presses play once more in the player
+ * itself, full screen stays on the other site, and only the fixed players
+ * in embeds.ts load this way (IN_PAGE_PLAYER_ORIGINS). Once the page runs
+ * script, the picture and button are drawn as before and a press plays at
+ * once.
+ *
+ * With `href` (the thing's own page at the other site) the play button of
+ * any other player is a link to that page: with script the press plays
+ * here, and on a page that runs no script it opens the other site, so the
+ * button is never dead. A player that plays in place keeps that link
+ * inside its <object>, for a browser that can't load it.
  *
  * In a sheet or pop-up (SiteOverlay) it plays in the page with no script
  * (ui#364): the player is an <object> in the page's HTML. A closed sheet
@@ -142,6 +156,7 @@ export function PlayFrame({
   frameClassName?: string;
 }) {
   const preview = usePreviewMode();
+  const hydrated = useHydrated();
   const consentWords = usePageWords('consent', consentLabels);
   const embedWords = usePageWords('embed');
   const [playing, setPlaying] = useState(
@@ -275,6 +290,51 @@ export function PlayFrame({
       </span>
     </>
   );
+  if (!hydrated && !preview && playsInPage(src)) {
+    // No script yet, and on a live page there never is: the press opens the
+    // <details>, and only then is the player drawn, so only then loaded.
+    return (
+      <details className={cn(frame, 'group/player')} data-player="in-place">
+        <summary
+          data-action={action}
+          data-part="media"
+          aria-label={label}
+          className={cn(
+            'absolute inset-0 cursor-pointer group-open/player:hidden',
+            NO_MARKER
+          )}
+        >
+          {face}
+        </summary>
+        <object
+          data={src}
+          type="text/html"
+          title={title}
+          aria-label={title}
+          className={cn(
+            'absolute inset-0 hidden size-full border-0 group-open/player:block',
+            frameClassName
+          )}
+        >
+          {/* A browser that can't load it gets what every live page had
+              before: the cover as a link to the thing's own page. */}
+          {page && isExternalHref(page) ? (
+            <a
+              href={page}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-action={action}
+              aria-label={label}
+              className="absolute inset-0 block"
+              {...editable(hrefEdit, 'link')}
+            >
+              {face}
+            </a>
+          ) : null}
+        </object>
+      </details>
+    );
+  }
   if (page && isExternalHref(page) && !preview) {
     return (
       <a

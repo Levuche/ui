@@ -206,6 +206,7 @@ export {
   NO_SCRIPT_MOTION_SECONDS,
   noScriptTurnSeconds,
   stripRepeats,
+  WORD_RING_GAP,
   wordRingShape,
   type WordRingShape,
 } from './system/motion';
@@ -434,6 +435,7 @@ export {
   cleanHeaderStyle,
   HEADER_STYLE_FIELDS,
   HEADER_STYLE_LIMITS,
+  photoRingReach,
   TICK_PLACES,
   type HeaderStyle,
   type TickPlace,
@@ -1581,8 +1583,10 @@ export {
 export {
   CALENDAR_SERVICES,
   CALENDAR_VIEWS,
+  AMAZON_MUSIC_HOSTS,
   EMBED_SERVICES,
   TICKET_SERVICES,
+  amazonMusicEmbed,
   appleMusicEmbed,
   applePodcastsEmbed,
   calendarEmbed,
@@ -1645,6 +1649,7 @@ export {
   MEDIA_KIT_MAX_RATES,
 } from './system/media-kit';
 export {
+  AmazonMusicEmbed,
   AppleMusicEmbed,
   DeezerEmbed,
   EMBED_LABELS,

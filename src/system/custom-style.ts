@@ -1,5 +1,5 @@
 /*
- * Custom style (C19 of the Gui Paulino clone test, 6 Dec 2026): CSS a
+ * Custom style (C19 of the reference page rebuild test, 6 Dec 2026): CSS a
  * creator writes for the whole site or for one section, for the last
  * details no setting covers, as an exact shadow, letter spacing or a hover.
  *

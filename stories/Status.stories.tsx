@@ -104,13 +104,13 @@ export const EveryCorner: Story = {
 export const OnAPicture: Story = {
   render: () => (
     <div className="flex flex-col gap-10 p-6">
-      <CreatorHeader name="Gui Paulino" presence={{ state: 'online' }} />
+      <CreatorHeader name="Grey Pine" presence={{ state: 'online' }} />
       <BookingCard
         title="Book a free call"
         price="Free"
         duration="15 min"
         href="https://example.com/book"
-        media={{ type: 'photo', name: 'Gui Paulino' }}
+        media={{ type: 'photo', name: 'Grey Pine' }}
         presence={{ state: 'online', label: 'Here now' }}
       />
     </div>

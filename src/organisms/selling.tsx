@@ -423,7 +423,10 @@ export function FeaturedPack({
           </span>
         </p>
       ) : null}
-      <div className="flex items-center justify-between gap-3">
+      {/* In a narrow card the button goes under the price. Kept on one
+          line with it, the button was squeezed until its words broke one
+          letter a line (app#1039). */}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <Price
           saveLabel={saveLabel}
           value={price}

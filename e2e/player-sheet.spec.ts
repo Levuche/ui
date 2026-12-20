@@ -55,11 +55,53 @@ test('a video in a sheet is an <object> in the page’s HTML', () => {
   );
 });
 
-test('a player outside a sheet is unchanged: a picture and a link out', () => {
+test('a player outside a sheet waits for a press, then plays in place (ui#495)', () => {
   const html = renderToString(video);
-  expect(html).not.toContain('<object');
+  // Not the sheet's drawing, which loads as soon as it's drawn.
   expect(html).not.toContain('data-player="in-page"');
-  expect(html).toContain('href="https://www.youtube.com/watch?v=M7lc1UVf-VE"');
+  // The cover is a <details> that starts closed, and the player is inside
+  // it, held out of the drawing until the <details> is open.
+  expect(html).toMatch(/<details[^>]*data-player="in-place"/);
+  expect(html).not.toMatch(/<details[^>]* open/);
+  expect(html).toMatch(/<summary[^>]*aria-label="Play: How tea came to India"/);
+  const player = /<object[^>]*>/.exec(html)?.[0] ?? '';
+  expect(player).toContain(
+    'data="https://www.youtube-nocookie.com/embed/M7lc1UVf-VE?autoplay=1&amp;rel=0"'
+  );
+  expect(player).toContain('type="text/html"');
+  expect(player).toMatch(/class="[^"]*\bhidden\b[^"]*group-open\/player:block/);
+  expect(html).not.toContain('<iframe');
+  expect(html).not.toContain('<script');
+  // A browser that can't load it gets the video on YouTube instead.
+  expect(html).toMatch(
+    /<object[^>]*>[\s\S]*href="https:\/\/www\.youtube\.com\/watch\?v=M7lc1UVf-VE"[\s\S]*<\/object>/
+  );
+});
+
+test('Twitch, which needs the host, keeps its link out on the page (ui#495)', () => {
+  const url = 'https://www.twitch.tv/videos/2245678901';
+  const html = renderToString(
+    createElement(LinkEmbed, { url, title: 'The bake-off' })
+  );
+  expect(html).not.toContain('<details');
+  expect(html).not.toContain('<object');
+  expect(html).toContain(`href="${url}"`);
+});
+
+test('on the page, the editor’s preview and a player waiting for consent stay as they were', () => {
+  const preview = renderToString(createElement(PreviewMode, null, video));
+  expect(preview).not.toContain('<details');
+  expect(preview).not.toContain('<object');
+  expect(preview).toContain('data-preview-placeholder');
+  const waiting = renderToString(
+    createElement(YouTubeVideo, {
+      video: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+      title: 'How tea came to India',
+      consent: false,
+    })
+  );
+  expect(waiting).not.toContain('<details');
+  expect(waiting).not.toContain('<object');
 });
 
 test('music players play in a sheet too', () => {
@@ -97,6 +139,7 @@ test('every player service loads from an address the app lets in', () => {
     twitch: 'https://www.twitch.tv/videos/2245678901',
     x: 'https://x.com/chef/status/1868123456789012345',
     threads: 'https://www.threads.com/@chef/post/DDa1B2c3D4e',
+    amazonmusic: 'https://music.amazon.co.jp/playlists/B0PLAYLIST',
   };
   for (const service of EMBED_SERVICES) {
     const embed = embedFor(samples[service] ?? '', { youtubeId });

@@ -912,7 +912,7 @@ export function nameColorIssue(
 
 /**
  * Whether words set apart in their own colour (SiteTheme or BlockLook
- * `highlightColor`, gap 5 of the Gui Paulino rebuild) can be read, by WCAG
+ * `highlightColor`, gap 5 of the reference page rebuild) can be read, by WCAG
  * 2.2 AA (4.5:1, as any text). Null when they can, or when the colour isn't
  * one isSafeColor lets through. With no `look`, it's the page's colour,
  * checked where it shows: on the page and on a plain card (cards with

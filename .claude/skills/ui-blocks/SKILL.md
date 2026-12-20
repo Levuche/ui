@@ -111,21 +111,32 @@ true }` or `{ field, blank: true }` for a setting a product replaces, a
    is (a social card's name or handle) is not a title: it's a `p` and its
    block takes no `headingAs`, since the app makes every
    `headingAs` block an h2 on a live page (ui#296).
-7. Nothing loops forever without a pause button (`<MotionToggle>`, WCAG
-   2.2.2). What loops today, each with its pause (app#1193): the moving
-   text strip, word ring and logo marquee (`<MotionToggle>`), a carousel
-   that plays by itself (`<MotionToggle>` in `carousel.tsx`), and drifting
-   backgrounds and background video (the page's pause button,
-   `background-motion.tsx`). A new endless mover joins this list on
-   purpose. Everything stills under reduced motion.
+7. Nothing loops forever for visitors who ask for less motion: an endless
+   animation is `motion-safe:` only. The owner took the pause buttons off
+   every moving part (ui#482), so don't add `<MotionToggle>` back. Exactly 3
+   endless movers today; adding one means changing that count on purpose.
 8. Status lines (live regions) exist in the DOM from the start.
 9. Privacy note per entry (`LOADS_NOTHING`, `SERVER_FETCHED`,
    `SENDS_ON_SUBMIT`, or services + cookies + reason). Anything loading
    another site lists the service and takes `consent`; players load only on
    press. A player's button must work with no script (a live levuche.page
-   runs none): give `PlayFrame` an `href` to the thing at the other site,
-   and `hrefEdit` (as `'url'`) when that address is the creator's own
-   setting, or the edit-in-place test finds the link unmarked. A host that
+   runs none). Since ui#495 a player in `IN_PAGE_PLAYER_ORIGINS` plays in
+   place there: until the page hydrates, `PlayFrame` draws the cover as the
+   `<summary>` of a `<details data-player="in-place">` and the player as an
+   `<object>` inside it, kept `display: none` until the `<details>` is open
+   (`hidden group-open/player:block`), because an `<object>` that isn't
+   drawn hasn't loaded. Don't draw the `<object>` any earlier, and don't
+   swap it for an `<iframe>`, which loads even when hidden. Still give
+   `PlayFrame` an `href` to the thing at the other site: it's the link a
+   player outside those origins (Twitch) opens with no script, and the
+   fallback inside the `<object>` for a browser that can't load it (the
+   cover again, with no words, so the edit-in-place test has no unmarked
+   text). Give `hrefEdit` (as `'url'`) when that address is the creator's
+   own setting, or the edit-in-place test finds the link unmarked. The
+   owner chose playing on the page over opening the other site (18 Dec
+   2026); what it costs is one more press on play inside the player, since
+   an `<object>` takes no allow list, and a press on the cover is no longer
+   a link a live page can count by `ping`. A host that
    is only ever a link (like `www.youtube.com/watch`) goes in
    `LINK_ONLY_HOSTS` in `e2e/privacy.spec.ts`; a setting that shows only
    once the page runs (a consent cover's `consentLabels`) goes in
@@ -140,6 +151,15 @@ true }` or `{ field, blank: true }` for a setting a product replaces, a
    Threads posts (like Instagram's) use each site's own `/embed` page,
    which their script-based embed codes frame; neither site documents it,
    so if one stops drawing, check that address first.
+   Amazon Music (ui#498) plays from the country site its link is on
+   (`AMAZON_MUSIC_HOSTS`, twelve of them, each its own origin in
+   `IN_PAGE_PLAYER_ORIGINS`), at `/embed/<id>/` with the id alone: the
+   address shape was read from pages that embed Amazon's own code, and
+   nobody had seen it in a Levuche page when it was added, so look at it
+   on dev before trusting its shape (`tall` for a song too, since Amazon's
+   code asks for 250 px for a song and 550 px for a list). A new country
+   site is one line in `AMAZON_MUSIC_HOSTS` and one in
+   `IN_PAGE_PLAYER_ORIGINS`; `e2e/embeds.spec.ts` fails if they differ.
    The player stories (Media `Playlist`, Embeds `PodcastAndTwitch` and
    `XAndThreadsPosts`) use real public items from the services' own
    accounts, so pressing play in the Storybook preview shows the real
@@ -382,6 +402,12 @@ a phone and let a grid shrink an item below one word (app#1180,
 `e2e/words-whole.spec.ts`). Put `[overflow-wrap:anywhere]` only on an
 element that holds one long unbroken string, such as an address or email.
 
+A button beside a price, never words, goes in a `flex-wrap` row (Featured
+product, Offers, Store): in a narrow card it drops under the price. With
+no wrap the price keeps its width and the button is squeezed to its
+narrowest: "I'll take it" broke one letter a line, or with whole words a
+word a line (app#1039, the `NarrowCard` story in `Selling.stories.tsx`).
+
 A Link card row with no picture or icon has `min-h-control`, not
 `min-h-14`: 56 px left a band under one line of words (#301). Never set
 `min-height: 0` on a card to remove space: the line box is shorter than
@@ -576,11 +602,11 @@ clip in `[data-background-video-layer]` written as an HTML string so the
 server's HTML carries `muted`, its `<source>` only for
 `prefers-reduced-motion: no-preference`. Anything that moves only moves
 beside a direct-child `[data-background-pause]` (`BackgroundPause`, in the
-system layer with its own icons; a tick box before hydration), which Block
-and CreatorTheme add from `backgroundMotion`. Its script also stops the
+system layer; an empty hidden marker with no button since ui#482), which
+Block and CreatorTheme add from `backgroundMotion`. Its script also stops the
 clips in its scope on `visibilitychange` to hidden, marking those it stopped
 (`data-hidden-pause`) so only they play again when the tab is back; with a
-page and a section button both over one clip, the first handler marks it and
+page and a section marker both over one clip, the first handler marks it and
 the second sees it paused. Keep lines, rings and stars out
 of `DRIFT_PATTERNS`. Story `System/Moving backgrounds`, tests
 e2e/background-motion.spec.ts.
@@ -708,8 +734,8 @@ part, update `BLOCK_PARTS` (its order is `PARTS`'). `tokens.css` must
 never read `data-part`: the names change no look. Story
 `System/Custom style/Part names`.
 
-Card surface (`BlockLook.surface`, `src/system/surface.ts`, C1 of the Gui
-Paulino clone test, 5 Dec 2026): one shared group on every block, not a
+Card surface (`BlockLook.surface`, `src/system/surface.ts`, C1 of the reference
+page rebuild test, 5 Dec 2026): one shared group on every block, not a
 field per block: `fill` (solid, gradient, soft, outline, glass), `color`,
 `color2`, `angle`, `ink` (auto, light, dark) and `shadow` (in the card's
 colour). It's the slot later card-wide groups (buttons, badges, media)
@@ -1052,6 +1078,19 @@ kind)` (`text`, `longText` typed in place; `link`, `picture`, `setting`
   inside it, so the button never covers a block's last line (app#104: with
   0.7.0's snug grid a profile with only a name had the 44 px touch button
   over the name).
+  The bar stands on the frame's top edge (`bottom: 100%`), all of it above
+  the section, never over it (app#700: half over the section, it hid a
+  profile's picture in a phone preview). It must keep touching the frame: a
+  gap between them loses the hover on the way up to the bar. Because the
+  bar is above its section, the page's first row needs room for it, or an
+  editor that scrolls its preview cuts it off: `tokens.css` pads a
+  top-level `[data-site-page]` or `[data-site-grid]` that `:has` a bar by
+  `--block-frame-headroom` (the bar's height, 2.5rem, 3.25rem for a coarse
+  pointer) and lowers a framed `[data-grid-block]`'s sticky `top` by the
+  same (unlayered, so it beats `@2xl:top-6`; `top` does nothing to a block
+  that isn't sticky, so never give a grid block another `position`). The
+  app tunes the variable when its page has its own space on top. The
+  `EveryBlockOneFrame` and `ArrangeOnThePage` stories measure both.
 - Words a creator reads (setting labels, help, summaries, `BLOCK_FRAME_LABELS`)
   say **section**, never "block" (30 Nov 2026, app#94): creators call
   them sections. Code, ids and comments keep "block". Check with
@@ -1338,12 +1377,15 @@ theme, version)` checks one version. Same idea would fix the page's
   write the same words make every-setting call one of them a setting that
   changes nothing.
 - A block's `summary` says what a visitor gets on a live page, which runs
-  no script (website#434): another site's player is its cover, and tapping
-  it opens the service in a new tab; a booking page, tickets and a calendar
-  are a button that opens them in a new tab. Don't promise playing "in
-  place", "in the page" or "a pop-up" unless the live page does it (the
-  browser's own `<video>` or `<audio>`). `e2e/no-script.spec.ts` checks
-  every summary against the block's live drawing.
+  no script (website#434): another site's player plays on the page once its
+  cover is pressed (ui#495; before that the cover opened the service in a
+  new tab); a booking page, tickets and a calendar are a button that opens
+  them in a new tab. Don't promise playing "in place", "in the page", "on
+  your page" or "a pop-up" unless the live page does it (the browser's own
+  `<video>` or `<audio>`, or a `<details data-player="in-place">`), and
+  don't say a player "opens" the service when it plays in place.
+  `e2e/no-script.spec.ts` checks every summary against the block's live
+  drawing, both ways.
 - No script, the twelve fixed on 7 Dec 2026 (ui#149): only the ones that
   sell still carry `needsScript` (PricingTable came off on 14 Dec, ui#199).
   A choice between drawings that must work with no script draws every
@@ -1353,11 +1395,14 @@ theme, version)` checks one version. Same idea would fix the page's
   drawings: `useHydrated()` is false on the server and on a live page for
   ever, so draw the no-script form then and the scripted one after. What
   each used: video and audio get `controls` (the checker now asks for
-  it); a carousel drops `inert`, arrows, dots and counter and shows its
-  scroll bar; before and after go side by side; `MotionToggle` is a tick
-  box (`data-css-switch`) and the row carries
-  `group-has-[[data-css-switch]:checked]/motion:[animation-play-state:paused]`
-  inside a `group/motion` wrapper holding both; `DialogButton` and
+  it); another site's player is a `<details>` whose `<summary>` is the
+  cover and whose `<object>` is the player (ui#495; `noScriptProblems`
+  lets an `<object type="text/html">` from `IN_PAGE_PLAYER_ORIGINS` pass
+  and no other, and `e2e/player-in-place-browser.spec.ts` presses it in a
+  real browser with JavaScript off, drawn with `page.setContent` and the
+  gallery's stylesheet); a carousel drops `inert`, arrows, dots and counter and shows its
+  scroll bar; before and after go side by side; the moving strips and the
+  word ring have no pause button at all since ui#482; `DialogButton` and
   LockedLink are a `<details>` whose `<summary>` is drawn as the button
   (`NO_MARKER` hides the triangle; give `open` when what it holds must
   show on the page drawn after a send, as a newsletter tile's thanks,

@@ -492,7 +492,9 @@ export const BLOCKS = [
       },
       {
         name: 'wordRingLabels',
-        label: 'Words on the ring’s pause button',
+        // Kept so saved pages still load; the ring has no pause button now
+        // (ui#482), so these words show nowhere.
+        label: 'Words on the ring’s pause button (no longer shown)',
         type: 'words',
         from: 'WORD_RING_LABELS',
       },
@@ -2612,7 +2614,7 @@ export const BLOCKS = [
     group: 'media',
     client: false,
     pack: 'core',
-    summary: 'A YouTube video’s cover; tapping it opens the video on YouTube',
+    summary: 'A YouTube video that plays on your page when its cover is tapped',
     settings: [
       {
         name: 'video',
@@ -3131,7 +3133,7 @@ export const BLOCKS = [
     privacy: LOADS_NOTHING,
     accessibility: {
       keyboard:
-        'Arrow keys move between slides; Tab reaches the previous, next, pause and dot buttons. Autoplay stops while focus is inside.',
+        'Arrow keys move between slides; Tab reaches the previous, next and dot buttons. Autoplay stops while focus is inside, and has no pause button (ui#482).',
       screenReader:
         'A carousel named by its title; each slide is “slide n of m”, and the slide shown is read when it changes by hand.',
     },
@@ -3484,7 +3486,8 @@ export const BLOCKS = [
       },
       {
         name: 'labels',
-        label: 'Words on the pause button',
+        // Kept so saved pages still load; no pause button now (ui#482).
+        label: 'Words on the pause button (no longer shown)',
         type: 'words',
         from: 'LOGO_STRIP_LABELS',
       },
@@ -3493,9 +3496,8 @@ export const BLOCKS = [
     privacy: LOADS_NOTHING,
     accessibility: {
       keyboard:
-        'A scrolling strip has a pause button, the only thing to press besides linked logos; it also stops while hovered or focused, holds still off screen, and stands still for visitors who ask for less motion.',
-      screenReader:
-        'A labelled list of logos, each read once by its alt text; the pause button says whether it stops or moves them again.',
+        'Only linked logos take focus; a scrolling strip has no pause button (ui#482). It stops while hovered or focused, holds still off screen, and stands still for visitors who ask for less motion.',
+      screenReader: 'A labelled list of logos, each read once by its alt text.',
     },
   },
   {
@@ -3505,7 +3507,7 @@ export const BLOCKS = [
     group: 'page',
     client: true,
     pack: 'growth',
-    summary: 'A band of words that scrolls across, with a pause button',
+    summary: 'A band of words that scrolls across',
     settings: [
       {
         name: 'items',
@@ -3556,7 +3558,8 @@ export const BLOCKS = [
       },
       {
         name: 'labels',
-        label: 'Words on the pause button',
+        // Kept so saved pages still load; no pause button now (ui#482).
+        label: 'Words on the pause button (no longer shown)',
         type: 'words',
         from: 'TEXT_STRIP_LABELS',
       },
@@ -3565,9 +3568,9 @@ export const BLOCKS = [
     privacy: LOADS_NOTHING,
     accessibility: {
       keyboard:
-        'Tab reaches the pause button; Enter or Space pauses or plays the strip. It also stops while hovered or off screen, and stands still for visitors who ask for less motion.',
+        'Nothing to press: it has no pause button (ui#482). It stops while hovered or off screen, and stands still for visitors who ask for less motion.',
       screenReader:
-        'A labelled list of the phrases, each read once; the copies that make the loop are skipped. The pause button says what it does.',
+        'A labelled list of the phrases, each read once; the copies that make the loop are skipped.',
     },
   },
   {
@@ -6125,7 +6128,7 @@ export const BLOCKS = [
     client: false,
     pack: 'media',
     summary:
-      'A Spotify track, album, playlist or podcast; its cover opens Spotify',
+      'A Spotify track, album, playlist or podcast that plays on your page',
     settings: [
       {
         name: 'url',
@@ -6187,7 +6190,7 @@ export const BLOCKS = [
     group: 'media',
     client: false,
     pack: 'media',
-    summary: 'A SoundCloud track or playlist; its cover opens SoundCloud',
+    summary: 'A SoundCloud track or playlist that plays on your page',
     settings: [
       {
         name: 'url',
@@ -6259,8 +6262,7 @@ export const BLOCKS = [
     group: 'media',
     client: false,
     pack: 'media',
-    summary:
-      'An Apple Music song, album or playlist; its cover opens Apple Music',
+    summary: 'An Apple Music song, album or playlist that plays on your page',
     settings: [
       {
         name: 'url',
@@ -6322,7 +6324,7 @@ export const BLOCKS = [
     group: 'media',
     client: false,
     pack: 'media',
-    summary: 'A Deezer track, album or playlist; its cover opens Deezer',
+    summary: 'A Deezer track, album or playlist that plays on your page',
     settings: [
       {
         name: 'url',
@@ -6378,13 +6380,76 @@ export const BLOCKS = [
     },
   },
   {
+    id: 'amazon-music-embed',
+    component: 'AmazonMusicEmbed',
+    kind: 'media',
+    group: 'media',
+    client: false,
+    pack: 'media',
+    summary: 'An Amazon Music song, album or playlist that plays on your page',
+    settings: [
+      {
+        name: 'url',
+        label: 'Amazon Music link',
+        type: 'link',
+        required: true,
+        main: true,
+        slow: true,
+        help: 'A song, an album or a playlist, from any Amazon Music country site.',
+        icon: 'music',
+      },
+      {
+        name: 'title',
+        label: 'What’s playing',
+        type: 'text',
+        maxLength: TEXT_LIMITS.title,
+        required: true,
+        help: 'For screen readers, and the heading.',
+      },
+      {
+        name: 'showTitle',
+        label: 'Show the title',
+        type: 'toggle',
+        default: false,
+      },
+      {
+        name: 'detail',
+        label: 'Description',
+        type: 'longText',
+        maxLength: TEXT_LIMITS.long,
+      },
+      {
+        name: 'poster',
+        label: 'Cover picture',
+        type: 'picture',
+        help: 'Shown until play is pressed.',
+      },
+      { name: 'labels', label: 'Words', type: 'words', from: 'EMBED_LABELS' },
+      CONSENT_LABELS_SETTING,
+    ],
+    appOnly: ['headingAs', 'consent'],
+    privacy: {
+      services: ['amazonmusic'],
+      cookies: 'marketing',
+      reason:
+        'Plays from Amazon Music once you press play; Amazon then sees your IP address and may set cookies.',
+    },
+    accessibility: {
+      keyboard:
+        'Tab reaches the play (or Load) button; Enter or Space loads the player and moves focus into it.',
+      screenReader:
+        'A button named by what’s playing; Amazon Music’s own player once it loads.',
+    },
+  },
+  {
     id: 'tiktok-video',
     component: 'TikTokVideo',
     kind: 'media',
     group: 'media',
     client: false,
     pack: 'media',
-    summary: 'One TikTok video’s cover; tapping it opens the video on TikTok',
+    summary:
+      'One TikTok video that plays on your page when its cover is tapped',
     settings: [
       {
         name: 'url',
@@ -6445,7 +6510,8 @@ export const BLOCKS = [
     group: 'media',
     client: false,
     pack: 'media',
-    summary: 'One Instagram post or reel’s cover; tapping it opens Instagram',
+    summary:
+      'One Instagram post or reel, shown on your page when its cover is tapped',
     settings: [
       {
         name: 'url',
@@ -6507,7 +6573,7 @@ export const BLOCKS = [
     group: 'media',
     client: false,
     pack: 'media',
-    summary: 'A link from a listed service, as a cover that opens it there',
+    summary: 'A link from a listed service, as a player on your page',
     settings: [
       {
         name: 'url',
@@ -6571,6 +6637,7 @@ export const BLOCKS = [
         'twitch',
         'x',
         'threads',
+        'amazonmusic',
       ],
       cookies: 'marketing',
       reason:
