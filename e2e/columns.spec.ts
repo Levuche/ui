@@ -135,10 +135,36 @@ test('a row a wider section leaves is filled by what is in it', () => {
 });
 
 test('columnLayouts gives each section its tracks on every screen', () => {
-  const tracks = columnLayouts(PAGE);
-  expect(tracks.get('shop')).toEqual({ phone: 6, tablet: 3, desktop: 2 });
-  expect(tracks.get('video')).toEqual({ phone: 6, tablet: 6, desktop: 4 });
+  const places = columnLayouts(PAGE);
+  const tracks = (id: string) => {
+    const place = places.get(id)!;
+    return {
+      phone: place.phone.tracks,
+      tablet: place.tablet.tracks,
+      desktop: place.desktop.tracks,
+    };
+  };
+  expect(tracks('shop')).toEqual({ phone: 6, tablet: 3, desktop: 2 });
+  expect(tracks('video')).toEqual({ phone: 6, tablet: 6, desktop: 4 });
   expect(columnLayouts([]).size).toBe(0);
+});
+
+test('sections stretch only beside sections as wide as they are', () => {
+  const stretch = (screen: 'phone' | 'tablet' | 'desktop') =>
+    Object.fromEntries(
+      columnPlaces(PAGE, screen).map((place) => [place.i, place.stretch])
+    );
+  // A computer: three cards line up; a card by a video keeps its height.
+  expect(stretch('desktop')).toMatchObject({
+    shop: true,
+    app: true,
+    pack: true,
+    book: false,
+    video: false,
+    profile: false,
+  });
+  // A phone: one to a row, nothing to line up with.
+  expect(Object.values(stretch('phone')).every((on) => !on)).toBe(true);
 });
 
 test('every block has a column width, and the wide ones go across', () => {
@@ -170,7 +196,7 @@ test('a column page is drawn with no script: each section carries its tracks', (
   expect(html).not.toContain('<script');
   // A link: across on a phone, half a tablet, a third of a computer.
   expect(html).toMatch(
-    /data-columns-block="shop"[^>]*style="--cols-p:6;--cols-t:3;--cols-d:2"/
+    /data-columns-block="shop"[^>]*style="--cols-p:6;[^"]*--cols-t:3;[^"]*--cols-d:2;--align-d:start;--grow-d:0"/
   );
   // Written in page order.
   const order = [...html.matchAll(/data-columns-block="([^"]+)"/g)].map(

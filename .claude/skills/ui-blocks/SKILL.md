@@ -456,7 +456,10 @@ Columns (ui#507): `SiteColumns` is 1 column on a phone, 2 from 42rem and 3
 from 64rem (not the grid's 56rem: three columns under 64rem squeeze words),
 drawn on 6 tracks so two cards left in a row of three share it 3 and 3.
 `columnPlaces` fills a row a wider section can't join with what's in it, in
-page order, never reordering. A new section gets a `columns` entry in the
+page order, never reordering. Only a row of equal widths stretches its
+sections (`stretch`); a link or chip never grows (a stretched button read as
+a big empty coloured box on the first preview). A new section gets a
+`columns` entry in the
 registry when its kind's width (`KIND_COLUMN_SPANS`) is wrong for it: across
 (`all`) for anything that heads or frames a group, `one` for a small player,
 `two` for something read wide. `blockColumnSpan` is `all` for an unknown id.

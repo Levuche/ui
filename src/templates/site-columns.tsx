@@ -1,6 +1,7 @@
 import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
 import { cn } from '../system/cn';
 import {
+  KEEP_HEIGHT_KINDS,
   columnLayouts,
   type ColumnBlockSpec,
   type ColumnSpan,
@@ -26,23 +27,31 @@ const SCREEN_KEYS: Record<GridScreen, string> = {
 };
 
 /*
- * Each section gets its tracks on every screen as CSS variables, and the
- * container queries below pick the screen's one: two columns from @2xl
- * (42rem) and three from @5xl (64rem), as COLUMN_BREAKPOINTS says. Classes
- * are written out in full so Tailwind finds them.
+ * Each section gets its tracks and whether it stretches on every screen as
+ * CSS variables, and the container queries below pick the screen's pair:
+ * two columns from @2xl (42rem) and three from @5xl (64rem), as
+ * COLUMN_BREAKPOINTS says. A section that stretches fills its row's height
+ * and grows its block to fill it; one that doesn't sits at the top of the
+ * row at its own height. Classes are written out in full so Tailwind finds
+ * them.
  */
-const SPAN =
-  '[grid-column:span_var(--cols-p)] ' +
-  '@2xl:[grid-column:span_var(--cols-t)] ' +
-  '@5xl:[grid-column:span_var(--cols-d)]';
+const PLACE =
+  '[grid-column:span_var(--cols-p)] [align-self:var(--align-p)] ' +
+  '@2xl:[grid-column:span_var(--cols-t)] @2xl:[align-self:var(--align-t)] ' +
+  '@5xl:[grid-column:span_var(--cols-d)] @5xl:[align-self:var(--align-d)]';
+const GROW =
+  '*:[flex-grow:var(--grow-p)] @2xl:*:[flex-grow:var(--grow-t)] ' +
+  '@5xl:*:[flex-grow:var(--grow-d)]';
 
 /**
  * A creator's page in columns (ui#507): one column on a phone, two on a
  * tablet and three on a computer, in page order, left to right and down.
  * Give it the sections in reading order; each takes the width it asks for
  * (`span`, or its kind's), and a row a wider section can't join is filled by
- * the sections already in it, so no row has a hole (columnPlaces). Sections
- * in a row stretch to the row's height, so cards line up.
+ * the sections already in it, so no row has a hole (columnPlaces). In a row
+ * of sections as wide as each other they stretch to the row's height, so
+ * cards line up; beside a wider one each keeps its own height, and a button
+ * never grows into a tall box.
  *
  * The screen is chosen by the page's own width: two columns from 42rem and
  * three from 64rem, so a column is never narrower than about 20rem. It grows
@@ -67,7 +76,7 @@ export function SiteColumns({
     kind,
     span,
   }));
-  const tracks = columnLayouts(specs);
+  const places = columnLayouts(specs);
   return (
     <Tag
       className={cn(
@@ -81,10 +90,15 @@ export function SiteColumns({
         className="grid grid-cols-6 gap-4 @2xl:gap-6 @5xl:gap-8"
       >
         {blocks.map((block) => {
-          const own = tracks.get(block.id);
+          const own = places.get(block.id);
+          const keep = KEEP_HEIGHT_KINDS.includes(block.kind);
           const style: Record<string, string> = {};
           for (const [screen, key] of Object.entries(SCREEN_KEYS)) {
-            style[`--cols-${key}`] = String(own?.[screen as GridScreen] ?? 6);
+            const place = own?.[screen as GridScreen];
+            const stretch = Boolean(place?.stretch) && !keep;
+            style[`--cols-${key}`] = String(place?.tracks ?? 6);
+            style[`--align-${key}`] = stretch ? 'stretch' : 'start';
+            style[`--grow-${key}`] = stretch ? '1' : '0';
           }
           return (
             <div
@@ -93,7 +107,7 @@ export function SiteColumns({
               // section (app#457), as on a page in one column.
               data-page-block={block.id}
               data-columns-block={block.id}
-              className={cn(SPAN, 'flex min-w-0 flex-col *:grow')}
+              className={cn(PLACE, GROW, 'flex min-w-0 flex-col')}
               style={style as CSSProperties}
             >
               {block.children}

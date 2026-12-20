@@ -2350,8 +2350,11 @@ import { SiteColumns, blockColumnSpan } from '@levuche/ui';
   a column is never narrower than about 20rem and its words never stack.
 - **Space and width:** 16 px between sections on a phone, 24 on a tablet
   and 32 on a computer, or the theme's `sectionGap` on every screen; up to
-  1152 px wide, or the theme's `width`. Sections in a row stretch to the
-  row's height, so cards line up.
+  1152 px wide, or the theme's `width`.
+- **Heights:** in a row of sections as wide as each other (three cards),
+  they stretch to the row's height, so they line up. Beside a wider one (a
+  card by a video) each keeps its own height at the top of the row, and a
+  button or chip (`KEEP_HEIGHT_KINDS`) never grows into a tall box.
 - **Looks stay the creator's own:** only the arrangement changes. Theme,
   fonts, colours, section styles, entrances and custom style apply as on a
   page in one column. CSS only: it works on a page that runs no script.

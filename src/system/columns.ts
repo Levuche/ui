@@ -46,6 +46,12 @@ export const COLUMN_BREAKPOINTS: Record<GridScreen, number> = {
  */
 export const COLUMN_TRACKS = 6;
 
+/**
+ * Kinds that never grow taller than they are, even in a row that stretches:
+ * a button or a chip stays a button, not a tall coloured box.
+ */
+export const KEEP_HEIGHT_KINDS: readonly BlockKind[] = ['link', 'chip'];
+
 /** A kind's usual width, where its section doesn't say (registry `columns`). */
 export const KIND_COLUMN_SPANS: Record<BlockKind, ColumnSpan> = {
   profile: 'all',
@@ -68,8 +74,15 @@ export type ColumnBlockSpec = {
   span?: ColumnSpan;
 };
 
-/** A section's place on one screen: the tracks it takes, of COLUMN_TRACKS. */
-export type ColumnPlace = { i: string; tracks: number };
+/**
+ * A section's place on one screen: the tracks it takes, of COLUMN_TRACKS,
+ * and whether it stretches to its row's height. Sections stretch only in a
+ * row of sections as wide as each other (three cards, two links), so they
+ * line up; beside a wider one (a card by a video) each keeps its own height
+ * at the top of the row, rather than a short card turning into a tall empty
+ * box.
+ */
+export type ColumnPlace = { i: string; tracks: number; stretch: boolean };
 
 const wanted = (span: ColumnSpan, columns: number) => {
   const per = COLUMN_TRACKS / columns;
@@ -106,46 +119,51 @@ export function columnPlaces(
   screen: GridScreen
 ): ColumnPlace[] {
   const columns = COLUMN_COUNTS[screen];
-  const places: ColumnPlace[] = [];
+  const rows: ColumnPlace[][] = [];
   let row: ColumnPlace[] = [];
   let used = 0;
+  const close = () => {
+    fill(row, used);
+    if (row.length) rows.push(row);
+    row = [];
+    used = 0;
+  };
   for (const block of blocks) {
     const tracks = wanted(block.span ?? KIND_COLUMN_SPANS[block.kind], columns);
-    if (used + tracks > COLUMN_TRACKS) {
-      fill(row, used);
-      row = [];
-      used = 0;
-    }
-    const place = { i: block.i, tracks };
-    places.push(place);
-    row.push(place);
+    if (used + tracks > COLUMN_TRACKS) close();
+    row.push({ i: block.i, tracks, stretch: false });
     used += tracks;
-    if (used === COLUMN_TRACKS) {
-      row = [];
-      used = 0;
-    }
+    if (used === COLUMN_TRACKS) close();
   }
-  fill(row, used);
-  return places;
+  close();
+  for (const one of rows) {
+    const even =
+      one.length > 1 && one.every((place) => place.tracks === one[0].tracks);
+    for (const place of one) place.stretch = even;
+  }
+  return rows.flat();
 }
 
-/** Each section's tracks on every screen, by id. */
+/** Each section's place on every screen, by id. */
 export function columnLayouts(blocks: readonly ColumnBlockSpec[]) {
   const byScreen = {
     phone: columnPlaces(blocks, 'phone'),
     tablet: columnPlaces(blocks, 'tablet'),
     desktop: columnPlaces(blocks, 'desktop'),
   };
-  const tracks = new Map<string, Record<GridScreen, number>>();
+  const places = new Map<string, Record<GridScreen, ColumnPlace>>();
   for (const block of blocks) {
     const of = (screen: GridScreen) =>
-      byScreen[screen].find((place) => place.i === block.i)?.tracks ??
-      COLUMN_TRACKS;
-    tracks.set(block.i, {
+      byScreen[screen].find((place) => place.i === block.i) ?? {
+        i: block.i,
+        tracks: COLUMN_TRACKS,
+        stretch: false,
+      };
+    places.set(block.i, {
       phone: of('phone'),
       tablet: of('tablet'),
       desktop: of('desktop'),
     });
   }
-  return tracks;
+  return places;
 }
