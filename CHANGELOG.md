@@ -71,7 +71,9 @@ change when it moves to that version.
   split ("chocolat / e", "Snickerd / oodles"). It is the row wrapping, so it
   follows the card's own width on every block that takes card media; a
   wide card looks as before. On a centred or end-aligned card the media on
-  its own line follows the card's alignment (app#1180).
+  its own line follows the card's alignment. In a grid row taller than a
+  card's words, the media and words now sit at the top of the card
+  together instead of in its middle (app#1180).
 
 ## 0.29.0 (2026-12-18)
 

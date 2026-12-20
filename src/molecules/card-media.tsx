@@ -363,7 +363,10 @@ export function MediaBeside({
         place === 'top'
           ? 'flex flex-col items-start gap-3'
           : cn(
-              'flex flex-wrap items-center gap-x-4 gap-y-3',
+              // `content-start`: in a card taller than its words (a grid
+              // row), the media and the words sit together at the top
+              // rather than spreading apart.
+              'flex flex-wrap content-start items-center gap-x-4 gap-y-3',
               // On its own line, the media follows the card's alignment.
               '[.text-center_&]:justify-center [.text-end_&]:justify-end'
             ),
