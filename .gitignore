@@ -9,3 +9,9 @@ playwright-report/
 storybook-static/
 *storybook.log
 .wrangler/
+
+# Shared skills copied from Levuche/design by .claude/shared-skills.mjs
+# (design#100). This repo's own skills start with "ui-" and are kept.
+/.claude/skills/*
+!/.claude/skills/ui-*/
+/.claude/.design-cache/
