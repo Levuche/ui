@@ -4,6 +4,67 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## Unreleased
+
+### Added
+
+- An Amazon Music player (#498, Levuche/app#1170), as the owner asked:
+  the section `amazon-music-embed` (`AmazonMusicEmbed`, in the media pack,
+  shaped like `DeezerEmbed`) and the service `amazonmusic`, so `LinkEmbed`
+  plays an Amazon Music link too. `amazonMusicEmbed(link)` takes an album
+  (`/albums/B0…`, with `?trackAsin=B0…` for one song of it), a song
+  (`/tracks/B0…`), a playlist (`/playlists/B0…`) and a listener's own
+  playlist (`/user-playlists/…`) on `music.amazon.com` and eleven country
+  sites (`AMAZON_MUSIC_HOSTS`), and plays it from the country site the link
+  is on, at `/embed/<id>/`. An artist's page and a podcast stay a plain
+  link. Every one takes the `tall` shape. Nobody has seen Amazon's player
+  in a page yet: look at it on dev before offering it. **An app must
+  change:** offer the section (its name, line, group and drawing), and let
+  the twelve new origins in `IN_PAGE_PLAYER_ORIGINS` load wherever it keeps
+  its own list of players beside a live page's `object-src` and
+  `frame-src`, which read the list.
+- Players from other sites play on a live page itself, with no script
+  (#495, Levuche/app#1170), as the owner asked: YouTube, Vimeo, Loom,
+  TikTok, Instagram, Spotify, SoundCloud, Apple Music, Deezer, Apple
+  Podcasts, and X and Threads posts. On a page that runs no script,
+  `PlayFrame` draws its cover as the `<summary>` of a `<details>` (marked
+  `data-player="in-place"`) and the player as an `<object>` inside it, which
+  isn't drawn, so hasn't loaded, until the visitor's press opens it; the
+  player then takes the cover's place. Until now the cover was a link that
+  opened the other site in a new tab, and a player played in the page only
+  in a sheet or pop-up. The visitor presses play once more in the player
+  itself, and full screen stays on the other site, as in a sheet. Twitch
+  keeps its link out, a player waiting for consent keeps its notice, the
+  editor's preview keeps its still picture, and a page that runs script
+  plays on the press as before. The eight player sections' `summary` now
+  say they play on the page, and `noScriptProblems` lets an `<object>` from
+  `IN_PAGE_PLAYER_ORIGINS` pass. **An app must change:** its copy of the
+  no-script check lets the same `<object>` pass; its words that say a
+  player opens the other site (a section's line, the help guide, what
+  agents are told) say it plays on the page; and a live page that counts a
+  press on play by the link's `ping` finds another way, since the cover is
+  no longer a link. A live page already lets these players load in
+  `object-src` and `frame-src`, for sheets.
+
+### Fixed
+
+- The editor's section buttons no longer cover the section they belong to
+  (#489, Levuche/app#700): `BlockFrame`'s bar now stands on the section's top
+  edge, all of it above the section, where it used to sit half over it and
+  hid a profile's picture on a phone. A `SitePage` or `SiteGrid` that holds
+  frames gets room above its first row for the bar (40 px, 52 px on a touch
+  screen), and a `SiteGrid` section that stays in view stops that much
+  lower, so no bar is cut off at the top of an editor that scrolls its
+  preview. The live page is unchanged. **An app may change:** an editor
+  whose page already has space above its first section sets
+  `--block-frame-headroom` to what's still missing, or `0`; and a test that
+  presses something just above a selected section should check the bar
+  isn't over it now.
+- A Featured product in a narrow card, as at half a phone's width, puts
+  its button under the price with the words whole (#491, Levuche/app#1039): on
+  one line with the price, the button was squeezed until "I'll take it"
+  broke one letter a line.
+
 ## 0.29.0 (2026-12-18)
 
 The ring of words around a creator's photo no longer overlaps the photo's

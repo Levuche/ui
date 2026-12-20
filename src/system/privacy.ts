@@ -7,6 +7,7 @@
  * use them too.
  */
 
+import { AMAZON_MUSIC_HOSTS } from './embeds';
 import { WORDS_EN } from './words/en';
 
 /**
@@ -89,6 +90,11 @@ export const OUTSIDE_SERVICES = {
   threads: {
     name: 'Threads',
     hosts: ['www.threads.com'],
+    cookies: 'marketing',
+  },
+  amazonmusic: {
+    name: 'Amazon Music',
+    hosts: AMAZON_MUSIC_HOSTS,
     cookies: 'marketing',
   },
   twitch: {

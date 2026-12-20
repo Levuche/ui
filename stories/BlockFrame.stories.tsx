@@ -382,6 +382,37 @@ export const EveryBlockOneFrame: Story = {
       await expect(await button(profile, 'Move up')).toBeDisabled();
     });
 
+    await step(
+      'The buttons stand above their section, never over it',
+      async () => {
+        // The first section is the hard one: its bar needs room at the top
+        // of the page, and it mustn't cover the profile's picture (app#700).
+        for (const name of ['Profile', 'Text']) {
+          const [frame] = frames(canvasElement, name);
+          frame.focus();
+          const bar = frame.querySelector<HTMLElement>(
+            '[data-block-frame-bar]'
+          )!;
+          await waitFor(() =>
+            expect(getComputedStyle(bar).visibility).toBe('visible')
+          );
+          await expect(
+            Math.round(bar.getBoundingClientRect().bottom)
+          ).toBeLessThanOrEqual(Math.round(frame.getBoundingClientRect().top));
+        }
+        const [profile] = frames(canvasElement, 'Profile');
+        const page =
+          canvasElement.querySelector<HTMLElement>('[data-site-page]')!;
+        await expect(
+          Math.round(
+            profile
+              .querySelector<HTMLElement>('[data-block-frame-bar]')!
+              .getBoundingClientRect().top
+          )
+        ).toBeGreaterThanOrEqual(Math.round(page.getBoundingClientRect().top));
+      }
+    );
+
     await step('Move up', async () => {
       const [text] = frames(canvasElement, 'Text');
       text.focus();
@@ -614,6 +645,23 @@ export const ArrangeOnThePage: Story = {
         canvasElement.querySelector('[data-spots]')!.textContent!
       ) as Spot[];
     const first = frames(canvasElement, 'First')[0];
+
+    await step(
+      'The top row’s buttons have room above their sections',
+      async () => {
+        const grid =
+          canvasElement.querySelector<HTMLElement>('[data-site-grid]')!;
+        const bar = first
+          .querySelector<HTMLElement>('[data-block-frame-bar]')!
+          .getBoundingClientRect();
+        await expect(Math.round(bar.bottom)).toBeLessThanOrEqual(
+          Math.round(first.getBoundingClientRect().top)
+        );
+        await expect(Math.round(bar.top)).toBeGreaterThanOrEqual(
+          Math.round(grid.getBoundingClientRect().top)
+        );
+      }
+    );
 
     await step('One-press sizes sit under the selected block', async () => {
       const sizes = within(first).getByRole('group', { name: 'Size' });

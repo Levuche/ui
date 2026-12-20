@@ -2579,11 +2579,17 @@
   outline: 2px solid var(--block-frame-line);
   outline-offset: 6px;
 }
+/*
+ * The bar stands on its section's top edge, all of it above the section, so
+ * it never covers what it belongs to, like a profile's picture on a phone
+ * (app#700). It still touches the frame, so a pointer going up to it never
+ * leaves the frame and loses it.
+ */
 [data-block-frame-bar] {
   position: absolute;
   z-index: 20;
-  top: calc(var(--block-frame-button) / -2 - 0.25rem);
   right: 0.5rem;
+  bottom: 100%;
   display: flex;
   align-items: center;
   gap: 0.25rem;
@@ -2753,6 +2759,33 @@
   > :is([data-block-frame-bar], [data-block-frame-add]) {
   opacity: 1;
   visibility: visible;
+}
+/*
+ * Room for the bars of the page's top row, which stand above their
+ * sections: without it the first section's bar is over the top of the page,
+ * where an editor that scrolls its preview cuts it off (app#700). Only a
+ * page that holds frames gets it, never the live page. It is the bar's
+ * height; an editor whose page already has room above it sets
+ * --block-frame-headroom to what's left, or 0. A section that stays in view
+ * (SiteGrid's sticky) stops that much lower, so its bar stays in view too.
+ */
+:is([data-site-page], [data-site-grid]):has([data-block-frame-bar]):not(
+    :is([data-site-page], [data-site-grid]) *
+  ) {
+  padding-top: var(--block-frame-headroom, 2.5rem);
+}
+[data-grid-block]:has([data-block-frame-bar]) {
+  top: calc(var(--block-frame-headroom, 2.5rem) + 0.5rem);
+}
+@media (pointer: coarse) {
+  :is([data-site-page], [data-site-grid]):has([data-block-frame-bar]):not(
+      :is([data-site-page], [data-site-grid]) *
+    ) {
+    padding-top: var(--block-frame-headroom, 3.25rem);
+  }
+  [data-grid-block]:has([data-block-frame-bar]) {
+    top: calc(var(--block-frame-headroom, 3.25rem) + 0.5rem);
+  }
 }
 /* Where a dragged block will land: a line above or below this one. */
 [data-block-frame][data-drop]::after {
