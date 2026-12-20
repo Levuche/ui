@@ -30,7 +30,7 @@ const SCREEN_KEYS: Record<GridScreen, string> = {
 /*
  * Each section gets its tracks and whether it stretches on every screen as
  * CSS variables, and the container queries below pick the screen's pair:
- * two columns from @2xl (42rem) and three from @5xl (64rem), as
+ * two columns from @3xl (48rem) and three from @5xl (64rem), as
  * COLUMN_BREAKPOINTS says. A section that stretches fills its row's height
  * and grows its block to fill it; one that doesn't sits at the top of the
  * row at its own height. Classes are written out in full so Tailwind finds
@@ -38,10 +38,10 @@ const SCREEN_KEYS: Record<GridScreen, string> = {
  */
 const PLACE =
   '[grid-column:span_var(--cols-p)] [align-self:var(--align-p)] ' +
-  '@2xl:[grid-column:span_var(--cols-t)] @2xl:[align-self:var(--align-t)] ' +
+  '@3xl:[grid-column:span_var(--cols-t)] @3xl:[align-self:var(--align-t)] ' +
   '@5xl:[grid-column:span_var(--cols-d)] @5xl:[align-self:var(--align-d)]';
 const GROW =
-  '*:[flex-grow:var(--grow-p)] @2xl:*:[flex-grow:var(--grow-t)] ' +
+  '*:[flex-grow:var(--grow-p)] @3xl:*:[flex-grow:var(--grow-t)] ' +
   '@5xl:*:[flex-grow:var(--grow-d)]';
 
 /**
@@ -56,8 +56,10 @@ const GROW =
  * stack in one column (columnCells), 16 px apart, as a column of buttons
  * reads.
  *
- * The screen is chosen by the page's own width: two columns from 42rem and
- * three from 64rem, so a column is never narrower than about 20rem. It grows
+ * The screen is chosen by the page's own width, as on a grid page (app#1189):
+ * two columns from 48rem and three from 64rem, so a column is never
+ * narrower than about 20rem. It is the page's `site-screen` container, so a
+ * section's item counts and Hide on switch with it. It grows
  * to 1152 px, or the theme's own width (SiteTheme.width, C18). The space
  * between sections is 16 px on a phone, 24 on a tablet and 32 on a computer,
  * or the theme's sectionGap on every screen.
@@ -86,14 +88,14 @@ export function SiteColumns({
   return (
     <Tag
       className={cn(
-        '@container mx-auto w-full max-w-[var(--site-page-width,72rem)]',
+        '@container/site-screen mx-auto w-full max-w-[var(--site-page-width,72rem)]',
         className
       )}
       {...props}
     >
       <div
         data-site-columns=""
-        className="grid grid-cols-6 gap-4 @2xl:gap-6 @5xl:gap-8"
+        className="grid grid-cols-6 gap-4 @3xl:gap-6 @5xl:gap-8"
       >
         {cells.map((cell) => {
           const own = places.get(cell.i);

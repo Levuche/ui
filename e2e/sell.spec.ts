@@ -811,15 +811,14 @@ test('a sale’s split shows the numbers it is given', () => {
 });
 
 test('the buy and order pages wrap a word with no place to break', () => {
-  // They aren't blocks, so tokens.css names them beside [data-block]; a
+  // They aren't blocks, so tokens.css gives them a rule of their own; a
   // title or a policy that's one long word stays inside a 320px phone.
+  // Blocks keep words whole instead (break-word, #1180).
   const css = readFileSync(
     new URL('../src/tokens.css', import.meta.url),
     'utf8'
   );
-  expect(css).toMatch(
-    /\[data-block\],\s*\[data-checkout\]\s*\{\s*overflow-wrap: anywhere;/
-  );
+  expect(css).toMatch(/\[data-checkout\]\s*\{\s*overflow-wrap: anywhere;/);
 });
 
 /** What an order gives, in each kind: two versions of a file, a link, a key and a message. */

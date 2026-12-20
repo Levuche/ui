@@ -7,7 +7,7 @@
  *
  * Plain functions only, so they run on a server, in a browser or in a test.
  */
-import type { BlockKind, GridScreen } from './grid';
+import { GRID_BREAKPOINTS, type BlockKind, type GridScreen } from './grid';
 
 /**
  * How wide a section wants to be in the column layout:
@@ -28,16 +28,14 @@ export const COLUMN_COUNTS: Record<GridScreen, number> = {
 };
 
 /**
- * The page is two columns from 42rem (672 px) wide, as SiteGrid's tablet,
- * and three from 64rem (1024 px), so a column is never narrower than about
- * 20rem (320 px) and its words don't stack (levuche-ui-review, "squeezed").
- * Measured on the page itself, not the window.
+ * The page is two columns from 48rem (768 px) wide and three from 64rem
+ * (1024 px): the grid's widths (GRID_BREAKPOINTS, app#1189), so a page
+ * switches at the same sizes whatever its layout, and a column is never
+ * narrower than about 20rem (320 px), so its words don't stack
+ * (levuche-ui-review, "squeezed"). Measured on the page itself, not the
+ * window.
  */
-export const COLUMN_BREAKPOINTS: Record<GridScreen, number> = {
-  phone: 0,
-  tablet: 42,
-  desktop: 64,
-};
+export const COLUMN_BREAKPOINTS: Record<GridScreen, number> = GRID_BREAKPOINTS;
 
 /**
  * Every screen is drawn on 6 tracks, so one, two and three columns are
