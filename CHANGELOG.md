@@ -6,6 +6,16 @@ change when it moves to that version.
 
 ## Unreleased
 
+### Changed
+
+- Custom style keeps a section in its place: on the section itself it
+  refuses position, offsets, z-index, transforms, animation and negative
+  margins (what is inside keeps them); `content:` holds at most 3
+  characters; and animations and transitions only run for visitors who
+  haven't asked for reduced motion. **For the app:** a saved section style
+  that used any of these now has issues, so it isn't drawn until fixed;
+  the editor and Publish list them as for any refused CSS.
+
 ### Added
 
 - An Amazon Music player (#498, Levuche/app#1170), as the owner asked:
