@@ -148,7 +148,7 @@ async function drawIconsAt(page: Page, width: number, per: 2 | 3) {
         perComputer: per,
         items: TREATS.map((title) => ({
           title,
-          media: { type: 'icon', icon: '🍪' },
+          media: { type: 'icon' as const, icon: '🍪' },
         })),
       })
     )
@@ -181,18 +181,32 @@ const iconPlaces = (block: ReturnType<Page['locator']>) =>
     })
   );
 
+/** How many cards draw something past their own edges. */
+const spills = (cards: Element[]) =>
+  cards.filter((card) => card.scrollWidth > card.clientWidth + 1).length;
+
+/*
+ * At 320 px a two-up card has about 120 px for its words, less than
+ * "Snickerdoodles" alone at 18 px, so that one word still breaks as the
+ * last resort (`overflow-wrap: break-word`): it is wider than the whole
+ * card. There the test checks only that the icons sit on top and nothing
+ * spills out of its card.
+ */
 for (const width of [320, 360, 390]) {
   test(`at ${width} px, two to a row, icons sit above whole words`, async ({
     page,
   }) => {
     const block = await drawIconsAt(page, width, 2);
     await expect(block).toBeVisible();
-    for (const { word, lines: count } of await wordLines(block)) {
-      expect(count, `"${word}" is split`).toBe(1);
+    if (width > 320) {
+      for (const { word, lines: count } of await wordLines(block)) {
+        expect(count, `"${word}" is split`).toBe(1);
+      }
     }
     expect(await iconPlaces(block)).toEqual(TREATS.map(() => 'above'));
-    // Still two to a row.
     const cards = block.locator('[data-item-card]');
+    expect(await cards.evaluateAll(spills)).toBe(0);
+    // Still two to a row.
     const first = await cards.nth(0).boundingBox();
     const second = await cards.nth(1).boundingBox();
     expect(Math.round(first?.y ?? 0)).toBe(Math.round(second?.y ?? 1));
