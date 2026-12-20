@@ -861,7 +861,7 @@ below it (a lint rule checks this):
 | `src/atoms/`     | One element: `Block`, `SiteButton`, `SiteLink`, `SiteInput`, `Thumb`, `Avatar`, icons |
 | `src/molecules/` | A few atoms together: `LinkTile`, `EmailForm`, `Price`, `Rating`, `PlayFrame`         |
 | `src/organisms/` | The blocks a creator adds to a page: `BookingCard`, `TipJar`, `LinkList`              |
-| `src/templates/` | Page layouts: `SitePage`, `SiteGrid`                                                  |
+| `src/templates/` | Page layouts: `SitePage`, `SiteGrid`, `SiteColumns`                                   |
 
 The React ideas it uses, and why:
 
@@ -2309,6 +2309,54 @@ with or without the `*` marks around them.
 ```
 
 Left empty, a title draws exactly as typed.
+
+## Column pages
+
+`SiteColumns` lays a page out in columns by screen size (#507): **one
+column on a phone, two on a tablet and three on a computer**, in page
+order, left to right and down. There's nothing to arrange: each section
+takes the width it asks for, and the page fills its rows.
+
+```tsx
+import { SiteColumns, blockColumnSpan } from '@levuche/ui';
+
+<SiteColumns
+  as="main"
+  blocks={sections.map((section) => ({
+    id: section.id,
+    kind: section.kind,
+    span: blockColumnSpan(section.type),
+    children: <Section {...section} />,
+  }))}
+/>;
+```
+
+- **How wide a section is** (`span`): `one` column, `two` (all of them on
+  a tablet) or `all`, across the page. `blockColumnSpan(type)` reads it from
+  the registry's `columns`, or the kind's (`KIND_COLUMN_SPANS`): the profile,
+  bands, section headings and social icons go across; videos, galleries,
+  testimonials, FAQs and booking, calendar and ticket embeds take two;
+  cards, links, tiles and small players (Spotify, SoundCloud, Apple Music,
+  Deezer, Amazon Music, TikTok, Instagram, a link card, a picture) take one.
+- **No holes:** a section that doesn't fit in what's left of a row starts
+  the next one, and the row it leaves is shared by the sections already in
+  it (two cards in a row of three take half each; one card alone takes the
+  row). Nothing moves out of page order, so the Tab key and a screen reader
+  follow the page as it's drawn. `columnPlaces(blocks, screen)` gives each
+  section's share of the row's 6 tracks.
+- **Screens** are the page's own width, measured with container queries, so
+  an editor's preview pane switches at the same sizes: two columns from
+  42rem (672 px, as `SiteGrid`'s tablet) and three from 64rem (1024 px), so
+  a column is never narrower than about 20rem and its words never stack.
+- **Space and width:** 16 px between sections on a phone, 24 on a tablet
+  and 32 on a computer, or the theme's `sectionGap` on every screen; up to
+  1152 px wide, or the theme's `width`. Sections in a row stretch to the
+  row's height, so cards line up.
+- **Looks stay the creator's own:** only the arrangement changes. Theme,
+  fonts, colours, section styles, entrances and custom style apply as on a
+  page in one column. CSS only: it works on a page that runs no script.
+- Each section's box carries `data-columns-block` and `data-page-block`
+  (the app counts link presses per section by the latter).
 
 ## What's in it
 

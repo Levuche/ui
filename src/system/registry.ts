@@ -1,4 +1,5 @@
 import type { BlockKind, BlockSize } from './grid';
+import { KIND_COLUMN_SPANS, type ColumnSpan } from './columns';
 import { SITE_ICON_LABELS, SITE_ICON_NAMES } from './site-icons';
 import { OWN_ICON_MAX } from './own-icon';
 import { HEADER_STYLE_FIELDS } from './header-style';
@@ -183,6 +184,12 @@ export type BlockInfo = {
     is: readonly unknown[];
     size: Partial<BlockSize>;
   }[];
+  /**
+   * How wide it is in the column layout (SiteColumns, ui#507), where it
+   * differs from its kind's (KIND_COLUMN_SPANS): a section heading goes
+   * across, a small player takes one column. Read with blockColumnSpan.
+   */
+  columns?: ColumnSpan;
   group: BlockGroup;
   /** Needs the browser ('use client'): it has state or effects. */
   client: boolean;
@@ -511,6 +518,7 @@ export const BLOCKS = [
     id: 'social-icons',
     component: 'SocialIcons',
     kind: 'link',
+    columns: 'all',
     group: 'profile',
     client: false,
     pack: 'core',
@@ -2486,6 +2494,7 @@ export const BLOCKS = [
     id: 'testimonials',
     component: 'Testimonials',
     kind: 'text',
+    columns: 'two',
     group: 'trust',
     client: false,
     pack: 'core',
@@ -2554,6 +2563,7 @@ export const BLOCKS = [
     id: 'faq-list',
     component: 'FaqList',
     kind: 'text',
+    columns: 'two',
     group: 'trust',
     client: false,
     pack: 'core',
@@ -2953,6 +2963,7 @@ export const BLOCKS = [
     id: 'site-image',
     component: 'SiteImage',
     kind: 'media',
+    columns: 'one',
     grid: { minWidth: 9, minHeight: 7 },
     group: 'media',
     client: false,
@@ -3242,6 +3253,7 @@ export const BLOCKS = [
     id: 'video-tile',
     component: 'VideoTile',
     kind: 'media',
+    columns: 'one',
     group: 'media',
     client: false,
     pack: 'media',
@@ -4374,6 +4386,7 @@ export const BLOCKS = [
     id: 'section-heading',
     component: 'SectionHeading',
     kind: 'text',
+    columns: 'all',
     group: 'text',
     client: false,
     pack: 'core',
@@ -4526,6 +4539,7 @@ export const BLOCKS = [
     id: 'spacer',
     component: 'Spacer',
     kind: 'text',
+    columns: 'all',
     group: 'text',
     client: false,
     pack: 'core',
@@ -5272,6 +5286,7 @@ export const BLOCKS = [
     id: 'booking-embed',
     component: 'BookingEmbed',
     kind: 'card',
+    columns: 'two',
     group: 'offers',
     client: true,
     pack: 'core',
@@ -5370,6 +5385,7 @@ export const BLOCKS = [
     id: 'calendar-embed',
     component: 'CalendarEmbed',
     kind: 'card',
+    columns: 'two',
     group: 'offers',
     client: true,
     pack: 'core',
@@ -5453,6 +5469,7 @@ export const BLOCKS = [
     id: 'ticket-embed',
     component: 'TicketEmbed',
     kind: 'card',
+    columns: 'two',
     group: 'offers',
     client: true,
     pack: 'core',
@@ -6124,6 +6141,7 @@ export const BLOCKS = [
     id: 'spotify-embed',
     component: 'SpotifyEmbed',
     kind: 'media',
+    columns: 'one',
     group: 'media',
     client: false,
     pack: 'media',
@@ -6187,6 +6205,7 @@ export const BLOCKS = [
     id: 'soundcloud-embed',
     component: 'SoundCloudEmbed',
     kind: 'media',
+    columns: 'one',
     group: 'media',
     client: false,
     pack: 'media',
@@ -6259,6 +6278,7 @@ export const BLOCKS = [
     id: 'apple-music-embed',
     component: 'AppleMusicEmbed',
     kind: 'media',
+    columns: 'one',
     group: 'media',
     client: false,
     pack: 'media',
@@ -6321,6 +6341,7 @@ export const BLOCKS = [
     id: 'deezer-embed',
     component: 'DeezerEmbed',
     kind: 'media',
+    columns: 'one',
     group: 'media',
     client: false,
     pack: 'media',
@@ -6383,6 +6404,7 @@ export const BLOCKS = [
     id: 'amazon-music-embed',
     component: 'AmazonMusicEmbed',
     kind: 'media',
+    columns: 'one',
     group: 'media',
     client: false,
     pack: 'media',
@@ -6445,6 +6467,7 @@ export const BLOCKS = [
     id: 'tiktok-video',
     component: 'TikTokVideo',
     kind: 'media',
+    columns: 'one',
     group: 'media',
     client: false,
     pack: 'media',
@@ -6507,6 +6530,7 @@ export const BLOCKS = [
     id: 'instagram-post',
     component: 'InstagramPost',
     kind: 'media',
+    columns: 'one',
     group: 'media',
     client: false,
     pack: 'media',
@@ -6570,6 +6594,7 @@ export const BLOCKS = [
     id: 'link-embed',
     component: 'LinkEmbed',
     kind: 'media',
+    columns: 'one',
     group: 'media',
     client: false,
     pack: 'media',
@@ -7503,6 +7528,17 @@ export function blockGridSize(
     if (rule.is.includes(value)) size = { ...size, ...rule.size };
   }
   return size;
+}
+
+/**
+ * How wide a section is in the column layout (SiteColumns, ui#507): its own
+ * `columns` where it has one, else its kind's. `all` for an id that isn't in
+ * the registry, so something unknown never squeezes into one column.
+ */
+export function blockColumnSpan(id: string): ColumnSpan {
+  const block = blockInfo(id);
+  if (!block) return 'all';
+  return block.columns ?? KIND_COLUMN_SPANS[block.kind];
 }
 
 /**

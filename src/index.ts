@@ -696,6 +696,7 @@ export {
   BLOCKS,
   BLOCK_GROUPS,
   BLOCK_PACKS,
+  blockColumnSpan,
   blockGridSize,
   blockInfo,
   blocksInPack,
@@ -885,6 +886,18 @@ export {
   type GridScreen,
   type PageLayouts,
 } from './system/grid';
+export {
+  COLUMN_BREAKPOINTS,
+  COLUMN_COUNTS,
+  COLUMN_SPANS,
+  COLUMN_TRACKS,
+  KIND_COLUMN_SPANS,
+  columnLayouts,
+  columnPlaces,
+  type ColumnBlockSpec,
+  type ColumnPlace,
+  type ColumnSpan,
+} from './system/columns';
 
 // Atoms
 export {
@@ -1430,6 +1443,7 @@ export {
   type GridRows,
   type SiteGridBlock,
 } from './templates/site-grid';
+export { SiteColumns, type SiteColumnsBlock } from './templates/site-columns';
 export {
   CONTACT_FORM_LABELS,
   ContactForm,

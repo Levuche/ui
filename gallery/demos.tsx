@@ -11,6 +11,7 @@ import {
   PackCheckout,
   pageOverlays,
   SectionHeading,
+  SiteColumns,
   SiteGrid,
   SiteOverlay,
   SitePage,
@@ -217,7 +218,7 @@ export function TypographyDemo({ theme }: { theme: SiteTheme }) {
 
 /**
  * A page whose sections rise in one after another (C12), as a column
- * (SitePage) and as a grid (SiteGrid), for the tests. The last section's
+ * (SitePage), as a grid (SiteGrid) and in columns (SiteColumns), for the tests. The last section's
  * block has its own entrance, which it keeps. Then a page whose entrances
  * play as sections scroll into view, with a still section and a list whose
  * links come in one after another, and that list alone (ui#317).
@@ -250,6 +251,18 @@ export function EntranceDemo({ theme }: { theme: SiteTheme }) {
             id: `entrance-${word}`,
             kind: 'card' as const,
             children: <TextBlock text={`${word}: fades in.`} />,
+          }))}
+        />
+      </CreatorTheme>
+      <CreatorTheme
+        data-testid="entrance-columns"
+        theme={{ ...theme, entrance: 'fade' }}
+      >
+        <SiteColumns
+          blocks={words.map((word) => ({
+            id: `columns-${word}`,
+            kind: 'card' as const,
+            children: <TextBlock text={`${word}: fades in too.`} />,
           }))}
         />
       </CreatorTheme>

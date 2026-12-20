@@ -8,6 +8,17 @@ change when it moves to that version.
 
 ### Added
 
+- A column page (#507), as the owner asked: `SiteColumns` lays a creator's
+  sections out in one column on a phone, two on a tablet (from 42rem) and
+  three on a computer (from 64rem), in page order, with no holes in a row,
+  16, 24 and 32 px between sections (or the theme's `sectionGap`) and up to
+  1152 px wide (or the theme's `width`). Each registry entry can say how
+  wide it is (`columns`: `one`, `two` or `all`), read with
+  `blockColumnSpan(type)`; `columnPlaces`, `columnLayouts`,
+  `KIND_COLUMN_SPANS`, `COLUMN_BREAKPOINTS`, `COLUMN_COUNTS` and
+  `COLUMN_TRACKS` are exported. Page entrances, a theme's section gap and
+  the editor's frame headroom cover it. **An app must change:** nothing
+  until it offers the layout (Levuche/app, a `columns` page frame).
 - An Amazon Music player (#498, Levuche/app#1170), as the owner asked:
   the section `amazon-music-embed` (`AmazonMusicEmbed`, in the media pack,
   shaped like `DeezerEmbed`) and the service `amazonmusic`, so `LinkEmbed`

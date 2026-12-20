@@ -61,7 +61,8 @@
  * writes --site-page-width and --site-section-gap in rem and turns each on
  * with a data attribute, so a theme without them changes nothing. The width
  * replaces both page columns (max-w-site and max-w-site-wide) and the grid's
- * own; the gap replaces the space SitePage and SiteGrid put between sections.
+ * own; the gap replaces the space SitePage, SiteGrid and SiteColumns put
+ * between sections.
  * Unlayered, so they win over the gap and width classes a page was given.
  * Corners need nothing here: the theme writes --site-radius and
  * --site-button-radius itself.
@@ -79,6 +80,9 @@
 }
 [data-site][data-section-gap] [data-grid-block] {
   margin-bottom: var(--site-section-gap);
+}
+[data-site][data-section-gap] [data-site-columns] {
+  gap: var(--site-section-gap);
 }
 /*
  * A section's own space above and below it (ui#309, space.ts), in the
@@ -1713,7 +1717,8 @@
 /*
  * How the page's sections appear (SiteTheme.entrance, data-entrance on the
  * page). The sections are the children of SitePage (data-site-page) and the
- * blocks of SiteGrid (data-grid-block). A section whose block picks its own
+ * blocks of SiteGrid (data-grid-block) and SiteColumns (data-columns-block).
+ * A section whose block picks its own
  * entrance (data-motion) keeps that one, and so does a block with a loop
  * (data-effect) placed straight in SitePage, whose loop is its animation.
  * Filled backwards only, so nothing stays moved or see-through once it
@@ -1724,7 +1729,7 @@
  */
 @media (prefers-reduced-motion: no-preference) {
   [data-site][data-entrance]
-    :is([data-site-page] > *, [data-grid-block]):not(
+    :is([data-site-page] > *, [data-grid-block], [data-columns-block]):not(
       [data-motion],
       [data-effect],
       [data-attention='wiggle'],
@@ -1737,7 +1742,7 @@
     animation-fill-mode: backwards;
   }
   [data-site][data-entrance='fade']
-    :is([data-site-page] > *, [data-grid-block]):not(
+    :is([data-site-page] > *, [data-grid-block], [data-columns-block]):not(
       [data-motion],
       [data-effect],
       [data-attention='wiggle'],
@@ -1746,7 +1751,7 @@
     animation-name: levuche-page-fade;
   }
   [data-site][data-entrance='rise']
-    :is([data-site-page] > *, [data-grid-block]):not(
+    :is([data-site-page] > *, [data-grid-block], [data-columns-block]):not(
       [data-motion],
       [data-effect],
       [data-attention='wiggle'],
@@ -1755,7 +1760,7 @@
     animation-name: levuche-page-rise;
   }
   [data-site][data-entrance='stagger']
-    :is([data-site-page] > *, [data-grid-block]):not(
+    :is([data-site-page] > *, [data-grid-block], [data-columns-block]):not(
       [data-motion],
       [data-effect],
       [data-attention='wiggle'],
@@ -1765,39 +1770,75 @@
     animation-delay: calc(var(--entrance-step) * 9);
   }
   [data-site][data-entrance='stagger']
-    :is([data-site-page] > *, [data-grid-block]):nth-child(1) {
+    :is(
+      [data-site-page] > *,
+      [data-grid-block],
+      [data-columns-block]
+    ):nth-child(1) {
     animation-delay: 0s;
   }
   [data-site][data-entrance='stagger']
-    :is([data-site-page] > *, [data-grid-block]):nth-child(2) {
+    :is(
+      [data-site-page] > *,
+      [data-grid-block],
+      [data-columns-block]
+    ):nth-child(2) {
     animation-delay: var(--entrance-step);
   }
   [data-site][data-entrance='stagger']
-    :is([data-site-page] > *, [data-grid-block]):nth-child(3) {
+    :is(
+      [data-site-page] > *,
+      [data-grid-block],
+      [data-columns-block]
+    ):nth-child(3) {
     animation-delay: calc(var(--entrance-step) * 2);
   }
   [data-site][data-entrance='stagger']
-    :is([data-site-page] > *, [data-grid-block]):nth-child(4) {
+    :is(
+      [data-site-page] > *,
+      [data-grid-block],
+      [data-columns-block]
+    ):nth-child(4) {
     animation-delay: calc(var(--entrance-step) * 3);
   }
   [data-site][data-entrance='stagger']
-    :is([data-site-page] > *, [data-grid-block]):nth-child(5) {
+    :is(
+      [data-site-page] > *,
+      [data-grid-block],
+      [data-columns-block]
+    ):nth-child(5) {
     animation-delay: calc(var(--entrance-step) * 4);
   }
   [data-site][data-entrance='stagger']
-    :is([data-site-page] > *, [data-grid-block]):nth-child(6) {
+    :is(
+      [data-site-page] > *,
+      [data-grid-block],
+      [data-columns-block]
+    ):nth-child(6) {
     animation-delay: calc(var(--entrance-step) * 5);
   }
   [data-site][data-entrance='stagger']
-    :is([data-site-page] > *, [data-grid-block]):nth-child(7) {
+    :is(
+      [data-site-page] > *,
+      [data-grid-block],
+      [data-columns-block]
+    ):nth-child(7) {
     animation-delay: calc(var(--entrance-step) * 6);
   }
   [data-site][data-entrance='stagger']
-    :is([data-site-page] > *, [data-grid-block]):nth-child(8) {
+    :is(
+      [data-site-page] > *,
+      [data-grid-block],
+      [data-columns-block]
+    ):nth-child(8) {
     animation-delay: calc(var(--entrance-step) * 7);
   }
   [data-site][data-entrance='stagger']
-    :is([data-site-page] > *, [data-grid-block]):nth-child(9) {
+    :is(
+      [data-site-page] > *,
+      [data-grid-block],
+      [data-columns-block]
+    ):nth-child(9) {
     animation-delay: calc(var(--entrance-step) * 8);
   }
 }
@@ -1869,7 +1910,7 @@
             [data-attention='wiggle'],
             :has([data-motion])
           ),
-        [data-grid-block]:not(
+        :is([data-grid-block], [data-columns-block]):not(
           [data-motion],
           [data-effect],
           [data-attention='wiggle'],
@@ -1891,6 +1932,7 @@
       :is(
         [data-site-page] > *,
         [data-grid-block],
+        [data-columns-block],
         [data-motion],
         [data-items-entrance] li
       ) {
@@ -2769,18 +2811,18 @@
  * --block-frame-headroom to what's left, or 0. A section that stays in view
  * (SiteGrid's sticky) stops that much lower, so its bar stays in view too.
  */
-:is([data-site-page], [data-site-grid]):has([data-block-frame-bar]):not(
-    :is([data-site-page], [data-site-grid]) *
-  ) {
+:is([data-site-page], [data-site-grid], [data-site-columns]):has(
+    [data-block-frame-bar]
+  ):not(:is([data-site-page], [data-site-grid], [data-site-columns]) *) {
   padding-top: var(--block-frame-headroom, 2.5rem);
 }
 [data-grid-block]:has([data-block-frame-bar]) {
   top: calc(var(--block-frame-headroom, 2.5rem) + 0.5rem);
 }
 @media (pointer: coarse) {
-  :is([data-site-page], [data-site-grid]):has([data-block-frame-bar]):not(
-      :is([data-site-page], [data-site-grid]) *
-    ) {
+  :is([data-site-page], [data-site-grid], [data-site-columns]):has(
+      [data-block-frame-bar]
+    ):not(:is([data-site-page], [data-site-grid], [data-site-columns]) *) {
     padding-top: var(--block-frame-headroom, 3.25rem);
   }
   [data-grid-block]:has([data-block-frame-bar]) {

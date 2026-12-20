@@ -12,7 +12,7 @@ Tests: `testing`. Releases: `levuche-release`.
 ## Layout
 
 `src/system/` (data and functions) → `atoms/` → `molecules/` →
-`organisms/` (blocks) → `templates/` (`SitePage`, `SiteGrid`). Each level
+`organisms/` (blocks) → `templates/` (`SitePage`, `SiteGrid`, `SiteColumns`). Each level
 imports only lower ones; ESLint enforces it ("… can't use …: it sits higher
 up"). Public API `src/index.ts`; `src/tokens.css`; gallery `gallery/` (e2e),
 `stories/`, `e2e/`. Ships TypeScript source, no build.
@@ -409,8 +409,8 @@ Look props write data attributes: `data-block-size` sm/md/lg (pad, gap,
 title, text), `data-radius`, `data-tone` (surface, muted, inset, accent,
 band, notice, outline, plain), `data-hover`, `data-cards`, `data-entrance`
 on the page. The page entrance (C12, `SiteTheme.entrance`) animates the
-children of `SitePage` (`data-site-page`) and `SiteGrid`'s
-`[data-grid-block]`, fill `backwards` only (a fill that stays on `translate`
+children of `SitePage` (`data-site-page`), `SiteGrid`'s
+`[data-grid-block]` and `SiteColumns`' `[data-columns-block]`, fill `backwards` only (a fill that stays on `translate`
 would hold fixed and sticky parts and make a stacking context), skipping a
 section that has its own `data-motion` or is a `data-effect` block itself.
 Stagger is `:nth-child` delays up to the ninth; keep the whole under 1.5s.
@@ -452,6 +452,17 @@ e2e/scheme.spec.ts check the switch in a real browser
 (`page.emulateMedia({ colorScheme })`); there's no browser locally. The
 gallery's built CSS writes `#ffffff` as `#fff`, so a browser test reads a
 token from tokens.css as the colour drawn (`backgroundColor`), not as text.
+Columns (ui#507): `SiteColumns` is 1 column on a phone, 2 from 42rem and 3
+from 64rem (not the grid's 56rem: three columns under 64rem squeeze words),
+drawn on 6 tracks so two cards left in a row of three share it 3 and 3.
+`columnPlaces` fills a row a wider section can't join with what's in it, in
+page order, never reordering. A new section gets a `columns` entry in the
+registry when its kind's width (`KIND_COLUMN_SPANS`) is wrong for it: across
+(`all`) for anything that heads or frames a group, `one` for a small player,
+`two` for something read wide. `blockColumnSpan` is `all` for an unknown id.
+Any CSS that targets `[data-grid-block]` or `[data-site-grid]` for the page
+(entrance, section gap, frame headroom) needs `[data-columns-block]` or
+`[data-site-columns]` too.
 Grid: `SiteGrid` 10 columns, tablet ≥42rem, desktop ≥56rem measured on the
 page. A kind's smallest width (`BLOCK_SIZES`) is 3 columns on a desktop and
 7 on a phone for cards, text and media; a section that reads smaller says

@@ -206,6 +206,19 @@ test.describe('in a browser', () => {
     }
   });
 
+  test('a column page’s sections fade in too (ui#507)', async ({ page }) => {
+    await page.goto('/');
+    const blocks = demo(page, 'entrance-columns').locator(
+      '[data-columns-block]'
+    );
+    await expect(blocks).toHaveCount(3);
+    for (let i = 0; i < 3; i++) {
+      const run = await animation(blocks.nth(i));
+      expect(run.name).toBe('levuche-page-fade');
+      expect(run.fill).toBe('backwards');
+    }
+  });
+
   test('nothing moves in for a visitor who asks for less motion', async ({
     page,
   }) => {

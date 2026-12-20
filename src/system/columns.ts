@@ -1,0 +1,151 @@
+/*
+ * The column layout (ui#507): a creator's sections in one column on a phone,
+ * two on a tablet and three on a computer, in page order, left to right and
+ * down. Each section says how wide it wants to be (ColumnSpan); the helpers
+ * here turn that into how many of the grid's tracks it takes on each screen,
+ * so no row is left with a hole.
+ *
+ * Plain functions only, so they run on a server, in a browser or in a test.
+ */
+import type { BlockKind, GridScreen } from './grid';
+
+/**
+ * How wide a section wants to be in the column layout:
+ *
+ * - one: one column (a card, a link, a small player)
+ * - two: two columns where there are three, all of them on a tablet (a
+ *   video, a gallery, testimonials, a wide embed)
+ * - all: across the page (the profile, a band, a section heading)
+ */
+export const COLUMN_SPANS = ['one', 'two', 'all'] as const;
+export type ColumnSpan = (typeof COLUMN_SPANS)[number];
+
+/** Columns on each screen. */
+export const COLUMN_COUNTS: Record<GridScreen, number> = {
+  phone: 1,
+  tablet: 2,
+  desktop: 3,
+};
+
+/**
+ * The page is two columns from 42rem (672 px) wide, as SiteGrid's tablet,
+ * and three from 64rem (1024 px), so a column is never narrower than about
+ * 20rem (320 px) and its words don't stack (levuche-ui-review, "squeezed").
+ * Measured on the page itself, not the window.
+ */
+export const COLUMN_BREAKPOINTS: Record<GridScreen, number> = {
+  phone: 0,
+  tablet: 42,
+  desktop: 64,
+};
+
+/**
+ * Every screen is drawn on 6 tracks, so one, two and three columns are
+ * whole numbers of tracks (6, 3 and 2), and two sections left in a row of
+ * three can share it half and half.
+ */
+export const COLUMN_TRACKS = 6;
+
+/** A kind's usual width, where its section doesn't say (registry `columns`). */
+export const KIND_COLUMN_SPANS: Record<BlockKind, ColumnSpan> = {
+  profile: 'all',
+  band: 'all',
+  media: 'two',
+  gallery: 'two',
+  text: 'one',
+  links: 'one',
+  card: 'one',
+  link: 'one',
+  tile: 'one',
+  chip: 'one',
+};
+
+/** A section as the column layout sees it. */
+export type ColumnBlockSpec = {
+  i: string;
+  kind: BlockKind;
+  /** Its own width over its kind's (blockColumnSpan, from the registry). */
+  span?: ColumnSpan;
+};
+
+/** A section's place on one screen: the tracks it takes, of COLUMN_TRACKS. */
+export type ColumnPlace = { i: string; tracks: number };
+
+const wanted = (span: ColumnSpan, columns: number) => {
+  const per = COLUMN_TRACKS / columns;
+  if (span === 'all') return COLUMN_TRACKS;
+  if (span === 'two') return Math.min(2, columns) * per;
+  return per;
+};
+
+/*
+ * Closes a row that isn't full: the tracks left over are spread over the
+ * sections in it, evenly where they're all as wide, or else to the last.
+ * So one card alone takes the row, two cards in a row of three take half
+ * each, and a card next to a video in a row it can't fill takes the rest.
+ */
+function fill(row: ColumnPlace[], used: number) {
+  const left = COLUMN_TRACKS - used;
+  if (row.length === 0 || left <= 0) return;
+  const same = row.every((place) => place.tracks === row[0].tracks);
+  if (same && COLUMN_TRACKS % row.length === 0) {
+    for (const place of row) place.tracks = COLUMN_TRACKS / row.length;
+    return;
+  }
+  row[row.length - 1].tracks += left;
+}
+
+/**
+ * Each section's tracks on one screen, in page order. Rows fill left to
+ * right; a section that doesn't fit in what's left of a row starts the next
+ * one, and the row it leaves is filled by the sections already in it, so the
+ * page never shows a hole. Nothing is moved out of page order.
+ */
+export function columnPlaces(
+  blocks: readonly ColumnBlockSpec[],
+  screen: GridScreen
+): ColumnPlace[] {
+  const columns = COLUMN_COUNTS[screen];
+  const places: ColumnPlace[] = [];
+  let row: ColumnPlace[] = [];
+  let used = 0;
+  for (const block of blocks) {
+    const tracks = wanted(block.span ?? KIND_COLUMN_SPANS[block.kind], columns);
+    if (used + tracks > COLUMN_TRACKS) {
+      fill(row, used);
+      row = [];
+      used = 0;
+    }
+    const place = { i: block.i, tracks };
+    places.push(place);
+    row.push(place);
+    used += tracks;
+    if (used === COLUMN_TRACKS) {
+      row = [];
+      used = 0;
+    }
+  }
+  fill(row, used);
+  return places;
+}
+
+/** Each section's tracks on every screen, by id. */
+export function columnLayouts(blocks: readonly ColumnBlockSpec[]) {
+  const byScreen = {
+    phone: columnPlaces(blocks, 'phone'),
+    tablet: columnPlaces(blocks, 'tablet'),
+    desktop: columnPlaces(blocks, 'desktop'),
+  };
+  const tracks = new Map<string, Record<GridScreen, number>>();
+  for (const block of blocks) {
+    const of = (screen: GridScreen) =>
+      byScreen[screen].find((place) => place.i === block.i)?.tracks ??
+      COLUMN_TRACKS;
+    tracks.set(block.i, {
+      phone: of('phone'),
+      tablet: of('tablet'),
+      desktop: of('desktop'),
+    });
+  }
+  return tracks;
+}
