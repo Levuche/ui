@@ -64,6 +64,14 @@ change when it moves to that version.
   its button under the price with the words whole (#491, Levuche/app#1039): on
   one line with the price, the button was squeezed until "I'll take it"
   broke one letter a line.
+- A card's icon, photo or pictures beside its words (`MediaBeside`, card
+  media) go on top of the words when the card is too narrow to keep the
+  words beside them, about 9rem. Before, a two-up Collection on a phone
+  squeezed the words into a column a few letters wide, so ordinary words
+  split ("chocolat / e", "Snickerd / oodles"). It is the row wrapping, so it
+  follows the card's own width on every block that takes card media; a
+  wide card looks as before. On a centred or end-aligned card the media on
+  its own line follows the card's alignment (app#1180).
 
 ## 0.29.0 (2026-12-18)
 

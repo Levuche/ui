@@ -160,7 +160,10 @@ const TREATS: CollectionItem[] = (
     ['❤️', 'Meringue cookies'],
     ['💚', 'Gingerbread cookie cups'],
   ] as const
-).map(([icon, title]) => ({ title, media: { type: 'icon' as const, icon } }));
+).map(([icon, title]) => ({
+  title,
+  media: { type: 'icon' as const, icon },
+}));
 
 /** Each title word drawn on how many lines: more than one is a split. */
 function splitWords(root: HTMLElement) {

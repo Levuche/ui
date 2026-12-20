@@ -847,7 +847,14 @@ featured link hold it inside their link (`as="span"`); LinkTile takes it as
 `beside`/`besidePlace` (its anchor props already have `media`) and drops
 the preview picture and mark for it. `cleanCardMedia` drops any picture
 `safeImageSource` refuses. `top` centres or ends with a `text-center` or
-`text-end` card (tokens.css). To give another card media, spread the
+`text-end` card (tokens.css). Beside the words (`start`, `end`) the row
+wraps: the words box is `flex: 1 1 9rem` with `min-w-0` (`BESIDE_MIN`), so
+on a card with less than about 9rem left for the words the media goes on
+its own line, above the words (below for `end`), and the words get the
+whole card. Don't give the words box back `flex-1` alone, or a two-up
+grid on a phone squeezes them into a column a few letters wide and words
+split (app#1180; `e2e/card-title-words.spec.ts`, Collection
+`IconsOnAPhone`). To give another card media, spread the
 setting into its registry entry, take `media?: CardMedia`, wrap its words
 in `MediaBeside` when `cleanCardMedia(media)` isn't null, and add its id to
 `CARDS` in the spec.
