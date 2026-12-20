@@ -434,8 +434,11 @@ export const EveryBlockOneFrame: Story = {
       const copy = frames(canvasElement, 'Picture')[1];
       await userEvent.click(await button(copy, 'Delete'));
       await expect(frames(canvasElement, 'Picture')).toHaveLength(1);
-      await expect(canvas.getByRole('status')).toHaveTextContent(
-        'Deleted Picture.'
+      // Each frame has its own (empty) status line now (#1183), so find the
+      // page's Deleted line by its words.
+      await expect(canvas.getByText('Deleted Picture.')).toHaveAttribute(
+        'role',
+        'status'
       );
       await userEvent.click(canvas.getByRole('button', { name: 'Undo' }));
       await expect(frames(canvasElement, 'Picture')).toHaveLength(2);

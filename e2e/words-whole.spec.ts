@@ -17,10 +17,18 @@ test('the base rule keeps words whole unless one is wider than its line', () => 
     new URL('../src/tokens.css', import.meta.url),
     'utf8'
   );
-  const rule = /\[data-block\]\s*\{([^}]*)\}/.exec(css)?.[1];
-  expect(rule).toBeTruthy();
-  expect(rule).toMatch(/overflow-wrap:\s*break-word/);
-  expect(rule).not.toMatch(/anywhere/);
+  // Every rule that lists [data-block] itself; only one sets overflow-wrap.
+  const rules = [...css.matchAll(/([^{}]*)\{([^{}]*)\}/g)]
+    .filter(([, selectors]) =>
+      selectors
+        .split(',')
+        .some((selector) => selector.trim() === '[data-block]')
+    )
+    .map(([, , rule]) => rule)
+    .filter((rule) => /overflow-wrap/.test(rule));
+  expect(rules).toHaveLength(1);
+  expect(rules[0]).toMatch(/overflow-wrap:\s*break-word/);
+  expect(rules[0]).not.toMatch(/anywhere/);
 });
 
 const DETAILS = [
