@@ -6820,6 +6820,7 @@ export const BLOCKS = [
           medium: 'Medium',
           github: 'GitHub',
           spotify: 'Spotify',
+          soundcloud: 'SoundCloud',
           bluesky: 'Bluesky',
           mastodon: 'Mastodon',
           snapchat: 'Snapchat',

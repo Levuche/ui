@@ -74,6 +74,16 @@ true }` or `{ field, blank: true }` for a setting a product replaces, a
   be copied in the app (that happened with the first tile examples). Changing a block's settings can break an
   example: the Pages/Example pages story runs `exampleIssues` on all 235,
   `contrastIssues` on every theme and checks starters keep no made-up words.
+  An example must read as true as a real page (app#1239, #1240):
+  `e2e/examples.spec.ts` checks it. A picture's description comes from
+  `pictureAlt(name)` (`pictures.ts`, one line per picture; a new picture
+  in levuche.com's `public/examples` needs its line there), never from a
+  list beside the picture list, which went out of step. A social card
+  whose platform can't link from a handle (Spotify) carries `href`.
+  A player plays `SAMPLE_SONG` or `SAMPLE_VIDEO` (`/examples/sample-*`,
+  served by levuche.com beside the pictures), never a made-up address. A
+  header's badge is a status word (`BADGE` in `layouts.ts`), not a product,
+  and a message card's prefilled message is a whole sentence.
 
 ## The rules every block follows
 

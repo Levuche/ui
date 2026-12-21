@@ -6,6 +6,20 @@ change when it moves to that version.
 
 ## Unreleased
 
+### Fixed
+
+- A picture link tile's caption over its picture takes two lines before it
+  is cut, so a short name on a half-width phone tile reads in full
+  (Levuche/app#1244). The chip's corners follow the block's inner radius.
+- The example pages read true (Levuche/app#1239, #1240): every picture's
+  description says what that picture shows (`pictureAlt`, from one list,
+  `EXAMPLE_PICTURE_ALTS`); Spotify cards carry their address, so they draw
+  with their button; audio and video play `/examples/sample-song.mp3` and
+  `/examples/sample-video.mp4` instead of addresses that aren't there; a
+  header's badge is a status, not a product's name; and every prefilled
+  message is a whole sentence. **For levuche.com:** serve the two sample
+  files from `public/examples`, beside the pictures.
+
 ### Changed
 
 - Custom style keeps a section in its place: on the section itself it
@@ -17,6 +31,12 @@ change when it moves to that version.
   the editor and Publish list them as for any refused CSS.
 
 ### Added
+
+- SoundCloud as a social platform (Levuche/app#1243): `soundcloud` in
+  `SOCIAL_PLATFORMS`, its mark in `SOCIAL_ICON_PATHS` (Simple Icons, CC0),
+  a social card that links from the name (`soundcloud.com/<name>`), and a
+  link or social icon to soundcloud.com that draws the mark instead of a
+  globe. **For the app:** the social card's platform list offers it.
 
 - An Amazon Music player (#498, Levuche/app#1170), as the owner asked:
   the section `amazon-music-embed` (`AmazonMusicEmbed`, in the media pack,
