@@ -381,6 +381,11 @@ export const LongPricePhone: StoryObj<typeof PackRow> = {
   globals: onScreen('phone'),
 };
 
+const SIDE_BY_SIDE = [
+  { i: 'featured', x: 0, y: 0, w: 5, h: 7 },
+  { i: 'list', x: 5, y: 0, w: 5, h: 7 },
+];
+
 /**
  * A Featured product beside a taller section on a computer keeps its own
  * height: no empty box under its price and button (ui#514). Other cards in
@@ -388,14 +393,11 @@ export const LongPricePhone: StoryObj<typeof PackRow> = {
  */
 export const FeaturedBesideTallSection: StoryObj<typeof FeaturedPack> = {
   globals: onScreen('desktop'),
+  // A page of sections side by side is wider than one column.
+  parameters: { layout: 'fullscreen', frame: 'wide' },
   render: () => (
     <SiteGrid
-      layouts={{
-        desktop: [
-          { i: 'featured', x: 0, y: 0, w: 5, h: 7 },
-          { i: 'list', x: 5, y: 0, w: 5, h: 7 },
-        ],
-      }}
+      layouts={{ tablet: SIDE_BY_SIDE, desktop: SIDE_BY_SIDE }}
       blocks={[
         {
           id: 'featured',
