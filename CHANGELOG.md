@@ -9,8 +9,9 @@ change when it moves to that version.
 Players from other sites play on a live page itself, with no script, and
 there is an Amazon Music player (#495, #498). A page has one set of screen
 widths, 768 and 1024 px, measured on the page (Levuche/app#1189); custom
-style keeps a section in its place; and narrow cards and the editor's frame
-have fixes.
+style keeps a section in its place; SoundCloud is a social platform
+(Levuche/app#1243); and narrow cards, the editor's frame, a picture tile's
+caption and the example pages have fixes.
 
 **An app must change**, and each entry below says how: let the players'
 `<object>` pass its copy of the no-script check, and say that players play
@@ -21,9 +22,17 @@ expect a page saved before to take its phone and tablet arrangements at the
 new widths (Levuche/app#1189); and expect a saved section style that moves
 its section to be listed as refused CSS until it's fixed. An app may set
 `--block-frame-headroom` where its editor already leaves room above the
-first section (#489).
+first section (#489), and its social card's platform list can offer
+SoundCloud (Levuche/app#1243). levuche.com serves the two sample files of
+the example pages from `public/examples` (Levuche/app#1239).
 
 ### Added
+
+- SoundCloud as a social platform (Levuche/app#1243): `soundcloud` in
+  `SOCIAL_PLATFORMS`, its mark in `SOCIAL_ICON_PATHS` (Simple Icons, CC0),
+  a social card that links from the name (`soundcloud.com/<name>`), and a
+  link or social icon to soundcloud.com that draws the mark instead of a
+  globe. **For the app:** the social card's platform list offers it.
 
 - An Amazon Music player (#498, Levuche/app#1170), as the owner asked:
   the section `amazon-music-embed` (`AmazonMusicEmbed`, in the media pack,
@@ -91,6 +100,17 @@ first section (#489).
 
 ### Fixed
 
+- A picture link tile's caption over its picture takes two lines before it
+  is cut, so a short name on a half-width phone tile reads in full
+  (Levuche/app#1244). The chip's corners follow the block's inner radius.
+- The example pages read true (Levuche/app#1239, #1240): every picture's
+  description says what that picture shows (`pictureAlt`, from one list,
+  `EXAMPLE_PICTURE_ALTS`); Spotify cards carry their address, so they draw
+  with their button; audio and video play `/examples/sample-song.mp3` and
+  `/examples/sample-video.mp4` instead of addresses that aren't there; a
+  header's badge is a status, not a product's name; and every prefilled
+  message is a whole sentence. **For levuche.com:** serve the two sample
+  files from `public/examples`, beside the pictures.
 - The editor's section buttons no longer cover the section they belong to
   (#489, Levuche/app#700): `BlockFrame`'s bar now stands on the section's top
   edge, all of it above the section, where it used to sit half over it and

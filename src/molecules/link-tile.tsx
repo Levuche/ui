@@ -432,11 +432,14 @@ export function LinkTile({
             {icon}
           </span>
         ) : null}
+        {/* Over a picture the name is a chip that takes two lines before
+            it is cut, so a short name on a half-width phone tile reads in
+            full (app#1244). */}
         <span
           className={cn(
             'max-w-full',
             cover
-              ? 'bg-site-surface text-site-text relative z-10 truncate rounded-full px-2.5 py-1 text-sm'
+              ? 'bg-site-surface text-site-text rounded-block-inner relative z-10 line-clamp-2 px-2.5 py-1 text-sm leading-snug'
               : mark
                 ? 'line-clamp-2 text-sm'
                 : 'line-clamp-3 text-lg'
