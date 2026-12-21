@@ -9,7 +9,8 @@ another) follows `CLAUDE.md`: read it first. In short:
    variants, the scenario table with results, the pull requests in every
    repo, and what's left.
 2. **Read the skills before you build.** The shared skills live in
-   `Levuche/design` (`.claude/skills/`): `levuche-skills`, `levuche-map`,
+   `Levuche/design` (`.claude/skills/`; `npm run skills` copies them into
+   this repo's `.claude/skills/`): `levuche-skills`, `levuche-map`,
    then `levuche-new-section` for any section, component or setting. This
    repo's own is `.claude/skills/ui-blocks/SKILL.md`. Look at two or three
    blocks like yours first and copy their shape.

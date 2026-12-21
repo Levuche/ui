@@ -1,5 +1,6 @@
 'use client';
 import {
+  useEffect,
   useRef,
   useState,
   type DragEvent,
@@ -8,6 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { cn } from './cn';
+import { GRID_BREAKPOINTS } from './grid';
 
 /*
  * The page editor's frame around each block: the block's name, and buttons to
@@ -82,8 +84,8 @@ export interface BlockFrameSize {
 
 /** A row's height when the grid's rows fit what is in them, for a drag. */
 const AUTO_ROW = 40;
-/** From this width (56rem, SiteGrid's desktop) even rows are a fifteenth. */
-const EVEN_DESKTOP = 896;
+/** From this width (SiteGrid's desktop) even rows are a fifteenth. */
+const EVEN_DESKTOP = GRID_BREAKPOINTS.desktop * 16;
 
 /** What the frame's buttons say, for screen readers and as their tooltips. */
 export interface BlockFrameLabels {
@@ -96,6 +98,8 @@ export interface BlockFrameLabels {
   duplicate: string;
   settings: string;
   delete: string;
+  /** Said and shown after one Delete or Backspace on the frame (#1183). */
+  deleteAgain: string;
   add: string;
 }
 
@@ -109,8 +113,12 @@ export const BLOCK_FRAME_LABELS: BlockFrameLabels = {
   duplicate: 'Duplicate',
   settings: 'Settings',
   delete: 'Delete',
+  deleteAgain: 'Press again to delete',
   add: 'Add a section below',
 };
+
+/** How long a first Delete or Backspace waits for the second one. */
+export const DELETE_AGAIN_MS = 4000;
 
 /** The type a dragged block carries, so a drop takes only blocks. */
 const DRAG_TYPE = 'application/x-levuche-block';
@@ -154,7 +162,10 @@ export function BlockFrame({
   onDuplicate?: () => void;
   /** The Settings button: the editor opens the block's panel. */
   onSettings?: () => void;
-  /** The Delete button, or Delete or Backspace on the frame itself. */
+  /**
+   * The Delete button, or Delete or Backspace pressed twice on the frame
+   * itself: the first press only asks, so a stray key loses nothing.
+   */
   onDelete?: () => void;
   /** The button under the block: the editor offers the blocks to add. */
   onAdd?: () => void;
@@ -172,6 +183,14 @@ export function BlockFrame({
   const text = { ...BLOCK_FRAME_LABELS, ...labels };
   const [drop, setDrop] = useState<BlockDropPlace | null>(null);
   const frame = useRef<HTMLDivElement>(null);
+  // A first Delete or Backspace on the frame asks; a second one within a
+  // few seconds deletes (#1183). Any other key, or leaving, forgets it.
+  const [deleteAsked, setDeleteAsked] = useState(false);
+  useEffect(() => {
+    if (!deleteAsked) return;
+    const wait = setTimeout(() => setDeleteAsked(false), DELETE_AGAIN_MS);
+    return () => clearTimeout(wait);
+  }, [deleteAsked]);
 
   // Moving a block can move its element in the page, which takes the
   // keyboard off it: give it back, to the same button or to the frame.
@@ -213,7 +232,7 @@ export function BlockFrame({
     const width = grid.offsetWidth;
     const zoom = width ? grid.getBoundingClientRect().width / width || 1 : 1;
     // Even rows (SiteGrid's EVEN_ROWS): a sixth of the grid and its gap,
-    // a fifteenth from 56rem, where a small tile is 2 columns.
+    // a fifteenth from 64rem, where a small tile is 2 columns.
     const even = grid.hasAttribute('data-rows')
       ? (width + gap) / (width >= EVEN_DESKTOP ? 15 : 6)
       : 0;
@@ -253,14 +272,20 @@ export function BlockFrame({
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.target !== event.currentTarget) return;
     const key = event.key;
+    const deleting = (key === 'Delete' || key === 'Backspace') && onDelete;
+    if (!deleting) setDeleteAsked(false);
     const nudge = NUDGES[key];
     if (nudge && onNudge && !event.altKey && !event.ctrlKey && !event.metaKey) {
       onNudge(nudge[event.shiftKey ? 1 : 0]);
       event.preventDefault();
       return;
     }
-    if ((key === 'Delete' || key === 'Backspace') && onDelete) onDelete();
-    else if (event.altKey && key === 'ArrowUp' && !first && onMove) move(-1);
+    if (deleting) {
+      if (deleteAsked) {
+        setDeleteAsked(false);
+        onDelete();
+      } else setDeleteAsked(true);
+    } else if (event.altKey && key === 'ArrowUp' && !first && onMove) move(-1);
     else if (event.altKey && key === 'ArrowDown' && !last && onMove) move(1);
     else if (
       (event.ctrlKey || event.metaKey) &&
@@ -299,6 +324,10 @@ export function BlockFrame({
         if (event.target === event.currentTarget) onSelect?.(id);
       }}
       onKeyDown={onKeyDown}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+          setDeleteAsked(false);
+      }}
       onDragOver={(event) => {
         if (!onDrop || !dragged(event)) return;
         event.preventDefault();
@@ -324,7 +353,12 @@ export function BlockFrame({
         role="toolbar"
         aria-label={label}
       >
-        <span data-block-frame-name="">{label}</span>
+        <span
+          data-block-frame-name=""
+          data-asking={deleteAsked ? '' : undefined}
+        >
+          {deleteAsked ? text.deleteAgain : label}
+        </span>
         <span data-block-frame-buttons="">
           {onDrop ? (
             <span
@@ -382,6 +416,10 @@ export function BlockFrame({
           ) : null}
         </span>
       </div>
+      {/* What a first Delete did, for screen readers (#1183). */}
+      <span data-block-frame-said="" role="status">
+        {deleteAsked ? `${text.deleteAgain}: ${label}` : ''}
+      </span>
       {children}
       {sizes?.length && onSize ? (
         <div

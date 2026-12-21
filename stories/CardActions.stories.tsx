@@ -152,7 +152,7 @@ export const NoButtons: Story = {
 };
 
 /**
- * A button across the card ending in an arrow (from the Gui Paulino
+ * A button across the card ending in an arrow (from the reference page
  * rebuild): the words at the start, the arrow at the end, and a price
  * struck through in the detail line.
  */

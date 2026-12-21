@@ -723,7 +723,7 @@
 }
 /*
  * Words set apart in the page's colour for them (SiteTheme highlightColor,
- * gap 5 of the Gui Paulino rebuild) would sit on a card's own fill or a
+ * gap 5 of the reference page rebuild) would sit on a card's own fill or a
  * coloured tone they were never checked against, so there they keep the
  * card's words' colour. A section's own colour for them (BlockLook
  * highlightColor) is written on the block itself, inline, so it still wins.
@@ -2451,9 +2451,22 @@
  * no place to break, so nothing spills off a phone. In the base layer, so a
  * block's own classes still win. The buy and order pages aren't blocks, so
  * they name themselves here.
+ *
+ * break-word, not anywhere (app#1180): a word is only split when it alone is
+ * wider than its line, so "Instagram" stays whole in a narrow card on a
+ * phone. anywhere also let a grid squeeze an item below one word's width,
+ * which split short words mid-way. Addresses and emails, which can be one
+ * long unbroken run, keep [overflow-wrap:anywhere] on their own element.
  */
 @layer base {
-  [data-block],
+  [data-block] {
+    overflow-wrap: break-word;
+  }
+  /*
+   * The buy and order pages keep anywhere: a seller's policy names, emails
+   * and titles there can be one long unbroken run inside a flex row, which
+   * break-word would let widen the page past a phone (the Longest stories).
+   */
   [data-checkout] {
     overflow-wrap: anywhere;
   }
@@ -2579,11 +2592,17 @@
   outline: 2px solid var(--block-frame-line);
   outline-offset: 6px;
 }
+/*
+ * The bar stands on its section's top edge, all of it above the section, so
+ * it never covers what it belongs to, like a profile's picture on a phone
+ * (app#700). It still touches the frame, so a pointer going up to it never
+ * leaves the frame and loses it.
+ */
 [data-block-frame-bar] {
   position: absolute;
   z-index: 20;
-  top: calc(var(--block-frame-button) / -2 - 0.25rem);
   right: 0.5rem;
+  bottom: 100%;
   display: flex;
   align-items: center;
   gap: 0.25rem;
@@ -2602,6 +2621,18 @@
   transition:
     opacity 120ms ease,
     visibility 120ms;
+}
+/* A first Delete on the frame asks before it deletes (#1183). */
+[data-block-frame-name][data-asking] {
+  color: var(--block-frame-danger);
+}
+[data-block-frame-said] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 [data-block-frame-buttons] {
   display: flex;
@@ -2753,6 +2784,33 @@
   > :is([data-block-frame-bar], [data-block-frame-add]) {
   opacity: 1;
   visibility: visible;
+}
+/*
+ * Room for the bars of the page's top row, which stand above their
+ * sections: without it the first section's bar is over the top of the page,
+ * where an editor that scrolls its preview cuts it off (app#700). Only a
+ * page that holds frames gets it, never the live page. It is the bar's
+ * height; an editor whose page already has room above it sets
+ * --block-frame-headroom to what's left, or 0. A section that stays in view
+ * (SiteGrid's sticky) stops that much lower, so its bar stays in view too.
+ */
+:is([data-site-page], [data-site-grid]):has([data-block-frame-bar]):not(
+    :is([data-site-page], [data-site-grid]) *
+  ) {
+  padding-top: var(--block-frame-headroom, 2.5rem);
+}
+[data-grid-block]:has([data-block-frame-bar]) {
+  top: calc(var(--block-frame-headroom, 2.5rem) + 0.5rem);
+}
+@media (pointer: coarse) {
+  :is([data-site-page], [data-site-grid]):has([data-block-frame-bar]):not(
+      :is([data-site-page], [data-site-grid]) *
+    ) {
+    padding-top: var(--block-frame-headroom, 3.25rem);
+  }
+  [data-grid-block]:has([data-block-frame-bar]) {
+    top: calc(var(--block-frame-headroom, 3.25rem) + 0.5rem);
+  }
 }
 /* Where a dragged block will land: a line above or below this one. */
 [data-block-frame][data-drop]::after {
@@ -2947,10 +3005,11 @@ dialog[data-overlay-kind][data-overlay-motion='none']::backdrop {
  * How a section lays out its items (item-layout.ts, ItemList): one under
  * another, a grid, a row to swipe or masonry, with a count for each screen.
  *
- * The screen is the page's outer frame, `[data-site]`, so a page shown in a
- * phone-wide editor preview takes the phone count however wide the window
- * is: a phone below 40rem, a tablet from 40rem, a computer from 64rem (keep
- * in step with ITEM_SCREENS). Every item stays at least --items-min wide, so
+ * The screen is the page's outer frame, `[data-site]`, or the SiteGrid
+ * inside it, so a page shown in a phone-wide editor preview takes the phone
+ * count however wide the window is: a phone below 48rem, a tablet from
+ * 48rem, a computer from 64rem (keep in step with ITEM_SCREENS and
+ * GRID_BREAKPOINTS). Every item stays at least --items-min wide, so
  * a narrow section shows fewer side by side, never squashed ones.
  */
 [data-site] {
@@ -2966,7 +3025,7 @@ dialog[data-overlay-kind][data-overlay-motion='none']::backdrop {
     calc((100% - (var(--items-n) - 1) * var(--items-gap)) / var(--items-n))
   );
 }
-@container site-screen (min-width: 40rem) {
+@container site-screen (min-width: 48rem) {
   [data-items] {
     --items-n: var(--items-tablet, 2);
   }

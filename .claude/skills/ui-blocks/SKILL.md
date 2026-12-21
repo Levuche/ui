@@ -59,9 +59,12 @@ true }` or `{ field, blank: true }` for a setting a product replaces, a
 - Example pages (`src/system/examples/`): 235 made-up pages (`EXAMPLES`), 15 of them Christmas pages made by hand (`seasonal.ts`, `christmas.ts`; new ones go at the end of a category)
   built from 9 layouts (`layouts.ts`) and 20 themes (`themes.ts`, plus the two Christmas themes, 22 in all) with each
   category's words (`content-a.ts`, `content-b.ts`). levuche.com draws them;
-  the app starts a page from one with `exampleTheme` and `exampleStarter`,
-  which keeps only design settings (choice, toggle, number, colour), empties
-  lists, blanks required words and drops `verified`, `lat` and `lng`. A
+  the app starts a page from one with `exampleTheme` and its own
+  `exampleCopy` (`src/lib/example-start.ts`), a copy with the sample words
+  and lists kept and only the verified tick dropped (app#1193).
+  `exampleStarter`, which keeps only design settings, empties lists, blanks
+  required words and drops `verified`, `lat` and `lng`, is still exported
+  but the app's new-page flow no longer uses it. A
   brand's slug is its address on levuche.com, so never rename a brand or
   reorder a category's list. The 2 pages of tiles in each category
   (`tiles.ts`, layout `tiles`) are built after its 20 for that reason, and
@@ -71,6 +74,16 @@ true }` or `{ field, blank: true }` for a setting a product replaces, a
   be copied in the app (that happened with the first tile examples). Changing a block's settings can break an
   example: the Pages/Example pages story runs `exampleIssues` on all 235,
   `contrastIssues` on every theme and checks starters keep no made-up words.
+  An example must read as true as a real page (app#1239, #1240):
+  `e2e/examples.spec.ts` checks it. A picture's description comes from
+  `pictureAlt(name)` (`pictures.ts`, one line per picture; a new picture
+  in levuche.com's `public/examples` needs its line there), never from a
+  list beside the picture list, which went out of step. A social card
+  whose platform can't link from a handle (Spotify) carries `href`.
+  A player plays `SAMPLE_SONG` or `SAMPLE_VIDEO` (`/examples/sample-*`,
+  served by levuche.com beside the pictures), never a made-up address. A
+  header's badge is a status word (`BADGE` in `layouts.ts`), not a product,
+  and a message card's prefilled message is a whole sentence.
 
 ## The rules every block follows
 
@@ -117,9 +130,23 @@ true }` or `{ field, blank: true }` for a setting a product replaces, a
    `SENDS_ON_SUBMIT`, or services + cookies + reason). Anything loading
    another site lists the service and takes `consent`; players load only on
    press. A player's button must work with no script (a live levuche.page
-   runs none): give `PlayFrame` an `href` to the thing at the other site,
-   and `hrefEdit` (as `'url'`) when that address is the creator's own
-   setting, or the edit-in-place test finds the link unmarked. A host that
+   runs none). Since ui#495 a player in `IN_PAGE_PLAYER_ORIGINS` plays in
+   place there: until the page hydrates, `PlayFrame` draws the cover as the
+   `<summary>` of a `<details data-player="in-place">` and the player as an
+   `<object>` inside it, kept `display: none` until the `<details>` is open
+   (`hidden group-open/player:block`), because an `<object>` that isn't
+   drawn hasn't loaded. Don't draw the `<object>` any earlier, and don't
+   swap it for an `<iframe>`, which loads even when hidden. Still give
+   `PlayFrame` an `href` to the thing at the other site: it's the link a
+   player outside those origins (Twitch) opens with no script, and the
+   fallback inside the `<object>` for a browser that can't load it (the
+   cover again, with no words, so the edit-in-place test has no unmarked
+   text). Give `hrefEdit` (as `'url'`) when that address is the creator's
+   own setting, or the edit-in-place test finds the link unmarked. The
+   owner chose playing on the page over opening the other site (18 Dec
+   2026); what it costs is one more press on play inside the player, since
+   an `<object>` takes no allow list, and a press on the cover is no longer
+   a link a live page can count by `ping`. A host that
    is only ever a link (like `www.youtube.com/watch`) goes in
    `LINK_ONLY_HOSTS` in `e2e/privacy.spec.ts`; a setting that shows only
    once the page runs (a consent cover's `consentLabels`) goes in
@@ -134,6 +161,15 @@ true }` or `{ field, blank: true }` for a setting a product replaces, a
    Threads posts (like Instagram's) use each site's own `/embed` page,
    which their script-based embed codes frame; neither site documents it,
    so if one stops drawing, check that address first.
+   Amazon Music (ui#498) plays from the country site its link is on
+   (`AMAZON_MUSIC_HOSTS`, twelve of them, each its own origin in
+   `IN_PAGE_PLAYER_ORIGINS`), at `/embed/<id>/` with the id alone: the
+   address shape was read from pages that embed Amazon's own code, and
+   nobody had seen it in a Levuche page when it was added, so look at it
+   on dev before trusting its shape (`tall` for a song too, since Amazon's
+   code asks for 250 px for a song and 550 px for a list). A new country
+   site is one line in `AMAZON_MUSIC_HOSTS` and one in
+   `IN_PAGE_PLAYER_ORIGINS`; `e2e/embeds.spec.ts` fails if they differ.
    The player stories (Media `Playlist`, Embeds `PodcastAndTwitch` and
    `XAndThreadsPosts`) use real public items from the services' own
    accounts, so pressing play in the Storybook preview shows the real
@@ -370,6 +406,18 @@ words a word a line (ui#429, `e2e/discount-code-layout.spec.ts`). A block
 whose button is `hidden` until hydrated still stacks; the words just keep
 the whole width with no script.
 
+Every block's base rule in `tokens.css` is `overflow-wrap: break-word`, not
+`anywhere`: `anywhere` split short words ("Instagra / m") in a two-up card on
+a phone and let a grid shrink an item below one word (app#1180,
+`e2e/words-whole.spec.ts`). Put `[overflow-wrap:anywhere]` only on an
+element that holds one long unbroken string, such as an address or email.
+
+A button beside a price, never words, goes in a `flex-wrap` row (Featured
+product, Offers, Store): in a narrow card it drops under the price. With
+no wrap the price keeps its width and the button is squeezed to its
+narrowest: "I'll take it" broke one letter a line, or with whole words a
+word a line (app#1039, the `NarrowCard` story in `Selling.stories.tsx`).
+
 A Link card row with no picture or icon has `min-h-control`, not
 `min-h-14`: 56 px left a band under one line of words (#301). Never set
 `min-height: 0` on a card to remove space: the line box is shorter than
@@ -423,8 +471,13 @@ e2e/scheme.spec.ts check the switch in a real browser
 (`page.emulateMedia({ colorScheme })`); there's no browser locally. The
 gallery's built CSS writes `#ffffff` as `#fff`, so a browser test reads a
 token from tokens.css as the colour drawn (`backgroundColor`), not as text.
-Grid: `SiteGrid` 10 columns, tablet ≥42rem, desktop ≥56rem measured on the
-page. A kind's smallest width (`BLOCK_SIZES`) is 3 columns on a desktop and
+Grid: `SiteGrid` 10 columns, tablet ≥48rem, desktop ≥64rem measured on the
+page (`GRID_BREAKPOINTS`). One set of widths for the whole page (app#1189):
+the grid, item counts and Hide on all switch at 48 and 64rem on the nearest
+`site-screen` container, which is `SiteGrid` (`@container/site-screen`) or
+the page frame `[data-site]`. Hide on is a container class
+(`@max-3xl/site-screen:hidden` and so on), never `md:`/`lg:`, so it follows
+the editor's preview; `e2e/screen-widths.spec.ts` keeps the three in step. A kind's smallest width (`BLOCK_SIZES`) is 3 columns on a desktop and
 7 on a phone for cards, text and media; a section that reads smaller says
 so with `grid: { minWidth: 9 }` in the registry (2 columns on a desktop, 5
 on a phone; social-card, site-image, text-block so far, ui#248), and an app
@@ -661,7 +714,16 @@ refused (they'd reach a neighbour). The subject compound gets
 never styled; add `data-edit-ui` to any new editor control drawn inside a
 page. `position: fixed` is refused, and tokens.css makes both scopes
 `position: relative; isolation: isolate` (layer base), so nothing climbs
-over the editor. Keyframes are renamed `k…-name` and `animation(-name)`
+over the editor. On the section itself (declarations
+alone, or a selector that is only `&`/`:scope` plus pseudo-classes) a
+section's style can't set `SECTION_SELF_REFUSED` (position, offsets,
+z-index, transforms, animation) or a negative margin; what's inside keeps
+them, and the page's own style is not limited this way. `content:` strings
+hold at most `MAX_CONTENT_TEXT` (3) characters, escapes counted as one, so
+no words reach the page outside its DOM. Every rule that animates or
+transitions is written inside `@media (prefers-reduced-motion:
+no-preference)`, since creator CSS would otherwise beat the reduced-motion
+switch. Keyframes are renamed `k…-name` and `animation(-name)`
 values rewritten. CreatorTheme draws one `<style data-site-custom>` from
 `customStyleSheet(theme.customCss, sectionCss)`, site first then each
 section once. The live page's CSP (`style-src 'unsafe-inline'`, no
@@ -691,8 +753,8 @@ part, update `BLOCK_PARTS` (its order is `PARTS`'). `tokens.css` must
 never read `data-part`: the names change no look. Story
 `System/Custom style/Part names`.
 
-Card surface (`BlockLook.surface`, `src/system/surface.ts`, C1 of the Gui
-Paulino clone test, 5 Dec 2026): one shared group on every block, not a
+Card surface (`BlockLook.surface`, `src/system/surface.ts`, C1 of the reference
+page rebuild test, 5 Dec 2026): one shared group on every block, not a
 field per block: `fill` (solid, gradient, soft, outline, glass), `color`,
 `color2`, `angle`, `ink` (auto, light, dark) and `shadow` (in the card's
 colour). It's the slot later card-wide groups (buttons, badges, media)
@@ -818,7 +880,14 @@ featured link hold it inside their link (`as="span"`); LinkTile takes it as
 `beside`/`besidePlace` (its anchor props already have `media`) and drops
 the preview picture and mark for it. `cleanCardMedia` drops any picture
 `safeImageSource` refuses. `top` centres or ends with a `text-center` or
-`text-end` card (tokens.css). To give another card media, spread the
+`text-end` card (tokens.css). Beside the words (`start`, `end`) the row
+wraps: the words box is `flex: 1 1 9rem` with `min-w-0` (`BESIDE_MIN`), so
+on a card with less than about 9rem left for the words the media goes on
+its own line, above the words (below for `end`), and the words get the
+whole card. Don't give the words box back `flex-1` alone, or a two-up
+grid on a phone squeezes them into a column a few letters wide and words
+split (app#1180; `e2e/card-title-words.spec.ts`, Collection
+`IconsOnAPhone`). To give another card media, spread the
 setting into its registry entry, take `media?: CardMedia`, wrap its words
 in `MediaBeside` when `cleanCardMedia(media)` isn't null, and add its id to
 `CARDS` in the spec.
@@ -974,7 +1043,7 @@ for that. Chrome gives the dots' group no height, so the frame keeps
 No script: a swipe row is a scroll-snap region; arrows and dots are CSS
 `::scroll-button` / `::scroll-marker` (Chrome and Edge only, named from
 `data-previous`, `data-next`, `data-item-label`). Counts follow the
-`site-screen` container on `[data-site]` (40rem tablet, 64rem computer),
+`site-screen` container (SiteGrid, or `[data-site]`; 48rem tablet, 64rem computer),
 not the section, so a narrow tile on a computer still says 3 but shows
 fewer (min width). Traps: Chrome lets Tab reach scroll buttons and dots
 behind a modal sheet, so they're hidden under `:root:has(:modal)`
@@ -1011,7 +1080,11 @@ kind)` (`text`, `longText` typed in place; `link`, `picture`, `setting`
   live page was right (2 Dec 2026; the `PartsKeepTheirShape` story).
 - `BlockFrame`: one per block from the editor (select, move, drop,
   duplicate, settings, delete, add); a button shows only if its callback is
-  given; uses kit `--lv-*` colours. It also arranges a block on its
+  given; uses kit `--lv-*` colours. Delete or Backspace on the frame
+  asks first (#1183): the first press shows "Press again to delete" in the
+  bar and says it in the frame's `role="status"`; a second press within
+  `DELETE_AGAIN_MS` (4 s) deletes, and any other key or leaving the frame
+  forgets it. The Delete button deletes at once. It also arranges a block on its
   `SiteGrid` in place (app#551, the owner wanted no separate arranging
   screen): `onArrange` gives the place handle and the resize corner and
   reports a drag in the grid's columns and rows, which the frame measures
@@ -1031,6 +1104,19 @@ kind)` (`text`, `longText` typed in place; `link`, `picture`, `setting`
   inside it, so the button never covers a block's last line (app#104: with
   0.7.0's snug grid a profile with only a name had the 44 px touch button
   over the name).
+  The bar stands on the frame's top edge (`bottom: 100%`), all of it above
+  the section, never over it (app#700: half over the section, it hid a
+  profile's picture in a phone preview). It must keep touching the frame: a
+  gap between them loses the hover on the way up to the bar. Because the
+  bar is above its section, the page's first row needs room for it, or an
+  editor that scrolls its preview cuts it off: `tokens.css` pads a
+  top-level `[data-site-page]` or `[data-site-grid]` that `:has` a bar by
+  `--block-frame-headroom` (the bar's height, 2.5rem, 3.25rem for a coarse
+  pointer) and lowers a framed `[data-grid-block]`'s sticky `top` by the
+  same (unlayered, so it beats `@2xl:top-6`; `top` does nothing to a block
+  that isn't sticky, so never give a grid block another `position`). The
+  app tunes the variable when its page has its own space on top. The
+  `EveryBlockOneFrame` and `ArrangeOnThePage` stories measure both.
 - Words a creator reads (setting labels, help, summaries, `BLOCK_FRAME_LABELS`)
   say **section**, never "block" (30 Nov 2026, app#94): creators call
   them sections. Code, ids and comments keep "block". Check with
@@ -1317,12 +1403,15 @@ theme, version)` checks one version. Same idea would fix the page's
   write the same words make every-setting call one of them a setting that
   changes nothing.
 - A block's `summary` says what a visitor gets on a live page, which runs
-  no script (website#434): another site's player is its cover, and tapping
-  it opens the service in a new tab; a booking page, tickets and a calendar
-  are a button that opens them in a new tab. Don't promise playing "in
-  place", "in the page" or "a pop-up" unless the live page does it (the
-  browser's own `<video>` or `<audio>`). `e2e/no-script.spec.ts` checks
-  every summary against the block's live drawing.
+  no script (website#434): another site's player plays on the page once its
+  cover is pressed (ui#495; before that the cover opened the service in a
+  new tab); a booking page, tickets and a calendar are a button that opens
+  them in a new tab. Don't promise playing "in place", "in the page", "on
+  your page" or "a pop-up" unless the live page does it (the browser's own
+  `<video>` or `<audio>`, or a `<details data-player="in-place">`), and
+  don't say a player "opens" the service when it plays in place.
+  `e2e/no-script.spec.ts` checks every summary against the block's live
+  drawing, both ways.
 - No script, the twelve fixed on 7 Dec 2026 (ui#149): only the ones that
   sell still carry `needsScript` (PricingTable came off on 14 Dec, ui#199).
   A choice between drawings that must work with no script draws every
@@ -1332,7 +1421,12 @@ theme, version)` checks one version. Same idea would fix the page's
   drawings: `useHydrated()` is false on the server and on a live page for
   ever, so draw the no-script form then and the scripted one after. What
   each used: video and audio get `controls` (the checker now asks for
-  it); a carousel drops `inert`, arrows, dots and counter and shows its
+  it); another site's player is a `<details>` whose `<summary>` is the
+  cover and whose `<object>` is the player (ui#495; `noScriptProblems`
+  lets an `<object type="text/html">` from `IN_PAGE_PLAYER_ORIGINS` pass
+  and no other, and `e2e/player-in-place-browser.spec.ts` presses it in a
+  real browser with JavaScript off, drawn with `page.setContent` and the
+  gallery's stylesheet); a carousel drops `inert`, arrows, dots and counter and shows its
   scroll bar; before and after go side by side; the moving strips and the
   word ring have no pause button at all since ui#482; `DialogButton` and
   LockedLink are a `<details>` whose `<summary>` is drawn as the button

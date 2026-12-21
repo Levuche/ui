@@ -2425,7 +2425,7 @@ export const LOOK_SETTINGS = [
     maxLength: MAX_SECTION_CSS,
     icon: 'code',
     panel: 'more',
-    help: 'CSS for this section only, for what no setting covers. Write declarations on their own for the section itself (box-shadow: 0 8px 24px #0002;), or rules for what is inside it (h2 { letter-spacing: -0.02em }). Never scripts or files: url(), @import and position: fixed are refused.',
+    help: 'CSS for this section only, for what no setting covers. Write declarations on their own for the section itself (box-shadow: 0 8px 24px #0002;), or rules for what is inside it (h2 { letter-spacing: -0.02em }). Never scripts or files: url(), @import and position: fixed are refused. The section itself stays in its place: no position, offsets, z-index, transform, animation or negative margin on it, though what is inside keeps them. content: holds at most 3 characters, and motion stops for visitors who ask for less.',
   },
 ] as const satisfies readonly SettingField[];
 
@@ -2549,7 +2549,7 @@ export const LINK_BEHAVIOR_SETTINGS = [
 ] as const satisfies readonly SettingField[];
 
 /**
- * An arrow at the end of a button (gap 1 of the Gui Paulino rebuild, 6 Dec
+ * An arrow at the end of a button (gap 1 of the reference page rebuild, 6 Dec
  * 2026): on a button across a card, the words go to the start and the arrow
  * to the far end. A card's own buttons take it as `arrow`; a card's one
  * button (booking, form) as `buttonArrow` (BUTTON_ARROW_SETTING).
@@ -3009,7 +3009,7 @@ export const SAVE_LABEL_SETTING = {
 } as const satisfies SettingField;
 
 /**
- * A price on any card (C5 of the Gui Paulino clone test, 5 Dec 2026): one
+ * A price on any card (C5 of the reference page rebuild test, 5 Dec 2026): one
  * shared group, not a field per card, so a link card's price reads like a
  * membership's. The saving comes from the shared saving line, and with no
  * period the price is paid once (no "/ month", the B1 rule). See
@@ -3144,7 +3144,7 @@ export const CONSENT_LABELS_SETTING = {
 
 /**
  * Words to set apart in a section's heading or a card's title (C15 of the
- * Gui Paulino clone test, 6 Dec 2026): the same setting as the profile
+ * reference page rebuild test, 6 Dec 2026): the same setting as the profile
  * tagline's, shared by every section that takes it, drawn by `TitleWords`
  * (see highlight.ts). Left empty, the title draws exactly as before.
  */

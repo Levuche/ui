@@ -30,6 +30,7 @@ export const SOCIAL_PLATFORMS = [
   'medium',
   'github',
   'spotify',
+  'soundcloud',
   'bluesky',
   'mastodon',
   'snapchat',
@@ -215,6 +216,14 @@ export const SOCIAL_PLATFORM_INFO: Record<SocialPlatform, SocialPlatformInfo> =
       // Artists and podcasts are found by an id, not a name.
       profile: null,
     },
+    soundcloud: {
+      name: 'SoundCloud',
+      color: '#ff5500',
+      action: 'follow',
+      count: 'followers',
+      at: false,
+      profile: (h) => `https://soundcloud.com/${h}`,
+    },
     bluesky: {
       name: 'Bluesky',
       color: '#0085ff',
@@ -281,6 +290,7 @@ const PLATFORM_HOSTS: Record<SocialPlatform, readonly string[]> = {
   medium: ['medium.com'],
   github: ['github.com'],
   spotify: ['spotify.com', 'spotify.link'],
+  soundcloud: ['soundcloud.com', 'on.soundcloud.com'],
   bluesky: ['bsky.app'],
   mastodon: ['mastodon.social', 'mastodon.online', 'mstdn.social'],
   snapchat: ['snapchat.com'],
@@ -485,6 +495,19 @@ const NOT_A_PROFILE = new Set([
   'events',
   'pin',
 ]);
+/** SoundCloud's own pages, which a profile's name can't be. */
+const SOUNDCLOUD_PAGES = new Set([
+  'discover',
+  'search',
+  'stream',
+  'upload',
+  'you',
+  'charts',
+  'pages',
+  'settings',
+  'messages',
+  'notifications',
+]);
 /** A YouTube channel's id. */
 const YOUTUBE_CHANNEL = /^UC[A-Za-z0-9_-]{22}$/;
 /** "company/" or "school/" before a LinkedIn page's name. */
@@ -579,6 +602,16 @@ function profileLinkOf(
     case 'mastodon':
       handle =
         first?.startsWith('@') && name(first) ? `${name(first)}@${host}` : null;
+      break;
+    case 'soundcloud':
+      // on.soundcloud.com/… is a short share link, not a name, and only
+      // soundcloud.com/<name> is a profile; a track is <name>/<track>.
+      handle =
+        host === 'soundcloud.com' &&
+        first &&
+        !SOUNDCLOUD_PAGES.has(first.toLowerCase())
+          ? name(first)
+          : null;
       break;
     case 'discord':
     case 'spotify':

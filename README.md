@@ -56,7 +56,7 @@ Install a released version straight from GitHub (no npm account or token
 needed):
 
 ```bash
-npm install github:Levuche/ui#v0.29.0
+npm install github:Levuche/ui#v0.30.0
 ```
 
 The package ships TypeScript source. In a Next.js app:
@@ -674,7 +674,8 @@ goes at once as before (`in`). Both are still for visitors who ask for
 less motion, and a browser that can't animate a close simply closes it.
 
 A player section (YouTube, Vimeo, Loom, TikTok, Instagram, Spotify,
-SoundCloud, Apple Music, Deezer, Apple Podcasts, and X and Threads posts)
+SoundCloud, Apple Music, Deezer, Amazon Music, Apple Podcasts, and X and
+Threads posts)
 in a sheet or pop-up plays right there, with no script: nothing loads from
 the other site until the sheet opens. A Twitch video or clip in `LinkEmbed` doesn't: Twitch's player
 must be told the page's host (`Embed.host`, filled in on the press by
@@ -683,6 +684,16 @@ Closing the sheet doesn't stop it: in Chrome a playing song or video goes
 on until the visitor opens the sheet again and pauses it. The live page must let
 `IN_PAGE_PLAYER_ORIGINS` load in its `object-src` and `frame-src`; where it
 doesn't, the sheet shows a link to the thing on the other site.
+
+The same players placed straight on the page play there too, with no
+script (#495): the cover is the `<summary>` of a `<details>`, and the
+visitor's press opens it and puts the player where the cover was. Nothing
+loads from the other site before that press. The player is an `<object>`,
+which takes no allow list, so the visitor presses play once more in the
+player itself and full screen stays on the other site. Twitch keeps its
+link out, as in a sheet. Once a page runs script, a press plays at once in
+a frame, as before. The cover isn't a link any more, so a live page that
+counts presses by link (`ping`) doesn't count this one.
 
 #### Page states
 
@@ -1182,8 +1193,16 @@ the block itself needs no `data-edit-block`:
   it has the keyboard, and while the block is selected. A click or tap
   anywhere in a block selects it and still reaches its words, so typing in
   place works as before, and on a touch screen a tap shows the buttons.
+- **Where the buttons sit.** Above the section, standing on its top edge,
+  so they never cover what's in it (app#700). A `SitePage` or `SiteGrid`
+  that holds frames gets room above its first row for them: 40 px, 52 px on
+  a touch screen. An editor whose page already has space above it sets
+  `--block-frame-headroom` on the page or any box around it to what's
+  still missing, or `0`. A `SiteGrid` section that stays in view stops
+  that much lower while it has a frame, so its buttons stay in view too.
 - **From the keyboard.** Tab reaches each block. On the block itself,
-  Delete or Backspace deletes it, Alt+Up and Alt+Down move it, and Ctrl+D
+  Delete or Backspace asks first and a second press within 4 seconds
+  deletes it, so a stray key loses nothing; Alt+Up and Alt+Down move it, and Ctrl+D
   (Cmd+D) duplicates it; in a text box these keys type as usual.
 - **Dragging.** The grip drags the block; a line shows where it will land,
   and `onDrop` hears the dragged block's id and `before` or `after`.
@@ -1696,7 +1715,8 @@ shows the date and time it ends (`countdownDate`), a discount code is the
 code to select while its Copy button stays `hidden` until a page runs. A
 section whose controls need a script draws another form of itself until
 the page runs one (`useHydrated`): a video or a track is the browser's own
-player, a carousel is a row to scroll, before and after stand side by
+player, another site's player opens in place of its cover in a `<details>`
+(#495), a carousel is a row to scroll, before and after stand side by
 side, a pop-up's contents open under its button in a `<details>`, a clock shows its
 place. A form posts to a string `action` on the page's own site, and a
 locked link posts its code to `unlockAction`; the app takes both. A
@@ -1956,10 +1976,11 @@ Chrome and Edge draw (135+), named in the page's language, and other
 browsers leave out while the row still swipes and scrolls. Nothing moves by
 itself. Masonry is CSS columns, or grid lanes where a browser has them.
 
-The screen is measured on the page's outer frame (`[data-site]`, the
-`site-screen` container), so a page in a phone-wide editor preview takes
-the phone count: a phone below 40rem, a tablet from 40rem and a computer
-from 64rem (`ITEM_SCREENS`). An item stays at least 12rem wide (pictures
+The screen is measured on the page's `site-screen` container (the
+`SiteGrid`, or the page's outer frame `[data-site]` on a page without one),
+so a page in a phone-wide editor preview takes the phone count: a phone
+below 48rem, a tablet from 48rem and a computer from 64rem (`ITEM_SCREENS`,
+the same widths as the grid and Hide on). An item stays at least 12rem wide (pictures
 5rem), so a narrow section shows fewer, never squashed ones.
 
 Old pages: `testimonials`, `image-grid`, `reel-grid`, `pack-grid` and
@@ -2140,9 +2161,12 @@ import { SiteGrid, type PageLayouts } from '@levuche/ui';
   gap, which would be added for every row spanned. A row is 3rem
   (`GRID_ROW`) only in an editor's grid and in a `Spacer`; the heights in
   `BLOCK_SIZES` guide an editor and never stretch a block on the page.
-- **Screens:** a tablet from 42rem (672 px) wide and a desktop from 56rem
-  (896 px), measured on the page itself rather than the window, so a page in
-  an editor's preview pane switches at the same sizes.
+- **Screens:** a tablet from 48rem (768 px) wide and a desktop from 64rem
+  (1024 px) (`GRID_BREAKPOINTS`), measured on the page itself rather than
+  the window, so a page in an editor's preview pane switches at the same
+  sizes. These are the page's only screen widths: a section's item counts
+  and Hide on switch at them too, on the same `site-screen` container
+  (`SiteGrid` is one).
 - **Starting arrangement:** a screen with nothing saved gets
   `defaultLayout`. A phone has everything one under the other. A tablet has
   the profile on the left and the rest on the right. A desktop has the rest
@@ -2305,7 +2329,7 @@ Left empty, a title draws exactly as typed.
 | Offers      | `BookingCard`, `BookingEmbed`, `ServiceCard`, `ShareAndEarn`, `MembershipCard`, `LeadMagnet`, `TipJar`, `DiscountCode`, `Countdown`, `EventCard`, `Collection`                                                                                                                                                                                 |
 | Trust       | `Testimonials`, `FaqList`, `LogoStrip`, `MediaKit`, `StatsRow`, `Timeline`, `GoalTracker`, `ProgressList`                                                                                                                                                                                                                                      |
 | Text        | `SectionHeading`, `TextBlock`, `QuoteBlock`, `Spacer`, `RichText`                                                                                                                                                                                                                                                                              |
-| Media       | `YouTubeVideo`, `ReelGrid`, `ImageGrid`, `SiteImage`, `ImageCarousel`, `TileGallery`, `VideoTile`, `BeforeAfter`, `SpotifyEmbed`, `SoundCloudEmbed`, `AppleMusicEmbed`, `DeezerEmbed`, `TikTokVideo`, `InstagramPost`, `LinkEmbed`, `AudioPlayer`, `PodcastEpisodes`                                                                           |
+| Media       | `YouTubeVideo`, `ReelGrid`, `ImageGrid`, `SiteImage`, `ImageCarousel`, `TileGallery`, `VideoTile`, `BeforeAfter`, `SpotifyEmbed`, `SoundCloudEmbed`, `AppleMusicEmbed`, `DeezerEmbed`, `AmazonMusicEmbed`, `TikTokVideo`, `InstagramPost`, `LinkEmbed`, `AudioPlayer`, `PodcastEpisodes`                                                       |
 | Forms       | `NewsletterBand`, `ContactForm`, `FormSection`, `MessageCard`                                                                                                                                                                                                                                                                                  |
 | Feeds       | `LatestVideos`, `LatestPosts`, `LiveStatus`, `EventList`, `ReviewSummary`, `NowPlaying`                                                                                                                                                                                                                                                        |
 | Developer   | `GitHubProfile`, `ContributionGraph`, `RepoCard`, `RepoList`, `PackageStats`, `TechStack`                                                                                                                                                                                                                                                      |

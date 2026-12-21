@@ -4,6 +4,150 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## 0.30.0 (2026-12-21)
+
+Players from other sites play on a live page itself, with no script, and
+there is an Amazon Music player (#495, #498). A page has one set of screen
+widths, 768 and 1024 px, measured on the page (Levuche/app#1189); custom
+style keeps a section in its place; SoundCloud is a social platform
+(Levuche/app#1243); and narrow cards, the editor's frame, a picture tile's
+caption and the example pages have fixes.
+
+**An app must change**, and each entry below says how: let the players'
+`<object>` pass its copy of the no-script check, and say that players play
+on the page (#495); offer the Amazon Music section, and let its twelve
+origins load wherever the app keeps its own list of players (#498); read
+`GRID_BREAKPOINTS` wherever it turns the screen widths into pixels, and
+expect a page saved before to take its phone and tablet arrangements at the
+new widths (Levuche/app#1189); and expect a saved section style that moves
+its section to be listed as refused CSS until it's fixed. An app may set
+`--block-frame-headroom` where its editor already leaves room above the
+first section (#489), and its social card's platform list can offer
+SoundCloud (Levuche/app#1243). levuche.com serves the two sample files of
+the example pages from `public/examples` (Levuche/app#1239).
+
+### Added
+
+- SoundCloud as a social platform (Levuche/app#1243): `soundcloud` in
+  `SOCIAL_PLATFORMS`, its mark in `SOCIAL_ICON_PATHS` (Simple Icons, CC0),
+  a social card that links from the name (`soundcloud.com/<name>`), and a
+  link or social icon to soundcloud.com that draws the mark instead of a
+  globe. **For the app:** the social card's platform list offers it.
+
+- An Amazon Music player (#498, Levuche/app#1170), as the owner asked:
+  the section `amazon-music-embed` (`AmazonMusicEmbed`, in the media pack,
+  shaped like `DeezerEmbed`) and the service `amazonmusic`, so `LinkEmbed`
+  plays an Amazon Music link too. `amazonMusicEmbed(link)` takes an album
+  (`/albums/B0…`, with `?trackAsin=B0…` for one song of it), a song
+  (`/tracks/B0…`), a playlist (`/playlists/B0…`) and a listener's own
+  playlist (`/user-playlists/…`) on `music.amazon.com` and eleven country
+  sites (`AMAZON_MUSIC_HOSTS`), and plays it from the country site the link
+  is on, at `/embed/<id>/`. An artist's page and a podcast stay a plain
+  link. Every one takes the `tall` shape. Nobody has seen Amazon's player
+  in a page yet: look at it on dev before offering it. **An app must
+  change:** offer the section (its name, line, group and drawing), and let
+  the twelve new origins in `IN_PAGE_PLAYER_ORIGINS` load wherever it keeps
+  its own list of players beside a live page's `object-src` and
+  `frame-src`, which read the list.
+- Players from other sites play on a live page itself, with no script
+  (#495, Levuche/app#1170), as the owner asked: YouTube, Vimeo, Loom,
+  TikTok, Instagram, Spotify, SoundCloud, Apple Music, Deezer, Apple
+  Podcasts, and X and Threads posts. On a page that runs no script,
+  `PlayFrame` draws its cover as the `<summary>` of a `<details>` (marked
+  `data-player="in-place"`) and the player as an `<object>` inside it, which
+  isn't drawn, so hasn't loaded, until the visitor's press opens it; the
+  player then takes the cover's place. Until now the cover was a link that
+  opened the other site in a new tab, and a player played in the page only
+  in a sheet or pop-up. The visitor presses play once more in the player
+  itself, and full screen stays on the other site, as in a sheet. Twitch
+  keeps its link out, a player waiting for consent keeps its notice, the
+  editor's preview keeps its still picture, and a page that runs script
+  plays on the press as before. The eight player sections' `summary` now
+  say they play on the page, and `noScriptProblems` lets an `<object>` from
+  `IN_PAGE_PLAYER_ORIGINS` pass. **An app must change:** its copy of the
+  no-script check lets the same `<object>` pass; its words that say a
+  player opens the other site (a section's line, the help guide, what
+  agents are told) say it plays on the page; and a live page that counts a
+  press on play by the link's `ping` finds another way, since the cover is
+  no longer a link. A live page already lets these players load in
+  `object-src` and `frame-src`, for sheets.
+
+### Changed
+
+- Custom style keeps a section in its place: on the section itself it
+  refuses position, offsets, z-index, transforms, animation and negative
+  margins (what is inside keeps them); `content:` holds at most 3
+  characters; and animations and transitions only run for visitors who
+  haven't asked for reduced motion. **For the app:** a saved section style
+  that used any of these now has issues, so it isn't drawn until fixed;
+  the editor and Publish list them as for any refused CSS.
+- One set of screen widths for a page (Levuche/app#1189): the grid, how a
+  section lays out its items and Hide on all switch to a tablet at 48rem
+  (768 px) and a computer at 64rem (1024 px), measured on the page, not the
+  window. `GRID_BREAKPOINTS` is now `{ tablet: 48, desktop: 64 }` and
+  `ITEM_SCREENS` `{ tablet: 48, computer: 64 }`. `SiteGrid` is now the
+  page's `site-screen` container, so item counts and Hide on inside it
+  measure the grid, and Hide on follows an editor's preview width.
+
+  **Old pages:** between 672 and 767 px a page now gets its phone
+  arrangement (it was the tablet one), and between 896 and 1023 px its
+  tablet arrangement (it was the desktop one). Item counts take the phone
+  count up to 767 px (it was 639 px). Hide on keeps 768 and 1024 px but
+  counts the page's width, which is the window less the page's side space,
+  so a window just over 768 or 1024 px can now count as the smaller screen.
+  An app that turns these widths into pixels (picture sizes, an editor's
+  preview) should read `GRID_BREAKPOINTS`.
+
+### Fixed
+
+- A picture link tile's caption over its picture takes two lines before it
+  is cut, so a short name on a half-width phone tile reads in full
+  (Levuche/app#1244). The chip's corners follow the block's inner radius.
+- The example pages read true (Levuche/app#1239, #1240): every picture's
+  description says what that picture shows (`pictureAlt`, from one list,
+  `EXAMPLE_PICTURE_ALTS`); Spotify cards carry their address, so they draw
+  with their button; audio and video play `/examples/sample-song.mp3` and
+  `/examples/sample-video.mp4` instead of addresses that aren't there; a
+  header's badge is a status, not a product's name; and every prefilled
+  message is a whole sentence. **For levuche.com:** serve the two sample
+  files from `public/examples`, beside the pictures.
+- The editor's section buttons no longer cover the section they belong to
+  (#489, Levuche/app#700): `BlockFrame`'s bar now stands on the section's top
+  edge, all of it above the section, where it used to sit half over it and
+  hid a profile's picture on a phone. A `SitePage` or `SiteGrid` that holds
+  frames gets room above its first row for the bar (40 px, 52 px on a touch
+  screen), and a `SiteGrid` section that stays in view stops that much
+  lower, so no bar is cut off at the top of an editor that scrolls its
+  preview. The live page is unchanged. **An app may change:** an editor
+  whose page already has space above its first section sets
+  `--block-frame-headroom` to what's still missing, or `0`; and a test that
+  presses something just above a selected section should check the bar
+  isn't over it now.
+- A Featured product in a narrow card, as at half a phone's width, puts
+  its button under the price with the words whole (#491, Levuche/app#1039): on
+  one line with the price, the button was squeezed until "I'll take it"
+  broke one letter a line.
+- A card's icon, photo or pictures beside its words (`MediaBeside`, card
+  media) go on top of the words when the card is too narrow to keep the
+  words beside them, about 9rem. Before, a two-up Collection on a phone
+  squeezed the words into a column a few letters wide, so ordinary words
+  split ("chocolat / e", "Snickerd / oodles"). It is the row wrapping, so it
+  follows the card's own width on every block that takes card media; a
+  wide card looks as before. On a centred or end-aligned card the media on
+  its own line follows the card's alignment. In a grid row taller than a
+  card's words, the media and words now sit at the top of the card
+  together instead of in its middle (app#1180).
+- The editor's frame asks before it deletes a section from the keyboard: the first Delete or Backspace shows and says "Press again to delete", and a second press within 4 seconds deletes it (app#1183). New label `deleteAgain`.
+- Words in a narrow card stay whole on phones (Levuche/app#1180). Every
+  block's base rule was `overflow-wrap: anywhere`, which split short words
+  such as "Instagram" in the detail of a two-up card at 320 to 390 px and
+  let a grid squeeze an item below one word's width. It's now
+  `overflow-wrap: break-word`: a word only splits when it alone is wider
+  than its line. Addresses and emails that set `[overflow-wrap:anywhere]` on
+  their own element keep it. The buy and order pages (`[data-checkout]`)
+  keep `anywhere`, since a seller's long unbroken words there sit in flex
+  rows that would otherwise widen past a phone.
+
 ## 0.29.0 (2026-12-18)
 
 The ring of words around a creator's photo no longer overlaps the photo's
@@ -351,7 +495,7 @@ below say what each change asks of an app.
 
 ## 0.23.0 (2026-12-14)
 
-Page looks Linktree's templates use, selling from a creator's page with
+Page looks that common link-in-bio templates use, selling from a creator's page with
 plain links, and fixes in words and screen readers. A page or section
 picture now goes from the photo as it is to fully covered, with a fade from
 one side and a blur; a player in a sheet plays in the page with no script;
@@ -1518,7 +1662,7 @@ value)` in the editor and at publish, and fetch by the id it answers
 
 ## 0.16.0 (2026-12-07)
 
-Everything the Gui Paulino rebuild needed, each a shared setting that
+Everything the reference page rebuild needed, each a shared setting that
 leaves a page as it was until it's set: buttons, badges, media and prices
 on cards, sheets and pop-ups, form and collection sections, live statuses,
 layered backgrounds, fonts, motion, footers, page states, words set apart,
@@ -1526,7 +1670,7 @@ link markers, sizing and custom style.
 
 ### Added
 
-- What the Gui Paulino rebuild found missing (6 Dec 2026), each a shared
+- What the reference page rebuild found missing (6 Dec 2026), each a shared
   setting, and every page draws as before until it's set:
   - A card button can go across the card (`width: 'full'` on an action,
     `CARD_BUTTON_WIDTHS`) and end in an arrow (`arrow`). The booking card

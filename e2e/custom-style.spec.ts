@@ -82,6 +82,67 @@ test('a section’s style can’t reach the page or its neighbours', () => {
   expect(scoped('p body { color: red }', 'site').css).toBe('');
 });
 
+test('a section can’t move, lift or animate itself out of its place', () => {
+  for (const css of [
+    '& { position: absolute; inset: 0; z-index: 99999 }',
+    'position: relative; top: -400px',
+    '& { transform: translateY(-400px) }',
+    ':scope { translate: 0 -400px }',
+    '&:hover { scale: 40 }',
+    '& { margin-top: -900px }',
+    'margin: 0 0 -20rem',
+    '& { animation: slide 1s infinite } @keyframes slide { to { opacity: 0 } }',
+    'z-index: 2',
+  ]) {
+    const out = scoped(css);
+    expect(out.issues.length, css).toBeGreaterThan(0);
+    expect(out.css, css).not.toMatch(
+      /position|inset|top:|z-index|transform|translate|scale|margin-top|margin:0 0 -|animation:/
+    );
+  }
+  // What's inside the section keeps every one of them.
+  const inside =
+    '.badge { position: absolute; top: -8px; z-index: 2; transform: rotate(4deg); margin-top: -4px }';
+  expect(scoped(inside).issues).toEqual([]);
+  // A page's own style isn't a section: its root keeps them.
+  expect(scoped('position: relative; top: 4px', 'site').issues).toEqual([]);
+});
+
+test('content: holds a mark, not words', () => {
+  for (const css of [
+    'h2::after { content: "→" }',
+    'li::before { content: "•" }',
+    'p::after { content: "" }',
+    'p::after { content: "..." }',
+  ])
+    expect(scoped(css).issues, css).toEqual([]);
+  for (const css of [
+    'h2::after { content: "Pay here: example.com" }',
+    "p::before { content: 'Call me' }",
+  ]) {
+    const out = scoped(css);
+    expect(out.issues.length, css).toBe(1);
+    expect(out.css, css).toBe('');
+  }
+});
+
+test('motion is written so reduced motion stops it', () => {
+  const css =
+    '.dot { animation: pulse 2s infinite } a { transition: color .2s } @keyframes pulse { to { opacity: .4 } }';
+  const out = scoped(css);
+  expect(out.issues).toEqual([]);
+  expect(out.css).toContain(
+    `@media (prefers-reduced-motion: no-preference){${self(css)} .dot${EDIT_UI_EXCLUDED}{animation:${customStyleKey(css)}-pulse 2s infinite}}`
+  );
+  expect(out.css).toContain(
+    `@media (prefers-reduced-motion: no-preference){${self(css)} a${EDIT_UI_EXCLUDED}{transition:color .2s}}`
+  );
+  // Still-only rules stay as they were.
+  expect(scoped('h2 { color: red }').css).not.toContain(
+    'prefers-reduced-motion'
+  );
+});
+
 test('nothing loads files or runs code', () => {
   for (const css of [
     'a { background: url(https://example.com/x.png) }',
@@ -357,6 +418,28 @@ test.describe('in a browser', () => {
     await expect(card).toHaveCSS('isolation', 'isolate');
     const plain = demo(page, 'custom-style-plain');
     await expect(plain).not.toHaveCSS('border-top-left-radius', '22px');
+  });
+
+  test('a section’s style keeps it in its own slot', async ({ page }) => {
+    // What a section that tried to cover the page draws: refused parts left
+    // out, the rest kept, isolated as the page's stylesheet isolates it.
+    const css =
+      '& { position: absolute; inset: -100vh -100vw; z-index: 99999; transform: translateY(-400px); margin-top: -900px; background: rgb(255, 0, 0) }';
+    const { css: drawn, key } = scoped(css);
+    await page.setContent(
+      `<style>[data-section-style]{position:relative;isolation:isolate}${drawn}</style>
+       <main style="width:600px">
+         <section id="a" style="height:200px">First</section>
+         <section id="b" data-section-style="${key}" style="height:200px">Second</section>
+       </main>`
+    );
+    const box = await page.locator('#b').boundingBox();
+    expect(box).toMatchObject({ x: 8, y: 208, width: 600, height: 200 });
+    // The colour, which can't move anything, is kept.
+    await expect(page.locator('#b')).toHaveCSS(
+      'background-color',
+      'rgb(255, 0, 0)'
+    );
   });
 
   test('the site’s style reaches the page but never the editor’s buttons', async ({

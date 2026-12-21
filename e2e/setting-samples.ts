@@ -47,6 +47,9 @@ const BLOCK_SAMPLES: Record<string, Record<string, unknown>> = {
     url: 'https://music.apple.com/us/album/chai-at-dawn/1440857781',
   },
   'deezer-embed': { url: 'https://www.deezer.com/en/track/3135556' },
+  'amazon-music-embed': {
+    url: 'https://music.amazon.com/albums/B0CHAI2024',
+  },
   'tiktok-video': {
     url: 'https://www.tiktok.com/@chef/video/7212345678901234567',
   },

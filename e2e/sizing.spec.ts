@@ -216,7 +216,7 @@ test.describe('in a browser', () => {
     page,
   }) => {
     const grid = demo(page, 'sizing-grid');
-    const outer = grid.locator('.\\@container').first();
+    const outer = grid.locator('[class~="@container/site-screen"]').first();
     expect((await outer.boundingBox())!.width).toBeLessThanOrEqual(640.5);
     const blocks = grid.locator('[data-grid-block]');
     await expect(blocks.first()).toHaveCSS('margin-bottom', '32px');

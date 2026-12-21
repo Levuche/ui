@@ -1,4 +1,5 @@
 import type { CategoryId, Example, ExampleBlock } from './types';
+import { pictureAlt, SAMPLE_SONG, SAMPLE_VIDEO } from './pictures';
 
 /*
  * Twelve more Christmas example pages (17 Dec 2026), to see how far the
@@ -30,18 +31,6 @@ const SNOW = 'snowfall';
 const STARS = {
   background: { type: 'pattern', pattern: 'stars', color: 'accent' },
 } as const;
-
-const ALT: Partial<Record<CategoryId, string>> = {
-  food: 'A warm illustration of a dish',
-  music: 'An illustration of a record and sound waves',
-  art: 'An illustration of a frame and a brush',
-  beauty: 'An illustration of make-up and a mirror',
-  coaching: 'An illustration of books and a bright idea',
-  digital: 'An illustration of a phone with cards',
-  writers: 'An illustration of an open book and a microphone',
-  local: 'An illustration of a little shop front',
-  travel: 'An illustration of mountains and the sea',
-};
 
 const href = (path: string) => `https://example.com/${path}`;
 
@@ -103,7 +92,7 @@ function product(
       title,
       detail,
       image: pic(`${category}-${picture}`),
-      imageAlt: ALT[category],
+      imageAlt: pictureAlt(`${category}-${picture}`),
       ratio: 'video',
       ...more,
     },
@@ -222,7 +211,7 @@ function pictures(
     props: {
       images: order.map((n) => ({
         src: pic(`${category}-${n}`),
-        alt: ALT[category],
+        alt: pictureAlt(`${category}-${n}`),
       })),
       itemLayout: 'grid',
       perPhone: 2,
@@ -260,9 +249,7 @@ function video(title: string, poster: string, caption: string): ExampleBlock {
   return {
     type: 'video-tile',
     props: {
-      src: href(
-        `videos/${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.mp4`
-      ),
+      src: SAMPLE_VIDEO,
       title,
       poster: pic(poster),
       caption,
@@ -274,7 +261,7 @@ function song(title: string, detail: string, image: string): ExampleBlock {
   return {
     type: 'audio-player',
     props: {
-      src: href(`audio/${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.mp3`),
+      src: SAMPLE_SONG,
       title,
       detail,
       image: pic(image),
@@ -384,7 +371,7 @@ const PRESETS = page({
         title: 'Before and after',
         slides: [1, 2, 3, 4].map((n) => ({
           src: pic(`digital-${n}`),
-          alt: ALT.digital,
+          alt: pictureAlt(`digital-${n}`),
           caption: [
             'Candle glow',
             'Twinkle lights',
@@ -629,7 +616,7 @@ const BAKERY = page({
     whatsapp(
       'Little Lantern Bakery',
       'Order a Christmas cake on WhatsApp.',
-      'Hi Little Lantern, I’d like to order a Christmas cake'
+      'Hi Little Lantern, I’d like to order a Christmas cake.'
     ),
     faqs([
       [
@@ -712,7 +699,7 @@ const BOOKSHOP = page({
     whatsapp(
       'Juniper Books',
       'Looking for a book? Ask us on WhatsApp and we’ll keep it for you.',
-      'Hi Juniper Books, do you have'
+      'Hi Juniper Books, do you have a book in stock for me?'
     ),
   ],
 });
@@ -764,7 +751,7 @@ const SALON = page({
     whatsapp(
       'Holly & Hue',
       'Ask for a time on WhatsApp.',
-      'Hi Holly & Hue, do you have a time for'
+      'Hi Holly & Hue, do you have a time free this week?'
     ),
   ],
 });
@@ -789,7 +776,7 @@ const GRANDMA = page({
       type: 'site-image',
       props: {
         src: pic('writers-2'),
-        alt: ALT.writers,
+        alt: pictureAlt('writers-2'),
         caption: 'Your kitchen, where every Christmas starts',
         ratio: 'video',
       },
@@ -869,12 +856,20 @@ const FIRST_CHRISTMAS = page({
         items: [
           {
             src: pic('travel-4'),
-            alt: ALT.travel,
+            alt: pictureAlt('travel-4'),
             span: '2x2',
             caption: 'Our first tree',
           },
-          { src: pic('travel-1'), alt: ALT.travel, caption: 'The hills' },
-          { src: pic('travel-2'), alt: ALT.travel, caption: 'Moving day' },
+          {
+            src: pic('travel-1'),
+            alt: pictureAlt('travel-1'),
+            caption: 'The hills',
+          },
+          {
+            src: pic('travel-2'),
+            alt: pictureAlt('travel-2'),
+            caption: 'Moving day',
+          },
         ],
       },
     },
@@ -933,14 +928,22 @@ const FRIEND = page({
       props: {
         title: 'Us, over the years',
         items: [
-          { src: pic('travel-2'), alt: ALT.travel, caption: '2014' },
+          {
+            src: pic('travel-2'),
+            alt: pictureAlt('travel-2'),
+            caption: '2014',
+          },
           {
             src: pic('travel-1'),
-            alt: ALT.travel,
+            alt: pictureAlt('travel-1'),
             span: '2x1',
             caption: 'The road trip',
           },
-          { src: pic('travel-3'), alt: ALT.travel, caption: 'Your new city' },
+          {
+            src: pic('travel-3'),
+            alt: pictureAlt('travel-3'),
+            caption: 'Your new city',
+          },
         ],
       },
     },

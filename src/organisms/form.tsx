@@ -113,7 +113,7 @@ export function FormSection({
   labels?: Partial<FormSectionLabels>;
   buttonVariant?: SiteButtonVariant;
   /**
-   * The button's words, as "Pick a time" (gap 6 of the Gui Paulino
+   * The button's words, as "Pick a time" (gap 6 of the reference page
    * rebuild). Left out or blank, the page's "Send answers" (`labels.button`).
    */
   buttonLabel?: string;

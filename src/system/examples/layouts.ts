@@ -7,6 +7,8 @@ import type {
   RecipeId,
   Social,
 } from './types';
+import { pictureAlt } from './pictures';
+import { socialCardNeedsLink } from '../social';
 
 /*
  * The page layouts the examples use: which sections, in which order, and why
@@ -43,12 +45,32 @@ const SOCIAL: Record<Social, { href: string; label: string }> = {
   instagram: { href: 'https://www.instagram.com/example', label: 'Instagram' },
   youtube: { href: 'https://www.youtube.com/@example', label: 'YouTube' },
   tiktok: { href: 'https://www.tiktok.com/@example', label: 'TikTok' },
-  spotify: { href: 'https://open.spotify.com/', label: 'Spotify' },
+  spotify: {
+    href: 'https://open.spotify.com/artist/example',
+    label: 'Spotify',
+  },
   soundcloud: { href: 'https://soundcloud.com/example', label: 'SoundCloud' },
   pinterest: { href: 'https://www.pinterest.com/example', label: 'Pinterest' },
   twitch: { href: 'https://www.twitch.tv/example', label: 'Twitch' },
   website: { href: 'https://example.com', label: 'Website' },
   email: { href: 'mailto:hello@example.com', label: 'Email' },
+};
+
+/**
+ * The short word a header's badge shows beside the name: a status, as a
+ * creator writes there, not one of their products (app#1240).
+ */
+const BADGE: Record<CategoryContent['id'], string> = {
+  food: 'New recipes weekly',
+  fitness: 'Coach',
+  music: 'New single out',
+  art: 'Open for commissions',
+  beauty: 'Booking now',
+  coaching: 'Taking clients',
+  digital: 'New template',
+  writers: 'New episode',
+  local: 'Open today',
+  travel: 'On the road',
 };
 
 /** A made-up phone number in a range kept for fiction (NANP 555-01xx). */
@@ -78,19 +100,9 @@ function take<T>(ctx: Ctx, list: readonly T[], count: number, offset = 0) {
 const pic = (ctx: Ctx, offset = 0) =>
   `/examples/${pick(ctx, ctx.content.pictures, offset)}.jpg`;
 
-const PICTURE_WORDS: Record<string, string> = {
-  food: 'A warm illustration of a dish',
-  fitness: 'An illustration of training gear',
-  music: 'An illustration of a record and sound waves',
-  art: 'An illustration of a frame and a brush',
-  beauty: 'An illustration of make-up and a mirror',
-  coaching: 'An illustration of books and a bright idea',
-  digital: 'An illustration of a phone with cards',
-  writers: 'An illustration of an open book and a microphone',
-  local: 'An illustration of a little shop front',
-  travel: 'An illustration of mountains and the sea',
-};
-const alt = (ctx: Ctx) => PICTURE_WORDS[ctx.content.id] ?? 'An illustration';
+/** The alt text of the picture `pic(ctx, offset)` draws. */
+const alt = (ctx: Ctx, offset = 0) =>
+  pictureAlt(pick(ctx, ctx.content.pictures, offset));
 
 /** The page's header: name, tagline and avatar, shaped by the brand. */
 function header(ctx: Ctx, layout: 'stack' | 'row' = 'stack'): ExampleBlock {
@@ -111,7 +123,7 @@ function header(ctx: Ctx, layout: 'stack' | 'row' = 'stack'): ExampleBlock {
       nameColor: i % 5 === 2 ? 'accent' : 'text',
       layout,
       verified: i % 3 === 0,
-      ...(i % 4 === 1 ? { badge: pick(ctx, ctx.content.products).title } : {}),
+      ...(i % 4 === 1 ? { badge: BADGE[ctx.content.id] } : {}),
       tone: 'plain',
     },
   };
@@ -159,7 +171,7 @@ function featured(ctx: Ctx, offset = 0): ExampleBlock {
       title: product.title,
       detail: product.detail,
       image: pic(ctx, offset),
-      imageAlt: alt(ctx),
+      imageAlt: alt(ctx, offset),
       ratio: ctx.index % 2 ? 'wide' : 'video',
     },
   };
@@ -175,7 +187,7 @@ function linkCard(ctx: Ctx, offset = 1): ExampleBlock {
       detail: product.detail.split('.')[0],
       look: 'preview',
       image: pic(ctx, offset + 1),
-      imageAlt: alt(ctx),
+      imageAlt: alt(ctx, offset + 1),
       arrow: true,
     },
   };
@@ -280,7 +292,7 @@ function video(ctx: Ctx): ExampleBlock {
 function grid(ctx: Ctx, count: 4 | 6, columns: 2 | 3): ExampleBlock {
   const pictures = Array.from({ length: count }, (_, step) => ({
     src: `/examples/${ctx.content.pictures[(ctx.index + step) % ctx.content.pictures.length]}.jpg`,
-    alt: alt(ctx),
+    alt: alt(ctx, step),
   }));
   return {
     type: 'image-grid',
@@ -297,7 +309,7 @@ function picture(ctx: Ctx): ExampleBlock {
     type: 'site-image',
     props: {
       src: pic(ctx, 3),
-      alt: alt(ctx),
+      alt: alt(ctx, 3),
       caption: pick(ctx, ctx.content.headings, 1).detail,
       captionStyle: (['below', 'bar', 'chip'] as const)[ctx.index % 3],
       ratio: 'video',
@@ -314,7 +326,7 @@ function message(ctx: Ctx): ExampleBlock {
       to: email ? 'hello@example.com' : PHONE,
       name: ctx.name,
       detail: ctx.content.message,
-      message: `Hi ${ctx.name}, I have a question about`,
+      message: `Hi ${ctx.name}, I have a question.`,
       showTarget: false,
     },
   };
@@ -351,7 +363,11 @@ function tile(
       title: link.label,
       shape,
       ...(picture
-        ? { look: 'preview', image: pic(ctx, offset), imageAlt: alt(ctx) }
+        ? {
+            look: 'preview',
+            image: pic(ctx, offset),
+            imageAlt: alt(ctx, offset),
+          }
         : { look: 'text' }),
       tileStyle: (['filled', 'soft', 'outline'] as const)[
         (ctx.index + offset) % 3
@@ -366,9 +382,14 @@ function account(ctx: Ctx, offset: number): ExampleBlock {
     (social) => social !== 'website' && social !== 'email'
   );
   const platform = platforms[(ctx.index + offset) % platforms.length];
+  const props = { platform, handle: 'example', tile: '2x1' };
+  // A platform whose profiles are found by an id, as Spotify's, needs the
+  // address or the card draws with no link and no button (app#1239).
   return {
     type: 'social-card',
-    props: { platform, handle: 'example', tile: '2x1' },
+    props: socialCardNeedsLink(props)
+      ? { ...props, href: SOCIAL[platform].href }
+      : props,
   };
 }
 

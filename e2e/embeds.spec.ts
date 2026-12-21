@@ -10,6 +10,8 @@ import { blockInfo } from '../src/system/registry';
 import { fitsSetting } from '../src/system/settings';
 import { colorHex } from '../src/system/contrast';
 import {
+  AMAZON_MUSIC_HOSTS,
+  amazonMusicEmbed,
   appleMusicEmbed,
   applePodcastsEmbed,
   deezerEmbed,
@@ -18,6 +20,7 @@ import {
   embedFor,
   instagramEmbed,
   loomEmbed,
+  playsInPage,
   soundcloudEmbed,
   spotifyEmbed,
   tiktokEmbed,
@@ -161,6 +164,71 @@ test('Apple Music plays songs, albums and playlists by id', () => {
   ).toBeNull();
   expect(
     appleMusicEmbed('https://music.apple.com/us/album/a/../evil')
+  ).toBeNull();
+});
+
+test('Amazon Music plays songs, albums and playlists by id (ui#498)', () => {
+  expect(
+    amazonMusicEmbed('https://music.amazon.com/albums/B0CHAI2024')
+  ).toEqual({
+    service: 'amazonmusic',
+    src: 'https://music.amazon.com/embed/B0CHAI2024/',
+    shape: 'tall',
+  });
+  // One song of an album: the song's own id is what plays.
+  expect(
+    amazonMusicEmbed(
+      'https://music.amazon.com/albums/B0CHAI2024?trackAsin=B0MONSOON1&marketplaceId=X&musicTerritory=US'
+    )?.src
+  ).toBe('https://music.amazon.com/embed/B0MONSOON1/');
+  expect(
+    amazonMusicEmbed('https://music.amazon.com/tracks/B0MONSOON1')?.src
+  ).toBe('https://music.amazon.com/embed/B0MONSOON1/');
+  expect(
+    amazonMusicEmbed('https://music.amazon.co.uk/playlists/B0PLAYLIST')?.src
+  ).toBe('https://music.amazon.co.uk/embed/B0PLAYLIST/');
+  // A listener's own playlist, from the country site its link is on.
+  expect(
+    amazonMusicEmbed(
+      'https://music.amazon.in/user-playlists/0123456789abcdef0123456789abcdefsune'
+    )?.src
+  ).toBe('https://music.amazon.in/embed/0123456789abcdef0123456789abcdefsune/');
+  expect(
+    amazonMusicEmbed('https://www.music.amazon.de/albums/B0CHAI2024/')?.src
+  ).toBe('https://music.amazon.de/embed/B0CHAI2024/');
+  // Every country site is one a live page may load a player from.
+  for (const host of AMAZON_MUSIC_HOSTS) {
+    const embed = amazonMusicEmbed(`https://${host}/albums/B0CHAI2024`);
+    expect(embed?.src, host).toBe(`https://${host}/embed/B0CHAI2024/`);
+    expect(playsInPage(embed!.src), host).toBe(true);
+  }
+  // Not Amazon Music, not a kind the player takes, or not an id.
+  for (const link of [
+    'https://music.amazon.com.evil.test/albums/B0CHAI2024',
+    'https://music.amazon.xyz/albums/B0CHAI2024',
+    'https://www.amazon.com/albums/B0CHAI2024',
+    'https://amazon.com/dp/B0CHAI2024',
+    'https://music.amazon.com/artists/B0ARTIST01/desi-origins',
+    'https://music.amazon.com/podcasts/0123456789abcdef0123456789abcdefsune',
+    'https://music.amazon.com/albums/B0CHAI2024/extra',
+    'https://music.amazon.com/albums/b0chai2024',
+    'https://music.amazon.com/albums/B0CHAI20245',
+    'https://music.amazon.com/albums/..%2Fevil',
+    'https://music.amazon.com/albums/B0CHAI2024?trackAsin=x"y',
+    'https://music.amazon.com/tracks/0123456789abcdef0123456789abcdefsune',
+    'https://music.amazon.com/user-playlists/B0CHAI2024',
+    'https://music.amazon.com/embed/B0CHAI2024',
+    'javascript:alert(1)',
+  ])
+    expect(amazonMusicEmbed(link), link).toBeNull();
+  // The Player section takes it too, unless its list leaves it out.
+  expect(embedFor('https://music.amazon.com/tracks/B0MONSOON1')?.service).toBe(
+    'amazonmusic'
+  );
+  expect(
+    embedFor('https://music.amazon.com/tracks/B0MONSOON1', {
+      services: ['spotify'],
+    })
   ).toBeNull();
 });
 

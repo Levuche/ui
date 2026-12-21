@@ -148,7 +148,7 @@ export const Cards: Story = {
 /** A blue verified tick, its check kept white. */
 export const BlueTick: Story = {
   render: () => (
-    <CreatorHeader name="Gui Paulino" verified verifiedColor="#1d9bf0" />
+    <CreatorHeader name="Grey Pine" verified verifiedColor="#1d9bf0" />
   ),
   play: async ({ canvasElement }) => {
     const tick = canvasElement.querySelector<HTMLElement>('[data-tick]')!;

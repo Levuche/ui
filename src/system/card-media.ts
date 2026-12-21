@@ -5,8 +5,8 @@ import { safeImageSource, type ImageSrc } from './image';
 import { isSafeColor } from './theme';
 
 /*
- * Something to look at beside a card's words (C4 of the Gui Paulino clone
- * test, 5 Dec 2026): a thumbnail, an icon, a round photo, or up to three
+ * Something to look at beside a card's words (C4 of the reference page
+ * rebuild test, 5 Dec 2026): a thumbnail, an icon, a round photo, or up to three
  * pictures stacked or fanned out, before the words, after them or on top.
  * One shared group (CARD_MEDIA_SETTING in settings.ts) on every card that
  * takes it, drawn by the CardMedia molecule and placed by MediaBeside.
