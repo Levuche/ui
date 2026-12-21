@@ -4,6 +4,20 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## Unreleased
+
+### Fixed
+
+- Product in a list keeps whole words on a phone (#514): its words and price
+  share a wrapping line, so a long price goes under the title instead of
+  leaving it a letter a line, and a price written in words ("Pay what you
+  want, from $1") wraps between them instead of being cut. An amount ("$12",
+  "₹1,499") still stays on one line and draws exactly as before.
+- A Featured product beside a taller section keeps its own height on a page
+  whose rows fit their content, with no empty box under its button (#514).
+  Other sections in a row still line up, and on a page of tiles it still
+  fills its tile.
+
 ## 0.30.0 (2026-12-21)
 
 Players from other sites play on a live page itself, with no script, and
