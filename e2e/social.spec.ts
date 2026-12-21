@@ -211,6 +211,8 @@ test('a link’s platform is read from its host and nothing else', () => {
     ['https://www.linkedin.com/in/asha-menon/', 'linkedin'],
     ['https://desiorigins.substack.com/', 'substack'],
     ['https://open.spotify.com/artist/1', 'spotify'],
+    ['https://soundcloud.com/desiorigins', 'soundcloud'],
+    ['https://on.soundcloud.com/AbC12', 'soundcloud'],
     ['https://in.pinterest.com/desiorigins', 'pinterest'],
     ['https://www.pinterest.co.uk/desiorigins', 'pinterest'],
     ['https://discord.gg/abc', 'discord'],
@@ -446,6 +448,20 @@ test('a card that can’t make its link asks for one before publishing', () => {
       handle: 'asha@mastodon.social',
     })
   ).toBe(false);
+  // SoundCloud: a name makes the profile; a pasted profile gives its name,
+  // and a track or a short share link isn't a name (app#1243).
+  expect(socialCardHref('soundcloud', 'desiorigins')).toBe(
+    'https://soundcloud.com/desiorigins'
+  );
+  expect(cleanUsername('soundcloud', 'soundcloud.com/desiorigins/track')).toBe(
+    'desiorigins'
+  );
+  expect(
+    cleanUsername('soundcloud', 'https://soundcloud.com/discover')
+  ).not.toBe('discover');
+  expect(
+    cleanUsername('soundcloud', 'https://on.soundcloud.com/AbC12')
+  ).not.toBe('AbC12');
   expect(socialCardHref('mastodon', '@asha@mastodon.social')).toBe(
     'https://mastodon.social/@asha'
   );
