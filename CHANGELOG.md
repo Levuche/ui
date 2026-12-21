@@ -4,31 +4,27 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
-## Unreleased
+## 0.30.0 (2026-12-21)
 
-### Fixed
+Players from other sites play on a live page itself, with no script, and
+there is an Amazon Music player (#495, #498). A page has one set of screen
+widths, 768 and 1024 px, measured on the page (Levuche/app#1189); custom
+style keeps a section in its place; SoundCloud is a social platform
+(Levuche/app#1243); and narrow cards, the editor's frame, a picture tile's
+caption and the example pages have fixes.
 
-- A picture link tile's caption over its picture takes two lines before it
-  is cut, so a short name on a half-width phone tile reads in full
-  (Levuche/app#1244). The chip's corners follow the block's inner radius.
-- The example pages read true (Levuche/app#1239, #1240): every picture's
-  description says what that picture shows (`pictureAlt`, from one list,
-  `EXAMPLE_PICTURE_ALTS`); Spotify cards carry their address, so they draw
-  with their button; audio and video play `/examples/sample-song.mp3` and
-  `/examples/sample-video.mp4` instead of addresses that aren't there; a
-  header's badge is a status, not a product's name; and every prefilled
-  message is a whole sentence. **For levuche.com:** serve the two sample
-  files from `public/examples`, beside the pictures.
-
-### Changed
-
-- Custom style keeps a section in its place: on the section itself it
-  refuses position, offsets, z-index, transforms, animation and negative
-  margins (what is inside keeps them); `content:` holds at most 3
-  characters; and animations and transitions only run for visitors who
-  haven't asked for reduced motion. **For the app:** a saved section style
-  that used any of these now has issues, so it isn't drawn until fixed;
-  the editor and Publish list them as for any refused CSS.
+**An app must change**, and each entry below says how: let the players'
+`<object>` pass its copy of the no-script check, and say that players play
+on the page (#495); offer the Amazon Music section, and let its twelve
+origins load wherever the app keeps its own list of players (#498); read
+`GRID_BREAKPOINTS` wherever it turns the screen widths into pixels, and
+expect a page saved before to take its phone and tablet arrangements at the
+new widths (Levuche/app#1189); and expect a saved section style that moves
+its section to be listed as refused CSS until it's fixed. An app may set
+`--block-frame-headroom` where its editor already leaves room above the
+first section (#489), and its social card's platform list can offer
+SoundCloud (Levuche/app#1243). levuche.com serves the two sample files of
+the example pages from `public/examples` (Levuche/app#1239).
 
 ### Added
 
@@ -78,6 +74,13 @@ change when it moves to that version.
 
 ### Changed
 
+- Custom style keeps a section in its place: on the section itself it
+  refuses position, offsets, z-index, transforms, animation and negative
+  margins (what is inside keeps them); `content:` holds at most 3
+  characters; and animations and transitions only run for visitors who
+  haven't asked for reduced motion. **For the app:** a saved section style
+  that used any of these now has issues, so it isn't drawn until fixed;
+  the editor and Publish list them as for any refused CSS.
 - One set of screen widths for a page (Levuche/app#1189): the grid, how a
   section lays out its items and Hide on all switch to a tablet at 48rem
   (768 px) and a computer at 64rem (1024 px), measured on the page, not the
@@ -97,6 +100,17 @@ change when it moves to that version.
 
 ### Fixed
 
+- A picture link tile's caption over its picture takes two lines before it
+  is cut, so a short name on a half-width phone tile reads in full
+  (Levuche/app#1244). The chip's corners follow the block's inner radius.
+- The example pages read true (Levuche/app#1239, #1240): every picture's
+  description says what that picture shows (`pictureAlt`, from one list,
+  `EXAMPLE_PICTURE_ALTS`); Spotify cards carry their address, so they draw
+  with their button; audio and video play `/examples/sample-song.mp3` and
+  `/examples/sample-video.mp4` instead of addresses that aren't there; a
+  header's badge is a status, not a product's name; and every prefilled
+  message is a whole sentence. **For levuche.com:** serve the two sample
+  files from `public/examples`, beside the pictures.
 - The editor's section buttons no longer cover the section they belong to
   (#489, Levuche/app#700): `BlockFrame`'s bar now stands on the section's top
   edge, all of it above the section, where it used to sit half over it and
