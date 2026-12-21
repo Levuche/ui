@@ -4,17 +4,24 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
-## Unreleased
+## 0.30.0 (2026-12-21)
 
-### Changed
+Players from other sites play on a live page itself, with no script, and
+there is an Amazon Music player (#495, #498). A page has one set of screen
+widths, 768 and 1024 px, measured on the page (Levuche/app#1189); custom
+style keeps a section in its place; and narrow cards and the editor's frame
+have fixes.
 
-- Custom style keeps a section in its place: on the section itself it
-  refuses position, offsets, z-index, transforms, animation and negative
-  margins (what is inside keeps them); `content:` holds at most 3
-  characters; and animations and transitions only run for visitors who
-  haven't asked for reduced motion. **For the app:** a saved section style
-  that used any of these now has issues, so it isn't drawn until fixed;
-  the editor and Publish list them as for any refused CSS.
+**An app must change**, and each entry below says how: let the players'
+`<object>` pass its copy of the no-script check, and say that players play
+on the page (#495); offer the Amazon Music section, and let its twelve
+origins load wherever the app keeps its own list of players (#498); read
+`GRID_BREAKPOINTS` wherever it turns the screen widths into pixels, and
+expect a page saved before to take its phone and tablet arrangements at the
+new widths (Levuche/app#1189); and expect a saved section style that moves
+its section to be listed as refused CSS until it's fixed. An app may set
+`--block-frame-headroom` where its editor already leaves room above the
+first section (#489).
 
 ### Added
 
@@ -58,6 +65,13 @@ change when it moves to that version.
 
 ### Changed
 
+- Custom style keeps a section in its place: on the section itself it
+  refuses position, offsets, z-index, transforms, animation and negative
+  margins (what is inside keeps them); `content:` holds at most 3
+  characters; and animations and transitions only run for visitors who
+  haven't asked for reduced motion. **For the app:** a saved section style
+  that used any of these now has issues, so it isn't drawn until fixed;
+  the editor and Publish list them as for any refused CSS.
 - One set of screen widths for a page (Levuche/app#1189): the grid, how a
   section lays out its items and Hide on all switch to a tablet at 48rem
   (768 px) and a computer at 64rem (1024 px), measured on the page, not the
