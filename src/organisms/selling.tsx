@@ -95,39 +95,47 @@ export function PackRow({
         className="size-13"
         marks={editable('image', 'picture')}
       />
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span
-          data-part="title"
-          {...editable('title')}
-          className="font-semibold"
-        >
-          {title}
-        </span>
-        {filled(detail) ? (
+      {/* The words and the price share a wrapping line: the words take at
+          least 8rem, and when the price doesn't fit beside them it goes
+          under them. With the price held beside them, a long price ("Pay
+          what you want, from $1") left the title a few pixels wide, a
+          letter a line (ui#514). */}
+      <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="flex min-w-0 flex-[1_1_8rem] flex-col gap-0.5">
           <span
-            data-part="detail"
-            {...editable('detail', 'longText')}
-            className="text-site-text-2 text-sm whitespace-pre-line"
+            data-part="title"
+            {...editable('title')}
+            className="font-semibold"
           >
-            {detail}
+            {title}
           </span>
-        ) : null}
-        {filled(duration) ? (
-          <span className="text-site-text-2 inline-flex items-center gap-1.5 text-sm">
-            <ClockIcon size={14} className="flex-none" />
-            <span data-part="meta" {...editable('duration')}>
-              {duration}
+          {filled(detail) ? (
+            <span
+              data-part="detail"
+              {...editable('detail', 'longText')}
+              className="text-site-text-2 text-sm whitespace-pre-line"
+            >
+              {detail}
             </span>
-          </span>
-        ) : null}
+          ) : null}
+          {filled(duration) ? (
+            <span className="text-site-text-2 inline-flex items-center gap-1.5 text-sm">
+              <ClockIcon size={14} className="flex-none" />
+              <span data-part="meta" {...editable('duration')}>
+                {duration}
+              </span>
+            </span>
+          ) : null}
+        </span>
+        <Price
+          saveLabel={saveLabel}
+          value={price}
+          was={was}
+          locked={selling ? 'sell' : undefined}
+          edit={{ save: 'saveLabel', value: 'price', was: 'was' }}
+          className="max-w-full"
+        />
       </span>
-      <Price
-        saveLabel={saveLabel}
-        value={price}
-        was={was}
-        locked={selling ? 'sell' : undefined}
-        edit={{ save: 'saveLabel', value: 'price', was: 'was' }}
-      />
     </>
   );
   const row = 'text-site-text flex items-center gap-3 no-underline';
@@ -135,7 +143,9 @@ export function PackRow({
     <Block name="pack-row" {...root}>
       {selling ? (
         <div className="flex flex-wrap items-center gap-3">
-          <div className={cn(row, 'min-w-48 flex-1')}>{body}</div>
+          {/* The button goes under the row when less than 12rem is left
+              beside it; a min-width of 12rem spilled out of a narrow card. */}
+          <div className={cn(row, 'min-w-0 flex-[1_1_12rem]')}>{body}</div>
           <SellButton
             edit={{ sell: 'sell' }}
             sell={sell}
