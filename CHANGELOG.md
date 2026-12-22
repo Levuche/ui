@@ -115,6 +115,29 @@ change when it moves to that version.
   the weights 100 to 300. Nothing is required of an app: a page without a
   scale draws exactly as before.
 
+### Changed
+
+- `TextScript` no longer has `cjk`: use `japanese`, `han` or `korean`.
+
+- A page can upload 20 font families (ui#481, Levuche/app#1144).
+  `MAX_FONT_FAMILIES` is 20 and `MAX_FONT_FACES` rises from 8 to 80, four
+  styles each. `cleanFontFaces` leaves out a face of a 21st family. A browser
+  still fetches only the faces that words on the page use. An app that
+  counted its own room against `MAX_FONT_FACES` gets ten times the room.
+
+## 0.31.0 (2026-12-22)
+
+Five example pages show the column counts and sizes a page of tiles already
+offers (#509), and Product in a list and Featured product draw better on a
+phone and beside a taller section (#514).
+
+**An app must change:** nothing is required to draw these. The app's test
+that counts the pages of tiles in `EXAMPLES` sees 25, not 20 (the five pages
+in columns), and levuche.com adds `COLUMN_EXAMPLES` to its gallery as it
+does `SEASONAL_EXAMPLES`, so it lists 240 examples.
+
+### Added
+
 - Five example pages in columns (#509), as the owner asked: pages of
   tiles that show the column counts and sizes the grid already offers, each
   with its own theme and a big profile (136 px photo), and their own
@@ -126,16 +149,6 @@ change when it moves to that version.
   their categories in `EXAMPLES` (240 now). **An app must change:** nothing
   (the app finds them by slug); levuche.com adds `COLUMN_EXAMPLES` to its
   gallery as it does `SEASONAL_EXAMPLES`.
-
-### Changed
-
-- `TextScript` no longer has `cjk`: use `japanese`, `han` or `korean`.
-
-- A page can upload 20 font families (ui#481, Levuche/app#1144).
-  `MAX_FONT_FAMILIES` is 20 and `MAX_FONT_FACES` rises from 8 to 80, four
-  styles each. `cleanFontFaces` leaves out a face of a 21st family. A browser
-  still fetches only the faces that words on the page use. An app that
-  counted its own room against `MAX_FONT_FACES` gets ten times the room.
 
 ### Fixed
 
