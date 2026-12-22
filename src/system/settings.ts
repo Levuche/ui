@@ -4,6 +4,7 @@ import {
   MAX_ATTENTION_PLAYS,
   SITE_ATTENTIONS,
 } from './attention';
+import { isRichDocText, richTextProblems, richTextWords } from './rich-text';
 import { BUTTON_STYLE_FIELDS } from './button-style';
 import type { SourceKind } from './sources';
 import { BADGE_LOOK_KEYS, type SectionDefaults } from './section-defaults';
@@ -78,6 +79,7 @@ import { MAX_SECTION_SPACE } from './space';
 import { ROW_STYLE_FIELDS } from './row-style';
 import { STATE_NAME_MAX, STATE_SHOWS } from './page-state';
 import { TEXT_STYLE_FIELDS } from './text-style';
+import { SECTION_TEXT_STYLE_GROUPS } from './section-text-style';
 import {
   customStyleIssues,
   MAX_SECTION_CSS,
@@ -325,6 +327,12 @@ export const TEXT_LIMITS = {
   long: 2000,
 } as const;
 
+/**
+ * The most characters a rich document's JSON can take in a field, however
+ * few its words (app#1150): its marks can be many times its words.
+ */
+export const RICH_DOC_MAX_LENGTH = 60_000;
+
 /** The longest email address (RFC 5321). */
 export const EMAIL_MAX_LENGTH = 254;
 /** The longest phone number as typed, with its spaces and brackets. */
@@ -369,6 +377,12 @@ export type TextSetting = SettingBase & {
   minLength?: number;
   /** What it holds, when it's more than words; see TEXT_KINDS. */
   kind?: TextKind;
+  /**
+   * Drawn as rich text (RichText), so it can hold a rich document as well
+   * as markdown (app#1150): a longText only. `maxLength` then counts the
+   * document's words.
+   */
+  rich?: true;
   /**
    * For a username or messageTarget: the field beside it whose value names
    * the platform or channel, as 'platform' or 'channel'.
@@ -591,7 +605,11 @@ export type TextProblem =
   | 'not-a-username'
   | 'not-a-time-zone'
   | 'not-safe-css'
-  | 'not-an-icon';
+  | 'not-an-icon'
+  /** A rich document in a field that isn't drawn as rich text (app#1150). */
+  | 'not-rich'
+  /** A rich document that can't be read, or uses more than 4 fonts. */
+  | 'rich-problem';
 
 /**
  * What's wrong with a text field's value, for the editor to say beside the
@@ -623,7 +641,18 @@ export function textProblem(
   if (typeof value !== 'string') return 'not-text';
   const text = value.trim();
   if (text === '') return null;
-  const length = Array.from(text).length;
+  // A rich document (app#1150) only where the field is drawn as rich text,
+  // counted by its words, not its JSON.
+  const doc = isRichDocText(text);
+  if (doc && !(field.type === 'longText' && field.rich)) return 'not-rich';
+  if (
+    doc &&
+    (text.length > RICH_DOC_MAX_LENGTH || richTextProblems(text).length)
+  )
+    return 'rich-problem';
+  const length = Array.from(
+    doc ? richTextWords(text, { maxLength: RICH_DOC_MAX_LENGTH }) : text
+  ).length;
   if (field.maxLength !== undefined && length > field.maxLength) {
     return 'too-long';
   }
@@ -2332,6 +2361,14 @@ export const LOOK_SETTINGS = [
     panel: 'style',
   },
   {
+    name: 'textStyles',
+    label: 'Own text styles',
+    type: 'group',
+    fields: SECTION_TEXT_STYLE_GROUPS,
+    help: 'For each kind of words in this section (its titles, the lines under them, paragraphs, labels…), one of the page’s text styles and any change over it: font, size, weight, spacing, line height, case, italic or colour. Left empty, the page’s styles. blockTextParts says which kinds a section draws.',
+    panel: 'style',
+  },
+  {
     name: 'highlightColor',
     label: 'Colour of words set apart',
     type: 'colour',
@@ -2425,7 +2462,7 @@ export const LOOK_SETTINGS = [
     maxLength: MAX_SECTION_CSS,
     icon: 'code',
     panel: 'more',
-    help: 'CSS for this section only, for what no setting covers. Write declarations on their own for the section itself (box-shadow: 0 8px 24px #0002;), or rules for what is inside it (h2 { letter-spacing: -0.02em }). Never scripts or files: url(), @import and position: fixed are refused. The section itself stays in its place: no position, offsets, z-index, transform, animation or negative margin on it, though what is inside keeps them. content: holds at most 3 characters, and motion stops for visitors who ask for less.',
+    help: 'CSS for this section only, for what no setting covers. Write declarations on their own for the section itself (box-shadow: 0 8px 24px #0002;), or rules for what is inside it (h2 { letter-spacing: -0.02em }). Never scripts or files: url(), @import and position: fixed are refused. The section itself stays in its place: no position, offsets, z-index, transform, animation, clip-path or negative margin on it, and overflow only hidden or clip, though what is inside keeps them. What is inside stays inside the section’s box, with a little room for a badge across its edge. content: holds at most 3 characters, and motion stops for visitors who ask for less.',
   },
 ] as const satisfies readonly SettingField[];
 

@@ -15,7 +15,16 @@
  * break. A link written out in full (https://…) becomes a link by itself.
  * A backslash before * _ ~ [ ] ( ) or \ keeps it as it is. Emoji are just
  * text. Plain functions only, so this runs on a server or in a test.
+ *
+ * A rich document (Levuche/app#1150) is the same blocks and runs saved as
+ * JSON in the same text field, `{"v":1,"blocks":[…]}`, for what the
+ * markdown above can't say: underline, a highlighter, a colour, another
+ * font or size for some words, and a named style for a paragraph. It is
+ * read back through `readRichDoc`, which keeps only what it knows, so a
+ * saved document can never add tags, styles or addresses the page doesn't
+ * allow. Text that isn't a document is read as markdown, exactly as before.
  */
+import { isSafeFontFamily, parseFontRef, resolveFont } from './typography';
 
 /** A run of text inside a paragraph or list item. */
 export type RichInline =
@@ -24,14 +33,45 @@ export type RichInline =
   | { type: 'em'; children: RichInline[] }
   /** Struck through, as an old price: "instead of ~~$90~~". */
   | { type: 'del'; children: RichInline[] }
-  | { type: 'link'; href: string; children: RichInline[] };
+  | { type: 'link'; href: string; children: RichInline[] }
+  /** Underlined (a rich document only, app#1150). */
+  | { type: 'u'; children: RichInline[] }
+  /** Behind a highlighter in the page's own colour. */
+  | { type: 'hl'; children: RichInline[] }
+  /** In a colour of its own: `#rrggbb`. */
+  | { type: 'color'; color: string; children: RichInline[] }
+  /** In another font: a reference, as `g:inter` or `heading` (typography.ts). */
+  | { type: 'font'; font: string; children: RichInline[] }
+  /** Smaller or larger than the words around it. */
+  | { type: 'size'; size: RichSize; children: RichInline[] };
+
+/** The sizes words can take beside the words around them. */
+export const RICH_SIZES = ['small', 'large', 'xlarge'] as const;
+export type RichSize = (typeof RICH_SIZES)[number];
+
+/** How much bigger each size is than the words around it. */
+export const RICH_SIZE_EM: Record<RichSize, number> = {
+  small: 0.85,
+  large: 1.25,
+  xlarge: 1.6,
+};
+
+/**
+ * The page's named styles a paragraph can take (the type scale's, without
+ * the button's): drawn as that style, or the page's own size for it.
+ */
+export const RICH_LINE_STYLES = ['title', 'subtitle', 'body', 'small'] as const;
+export type RichLineStyle = (typeof RICH_LINE_STYLES)[number];
+
+/** The most fonts one field's words can use (app#1150). */
+export const MAX_RICH_TEXT_FONTS = 4;
 
 /** One line of runs. */
 export type RichLine = RichInline[];
 
 /** A paragraph (its lines), a list (its items) or a heading. */
 export type RichBlock =
-  | { type: 'paragraph'; lines: RichLine[] }
+  | { type: 'paragraph'; lines: RichLine[]; style?: RichLineStyle }
   | { type: 'list'; ordered: boolean; start: number; items: RichLine[] }
   | { type: 'heading'; level: 2 | 3; line: RichLine };
 
@@ -66,6 +106,7 @@ export function parseRichText(
   options: RichTextOptions = {}
 ): RichBlock[] {
   if (typeof text !== 'string') return [];
+  if (isRichDocText(text)) return readRichDoc(text, options) ?? [];
   const max = options.maxLength ?? RICH_TEXT_MAX_LENGTH;
   const lines = text
     .slice(0, max > 0 ? max : RICH_TEXT_MAX_LENGTH)
@@ -305,3 +346,262 @@ function trimEnd(value: string, chars: string): string {
   while (end > 0 && chars.includes(value[end - 1]!)) end--;
   return value.slice(0, end);
 }
+
+/** The version of the rich document format this reads and writes. */
+export const RICH_DOC_VERSION = 1;
+
+/** A rich document, as it's saved in a text field. */
+export type RichDoc = { v: typeof RICH_DOC_VERSION; blocks: RichBlock[] };
+
+/** Whether a field's text is a rich document rather than markdown. */
+export function isRichDocText(text: unknown): boolean {
+  return typeof text === 'string' && /^\s*\{\s*"v"\s*:/.test(text);
+}
+
+/** Blocks saved as a rich document, for a text field. */
+export function richDocText(blocks: readonly RichBlock[]): string {
+  const doc: RichDoc = { v: RICH_DOC_VERSION, blocks: [...blocks] };
+  return JSON.stringify(doc);
+}
+
+const HEX = /^#[0-9a-f]{6}$/;
+/** How many blocks, items, lines and runs a document reads, so it can't stall a page. */
+const MAX_NODES = 5000;
+
+/**
+ * The font-family list for a font mark: a free font, a device font, the
+ * page's heading or words font, or one of the page's own fonts by its
+ * name (`u:<name>`). Undefined for anything else, so the words keep the
+ * font around them.
+ */
+export function richFontFamily(font: string): string | undefined {
+  const own = ownFontName(font);
+  if (own) return `'${own}', var(--site-font)`;
+  return parseFontRef(font) ? resolveFont(font) : undefined;
+}
+
+/** The name in `u:<name>`, one of the page's own fonts, if it's safe. */
+function ownFontName(font: string): string | null {
+  if (!font.startsWith('u:')) return null;
+  const name = font.slice(2);
+  return isSafeFontFamily(name) ? name : null;
+}
+
+/** A font mark's reference, if it's one a document may use. */
+function cleanFont(value: unknown): string | null {
+  if (typeof value !== 'string' || value.length > 80) return null;
+  if (value.startsWith('u:')) return ownFontName(value) ? value : null;
+  return parseFontRef(value) ? value : null;
+}
+
+type Budget = { nodes: number; chars: number; fonts: Set<string> };
+
+function cleanRuns(value: unknown, budget: Budget, depth = 0): RichInline[] {
+  if (!Array.isArray(value)) return [];
+  const out: RichInline[] = [];
+  for (const raw of value) {
+    if (budget.nodes-- <= 0 || budget.chars <= 0) break;
+    if (!raw || typeof raw !== 'object') continue;
+    const node = raw as Record<string, unknown>;
+    if (node.type === 'text') {
+      if (typeof node.text !== 'string' || node.text === '') continue;
+      const text = node.text.replace(/[\r\n]+/g, ' ').slice(0, budget.chars);
+      budget.chars -= text.length;
+      out.push({ type: 'text', text });
+      continue;
+    }
+    // Deeper marks keep their words, without the marks.
+    const children =
+      depth >= MAX_DEPTH
+        ? cleanRuns(node.children, budget, depth + 1).flatMap(unwrap)
+        : cleanRuns(node.children, budget, depth + 1);
+    if (!children.length) continue;
+    if (depth >= MAX_DEPTH) {
+      out.push(...children);
+      continue;
+    }
+    switch (node.type) {
+      case 'strong':
+      case 'em':
+      case 'del':
+      case 'u':
+      case 'hl':
+        out.push({ type: node.type, children });
+        break;
+      case 'link':
+        if (typeof node.href === 'string' && node.href.length <= 2000)
+          out.push({ type: 'link', href: node.href.trim(), children });
+        else out.push(...children);
+        break;
+      case 'color': {
+        const color =
+          typeof node.color === 'string' ? node.color.toLowerCase() : '';
+        if (HEX.test(color)) out.push({ type: 'color', color, children });
+        else out.push(...children);
+        break;
+      }
+      case 'font': {
+        const font = cleanFont(node.font);
+        // A fifth font in one field draws in the font around it.
+        if (
+          font &&
+          (budget.fonts.has(font) || budget.fonts.size < MAX_RICH_TEXT_FONTS)
+        ) {
+          budget.fonts.add(font);
+          out.push({ type: 'font', font, children });
+        } else out.push(...children);
+        break;
+      }
+      case 'size':
+        if ((RICH_SIZES as readonly unknown[]).includes(node.size))
+          out.push({ type: 'size', size: node.size as RichSize, children });
+        else out.push(...children);
+        break;
+      default:
+        out.push(...children);
+    }
+  }
+  return out;
+}
+
+/** A run without its own mark: its words, for a mark that can't be kept. */
+function unwrap(node: RichInline): RichInline[] {
+  return node.type === 'text' ? [node] : node.children.flatMap(unwrap);
+}
+
+/**
+ * The blocks of a rich document, from its saved text or the object itself,
+ * with only what the format allows: known blocks and marks, a hex colour,
+ * a font reference (at most MAX_RICH_TEXT_FONTS in the field), a size from
+ * RICH_SIZES, a style from RICH_LINE_STYLES. Headings only with `headings`
+ * on, as in markdown; otherwise they're paragraphs. Null for text that
+ * isn't a document of a version this reads.
+ */
+export function readRichDoc(
+  value: unknown,
+  options: RichTextOptions = {}
+): RichBlock[] | null {
+  let doc: unknown = value;
+  if (typeof value === 'string') {
+    const max = options.maxLength ?? RICH_TEXT_MAX_LENGTH;
+    // The saved JSON can be several times its words; allow room for it.
+    if (value.length > Math.max(max, RICH_TEXT_MAX_LENGTH) * 8) return null;
+    try {
+      doc = JSON.parse(value);
+    } catch {
+      return null;
+    }
+  }
+  if (!doc || typeof doc !== 'object') return null;
+  const { v, blocks } = doc as { v?: unknown; blocks?: unknown };
+  if (v !== RICH_DOC_VERSION || !Array.isArray(blocks)) return null;
+  const budget: Budget = {
+    nodes: MAX_NODES,
+    chars: options.maxLength ?? RICH_TEXT_MAX_LENGTH,
+    fonts: new Set(),
+  };
+  const lines = (value: unknown) =>
+    (Array.isArray(value) ? value : [])
+      .map((line) => cleanRuns(line, budget))
+      .filter((line) => line.length > 0);
+  const out: RichBlock[] = [];
+  for (const raw of blocks) {
+    if (budget.nodes-- <= 0 || budget.chars <= 0) break;
+    if (!raw || typeof raw !== 'object') continue;
+    const block = raw as Record<string, unknown>;
+    if (block.type === 'paragraph') {
+      const rows = lines(block.lines);
+      if (!rows.length) continue;
+      const style = (RICH_LINE_STYLES as readonly unknown[]).includes(
+        block.style
+      )
+        ? (block.style as RichLineStyle)
+        : undefined;
+      out.push({ type: 'paragraph', lines: rows, ...(style ? { style } : {}) });
+    } else if (block.type === 'list') {
+      const items = lines(block.items);
+      if (!items.length) continue;
+      const start = Number(block.start);
+      out.push({
+        type: 'list',
+        ordered: block.ordered === true,
+        start:
+          Number.isInteger(start) && start >= 0 && start <= 999_999 ? start : 1,
+        items,
+      });
+    } else if (block.type === 'heading') {
+      const line = cleanRuns(block.line, budget);
+      if (!line.length) continue;
+      if (options.headings)
+        out.push({ type: 'heading', level: block.level === 3 ? 3 : 2, line });
+      else out.push({ type: 'paragraph', lines: [line] });
+    }
+  }
+  return out;
+}
+
+/** Every font a field's words use (font marks), each once. */
+export function richTextFonts(text: unknown): string[] {
+  if (!isRichDocText(text)) return [];
+  const fonts = new Set<string>();
+  const walk = (nodes: RichInline[]) => {
+    for (const node of nodes) {
+      if (node.type === 'text') continue;
+      if (node.type === 'font') fonts.add(node.font);
+      walk(node.children);
+    }
+  };
+  for (const block of readRichDoc(text, { headings: true }) ?? [])
+    (block.type === 'heading'
+      ? [block.line]
+      : block.type === 'list'
+        ? block.items
+        : block.lines
+    ).forEach(walk);
+  return [...fonts];
+}
+
+/**
+ * What's wrong with a rich document a creator or an agent sent, in their
+ * words, before it's saved: empty when it's fine. Markdown is always fine.
+ */
+export function richTextProblems(value: unknown): string[] {
+  if (typeof value !== 'string' || !isRichDocText(value)) return [];
+  let raw: unknown;
+  try {
+    raw = JSON.parse(value);
+  } catch {
+    return ['The text isn’t a rich text document: its JSON can’t be read.'];
+  }
+  const { v } = (raw ?? {}) as { v?: unknown };
+  if (v !== RICH_DOC_VERSION)
+    return [`A rich text document is version ${RICH_DOC_VERSION}.`];
+  const fonts = new Set<string>();
+  const walk = (nodes: unknown) => {
+    if (!Array.isArray(nodes)) return;
+    for (const node of nodes) {
+      if (!node || typeof node !== 'object') continue;
+      const one = node as Record<string, unknown>;
+      if (one.type === 'font' && typeof one.font === 'string')
+        fonts.add(one.font);
+      walk(one.children);
+    }
+  };
+  for (const block of (raw as { blocks?: unknown[] }).blocks ?? []) {
+    const one = (block ?? {}) as Record<string, unknown>;
+    for (const lines of [one.lines, one.items])
+      if (Array.isArray(lines)) lines.forEach(walk);
+    walk(one.line);
+  }
+  return fonts.size > MAX_RICH_TEXT_FONTS
+    ? [
+        `This text uses ${fonts.size} fonts. One text can use ${MAX_RICH_TEXT_FONTS} at most, so its words stay easy to read.`,
+      ]
+    : [];
+}
+
+/** A creator's markdown as blocks for a rich document, for an editor to start from. */
+export const richDocFromMarkdown = (
+  text: string | null | undefined,
+  options: RichTextOptions = {}
+): RichBlock[] => parseRichText(text, options);

@@ -4,6 +4,172 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## 0.32.0 (2026-12-22)
+
+Custom fonts and rich text (#528): a free font catalogue of 75 families and
+23 pairs in many languages, font references in every text setting, the
+page's type scale, a section's own text styles with width and OpenType
+features, rich text documents with underline, highlight, colour, font and
+size, right-to-left pages, and uploads of up to 20 font families a page.
+A section with its own custom style also keeps its content in its box
+(#525).
+
+**An app must change:** move `@levuche/ui` to `v0.32.0`. Code that used
+`TextScript`'s `cjk` uses `japanese`, `han` or `korean`. Code that counted
+font faces against `MAX_FONT_FACES` gets 80, not 8. Nothing else is
+required: text that isn't a rich document reads as markdown as before, and a
+page without fonts or a type scale draws as before. The app's side is ready
+in Levuche/app#1306, which moves to this tag before it merges.
+
+### Added
+
+- Font width and OpenType features in text styles (ui#472,
+  Levuche/app#1152). A text style (`TextStyle`, so a card's styles, the
+  page's styles and a section's own) can set `width` (50 to 150 percent,
+  drawn as `font-stretch`), `numbers` (`normal`, `tabular`, `oldstyle`),
+  `smallCaps` and `ligatures` (`normal`, `none`, `fancy`). Each field is
+  shown only when the style's font is a free font that has it
+  (`catalogueChoicesWith`). The catalogue now says each family's `axes`
+  beyond weight (`CatalogueAxis`: width, and optical size, which the
+  browser sets by itself) and its `features` (`CATALOGUE_FEATURES`), and a
+  file that keeps its width axis has a `stretch` range, which
+  `catalogueFontFaceCss` writes as `font-stretch`. tokens.css has the
+  section rules for the four new fields. A style without them draws exactly
+  as before.
+
+- Right-to-left pages and words (ui#471): `<CreatorTheme>` writes
+  `dir="rtl"` for a page in Arabic, Persian, Urdu, Hebrew or another
+  right-to-left language (`languageDirection`), and `<RichText>` gives a
+  paragraph, heading or list item with Arabic or Hebrew letters
+  `dir="auto"` (`hasRightToLeftLetters`), so it reads right to left on any
+  page. Pages and words that aren't right to left keep the markup they had.
+  `languageScript` gives the script a page language is written in, for an
+  app's script warnings.
+
+- Free fonts for more languages (Levuche/app#1153): the catalogue now has 75
+  families and 23 pairs, with Gujarati, Bengali, Tamil, Arabic and Japanese
+  families and pairs for each. `CATALOGUE_SCRIPTS` (and so
+  `CatalogueScript`) gains `gujarati`, `bengali`, `tamil`, `arabic` and
+  `japanese`. Japanese families come in about 120 files, one per slice of
+  letters Google Fonts uses, so a page downloads only the slices its words
+  touch; `catalogueFontFaceCss` draws one rule per file as before, and
+  `catalogueFontPreloads` still picks the Latin file.
+- `textScripts` now tells Japanese kana (`japanese`), Chinese characters
+  (`han`) and Korean (`korean`) apart, and finds more Arabic letters.
+  `missingScripts` counts a Japanese font as drawing Chinese characters, and
+  a page in Urdu or Persian (`ur`, `fa`) as written in Arabic.
+
+- Fields that take rich text (Levuche/app#1151): a `longText` setting with
+  `rich: true` is drawn as rich text and can hold a rich document as well as
+  markdown. Text blocks' `text`, quotes' `quote` and FAQ answers have it.
+  `textProblem` counts a document by its words against `maxLength`, refuses
+  one in a field without `rich` (`not-rich`), and one that can't be read,
+  uses more than four fonts or is over `RICH_DOC_MAX_LENGTH` characters of
+  JSON (`rich-problem`). The JSON Schema tells agents a rich field takes a
+  document, with its marks, and allows `RICH_DOC_MAX_LENGTH` characters.
+- Rich text documents (ui#468, ui#470, Levuche/app#1150). A text field can
+  hold a rich document, saved as JSON in the same string
+  (`{"v":1,"blocks":[…]}`, `RICH_DOC_VERSION`), for what markdown can't say:
+  underline (`u`), a highlighter in the page's colour (`hl`), a colour
+  (`color`, `#rrggbb`), another font (`font`, a reference such as `g:inter`,
+  `heading` or `u:<own font name>`), a size (`size`: `small`, `large`,
+  `xlarge`, in em) and a named style for a paragraph (`style`: `title`,
+  `subtitle`, `body`, `small`). `parseRichText` and `<RichText>` read a
+  document through `readRichDoc`, which keeps only known blocks and marks, a
+  hex colour, a safe font reference, at most `MAX_RICH_TEXT_FONTS` (4) fonts
+  a field (a fifth draws in the font around it) and a bounded number of
+  nodes; anything else keeps its words without the mark. Text that isn't a
+  document reads as markdown, exactly as before. `richDocText` saves blocks,
+  `richDocFromMarkdown` turns markdown into blocks for an editor,
+  `richTextFonts` lists a field's fonts (to load the free ones),
+  `richTextProblems` says what's wrong before saving (more than four fonts,
+  a document that can't be read), and `richTextIssues` warns about words in
+  a colour too faint for their card or a font without their letters.
+  `plainWords` reads a document's words, never its JSON. A title paragraph
+  is reached by the type scale's title style
+  (`:where([data-rich-style='title'])`, so its specificity is unchanged),
+  a subtitle by the subtitle style, small print by the small style, with
+  sizes of their own in `tokens.css` on a page without a scale. Nothing is
+  required of an app: no field holds a document until it saves one.
+- Font references and the free font catalogue (ui#463, Levuche/app#1135).
+  A setting can name a font as `heading`, `text`, `d:<device font>`,
+  `g:<catalogue family>` or `u:<uploaded font>`: `parseFontRef` reads one,
+  `resolveFont(value, { uploads })` turns it into a font-family list and
+  `fontRefCss({ font, weight, italic })` into CSS, snapping a catalogue
+  family's weight to one it has and leaving out italic when it has none. A
+  bare device id and a font list saved before references read as they
+  always did; a reference to a font that doesn't exist keeps the font
+  around it. `FONT_CATALOGUE` (61 families, Latin, Latin Extended and
+  Devanagari) and `FONT_PAIRS` (15 pairs, 3 for Hindi) are a copy of the
+  app's font build (`npm run fonts:catalogue` copies it again).
+  `catalogueFontFaceCss(ids)` writes their `@font-face` rules from
+  `fonts.levuche.page`, each with its script's `unicode-range`, and
+  `catalogueFontsIn(values)` lists the families a page's values name.
+  `SiteTheme.catalogueFonts` lists the catalogue families a page uses, and
+  `font`, `headingFont`, `displayFont` and `highlightFont` also take
+  `g:<id>` and `d:<id>`; `<CreatorTheme>` draws the rules for both. Nothing
+  is required of an app yet: pages that use none of this draw exactly as
+  before. The app's font security policy must allow
+  `https://fonts.levuche.page` before a catalogue font loads
+  (Levuche/app#1137).
+- While a catalogue family loads, words wait in Arial, Times New Roman or
+  Courier New sized to take the same room (`"<Family> Fallback"`, with
+  `size-adjust` and ascent, descent and line gap overrides the app's font
+  build measured), so nothing on the page moves when the family arrives.
+  `resolveFont('g:<id>')` names it second, and `catalogueFontFaceCss`
+  writes its rule beside the family's. `catalogueFontPreloads(fonts)` gives
+  the upright Latin file nearest regular weight of each catalogue font in
+  `fonts`, at most two, for `<link rel="preload">` (Levuche/app#1139).
+
+- Readability warnings for text styles (ui#467, Levuche/app#1141):
+  `textReadabilityIssues` warns about words too faint for their card,
+  paragraphs under 14 px, small print under 12 px, letters 300 or lighter
+  under 20 px, and a free font without the letters the words or the page's
+  language use (`textScripts`, `missingScripts`), each with a fix.
+  `typeScaleIssues` and `sectionTextStyleIssues` check the page's named
+  styles and a section's own. Warnings only: nothing blocks saving.
+- A section's own text styles (ui#466, Levuche/app#1141): BlockLook
+  `textStyles`, one style per kind of words a section draws (titles, the
+  lines under them, paragraphs, labels, names, large numbers, dates, quotes,
+  captions, messages and prices, `TEXT_PARTS`), each a page style to start
+  from (`role`) and any text style field over it. Drawn as `--ts-*`
+  variables and `data-text-style` words that fixed rules in `tokens.css`
+  read; a picked page style is drawn by the type scale's sheet. A card's
+  own style still wins. In LOOK_SETTINGS as `textStyles` (one group per
+  kind); `blockTextParts(id)` lists the kinds a section draws,
+  `sectionTextStyleCatalogueFonts` the free fonts to load. A section with
+  none writes nothing, so it draws exactly as before.
+- The page's type scale (ui#465, Levuche/app#1141): `SiteTheme.typeScale`
+  takes five named text styles, `title`, `subtitle`, `body`, `small` and
+  `button`, and `<CreatorTheme>` draws them as one style sheet under the
+  page (`data-type-scale`, `<style data-site-type>`), reaching each
+  section's title, the titles inside it, its paragraphs, its small print
+  and its buttons (`TYPE_ROLE_SELECTORS`). Large sizes shrink on phones
+  (`scaleSizeCss`). A style's font skips sections with their own font, a
+  card's own text style still wins, and a free font a style names is
+  loaded with the page. `LOOK_TYPE_SCALES` offers a starting scale per
+  look, drawn only once picked. Text styles also take a free font
+  (`g:<id>` in `TEXT_STYLE_FONTS`), `lineHeight`, `case` and `italic`, and
+  the weights 100 to 300. Nothing is required of an app: a page without a
+  scale draws exactly as before.
+
+### Changed
+
+- `TextScript` no longer has `cjk`: use `japanese`, `han` or `korean`.
+
+- A page can upload 20 font families (ui#481, Levuche/app#1144).
+  `MAX_FONT_FAMILIES` is 20 and `MAX_FONT_FACES` rises from 8 to 80, four
+  styles each. `cleanFontFaces` leaves out a face of a 21st family. A browser
+  still fetches only the faces that words on the page use. An app that
+  counted its own room against `MAX_FONT_FACES` gets ten times the room.
+
+- A section with its own custom style keeps what's inside it in its box,
+  with 1.5rem of room for a badge or a status across its edge. Something
+  placed further out by the section's style is now cut at that edge. The
+  section's style can no longer set `clip-path`, `overflow-clip-margin`,
+  or an `overflow` other than hidden or clip on the section itself; what's
+  inside keeps them. Sections without a custom style are unchanged.
+
 ## 0.31.0 (2026-12-22)
 
 Five example pages show the column counts and sizes a page of tiles already

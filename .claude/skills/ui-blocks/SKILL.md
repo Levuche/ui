@@ -664,6 +664,51 @@ serves the files and sets `font-src`. `SITE_FONTS` are device font stacks
 them in step. Story `System/Typography`, tests e2e/typography.spec.ts and
 the gallery's "type" group.
 
+Font references and the free catalogue (ui#463, `typography.ts` and
+`src/system/font-catalogue.ts`): a font is named `heading`, `text`,
+`d:<SITE_FONTS id>`, `g:<catalogue id>` or `u:<upload id>`; a bare device
+id (text styles before references) still means `d:`. `resolveFont` gives
+the CSS list, or a pre-reference free-text list as it is when `isSafeFont`;
+anything else is `undefined` so the words keep the font around them. Theme
+font fields without an `x:` prefix are read exactly as before (even
+`plain`), with one only `d:` and `g:` count. `font-catalogue-data.ts` is
+the app's build output (Levuche/app scripts/fonts) as a TS module, not
+JSON, because Node's test loader refuses a JSON import without an import
+attribute: copy it with `npm run fonts:catalogue`, never edit it.
+`catalogueFontFaceCss` builds rules only from catalogue data (file and
+unicode-range checked by pattern, origin a plain https origin), one per
+file, so unicode-range keeps Devanagari files off Latin-only pages. A
+Japanese family is about 120 files, one per slice of letters
+(Levuche/app#1153), each its own rule; preloads still pick the Latin file.
+`textScripts` tells `japanese` (kana), `han` (Chinese characters, which a
+Japanese font covers in `missingScripts`) and `korean` apart. Right to left
+(ui#471): `<CreatorTheme>` adds `dir="rtl"` only when `languageDirection`
+says so, and `<RichText>` adds `dir="auto"` only to a block with Arabic or
+Hebrew letters, so other pages keep their exact markup (the app's old-pages
+test). Layout already uses logical classes (`ps-`, `start-`, `rtl:`); keep
+it that way. Width and features (ui#472): `width`, `numbers`,
+`smallCaps` and `ligatures` in `TextStyle` draw `font-stretch` and
+`font-variant-*` (`textFeatureCss` for the type scale, `--ts-<part>-width`
+and friends for sections; regenerate tokens.css with
+`sectionTextStyleRules()`); their fields have a `when` on `family` listing
+the free fonts that have the axis or feature (`catalogueChoicesWith`), and a
+face's `stretch` becomes `font-stretch` in its rule. Weight
+snaps with `catalogueWeight` (heavier on a tie); no italic face means no
+`font-style`, so nothing is slanted by the browser. At most 20 catalogue
+families a page. Story `System/Font references`, tests
+e2e/font-catalogue.spec.ts.
+
+Fallback sizing (Levuche/app#1139): each family's `fallback` (local Arial,
+Times New Roman or Courier New by category; size-adjust and the three
+overrides in percent) comes from the app's `build.py` (`--measure` adds it
+without cutting files), measured from the regular face against widths of
+Liberation Sans, Serif and Mono, which match those three. The
+`"<Family> Fallback"` rule is written only when every number passes a range
+check and `local` is one of the three; `resolveFont` names it right after
+the family only then, so an unmeasured family keeps the old stack.
+`catalogueFontPreloads` picks the upright latin face nearest 400 per `g:`
+value, deduped, at most two; the app adds them after any uploaded ones.
+
 A section's own space (#309, `src/system/space.ts`): the `space` look
 key (`{ top, bottom }`, px 0 to 96) writes `data-space-top/-bottom` and
 `--block-space-top/-bottom` in rem. tokens.css, in `[data-site-page]` only,
@@ -740,7 +785,17 @@ over the editor. On the section itself (declarations
 alone, or a selector that is only `&`/`:scope` plus pseudo-classes) a
 section's style can't set `SECTION_SELF_REFUSED` (position, offsets,
 z-index, transforms, animation) or a negative margin; what's inside keeps
-them, and the page's own style is not limited this way. `content:` strings
+them, and the page's own style is not limited this way. A section with a
+style is also clipped to its box (tokens.css, unlayered and `!important`:
+`overflow: clip` with `overflow-clip-margin: 1.5rem`, or `clip-path:
+inset(-1.5rem)` where that margin isn't supported), so what's inside it
+stays in its box. The 1.5rem is room for a badge
+or status with overlap `edge` (about 0.75rem out); overflow clip, not a
+clip-path, so the section's own `lg` shadow (54 px) isn't cut. Its own
+style can't undo it: `clip-path`, `overflow-clip-margin`, and `overflow`
+other than hidden or clip are refused on the section itself. A new look
+that hangs something further out of a section must fit in that room or
+raise it. `content:` strings
 hold at most `MAX_CONTENT_TEXT` (3) characters, escapes counted as one, so
 no words reach the page outside its DOM. Every rule that animates or
 transitions is written inside `@media (prefers-reduced-motion:
@@ -926,6 +981,44 @@ opacity (motion) stays free. No style means no `style` attribute, which
 `e2e/text-style.spec.ts` pins. `textStyleIssue` is the contrast check the
 editor shows; axe in the story fails on the test page's 85% white detail
 over the default amber accent (4.17:1), so the story uses 95%.
+
+Type scale (`SiteTheme.typeScale`, `src/system/type-scale.ts`, ui#465): five
+named TextStyles drawn by CreatorTheme as one sheet, `[data-type-scale]
+[data-block] <selector>`, unlayered so it beats Tailwind's utilities; inline
+styles (a card's `titleStyle`) and a section's own styles win over it.
+Selectors lean on parts (`data-part`, checked by `e2e/parts.spec.ts`) and on
+section titles being h1 or h2: a new section must keep that for the scale
+to reach it. The font goes in its own rule, `:not([style*='--site-font:'])`
+(or the heading variable), so a section with its own font keeps it without
+any new attribute on old pages. No scale writes no attribute and no sheet,
+which `e2e/type-scale.spec.ts` pins. Card styles clamp at MAX_TEXT_SIZE
+(48), the scale at MAX_SCALE_SIZE (96).
+
+Section text styles (BlockLook `textStyles`, `src/system/section-text-style.ts`,
+ui#466): per kind of words (`TEXT_PARTS` in `text-parts.ts`: title, detail,
+text, label, name, value, meta, quote, caption, message, price), a page
+style to start from (`role`) and TextStyle fields over it. lookProps writes
+`--ts-<part>-<field>` variables and `data-text-style` words (`title-size`,
+and `detail:small` for a picked role). Own fields are fixed rules at the end
+of `tokens.css`, generated by `sectionTextStyleRules()`: never edit them by
+hand, regenerate (the spec checks tokens.css holds exactly those). A picked
+role is drawn by `typeScaleCss`, so it only exists on a page with a scale.
+Order, strongest first: a card's inline style, the section's own field
+(attribute repeated five times), the picked role (twice), the page's own
+style. A section's own title (h1, h2) counts as its `title`. These are the
+only tokens.css rules that read `data-part`, and only under
+`data-text-style` (`e2e/parts.spec.ts`). `blockTextParts(id)` is the list
+the editor offers. Adding a part needs regenerated rules and a CHANGELOG
+note.
+
+Readability warnings (`src/system/text-readability.ts`, ui#467):
+`textReadabilityIssues(style, { kind, fill, ink, text, language })` gives
+contrast (via textStyleIssue), small (body under MIN_BODY_SIZE 14, small
+print under 12, titles never), thin (weight 300 or lighter under 20 px, not
+titles) and script (a catalogue font whose `scripts` lack the words' or the
+page language's letters; other fonts can't be checked and never warn), each
+with a `message` and a `fix`. `typeScaleIssues` and `sectionTextStyleIssues`
+key them by role and by part. They only warn: nothing may block a save.
 
 Button style (`buttonStyle`, `src/system/button-style.ts`, ui#307, 9 Dec
 2026): a look key (BlockLook, splitLook) drawn by Block, but offered only by

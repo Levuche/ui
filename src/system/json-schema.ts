@@ -1,3 +1,5 @@
+import { MAX_RICH_TEXT_FONTS } from './rich-text';
+import { RICH_DOC_MAX_LENGTH } from './settings';
 import type {
   ChoiceValue,
   SettingField,
@@ -85,7 +87,7 @@ const KIND_NOTES: Record<TextKind, (from?: string) => string> = {
     `Where the message goes on the channel ${from ? `"${from}" names` : 'it is for'}: a phone number with its country code after a "+", a username, or an email address for email.`,
   timeZone: () => 'A time zone by its name, as Asia/Kolkata or Europe/London.',
   sectionCss: () =>
-    'CSS scoped to this section: declarations alone style the section itself, rules style what is inside it; & or :scope at the start of a selector is the section. Allowed: @media, @supports, @container, @keyframes, !important, custom properties. Refused: url(), image-set(), @import, @font-face, expression(), position: fixed, nested rules, backslashes outside quotes, html, body and :root; on the section itself (declarations alone, & or :scope) also position, inset, top/right/bottom/left, z-index, transform, translate, scale, rotate, animation and negative margins; content: strings over 3 characters. Animations and transitions only run without prefers-reduced-motion: reduce.',
+    'CSS scoped to this section: declarations alone style the section itself, rules style what is inside it; & or :scope at the start of a selector is the section. Allowed: @media, @supports, @container, @keyframes, !important, custom properties. Refused: url(), image-set(), @import, @font-face, expression(), position: fixed, nested rules, backslashes outside quotes, html, body and :root; on the section itself (declarations alone, & or :scope) also position, inset, top/right/bottom/left, z-index, transform, translate, scale, rotate, animation, clip-path, overflow-clip-margin, overflow other than hidden or clip, and negative margins; a section with a style is clipped to its box with 1.5rem of room; content: strings over 3 characters. Animations and transitions only run without prefers-reduced-motion: reduce.',
   iconSvg: () =>
     'An SVG icon as text, written by cleanOwnIcon: plain shapes (path, circle, ellipse, rect, line, polyline, polygon) in currentColor, with a viewBox. Refused: scripts, event handlers, links to elsewhere, text, pictures and use. Anything else is left out when drawn.',
   siteCss: () =>
@@ -128,6 +130,10 @@ function clean(schema: JsonSchema): JsonSchema {
 }
 
 /** One field as JSON Schema. */
+/** What an agent reads about a field drawn as rich text (app#1150). */
+const RICH_NOTE = (words?: number) =>
+  `Markdown, or a rich text document as JSON: {"v":1,"blocks":[…]}, with paragraphs (lines of runs, and an optional style: title, subtitle, body or small), lists and runs of text in marks: strong, em, del, u, hl (highlighter), link (href), color (#rrggbb), font (a font reference, at most ${MAX_RICH_TEXT_FONTS} in the field) and size (small, large or xlarge).${words ? ` At most ${words} characters of words.` : ''}`;
+
 export function settingToJsonSchema(
   field: SettingField,
   options: JsonSchemaOptions = {}
@@ -145,10 +151,17 @@ export function settingToJsonSchema(
         type: 'string',
         description: describe(
           note,
-          field.kind ? KIND_NOTES[field.kind](field.kindFrom) : undefined
+          field.kind ? KIND_NOTES[field.kind](field.kindFrom) : undefined,
+          field.type === 'longText' && field.rich
+            ? RICH_NOTE(field.maxLength)
+            : undefined
         ),
         minLength: field.minLength,
-        maxLength: field.maxLength,
+        // A rich document's JSON is longer than its words (app#1150).
+        maxLength:
+          field.type === 'longText' && field.rich
+            ? RICH_DOC_MAX_LENGTH
+            : field.maxLength,
         format: field.kind === 'email' ? 'email' : undefined,
         default: field.default,
       });
