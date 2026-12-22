@@ -74,6 +74,16 @@ true }` or `{ field, blank: true }` for a setting a product replaces, a
   be copied in the app (that happened with the first tile examples). Changing a block's settings can break an
   example: the Pages/Example pages story runs `exampleIssues` on all 235,
   `contrastIssues` on every theme and checks starters keep no made-up words.
+  An example must read as true as a real page (app#1239, #1240):
+  `e2e/examples.spec.ts` checks it. A picture's description comes from
+  `pictureAlt(name)` (`pictures.ts`, one line per picture; a new picture
+  in levuche.com's `public/examples` needs its line there), never from a
+  list beside the picture list, which went out of step. A social card
+  whose platform can't link from a handle (Spotify) carries `href`.
+  A player plays `SAMPLE_SONG` or `SAMPLE_VIDEO` (`/examples/sample-*`,
+  served by levuche.com beside the pictures), never a made-up address. A
+  header's badge is a status word (`BADGE` in `layouts.ts`), not a product,
+  and a message card's prefilled message is a whole sentence.
 
 ## The rules every block follows
 
@@ -407,6 +417,28 @@ product, Offers, Store): in a narrow card it drops under the price. With
 no wrap the price keeps its width and the button is squeezed to its
 narrowest: "I'll take it" broke one letter a line, or with whole words a
 word a line (app#1039, the `NarrowCard` story in `Selling.stories.tsx`).
+
+Words beside a price in a row (Product in a list, ui#514) share a
+`flex-wrap` line with it, the words' column `flex-[1_1_8rem] min-w-0`: when
+the price doesn't fit beside 8rem of words it goes under them. A
+`min-w-0 flex-1` column (basis 0) beside a price that can't shrink got the
+leftovers, a few pixels, and broke a letter a line. Its Buy button goes
+under the row below 12rem the same way (`flex-[1_1_12rem] min-w-0`): a
+`min-w-48` row spilled out of a narrow card with large padding. `Price` keeps an amount
+on one line (`whitespace-nowrap`), but a price written in words (two words
+of two letters or more, as the app's "Pay what you want, from $1") wraps
+between them and carries `data-price-words`; kept whole it held its row's
+width and was cut. Amounts draw byte for byte as before
+(`e2e/card-price.spec.ts`). Tests `e2e/pack-layout.spec.ts`; stories
+Selling `LongPriceSmallPhone` and `LongPricePhone`.
+
+`SiteGrid` grows every block to its row on purpose (cards side by side line
+up), except a Featured product, which keeps its own height on a page whose
+rows fit their content (`flex-grow: 0` in `tokens.css`, ui#514): grown, it
+left a big empty box under its price and button. On a page of tiles (even
+rows) it still fills its tile. Another block that should keep its height
+gets the same rule by its `data-block`, not a change to `*:grow`. Story
+Selling `FeaturedBesideTallSection`.
 
 A Link card row with no picture or icon has `min-h-control`, not
 `min-h-14`: 56 px left a band under one line of words (#301). Never set

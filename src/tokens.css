@@ -137,6 +137,18 @@
   justify-content: center;
 }
 /*
+ * A Featured product keeps its own height in a row beside a taller section
+ * (ui#514). SiteGrid grows each block to its row (`*:grow`) so cards side by
+ * side line up, but a product card grown that way showed a large empty box
+ * under its price and button. On a page of tiles (even rows) it still fills
+ * its tile, with what's in it in the middle (above).
+ */
+[data-site-grid]:not([data-rows='even'])
+  [data-grid-block]
+  [data-block='featured-pack']:not([data-block] [data-block]) {
+  flex-grow: 0;
+}
+/*
  * The profile, picture over name, in a tile with room to spare: the picture
  * grows into it, up to 14rem and never wider than the tile, and never
  * smaller than its own size. So a tall profile tile is a big picture with

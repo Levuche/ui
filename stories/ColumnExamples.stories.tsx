@@ -43,7 +43,7 @@ function ColumnExample({ example }: { example: Example }) {
     <CreatorTheme
       theme={exampleTheme(example)}
       data-testid="example"
-      className="min-h-dvh px-4 py-6 sm:px-6 sm:py-10"
+      className="min-h-dvh py-6 sm:py-10"
     >
       <PreviewMode>
         <SiteGrid

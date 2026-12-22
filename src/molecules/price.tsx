@@ -13,6 +13,19 @@ export {
 } from '../system/saving';
 
 /**
+ * Whether a price is written in words, as a pay-what-you-want line ("Pay
+ * what you want, from $1", "$12 or more"), not an amount ("$1,299", "Rs.
+ * 499", "From $5"): two words of two letters or more. Words wrap between
+ * them in a narrow card; an amount stays on one line. Kept on one line, a
+ * long line of words held the width of a Product in a list row and left its
+ * title a letter a line (ui#514).
+ */
+function isWords(value: unknown) {
+  if (typeof value !== 'string') return false;
+  return (value.match(/[\p{L}\p{M}]{2,}/gu) ?? []).length >= 2;
+}
+
+/**
  * A price as the creator wrote it ("$40", "Free", "₹499"), with an optional
  * period ("/ month", none when it's empty) and an old price struck through. With `locked` (the
  * block sells a product) the price and the old price come from the product:
@@ -75,6 +88,7 @@ export function Price({
     ? [fromParts[0].trim(), fromParts.slice(1).join('').trim()]
     : null;
   const valuePath = locked ? undefined : edit.value;
+  const words = isWords(value);
   const wasPath = locked ? undefined : edit.was;
   return (
     <span
@@ -97,8 +111,11 @@ export function Price({
         </span>
       ) : null}
       <span
+        {...(words ? { 'data-price-words': '' } : {})}
         className={cn(
-          'font-bold whitespace-nowrap tabular-nums',
+          'font-bold',
+          !words && 'whitespace-nowrap',
+          'tabular-nums',
           sizes[size] ?? sizes.md
         )}
       >

@@ -5,6 +5,7 @@ import type {
   ExampleGrid,
   ExamplePlace,
 } from './types';
+import { pictureAlt } from './pictures';
 
 /*
  * Pages of tiles in different column counts and sizes (Dec 2026), made by
@@ -32,14 +33,6 @@ const place = (x: number, y: number, w: number, h: number): ExamplePlace => ({
   h,
 });
 
-const PICTURE_WORDS: Partial<Record<CategoryId, string>> = {
-  writers: 'An illustration of an open book and a microphone',
-  food: 'A warm illustration of a dish',
-  art: 'An illustration of a frame and a brush',
-  coaching: 'An illustration of books and a bright idea',
-  music: 'An illustration of a record and sound waves',
-};
-
 /** The profile as a tile: a big photo, the name and the tagline. */
 function profile(
   category: CategoryId,
@@ -66,7 +59,6 @@ function profile(
 
 /** A link as a tile: a picture that fills it, or its words alone. */
 function tile(
-  category: CategoryId,
   title: string,
   shape: 'square' | 'wide' | 'tall',
   picture?: string,
@@ -87,7 +79,7 @@ function tile(
         ? {
             look: 'preview',
             image: pic(picture),
-            imageAlt: PICTURE_WORDS[category] ?? 'An illustration',
+            imageAlt: pictureAlt(picture),
           }
         : { look: 'text' }),
       tileStyle,
@@ -95,12 +87,12 @@ function tile(
   };
 }
 
-function picture(category: CategoryId, name: string): ExampleBlock {
+function picture(name: string): ExampleBlock {
   return {
     type: 'site-image',
     props: {
       src: pic(name),
-      alt: PICTURE_WORDS[category] ?? 'An illustration',
+      alt: pictureAlt(name),
       fill: true,
     },
   };
@@ -136,13 +128,13 @@ const TWO_COLUMNS: Example = {
       'Slow essays',
       { nameSize: 'xl', nameWeight: 'black', avatarRing: true }
     ),
-    picture('writers', 'writers-1'),
+    picture('writers-1'),
     words(
       'Every other Sunday, one long essay about the small things that change a town. Read it here, or listen to me read it.'
     ),
-    tile('writers', 'Read the latest essay', 'wide', 'writers-2', 'filled'),
+    tile('Read the latest essay', 'wide', 'writers-2', 'filled'),
     account('instagram'),
-    tile('writers', 'Join the reading circle', 'wide', undefined, 'outline'),
+    tile('Join the reading circle', 'wide', undefined, 'outline'),
     {
       type: 'quote-block',
       props: {
@@ -205,13 +197,13 @@ const THREE_COLUMNS: Example = {
       'Supper club menus',
       { nameSize: 'lg', nameWeight: 'bold', avatarRing: true }
     ),
-    tile('food', 'This month’s menu', 'tall', 'food-1', 'filled'),
-    tile('food', 'Cook along live', 'tall', 'food-2', 'filled'),
-    tile('food', 'Recipe cards', 'square', undefined, 'soft'),
-    picture('food', 'food-3'),
-    tile('food', 'Book a seat', 'square', undefined, 'outline'),
+    tile('This month’s menu', 'tall', 'food-1', 'filled'),
+    tile('Cook along live', 'tall', 'food-2', 'filled'),
+    tile('Recipe cards', 'square', undefined, 'soft'),
+    picture('food-3'),
+    tile('Book a seat', 'square', undefined, 'outline'),
     account('youtube'),
-    tile('food', 'Our pantry list', 'square', 'food-4', 'soft'),
+    tile('Our pantry list', 'square', 'food-4', 'soft'),
   ],
   grid: {
     desktop: [
@@ -286,7 +278,6 @@ const FIVE_ACROSS: Example = {
     ),
     ...PRINT_TILES.map(([title, art], at) =>
       tile(
-        'art',
         title,
         'square',
         art,
@@ -340,18 +331,12 @@ const WIDE_AND_NARROW: Example = {
       'first-time managers',
       { nameSize: 'lg', nameWeight: 'semibold', avatarRing: true }
     ),
-    picture('coaching', 'coaching-1'),
+    picture('coaching-1'),
     words(
       'Your first year leading a team, made calmer. We meet every two weeks for six months, and you leave each call with one thing to try.'
     ),
-    tile('coaching', 'Book a free call', 'square', undefined, 'filled'),
-    tile(
-      'coaching',
-      'The manager’s first 90 days',
-      'square',
-      undefined,
-      'outline'
-    ),
+    tile('Book a free call', 'square', undefined, 'filled'),
+    tile('The manager’s first 90 days', 'square', undefined, 'outline'),
     {
       type: 'featured-link',
       props: {
@@ -359,7 +344,7 @@ const WIDE_AND_NARROW: Example = {
         title: 'The six-month programme',
         detail: 'Twelve calls, a workbook and help between calls.',
         image: pic('coaching-2'),
-        imageAlt: PICTURE_WORDS.coaching,
+        imageAlt: pictureAlt('coaching-2'),
         ratio: 'wide',
       },
     },
@@ -416,13 +401,13 @@ const MIXED: Example = {
       'synth sets',
       { nameSize: 'xl', nameWeight: 'black', nameColor: 'accent' }
     ),
-    picture('music', 'music-1'),
-    tile('music', 'Next show', 'square', undefined, 'filled'),
-    tile('music', 'Sample packs', 'square', 'music-2', 'soft'),
+    picture('music-1'),
+    tile('Next show', 'square', undefined, 'filled'),
+    tile('Sample packs', 'square', 'music-2', 'soft'),
     account('youtube'),
-    tile('music', 'Latest set', 'wide', 'music-3', 'filled'),
+    tile('Latest set', 'wide', 'music-3', 'filled'),
     words('Two-hour sets recorded live, a new one every full moon.'),
-    tile('music', 'Mailing list', 'square', undefined, 'outline'),
+    tile('Mailing list', 'square', undefined, 'outline'),
   ],
   grid: {
     desktop: [
