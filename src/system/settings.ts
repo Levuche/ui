@@ -2462,7 +2462,7 @@ export const LOOK_SETTINGS = [
     maxLength: MAX_SECTION_CSS,
     icon: 'code',
     panel: 'more',
-    help: 'CSS for this section only, for what no setting covers. Write declarations on their own for the section itself (box-shadow: 0 8px 24px #0002;), or rules for what is inside it (h2 { letter-spacing: -0.02em }). Never scripts or files: url(), @import and position: fixed are refused. The section itself stays in its place: no position, offsets, z-index, transform, animation or negative margin on it, though what is inside keeps them. content: holds at most 3 characters, and motion stops for visitors who ask for less.',
+    help: 'CSS for this section only, for what no setting covers. Write declarations on their own for the section itself (box-shadow: 0 8px 24px #0002;), or rules for what is inside it (h2 { letter-spacing: -0.02em }). Never scripts or files: url(), @import and position: fixed are refused. The section itself stays in its place: no position, offsets, z-index, transform, animation, clip-path or negative margin on it, and overflow only hidden or clip, though what is inside keeps them. What is inside stays inside the section’s box, with a little room for a badge across its edge. content: holds at most 3 characters, and motion stops for visitors who ask for less.',
   },
 ] as const satisfies readonly SettingField[];
 

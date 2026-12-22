@@ -26,7 +26,9 @@
  *   editor or the page around it. A section's style can't move, lift,
  *   transform or animate the section itself, or pull it over its
  *   neighbours with a negative margin (SECTION_SELF_REFUSED); what's inside
- *   keeps all of them.
+ *   keeps all of them. A section with a style is clipped to its box
+ *   (tokens.css), with room for a badge across its edge, and the section
+ *   can't undo that (clip-path, overflow other than hidden or clip).
  * - Words stay where they're read: `content:` holds at most
  *   MAX_CONTENT_TEXT characters, so text can't be added that the page's
  *   words, screen readers and moderation never see.
@@ -745,7 +747,19 @@ const SECTION_SELF_REFUSED = new Set([
   'animation-name',
   '-webkit-animation',
   '-webkit-animation-name',
+  // tokens.css clips a section with its own style to its box: these would
+  // undo that.
+  'clip-path',
+  '-webkit-clip-path',
+  'overflow-clip-margin',
 ]);
+
+/**
+ * Overflow on the section itself: only values that still clip, so what's
+ * inside stays in the section's box.
+ */
+const OVERFLOW = /^overflow(-(x|y|block|inline))?$/;
+const CLIPPING = new Set(['hidden', 'clip']);
 
 /** Margins that, negative, would pull the section over its neighbours. */
 const MARGIN =
@@ -804,6 +818,19 @@ function writeDecl(ctx: Context, decl: Decl, onSelf = false): string | null {
         ctx,
         decl.at,
         `${name} isn’t allowed on the section itself: it would move it out of its place. Style what is inside it instead.`
+      );
+      return null;
+    }
+    if (
+      OVERFLOW.test(name) &&
+      decl.value.some(
+        (token) => token.t !== 'ident' || !CLIPPING.has(token.v.toLowerCase())
+      )
+    ) {
+      issue(
+        ctx,
+        decl.at,
+        `${name} on the section itself can only be hidden or clip: what's inside it stays inside it.`
       );
       return null;
     }

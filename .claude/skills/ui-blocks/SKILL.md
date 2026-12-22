@@ -785,7 +785,17 @@ over the editor. On the section itself (declarations
 alone, or a selector that is only `&`/`:scope` plus pseudo-classes) a
 section's style can't set `SECTION_SELF_REFUSED` (position, offsets,
 z-index, transforms, animation) or a negative margin; what's inside keeps
-them, and the page's own style is not limited this way. `content:` strings
+them, and the page's own style is not limited this way. A section with a
+style is also clipped to its box (tokens.css, unlayered and `!important`:
+`overflow: clip` with `overflow-clip-margin: 1.5rem`, or `clip-path:
+inset(-1.5rem)` where that margin isn't supported), so what's inside it
+stays in its box. The 1.5rem is room for a badge
+or status with overlap `edge` (about 0.75rem out); overflow clip, not a
+clip-path, so the section's own `lg` shadow (54 px) isn't cut. Its own
+style can't undo it: `clip-path`, `overflow-clip-margin`, and `overflow`
+other than hidden or clip are refused on the section itself. A new look
+that hangs something further out of a section must fit in that room or
+raise it. `content:` strings
 hold at most `MAX_CONTENT_TEXT` (3) characters, escapes counted as one, so
 no words reach the page outside its DOM. Every rule that animates or
 transitions is written inside `@media (prefers-reduced-motion:

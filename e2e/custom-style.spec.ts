@@ -108,6 +108,29 @@ test('a section can’t move, lift or animate itself out of its place', () => {
   expect(scoped('position: relative; top: 4px', 'site').issues).toEqual([]);
 });
 
+test('a section can’t stop clipping what’s inside it', () => {
+  for (const css of [
+    'overflow: visible',
+    '& { overflow-y: auto }',
+    ':scope { overflow: clip visible }',
+    'clip-path: none',
+    '& { -webkit-clip-path: inset(-100vh) }',
+    'overflow-clip-margin: 100vh',
+  ]) {
+    const out = scoped(css);
+    expect(out.issues.length, css).toBeGreaterThan(0);
+    expect(out.css, css).not.toMatch(/overflow|clip-path/);
+  }
+  // Values that still clip are kept, and inside the section anything goes.
+  for (const css of [
+    'overflow: hidden',
+    '& { overflow: clip }',
+    '.photo { overflow: visible; clip-path: circle(50%) }',
+  ]) {
+    expect(scoped(css).issues, css).toEqual([]);
+  }
+});
+
 test('content: holds a mark, not words', () => {
   for (const css of [
     'h2::after { content: "→" }',
@@ -440,6 +463,59 @@ test.describe('in a browser', () => {
       'background-color',
       'rgb(255, 0, 0)'
     );
+  });
+
+  test('what’s inside a styled section stays in its box, a badge across its edge too', async ({
+    page,
+  }) => {
+    // Drawn in the gallery, so the package's own stylesheet applies.
+    const { css: drawn, key } = scoped(
+      '.big { position: absolute; inset: -100vh -100vw; z-index: 99999; background: rgb(255, 0, 0) }'
+    );
+    await page.evaluate(
+      ({ drawn, key }) => {
+        const style = document.createElement('style');
+        style.textContent = drawn;
+        const box = document.createElement('div');
+        box.id = 'bounds';
+        box.style.cssText =
+          'position:fixed;inset:0;z-index:2147483647;background:#fff;padding:120px 40px';
+        box.innerHTML = `<section id="a" style="height:160px">First</section>
+          <section id="b" data-section-style="${key}" style="height:160px;margin-top:24px;padding:16px">
+            <span class="big"></span>
+            <span id="badge" data-place="top-end" data-place-overlap="edge" style="position:absolute;width:64px;height:24px;background:rgb(0,0,255)"></span>
+          </section>`;
+        document.body.append(style, box);
+      },
+      { drawn, key }
+    );
+    const hit = (x: number, y: number) =>
+      page.evaluate(
+        ([x, y]) =>
+          document.elementFromPoint(x, y)?.id ||
+          document.elementFromPoint(x, y)?.className,
+        [x, y]
+      );
+    // Over the first section, and well past the second's edges: not drawn.
+    expect(await hit(100, 180)).toBe('a');
+    expect(await hit(100, 700)).toBe('bounds');
+    // Inside the second section it still draws.
+    expect(await hit(100, 400)).toBe('big');
+    // The badge across the top edge shows whole, its top half outside the
+    // section, in the room the clip leaves (the big element draws there too).
+    const badge = (await page.locator('#badge').boundingBox())!;
+    const section = (await page.locator('#b').boundingBox())!;
+    expect(badge.y).toBeLessThan(section.y);
+    const under = (x: number, y: number) =>
+      page.evaluate(
+        ([x, y]) => document.elementsFromPoint(x, y).map((e) => e.id),
+        [x, y]
+      );
+    for (const [x, y] of [
+      [badge.x + 2, badge.y + 2],
+      [badge.x + badge.width - 2, badge.y + 2],
+    ])
+      expect(await under(x, y)).toContain('badge');
   });
 
   test('the site’s style reaches the page but never the editor’s buttons', async ({
