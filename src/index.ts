@@ -838,6 +838,7 @@ export {
   mixedExamples,
   relatedExamples,
   SEASONAL_EXAMPLES,
+  COLUMN_EXAMPLES,
   type Example,
   type ExampleBlock,
   type ExampleCategory,
