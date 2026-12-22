@@ -72,7 +72,7 @@ export type CatalogueFace = {
   bytes: number;
   /**
    * The widths the file draws, in percent, when it keeps its width axis
-   * (Levuche/app#1155, ui#472): written as font-stretch in its rule.
+   * (Levuche/app#1152, ui#472): written as font-stretch in its rule.
    */
   stretch?: readonly [number, number];
 };

@@ -12,7 +12,7 @@ import {
 
 /*
  * Font width and OpenType features in text styles (ui#472,
- * Levuche/app#1155): a free font that keeps its width axis draws any width
+ * Levuche/app#1152): a free font that keeps its width axis draws any width
  * in its range, and a text style can pick a width, a way of drawing
  * numbers, small capitals and ligatures, each offered only for a free font
  * that has it.
