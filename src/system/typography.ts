@@ -195,20 +195,31 @@ export function siteFont(id: unknown): SiteFont | undefined {
   return SITE_FONTS.find((font) => font.id === id);
 }
 
-/** Only font names made of letters, digits, spaces, quotes, commas and hyphens. */
+/**
+ * Only font names made of letters, digits, spaces, quotes, commas and
+ * hyphens. Letters, their joining marks and digits of any script count (as
+ * isSafeFontFamily takes them), so an uploaded font named "Größe" or "字体"
+ * can be a page's font; nothing that could end a name or a rule inside CSS
+ * does.
+ */
 export function isSafeFont(value: string) {
-  return typeof value === 'string' && /^[\w\s"',-]{1,200}$/.test(value);
+  return (
+    typeof value === 'string' &&
+    /^[\p{L}\p{M}\p{N}_\s"',-]{1,200}$/u.test(value)
+  );
 }
 
 /**
  * Whether a name can be an uploaded font's family: 1 to 40 letters, digits,
- * spaces and hyphens, starting with a letter or digit. No quotes, commas or
- * anything else that could end the name inside CSS.
+ * spaces and hyphens, starting with a letter or digit. Letters of any
+ * script count, with the marks that join them (the vowel signs of Hindi, an
+ * accent typed apart from its letter). No quotes, commas or anything else
+ * that could end the name inside CSS.
  */
 export function isSafeFontFamily(value: unknown): value is string {
   return (
     typeof value === 'string' &&
-    /^[\p{L}\p{N}][\p{L}\p{N} -]{0,39}$/u.test(value) &&
+    /^[\p{L}\p{N}][\p{L}\p{M}\p{N} -]{0,39}$/u.test(value) &&
     value.trim() === value
   );
 }
@@ -222,6 +233,26 @@ export function siteFontStack(
   kind: SiteFontKind = 'sans'
 ): string {
   return `'${family}', ${FONT_FALLBACKS[kind] ?? FONT_FALLBACKS.sans}`;
+}
+
+/**
+ * The name in `u:<name>`, a reference to one of the page's own uploaded
+ * fonts by its family, if the name is safe (isSafeFontFamily); null for
+ * anything else. Rich text's font marks and text styles store an uploaded
+ * font this way.
+ */
+export function ownFontRefName(value: unknown): string | null {
+  if (typeof value !== 'string' || !value.startsWith('u:')) return null;
+  const name = value.slice(2);
+  return isSafeFontFamily(name) ? name : null;
+}
+
+/**
+ * The font-family list for one of the page's own fonts picked for some
+ * words: the font, then the page's font while it loads or if it's gone.
+ */
+export function ownFontList(name: string): string {
+  return `'${name}', var(--site-font)`;
 }
 
 /** The first family a font-family list names, without its quotes. */
