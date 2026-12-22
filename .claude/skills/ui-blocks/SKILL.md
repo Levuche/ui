@@ -677,7 +677,11 @@ JSON, because Node's test loader refuses a JSON import without an import
 attribute: copy it with `npm run fonts:catalogue`, never edit it.
 `catalogueFontFaceCss` builds rules only from catalogue data (file and
 unicode-range checked by pattern, origin a plain https origin), one per
-file, so unicode-range keeps Devanagari files off Latin-only pages. Weight
+file, so unicode-range keeps Devanagari files off Latin-only pages. A
+Japanese family is about 120 files, one per slice of letters
+(Levuche/app#1153), each its own rule; preloads still pick the Latin file.
+`textScripts` tells `japanese` (kana), `han` (Chinese characters, which a
+Japanese font covers in `missingScripts`) and `korean` apart. Weight
 snaps with `catalogueWeight` (heavier on a tie); no italic face means no
 `font-style`, so nothing is slanted by the browser. At most 20 catalogue
 families a page. Story `System/Font references`, tests

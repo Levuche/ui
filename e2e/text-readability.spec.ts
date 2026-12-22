@@ -82,6 +82,23 @@ test('a free font without the words’ letters warns', () => {
     'devanagari',
   ]);
   expect(missingScripts('g:mukta', ['devanagari', 'latin'])).toEqual([]);
+  // Each new language is found by its letters (Levuche/app#1153).
+  expect(textScripts('નમસ્તે নমস্কার வணக்கம் مرحبا')).toEqual([
+    'gujarati',
+    'bengali',
+    'tamil',
+    'arabic',
+  ]);
+  // Kana are Japanese; Chinese characters are shared, and a Japanese font
+  // draws them; Hangul is Korean, which no free font has yet.
+  expect(textScripts('こんにちは世界')).toEqual(['japanese', 'han']);
+  expect(missingScripts('g:noto-sans-jp', ['japanese', 'han'])).toEqual([]);
+  expect(missingScripts('g:inter', ['japanese', 'han'])).toEqual([
+    'japanese',
+    'han',
+  ]);
+  expect(textScripts('안녕')).toEqual(['korean']);
+  expect(missingScripts('g:cairo', ['arabic'])).toEqual([]);
   // Device, page and unknown fonts can't be checked, so they don't warn.
   expect(missingScripts('heading', ['devanagari'])).toEqual([]);
   expect(missingScripts('g:no-such-font', ['devanagari'])).toEqual([]);

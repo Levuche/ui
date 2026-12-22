@@ -8,6 +8,19 @@ change when it moves to that version.
 
 ### Added
 
+- Free fonts for more languages (Levuche/app#1153): the catalogue now has 75
+  families and 23 pairs, with Gujarati, Bengali, Tamil, Arabic and Japanese
+  families and pairs for each. `CATALOGUE_SCRIPTS` (and so
+  `CatalogueScript`) gains `gujarati`, `bengali`, `tamil`, `arabic` and
+  `japanese`. Japanese families come in about 120 files, one per slice of
+  letters Google Fonts uses, so a page downloads only the slices its words
+  touch; `catalogueFontFaceCss` draws one rule per file as before, and
+  `catalogueFontPreloads` still picks the Latin file.
+- `textScripts` now tells Japanese kana (`japanese`), Chinese characters
+  (`han`) and Korean (`korean`) apart, and finds more Arabic letters.
+  `missingScripts` counts a Japanese font as drawing Chinese characters, and
+  a page in Urdu or Persian (`ur`, `fa`) as written in Arabic.
+
 - Fields that take rich text (Levuche/app#1151): a `longText` setting with
   `rich: true` is drawn as rich text and can hold a rich document as well as
   markdown. Text blocks' `text`, quotes' `quote` and FAQ answers have it.
@@ -115,6 +128,8 @@ change when it moves to that version.
   gallery as it does `SEASONAL_EXAMPLES`.
 
 ### Changed
+
+- `TextScript` no longer has `cjk`: use `japanese`, `han` or `korean`.
 
 - A page can upload 20 font families (ui#481, Levuche/app#1144).
   `MAX_FONT_FAMILIES` is 20 and `MAX_FONT_FACES` rises from 8 to 80, four

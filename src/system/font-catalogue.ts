@@ -1,7 +1,9 @@
 /*
- * The free font catalogue (Levuche/app#1135, phase 1): 61 font families
- * from Google Fonts, each cut into small WOFF2 files per script (Latin,
- * Latin Extended and, where the font has it, Devanagari), and 15 ready-made
+ * The free font catalogue (Levuche/app#1135, phase 1; languages in
+ * Levuche/app#1153): 75 font families from Google Fonts, each cut into
+ * small WOFF2 files per script (Latin, Latin Extended and, where the font
+ * has it, Devanagari, Gujarati, Bengali, Tamil or Arabic; Japanese comes in
+ * about 120 slices by how often each letter is used), and 23 ready-made
  * pairs of a heading font and a words font.
  *
  * The files are built by the app's font build job (Levuche/app
@@ -32,7 +34,16 @@ import type { SiteFontKind } from './typography';
 export const CATALOGUE_FONT_ORIGIN = 'https://fonts.levuche.page';
 
 /** The scripts a family's files are cut into, as Google Fonts names them. */
-export const CATALOGUE_SCRIPTS = ['latin', 'latin-ext', 'devanagari'] as const;
+export const CATALOGUE_SCRIPTS = [
+  'latin',
+  'latin-ext',
+  'devanagari',
+  'gujarati',
+  'bengali',
+  'tamil',
+  'arabic',
+  'japanese',
+] as const;
 export type CatalogueScript = (typeof CATALOGUE_SCRIPTS)[number];
 
 /** The kinds of font in the catalogue, as Google Fonts groups them. */
@@ -45,7 +56,10 @@ export const CATALOGUE_CATEGORIES = [
 ] as const;
 export type CatalogueCategory = (typeof CATALOGUE_CATEGORIES)[number];
 
-/** One file of a catalogue family: one style, a weight or range, one script. */
+/**
+ * One file of a catalogue family: one style, a weight or range, one script,
+ * or one slice of a script cut into many files (Japanese).
+ */
 export type CatalogueFace = {
   style: 'normal' | 'italic';
   /** The lightest and heaviest weight the file holds (the same for one weight). */
@@ -100,7 +114,7 @@ export type FontPair = {
   heading: string;
   /** A catalogue family id. */
   text: string;
-  /** Set for a pair made for one script, as "devanagari" for Hindi. */
+  /** Set for a pair made for one script, as "devanagari" for Hindi or "japanese". */
   script?: CatalogueScript;
 };
 

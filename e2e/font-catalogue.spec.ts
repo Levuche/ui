@@ -52,6 +52,36 @@ test('the catalogue has the families and pairs the build job wrote', () => {
   }
 });
 
+test('Gujarati, Bengali, Tamil, Arabic and Japanese have families and pairs', () => {
+  for (const script of [
+    'gujarati',
+    'bengali',
+    'tamil',
+    'arabic',
+    'japanese',
+  ] as const) {
+    const pairs = FONT_PAIRS.filter((pair) => pair.script === script);
+    expect(pairs.length, script).toBeGreaterThanOrEqual(1);
+    for (const pair of pairs) {
+      expect(catalogueFamily(pair.heading)?.scripts).toContain(script);
+      expect(catalogueFamily(pair.text)?.scripts).toContain(script);
+    }
+  }
+});
+
+test('Japanese comes in slices, each its own rule, and preloads stay Latin', () => {
+  const jp = catalogueFamily('noto-sans-jp')!;
+  const slices = jp.faces.filter((face) => face.script === 'japanese');
+  expect(slices.length).toBeGreaterThan(100);
+  const css = catalogueFontFaceCss(['noto-sans-jp']);
+  // One rule per file, and the sized fallback: nothing is dropped.
+  expect(css.split('\n').length).toBe(jp.faces.length + 1);
+  for (const face of slices) expect(css).toContain(face.unicodeRange);
+  // The first paint waits on one Latin file, not a slice.
+  const [preload] = catalogueFontPreloads(['g:noto-sans-jp']);
+  expect(preload!.href).toContain('-latin.');
+});
+
 test('every family is in a category and falls back to its kind', () => {
   for (const family of FONT_CATALOGUE) {
     expect(CATALOGUE_CATEGORIES).toContain(family.category);
