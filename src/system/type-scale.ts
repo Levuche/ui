@@ -82,7 +82,8 @@ export const MAX_SCALE_SIZE = 96;
  * section titles are h1 and h2 (as tokens.css's heading colours).
  */
 export const TYPE_ROLE_SELECTORS: Record<TypeRole, string> = {
-  title: ":is(h1, h2):not([data-part='name'])",
+  title:
+    ":is(h1, h2, :where([data-rich-style='title'])):not([data-part='name'])",
   subtitle: "[data-part='title']:not(h1, h2)",
   body: ":is([data-part='text'], [data-part='detail'], [data-part='quote'])",
   small: ":is([data-part='meta'], [data-part='label'], [data-part='caption'])",

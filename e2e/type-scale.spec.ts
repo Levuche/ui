@@ -64,7 +64,7 @@ test('each named style reaches its words in every section', () => {
   expect(lines).toHaveLength(5);
   expect(css.split('\n')).toHaveLength(10);
   expect(lines[0]).toBe(
-    "[data-type-scale] [data-block] :is(h1, h2):not([data-part='name']){font-size:clamp(1.875rem, 1.5rem + 2.5vw, 2.5rem);font-weight:800;text-transform:uppercase}"
+    "[data-type-scale] [data-block] :is(h1, h2, :where([data-rich-style='title'])):not([data-part='name']){font-size:clamp(1.875rem, 1.5rem + 2.5vw, 2.5rem);font-weight:800;text-transform:uppercase}"
   );
   expect(lines[1]).toContain(
     "[data-part='title']:not(h1, h2){font-weight:600}"
@@ -85,7 +85,7 @@ test('a style’s font skips sections with their own font', () => {
     body: { family: 'text' },
   });
   expect(css).toContain(
-    "[data-block]:not([style*='--site-heading-font']) :is(h1, h2):not([data-part='name']){font-family:'Playfair Display', 'Playfair Display Fallback', "
+    "[data-block]:not([style*='--site-heading-font']) :is(h1, h2, :where([data-rich-style='title'])):not([data-part='name']){font-family:'Playfair Display', 'Playfair Display Fallback', "
   );
   expect(css).toContain(
     "[data-block]:not([style*='--site-font:']) :is([data-part='text'], [data-part='detail'], [data-part='quote']){font-family:var(--site-font)}"

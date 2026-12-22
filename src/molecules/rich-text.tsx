@@ -11,7 +11,13 @@ import {
   type MarkedLine,
 } from '../system/highlight';
 import { isSafeHref } from '../system/href';
-import { anchorId, parseRichText } from '../system/rich-text';
+import {
+  anchorId,
+  parseRichText,
+  RICH_SIZE_EM,
+  richFontFamily,
+  type RichLineStyle,
+} from '../system/rich-text';
 import { HIGHLIGHT_CLASS, HIGHLIGHT_IN_TEXT_CLASS } from './highlighted-text';
 
 function inline(nodes: MarkedInline[], inMark = false): ReactNode[] {
@@ -36,6 +42,45 @@ function inline(nodes: MarkedInline[], inMark = false): ReactNode[] {
           <em key={i} className={cn(HIGHLIGHT_CLASS, HIGHLIGHT_IN_TEXT_CLASS)}>
             {inline(node.children, true)}
           </em>
+        );
+      case 'u':
+        return (
+          <u key={i} className="underline underline-offset-2">
+            {inline(node.children, inMark)}
+          </u>
+        );
+      case 'hl':
+        // A highlighter in the page's own colour, under the words' colour.
+        return (
+          <mark
+            key={i}
+            data-rich-highlight=""
+            className="rounded-[0.2em] bg-[color-mix(in_srgb,var(--site-accent)_22%,transparent)] px-[0.1em] text-inherit"
+          >
+            {inline(node.children, inMark)}
+          </mark>
+        );
+      case 'color':
+        return (
+          <span key={i} style={{ color: node.color }}>
+            {inline(node.children, inMark)}
+          </span>
+        );
+      case 'font': {
+        const family = richFontFamily(node.font);
+        return family ? (
+          <span key={i} style={{ fontFamily: family }}>
+            {inline(node.children, inMark)}
+          </span>
+        ) : (
+          <Fragment key={i}>{inline(node.children, inMark)}</Fragment>
+        );
+      }
+      case 'size':
+        return (
+          <span key={i} style={{ fontSize: `${RICH_SIZE_EM[node.size]}em` }}>
+            {inline(node.children, inMark)}
+          </span>
         );
       case 'link':
         // An address that isn't safe shows its words, not a link.
@@ -68,9 +113,27 @@ function lines(rows: MarkedLine[]): ReactNode[] {
 }
 
 /**
+ * A paragraph in one of the page's named styles (a rich document's, app#1150):
+ * marked as the words that style reaches (type-scale.ts), so the page's
+ * own style draws it, with tokens.css's sizes when the page has none.
+ */
+function lineStyle(style: RichLineStyle) {
+  return {
+    'data-rich-style': style,
+    ...(style === 'subtitle'
+      ? { 'data-part': 'title' }
+      : style === 'small'
+        ? { 'data-part': 'caption' }
+        : {}),
+  };
+}
+
+/**
  * A creator's text with bold, italic, links and lists (see rich-text.ts for
  * the format), drawn as React elements. Nothing in it is ever read as HTML,
- * and links that aren't safe show as plain words.
+ * and links that aren't safe show as plain words. A rich document saved in
+ * the field (app#1150) adds underline, a highlighter, colours, fonts, sizes
+ * and named styles for paragraphs; markdown draws exactly as before.
  */
 export function RichText({
   text,
@@ -143,7 +206,11 @@ export function RichText({
         }
         if (block.type === 'paragraph') {
           return (
-            <p key={i} className="m-0">
+            <p
+              key={i}
+              className="m-0"
+              {...(block.style ? lineStyle(block.style) : {})}
+            >
               {lines(block.lines)}
             </p>
           );
