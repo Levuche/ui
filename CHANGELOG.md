@@ -4,6 +4,17 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## Unreleased
+
+### Changed
+
+- A section with its own custom style keeps what's inside it in its box,
+  with 1.5rem of room for a badge or a status across its edge. Something
+  placed further out by the section's style is now cut at that edge. The
+  section's style can no longer set `clip-path`, `overflow-clip-margin`,
+  or an `overflow` other than hidden or clip on the section itself; what's
+  inside keeps them. Sections without a custom style are unchanged.
+
 ## 0.31.0 (2026-12-22)
 
 Five example pages show the column counts and sizes a page of tiles already
