@@ -35,6 +35,43 @@ export function safeLanguage(tag: unknown): string | undefined {
   }
 }
 
+/** Languages written right to left (ui#471): Arabic, Persian, Urdu and others in Arabic letters, Hebrew, Yiddish, Divehi. */
+const RIGHT_TO_LEFT = new Set([
+  'ar',
+  'fa',
+  'ur',
+  'ps',
+  'sd',
+  'ug',
+  'ckb',
+  'he',
+  'iw',
+  'yi',
+  'dv',
+]);
+
+/**
+ * Which way a language is written: "rtl" for Arabic, Hebrew and the others
+ * in RIGHT_TO_LEFT (and a tag written in Arabic letters, as "ku-Arab"),
+ * else "ltr". A page in one of them is drawn right to left.
+ */
+export function languageDirection(tag: unknown): 'ltr' | 'rtl' {
+  const language = safeLanguage(tag);
+  if (!language) return 'ltr';
+  const [base, ...rest] = language.split('-');
+  if (rest.some((part) => /^(arab|hebr|thaa|syrc|nkoo|adlm)$/i.test(part)))
+    return 'rtl';
+  return RIGHT_TO_LEFT.has(base!.toLowerCase()) ? 'rtl' : 'ltr';
+}
+
+/** Hebrew, Arabic, Syriac, Thaana, N'Ko and their presentation forms. */
+const RTL_LETTER = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
+
+/** Whether some words hold a letter written right to left. */
+export function hasRightToLeftLetters(text: unknown): boolean {
+  return typeof text === 'string' && RTL_LETTER.test(text);
+}
+
 /**
  * The ready word set a language uses: "pt-BR" uses "pt", and a language
  * without a set of its own uses English.

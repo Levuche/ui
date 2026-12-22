@@ -8,6 +8,15 @@ change when it moves to that version.
 
 ### Added
 
+- Right-to-left pages and words (ui#471): `<CreatorTheme>` writes
+  `dir="rtl"` for a page in Arabic, Persian, Urdu, Hebrew or another
+  right-to-left language (`languageDirection`), and `<RichText>` gives a
+  paragraph, heading or list item with Arabic or Hebrew letters
+  `dir="auto"` (`hasRightToLeftLetters`), so it reads right to left on any
+  page. Pages and words that aren't right to left keep the markup they had.
+  `languageScript` gives the script a page language is written in, for an
+  app's script warnings.
+
 - Free fonts for more languages (Levuche/app#1153): the catalogue now has 75
   families and 23 pairs, with Gujarati, Bengali, Tamil, Arabic and Japanese
   families and pairs for each. `CATALOGUE_SCRIPTS` (and so
