@@ -70,7 +70,34 @@ export type CatalogueFace = {
   /** Its path under CATALOGUE_FONT_ORIGIN, named by its content. */
   file: string;
   bytes: number;
+  /**
+   * The widths the file draws, in percent, when it keeps its width axis
+   * (Levuche/app#1155, ui#472): written as font-stretch in its rule.
+   */
+  stretch?: readonly [number, number];
 };
+
+/** An axis a variable family keeps beyond weight (ui#472). */
+export type CatalogueAxis = {
+  /** Width (`font-stretch`, in percent) or optical size (set by the browser). */
+  tag: 'wdth' | 'opsz';
+  min: number;
+  default: number;
+  max: number;
+};
+
+/**
+ * The OpenType features a text style can turn on (ui#472): tabular and
+ * old-style numbers, small caps, and common and fancy ligatures.
+ */
+export const CATALOGUE_FEATURES = [
+  'tnum',
+  'onum',
+  'smcp',
+  'liga',
+  'dlig',
+] as const;
+export type CatalogueFeature = (typeof CATALOGUE_FEATURES)[number];
 
 /**
  * How to size a font every device has so its words take the same room as
@@ -103,6 +130,10 @@ export type CatalogueFamily = {
   faces: readonly CatalogueFace[];
   /** Missing when the build job couldn't measure it. */
   fallback?: CatalogueFallback;
+  /** The axes it keeps beyond weight; missing when none (ui#472). */
+  axes?: readonly CatalogueAxis[];
+  /** The OpenType features it has of CATALOGUE_FEATURES (ui#472). */
+  features?: readonly CatalogueFeature[];
 };
 
 /** A ready-made pair: a font for headings and one for everything else. */
@@ -130,6 +161,24 @@ const BY_ID = new Map(FONT_CATALOGUE.map((family) => [family.id, family]));
 /** The catalogue family with this id, if there is one. */
 export function catalogueFamily(id: unknown): CatalogueFamily | undefined {
   return typeof id === 'string' ? BY_ID.get(id) : undefined;
+}
+
+/**
+ * The text style choices ("g:<id>") of the families with a width axis, or
+ * with one of `features`: what a text style's width and feature fields
+ * are shown for (ui#472).
+ */
+export function catalogueChoicesWith(
+  wanted:
+    { axis: CatalogueAxis['tag'] } | { features: readonly CatalogueFeature[] }
+): `g:${string}`[] {
+  return FONT_CATALOGUE.filter((family) =>
+    'axis' in wanted
+      ? family.axes?.some(
+          (axis) => axis.tag === wanted.axis && axis.min < axis.max
+        )
+      : family.features?.some((feature) => wanted.features.includes(feature))
+  ).map((family) => `g:${family.id}` as const);
 }
 
 /** The pair with this id, if there is one. */
@@ -264,9 +313,20 @@ export function catalogueFontFaceCss(
       )
         continue;
       const [light, heavy] = face.weight;
+      // A file that keeps its width axis draws any width in its range
+      // (ui#472); others say nothing, as before.
+      const [narrow, wide] = face.stretch ?? [];
+      const stretch =
+        typeof narrow === 'number' &&
+        typeof wide === 'number' &&
+        narrow >= 25 &&
+        wide <= 200 &&
+        narrow < wide
+          ? `font-stretch:${narrow}% ${wide}%;`
+          : '';
       rules.push(
         `@font-face{font-family:"${family.family}";src:url("${origin}/${face.file}") format("woff2");` +
-          `font-weight:${light === heavy ? light : `${light} ${heavy}`};font-style:${face.style};` +
+          `font-weight:${light === heavy ? light : `${light} ${heavy}`};font-style:${face.style};${stretch}` +
           `font-display:swap;unicode-range:${face.unicodeRange}}`
       );
     }

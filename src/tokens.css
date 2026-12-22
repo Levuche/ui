@@ -3695,6 +3695,22 @@ dialog[data-overlay-kind][data-overlay-motion='none']::backdrop {
   :is(h1, h2, [data-part='title']):not([data-part='name']) {
   color: var(--ts-title-color);
 }
+[data-text-style~='title-width'][data-text-style~='title-width'][data-text-style~='title-width'][data-text-style~='title-width'][data-text-style~='title-width']
+  :is(h1, h2, [data-part='title']):not([data-part='name']) {
+  font-stretch: var(--ts-title-width);
+}
+[data-text-style~='title-numbers'][data-text-style~='title-numbers'][data-text-style~='title-numbers'][data-text-style~='title-numbers'][data-text-style~='title-numbers']
+  :is(h1, h2, [data-part='title']):not([data-part='name']) {
+  font-variant-numeric: var(--ts-title-numbers);
+}
+[data-text-style~='title-caps'][data-text-style~='title-caps'][data-text-style~='title-caps'][data-text-style~='title-caps'][data-text-style~='title-caps']
+  :is(h1, h2, [data-part='title']):not([data-part='name']) {
+  font-variant-caps: var(--ts-title-caps);
+}
+[data-text-style~='title-ligatures'][data-text-style~='title-ligatures'][data-text-style~='title-ligatures'][data-text-style~='title-ligatures'][data-text-style~='title-ligatures']
+  :is(h1, h2, [data-part='title']):not([data-part='name']) {
+  font-variant-ligatures: var(--ts-title-ligatures);
+}
 [data-text-style~='detail-font'][data-text-style~='detail-font'][data-text-style~='detail-font'][data-text-style~='detail-font'][data-text-style~='detail-font']
   [data-part='detail'] {
   font-family: var(--ts-detail-font);
@@ -3726,6 +3742,22 @@ dialog[data-overlay-kind][data-overlay-motion='none']::backdrop {
 [data-text-style~='detail-color'][data-text-style~='detail-color'][data-text-style~='detail-color'][data-text-style~='detail-color'][data-text-style~='detail-color']
   [data-part='detail'] {
   color: var(--ts-detail-color);
+}
+[data-text-style~='detail-width'][data-text-style~='detail-width'][data-text-style~='detail-width'][data-text-style~='detail-width'][data-text-style~='detail-width']
+  [data-part='detail'] {
+  font-stretch: var(--ts-detail-width);
+}
+[data-text-style~='detail-numbers'][data-text-style~='detail-numbers'][data-text-style~='detail-numbers'][data-text-style~='detail-numbers'][data-text-style~='detail-numbers']
+  [data-part='detail'] {
+  font-variant-numeric: var(--ts-detail-numbers);
+}
+[data-text-style~='detail-caps'][data-text-style~='detail-caps'][data-text-style~='detail-caps'][data-text-style~='detail-caps'][data-text-style~='detail-caps']
+  [data-part='detail'] {
+  font-variant-caps: var(--ts-detail-caps);
+}
+[data-text-style~='detail-ligatures'][data-text-style~='detail-ligatures'][data-text-style~='detail-ligatures'][data-text-style~='detail-ligatures'][data-text-style~='detail-ligatures']
+  [data-part='detail'] {
+  font-variant-ligatures: var(--ts-detail-ligatures);
 }
 [data-text-style~='text-font'][data-text-style~='text-font'][data-text-style~='text-font'][data-text-style~='text-font'][data-text-style~='text-font']
   [data-part='text'] {
@@ -3759,6 +3791,22 @@ dialog[data-overlay-kind][data-overlay-motion='none']::backdrop {
   [data-part='text'] {
   color: var(--ts-text-color);
 }
+[data-text-style~='text-width'][data-text-style~='text-width'][data-text-style~='text-width'][data-text-style~='text-width'][data-text-style~='text-width']
+  [data-part='text'] {
+  font-stretch: var(--ts-text-width);
+}
+[data-text-style~='text-numbers'][data-text-style~='text-numbers'][data-text-style~='text-numbers'][data-text-style~='text-numbers'][data-text-style~='text-numbers']
+  [data-part='text'] {
+  font-variant-numeric: var(--ts-text-numbers);
+}
+[data-text-style~='text-caps'][data-text-style~='text-caps'][data-text-style~='text-caps'][data-text-style~='text-caps'][data-text-style~='text-caps']
+  [data-part='text'] {
+  font-variant-caps: var(--ts-text-caps);
+}
+[data-text-style~='text-ligatures'][data-text-style~='text-ligatures'][data-text-style~='text-ligatures'][data-text-style~='text-ligatures'][data-text-style~='text-ligatures']
+  [data-part='text'] {
+  font-variant-ligatures: var(--ts-text-ligatures);
+}
 [data-text-style~='label-font'][data-text-style~='label-font'][data-text-style~='label-font'][data-text-style~='label-font'][data-text-style~='label-font']
   [data-part='label'] {
   font-family: var(--ts-label-font);
@@ -3790,6 +3838,22 @@ dialog[data-overlay-kind][data-overlay-motion='none']::backdrop {
 [data-text-style~='label-color'][data-text-style~='label-color'][data-text-style~='label-color'][data-text-style~='label-color'][data-text-style~='label-color']
   [data-part='label'] {
   color: var(--ts-label-color);
+}
+[data-text-style~='label-width'][data-text-style~='label-width'][data-text-style~='label-width'][data-text-style~='label-width'][data-text-style~='label-width']
+  [data-part='label'] {
+  font-stretch: var(--ts-label-width);
+}
+[data-text-style~='label-numbers'][data-text-style~='label-numbers'][data-text-style~='label-numbers'][data-text-style~='label-numbers'][data-text-style~='label-numbers']
+  [data-part='label'] {
+  font-variant-numeric: var(--ts-label-numbers);
+}
+[data-text-style~='label-caps'][data-text-style~='label-caps'][data-text-style~='label-caps'][data-text-style~='label-caps'][data-text-style~='label-caps']
+  [data-part='label'] {
+  font-variant-caps: var(--ts-label-caps);
+}
+[data-text-style~='label-ligatures'][data-text-style~='label-ligatures'][data-text-style~='label-ligatures'][data-text-style~='label-ligatures'][data-text-style~='label-ligatures']
+  [data-part='label'] {
+  font-variant-ligatures: var(--ts-label-ligatures);
 }
 [data-text-style~='name-font'][data-text-style~='name-font'][data-text-style~='name-font'][data-text-style~='name-font'][data-text-style~='name-font']
   [data-part='name'] {
@@ -3823,6 +3887,22 @@ dialog[data-overlay-kind][data-overlay-motion='none']::backdrop {
   [data-part='name'] {
   color: var(--ts-name-color);
 }
+[data-text-style~='name-width'][data-text-style~='name-width'][data-text-style~='name-width'][data-text-style~='name-width'][data-text-style~='name-width']
+  [data-part='name'] {
+  font-stretch: var(--ts-name-width);
+}
+[data-text-style~='name-numbers'][data-text-style~='name-numbers'][data-text-style~='name-numbers'][data-text-style~='name-numbers'][data-text-style~='name-numbers']
+  [data-part='name'] {
+  font-variant-numeric: var(--ts-name-numbers);
+}
+[data-text-style~='name-caps'][data-text-style~='name-caps'][data-text-style~='name-caps'][data-text-style~='name-caps'][data-text-style~='name-caps']
+  [data-part='name'] {
+  font-variant-caps: var(--ts-name-caps);
+}
+[data-text-style~='name-ligatures'][data-text-style~='name-ligatures'][data-text-style~='name-ligatures'][data-text-style~='name-ligatures'][data-text-style~='name-ligatures']
+  [data-part='name'] {
+  font-variant-ligatures: var(--ts-name-ligatures);
+}
 [data-text-style~='value-font'][data-text-style~='value-font'][data-text-style~='value-font'][data-text-style~='value-font'][data-text-style~='value-font']
   [data-part='value'] {
   font-family: var(--ts-value-font);
@@ -3854,6 +3934,22 @@ dialog[data-overlay-kind][data-overlay-motion='none']::backdrop {
 [data-text-style~='value-color'][data-text-style~='value-color'][data-text-style~='value-color'][data-text-style~='value-color'][data-text-style~='value-color']
   [data-part='value'] {
   color: var(--ts-value-color);
+}
+[data-text-style~='value-width'][data-text-style~='value-width'][data-text-style~='value-width'][data-text-style~='value-width'][data-text-style~='value-width']
+  [data-part='value'] {
+  font-stretch: var(--ts-value-width);
+}
+[data-text-style~='value-numbers'][data-text-style~='value-numbers'][data-text-style~='value-numbers'][data-text-style~='value-numbers'][data-text-style~='value-numbers']
+  [data-part='value'] {
+  font-variant-numeric: var(--ts-value-numbers);
+}
+[data-text-style~='value-caps'][data-text-style~='value-caps'][data-text-style~='value-caps'][data-text-style~='value-caps'][data-text-style~='value-caps']
+  [data-part='value'] {
+  font-variant-caps: var(--ts-value-caps);
+}
+[data-text-style~='value-ligatures'][data-text-style~='value-ligatures'][data-text-style~='value-ligatures'][data-text-style~='value-ligatures'][data-text-style~='value-ligatures']
+  [data-part='value'] {
+  font-variant-ligatures: var(--ts-value-ligatures);
 }
 [data-text-style~='meta-font'][data-text-style~='meta-font'][data-text-style~='meta-font'][data-text-style~='meta-font'][data-text-style~='meta-font']
   [data-part='meta'] {
@@ -3887,6 +3983,22 @@ dialog[data-overlay-kind][data-overlay-motion='none']::backdrop {
   [data-part='meta'] {
   color: var(--ts-meta-color);
 }
+[data-text-style~='meta-width'][data-text-style~='meta-width'][data-text-style~='meta-width'][data-text-style~='meta-width'][data-text-style~='meta-width']
+  [data-part='meta'] {
+  font-stretch: var(--ts-meta-width);
+}
+[data-text-style~='meta-numbers'][data-text-style~='meta-numbers'][data-text-style~='meta-numbers'][data-text-style~='meta-numbers'][data-text-style~='meta-numbers']
+  [data-part='meta'] {
+  font-variant-numeric: var(--ts-meta-numbers);
+}
+[data-text-style~='meta-caps'][data-text-style~='meta-caps'][data-text-style~='meta-caps'][data-text-style~='meta-caps'][data-text-style~='meta-caps']
+  [data-part='meta'] {
+  font-variant-caps: var(--ts-meta-caps);
+}
+[data-text-style~='meta-ligatures'][data-text-style~='meta-ligatures'][data-text-style~='meta-ligatures'][data-text-style~='meta-ligatures'][data-text-style~='meta-ligatures']
+  [data-part='meta'] {
+  font-variant-ligatures: var(--ts-meta-ligatures);
+}
 [data-text-style~='quote-font'][data-text-style~='quote-font'][data-text-style~='quote-font'][data-text-style~='quote-font'][data-text-style~='quote-font']
   [data-part='quote'] {
   font-family: var(--ts-quote-font);
@@ -3918,6 +4030,22 @@ dialog[data-overlay-kind][data-overlay-motion='none']::backdrop {
 [data-text-style~='quote-color'][data-text-style~='quote-color'][data-text-style~='quote-color'][data-text-style~='quote-color'][data-text-style~='quote-color']
   [data-part='quote'] {
   color: var(--ts-quote-color);
+}
+[data-text-style~='quote-width'][data-text-style~='quote-width'][data-text-style~='quote-width'][data-text-style~='quote-width'][data-text-style~='quote-width']
+  [data-part='quote'] {
+  font-stretch: var(--ts-quote-width);
+}
+[data-text-style~='quote-numbers'][data-text-style~='quote-numbers'][data-text-style~='quote-numbers'][data-text-style~='quote-numbers'][data-text-style~='quote-numbers']
+  [data-part='quote'] {
+  font-variant-numeric: var(--ts-quote-numbers);
+}
+[data-text-style~='quote-caps'][data-text-style~='quote-caps'][data-text-style~='quote-caps'][data-text-style~='quote-caps'][data-text-style~='quote-caps']
+  [data-part='quote'] {
+  font-variant-caps: var(--ts-quote-caps);
+}
+[data-text-style~='quote-ligatures'][data-text-style~='quote-ligatures'][data-text-style~='quote-ligatures'][data-text-style~='quote-ligatures'][data-text-style~='quote-ligatures']
+  [data-part='quote'] {
+  font-variant-ligatures: var(--ts-quote-ligatures);
 }
 [data-text-style~='caption-font'][data-text-style~='caption-font'][data-text-style~='caption-font'][data-text-style~='caption-font'][data-text-style~='caption-font']
   [data-part='caption'] {
@@ -3951,6 +4079,22 @@ dialog[data-overlay-kind][data-overlay-motion='none']::backdrop {
   [data-part='caption'] {
   color: var(--ts-caption-color);
 }
+[data-text-style~='caption-width'][data-text-style~='caption-width'][data-text-style~='caption-width'][data-text-style~='caption-width'][data-text-style~='caption-width']
+  [data-part='caption'] {
+  font-stretch: var(--ts-caption-width);
+}
+[data-text-style~='caption-numbers'][data-text-style~='caption-numbers'][data-text-style~='caption-numbers'][data-text-style~='caption-numbers'][data-text-style~='caption-numbers']
+  [data-part='caption'] {
+  font-variant-numeric: var(--ts-caption-numbers);
+}
+[data-text-style~='caption-caps'][data-text-style~='caption-caps'][data-text-style~='caption-caps'][data-text-style~='caption-caps'][data-text-style~='caption-caps']
+  [data-part='caption'] {
+  font-variant-caps: var(--ts-caption-caps);
+}
+[data-text-style~='caption-ligatures'][data-text-style~='caption-ligatures'][data-text-style~='caption-ligatures'][data-text-style~='caption-ligatures'][data-text-style~='caption-ligatures']
+  [data-part='caption'] {
+  font-variant-ligatures: var(--ts-caption-ligatures);
+}
 [data-text-style~='message-font'][data-text-style~='message-font'][data-text-style~='message-font'][data-text-style~='message-font'][data-text-style~='message-font']
   [data-part='message'] {
   font-family: var(--ts-message-font);
@@ -3983,6 +4127,22 @@ dialog[data-overlay-kind][data-overlay-motion='none']::backdrop {
   [data-part='message'] {
   color: var(--ts-message-color);
 }
+[data-text-style~='message-width'][data-text-style~='message-width'][data-text-style~='message-width'][data-text-style~='message-width'][data-text-style~='message-width']
+  [data-part='message'] {
+  font-stretch: var(--ts-message-width);
+}
+[data-text-style~='message-numbers'][data-text-style~='message-numbers'][data-text-style~='message-numbers'][data-text-style~='message-numbers'][data-text-style~='message-numbers']
+  [data-part='message'] {
+  font-variant-numeric: var(--ts-message-numbers);
+}
+[data-text-style~='message-caps'][data-text-style~='message-caps'][data-text-style~='message-caps'][data-text-style~='message-caps'][data-text-style~='message-caps']
+  [data-part='message'] {
+  font-variant-caps: var(--ts-message-caps);
+}
+[data-text-style~='message-ligatures'][data-text-style~='message-ligatures'][data-text-style~='message-ligatures'][data-text-style~='message-ligatures'][data-text-style~='message-ligatures']
+  [data-part='message'] {
+  font-variant-ligatures: var(--ts-message-ligatures);
+}
 [data-text-style~='price-font'][data-text-style~='price-font'][data-text-style~='price-font'][data-text-style~='price-font'][data-text-style~='price-font']
   [data-part='price'] {
   font-family: var(--ts-price-font);
@@ -4014,4 +4174,20 @@ dialog[data-overlay-kind][data-overlay-motion='none']::backdrop {
 [data-text-style~='price-color'][data-text-style~='price-color'][data-text-style~='price-color'][data-text-style~='price-color'][data-text-style~='price-color']
   [data-part='price'] {
   color: var(--ts-price-color);
+}
+[data-text-style~='price-width'][data-text-style~='price-width'][data-text-style~='price-width'][data-text-style~='price-width'][data-text-style~='price-width']
+  [data-part='price'] {
+  font-stretch: var(--ts-price-width);
+}
+[data-text-style~='price-numbers'][data-text-style~='price-numbers'][data-text-style~='price-numbers'][data-text-style~='price-numbers'][data-text-style~='price-numbers']
+  [data-part='price'] {
+  font-variant-numeric: var(--ts-price-numbers);
+}
+[data-text-style~='price-caps'][data-text-style~='price-caps'][data-text-style~='price-caps'][data-text-style~='price-caps'][data-text-style~='price-caps']
+  [data-part='price'] {
+  font-variant-caps: var(--ts-price-caps);
+}
+[data-text-style~='price-ligatures'][data-text-style~='price-ligatures'][data-text-style~='price-ligatures'][data-text-style~='price-ligatures'][data-text-style~='price-ligatures']
+  [data-part='price'] {
+  font-variant-ligatures: var(--ts-price-ligatures);
 }

@@ -68,8 +68,10 @@ export {
 } from './system/typography';
 export {
   CATALOGUE_CATEGORIES,
+  CATALOGUE_FEATURES,
   CATALOGUE_FONT_ORIGIN,
   CATALOGUE_SCRIPTS,
+  catalogueChoicesWith,
   catalogueFallbackFamily,
   catalogueFamily,
   catalogueFontFaceCss,
@@ -81,10 +83,12 @@ export {
   FONT_PAIRS,
   fontPair,
   MAX_CATALOGUE_FONTS,
+  type CatalogueAxis,
   type CatalogueCategory,
   type CatalogueFace,
   type CatalogueFallback,
   type CatalogueFamily,
+  type CatalogueFeature,
   type CatalogueScript,
   type FontPair,
 } from './system/font-catalogue';

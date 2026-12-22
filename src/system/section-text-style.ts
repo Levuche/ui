@@ -3,6 +3,8 @@ import {
   CASE_CSS,
   TEXT_STYLE_FIELDS,
   cleanTextStyle,
+  LIGATURES_CSS,
+  NUMBERS_CSS,
   textStyleFont,
   type TextStyle,
 } from './text-style';
@@ -62,6 +64,11 @@ export const TEXT_STYLE_PROPS = [
   'case',
   'italic',
   'color',
+  // ui#472
+  'width',
+  'numbers',
+  'caps',
+  'ligatures',
 ] as const;
 export type TextStyleProp = (typeof TEXT_STYLE_PROPS)[number];
 
@@ -75,6 +82,10 @@ const PROP_CSS: Record<TextStyleProp, string> = {
   case: 'text-transform',
   italic: 'font-style',
   color: 'color',
+  width: 'font-stretch',
+  numbers: 'font-variant-numeric',
+  caps: 'font-variant-caps',
+  ligatures: 'font-variant-ligatures',
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -119,6 +130,11 @@ function propValues(
   if (style.opacity !== undefined)
     values.color = `color-mix(in srgb, ${ink} ${style.opacity}%, transparent)`;
   else if (style.color) values.color = style.color;
+  if (style.width !== undefined) values.width = `${style.width}%`;
+  if (style.numbers) values.numbers = NUMBERS_CSS[style.numbers];
+  if (style.smallCaps !== undefined)
+    values.caps = style.smallCaps ? 'small-caps' : 'normal';
+  if (style.ligatures) values.ligatures = LIGATURES_CSS[style.ligatures];
   return values;
 }
 

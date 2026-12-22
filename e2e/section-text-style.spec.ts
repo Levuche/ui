@@ -109,7 +109,7 @@ test('tokens.css holds exactly the generated rules', () => {
   const rules = sectionTextStyleRules()
     .split('\n}')
     .filter((rule) => rule.trim());
-  expect(rules).toHaveLength(TEXT_PARTS.length * 8);
+  expect(rules).toHaveLength(TEXT_PARTS.length * 12);
   for (const rule of rules) expect(tokens).toContain(squash(`${rule}\n}`));
   // Nothing else reads the words, so no stray rule is left behind.
   const found = tokens.match(/\[data-text-style~='[a-z]+-[a-z]+'\]/g) ?? [];
