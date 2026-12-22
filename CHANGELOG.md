@@ -4,6 +4,43 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## 0.31.0 (2026-12-22)
+
+Five example pages show the column counts and sizes a page of tiles already
+offers (#509), and Product in a list and Featured product draw better on a
+phone and beside a taller section (#514).
+
+**An app must change:** nothing is required to draw these. The app's test
+that counts the pages of tiles in `EXAMPLES` sees 25, not 20 (the five pages
+in columns), and levuche.com adds `COLUMN_EXAMPLES` to its gallery as it
+does `SEASONAL_EXAMPLES`, so it lists 240 examples.
+
+### Added
+
+- Five example pages in columns (#509), as the owner asked: pages of
+  tiles that show the column counts and sizes the grid already offers, each
+  with its own theme and a big profile (136 px photo), and their own
+  arrangement on a phone, a tablet and a computer: Lantern Letters
+  (writers, two equal columns), Basil & Brass (food, three columns of 3, 4
+  and 3), Quarry Press (art, five small tiles across), Clearwater Coaching
+  (coaching, a wide column beside a narrow one) and Night Tram Sound
+  (music, a mixed grid). They're `COLUMN_EXAMPLES` and the last pages of
+  their categories in `EXAMPLES` (240 now). **An app must change:** nothing
+  (the app finds them by slug); levuche.com adds `COLUMN_EXAMPLES` to its
+  gallery as it does `SEASONAL_EXAMPLES`.
+
+### Fixed
+
+- Product in a list keeps whole words on a phone (#514): its words and price
+  share a wrapping line, so a long price goes under the title instead of
+  leaving it a letter a line, and a price written in words ("Pay what you
+  want, from $1") wraps between them instead of being cut. An amount ("$12",
+  "₹1,499") still stays on one line and draws exactly as before.
+- A Featured product beside a taller section keeps its own height on a page
+  whose rows fit their content, with no empty box under its button (#514).
+  Other sections in a row still line up, and on a page of tiles it still
+  fills its tile.
+
 ## 0.30.0 (2026-12-21)
 
 Players from other sites play on a live page itself, with no script, and

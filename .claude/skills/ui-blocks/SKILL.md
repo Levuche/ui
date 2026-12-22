@@ -418,6 +418,28 @@ no wrap the price keeps its width and the button is squeezed to its
 narrowest: "I'll take it" broke one letter a line, or with whole words a
 word a line (app#1039, the `NarrowCard` story in `Selling.stories.tsx`).
 
+Words beside a price in a row (Product in a list, ui#514) share a
+`flex-wrap` line with it, the words' column `flex-[1_1_8rem] min-w-0`: when
+the price doesn't fit beside 8rem of words it goes under them. A
+`min-w-0 flex-1` column (basis 0) beside a price that can't shrink got the
+leftovers, a few pixels, and broke a letter a line. Its Buy button goes
+under the row below 12rem the same way (`flex-[1_1_12rem] min-w-0`): a
+`min-w-48` row spilled out of a narrow card with large padding. `Price` keeps an amount
+on one line (`whitespace-nowrap`), but a price written in words (two words
+of two letters or more, as the app's "Pay what you want, from $1") wraps
+between them and carries `data-price-words`; kept whole it held its row's
+width and was cut. Amounts draw byte for byte as before
+(`e2e/card-price.spec.ts`). Tests `e2e/pack-layout.spec.ts`; stories
+Selling `LongPriceSmallPhone` and `LongPricePhone`.
+
+`SiteGrid` grows every block to its row on purpose (cards side by side line
+up), except a Featured product, which keeps its own height on a page whose
+rows fit their content (`flex-grow: 0` in `tokens.css`, ui#514): grown, it
+left a big empty box under its price and button. On a page of tiles (even
+rows) it still fills its tile. Another block that should keep its height
+gets the same rule by its `data-block`, not a change to `*:grow`. Story
+Selling `FeaturedBesideTallSection`.
+
 A Link card row with no picture or icon has `min-h-control`, not
 `min-h-14`: 56 px left a band under one line of words (#301). Never set
 `min-height: 0` on a card to remove space: the line box is shorter than
