@@ -91,32 +91,31 @@ export type TextScript =
   | CatalogueScript
   | 'cyrillic'
   | 'greek'
-  | 'arabic'
   | 'hebrew'
-  | 'bengali'
-  | 'tamil'
   | 'telugu'
-  | 'gujarati'
   | 'gurmukhi'
   | 'thai'
-  | 'cjk';
+  | 'han'
+  | 'korean';
 
 /** Each script's name in creators' words. */
 export const TEXT_SCRIPT_LABELS: Record<TextScript, string> = {
   latin: 'Latin',
   'latin-ext': 'accented Latin',
   devanagari: 'Devanagari (Hindi)',
-  cyrillic: 'Cyrillic',
-  greek: 'Greek',
-  arabic: 'Arabic',
-  hebrew: 'Hebrew',
+  gujarati: 'Gujarati',
   bengali: 'Bengali',
   tamil: 'Tamil',
+  arabic: 'Arabic',
+  japanese: 'Japanese',
+  cyrillic: 'Cyrillic',
+  greek: 'Greek',
+  hebrew: 'Hebrew',
   telugu: 'Telugu',
-  gujarati: 'Gujarati',
   gurmukhi: 'Gurmukhi',
   thai: 'Thai',
-  cjk: 'Chinese, Japanese or Korean',
+  han: 'Chinese characters',
+  korean: 'Korean',
 };
 
 /** Unicode blocks for each script, as [first, last] code points. */
@@ -130,6 +129,9 @@ const SCRIPT_RANGES: readonly [TextScript, number, number][] = [
   ['cyrillic', 0x400, 0x52f],
   ['hebrew', 0x590, 0x5ff],
   ['arabic', 0x600, 0x6ff],
+  ['arabic', 0x750, 0x77f],
+  ['arabic', 0xfb50, 0xfdff],
+  ['arabic', 0xfe70, 0xfeff],
   ['devanagari', 0x900, 0x97f],
   ['devanagari', 0xa8e0, 0xa8ff],
   ['bengali', 0x980, 0x9ff],
@@ -138,9 +140,15 @@ const SCRIPT_RANGES: readonly [TextScript, number, number][] = [
   ['tamil', 0xb80, 0xbff],
   ['telugu', 0xc00, 0xc7f],
   ['thai', 0xe00, 0xe7f],
-  ['cjk', 0x3040, 0x30ff],
-  ['cjk', 0x4e00, 0x9fff],
-  ['cjk', 0xac00, 0xd7af],
+  // Kana are Japanese alone; Chinese characters are shared by Chinese and
+  // Japanese (kanji), so a Japanese font covers them too (see missingScripts).
+  ['japanese', 0x3040, 0x30ff],
+  ['japanese', 0x31f0, 0x31ff],
+  ['han', 0x3400, 0x4dbf],
+  ['han', 0x4e00, 0x9fff],
+  ['korean', 0x1100, 0x11ff],
+  ['korean', 0x3130, 0x318f],
+  ['korean', 0xac00, 0xd7af],
 ];
 
 /** The scripts a page language is written in. */
@@ -152,6 +160,8 @@ const LANGUAGE_SCRIPTS: Record<string, TextScript> = {
   uk: 'cyrillic',
   el: 'greek',
   ar: 'arabic',
+  ur: 'arabic',
+  fa: 'arabic',
   he: 'hebrew',
   bn: 'bengali',
   ta: 'tamil',
@@ -159,9 +169,9 @@ const LANGUAGE_SCRIPTS: Record<string, TextScript> = {
   gu: 'gujarati',
   pa: 'gurmukhi',
   th: 'thai',
-  zh: 'cjk',
-  ja: 'cjk',
-  ko: 'cjk',
+  zh: 'han',
+  ja: 'japanese',
+  ko: 'korean',
 };
 
 /** The scripts the letters of some words are written in, each once. */
@@ -188,9 +198,10 @@ export function missingScripts(
   if (ref?.kind !== 'catalogue') return [];
   const font = catalogueFamily(ref.id);
   if (!font) return [];
-  return scripts.filter(
-    (script) => !(font.scripts as readonly string[]).includes(script)
-  );
+  const has = new Set<string>(font.scripts);
+  // A Japanese font draws the Chinese characters Japanese is written with.
+  if (has.has('japanese')) has.add('han');
+  return scripts.filter((script) => !has.has(script));
 }
 
 const SIZE_LIMIT: Record<WordsKind, number> = {

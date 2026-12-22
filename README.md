@@ -216,7 +216,8 @@ Every block reads only `--site-*` CSS variables. `<CreatorTheme>` sets them:
   `siteFontStack('Inter Tight')` does. `SITE_FONTS` lists sixteen fonts
   devices already have, which load nothing.
 - `catalogueFonts`: families from the free font catalogue (`FONT_CATALOGUE`,
-  61 families from Google Fonts with Latin, Latin Extended and Devanagari)
+  75 families from Google Fonts with Latin, Latin Extended, Devanagari,
+  Gujarati, Bengali, Tamil, Arabic and Japanese)
   the page uses anywhere, by id, as `['playfair-display', 'hind']`.
   `<CreatorTheme>` writes their `@font-face` rules from
   `https://fonts.levuche.page` with `font-display: swap` and each script's
