@@ -2578,6 +2578,7 @@ export const BLOCKS = [
             label: 'Answer',
             type: 'longText',
             maxLength: TEXT_LIMITS.long,
+            rich: true,
             required: true,
             help: '**bold**, *italic*, [words](https://…) for a link, and lines starting with - or 1. for a list. Leave an empty line between paragraphs.',
           },
@@ -4461,6 +4462,7 @@ export const BLOCKS = [
         label: 'Text',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
+        rich: true,
         required: true,
         help: '**bold**, *italic*, [words](https://…) for a link, and lines starting with - or 1. for a list. Leave an empty line between paragraphs.',
       },
@@ -4492,6 +4494,7 @@ export const BLOCKS = [
         label: 'Quote',
         type: 'longText',
         maxLength: TEXT_LIMITS.long,
+        rich: true,
         required: true,
       },
       {

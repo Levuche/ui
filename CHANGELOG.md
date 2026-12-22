@@ -8,6 +8,14 @@ change when it moves to that version.
 
 ### Added
 
+- Fields that take rich text (Levuche/app#1151): a `longText` setting with
+  `rich: true` is drawn as rich text and can hold a rich document as well as
+  markdown. Text blocks' `text`, quotes' `quote` and FAQ answers have it.
+  `textProblem` counts a document by its words against `maxLength`, refuses
+  one in a field without `rich` (`not-rich`), and one that can't be read,
+  uses more than four fonts or is over `RICH_DOC_MAX_LENGTH` characters of
+  JSON (`rich-problem`). The JSON Schema tells agents a rich field takes a
+  document, with its marks, and allows `RICH_DOC_MAX_LENGTH` characters.
 - Rich text documents (ui#468, ui#470, Levuche/app#1150). A text field can
   hold a rich document, saved as JSON in the same string
   (`{"v":1,"blocks":[…]}`, `RICH_DOC_VERSION`), for what markdown can't say:

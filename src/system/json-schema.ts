@@ -1,3 +1,5 @@
+import { MAX_RICH_TEXT_FONTS } from './rich-text';
+import { RICH_DOC_MAX_LENGTH } from './settings';
 import type {
   ChoiceValue,
   SettingField,
@@ -128,6 +130,10 @@ function clean(schema: JsonSchema): JsonSchema {
 }
 
 /** One field as JSON Schema. */
+/** What an agent reads about a field drawn as rich text (app#1150). */
+const RICH_NOTE = (words?: number) =>
+  `Markdown, or a rich text document as JSON: {"v":1,"blocks":[…]}, with paragraphs (lines of runs, and an optional style: title, subtitle, body or small), lists and runs of text in marks: strong, em, del, u, hl (highlighter), link (href), color (#rrggbb), font (a font reference, at most ${MAX_RICH_TEXT_FONTS} in the field) and size (small, large or xlarge).${words ? ` At most ${words} characters of words.` : ''}`;
+
 export function settingToJsonSchema(
   field: SettingField,
   options: JsonSchemaOptions = {}
@@ -145,10 +151,17 @@ export function settingToJsonSchema(
         type: 'string',
         description: describe(
           note,
-          field.kind ? KIND_NOTES[field.kind](field.kindFrom) : undefined
+          field.kind ? KIND_NOTES[field.kind](field.kindFrom) : undefined,
+          field.type === 'longText' && field.rich
+            ? RICH_NOTE(field.maxLength)
+            : undefined
         ),
         minLength: field.minLength,
-        maxLength: field.maxLength,
+        // A rich document's JSON is longer than its words (app#1150).
+        maxLength:
+          field.type === 'longText' && field.rich
+            ? RICH_DOC_MAX_LENGTH
+            : field.maxLength,
         format: field.kind === 'email' ? 'email' : undefined,
         default: field.default,
       });
