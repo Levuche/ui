@@ -1,5 +1,5 @@
 /*
- * Custom style (C19 of the Gui Paulino clone test, 6 Dec 2026): CSS a
+ * Custom style (C19 of the reference page rebuild test, 6 Dec 2026): CSS a
  * creator writes for the whole site or for one section, for the last
  * details no setting covers, as an exact shadow, letter spacing or a hover.
  *
@@ -23,7 +23,15 @@
  *   control character or an unclosed comment refuses the whole style.
  * - It stays in its place. position: fixed is refused, and a section or site
  *   with a custom style is drawn isolated (tokens.css), so it can't cover the
- *   editor or the page around it.
+ *   editor or the page around it. A section's style can't move, lift,
+ *   transform or animate the section itself, or pull it over its
+ *   neighbours with a negative margin (SECTION_SELF_REFUSED); what's inside
+ *   keeps all of them.
+ * - Words stay where they're read: `content:` holds at most
+ *   MAX_CONTENT_TEXT characters, so text can't be added that the page's
+ *   words, screen readers and moderation never see.
+ * - Motion respects the visitor: every rule that animates or transitions
+ *   is written inside @media (prefers-reduced-motion: no-preference).
  * - Small. At most MAX_SITE_CSS characters for the site and
  *   MAX_SECTION_CSS for a section.
  *
@@ -707,6 +715,52 @@ function checkValue(
   return true;
 }
 
+/**
+ * What a section's style may not set on the section itself: anything that
+ * moves it out of its place in the page or lifts it over the sections
+ * around it, or animates it there. What's inside the section keeps them.
+ */
+const SECTION_SELF_REFUSED = new Set([
+  'position',
+  'inset',
+  'inset-block',
+  'inset-block-start',
+  'inset-block-end',
+  'inset-inline',
+  'inset-inline-start',
+  'inset-inline-end',
+  'top',
+  'right',
+  'bottom',
+  'left',
+  'z-index',
+  'transform',
+  '-webkit-transform',
+  'translate',
+  'scale',
+  'rotate',
+  'offset',
+  'offset-path',
+  'animation',
+  'animation-name',
+  '-webkit-animation',
+  '-webkit-animation-name',
+]);
+
+/** Margins that, negative, would pull the section over its neighbours. */
+const MARGIN =
+  /^margin(-(top|right|bottom|left|block|inline)(-(start|end))?)?$/;
+
+/** The longest text `content:` may put on a page, in characters. */
+export const MAX_CONTENT_TEXT = 3;
+
+/** A quoted string's characters, each escape (\\2192) counted as one. */
+const contentLength = (raw: string) =>
+  [...raw.slice(1, -1).replace(/\\(?:[0-9a-fA-F]{1,6}\s?|[^])/g, '_')].length;
+
+/** Properties that start motion, wrapped so reduced motion stops them. */
+const MOTION_PROPERTIES = /^(-webkit-)?(animation|transition)(-|$)/;
+
 const ANIMATION_PROPERTIES = new Set([
   'animation',
   'animation-name',
@@ -715,7 +769,7 @@ const ANIMATION_PROPERTIES = new Set([
 ]);
 
 /** One declaration written out, or null when it's refused (with an issue). */
-function writeDecl(ctx: Context, decl: Decl): string | null {
+function writeDecl(ctx: Context, decl: Decl, onSelf = false): string | null {
   const custom = decl.name.startsWith('--');
   const name = custom ? decl.name : decl.name.toLowerCase();
   if (!custom && !/^-?[a-z][a-z0-9-]*$/.test(name)) {
@@ -741,6 +795,45 @@ function writeDecl(ctx: Context, decl: Decl): string | null {
       ctx,
       decl.at,
       'position: fixed isn’t allowed: it would cover the rest of the page. Use absolute or sticky.'
+    );
+    return null;
+  }
+  if (onSelf && ctx.scope === 'section') {
+    if (SECTION_SELF_REFUSED.has(name)) {
+      issue(
+        ctx,
+        decl.at,
+        `${name} isn’t allowed on the section itself: it would move it out of its place. Style what is inside it instead.`
+      );
+      return null;
+    }
+    if (
+      MARGIN.test(name) &&
+      decl.value.some(
+        (token) =>
+          (token.t === 'number' && token.raw.startsWith('-')) ||
+          (token.t === 'ident' && token.v.startsWith('-'))
+      )
+    ) {
+      issue(
+        ctx,
+        decl.at,
+        'A negative margin isn’t allowed on the section itself: it would pull it over the sections around it.'
+      );
+      return null;
+    }
+  }
+  if (
+    name === 'content' &&
+    decl.value.some(
+      (token) =>
+        token.t === 'string' && contentLength(token.raw) > MAX_CONTENT_TEXT
+    )
+  ) {
+    issue(
+      ctx,
+      decl.at,
+      `content can hold at most ${MAX_CONTENT_TEXT} characters, as an arrow or a dot. Put words in the section’s own settings, where visitors and screen readers find them.`
     );
     return null;
   }
@@ -1159,7 +1252,10 @@ function joinParts(parts: Part[]): string {
  * `[data-section-style="k…"]:hover`. Refused when it could reach outside:
  * `& + p` or `& ~ p`.
  */
-function scopeSelector(ctx: Context, tokens: Token[]): string {
+function scopeSelector(
+  ctx: Context,
+  tokens: Token[]
+): { text: string; self: boolean } {
   const parts = readSelector(ctx, tokens, false, true);
   const first = parts[0]!;
   const startsSelf = first.kind === 'compound' && first.self;
@@ -1192,9 +1288,12 @@ function scopeSelector(ctx: Context, tokens: Token[]): string {
     const guard = part === subject && !part.self ? EDIT_UI_EXCLUDED : '';
     return `${own}${guard}${part.pseudoElement ? `::${part.pseudoElement}` : ''}`;
   });
-  if (startsSelf) return written.join('');
-  if (first.kind === 'combinator') return `${ctx.self}${written.join('')}`;
-  return `${ctx.self} ${written.join('')}`;
+  // The section itself, as `&` or `&:hover`, not something inside it.
+  const self = parts.length === 1 && startsSelf;
+  if (startsSelf) return { text: written.join(''), self };
+  if (first.kind === 'combinator')
+    return { text: `${ctx.self}${written.join('')}`, self };
+  return { text: `${ctx.self} ${written.join('')}`, self };
 }
 
 /* Rules -------------------------------------------------------------------- */
@@ -1265,7 +1364,7 @@ function writeQuery(
 }
 
 /** Declarations inside a rule's braces, written out; nested rules refused. */
-function writeDecls(ctx: Context, body: Token[]): string[] {
+function writeDecls(ctx: Context, body: Token[], onSelf = false): string[] {
   const out: string[] = [];
   for (const node of readNodes(body)) {
     if (node.kind !== 'decl') {
@@ -1276,10 +1375,23 @@ function writeDecls(ctx: Context, body: Token[]): string[] {
       );
       continue;
     }
-    const written = writeDecl(ctx, node.decl);
+    const written = writeDecl(ctx, node.decl, onSelf);
     if (written !== null) out.push(written);
   }
   return out;
+}
+
+/**
+ * A rule written out, inside `@media (prefers-reduced-motion:
+ * no-preference)` when it starts any motion: creator CSS comes after
+ * Levuche's own and would otherwise beat the reduced-motion switch, and it
+ * has no pause button (WCAG 2.2.2).
+ */
+function ruleText(selector: string, decls: string[]): string {
+  const rule = `${selector}{${decls.join(';')}}`;
+  return decls.some((decl) => MOTION_PROPERTIES.test(decl.split(':')[0]!))
+    ? `@media (prefers-reduced-motion: no-preference){${rule}}`
+    : rule;
 }
 
 function countRule(ctx: Context, at: number) {
@@ -1296,7 +1408,7 @@ function writeNodes(ctx: Context, nodes: Node[], depth: number): string {
   for (const node of nodes) {
     try {
       if (node.kind === 'decl') {
-        const written = writeDecl(ctx, node.decl);
+        const written = writeDecl(ctx, node.decl, true);
         if (written !== null) loose.push(written);
         continue;
       }
@@ -1310,9 +1422,13 @@ function writeNodes(ctx: Context, nodes: Node[], depth: number): string {
             );
           return scopeSelector(ctx, one);
         });
-        const decls = writeDecls(ctx, node.body);
+        const decls = writeDecls(
+          ctx,
+          node.body,
+          selectors.some((one) => one.self)
+        );
         if (decls.length)
-          out.push(`${selectors.join(',')}{${decls.join(';')}}`);
+          out.push(ruleText(selectors.map((one) => one.text).join(','), decls));
         continue;
       }
       const written = writeAtRule(ctx, node, depth);
@@ -1322,7 +1438,7 @@ function writeNodes(ctx: Context, nodes: Node[], depth: number): string {
       issue(ctx, error.at, error.message);
     }
   }
-  if (loose.length) out.unshift(`${ctx.self}{${loose.join(';')}}`);
+  if (loose.length) out.unshift(ruleText(ctx.self, loose));
   return out.join('\n');
 }
 

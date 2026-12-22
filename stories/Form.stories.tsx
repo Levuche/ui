@@ -4,7 +4,7 @@ import { FormSection, type FormField } from '../src';
 import { expectTapSize } from './expect-tap-size';
 
 /*
- * The form section (C7 of the Gui Paulino clone test): the creator's own
+ * The form section (C7 of the reference page rebuild test): the creator's own
  * questions, checked by the browser before sending (no script needed) and
  * by the server after.
  */

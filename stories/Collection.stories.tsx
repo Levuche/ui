@@ -5,7 +5,7 @@ import { expectTapSize } from './expect-tap-size';
 import { onScreen } from './screens';
 
 /*
- * The collection section (C8 of the Gui Paulino clone test): many items as
+ * The collection section (C8 of the reference page rebuild test): many items as
  * a list, a grid or a row to scroll, each a small card with the shared card
  * groups, and an optional closing row such as a bundle of them all.
  */
@@ -148,6 +148,82 @@ export const BigTitlesOnAPhone: Story = {
     );
     await expect(title).not.toBeNull();
     await expect(getComputedStyle(title!).overflowWrap).toBe('break-word');
+  },
+};
+
+/** Treats with an emoji icon beside their names, as a bakery's page has. */
+const TREATS: CollectionItem[] = (
+  [
+    ['🍿', 'White chocolate peppermint popcorn'],
+    ['🍪', 'Snickerdoodles'],
+    ['🧁', 'Vanilla, peppermint and hot cocoa macarons'],
+    ['❤️', 'Meringue cookies'],
+    ['💚', 'Gingerbread cookie cups'],
+  ] as const
+).map(([icon, title]) => ({
+  title,
+  media: { type: 'icon' as const, icon },
+}));
+
+/** Each title word drawn on how many lines: more than one is a split. */
+function splitWords(root: HTMLElement) {
+  return [...root.querySelectorAll('[data-item-card] [data-part="title"]')]
+    .flatMap((title) => {
+      const text = title.firstChild;
+      if (!text || text.nodeType !== Node.TEXT_NODE) return [];
+      const all = text.textContent ?? '';
+      let at = 0;
+      return all.split(/[\s-]+/).map((word) => {
+        const start = all.indexOf(word, at);
+        at = start + word.length;
+        const range = document.createRange();
+        range.setStart(text, start);
+        range.setEnd(text, at);
+        const tops = new Set(
+          [...range.getClientRects()].map((r) => Math.round(r.top))
+        );
+        return { word, lines: tops.size };
+      });
+    })
+    .filter((w) => w.lines > 1)
+    .map((w) => w.word);
+}
+
+/**
+ * An icon beside each item's words, two to a row on a phone and three from a
+ * tablet up. Where a card is too narrow for the words beside the icon, the
+ * icon goes on top and the words under it, so no word splits (app#1180). A
+ * wide card keeps the icon beside the words. Pick a screen in the toolbar.
+ */
+export const IconsBesideTheWords: Story = {
+  args: {
+    title: 'Inside the box',
+    detail: undefined,
+    itemLayout: 'grid',
+    perPhone: 2,
+    perTablet: 3,
+    perComputer: 3,
+    items: TREATS,
+    end: undefined,
+  },
+  play: async ({ canvasElement }) => {
+    await expect(splitWords(canvasElement)).toEqual([]);
+  },
+};
+
+/** The same on a phone: every icon sits above its words. */
+export const IconsOnAPhone: Story = {
+  args: IconsBesideTheWords.args,
+  globals: onScreen('phone'),
+  play: async ({ canvasElement }) => {
+    await expect(splitWords(canvasElement)).toEqual([]);
+    for (const card of canvasElement.querySelectorAll('[data-item-card]')) {
+      const icon = card.querySelector('[data-card-media-icon]')!;
+      const title = card.querySelector('[data-part="title"]')!;
+      await expect(icon.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+        title.getBoundingClientRect().top
+      );
+    }
   },
 };
 

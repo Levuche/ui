@@ -18,7 +18,7 @@ import {
 import { LinkCard } from '../src';
 
 /*
- * The collection section (C8 of the Gui Paulino clone test): many items as a
+ * The collection section (C8 of the reference page rebuild test): many items as a
  * list, a grid or a row to scroll, each a small card built from the shared
  * card groups (C1 to C6), with an optional closing row. No browser.
  */

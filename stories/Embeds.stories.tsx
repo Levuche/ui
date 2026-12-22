@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fireEvent, userEvent } from 'storybook/test';
 import {
+  AmazonMusicEmbed,
   AppleMusicEmbed,
   AudioPlayer,
   DeezerEmbed,
@@ -146,6 +147,45 @@ export const Deezer: StoryObj<typeof DeezerEmbed> = {
     const play = canvas.getByRole('link', { name: 'Listen: Morning chai' });
     await expect(play).toHaveAttribute('data-action', 'play_deezer');
     await expectTapSize(play, 'Play');
+  },
+};
+
+/**
+ * An Amazon Music album from the US site, then a listener's own playlist
+ * from the India site: each plays from the country site its link is on, and
+ * an artist's page, which the player doesn't take, stays a plain link.
+ */
+export const AmazonMusic: StoryObj<typeof AmazonMusicEmbed> = {
+  render: () => (
+    <div className="flex flex-col gap-4">
+      <AmazonMusicEmbed
+        url="https://music.amazon.com/albums/B0CHAI2024"
+        title="Monsoon songs"
+      />
+      <AmazonMusicEmbed
+        url="https://music.amazon.in/user-playlists/0123456789abcdef0123456789abcdefsune"
+        title="Morning chai"
+      />
+      <AmazonMusicEmbed
+        url="https://music.amazon.com/artists/B0ARTIST01/desi-origins"
+        title="Desi Origins on Amazon Music"
+      />
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvasElement.querySelector('iframe')).toBeNull();
+    const play = canvas.getByRole('link', { name: 'Play: Monsoon songs' });
+    await expect(play).toHaveAttribute('data-action', 'play_amazonmusic');
+    await expectTapSize(play, 'Play');
+    await expect(
+      canvas.getByRole('link', { name: 'Play: Morning chai' })
+    ).toHaveAttribute('data-action', 'play_amazonmusic');
+    await expect(
+      canvas.getByRole('link', { name: /Desi Origins on Amazon Music/ })
+    ).toHaveAttribute(
+      'href',
+      'https://music.amazon.com/artists/B0ARTIST01/desi-origins'
+    );
   },
 };
 

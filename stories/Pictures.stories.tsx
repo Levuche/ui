@@ -136,14 +136,15 @@ export const CarouselIndexPastEnd: StoryObj<typeof ImageCarousel> = {
   },
 };
 
-/** Moves on its own, with a pause button; never with reduced motion. */
+/** Moves on its own, with no pause button (ui#482); never with reduced motion. */
 export const CarouselAutoplay: StoryObj<typeof ImageCarousel> = {
   render: () => <ImageCarousel slides={SLIDES} autoplay={4} />,
   play: async ({ canvas }) => {
-    const pause = canvas.getByRole('button', { name: 'Pause slides' });
-    await userEvent.click(pause);
     await expect(
-      canvas.getByRole('button', { name: 'Play slides' })
+      canvas.queryByRole('button', { name: 'Pause slides' })
+    ).toBeNull();
+    await expect(
+      canvas.getByRole('button', { name: 'Next slide' })
     ).toBeVisible();
   },
 };
@@ -272,36 +273,22 @@ const logoMotion = (root: HTMLElement) =>
     ?.getAnimations()[0];
 
 /**
- * Logos that keep moving have a pause button, as WCAG 2.2.2 asks; it stops
- * them and moves them again. Nothing moves for visitors who ask for less
- * motion, so they get no button.
+ * Logos that keep moving have no pause button (ui#482): they keep moving,
+ * and stand still for visitors who ask for less motion.
  */
-export const LogosPauseButton: StoryObj<typeof LogoStrip> = {
+export const LogosKeepMoving: StoryObj<typeof LogoStrip> = {
   render: () => <LogoStrip title="As seen in" logos={LOGOS} mode="scroll" />,
   play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.queryByRole('button')).toBeNull();
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      await expect(canvas.queryByRole('button')).toBeNull();
+      await expect(logoMotion(canvasElement)).toBeUndefined();
       return;
     }
-    const pause = canvas.getByRole('button', {
-      name: 'Stop the moving logos',
-    });
-    await expectTapSize(pause, 'pause button');
     await expect(logoMotion(canvasElement)?.playState).toBe('running');
-    await userEvent.click(pause);
-    await waitFor(() =>
-      expect(logoMotion(canvasElement)?.playState).toBe('paused')
-    );
-    await userEvent.click(
-      canvas.getByRole('button', { name: 'Move the logos again' })
-    );
-    await waitFor(() =>
-      expect(logoMotion(canvasElement)?.playState).toBe('running')
-    );
   },
 };
 
-/** A still row has nothing to pause. */
+/** A still row doesn't move and has no button. */
 export const LogosStillHaveNoButton: StoryObj<typeof LogoStrip> = {
   render: () => <LogoStrip title="As seen in" logos={LOGOS} />,
   play: async ({ canvas, canvasElement }) => {

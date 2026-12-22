@@ -3,7 +3,7 @@ import { cleanEmail } from './message';
 import { safeHref } from './href';
 
 /*
- * A form on a creator's page (C7 of the Gui Paulino clone test, 6 Dec
+ * A form on a creator's page (C7 of the reference page rebuild test, 6 Dec
  * 2026): questions of six kinds, some required, sent to the creator. The
  * block (FormSection) draws the questions; the app's server checks what a
  * visitor sends with the same functions as here (checkFormAnswers), stores
@@ -40,7 +40,7 @@ export type FormFieldWidth = (typeof FORM_FIELD_WIDTHS)[number];
 export const FORM_PICK_TYPES = ['choice', 'choices'] as const;
 
 /**
- * How a form's questions look (gap 8 of the Gui Paulino rebuild, 6 Dec
+ * How a form's questions look (gap 8 of the reference page rebuild, 6 Dec
  * 2026): as typed, or in small capitals spaced apart, as "1. WHO IS THIS
  * FOR?". Left out, as typed.
  */
