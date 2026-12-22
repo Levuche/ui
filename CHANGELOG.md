@@ -9,7 +9,7 @@ change when it moves to that version.
 ### Added
 
 - Font width and OpenType features in text styles (ui#472,
-  Levuche/app#1155). A text style (`TextStyle`, so a card's styles, the
+  Levuche/app#1152). A text style (`TextStyle`, so a card's styles, the
   page's styles and a section's own) can set `width` (50 to 150 percent,
   drawn as `font-stretch`), `numbers` (`normal`, `tabular`, `oldstyle`),
   `smallCaps` and `ligatures` (`normal`, `none`, `fancy`). Each field is
