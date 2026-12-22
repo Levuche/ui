@@ -3629,6 +3629,31 @@ dialog[data-overlay-kind][data-overlay-motion='none']::backdrop {
 }
 
 /*
+ * A rich document's paragraph styles (app#1150, rich-text.ts): a paragraph
+ * a creator set as a title, subtitle or small print, in sizes beside the
+ * words around it. The page's own type scale, when it has one, reaches the
+ * same paragraphs (type-scale.ts) and wins. In the base layer, so a block's
+ * own classes still win.
+ */
+@layer base {
+  [data-site] [data-rich-style='title'] {
+    font-family: var(--site-heading-font, inherit);
+    font-size: 1.6em;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  [data-site] [data-rich-style='subtitle'] {
+    font-family: var(--site-heading-font, inherit);
+    font-size: 1.2em;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  [data-site] [data-rich-style='small'] {
+    font-size: 0.85em;
+  }
+}
+
+/*
  * A section's own text styles (ui#466, section-text-style.ts): Block
  * writes a CSS variable for each field set, as --ts-title-size, and its word
  * in data-text-style, as title-size, and only those words change the

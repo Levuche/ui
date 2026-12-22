@@ -12,6 +12,8 @@ import {
   type TypeRole,
 } from './type-scale';
 import { parseFontRef } from './typography';
+import { contrastRatio } from './contrast';
+import { isRichDocText, parseRichText, type RichInline } from './rich-text';
 
 /*
  * Warnings for text that's hard to read (ui#467, Levuche/app#1141): words
@@ -319,4 +321,69 @@ export function sectionTextStyleIssues(
     if (issues.length) out[part] = issues;
   }
   return out;
+}
+
+/** The least contrast words in a colour of their own need (WCAG AA). */
+export const MIN_MARK_CONTRAST = 4.5;
+
+/**
+ * Warnings for a rich document's own marks (app#1150): words in a colour
+ * too faint for the card they sit on, and words in a font without the
+ * letters they're written in. Markdown has no such marks, so gives none.
+ */
+export function richTextIssues(
+  text: unknown,
+  context: { fill?: string; language?: string }
+): ReadabilityIssue[] {
+  if (typeof text !== 'string' || !isRichDocText(text)) return [];
+  const issues: ReadabilityIssue[] = [];
+  const seen = new Set<string>();
+  const walk = (nodes: RichInline[], color?: string, font?: string) => {
+    for (const node of nodes) {
+      if (node.type === 'text') {
+        if (color && context.fill && !seen.has(`c${color}`)) {
+          const ratio = contrastRatio(color, context.fill);
+          if (ratio !== null && ratio < MIN_MARK_CONTRAST) {
+            seen.add(`c${color}`);
+            issues.push({
+              kind: 'contrast',
+              ratio: Math.round(ratio * 100) / 100,
+              message: `Words in ${color} are hard to read on this card (${ratio.toFixed(1)}:1).`,
+              fix: 'Pick a colour further from the card’s.',
+            });
+          }
+        }
+        if (font && !seen.has(`f${font}${node.text}`)) {
+          const scripts = new Set(textScripts(node.text));
+          const base = context.language?.toLowerCase().split('-')[0];
+          if (base && LANGUAGE_SCRIPTS[base])
+            scripts.add(LANGUAGE_SCRIPTS[base]);
+          const missing = missingScripts(font, [...scripts]);
+          if (missing.length && !seen.has(`f${font}`)) {
+            seen.add(`f${font}`);
+            const names = missing.map((script) => TEXT_SCRIPT_LABELS[script]);
+            issues.push({
+              kind: 'script',
+              message: `A font in this text has no ${names.join(' or ')} letters, so those words show in another font.`,
+              fix: 'Pick a font that has them for those words.',
+            });
+          }
+        }
+        continue;
+      }
+      walk(
+        node.children,
+        node.type === 'color' ? node.color : color,
+        node.type === 'font' ? node.font : font
+      );
+    }
+  };
+  for (const block of parseRichText(text, { headings: true }))
+    (block.type === 'heading'
+      ? [block.line]
+      : block.type === 'list'
+        ? block.items
+        : block.lines
+    ).forEach((line) => walk(line));
+  return issues;
 }

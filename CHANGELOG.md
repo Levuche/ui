@@ -8,6 +8,30 @@ change when it moves to that version.
 
 ### Added
 
+- Rich text documents (ui#468, ui#470, Levuche/app#1150). A text field can
+  hold a rich document, saved as JSON in the same string
+  (`{"v":1,"blocks":[…]}`, `RICH_DOC_VERSION`), for what markdown can't say:
+  underline (`u`), a highlighter in the page's colour (`hl`), a colour
+  (`color`, `#rrggbb`), another font (`font`, a reference such as `g:inter`,
+  `heading` or `u:<own font name>`), a size (`size`: `small`, `large`,
+  `xlarge`, in em) and a named style for a paragraph (`style`: `title`,
+  `subtitle`, `body`, `small`). `parseRichText` and `<RichText>` read a
+  document through `readRichDoc`, which keeps only known blocks and marks, a
+  hex colour, a safe font reference, at most `MAX_RICH_TEXT_FONTS` (4) fonts
+  a field (a fifth draws in the font around it) and a bounded number of
+  nodes; anything else keeps its words without the mark. Text that isn't a
+  document reads as markdown, exactly as before. `richDocText` saves blocks,
+  `richDocFromMarkdown` turns markdown into blocks for an editor,
+  `richTextFonts` lists a field's fonts (to load the free ones),
+  `richTextProblems` says what's wrong before saving (more than four fonts,
+  a document that can't be read), and `richTextIssues` warns about words in
+  a colour too faint for their card or a font without their letters.
+  `plainWords` reads a document's words, never its JSON. A title paragraph
+  is reached by the type scale's title style
+  (`:where([data-rich-style='title'])`, so its specificity is unchanged),
+  a subtitle by the subtitle style, small print by the small style, with
+  sizes of their own in `tokens.css` on a page without a scale. Nothing is
+  required of an app: no field holds a document until it saves one.
 - Font references and the free font catalogue (ui#463, Levuche/app#1135).
   A setting can name a font as `heading`, `text`, `d:<device font>`,
   `g:<catalogue family>` or `u:<uploaded font>`: `parseFontRef` reads one,
