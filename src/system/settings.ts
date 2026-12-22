@@ -4,6 +4,7 @@ import {
   MAX_ATTENTION_PLAYS,
   SITE_ATTENTIONS,
 } from './attention';
+import { isRichDocText, richTextProblems, richTextWords } from './rich-text';
 import { BUTTON_STYLE_FIELDS } from './button-style';
 import type { SourceKind } from './sources';
 import { BADGE_LOOK_KEYS, type SectionDefaults } from './section-defaults';
@@ -326,6 +327,12 @@ export const TEXT_LIMITS = {
   long: 2000,
 } as const;
 
+/**
+ * The most characters a rich document's JSON can take in a field, however
+ * few its words (app#1150): its marks can be many times its words.
+ */
+export const RICH_DOC_MAX_LENGTH = 60_000;
+
 /** The longest email address (RFC 5321). */
 export const EMAIL_MAX_LENGTH = 254;
 /** The longest phone number as typed, with its spaces and brackets. */
@@ -370,6 +377,12 @@ export type TextSetting = SettingBase & {
   minLength?: number;
   /** What it holds, when it's more than words; see TEXT_KINDS. */
   kind?: TextKind;
+  /**
+   * Drawn as rich text (RichText), so it can hold a rich document as well
+   * as markdown (app#1150): a longText only. `maxLength` then counts the
+   * document's words.
+   */
+  rich?: true;
   /**
    * For a username or messageTarget: the field beside it whose value names
    * the platform or channel, as 'platform' or 'channel'.
@@ -592,7 +605,11 @@ export type TextProblem =
   | 'not-a-username'
   | 'not-a-time-zone'
   | 'not-safe-css'
-  | 'not-an-icon';
+  | 'not-an-icon'
+  /** A rich document in a field that isn't drawn as rich text (app#1150). */
+  | 'not-rich'
+  /** A rich document that can't be read, or uses more than 4 fonts. */
+  | 'rich-problem';
 
 /**
  * What's wrong with a text field's value, for the editor to say beside the
@@ -624,7 +641,18 @@ export function textProblem(
   if (typeof value !== 'string') return 'not-text';
   const text = value.trim();
   if (text === '') return null;
-  const length = Array.from(text).length;
+  // A rich document (app#1150) only where the field is drawn as rich text,
+  // counted by its words, not its JSON.
+  const doc = isRichDocText(text);
+  if (doc && !(field.type === 'longText' && field.rich)) return 'not-rich';
+  if (
+    doc &&
+    (text.length > RICH_DOC_MAX_LENGTH || richTextProblems(text).length)
+  )
+    return 'rich-problem';
+  const length = Array.from(
+    doc ? richTextWords(text, { maxLength: RICH_DOC_MAX_LENGTH }) : text
+  ).length;
   if (field.maxLength !== undefined && length > field.maxLength) {
     return 'too-long';
   }

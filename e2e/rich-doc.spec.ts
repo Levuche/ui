@@ -209,3 +209,76 @@ test('marks get readability warnings, and plain words never show the JSON', asyn
   expect(plainWords(faint)).toBe('faintdarkनमस्ते');
   expect(plainWords('how to *get paid*')).toBe('how to get paid');
 });
+
+test('only fields drawn as rich text take a document, counted by its words', async () => {
+  const { textProblem, RICH_DOC_MAX_LENGTH } =
+    await import('../src/system/settings');
+  const { settingToJsonSchema } = await import('../src/system/json-schema');
+  const { BLOCKS } = await import('../src/system/registry');
+  const field = (block: string, name: string) => {
+    const settings = BLOCKS.find((one) => one.id === block)!.settings;
+    for (const one of settings as readonly {
+      name: string;
+      fields?: readonly { name: string }[];
+    }[]) {
+      if (one.name === name) return one;
+      for (const inner of one.fields ?? [])
+        if (inner.name === name) return inner;
+    }
+    throw new Error(name);
+  };
+  const text = field('text-block', 'text');
+  expect(text).toMatchObject({ type: 'longText', rich: true });
+  expect(field('quote-block', 'quote')).toMatchObject({ rich: true });
+  expect(field('faq-list', 'answer')).toMatchObject({ rich: true });
+  // Long marks, few words: it fits.
+  const marked = doc([
+    {
+      type: 'paragraph',
+      lines: Array.from({ length: 60 }, () => [
+        {
+          type: 'color',
+          color: '#c2410c',
+          children: [{ type: 'text', text: 'word' }],
+        },
+      ]),
+    },
+  ]);
+  expect(marked.length).toBeGreaterThan(2000);
+  expect(textProblem(text as never, marked)).toBeNull();
+  // Not in a field drawn as plain words.
+  expect(
+    textProblem({ name: 'title', label: 'Title', type: 'text' }, marked)
+  ).toBe('not-rich');
+  // Too many words, or fonts.
+  const long = doc([
+    { type: 'paragraph', lines: [[{ type: 'text', text: 'x'.repeat(2001) }]] },
+  ]);
+  expect(textProblem(text as never, long)).toBe('too-long');
+  const fonts = doc([
+    {
+      type: 'paragraph',
+      lines: [
+        ['g:inter', 'g:lora', 'g:roboto', 'heading', 'g:poppins'].map(
+          (font) => ({
+            type: 'font',
+            font,
+            children: [{ type: 'text', text: font }],
+          })
+        ),
+      ],
+    },
+  ]);
+  expect(textProblem(text as never, fonts)).toBe('rich-problem');
+  expect(textProblem(text as never, 'x'.repeat(RICH_DOC_MAX_LENGTH))).toBe(
+    'too-long'
+  );
+  // Agents are told.
+  const schema = settingToJsonSchema(text as never) as {
+    maxLength: number;
+    description: string;
+  };
+  expect(schema.maxLength).toBe(RICH_DOC_MAX_LENGTH);
+  expect(schema.description).toContain('{"v":1');
+  expect(schema.description).toContain('At most 2000 characters of words');
+});

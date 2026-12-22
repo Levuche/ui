@@ -924,6 +924,7 @@ export {
   PHONE_MAX_LENGTH,
   TEXT_KINDS,
   TEXT_LIMITS,
+  RICH_DOC_MAX_LENGTH,
   fitsSetting,
   productFields,
   productKinds,
