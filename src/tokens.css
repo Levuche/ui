@@ -236,6 +236,26 @@
     isolation: isolate;
   }
 }
+/*
+ * A section with its own style also keeps what's inside it in its box, as
+ * a card does. The margin leaves room for a badge or a
+ * status across the section's edge (placement.ts, overlap 'edge'), which
+ * reaches about 0.75rem out. Overflow clip keeps the section's own shadow,
+ * which a clip-path would cut. Unlayered and !important, over the rules
+ * below that let a section with an edge badge stop clipping; the section's
+ * own style can't set these (custom-style.ts).
+ */
+[data-section-style] {
+  overflow: clip !important;
+  overflow-clip-margin: 1.5rem !important;
+}
+/* Where overflow-clip-margin isn't known, a clip-path with the same room. */
+@supports not (overflow-clip-margin: 1px) {
+  [data-section-style] {
+    overflow: visible !important;
+    clip-path: inset(-1.5rem) !important;
+  }
+}
 [data-site='light'] {
   --site-bg: #ffffff;
   --site-surface: #fff4ec;
