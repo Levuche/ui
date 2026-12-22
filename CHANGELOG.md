@@ -4,7 +4,16 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
-## Unreleased
+## 0.31.0 (2026-12-22)
+
+Five example pages show the column counts and sizes a page of tiles already
+offers (#509), and Product in a list and Featured product draw better on a
+phone and beside a taller section (#514).
+
+**An app must change:** nothing is required to draw these. The app's test
+that counts the pages of tiles in `EXAMPLES` sees 25, not 20 (the five pages
+in columns), and levuche.com adds `COLUMN_EXAMPLES` to its gallery as it
+does `SEASONAL_EXAMPLES`, so it lists 240 examples.
 
 ### Added
 
