@@ -3,6 +3,7 @@ import { firstFontFamily, parseFontRef } from './typography';
 import {
   CASE_CSS,
   cleanTextStyle,
+  textFeatureCss,
   textStyleFont,
   type TextStyle,
 } from './text-style';
@@ -141,6 +142,8 @@ export function textStyleDeclarations(style: TextStyle | null): string[] {
   if (style.case) out.push(`text-transform:${CASE_CSS[style.case]}`);
   if (style.italic !== undefined)
     out.push(`font-style:${style.italic ? 'italic' : 'normal'}`);
+  for (const [property, value] of textFeatureCss(style))
+    out.push(`${property}:${value}`);
   const ink = style.color ?? 'currentColor';
   if (style.opacity !== undefined)
     out.push(`color:color-mix(in srgb, ${ink} ${style.opacity}%, transparent)`);

@@ -686,7 +686,13 @@ Japanese font covers in `missingScripts`) and `korean` apart. Right to left
 says so, and `<RichText>` adds `dir="auto"` only to a block with Arabic or
 Hebrew letters, so other pages keep their exact markup (the app's old-pages
 test). Layout already uses logical classes (`ps-`, `start-`, `rtl:`); keep
-it that way. Weight
+it that way. Width and features (ui#472): `width`, `numbers`,
+`smallCaps` and `ligatures` in `TextStyle` draw `font-stretch` and
+`font-variant-*` (`textFeatureCss` for the type scale, `--ts-<part>-width`
+and friends for sections; regenerate tokens.css with
+`sectionTextStyleRules()`); their fields have a `when` on `family` listing
+the free fonts that have the axis or feature (`catalogueChoicesWith`), and a
+face's `stretch` becomes `font-stretch` in its rule. Weight
 snaps with `catalogueWeight` (heavier on a tie); no italic face means no
 `font-style`, so nothing is slanted by the browser. At most 20 catalogue
 families a page. Story `System/Font references`, tests

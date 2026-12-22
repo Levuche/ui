@@ -137,6 +137,11 @@ test('a card’s own style takes free fonts, line height, case and italic', () =
     'lineHeight',
     'case',
     'italic',
+    // ui#472, shown only for a free font that has them.
+    'width',
+    'numbers',
+    'smallCaps',
+    'ligatures',
   ]);
   expect(
     textStyleCss({

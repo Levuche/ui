@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import { contrastRatio, colorHex } from './contrast';
 import { isSafeColor } from './theme';
-import { FONT_CATALOGUE } from './font-catalogue';
+import { catalogueChoicesWith, FONT_CATALOGUE } from './font-catalogue';
 import { SITE_FONTS, resolveFont, type SiteFontId } from './typography';
 
 /*
@@ -61,6 +61,15 @@ export const MAX_LINE_HEIGHT = 2.5;
 /** How the words are cased: as typed, capitals, small letters, or Title Case. */
 export const TEXT_CASES = ['none', 'upper', 'lower', 'title'] as const;
 export type TextCase = (typeof TEXT_CASES)[number];
+/** The narrowest and widest a font with a width axis draws, in percent (ui#472). */
+export const MIN_TEXT_WIDTH = 50;
+export const MAX_TEXT_WIDTH = 150;
+/** How numbers are drawn (ui#472): as the font has them, all one width, or old style. */
+export const TEXT_NUMBERS = ['normal', 'tabular', 'oldstyle'] as const;
+export type TextNumbers = (typeof TEXT_NUMBERS)[number];
+/** Ligatures (ui#472): as the font has them, none, or fancy ones too. */
+export const TEXT_LIGATURES = ['normal', 'none', 'fancy'] as const;
+export type TextLigatures = (typeof TEXT_LIGATURES)[number];
 
 export type TextStyle = {
   /** The font: the page's heading or words font, or a device font. */
@@ -80,6 +89,17 @@ export type TextStyle = {
   case?: TextCase;
   /** Slanted (italic) or upright; left out, as the words are. */
   italic?: boolean;
+  /**
+   * Narrower or wider letters, in percent of the usual (ui#472): only a free
+   * font with a width axis draws it; others keep their width.
+   */
+  width?: number;
+  /** Numbers all one width (for prices and tables) or old style (ui#472). */
+  numbers?: TextNumbers;
+  /** Small capitals, from a font that has them (ui#472). */
+  smallCaps?: boolean;
+  /** Ligatures off, or fancy ones on, from a font that has them (ui#472). */
+  ligatures?: TextLigatures;
 };
 
 const FONT_LABELS: Record<string, string> = {
@@ -189,6 +209,60 @@ export const TEXT_STYLE_FIELDS = [
     type: 'toggle',
     help: 'Slanted words. A free font without an italic is slanted by the browser.',
   },
+  // ui#472: each shown only for a free font that has it.
+  {
+    name: 'width',
+    label: 'Width',
+    type: 'number',
+    min: 60,
+    max: 125,
+    step: 5,
+    unit: '%',
+    control: 'slider',
+    help: 'Narrower or wider letters, for a font made to change its width. 100 is its usual width.',
+    when: { field: 'family', is: catalogueChoicesWith({ axis: 'wdth' }) },
+  },
+  {
+    name: 'numbers',
+    label: 'Numbers',
+    type: 'choice',
+    options: TEXT_NUMBERS,
+    optionLabels: {
+      normal: 'As the font has them',
+      tabular: 'All one width',
+      oldstyle: 'Old style',
+    },
+    control: 'menu',
+    help: 'All one width keeps prices and times in a column lined up.',
+    when: {
+      field: 'family',
+      is: catalogueChoicesWith({ features: ['tnum', 'onum'] }),
+    },
+  },
+  {
+    name: 'smallCaps',
+    label: 'Small capitals',
+    type: 'toggle',
+    help: 'Small letters drawn as capitals the height of small ones.',
+    when: { field: 'family', is: catalogueChoicesWith({ features: ['smcp'] }) },
+  },
+  {
+    name: 'ligatures',
+    label: 'Ligatures',
+    type: 'choice',
+    options: TEXT_LIGATURES,
+    optionLabels: {
+      normal: 'As the font has them',
+      none: 'Off',
+      fancy: 'Fancy ones too',
+    },
+    control: 'segments',
+    help: 'Letters the font joins, like fi. Fancy ones suit a title more than a paragraph.',
+    when: {
+      field: 'family',
+      is: catalogueChoicesWith({ features: ['liga', 'dlig'] }),
+    },
+  },
 ] as const;
 
 /** A number in range, or undefined for anything else. */
@@ -231,7 +305,47 @@ export function cleanTextStyle(
   if (TEXT_CASES.includes(raw.case as TextCase))
     clean.case = raw.case as TextCase;
   if (typeof raw.italic === 'boolean') clean.italic = raw.italic;
+  const width = within(raw.width, MIN_TEXT_WIDTH, MAX_TEXT_WIDTH);
+  if (width !== undefined) clean.width = Math.round(width * 10) / 10;
+  if (TEXT_NUMBERS.includes(raw.numbers as TextNumbers))
+    clean.numbers = raw.numbers as TextNumbers;
+  if (typeof raw.smallCaps === 'boolean') clean.smallCaps = raw.smallCaps;
+  if (TEXT_LIGATURES.includes(raw.ligatures as TextLigatures))
+    clean.ligatures = raw.ligatures as TextLigatures;
   return Object.keys(clean).length ? clean : null;
+}
+
+/** CSS font-variant-numeric for each way of drawing numbers (ui#472). */
+export const NUMBERS_CSS: Record<TextNumbers, string> = {
+  normal: 'normal',
+  tabular: 'tabular-nums',
+  oldstyle: 'oldstyle-nums',
+};
+
+/** CSS font-variant-ligatures for each choice (ui#472). */
+export const LIGATURES_CSS: Record<TextLigatures, string> = {
+  normal: 'normal',
+  none: 'none',
+  fancy: 'common-ligatures discretionary-ligatures',
+};
+
+/**
+ * The CSS a style's width and features draw (ui#472), as property and
+ * value, in the order they're written; empty when it sets none of them.
+ */
+export function textFeatureCss(
+  style: TextStyle | null
+): [property: string, value: string][] {
+  if (!style) return [];
+  const out: [string, string][] = [];
+  if (style.width !== undefined) out.push(['font-stretch', `${style.width}%`]);
+  if (style.numbers)
+    out.push(['font-variant-numeric', NUMBERS_CSS[style.numbers]]);
+  if (style.smallCaps !== undefined)
+    out.push(['font-variant-caps', style.smallCaps ? 'small-caps' : 'normal']);
+  if (style.ligatures)
+    out.push(['font-variant-ligatures', LIGATURES_CSS[style.ligatures]]);
+  return out;
 }
 
 /** CSS text-transform for each case. */
@@ -264,6 +378,13 @@ export function textStyleCss(style: unknown): CSSProperties | undefined {
   if (clean.case) css.textTransform = CASE_CSS[clean.case] as 'none';
   if (clean.italic !== undefined)
     css.fontStyle = clean.italic ? 'italic' : 'normal';
+  if (clean.width !== undefined) css.fontStretch = `${clean.width}%`;
+  if (clean.numbers)
+    css.fontVariantNumeric = NUMBERS_CSS[clean.numbers] as 'normal';
+  if (clean.smallCaps !== undefined)
+    css.fontVariantCaps = clean.smallCaps ? 'small-caps' : 'normal';
+  if (clean.ligatures)
+    css.fontVariantLigatures = LIGATURES_CSS[clean.ligatures] as 'normal';
   const ink = clean.color ?? 'currentColor';
   if (clean.opacity !== undefined)
     css.color = `color-mix(in srgb, ${ink} ${clean.opacity}%, transparent)`;

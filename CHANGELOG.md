@@ -8,6 +8,20 @@ change when it moves to that version.
 
 ### Added
 
+- Font width and OpenType features in text styles (ui#472,
+  Levuche/app#1155). A text style (`TextStyle`, so a card's styles, the
+  page's styles and a section's own) can set `width` (50 to 150 percent,
+  drawn as `font-stretch`), `numbers` (`normal`, `tabular`, `oldstyle`),
+  `smallCaps` and `ligatures` (`normal`, `none`, `fancy`). Each field is
+  shown only when the style's font is a free font that has it
+  (`catalogueChoicesWith`). The catalogue now says each family's `axes`
+  beyond weight (`CatalogueAxis`: width, and optical size, which the
+  browser sets by itself) and its `features` (`CATALOGUE_FEATURES`), and a
+  file that keeps its width axis has a `stretch` range, which
+  `catalogueFontFaceCss` writes as `font-stretch`. tokens.css has the
+  section rules for the four new fields. A style without them draws exactly
+  as before.
+
 - Right-to-left pages and words (ui#471): `<CreatorTheme>` writes
   `dir="rtl"` for a page in Arabic, Persian, Urdu, Hebrew or another
   right-to-left language (`languageDirection`), and `<RichText>` gives a
