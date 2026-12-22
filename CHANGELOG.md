@@ -6,6 +6,20 @@ change when it moves to that version.
 
 ## Unreleased
 
+### Added
+
+- Five example pages in columns (#509), as the owner asked: pages of
+  tiles that show the column counts and sizes the grid already offers, each
+  with its own theme and a big profile (136 px photo), and their own
+  arrangement on a phone, a tablet and a computer: Lantern Letters
+  (writers, two equal columns), Basil & Brass (food, three columns of 3, 4
+  and 3), Quarry Press (art, five small tiles across), Clearwater Coaching
+  (coaching, a wide column beside a narrow one) and Night Tram Sound
+  (music, a mixed grid). They're `COLUMN_EXAMPLES` and the last pages of
+  their categories in `EXAMPLES` (240 now). **An app must change:** nothing
+  (the app finds them by slug); levuche.com adds `COLUMN_EXAMPLES` to its
+  gallery as it does `SEASONAL_EXAMPLES`.
+
 ### Fixed
 
 - Product in a list keeps whole words on a phone (#514): its words and price
