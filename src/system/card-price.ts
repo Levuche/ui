@@ -2,7 +2,7 @@ import { filled } from './filled';
 import { cleanPeriod } from './period';
 
 /*
- * A price on any card (C5 of the Gui Paulino clone test, 5 Dec 2026): the
+ * A price on any card (C5 of the reference page rebuild test, 5 Dec 2026): the
  * price, an old price struck through with the saving worked out from the
  * two, and whether it repeats ("/ month") or is paid once. One shared group
  * (CARD_PRICE_SETTING in settings.ts) on every card that takes it, drawn by

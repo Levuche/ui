@@ -344,10 +344,17 @@ const SHADOW_CLASSES: Record<BlockShadow, string> = {
   lg: 'shadow-lg',
 };
 
+/*
+ * Hide on follows the page's own width, as the grid and item counts do
+ * (GRID_BREAKPOINTS, 48rem and 64rem): the nearest `site-screen` container
+ * is the SiteGrid, or the page's frame (`[data-site]`). So a phone preview
+ * inside a wide editor hides what a phone hides (app#1189). Outside a page
+ * frame nothing is hidden.
+ */
 const HIDE_CLASSES: Record<BlockScreen, string> = {
-  phone: 'max-md:hidden',
-  tablet: 'md:max-lg:hidden',
-  desktop: 'lg:hidden',
+  phone: '@max-3xl/site-screen:hidden',
+  tablet: '@3xl/site-screen:@max-5xl/site-screen:hidden',
+  desktop: '@5xl/site-screen:hidden',
 };
 
 /** What the look puts on a block's element. */

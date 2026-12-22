@@ -5,7 +5,7 @@ import { placementProps, type PlaceAnchor, PLACE_ANCHORS } from './placement';
 import { isSafeColor } from './theme';
 
 /*
- * A badge on any section (C3 of the Gui Paulino clone test, 5 Dec 2026): a
+ * A badge on any section (C3 of the reference page rebuild test, 5 Dec 2026): a
  * short label such as "New", "Most popular" or "Sold out", in a colour,
  * above the section's content, pinned inside one of its corners or edges,
  * or across its edge like a sticker, with an optional slight tilt and an

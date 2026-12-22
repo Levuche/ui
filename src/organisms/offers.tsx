@@ -134,7 +134,7 @@ export function BookingCard({
       ) : (
         head
       )}
-      {/* Either one may be left out (gap 3 of the Gui Paulino rebuild). */}
+      {/* Either one may be left out (gap 3 of the reference page rebuild). */}
       {filled(duration) || filled(price) ? (
         <p className="m-0 flex items-center justify-between gap-3 text-sm">
           {filled(duration) ? (

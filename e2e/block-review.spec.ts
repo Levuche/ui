@@ -123,15 +123,17 @@ function sources(dir: URL): { file: string; text: string }[] {
   });
 }
 
-test('nothing moves forever without a pause button (WCAG 2.2.2)', () => {
+test('nothing moves forever for visitors who ask for less motion', () => {
+  // The owner took the pause buttons off every moving part (ui#482), so
+  // what keeps looping must at least stand still for less motion.
   const files = sources(new URL('../src/', import.meta.url));
   let endless = 0;
   for (const { file, text } of files) {
     if (!/infinite/.test(text)) continue;
     if (file.endsWith('.css')) {
-      // Keyframes only; a block opts in and brings its own pause button.
-      // A moving background (ui#321) loops only where its pause button is
-      // drawn beside it, which the rule's selector asks for.
+      // Keyframes only; a block opts in. A moving background (ui#321)
+      // loops only beside its marker, which the rule's selector asks for,
+      // and only inside the no-preference media query.
       const rules = [
         ...text.matchAll(/([^{}]+)\{[^{}]*animation:[^;]*infinite/g),
       ];
@@ -141,9 +143,10 @@ test('nothing moves forever without a pause button (WCAG 2.2.2)', () => {
       continue;
     }
     endless++;
-    expect(text, `${file} loops, so it has a pause button`).toMatch(
-      /<MotionToggle\b/
-    );
+    const loops = text.match(/infinite/g)?.length ?? 0;
+    const safe =
+      text.match(/motion-safe:animate-\[[^\]\s'"]*infinite/g)?.length ?? 0;
+    expect(safe, `${file} loops only for motion-safe`).toBe(loops);
   }
   // The logo strip, the text strip and the word ring.
   expect(endless).toBe(3);

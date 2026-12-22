@@ -1,6 +1,6 @@
 {
   "name": "@levuche/ui",
-  "version": "0.28.0",
+  "version": "0.30.0",
   "private": true,
   "description": "The blocks creator sites on levuche.page are built from, themeable per creator.",
   "license": "SEE LICENSE IN LICENSE.md",
@@ -37,7 +37,8 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "test:stories": "vitest run",
-    "fonts:catalogue": "node scripts/font-catalogue.mjs"
+    "fonts:catalogue": "node scripts/font-catalogue.mjs",
+    "skills": "node .claude/shared-skills.mjs"
   },
   "peerDependencies": {
     "clsx": "^2.1.1",

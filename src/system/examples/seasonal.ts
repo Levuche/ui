@@ -1,4 +1,5 @@
 import { CHRISTMAS_EXAMPLES, PHONE, pic } from './christmas';
+import { pictureAlt, SAMPLE_SONG, SAMPLE_VIDEO } from './pictures';
 import type { CategoryId, Example } from './types';
 
 /*
@@ -103,7 +104,7 @@ const CAFE: Example = {
       props: {
         images: ['local-1', 'local-3', 'local-4', 'local-2'].map((name) => ({
           src: pic(name),
-          alt: 'An illustration of a little shop front',
+          alt: pictureAlt(name),
         })),
         itemLayout: 'grid',
         perPhone: 2,
@@ -119,7 +120,7 @@ const CAFE: Example = {
         to: PHONE,
         name: 'Hollyberry Café',
         detail: 'Ordering a Christmas box? Message us on WhatsApp.',
-        message: 'Hi Hollyberry Café, I’d like to order',
+        message: 'Hi Hollyberry Café, I’d like to order for Christmas.',
         showTarget: false,
       },
     },
@@ -185,7 +186,7 @@ const GUIDE: Example = {
         detail:
           '30 recipes, a baking plan for the week before Christmas and gift labels to print. A PDF you download right after you pay.',
         image: pic('food-2'),
-        imageAlt: 'A warm illustration of a dish',
+        imageAlt: pictureAlt('food-2'),
         ratio: 'video',
       },
     },
@@ -298,23 +299,23 @@ const LOVED_ONE: Example = {
         items: [
           {
             src: pic('travel-1'),
-            alt: 'An illustration of mountains and the sea',
+            alt: pictureAlt('travel-1'),
             span: '2x2',
             caption: 'The coast in March',
           },
           {
             src: pic('travel-2'),
-            alt: 'An illustration of mountains and the sea',
+            alt: pictureAlt('travel-2'),
             caption: 'The night train',
           },
           {
             src: pic('travel-3'),
-            alt: 'An illustration of mountains and the sea',
+            alt: pictureAlt('travel-3'),
             caption: 'Our first long hike',
           },
           {
             src: pic('travel-4'),
-            alt: 'An illustration of mountains and the sea',
+            alt: pictureAlt('travel-4'),
             span: '2x1',
             caption: 'Home for Christmas',
           },
@@ -330,7 +331,7 @@ const LOVED_ONE: Example = {
     {
       type: 'audio-player',
       props: {
-        src: 'https://example.com/audio/our-song.mp3',
+        src: SAMPLE_SONG,
         title: 'Our song',
         detail: 'The one from the ferry',
         image: pic('travel-2'),
@@ -339,7 +340,7 @@ const LOVED_ONE: Example = {
     {
       type: 'video-tile',
       props: {
-        src: 'https://example.com/videos/our-year.mp4',
+        src: SAMPLE_VIDEO,
         title: 'Our year in two minutes',
         poster: pic('travel-1'),
         caption: 'Made in secret, December 2026',

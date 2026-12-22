@@ -307,11 +307,28 @@ export function CardMediaView({
 }
 
 /**
+ * The least room a card's words take beside its media: about ten letters of
+ * a title. Below it the media wraps onto its own line (see MediaBeside).
+ * It replaces the words box's `flex-1`, so the words still fill the row;
+ * `min-w-0` stays, so one word longer than the whole card still breaks
+ * rather than spilling out.
+ */
+const BESIDE_MIN = 'min-w-0 flex-[1_1_9rem]';
+
+/**
  * A card's words with its media before them, after them or on top. `usual`
  * is where the card puts it when the creator hasn't picked: after the words
  * on an action card, before them elsewhere. `as` is `span` inside a link.
  * Draw it only when there's media to show (cleanCardMedia), so a card
  * without any keeps its HTML exactly.
+ *
+ * Beside the words, the media wraps onto its own line, above them (below
+ * them when it sits at the end), once the card has less than `BESIDE_MIN`
+ * left for the words (app#1180, 20 Dec 2026). Before, a two-up
+ * grid on a phone squeezed the words into a column a few letters wide, so
+ * "chocolate" and "Snickerdoodles" broke in the middle. It's the row
+ * wrapping, not a screen width, so it follows the card wherever it sits,
+ * and a wide card keeps its media beside the words.
  */
 export function MediaBeside({
   media,
@@ -345,13 +362,23 @@ export function MediaBeside({
       className={cn(
         place === 'top'
           ? 'flex flex-col items-start gap-3'
-          : 'flex items-center gap-4',
+          : cn(
+              // `content-start`: in a card taller than its words (a grid
+              // row), the media and the words sit together at the top
+              // rather than spreading apart.
+              'flex flex-wrap content-start items-center gap-x-4 gap-y-3',
+              // On its own line, the media follows the card's alignment.
+              '[.text-center_&]:justify-center [.text-end_&]:justify-end'
+            ),
         className
       )}
     >
       {place === 'end' ? null : art}
       <Tag
-        className={cn(wordsClassName, place === 'top' && 'w-full flex-none')}
+        className={cn(
+          wordsClassName,
+          place === 'top' ? 'w-full flex-none' : BESIDE_MIN
+        )}
       >
         {children}
       </Tag>
