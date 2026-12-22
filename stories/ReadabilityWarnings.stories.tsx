@@ -14,7 +14,9 @@ import {
  * Warnings for text that's hard to read (ui#467, Levuche/app#1141). Each
  * comes with a fix, and none stops a page from being saved: an editor shows
  * them beside the setting. Here each sample is drawn with its style, with
- * the warnings an editor would show under it.
+ * the warnings an editor would show under it. A colour too faint to read is
+ * drawn as a plain swatch beside the words, not on them, so this page itself
+ * stays readable (as in System/Contrast).
  */
 type Sample = {
   label: string;
@@ -60,7 +62,19 @@ function Warnings() {
         const issues = issuesFor(sample);
         return (
           <div key={sample.label} data-sample={sample.label}>
-            <p style={textStyleCss(sample.style)}>{sample.label}</p>
+            <div className="flex items-center gap-2">
+              {sample.style.color ? (
+                <span
+                  aria-hidden="true"
+                  data-swatch={sample.style.color}
+                  className="inline-block size-5 rounded border border-black/20"
+                  style={{ background: sample.style.color }}
+                />
+              ) : null}
+              <p style={textStyleCss({ ...sample.style, color: undefined })}>
+                {sample.label}
+              </p>
+            </div>
             {issues.length ? (
               <ul className="mt-1 text-sm text-amber-800">
                 {issues.map((issue) => (
