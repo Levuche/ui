@@ -18,6 +18,7 @@ export {
   relatedExamples,
   slugify as exampleSlug,
 } from './catalog';
+export { COLUMN_EXAMPLES } from './columns';
 export { SEASONAL_EXAMPLES } from './seasonal';
 export {
   RECIPES as EXAMPLE_LAYOUTS,
