@@ -11,6 +11,7 @@ import {
   type MarkedLine,
 } from '../system/highlight';
 import { isSafeHref } from '../system/href';
+import { hasRightToLeftLetters } from '../system/language';
 import {
   anchorId,
   parseRichText,
@@ -102,6 +103,17 @@ function inline(nodes: MarkedInline[], inMark = false): ReactNode[] {
 
 /** A line's plain words, for a heading's id. */
 const lineWords = inlineWords;
+
+/**
+ * dir="auto" for a block with right-to-left letters (ui#471), so an Arabic
+ * or Hebrew paragraph on any page reads right to left and a Latin one on
+ * a right-to-left page keeps its own way; nothing for other blocks, which
+ * keep the markup they had.
+ */
+const autoDir = (lines: readonly MarkedLine[]) =>
+  lines.some((line) => hasRightToLeftLetters(lineWords(line)))
+    ? { dir: 'auto' as const }
+    : {};
 
 function lines(rows: MarkedLine[]): ReactNode[] {
   return rows.map((row, i) => (
@@ -199,6 +211,7 @@ export function RichText({
               size={block.level === 2 ? 'md' : 'sm'}
               id={headingId(block.line)}
               className="mt-[0.5em] scroll-mt-4"
+              {...autoDir([block.line])}
             >
               {inline(block.line)}
             </SiteHeading>
@@ -210,13 +223,14 @@ export function RichText({
               key={i}
               className="m-0"
               {...(block.style ? lineStyle(block.style) : {})}
+              {...autoDir(block.lines)}
             >
               {lines(block.lines)}
             </p>
           );
         }
         const items = block.items.map((item, at) => (
-          <li key={at} className="m-0">
+          <li key={at} className="m-0" {...autoDir([item])}>
             {inline(item)}
           </li>
         ));

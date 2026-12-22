@@ -9,7 +9,11 @@ import type { SiteAttention } from './attention';
 import { cn } from './cn';
 import { OVERLAY_MOTIONS, type OverlayMotion } from './overlay';
 import { customStyleAttributes, customStyleSheet } from './custom-style';
-import { safeLanguage, type PageWordsInput } from './language';
+import {
+  languageDirection,
+  safeLanguage,
+  type PageWordsInput,
+} from './language';
 import { PageProvider, type PageSettings } from './page-context';
 import { rememberPage } from './page-words';
 import { hasSectionDefaults, type SectionDefaults } from './section-defaults';
@@ -732,6 +736,9 @@ export function CreatorTheme({
       className={cn('bg-site-bg text-site-text', className)}
       style={{ ...siteThemeStyle(drawn), ...style }}
       lang={language}
+      // A page in Arabic, Hebrew or another right-to-left language reads
+      // right to left (ui#471); others keep the markup they had.
+      {...(languageDirection(language) === 'rtl' ? { dir: 'rtl' } : {})}
       {...siteThemeAttributes(drawn)}
       {...customStyleAttributes(theme?.customCss, 'site')}
       {...(typeScale ? { 'data-type-scale': '' } : {})}

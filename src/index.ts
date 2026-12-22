@@ -197,6 +197,7 @@ export {
 export {
   MIN_BODY_SIZE,
   MIN_SMALL_SIZE,
+  languageScript,
   missingScripts,
   READABILITY_KINDS,
   sectionTextStyleIssues,
@@ -723,6 +724,8 @@ export {
 } from './system/progress';
 export {
   PAGE_LANGUAGES,
+  hasRightToLeftLetters,
+  languageDirection,
   loadPageWords,
   pageWordsLanguage,
   safeLanguage,

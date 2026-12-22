@@ -681,7 +681,12 @@ file, so unicode-range keeps Devanagari files off Latin-only pages. A
 Japanese family is about 120 files, one per slice of letters
 (Levuche/app#1153), each its own rule; preloads still pick the Latin file.
 `textScripts` tells `japanese` (kana), `han` (Chinese characters, which a
-Japanese font covers in `missingScripts`) and `korean` apart. Weight
+Japanese font covers in `missingScripts`) and `korean` apart. Right to left
+(ui#471): `<CreatorTheme>` adds `dir="rtl"` only when `languageDirection`
+says so, and `<RichText>` adds `dir="auto"` only to a block with Arabic or
+Hebrew letters, so other pages keep their exact markup (the app's old-pages
+test). Layout already uses logical classes (`ps-`, `start-`, `rtl:`); keep
+it that way. Weight
 snaps with `catalogueWeight` (heavier on a tie); no italic face means no
 `font-style`, so nothing is slanted by the browser. At most 20 catalogue
 families a page. Story `System/Font references`, tests

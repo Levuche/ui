@@ -174,6 +174,15 @@ const LANGUAGE_SCRIPTS: Record<string, TextScript> = {
   ko: 'korean',
 };
 
+/** The script a page language is written in, if it's one this knows. */
+export function languageScript(language: unknown): TextScript | undefined {
+  if (typeof language !== 'string') return undefined;
+  const base = language.split('-')[0]!.toLowerCase();
+  return Object.hasOwn(LANGUAGE_SCRIPTS, base)
+    ? LANGUAGE_SCRIPTS[base]
+    : undefined;
+}
+
 /** The scripts the letters of some words are written in, each once. */
 export function textScripts(text: unknown): TextScript[] {
   if (typeof text !== 'string') return [];
