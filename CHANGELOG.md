@@ -4,7 +4,22 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
-## Unreleased
+## 0.32.0 (2026-12-22)
+
+Custom fonts and rich text (#528): a free font catalogue of 75 families and
+23 pairs in many languages, font references in every text setting, the
+page's type scale, a section's own text styles with width and OpenType
+features, rich text documents with underline, highlight, colour, font and
+size, right-to-left pages, and uploads of up to 20 font families a page.
+A section with its own custom style also keeps its content in its box
+(#525).
+
+**An app must change:** move `@levuche/ui` to `v0.32.0`. Code that used
+`TextScript`'s `cjk` uses `japanese`, `han` or `korean`. Code that counted
+font faces against `MAX_FONT_FACES` gets 80, not 8. Nothing else is
+required: text that isn't a rich document reads as markdown as before, and a
+page without fonts or a type scale draws as before. The app's side is ready
+in Levuche/app#1306, which moves to this tag before it merges.
 
 ### Added
 
