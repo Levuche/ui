@@ -1,7 +1,8 @@
 import type { CSSProperties } from 'react';
 import { contrastRatio, colorHex } from './contrast';
 import { isSafeColor } from './theme';
-import { SITE_FONTS, siteFont } from './typography';
+import { catalogueChoicesWith, FONT_CATALOGUE } from './font-catalogue';
+import { SITE_FONTS, resolveFont, type SiteFontId } from './typography';
 
 /*
  * A text style (ui#306): one shared group a card's title and its detail
@@ -18,16 +19,25 @@ import { SITE_FONTS, siteFont } from './typography';
  * fields; textStyleSetting names it for a block. Plain data and functions.
  */
 
-/** Fonts a text style can pick: the page's two, or a device font. */
-export const TEXT_STYLE_FONTS = [
+/**
+ * A font a text style can pick: the page's heading or words font, a device
+ * font, or a free font from the catalogue as "g:<id>" (ui#465).
+ */
+export type TextStyleFont = 'heading' | 'text' | SiteFontId | `g:${string}`;
+
+/** Fonts a text style can pick, in the order an editor lists them. */
+export const TEXT_STYLE_FONTS: readonly TextStyleFont[] = [
   'heading',
   'text',
   ...SITE_FONTS.map((font) => font.id),
-] as const;
-export type TextStyleFont = (typeof TEXT_STYLE_FONTS)[number];
+  ...FONT_CATALOGUE.map((family) => `g:${family.id}` as const),
+];
 
 /** Weights, as CSS numbers. */
 export const TEXT_STYLE_WEIGHTS = [
+  '100',
+  '200',
+  '300',
   '400',
   '500',
   '600',
@@ -45,6 +55,21 @@ export const MIN_LETTER_SPACING = -3;
 export const MAX_LETTER_SPACING = 6;
 /** The faintest words can be, in percent: fainter can't be read. */
 export const MIN_TEXT_OPACITY = 40;
+/** Line height as a multiple of the size, from tight to airy (ui#465). */
+export const MIN_LINE_HEIGHT = 0.8;
+export const MAX_LINE_HEIGHT = 2.5;
+/** How the words are cased: as typed, capitals, small letters, or Title Case. */
+export const TEXT_CASES = ['none', 'upper', 'lower', 'title'] as const;
+export type TextCase = (typeof TEXT_CASES)[number];
+/** The narrowest and widest a font with a width axis draws, in percent (ui#472). */
+export const MIN_TEXT_WIDTH = 50;
+export const MAX_TEXT_WIDTH = 150;
+/** How numbers are drawn (ui#472): as the font has them, all one width, or old style. */
+export const TEXT_NUMBERS = ['normal', 'tabular', 'oldstyle'] as const;
+export type TextNumbers = (typeof TEXT_NUMBERS)[number];
+/** Ligatures (ui#472): as the font has them, none, or fancy ones too. */
+export const TEXT_LIGATURES = ['normal', 'none', 'fancy'] as const;
+export type TextLigatures = (typeof TEXT_LIGATURES)[number];
 
 export type TextStyle = {
   /** The font: the page's heading or words font, or a device font. */
@@ -58,12 +83,32 @@ export type TextStyle = {
   color?: string;
   /** How solid the words are, 40 to 100 percent. */
   opacity?: number;
+  /** Line height as a multiple of the size, as 1.2 (ui#465). */
+  lineHeight?: number;
+  /** Capitals, small letters or Title Case; `none` keeps them as typed. */
+  case?: TextCase;
+  /** Slanted (italic) or upright; left out, as the words are. */
+  italic?: boolean;
+  /**
+   * Narrower or wider letters, in percent of the usual (ui#472): only a free
+   * font with a width axis draws it; others keep their width.
+   */
+  width?: number;
+  /** Numbers all one width (for prices and tables) or old style (ui#472). */
+  numbers?: TextNumbers;
+  /** Small capitals, from a font that has them (ui#472). */
+  smallCaps?: boolean;
+  /** Ligatures off, or fancy ones on, from a font that has them (ui#472). */
+  ligatures?: TextLigatures;
 };
 
 const FONT_LABELS: Record<string, string> = {
   heading: 'Headings font',
   text: 'Words font',
   ...Object.fromEntries(SITE_FONTS.map((font) => [font.id, font.label])),
+  ...Object.fromEntries(
+    FONT_CATALOGUE.map((family) => [`g:${family.id}`, family.family])
+  ),
 };
 
 /** The fields of a text style, in the order an editor shows them. */
@@ -75,7 +120,7 @@ export const TEXT_STYLE_FIELDS = [
     options: TEXT_STYLE_FONTS,
     optionLabels: FONT_LABELS,
     control: 'menu',
-    help: 'The page’s heading or words font (with your uploaded fonts), or a font every device has. Left unset, as the card has it.',
+    help: 'The page’s heading or words font (with your uploaded fonts), a font every device has, or a free font. Left unset, as the words have it.',
   },
   {
     name: 'size',
@@ -94,6 +139,9 @@ export const TEXT_STYLE_FIELDS = [
     type: 'choice',
     options: TEXT_STYLE_WEIGHTS,
     optionLabels: {
+      '100': 'Thin',
+      '200': 'Extra light',
+      '300': 'Light',
       '400': 'Regular',
       '500': 'Medium',
       '600': 'Semibold',
@@ -131,6 +179,90 @@ export const TEXT_STYLE_FIELDS = [
     control: 'slider',
     help: 'Below 100 lets the card show through the words, as for a quieter line.',
   },
+  {
+    name: 'lineHeight',
+    label: 'Line height',
+    type: 'number',
+    min: MIN_LINE_HEIGHT,
+    max: MAX_LINE_HEIGHT,
+    step: 0.05,
+    unit: '×',
+    control: 'slider',
+    help: 'The space each line takes, as a multiple of the size: about 1.1 for titles, 1.5 for paragraphs.',
+  },
+  {
+    name: 'case',
+    label: 'Case',
+    type: 'choice',
+    options: TEXT_CASES,
+    optionLabels: {
+      none: 'As typed',
+      upper: 'CAPITALS',
+      lower: 'small letters',
+      title: 'Title Case',
+    },
+    control: 'segments',
+  },
+  {
+    name: 'italic',
+    label: 'Italic',
+    type: 'toggle',
+    help: 'Slanted words. A free font without an italic is slanted by the browser.',
+  },
+  // ui#472: each shown only for a free font that has it.
+  {
+    name: 'width',
+    label: 'Width',
+    type: 'number',
+    min: 60,
+    max: 125,
+    step: 5,
+    unit: '%',
+    control: 'slider',
+    help: 'Narrower or wider letters, for a font made to change its width. 100 is its usual width.',
+    when: { field: 'family', is: catalogueChoicesWith({ axis: 'wdth' }) },
+  },
+  {
+    name: 'numbers',
+    label: 'Numbers',
+    type: 'choice',
+    options: TEXT_NUMBERS,
+    optionLabels: {
+      normal: 'As the font has them',
+      tabular: 'All one width',
+      oldstyle: 'Old style',
+    },
+    control: 'menu',
+    help: 'All one width keeps prices and times in a column lined up.',
+    when: {
+      field: 'family',
+      is: catalogueChoicesWith({ features: ['tnum', 'onum'] }),
+    },
+  },
+  {
+    name: 'smallCaps',
+    label: 'Small capitals',
+    type: 'toggle',
+    help: 'Small letters drawn as capitals the height of small ones.',
+    when: { field: 'family', is: catalogueChoicesWith({ features: ['smcp'] }) },
+  },
+  {
+    name: 'ligatures',
+    label: 'Ligatures',
+    type: 'choice',
+    options: TEXT_LIGATURES,
+    optionLabels: {
+      normal: 'As the font has them',
+      none: 'Off',
+      fancy: 'Fancy ones too',
+    },
+    control: 'segments',
+    help: 'Letters the font joins, like fi. Fancy ones suit a title more than a paragraph.',
+    when: {
+      field: 'family',
+      is: catalogueChoicesWith({ features: ['liga', 'dlig'] }),
+    },
+  },
 ] as const;
 
 /** A number in range, or undefined for anything else. */
@@ -141,14 +273,23 @@ function within(value: unknown, min: number, max: number) {
 
 const rem = (px: number) => `${Math.round((px / 16) * 10000) / 10000}rem`;
 
-/** The style with only what a page can use: every field checked. */
-export function cleanTextStyle(style: unknown): TextStyle | null {
+const FONT_SET = new Set<string>(TEXT_STYLE_FONTS);
+
+/**
+ * The style with only what a page can use: every field checked. `maxSize`
+ * is the largest size kept (MAX_TEXT_SIZE for a card's words; a page's
+ * titles go larger, see type-scale.ts).
+ */
+export function cleanTextStyle(
+  style: unknown,
+  { maxSize = MAX_TEXT_SIZE }: { maxSize?: number } = {}
+): TextStyle | null {
   if (!style || typeof style !== 'object' || Array.isArray(style)) return null;
   const raw = style as Record<string, unknown>;
   const clean: TextStyle = {};
-  if (TEXT_STYLE_FONTS.includes(raw.family as TextStyleFont))
+  if (typeof raw.family === 'string' && FONT_SET.has(raw.family))
     clean.family = raw.family as TextStyleFont;
-  const size = within(raw.size, MIN_TEXT_SIZE, MAX_TEXT_SIZE);
+  const size = within(raw.size, MIN_TEXT_SIZE, maxSize);
   if (size !== undefined) clean.size = size;
   if (TEXT_STYLE_WEIGHTS.includes(raw.weight as TextStyleWeight))
     clean.weight = raw.weight as TextStyleWeight;
@@ -158,7 +299,66 @@ export function cleanTextStyle(style: unknown): TextStyle | null {
     clean.color = raw.color.trim();
   const opacity = within(raw.opacity, MIN_TEXT_OPACITY, 100);
   if (opacity !== undefined && opacity < 100) clean.opacity = opacity;
+  const lineHeight = within(raw.lineHeight, MIN_LINE_HEIGHT, MAX_LINE_HEIGHT);
+  if (lineHeight !== undefined)
+    clean.lineHeight = Math.round(lineHeight * 100) / 100;
+  if (TEXT_CASES.includes(raw.case as TextCase))
+    clean.case = raw.case as TextCase;
+  if (typeof raw.italic === 'boolean') clean.italic = raw.italic;
+  const width = within(raw.width, MIN_TEXT_WIDTH, MAX_TEXT_WIDTH);
+  if (width !== undefined) clean.width = Math.round(width * 10) / 10;
+  if (TEXT_NUMBERS.includes(raw.numbers as TextNumbers))
+    clean.numbers = raw.numbers as TextNumbers;
+  if (typeof raw.smallCaps === 'boolean') clean.smallCaps = raw.smallCaps;
+  if (TEXT_LIGATURES.includes(raw.ligatures as TextLigatures))
+    clean.ligatures = raw.ligatures as TextLigatures;
   return Object.keys(clean).length ? clean : null;
+}
+
+/** CSS font-variant-numeric for each way of drawing numbers (ui#472). */
+export const NUMBERS_CSS: Record<TextNumbers, string> = {
+  normal: 'normal',
+  tabular: 'tabular-nums',
+  oldstyle: 'oldstyle-nums',
+};
+
+/** CSS font-variant-ligatures for each choice (ui#472). */
+export const LIGATURES_CSS: Record<TextLigatures, string> = {
+  normal: 'normal',
+  none: 'none',
+  fancy: 'common-ligatures discretionary-ligatures',
+};
+
+/**
+ * The CSS a style's width and features draw (ui#472), as property and
+ * value, in the order they're written; empty when it sets none of them.
+ */
+export function textFeatureCss(
+  style: TextStyle | null
+): [property: string, value: string][] {
+  if (!style) return [];
+  const out: [string, string][] = [];
+  if (style.width !== undefined) out.push(['font-stretch', `${style.width}%`]);
+  if (style.numbers)
+    out.push(['font-variant-numeric', NUMBERS_CSS[style.numbers]]);
+  if (style.smallCaps !== undefined)
+    out.push(['font-variant-caps', style.smallCaps ? 'small-caps' : 'normal']);
+  if (style.ligatures)
+    out.push(['font-variant-ligatures', LIGATURES_CSS[style.ligatures]]);
+  return out;
+}
+
+/** CSS text-transform for each case. */
+export const CASE_CSS: Record<TextCase, string> = {
+  none: 'none',
+  upper: 'uppercase',
+  lower: 'lowercase',
+  title: 'capitalize',
+};
+
+/** The font-family list a style's font draws with, or undefined. */
+export function textStyleFont(family: TextStyleFont | undefined) {
+  return family ? resolveFont(family) : undefined;
 }
 
 /**
@@ -169,13 +369,22 @@ export function textStyleCss(style: unknown): CSSProperties | undefined {
   const clean = cleanTextStyle(style);
   if (!clean) return undefined;
   const css: CSSProperties = {};
-  if (clean.family === 'heading')
-    css.fontFamily = 'var(--site-heading-font, var(--site-font))';
-  else if (clean.family === 'text') css.fontFamily = 'var(--site-font)';
-  else if (clean.family) css.fontFamily = siteFont(clean.family)?.stack;
+  const font = textStyleFont(clean.family);
+  if (font) css.fontFamily = font;
   if (clean.size !== undefined) css.fontSize = rem(clean.size);
   if (clean.weight) css.fontWeight = Number(clean.weight);
   if (clean.spacing !== undefined) css.letterSpacing = rem(clean.spacing);
+  if (clean.lineHeight !== undefined) css.lineHeight = clean.lineHeight;
+  if (clean.case) css.textTransform = CASE_CSS[clean.case] as 'none';
+  if (clean.italic !== undefined)
+    css.fontStyle = clean.italic ? 'italic' : 'normal';
+  if (clean.width !== undefined) css.fontStretch = `${clean.width}%`;
+  if (clean.numbers)
+    css.fontVariantNumeric = NUMBERS_CSS[clean.numbers] as 'normal';
+  if (clean.smallCaps !== undefined)
+    css.fontVariantCaps = clean.smallCaps ? 'small-caps' : 'normal';
+  if (clean.ligatures)
+    css.fontVariantLigatures = LIGATURES_CSS[clean.ligatures] as 'normal';
   const ink = clean.color ?? 'currentColor';
   if (clean.opacity !== undefined)
     css.color = `color-mix(in srgb, ${ink} ${clean.opacity}%, transparent)`;

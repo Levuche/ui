@@ -30,6 +30,11 @@ export default tseslint.config(
     plugins: { 'react-hooks': reactHooks },
     rules: reactHooks.configs.recommended.rules,
   },
+  // Scripts run by npm in Node, as scripts/font-catalogue.mjs.
+  {
+    files: ['scripts/**/*.mjs'],
+    languageOptions: { globals: globals.node },
+  },
   ...storybook.configs['flat/recommended'],
   // Atomic levels: each level uses only the levels below it, so a block's
   // building pieces never depend on the blocks built from them.

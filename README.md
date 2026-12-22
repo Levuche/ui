@@ -215,6 +215,23 @@ Every block reads only `--site-*` CSS variables. `<CreatorTheme>` sets them:
   is dropped. Name them in `font` or `headingFont`, as
   `siteFontStack('Inter Tight')` does. `SITE_FONTS` lists sixteen fonts
   devices already have, which load nothing.
+- `catalogueFonts`: families from the free font catalogue (`FONT_CATALOGUE`,
+  75 families from Google Fonts with Latin, Latin Extended, Devanagari,
+  Gujarati, Bengali, Tamil, Arabic and Japanese)
+  the page uses anywhere, by id, as `['playfair-display', 'hind']`.
+  `<CreatorTheme>` writes their `@font-face` rules from
+  `https://fonts.levuche.page` with `font-display: swap` and each script's
+  `unicode-range`, so a visitor downloads only the files the page's letters
+  need. `font`, `headingFont`, `displayFont` and `highlightFont` also take
+  `g:<id>` (a catalogue family) and `d:<id>` (one of `SITE_FONTS`), and a
+  family named that way is loaded without being listed. At most 20.
+- Font references: a setting names a font as `heading`, `text`,
+  `d:<device font>`, `g:<catalogue family>` or `u:<uploaded font id>`.
+  `resolveFont(value, { uploads })` gives its font-family list (or the font
+  list saved before references, as it is), `fontRefCss({ font, weight,
+italic })` its CSS with the weight snapped to one the family has, and
+  `FONT_PAIRS` the ready-made heading and words pairs. See the System/Font
+  references story.
 - `textSize`: `compact`, `normal` (the default) or `large`. Every size
   stays in rem, so it follows the visitor's own text size and zoom; compact
   leaves small print as it is.
