@@ -10,8 +10,8 @@ name: Storybook
 #
 #     https://pr-<number>-levuche-storybook.<account subdomain>.workers.dev
 #
-# "Run workflow" on dev deploys it again by hand. Storybook is public, like
-# this repository.
+# "Run workflow" on dev tests and deploys it again by hand. Storybook is
+# public, like this repository.
 #
 # Repository secret: CLOUDFLARE_API_TOKEN (a token that can edit Workers and
 # the levuche.com DNS, as for the website). Repository variable:
@@ -36,51 +36,25 @@ env:
   WRANGLER_SEND_METRICS: 'false'
 
 jobs:
-  # Deploys only a commit whose CI passed. The push that starts this also
-  # starts CI (ci.yml) on the same commit, with the end-to-end tests; this
-  # job waits for that run and stops the deploy if it failed or was
-  # cancelled. If a rerun of CI passes, rerun this workflow's failed jobs.
+  # Deploys only a commit whose CI passed: the deploy job below needs this
+  # one, and holds no machine until it's done. A newer push cancels it, so
+  # merges close together end in one deploy, of the newest commit. If CI
+  # failed, "Re-run failed jobs" on this run tests again, then deploys.
   ci:
-    name: Wait for CI
+    name: CI
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/dev'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    uses: ./.github/workflows/ci.yml
     permissions:
-      actions: read
-    steps:
-      - name: Wait for CI on this commit
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SHA: ${{ github.sha }}
-        run: |
-          for i in $(seq 1 170); do
-            run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$SHA&per_page=50" \
-              --jq '[.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch")] | sort_by(.created_at) | last // empty | "\(.status) \(.conclusion) \(.html_url)"')
-            if [ -z "$run" ]; then
-              if [ "$i" -gt 12 ]; then
-                echo "::error::No CI run for $SHA. Start one (Actions > CI > Run workflow on this branch), then rerun this deploy."
-                exit 1
-              fi
-            else
-              read -r status conclusion url <<<"$run"
-              echo "CI: $status $conclusion $url"
-              if [ "$status" = "completed" ]; then
-                if [ "$conclusion" = "success" ]; then exit 0; fi
-                echo "::error::CI did not pass on $SHA ($conclusion): $url. Nothing was deployed."
-                exit 1
-              fi
-            fi
-            sleep 15
-          done
-          echo "::error::CI on $SHA took too long. Rerun this deploy once it passes."
-          exit 1
+      contents: read
 
   deploy:
     name: Deploy Storybook
     needs: ci
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/dev'
+    if: ${{ !cancelled() && needs.ci.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    # A deploy that has begun always finishes; the next one waits, and only
+    # the newest waits.
     concurrency:
       group: storybook-deploy
       cancel-in-progress: false
