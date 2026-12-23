@@ -466,7 +466,7 @@ export function EventList({
           dateTime={event.dateTime}
           className="inline-flex items-center gap-1.5 text-sm font-bold"
         >
-          <CalendarIcon size={16} />
+          <CalendarIcon size={16} className="flex-none" />
           <span data-part="meta" {...editable(editPath('data', n, 'date'))}>
             {event.date}
           </span>
@@ -480,7 +480,7 @@ export function EventList({
         </Item>
         {event.venue || event.city ? (
           <p className="text-site-text-2 m-0 inline-flex items-center gap-1.5 text-sm">
-            <MapPinIcon size={14} />
+            <MapPinIcon size={14} className="flex-none" />
             <span>
               {filled(event.venue) ? (
                 <span
