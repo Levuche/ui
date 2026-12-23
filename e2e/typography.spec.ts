@@ -12,12 +12,15 @@ import {
   lookProps,
   MAX_FONT_FACES,
   MAX_FONT_FAMILIES,
+  ownFontRefName,
   SITE_FONTS,
   SITE_LOOKS,
   SITE_TEXT_SIZES,
   siteFontStack,
   siteThemeAttributes,
   siteThemeStyle,
+  textStyleCss,
+  typeScaleCss,
   type SiteFontFace,
   type SiteTheme,
 } from '../src';
@@ -307,4 +310,81 @@ test.describe('in a browser', () => {
     );
     expect(asked).toBe(false);
   });
+});
+
+test('a font named in any script can be a page’s font (app upload names)', () => {
+  // An uploaded font keeps its own name (isSafeFontFamily takes letters of
+  // any script), so the page's font list has to take the same names.
+  for (const name of ['Schrift Größe Ñandú 字体', 'नोटो सान्स', 'خط عربي']) {
+    expect(isSafeFontFamily(name), name).toBe(true);
+    expect(isSafeFont(siteFontStack(name)), name).toBe(true);
+    const html = renderToStaticMarkup(
+      createElement(
+        CreatorTheme,
+        { theme: { font: siteFontStack(name) } },
+        'Hi'
+      )
+    );
+    expect(html, name).toContain(`&#x27;${name}&#x27;`);
+  }
+  // Still nothing that could end the name or the rule inside CSS.
+  for (const bad of [
+    'Inter; color: red',
+    'Inter}',
+    'url(x)',
+    'Inter\\',
+    'a:b',
+    'Inter<',
+    'Inter(',
+    '@import',
+  ])
+    expect(isSafeFont(bad), bad).toBe(false);
+});
+
+test('an uploaded font named like a free font is the one that draws', () => {
+  // Both rules name the family "Inter". A browser takes the later rule
+  // first, so the page's own file has to come after the free font's.
+  const html = renderToStaticMarkup(
+    createElement(
+      CreatorTheme,
+      {
+        theme: {
+          font: 'g:inter',
+          fonts: [
+            { family: 'Inter', src: 'https://fonts.levuche.page/u/own.woff2' },
+          ],
+        },
+      },
+      'Hi'
+    )
+  );
+  const own = html.indexOf('https://fonts.levuche.page/u/own.woff2');
+  const free = html.lastIndexOf('/inter/');
+  expect(own).toBeGreaterThan(-1);
+  expect(free).toBeGreaterThan(-1);
+  expect(own).toBeGreaterThan(free);
+});
+
+test('a text style can pick one of the page’s own fonts by name', () => {
+  expect(ownFontRefName('u:Stress Sans')).toBe('Stress Sans');
+  expect(ownFontRefName('u:字体')).toBe('字体');
+  for (const bad of [
+    'Stress Sans',
+    'u:',
+    "u:x'; color: red",
+    'u:a,b',
+    'g:inter',
+  ])
+    expect(ownFontRefName(bad), bad).toBeNull();
+  expect(textStyleCss({ family: 'u:Stress Sans', weight: '700' })).toEqual({
+    fontFamily: "'Stress Sans', var(--site-font)",
+    fontWeight: 700,
+  });
+  // A name that isn't safe is dropped, and the words keep their font.
+  expect(textStyleCss({ family: "u:x'; color: red", weight: '700' })).toEqual({
+    fontWeight: 700,
+  });
+  expect(typeScaleCss({ title: { family: 'u:Stress Sans' } })).toContain(
+    "font-family:'Stress Sans', var(--site-font)"
+  );
 });

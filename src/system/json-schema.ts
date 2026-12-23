@@ -132,7 +132,7 @@ function clean(schema: JsonSchema): JsonSchema {
 /** One field as JSON Schema. */
 /** What an agent reads about a field drawn as rich text (app#1150). */
 const RICH_NOTE = (words?: number) =>
-  `Markdown, or a rich text document as JSON: {"v":1,"blocks":[…]}, with paragraphs (lines of runs, and an optional style: title, subtitle, body or small), lists and runs of text in marks: strong, em, del, u, hl (highlighter), link (href), color (#rrggbb), font (a font reference, at most ${MAX_RICH_TEXT_FONTS} in the field) and size (small, large or xlarge).${words ? ` At most ${words} characters of words.` : ''}`;
+  `Markdown, or a rich text document as JSON: {"v":1,"blocks":[…]}, with paragraphs (lines of runs, and an optional style: title, subtitle, body or small), lists and runs of text in marks: strong, em, del, u, hl (highlighter), link (href), color (#rrggbb), font (a font reference: "g:" and a free font’s id, a device font’s id, "heading", "text", or "u:" and the name of one of the page’s own uploaded fonts; at most ${MAX_RICH_TEXT_FONTS} in the field) and size (small, large or xlarge).${words ? ` At most ${words} characters of words.` : ''}`;
 
 export function settingToJsonSchema(
   field: SettingField,

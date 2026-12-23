@@ -715,9 +715,13 @@ export function CreatorTheme({
       ? { language, words, ...(sectionDefaults ? { sectionDefaults } : {}) }
       : null;
   if (page) rememberPage(page);
+  // The page's own uploaded fonts come last, so one named like a free font
+  // ("Inter") is the one that draws: of two rules for the same family, weight
+  // and style a browser takes the later, and the free font's rules would
+  // otherwise win for every letter in their unicode-range.
   const faces = [
-    fontFaceCss(theme?.fonts),
     catalogueFontFaceCss(themeCatalogueFonts(theme)),
+    fontFaceCss(theme?.fonts),
   ]
     .filter(Boolean)
     .join('\n');

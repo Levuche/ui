@@ -56,7 +56,7 @@ Install a released version straight from GitHub (no npm account or token
 needed):
 
 ```bash
-npm install github:Levuche/ui#v0.32.0
+npm install github:Levuche/ui#v0.32.1
 ```
 
 The package ships TypeScript source. In a Next.js app:
@@ -225,6 +225,11 @@ Every block reads only `--site-*` CSS variables. `<CreatorTheme>` sets them:
   need. `font`, `headingFont`, `displayFont` and `highlightFont` also take
   `g:<id>` (a catalogue family) and `d:<id>` (one of `SITE_FONTS`), and a
   family named that way is loaded without being listed. At most 20.
+- An uploaded font for some words: a text style's `family` and a rich
+  text font mark take `u:<name>`, the font's family name as `fonts` lists
+  it (`ownFontRefName`, `ownFontList`). The uploaded fonts' rules are
+  written after the catalogue's, so an uploaded "Inter" draws in place of
+  the free one.
 - Font references: a setting names a font as `heading`, `text`,
   `d:<device font>`, `g:<catalogue family>` or `u:<uploaded font id>`.
   `resolveFont(value, { uploads })` gives its font-family list (or the font

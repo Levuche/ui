@@ -4,6 +4,34 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## 0.32.1 (2026-12-23)
+
+Fixes only (#540): a page's own uploaded fonts in text styles, font names
+in any script, and an uploaded font over a free one of the same name.
+
+**An app must change:** move `@levuche/ui` to `v0.32.1`. Nothing else to
+keep working. To offer uploaded fonts in text styles, an app sends
+`u:<name>` as a style's `family`. Levuche/app#1365, already in the app's
+`dev`, uses these and moves its pin from the fix's branch to this tag.
+
+### Fixed
+
+- A page's own uploaded fonts in every place a font is picked
+  (Levuche/app custom font fixes):
+  - A text style (`TextStyle`: a card's styles, the page's styles and a
+    section's own) takes an uploaded font by its family name as
+    `u:<name>`, the way a rich text font mark does. `ownFontRefName` reads
+    such a reference and `ownFontList` is the font list it draws with.
+  - `isSafeFont` takes letters and digits of any script, as
+    `isSafeFontFamily` does, so an uploaded font named "Größe" or "字体"
+    can be the page's font. Before, a page's font list with such a name was
+    dropped and the page fell back to its default font. Both also take the
+    marks that join letters (Hindi vowel signs, an accent typed apart from
+    its letter), which a name in Devanagari needs.
+  - `CreatorTheme` writes the uploaded fonts' `@font-face` rules after the
+    free catalogue's, so an uploaded font named like a free font ("Inter")
+    is the one that draws when a page uses both.
+
 ## 0.32.0 (2026-12-22)
 
 Custom fonts and rich text (#528): a free font catalogue of 75 families and

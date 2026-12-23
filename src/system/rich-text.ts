@@ -24,7 +24,12 @@
  * saved document can never add tags, styles or addresses the page doesn't
  * allow. Text that isn't a document is read as markdown, exactly as before.
  */
-import { isSafeFontFamily, parseFontRef, resolveFont } from './typography';
+import {
+  ownFontList,
+  ownFontRefName,
+  parseFontRef,
+  resolveFont,
+} from './typography';
 
 /** A run of text inside a paragraph or list item. */
 export type RichInline =
@@ -375,22 +380,15 @@ const MAX_NODES = 5000;
  * font around them.
  */
 export function richFontFamily(font: string): string | undefined {
-  const own = ownFontName(font);
-  if (own) return `'${own}', var(--site-font)`;
+  const own = ownFontRefName(font);
+  if (own) return ownFontList(own);
   return parseFontRef(font) ? resolveFont(font) : undefined;
-}
-
-/** The name in `u:<name>`, one of the page's own fonts, if it's safe. */
-function ownFontName(font: string): string | null {
-  if (!font.startsWith('u:')) return null;
-  const name = font.slice(2);
-  return isSafeFontFamily(name) ? name : null;
 }
 
 /** A font mark's reference, if it's one a document may use. */
 function cleanFont(value: unknown): string | null {
   if (typeof value !== 'string' || value.length > 80) return null;
-  if (value.startsWith('u:')) return ownFontName(value) ? value : null;
+  if (value.startsWith('u:')) return ownFontRefName(value) ? value : null;
   return parseFontRef(value) ? value : null;
 }
 

@@ -2,7 +2,13 @@ import type { CSSProperties } from 'react';
 import { contrastRatio, colorHex } from './contrast';
 import { isSafeColor } from './theme';
 import { catalogueChoicesWith, FONT_CATALOGUE } from './font-catalogue';
-import { SITE_FONTS, resolveFont, type SiteFontId } from './typography';
+import {
+  SITE_FONTS,
+  ownFontList,
+  ownFontRefName,
+  resolveFont,
+  type SiteFontId,
+} from './typography';
 
 /*
  * A text style (ui#306): one shared group a card's title and its detail
@@ -21,9 +27,12 @@ import { SITE_FONTS, resolveFont, type SiteFontId } from './typography';
 
 /**
  * A font a text style can pick: the page's heading or words font, a device
- * font, or a free font from the catalogue as "g:<id>" (ui#465).
+ * font, a free font from the catalogue as "g:<id>" (ui#465), or one of the
+ * page's own uploaded fonts by its family name as "u:<name>", the way rich
+ * text names one.
  */
-export type TextStyleFont = 'heading' | 'text' | SiteFontId | `g:${string}`;
+export type TextStyleFont =
+  'heading' | 'text' | SiteFontId | `g:${string}` | `u:${string}`;
 
 /** Fonts a text style can pick, in the order an editor lists them. */
 export const TEXT_STYLE_FONTS: readonly TextStyleFont[] = [
@@ -120,7 +129,7 @@ export const TEXT_STYLE_FIELDS = [
     options: TEXT_STYLE_FONTS,
     optionLabels: FONT_LABELS,
     control: 'menu',
-    help: 'The page’s heading or words font (with your uploaded fonts), a font every device has, or a free font. Left unset, as the words have it.',
+    help: 'The page’s heading or words font, one of your uploaded fonts, a font every device has, or a free font. Left unset, as the words have it.',
   },
   {
     name: 'size',
@@ -287,7 +296,10 @@ export function cleanTextStyle(
   if (!style || typeof style !== 'object' || Array.isArray(style)) return null;
   const raw = style as Record<string, unknown>;
   const clean: TextStyle = {};
-  if (typeof raw.family === 'string' && FONT_SET.has(raw.family))
+  if (
+    typeof raw.family === 'string' &&
+    (FONT_SET.has(raw.family) || ownFontRefName(raw.family))
+  )
     clean.family = raw.family as TextStyleFont;
   const size = within(raw.size, MIN_TEXT_SIZE, maxSize);
   if (size !== undefined) clean.size = size;
@@ -358,7 +370,11 @@ export const CASE_CSS: Record<TextCase, string> = {
 
 /** The font-family list a style's font draws with, or undefined. */
 export function textStyleFont(family: TextStyleFont | undefined) {
-  return family ? resolveFont(family) : undefined;
+  if (!family) return undefined;
+  // One of the page's own fonts, by name: its @font-face rules are the
+  // page's (fontFaceCss), so the name alone finds it.
+  const own = ownFontRefName(family);
+  return own ? ownFontList(own) : resolveFont(family);
 }
 
 /**
