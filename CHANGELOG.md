@@ -4,7 +4,15 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
-## Unreleased
+## 0.32.1 (2026-12-23)
+
+Fixes only (#540): a page's own uploaded fonts in text styles, font names
+in any script, and an uploaded font over a free one of the same name.
+
+**An app must change:** move `@levuche/ui` to `v0.32.1`. Nothing else to
+keep working. To offer uploaded fonts in text styles, an app sends
+`u:<name>` as a style's `family`. Levuche/app#1365, already in the app's
+`dev`, uses these and moves its pin from the fix's branch to this tag.
 
 ### Fixed
 
@@ -23,9 +31,6 @@ change when it moves to that version.
   - `CreatorTheme` writes the uploaded fonts' `@font-face` rules after the
     free catalogue's, so an uploaded font named like a free font ("Inter")
     is the one that draws when a page uses both.
-
-**An app must change:** nothing to keep working. To offer uploaded fonts in
-text styles, an app sends `u:<name>` as a style's `family`.
 
 ## 0.32.0 (2026-12-22)
 
