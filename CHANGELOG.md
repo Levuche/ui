@@ -4,7 +4,10 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
-## Unreleased
+## 0.33.0 (2026-12-23)
+
+A page's own uploaded fonts in text styles, with names in any script, and
+over a free font of the same name (#540).
 
 ### Fixed
 
@@ -24,8 +27,9 @@ change when it moves to that version.
     free catalogue's, so an uploaded font named like a free font ("Inter")
     is the one that draws when a page uses both.
 
-**An app must change:** nothing to keep working. To offer uploaded fonts in
-text styles, an app sends `u:<name>` as a style's `family`.
+**An app must change:** move `@levuche/ui` to `v0.33.0`; nothing else to
+keep working. To offer uploaded fonts in text styles, an app sends
+`u:<name>` as a style's `family`.
 
 ## 0.32.0 (2026-12-22)
 
