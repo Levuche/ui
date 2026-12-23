@@ -46,6 +46,8 @@ export {
   isSafeFontFamily,
   MAX_FONT_FACES,
   MAX_FONT_FAMILIES,
+  ownFontList,
+  ownFontRefName,
   parseFontRef,
   resolveFont,
   SITE_FONT_KINDS,
