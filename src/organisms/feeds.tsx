@@ -454,7 +454,14 @@ export function EventList({
   /** One event's words and buttons, for a row or a card. */
   const row = (event: EventItem, n: number) => (
     <>
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <div
+        className={cn(
+          'flex min-w-0 flex-col gap-0.5',
+          // In a row the words keep room to read: where the buttons leave
+          // them less, the buttons go below. A card is a column already.
+          layout.as === 'stack' ? 'grow basis-48' : 'flex-1'
+        )}
+      >
         <time
           dateTime={event.dateTime}
           className="inline-flex items-center gap-1.5 text-sm font-bold"
