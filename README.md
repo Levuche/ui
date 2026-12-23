@@ -111,7 +111,9 @@ The app provides `react`, `clsx`, `tailwind-merge` and Tailwind CSS v4
 
 ### Colours a visitor can read
 
-`isSafeColor` only checks that a colour is a plain value. In the theme editor,
+`isSafeColor` only checks that a colour is a plain value. A screen that needs
+nothing else imports it from `@levuche/ui/safe-color`, which brings no font
+catalogue with it. In the theme editor,
 `contrastIssues(theme)` says which of the creator's pairs are too faint to
 read by WCAG 2.2 AA (4.5:1 for text, 3:1 for buttons against the page): text
 and softer text on the page and on cards, links, button text on the accent,

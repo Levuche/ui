@@ -2,7 +2,7 @@ import { isEventTime } from './calendar';
 import { colorHex, surfacePaint } from './contrast';
 import { filled } from './filled';
 import { placementProps, type PlaceAnchor, PLACE_ANCHORS } from './placement';
-import { isSafeColor } from './theme';
+import { isSafeColor } from './safe-color';
 
 /*
  * A badge on any section (C3 of the reference page rebuild test, 5 Dec 2026): a

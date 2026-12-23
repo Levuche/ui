@@ -8,7 +8,7 @@ import {
   fillEffectVars,
   type FillEffects,
 } from './fill-effects';
-import { isSafeColor } from './theme';
+import { isSafeColor } from './safe-color';
 import { SITE_FONTS, siteFont } from './typography';
 
 /*

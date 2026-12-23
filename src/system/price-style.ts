@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { contrastRatio, SURFACE_INK_COLORS } from './contrast';
-import { isSafeColor } from './theme';
+import { isSafeColor } from './safe-color';
 
 /*
  * How a list shows its prices (ui#327): on a line under the words, as

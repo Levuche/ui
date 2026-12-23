@@ -4,6 +4,28 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## Unreleased
+
+**An app must change:** nothing. Moving to the release is enough for its
+screens to stop downloading the font catalogue where they only check a colour
+or draw a link.
+
+### Added
+
+- `@levuche/ui/safe-color`: `isSafeColor` on its own, importing nothing.
+  `isSafeColor` from `@levuche/ui` is the same check and works as before.
+
+### Fixed
+
+- Colour checks and links no longer bring the free font catalogue (over
+  400 KB) with them. `isSafeColor` and `schemeTheme` lived in the theme's
+  file and `anchorId`, which every link reads, in the rich text's, and both
+  bring the catalogue, so a screen that used nothing else of it could still
+  download it. Each is now in a small file of its own. The contrast checks (`colorHex`,
+  `contrastRatio`, `contrastIssues` and the rest), backgrounds, badges, name
+  styles, social links, surfaces, links and buttons are free of it too. The
+  drawn sections and the theme still read it, since they draw its fonts.
+
 ## 0.32.1 (2026-12-23)
 
 Fixes only (#540): a page's own uploaded fonts in text styles, font names

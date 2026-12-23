@@ -14,7 +14,7 @@ import { editable, type EditPaths } from '../system/edit';
 import type { PartName } from '../system/parts';
 import type { LinkBehavior } from '../system/href';
 import { cssImageUrl, type ImageSrc } from '../system/image';
-import { isSafeColor } from '../system/theme';
+import { isSafeColor } from '../system/safe-color';
 import { filled } from '../system/filled';
 
 /** How a link tile looks. */

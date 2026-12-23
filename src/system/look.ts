@@ -20,10 +20,10 @@ import { spaceProps, type BlockSpace } from './space';
 import { attentionProps, type BlockAttention } from './attention';
 import { given, hasSectionDefaults } from './section-defaults';
 import { surfaceProps, type BlockSurface, type SurfaceFill } from './surface';
+import { isSafeColor } from './safe-color';
 import {
   SITE_HOVERS,
   SITE_TAPS,
-  isSafeColor,
   sectionDarkStyle,
   siteThemeStyle,
   type SiteColors,

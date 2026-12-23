@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { colorHex } from './contrast';
-import { isSafeColor } from './theme';
+import { isSafeColor } from './safe-color';
 
 /*
  * The creator header's own details (ui#314): a ring around the photo with

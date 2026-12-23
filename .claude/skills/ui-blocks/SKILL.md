@@ -1616,6 +1616,17 @@ theme, version)` checks one version. Same idea would fix the page's
   over the position word). Never write the focus into CSS by hand:
   `pictureFocus` drops anything that isn't two numbers.
 
+- `src/system/theme.tsx`, `typography.ts`, `rich-text.ts` and `look.ts`
+  bring the whole font catalogue (over 400 KB) to whatever imports them, and
+  a bundler keeps a file whole once anything on the site uses the rest of
+  it. So a file that only checks a colour imports `isSafeColor` from
+  `./safe-color` and a theme's light or dark version from `./scheme-theme`,
+  never from `./theme`, an anchor comes from `./anchor-id`, never from
+  `./rich-text`, and types are taken with `import type`.
+  `e2e/safe-color.spec.ts` says when a colour file or a link brings the
+  catalogue again. `@levuche/ui/safe-color` is the package's own address for
+  the check; add one only for a part that small and that shared.
+
 ## When you learn something
 
 Add it here in the same PR (see `levuche-skills`).
