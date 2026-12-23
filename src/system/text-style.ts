@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { contrastRatio, colorHex } from './contrast';
-import { isSafeColor } from './theme';
+import { isSafeColor } from './safe-color';
 import { catalogueChoicesWith, FONT_CATALOGUE } from './font-catalogue';
 import {
   SITE_FONTS,

@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import { colorHex } from './contrast';
 import { filled } from './filled';
 import { safeImageSource, type ImageSrc } from './image';
-import { isSafeColor } from './theme';
+import { isSafeColor } from './safe-color';
 
 /*
  * Something to look at beside a card's words (C4 of the reference page

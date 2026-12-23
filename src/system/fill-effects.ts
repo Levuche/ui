@@ -1,5 +1,5 @@
 import { mixHex } from './contrast';
-import { isSafeColor } from './theme';
+import { isSafeColor } from './safe-color';
 
 /*
  * A shadow, a see-through or frosted fill and a shaped edge (ui#365,

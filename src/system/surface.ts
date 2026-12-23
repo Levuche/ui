@@ -6,7 +6,8 @@ import {
   tonePaint,
 } from './contrast';
 import type { BlockLook } from './look';
-import { isSafeColor, type SiteTheme } from './theme';
+import { isSafeColor } from './safe-color';
+import type { SiteTheme } from './theme';
 
 /*
  * A card's own surface: how it's filled, in which colour, with a shadow in

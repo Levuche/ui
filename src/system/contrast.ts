@@ -15,12 +15,9 @@ import {
 } from './background';
 import type { BlockLook } from './look';
 import { nameTint, type NameLook } from './name-style';
-import {
-  isSafeColor,
-  schemeTheme,
-  type SiteColors,
-  type SiteTheme,
-} from './theme';
+import { isSafeColor } from './safe-color';
+import { schemeTheme } from './scheme-theme';
+import type { SiteColors, SiteTheme } from './theme';
 
 /*
  * Contrast checks for a creator's own colours. isSafeColor only says a colour

@@ -6,7 +6,7 @@ import {
   type ImageSrc,
 } from './image';
 import { PLACE_ANCHORS } from './placement';
-import { isSafeColor } from './theme';
+import { isSafeColor } from './safe-color';
 
 /*
  * A block's own background, behind its words: a gradient, a faint pattern or

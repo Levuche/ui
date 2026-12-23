@@ -26,7 +26,7 @@ import {
   type ItemLayoutProps,
 } from '../system/item-layout';
 import type { LiveProps } from '../system/live';
-import { isSafeColor } from '../system/theme';
+import { isSafeColor } from '../system/safe-color';
 import { WORDS_EN } from '../system/words/en';
 import { usePageLocale, usePageWords } from '../system/page-words';
 import { filled } from '../system/filled';

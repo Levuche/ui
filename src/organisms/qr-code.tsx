@@ -7,7 +7,7 @@ import { ItemHead, type HeadingTag } from '../molecules/item-head';
 import { cn } from '../system/cn';
 import { editable } from '../system/edit';
 import { safeImageSource } from '../system/image';
-import { isSafeColor } from '../system/theme';
+import { isSafeColor } from '../system/safe-color';
 import { usePageWords } from '../system/page-words';
 import { filled } from '../system/filled';
 
