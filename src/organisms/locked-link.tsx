@@ -246,7 +246,7 @@ export function LockedLink({
               className: NO_MARKER,
             })}
           >
-            <LockIcon size={18} />
+            <LockIcon size={18} className="flex-none" />
             {buttonWords}
           </summary>
           <div className="flex flex-col gap-3 pt-3">
@@ -317,7 +317,7 @@ export function LockedLink({
       <SiteButton
         ref={trigger}
         variant={buttonVariant}
-        icon={<LockIcon size={18} />}
+        icon={<LockIcon size={18} className="flex-none" />}
         action="lock_open"
         aria-haspopup="dialog"
         fullWidth

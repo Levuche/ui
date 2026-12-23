@@ -21,6 +21,7 @@ or draw a link.
   keep room to read and its buttons go below them. The date was drawn over
   "Sold out" and the title was squeezed when both buttons showed.
   The date's and the place's icons keep their size when the words wrap.
+- Locked link: the lock keeps its size when a long label wraps on a phone.
 - Colour checks and links no longer bring the free font catalogue (over
   400 KB) with them. `isSafeColor` and `schemeTheme` lived in the theme's
   file and `anchorId`, which every link reads, in the rich text's, and both
