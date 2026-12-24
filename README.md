@@ -56,7 +56,7 @@ Install a released version straight from GitHub (no npm account or token
 needed):
 
 ```bash
-npm install github:Levuche/ui#v0.32.1
+npm install github:Levuche/ui#v0.32.2
 ```
 
 The package ships TypeScript source. In a Next.js app:

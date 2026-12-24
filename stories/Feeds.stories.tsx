@@ -216,11 +216,22 @@ export const EventsOnASmallPhone: StoryObj<typeof EventList> = {
       await expect(buttons.getBoundingClientRect().top).toBeGreaterThanOrEqual(
         words.getBoundingClientRect().bottom
       );
+      // Room to read, not a letter or two a line.
+      await expect(words.clientWidth).toBeGreaterThanOrEqual(192);
     }
     await expect(canvasElement.scrollWidth).toBeLessThanOrEqual(
       canvasElement.clientWidth
     );
   },
+};
+
+/**
+ * On a usual phone too: both buttons fit on one line there, so the row used
+ * to stay whole and leave the words a letter or two a line.
+ */
+export const EventsOnAPhone: StoryObj<typeof EventList> = {
+  ...EventsOnASmallPhone,
+  globals: onScreen('phone'),
 };
 
 /** Events as cards in a row to swipe: each keeps its ticket link. */
