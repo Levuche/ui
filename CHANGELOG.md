@@ -4,11 +4,14 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
-## Unreleased
+## 0.32.3 (2026-12-24)
 
-**An app must change:** an app that emails a visitor who signs up to a
-newsletter (to confirm, or a welcome) says so with `labels.sent` on
-`NewsletterBand`. Without it, nothing.
+One fix (#550): the newsletter sign-up's thank-you no longer promises an
+email.
+
+**An app must change:** move `@levuche/ui` to `v0.32.3`. Only an app that
+emails a visitor who signs up to a newsletter (to confirm, or a welcome) has
+more to do: it says so with `labels.sent` on `NewsletterBand`.
 
 ### Fixed
 
