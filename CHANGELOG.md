@@ -6,8 +6,8 @@ change when it moves to that version.
 
 ## 0.32.4 (2026-12-24)
 
-One fix: a page with a Latest videos section no longer slides sideways on a
-phone.
+Fixes only: a page with a Latest videos section no longer slides sideways on
+a phone, and Latest posts' pictures stay square.
 
 **An app must change:** move `@levuche/ui` to `v0.32.4`. Nothing else.
 
@@ -15,6 +15,8 @@ phone.
 
 - Latest videos: each cover is as wide as its column, whatever the picture's
   own size. A large cover used to push the page wider than a phone.
+- Latest posts: a picture keeps its square beside a long post. It used to
+  stretch into a tall strip.
 - Repository and Repositories: a long name with no place to break wraps in
   its card.
 

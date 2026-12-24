@@ -196,7 +196,7 @@ export function LatestPosts({
                     alt=""
                     ratio="square"
                     sizes="64px"
-                    className="w-16 flex-none"
+                    className="w-16 flex-none self-start"
                   />
                 ) : null}
                 <div className="flex min-w-0 flex-col gap-0.5">

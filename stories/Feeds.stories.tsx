@@ -166,6 +166,25 @@ export const Posts: StoryObj<typeof LatestPosts> = {
   },
 };
 
+/** A picture keeps its square beside a long post, never a tall strip. */
+export const PostsWithPictures: StoryObj<typeof LatestPosts> = {
+  globals: onScreen('small'),
+  render: () => (
+    <LatestPosts
+      title="From the blog"
+      data={POSTS.map((post) => ({ ...post, image: COVER }))}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const pictures = canvasElement.querySelectorAll('li img');
+    await expect(pictures).toHaveLength(2);
+    for (const picture of pictures) {
+      const { width, height } = picture.getBoundingClientRect();
+      await expect(Math.round(height)).toBe(Math.round(width));
+    }
+  },
+};
+
 /** Live now: the title, the viewers and a player that loads on a tap. */
 export const Live: StoryObj<typeof LiveStatus> = {
   render: () => (
