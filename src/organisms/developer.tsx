@@ -327,7 +327,7 @@ function RepoBody({
       : undefined;
   return (
     <>
-      <Heading className="m-0 text-base font-bold">
+      <Heading className="m-0 text-base font-bold [overflow-wrap:anywhere]">
         <SiteLink href={repo.url} newTab action="repo_click">
           {repo.owner ? (
             <span className="font-normal">{repo.owner}/</span>
@@ -336,7 +336,9 @@ function RepoBody({
         </SiteLink>
       </Heading>
       {repo.description ? (
-        <p className="text-site-text-2 m-0 text-sm">{repo.description}</p>
+        <p className="text-site-text-2 m-0 text-sm [overflow-wrap:anywhere]">
+          {repo.description}
+        </p>
       ) : null}
       <p className="text-site-text-2 m-0 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
         {repo.language ? (
@@ -444,7 +446,7 @@ export function RepoList({
         {(repos) => (
           <ul
             className={cn(
-              '@container m-0 grid list-none gap-3 p-0',
+              '@container m-0 grid list-none grid-cols-1 gap-3 p-0',
               columns === 2 && '@lg:grid-cols-2'
             )}
           >
