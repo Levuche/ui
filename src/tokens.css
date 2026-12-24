@@ -767,6 +767,33 @@
   [data-tone='notice']
 ) {
   --site-highlight-color: initial;
+  --site-highlight-small: initial;
+}
+/*
+ * Small words set apart take a shade of that colour that reads at 4.5:1
+ * (--site-highlight-small, highlightSmallStyle, app#731), while a title
+ * shows the colour itself. On an Auto page each version has its own shade.
+ * With none written the name below stays unset, and the colour is used.
+ */
+[data-site='auto'],
+[data-site='auto'] [data-highlight-small] {
+  --site-highlight-small: var(--site-light-highlight-small);
+}
+@media (prefers-color-scheme: dark) {
+  [data-site='auto'],
+  [data-site='auto'] [data-highlight-small] {
+    --site-highlight-small: var(--site-dark-highlight-small);
+  }
+}
+/*
+ * Titles this small are read as text, so they take the shade too, and so do
+ * those on a muted card in the page's colour, which is checked on the page
+ * and on plain cards.
+ */
+[data-block-size='sm'],
+[data-tone='muted']:not([data-highlight-small]),
+[data-text-size='compact'] [data-block-size]:not([data-block-size='lg']) {
+  --site-highlight-title: var(--site-highlight-small);
 }
 
 /*

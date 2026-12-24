@@ -83,7 +83,8 @@ export function Block({
     ref?: Ref<HTMLElement>;
   }) {
   const [ownLook, { children, ...rest }] = splitLook(props);
-  const sectionDefaults = usePage()?.sectionDefaults;
+  const page = usePage();
+  const sectionDefaults = page?.sectionDefaults;
   const { look, defaults: drawn } = withSectionDefaults(
     ownLook,
     defaults,
@@ -110,7 +111,8 @@ export function Block({
       'flex flex-col gap-block-gap text-block',
       (pinned || status) && 'relative',
       className
-    )
+    ),
+    page?.colors
   );
   // A background that keeps moving, a drift or a clip, comes with what
   // draws it and its pause button (ui#321, ui#367).
@@ -170,12 +172,13 @@ export function withBlockLook<
 >(Component: ComponentType<P>, name: string, defaults?: BlockLook) {
   function WithBlockLook(props: P & BlockLook) {
     const [ownLook, rest] = splitLook(props);
+    const page = usePage();
     const { look, defaults: drawn } = withSectionDefaults(
       ownLook,
       defaults,
-      usePage()?.sectionDefaults
+      page?.sectionDefaults
     );
-    const looks = lookProps(name, look, drawn, rest.className);
+    const looks = lookProps(name, look, drawn, rest.className, page?.colors);
     return (
       <Component
         {...(rest as unknown as P)}

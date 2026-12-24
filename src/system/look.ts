@@ -13,8 +13,10 @@ import {
 import type { BlockBadge } from './badge';
 import type { BlockStatus } from './status';
 import { cn } from './cn';
+import { highlightSmallStyle } from './contrast';
 import { customStyleAttributes } from './custom-style';
 import { overlayName } from './overlay';
+import type { PageSettings } from './page-context';
 import { showWhenMark, type BlockShowWhen } from './page-state';
 import { spaceProps, type BlockSpace } from './space';
 import { attentionProps, type BlockAttention } from './attention';
@@ -404,6 +406,8 @@ export type LookProps = {
   /** Set when the block has its own space above or below (see space.ts). */
   'data-space-top'?: '';
   'data-space-bottom'?: '';
+  /** Set when the block has its own `highlightColor` (tokens.css). */
+  'data-highlight-small'?: '';
   /** The key of the block's own custom style (see custom-style.ts). */
   'data-section-style'?: string;
 };
@@ -420,12 +424,15 @@ export type LookProps = {
  * @param name The block's id from the registry (see registry.ts), written as
  *   data-block so tests, analytics and the editor can find it.
  * @param defaults The block's own defaults, used where the creator set none.
+ * @param page The page's colours (usePage().colors), which the shade of the
+ *   block's own `highlightColor` for small words is worked out on.
  */
 export function lookProps(
   name: string,
   look: BlockLook = {},
   defaults: BlockLook = {},
-  className?: string
+  className?: string,
+  page?: PageSettings['colors']
 ): LookProps {
   const tone = oneOf(BLOCK_TONES, look.tone) ?? defaults.tone ?? 'surface';
   const size = oneOf(BLOCK_SCALES, look.size) ?? defaults.size ?? 'md';
@@ -469,6 +476,18 @@ export function lookProps(
     look.colors ?? defaults.colors,
     look.darkColors ?? defaults.darkColors
   );
+  const highlightColor = look.highlightColor ?? defaults.highlightColor;
+  const highlight =
+    typeof highlightColor === 'string' && isSafeColor(highlightColor)
+      ? {
+          '--site-highlight-color': highlightColor,
+          ...highlightSmallStyle(highlightColor, page, {
+            tone,
+            colors: look.colors ?? defaults.colors,
+            darkColors: look.darkColors ?? defaults.darkColors,
+          }),
+        }
+      : undefined;
   // A shadow in the card's colour takes the place of the block's own.
   const ownShadow = surface['data-surface']
     ? (oneOf(BLOCK_SHADOWS, (look.surface ?? defaults.surface)?.shadow) ??
@@ -494,8 +513,8 @@ export function lookProps(
           defaults.headingFont ??
           look.font ??
           defaults.font,
-        highlightColor: look.highlightColor ?? defaults.highlightColor,
       }),
+      ...highlight,
       ...darkStyle,
       ...backgroundStyle,
       ...surfaceStyle,
@@ -527,6 +546,7 @@ export function lookProps(
     ...(overlay ? { 'data-overlay': overlay } : {}),
     ...(showWhen ? { 'data-show-when': showWhen } : {}),
     ...(darkKeys ? { 'data-dark-colors': darkKeys } : {}),
+    ...(highlight ? { 'data-highlight-small': '' as const } : {}),
     ...(ownsColors(look.colors ?? defaults.colors) ||
     ownsColors(look.darkColors ?? defaults.darkColors)
       ? { 'data-own-colors': '' as const }

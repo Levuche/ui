@@ -1436,8 +1436,29 @@ controls playsInline preload="metadata">` (not `VideoFrame`, which is a
   with fallbacks to what they drew before. `tokens.css` resets the colour
   on cards and strong tones, so a page's colour never lands on a card it
   can't be checked against; a section's own `highlightColor` is written on
-  its element and wins there. Its check is body-text contrast
-  (`highlightColorIssue`), because marks can sit in a paragraph.
+  its element and wins there. Any colour at 3:1 is let through
+  (`highlightColorIssue`), what a title needs, and small words draw it in a
+  shade of the same hue that reaches 4.5:1 (app#731, 24 Dec 2026):
+  `highlightSmallColor` works it out, `highlightSmallStyle` writes it as
+  `--site-highlight-small` on the page or, for a section's own colour, on
+  its element, and only where one is needed. So use the class that fits
+  where the words are: `HIGHLIGHT_IN_TITLE_CLASS` in a title (`TitleWords`
+  does), `HIGHLIGHT_IN_TEXT_CLASS` in text. `tokens.css` gives titles the
+  shade on `size: 'sm'`, on a page with compact text and on a muted card.
+  On Auto pages each version has its own shade
+  (`--site-light-highlight-small`, `--site-dark-highlight-small`). Tests
+  `e2e/highlight-small.spec.ts`, story `System/Highlighted words` Bright
+  colour.
+- Reminders for an editor (app#734, 24 Dec 2026), never a reason to refuse:
+  `pictureDescriptionIssues(id, props)` lists the pictures with an empty
+  `alt` or `imageAlt` and no words beside them, with the path of the field
+  to open, and `customStyleWarnings(css)` a custom style that hides the
+  focus outline and puts nothing in its place. A picture beside a title
+  isn't listed, as an empty description is right when it only repeats the
+  words. A new picture setting gets this free if its description is named
+  `alt` or `imageAlt` and sits beside it; add text that isn't words for a
+  visitor (an emoji) to `NOT_WORDS` in `system/picture-description.ts`.
+  Tests `e2e/accessibility-reminders.spec.ts`.
 - Page heading colours (app#3, `SiteTheme.headingColor` for `h1`/`h2`,
   `subheadingColor` for `h3`–`h6`) don't add a colour class to headings:
   `tokens.css` sets `--site-text` on the heading element, only under

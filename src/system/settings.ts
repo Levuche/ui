@@ -2372,7 +2372,7 @@ export const LOOK_SETTINGS = [
     name: 'highlightColor',
     label: 'Colour of words set apart',
     type: 'colour',
-    help: 'For the words set apart in this section’s title or text, as #DC6530. Left empty, the page’s colour for them, or the words’ own on a card with its own fill.',
+    help: 'For the words set apart in this section’s title or text, as #DC6530. Small words draw it a little deeper or lighter where they need that to be read. Left empty, the page’s colour for them, or the words’ own on a card with its own fill.',
     panel: 'style',
   },
   {

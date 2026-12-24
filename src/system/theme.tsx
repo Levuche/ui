@@ -7,6 +7,7 @@ import {
 import { BackgroundPause, BackgroundVideo } from './background-motion';
 import type { SiteAttention } from './attention';
 import { cn } from './cn';
+import { highlightSmallStyle } from './contrast';
 import { OVERLAY_MOTIONS, type OverlayMotion } from './overlay';
 import { customStyleAttributes, customStyleSheet } from './custom-style';
 import {
@@ -438,6 +439,8 @@ export function siteThemeStyle(theme: SiteTheme = {}): CSSProperties {
   if (highlightFont) style['--site-highlight-font'] = highlightFont;
   if (theme.highlightColor && isSafeColor(theme.highlightColor)) {
     style['--site-highlight-color'] = theme.highlightColor;
+    // A shade that reads, for small words, where the colour is faint.
+    Object.assign(style, highlightSmallStyle(theme.highlightColor, theme));
   }
   const heading = ownColor(theme.headingColor);
   const subheading = ownColor(theme.subheadingColor);
@@ -585,9 +588,24 @@ export function CreatorTheme({
   const sectionDefaults = hasSectionDefaults(theme?.sectionDefaults)
     ? theme.sectionDefaults
     : undefined;
+  // The colours a section's own shade is worked out on; a plain light page
+  // needs none said.
+  const colors: PageSettings['colors'] =
+    drawn?.colors || drawn?.darkColors || wanted !== 'light'
+      ? {
+          scheme: wanted,
+          ...(drawn?.colors ? { colors: drawn.colors } : {}),
+          ...(drawn?.darkColors ? { darkColors: drawn.darkColors } : {}),
+        }
+      : undefined;
   const page: PageSettings | null =
-    language || words || sectionDefaults
-      ? { language, words, ...(sectionDefaults ? { sectionDefaults } : {}) }
+    language || words || sectionDefaults || colors
+      ? {
+          language,
+          words,
+          ...(sectionDefaults ? { sectionDefaults } : {}),
+          ...(colors ? { colors } : {}),
+        }
       : null;
   if (page) rememberPage(page);
   // The page's own uploaded fonts come last, so one named like a free font

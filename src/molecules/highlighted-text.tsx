@@ -10,10 +10,11 @@ import {
 /**
  * How words set apart look: italics in the theme's font for them (its
  * `highlightFont`, else its display font) and its colour for them (its
- * `highlightColor`, else the text's).
+ * `highlightColor`, else the text's). Small words, so where that colour is
+ * faint for them, a shade of it that reads (highlightSmallColor, app#731).
  */
 export const HIGHLIGHT_CLASS =
-  'text-[color:var(--site-highlight-color,var(--site-text))] font-[family-name:var(--site-highlight-font,var(--site-display-font,var(--site-font)))] text-[1.15em] italic';
+  'text-[color:var(--site-highlight-small,var(--site-highlight-color,var(--site-text)))] font-[family-name:var(--site-highlight-font,var(--site-display-font,var(--site-font)))] text-[1.15em] italic';
 
 /**
  * Words set apart inside a title or text: the page's or section's colour for
@@ -21,7 +22,16 @@ export const HIGHLIGHT_CLASS =
  * its fill stay light).
  */
 export const HIGHLIGHT_IN_TEXT_CLASS =
-  'text-[color:var(--site-highlight-color,currentColor)]';
+  'text-[color:var(--site-highlight-small,var(--site-highlight-color,currentColor))]';
+
+/**
+ * Words set apart in a section's or a card's title: as in text, but in the
+ * exact colour, which large words can carry. In a small section or on a page
+ * with compact text a title is small too, and tokens.css sets
+ * --site-highlight-title to the shade small words take.
+ */
+export const HIGHLIGHT_IN_TITLE_CLASS =
+  'text-[color:var(--site-highlight-title,var(--site-highlight-color,currentColor))]';
 
 function marked(run: HighlightRun, key: number, inHighlight: boolean) {
   let node: ReactNode = run.text;
@@ -104,7 +114,7 @@ export function TitleWords({
     <HighlightedText
       text={text}
       highlight={highlight}
-      highlightClassName={HIGHLIGHT_IN_TEXT_CLASS}
+      highlightClassName={HIGHLIGHT_IN_TITLE_CLASS}
     />
   );
 }

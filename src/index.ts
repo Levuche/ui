@@ -128,12 +128,17 @@ export {
   type SiteAttention,
 } from './system/attention';
 export {
+  pictureDescriptionIssues,
+  type PictureDescriptionIssue,
+} from './system/picture-description';
+export {
   CUSTOM_STYLE_ATTRIBUTES,
   EDIT_UI_EXCLUDED,
   MAX_SECTION_CSS,
   MAX_SITE_CSS,
   customStyleAttributes,
   customStyleIssues,
+  customStyleWarnings,
   customStyleKey,
   customStyleSheet,
   customStyleTooLong,
@@ -238,6 +243,7 @@ export {
   fixPageBackground,
   nameColorIssue,
   highlightColorIssue,
+  highlightSmallColor,
   headingColorIssue,
   pageBackgroundIssues,
   mixHex,
@@ -1111,6 +1117,7 @@ export {
   DetailWords,
   HIGHLIGHT_CLASS,
   HIGHLIGHT_IN_TEXT_CLASS,
+  HIGHLIGHT_IN_TITLE_CLASS,
   HighlightedText,
   TitleWords,
 } from './molecules/highlighted-text';
