@@ -12,7 +12,7 @@ export const WORDS_ES: PageWords = {
     email: 'Correo',
     placeholder: 'tu@correo.com',
     button: 'Suscribirme',
-    sent: '¡Gracias! Revisa tu bandeja de entrada.',
+    sent: '¡Gracias! Hemos recibido tu suscripción.',
     error: 'No se pudo enviar. Inténtalo de nuevo.',
   },
   liveData: {

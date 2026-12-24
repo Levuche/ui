@@ -19,7 +19,7 @@ export const WORDS_EN = {
     email: 'Email',
     placeholder: 'you@email.com',
     button: 'Subscribe',
-    sent: 'Thanks! Check your inbox.',
+    sent: 'Thanks! Your sign-up went through.',
     error: 'That didn’t go through. Please try again.',
   },
   liveData: {
