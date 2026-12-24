@@ -84,7 +84,7 @@ export function LatestVideos({
           <>
             <ul
               className={cn(
-                '@container m-0 grid list-none gap-3 p-0',
+                '@container m-0 grid list-none grid-cols-1 gap-3 p-0',
                 columns >= 2 && '@md:grid-cols-2',
                 columns === 3 && '@3xl:grid-cols-3'
               )}
@@ -103,6 +103,7 @@ export function LatestVideos({
                       alt=""
                       ratio="video"
                       sizes={columnSizes(1 / columns, 1)}
+                      className="w-full"
                     />
                     <Item className="text-site-text m-0 text-sm font-semibold">
                       {video.title}

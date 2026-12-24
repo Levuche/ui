@@ -4,6 +4,20 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## 0.32.4 (2026-12-24)
+
+One fix: a page with a Latest videos section no longer slides sideways on a
+phone.
+
+**An app must change:** move `@levuche/ui` to `v0.32.4`. Nothing else.
+
+### Fixed
+
+- Latest videos: each cover is as wide as its column, whatever the picture's
+  own size. A large cover used to push the page wider than a phone.
+- Repository and Repositories: a long name with no place to break wraps in
+  its card.
+
 ## 0.32.3 (2026-12-24)
 
 One fix (#550): the newsletter sign-up's thank-you no longer promises an
