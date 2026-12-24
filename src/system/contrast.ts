@@ -87,6 +87,8 @@ export const SCHEME_COLORS: Record<'light' | 'dark', Required<SiteColors>> = {
 /** Text needs 4.5:1; buttons and other controls need 3:1 against the page. */
 export const TEXT_CONTRAST = 4.5;
 export const CONTROL_CONTRAST = 3;
+/** Large words, such as a section's title, need 3:1 (WCAG 1.4.3). */
+export const LARGE_TEXT_CONTRAST = 3;
 
 /** The pairs the blocks draw, foreground on background. */
 const PAIRS: readonly {
@@ -859,7 +861,7 @@ export function fixPageBackground(
 export type NameColorIssue = {
   /** The contrast now, to two decimals. */
   ratio: number;
-  /** What it needs: 4.5, as for any text. */
+  /** What it needs: 4.5 as for any text, or 3 for words set apart. */
   needed: number;
   /** The theme's text colour passes there, so the editor can offer it. */
   suggestion?: 'text';
@@ -880,12 +882,21 @@ export function nameColorIssue(
   look: Pick<BlockLook, 'tone' | 'colors'> = {},
   theme: SiteTheme = {}
 ): NameColorIssue | null {
+  return wordsColorIssue(name, look, theme, TEXT_CONTRAST);
+}
+
+/** nameColorIssue for words that need `needed`: 4.5, or 3 for large ones. */
+function wordsColorIssue(
+  name: Pick<NameLook, 'color' | 'tint'>,
+  look: Pick<BlockLook, 'tone' | 'colors'>,
+  theme: SiteTheme,
+  needed: number
+): NameColorIssue | null {
   if (theme.scheme === 'auto') {
-    const dark = nameColorIssue(name, look, schemeTheme(theme, 'dark'));
-    return (
-      nameColorIssue(name, look, schemeTheme(theme, 'light')) ??
-      (dark ? { ...dark, inDark: true } : null)
-    );
+    const version = (scheme: 'light' | 'dark') =>
+      wordsColorIssue(name, look, schemeTheme(theme, scheme), needed);
+    const dark = version('dark');
+    return version('light') ?? (dark ? { ...dark, inDark: true } : null);
   }
   const block = blockPalette(theme, look);
   const tint = nameTint(name.tint);
@@ -896,39 +907,134 @@ export function nameColorIssue(
     name.color === 'accent' || name.color === 'link' ? name.color : 'text';
   const ink = own ? over(own, block.fill) : block.color(key);
   const ratio = contrast(ink, block.fill);
-  if (ratio >= TEXT_CONTRAST) return null;
-  const text = contrast(block.color('text'), block.fill) >= TEXT_CONTRAST;
+  if (ratio >= needed) return null;
+  const text = contrast(block.color('text'), block.fill) >= needed;
   return {
     ratio: Math.floor(ratio * 100) / 100,
-    needed: TEXT_CONTRAST,
+    needed,
     ...(text ? { suggestion: 'text' as const } : {}),
   };
 }
 
 /* ---------- Words set apart in their own colour ---------- */
 
+type HighlightLook = Pick<BlockLook, 'tone' | 'colors'>;
+
 /**
- * Whether words set apart in their own colour (SiteTheme or BlockLook
- * `highlightColor`, gap 5 of the reference page rebuild) can be read, by WCAG
- * 2.2 AA (4.5:1, as any text). Null when they can, or when the colour isn't
+ * Where a colour for words set apart shows: a section's own on its own tone,
+ * the page's on the page and on a plain or muted card (cards with their own
+ * fill or a coloured tone keep their words' colour, tokens.css).
+ */
+const highlightPlaces = (look?: HighlightLook): HighlightLook[] =>
+  look ? [look] : [{ tone: 'plain' }, { tone: 'surface' }, { tone: 'muted' }];
+
+/**
+ * Whether a colour for words set apart (SiteTheme or BlockLook
+ * `highlightColor`, gap 5 of the reference page rebuild) can be used, by WCAG
+ * 2.2 AA. It has to reach 3:1, what large words need: a title shows the
+ * colour exactly, and smaller words draw it in a shade that reaches 4.5:1
+ * (highlightSmallColor, app#731). Null when it can, or when the colour isn't
  * one isSafeColor lets through. With no `look`, it's the page's colour,
- * checked where it shows: on the page and on a plain card (cards with
- * their own fill or a coloured tone keep their words' colour, tokens.css).
+ * checked on the page and on plain cards; with one, the section's own.
  */
 export function highlightColorIssue(
   color: unknown,
   theme: SiteTheme = {},
-  look?: Pick<BlockLook, 'tone' | 'colors'>
+  look?: HighlightLook
+): NameColorIssue | null {
+  // On a muted card the page's colour is drawn in the shade, titles too.
+  const places = highlightPlaces(look).filter(
+    (place) => look || place.tone !== 'muted'
+  );
+  return tintIssue(color, theme, places, LARGE_TEXT_CONTRAST);
+}
+
+/** The first place a colour doesn't reach `needed`, or null. */
+function tintIssue(
+  color: unknown,
+  theme: SiteTheme,
+  places: HighlightLook[],
+  needed: number
 ): NameColorIssue | null {
   if (typeof color !== 'string' || !isSafeColor(color)) return null;
-  const where: Pick<BlockLook, 'tone' | 'colors'>[] = look
-    ? [look]
-    : [{ tone: 'plain' }, { tone: 'surface' }, { tone: 'muted' }];
-  for (const one of where) {
-    const issue = nameColorIssue({ tint: color }, one, theme);
+  for (const place of places) {
+    const issue = wordsColorIssue({ tint: color }, place, theme, needed);
     if (issue) return issue;
   }
   return null;
+}
+
+/**
+ * The shade small words set apart are drawn in (app#731): the colour moved
+ * in lightness, same hue, only as far as it must to reach 4.5:1 everywhere it
+ * shows, as #rrggbb, or the text colour where no shade can. Null when the
+ * colour itself reads there, so it's drawn as it is, or isn't a plain one.
+ * For one version of an Auto page, pass schemeTheme's; with scheme `auto` it
+ * answers for the light one.
+ */
+export function highlightSmallColor(
+  color: unknown,
+  theme: SiteTheme = {},
+  look?: HighlightLook
+): string | null {
+  if (typeof color !== 'string' || !isSafeColor(color)) return null;
+  const own = parseColor(color);
+  if (!own) return null;
+  const version = schemeTheme(theme, 'light');
+  const blocks = highlightPlaces(look).map((place) =>
+    blockPalette(version, place)
+  );
+  const reads = (ink: Rgba) =>
+    blocks.every(
+      ({ fill }) => contrast(over(ink, fill), fill) >= TEXT_CONTRAST
+    );
+  if (reads(own)) return null;
+  // The nearest shade for each place; one of them usually reads on them all.
+  const shades = blocks
+    .map(({ fill }) => nearestPassing(over(own, fill), fill, TEXT_CONTRAST))
+    .filter((shade) => reads(parseColor(shade) as Rgba));
+  const lightness = (value: Rgba) => toOklch(value).L;
+  const from = lightness(over(own, blocks[0]!.fill));
+  const away = (shade: string) =>
+    Math.abs(lightness(parseColor(shade) as Rgba) - from);
+  const [nearest] = shades.sort((a, b) => away(a) - away(b));
+  return nearest ?? toHex(blocks[0]!.color('text'));
+}
+
+/**
+ * The CSS variables that draw small words set apart in their shade, for the
+ * page (no `look`) or a section with its own `highlightColor`. On an Auto
+ * page each version has its own, and tokens.css picks one by the visitor's
+ * device. Empty for the page where every shade is the colour itself; a
+ * section always says its own, so the page's never lands on its words.
+ */
+export function highlightSmallStyle(
+  color: unknown,
+  theme: SiteTheme = {},
+  look?: HighlightLook & Pick<BlockLook, 'darkColors'>
+): Record<string, string> {
+  if (typeof color !== 'string' || !isSafeColor(color)) return {};
+  const shade = (version: SiteTheme, colors?: SiteColors) =>
+    highlightSmallColor(
+      color,
+      version,
+      look && { tone: look.tone, colors: colors ?? look.colors }
+    );
+  const own = color.trim();
+  if (theme.scheme !== 'auto') {
+    const small = shade(theme);
+    return small || look ? { '--site-highlight-small': small ?? own } : {};
+  }
+  const light = shade(schemeTheme(theme, 'light'));
+  const dark = shade(schemeTheme(theme, 'dark'), {
+    ...look?.colors,
+    ...look?.darkColors,
+  });
+  if (!light && !dark && !look) return {};
+  return {
+    '--site-light-highlight-small': light ?? own,
+    '--site-dark-highlight-small': dark ?? own,
+  };
 }
 
 /* ---------- The page's heading colours ---------- */
@@ -953,10 +1059,10 @@ export function headingColorIssue(
   if (version && theme.scheme === 'auto') {
     // One version's own colour (SiteTheme darkHeadingColor): checked only
     // where it shows.
-    const issue = highlightColorIssue(color, schemeTheme(theme, version));
+    const issue = headingColorIssue(color, schemeTheme(theme, version));
     return issue && version === 'dark' ? { ...issue, inDark: true } : issue;
   }
-  return highlightColorIssue(color, theme);
+  return tintIssue(color, theme, highlightPlaces(), TEXT_CONTRAST);
 }
 
 /* ---------- A card's own surface ---------- */

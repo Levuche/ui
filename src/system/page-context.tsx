@@ -3,6 +3,7 @@
 import { createContext, type ReactNode } from 'react';
 import type { PageWordsInput } from './language';
 import type { SectionDefaults } from './section-defaults';
+import type { SiteTheme } from './theme';
 
 /** What <CreatorTheme> tells the blocks inside it about the page. */
 export type PageSettings = {
@@ -11,6 +12,11 @@ export type PageSettings = {
   words?: PageWordsInput;
   /** What every section takes unless it sets its own (ui#323). */
   sectionDefaults?: SectionDefaults;
+  /**
+   * The page's colours, for a section that works out a shade of its own on
+   * them (highlightSmallStyle).
+   */
+  colors?: Pick<SiteTheme, 'scheme' | 'colors' | 'darkColors'>;
 };
 
 /* Only in the browser and in server rendering of client components; React

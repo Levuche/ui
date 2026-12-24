@@ -5,6 +5,7 @@ import { CreatorHeader } from '../src/organisms/profile';
 import {
   HIGHLIGHT_CLASS,
   HIGHLIGHT_IN_TEXT_CLASS,
+  HIGHLIGHT_IN_TITLE_CLASS,
 } from '../src/molecules/highlighted-text';
 import { cn } from '../src/system/cn';
 import { SectionHeading, TextBlock } from '../src/organisms/text-blocks';
@@ -150,7 +151,8 @@ const part = (html: string, field: string) => {
   return html.slice(start, html.indexOf(`</${tag}>`, start));
 };
 
-const TITLE_CLASS = cn(HIGHLIGHT_CLASS, HIGHLIGHT_IN_TEXT_CLASS);
+const TITLE_CLASS = cn(HIGHLIGHT_CLASS, HIGHLIGHT_IN_TITLE_CLASS);
+const TEXT_CLASS = cn(HIGHLIGHT_CLASS, HIGHLIGHT_IN_TEXT_CLASS);
 
 test('headings, card titles and text blocks take words to set apart', () => {
   expect(TITLED.map((block) => block.id).sort()).toEqual(
@@ -239,7 +241,7 @@ test('a text block sets apart the first place the words are on one line', () => 
       highlight: 'free stuff',
     })
   );
-  const mark = `<em class="${TITLE_CLASS}">`;
+  const mark = `<em class="${TEXT_CLASS}">`;
   expect(html.split(mark)).toHaveLength(2);
   // Italics typed around them aren't doubled inside.
   expect(html).toContain(`Start with the ${mark}free stuff</em>.`);

@@ -1672,6 +1672,104 @@ export function customStyleIssues(
   return scopedCustomStyle(css, scope).issues;
 }
 
+/** Values that take an outline away. */
+const NO_OUTLINE = new Set([
+  'none',
+  'hidden',
+  'transparent',
+  'initial',
+  'unset',
+]);
+/** Properties that can take a focus outline's place, as a ring or a border. */
+const FOCUS_MARKS = new Set([
+  'box-shadow',
+  'border',
+  'border-color',
+  'background',
+  'background-color',
+  'text-decoration',
+]);
+
+const isNoOutline = ({ name, value }: Decl) => {
+  if (!/^outline(-style|-width|-color)?$/.test(name.toLowerCase()))
+    return false;
+  return value.some(
+    (token) =>
+      (token.t === 'ident' && NO_OUTLINE.has(token.v.toLowerCase())) ||
+      (name.toLowerCase() !== 'outline-color' &&
+        token.t === 'number' &&
+        Number.parseFloat(token.raw) === 0)
+  );
+};
+
+/**
+ * What a custom style does that's allowed but makes the page harder to use,
+ * with the line of each. For now one thing: hiding the outline that shows
+ * people on a keyboard where they are (`outline: none`), with nothing in its
+ * place (WCAG 2.4.7, app#734). Reminders beside the field, never a reason to
+ * refuse the style: customStyleIssues says what isn't drawn.
+ */
+export function customStyleWarnings(css: unknown): CustomStyleIssue[] {
+  const text = styleText(css);
+  if (!text) return [];
+  const hidden: number[] = [];
+  let shown = false;
+  const walk = (nodes: Node[]) => {
+    for (const node of nodes) {
+      if (node.kind === 'at') {
+        if (node.body && ['media', 'supports', 'container'].includes(node.name))
+          walk(readNodes(node.body));
+        continue;
+      }
+      if (node.kind !== 'rule') continue;
+      const decls = readNodes(node.body).flatMap((each) =>
+        each.kind === 'decl' ? [each.decl] : []
+      );
+      const none = decls.filter(isNoOutline);
+      const selectors = splitCommas(node.prelude).map((tokens) => {
+        const names = tokens.flatMap((token) =>
+          token.t === 'ident' || token.t === 'function'
+            ? [token.v.toLowerCase()]
+            : []
+        );
+        // `:focus:not(:focus-visible)` is only a click, which needs none.
+        const clickOnly =
+          names.includes('not') &&
+          names.lastIndexOf('focus-visible') > names.indexOf('not');
+        return { clickOnly, focus: names.some((name) => /^focus/.test(name)) };
+      });
+      const marked = decls.some(
+        (decl) =>
+          (/^outline/.test(decl.name.toLowerCase()) ||
+            FOCUS_MARKS.has(decl.name.toLowerCase())) &&
+          !isNoOutline(decl) &&
+          !decl.value.some(
+            (token) => token.t === 'ident' && token.v.toLowerCase() === 'none'
+          ) &&
+          !/^outline-offset$/.test(decl.name.toLowerCase())
+      );
+      if (marked && selectors.some((each) => each.focus && !each.clickOnly)) {
+        shown = true;
+      }
+      if (none.length && selectors.some((each) => !each.clickOnly)) {
+        hidden.push(none[0]!.at);
+      }
+    }
+  };
+  try {
+    walk(readNodes(tokenize(text)));
+  } catch (error) {
+    if (!(error instanceof Refused)) throw error;
+    return []; // customStyleIssues says why it can't be read.
+  }
+  if (shown) return [];
+  return hidden.map((at) => ({
+    line: text.slice(0, at).split('\n').length,
+    message:
+      'This hides the outline that shows people using a keyboard where they are. Remove it, or add a :focus-visible rule with an outline of your own.',
+  }));
+}
+
 /**
  * The attribute that puts an element under a custom style's rules, as
  * { 'data-section-style': 'k1x2y3z' }, or nothing when the style draws
