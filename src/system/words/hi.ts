@@ -12,7 +12,7 @@ export const WORDS_HI: PageWords = {
     email: 'ईमेल',
     placeholder: 'you@email.com',
     button: 'सब्सक्राइब करें',
-    sent: 'धन्यवाद! अपना इनबॉक्स देखें।',
+    sent: 'धन्यवाद! आपका साइन अप हो गया है।',
     error: 'यह नहीं हो सका। कृपया फिर से कोशिश करें।',
   },
   liveData: {

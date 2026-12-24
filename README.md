@@ -56,7 +56,7 @@ Install a released version straight from GitHub (no npm account or token
 needed):
 
 ```bash
-npm install github:Levuche/ui#v0.32.2
+npm install github:Levuche/ui#v0.32.3
 ```
 
 The package ships TypeScript source. In a Next.js app:
@@ -1270,7 +1270,9 @@ confirmation email:
    Until then its endpoint answers 404.
 3. For a newsletter or waitlist, turn on **Collect subscribers**. Leave
    **Ask them to confirm (double opt-in)** on, as it is by default, so
-   nobody can sign someone else up.
+   nobody can sign someone else up. Then say so in the thank-you, since the
+   block's own words promise no email:
+   `labels={{ sent: 'Thanks! Check your inbox to confirm.' }}`.
 
 Send the form from your server, not the browser, so the app can check the
 request came from its own site, cap each field and solve a captcha the form

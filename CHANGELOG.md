@@ -4,6 +4,21 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## 0.32.3 (2026-12-24)
+
+One fix (#550): the newsletter sign-up's thank-you no longer promises an
+email.
+
+**An app must change:** move `@levuche/ui` to `v0.32.3`. Only an app that
+emails a visitor who signs up to a newsletter (to confirm, or a welcome) has
+more to do: it says so with `labels.sent` on `NewsletterBand`.
+
+### Fixed
+
+- The newsletter sign-up's thank-you no longer tells visitors to check their
+  inbox, in all six languages. Most pages send them no email, so it now says
+  "Thanks! Your sign-up went through."
+
 ## 0.32.2 (2026-12-24)
 
 Fixes only (#546, #547): the Events section can be read on a phone, and a

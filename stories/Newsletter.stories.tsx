@@ -36,6 +36,20 @@ export const SignUp: Story = {
 };
 
 /**
+ * Once sent, the thank-you says only what is true for every page: the
+ * sign-up is in. No email is promised, since the page may send none.
+ */
+export const Sent: Story = {
+  args: { status: 'sent' },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('status')).toHaveTextContent(
+      'Thanks! Your sign-up went through.'
+    );
+    await expect(canvas.queryByRole('textbox')).toBeNull();
+  },
+};
+
+/**
  * A compact tile with one button: the form opens in a pop-up, and focus goes
  * back to the button when it closes.
  */

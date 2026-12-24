@@ -12,7 +12,7 @@ export const WORDS_PT: PageWords = {
     email: 'E-mail',
     placeholder: 'voce@email.com',
     button: 'Inscrever-se',
-    sent: 'Obrigado! Confira sua caixa de entrada.',
+    sent: 'Obrigado! Recebemos sua inscrição.',
     error: 'Não deu certo. Tente de novo.',
   },
   liveData: {
