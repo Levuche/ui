@@ -9,9 +9,10 @@
 
 // System: theme, look, links, state, tracking, grid and the block registry
 export { cn } from './system/cn';
+export { isSafeColor } from './system/safe-color';
+export { schemeTheme } from './system/scheme-theme';
 export {
   CreatorTheme,
-  isSafeColor,
   isSafeFont,
   SITE_CARD_STYLES,
   SITE_ENTRANCES,
@@ -19,7 +20,6 @@ export {
   SITE_HOVERS,
   SITE_TAPS,
   SITE_SCHEMES,
-  schemeTheme,
   siteThemeAttributes,
   siteThemeStyle,
   type SiteButtonShape,
@@ -1445,10 +1445,10 @@ export {
   TextBlock,
   spacerHeight,
 } from './organisms/text-blocks';
+export { anchorId } from './system/anchor-id';
 export {
   POLICY_TEXT_MAX_LENGTH,
   RICH_TEXT_MAX_LENGTH,
-  anchorId,
   parseInline,
   parseRichText,
   richTextWords,

@@ -1,7 +1,7 @@
 import { contrastRatio } from './contrast';
 import { isSafeHref } from './href';
 import { SERVER_LOCALE } from './locale';
-import { isSafeColor } from './theme';
+import { isSafeColor } from './safe-color';
 
 /*
  * The social platforms a SocialCard can show, and what each one needs: its

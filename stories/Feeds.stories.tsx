@@ -202,6 +202,38 @@ export const Events: StoryObj<typeof EventList> = {
   },
 };
 
+/** On the narrowest phone the buttons go below, never over the words. */
+export const EventsOnASmallPhone: StoryObj<typeof EventList> = {
+  globals: onScreen('small'),
+  render: () => <EventList title="Coming up" data={EVENTS} />,
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByText('Sold out')).toBeVisible();
+    for (const row of canvasElement.querySelectorAll('li:has(time)')) {
+      const words = row.firstElementChild!;
+      const buttons = words.nextElementSibling!;
+      // The words fit in their own space, and the buttons start under it.
+      await expect(words.scrollWidth).toBeLessThanOrEqual(words.clientWidth);
+      await expect(buttons.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+        words.getBoundingClientRect().bottom
+      );
+      // Room to read, not a letter or two a line.
+      await expect(words.clientWidth).toBeGreaterThanOrEqual(192);
+    }
+    await expect(canvasElement.scrollWidth).toBeLessThanOrEqual(
+      canvasElement.clientWidth
+    );
+  },
+};
+
+/**
+ * On a usual phone too: both buttons fit on one line there, so the row used
+ * to stay whole and leave the words a letter or two a line.
+ */
+export const EventsOnAPhone: StoryObj<typeof EventList> = {
+  ...EventsOnASmallPhone,
+  globals: onScreen('phone'),
+};
+
 /** Events as cards in a row to swipe: each keeps its ticket link. */
 export const EventsToSwipe: StoryObj<typeof EventList> = {
   render: () => (

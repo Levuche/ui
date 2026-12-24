@@ -1,6 +1,6 @@
+import { anchorId } from './anchor-id';
 import { filled } from './filled';
 import { sameSitePath } from './href';
-import { anchorId } from './rich-text';
 
 /*
  * Sheets and pop-ups over the page (C6 of the reference page rebuild test, 5 Dec

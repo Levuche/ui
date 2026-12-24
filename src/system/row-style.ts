@@ -14,7 +14,7 @@ import {
   SEE_THROUGH_INK_FROM,
   type FillEffects,
 } from './fill-effects';
-import { isSafeColor } from './theme';
+import { isSafeColor } from './safe-color';
 
 /*
  * A link row's style (ui#313): one group a link list and a link card take

@@ -19,7 +19,7 @@ import {
   type NameColor,
   type NameWeight,
 } from '../system/name-style';
-import { anchorId } from '../system/rich-text';
+import { anchorId } from '../system/anchor-id';
 import { filled } from '../system/filled';
 
 /*

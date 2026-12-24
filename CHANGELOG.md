@@ -4,6 +4,38 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## 0.32.2 (2026-12-24)
+
+Fixes only (#546, #547): the Events section can be read on a phone, and a
+screen that only checks a colour or draws a link no longer downloads the font
+catalogue.
+
+**An app must change:** move `@levuche/ui` to `v0.32.2`. Nothing else is
+required. Its screens stop downloading the font catalogue where they only
+check a colour or draw a link. Pages with an Events section draw its rows
+differently, so an app that keeps drawings of its pages makes them again.
+
+### Added
+
+- `@levuche/ui/safe-color`: `isSafeColor` on its own, importing nothing.
+  `isSafeColor` from `@levuche/ui` is the same check and works as before.
+
+### Fixed
+
+- Events in a narrow space, such as a phone or a card: each event's words
+  keep room to read and its buttons go below them. The date was drawn over
+  "Sold out" and the title was squeezed when both buttons showed.
+  The date's and the place's icons keep their size when the words wrap.
+- Locked link: the lock keeps its size when a long label wraps on a phone.
+- Colour checks and links no longer bring the free font catalogue (over
+  400 KB) with them. `isSafeColor` and `schemeTheme` lived in the theme's
+  file and `anchorId`, which every link reads, in the rich text's, and both
+  bring the catalogue, so a screen that used nothing else of it could still
+  download it. Each is now in a small file of its own. The contrast checks (`colorHex`,
+  `contrastRatio`, `contrastIssues` and the rest), backgrounds, badges, name
+  styles, social links, surfaces, links and buttons are free of it too. The
+  drawn sections and the theme still read it, since they draw its fonts.
+
 ## 0.32.1 (2026-12-23)
 
 Fixes only (#540): a page's own uploaded fonts in text styles, font names

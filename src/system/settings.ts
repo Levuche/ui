@@ -126,12 +126,12 @@ import type { CreatorSellKind, ItemKind } from './sell';
 import { PAGE_LANGUAGES, type PageLanguage } from './language';
 import { SITE_ICON_LABELS, SITE_ICON_NAMES } from './site-icons';
 import { cleanOwnIcon, OWN_ICON_MAX } from './own-icon';
+import { isSafeColor } from './safe-color';
 import {
   SITE_ENTRANCES,
   SITE_ENTRANCE_TRIGGERS,
   SITE_HOVERS,
   SITE_TAPS,
-  isSafeColor,
   type SiteTheme,
 } from './theme';
 

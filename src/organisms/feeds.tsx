@@ -454,12 +454,19 @@ export function EventList({
   /** One event's words and buttons, for a row or a card. */
   const row = (event: EventItem, n: number) => (
     <>
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <div
+        className={cn(
+          'flex min-w-0 flex-col gap-0.5',
+          // In a row the words keep room to read: where the buttons leave
+          // them less, the buttons go below. A card is a column already.
+          layout.as === 'stack' ? 'grow basis-48' : 'flex-1'
+        )}
+      >
         <time
           dateTime={event.dateTime}
           className="inline-flex items-center gap-1.5 text-sm font-bold"
         >
-          <CalendarIcon size={16} />
+          <CalendarIcon size={16} className="flex-none" />
           <span data-part="meta" {...editable(editPath('data', n, 'date'))}>
             {event.date}
           </span>
@@ -473,7 +480,7 @@ export function EventList({
         </Item>
         {event.venue || event.city ? (
           <p className="text-site-text-2 m-0 inline-flex items-center gap-1.5 text-sm">
-            <MapPinIcon size={14} />
+            <MapPinIcon size={14} className="flex-none" />
             <span>
               {filled(event.venue) ? (
                 <span
