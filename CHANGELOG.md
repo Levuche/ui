@@ -4,11 +4,16 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
-## Unreleased
+## 0.32.2 (2026-12-24)
 
-**An app must change:** nothing. Moving to the release is enough for its
-screens to stop downloading the font catalogue where they only check a colour
-or draw a link.
+Fixes only (#546, #547): the Events section can be read on a phone, and a
+screen that only checks a colour or draws a link no longer downloads the font
+catalogue.
+
+**An app must change:** move `@levuche/ui` to `v0.32.2`. Nothing else is
+required. Its screens stop downloading the font catalogue where they only
+check a colour or draw a link. Pages with an Events section draw its rows
+differently, so an app that keeps drawings of its pages makes them again.
 
 ### Added
 
