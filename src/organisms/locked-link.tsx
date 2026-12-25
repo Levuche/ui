@@ -146,7 +146,11 @@ export function LockedLink({
     part: keyof LockedLinkLabels,
     text: ReactNode = words[part]
   ) => <span {...editable(`labels.${part}`)}>{text}</span>;
-  const buttonWords = <span {...editable('label')}>{label}</span>;
+  const buttonWords = (
+    <span {...editable('label')} className="min-w-0 [overflow-wrap:anywhere]">
+      {label}
+    </span>
+  );
   // On the age and warning links only: a code's goes where the server says.
   const hrefMarks = editable('href', 'link');
   const dialog = useRef<HTMLDialogElement>(null);

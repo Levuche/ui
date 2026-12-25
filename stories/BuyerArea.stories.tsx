@@ -277,7 +277,22 @@ export const PurchasesLongest: AccountStory = {
       ]}
     />
   ),
-  play: async ({ canvasElement }) => expectNoSideScroll(canvasElement),
+  play: async ({ canvas, canvasElement }) => {
+    await expectNoSideScroll(canvasElement);
+    // The title keeps the row's width: the state is beside the kind (#560).
+    const title = canvas
+      .getByRole('heading', { name: /^The complete home cook/ })
+      .getBoundingClientRect();
+    const row = canvasElement
+      .querySelector('[data-purchase-kind]')!
+      .getBoundingClientRect();
+    const state = canvasElement
+      .querySelector('[data-state="ending"]')!
+      .getBoundingClientRect();
+    await expect(title.width).toBeGreaterThan(row.width * 0.75);
+    await expect(state.bottom).toBeLessThanOrEqual(title.top);
+    await expect(state.right).toBeLessThanOrEqual(row.right);
+  },
 };
 
 /* Managing a membership */

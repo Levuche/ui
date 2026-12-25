@@ -257,7 +257,11 @@ export function FormSection({
               // Two half questions (ui#315): side by side once the form is
               // 28rem wide, stacked on a phone. Order and tab order are the
               // list's; with no half questions this wrapper is never drawn.
-              <div key={row[0].index} data-field-row className="@container">
+              <div
+                key={row[0].index}
+                data-field-row
+                className="@container w-full"
+              >
                 <div className="gap-block-gap grid items-start @md:grid-cols-2 [&>*]:min-w-0">
                   {row.map(question)}
                 </div>

@@ -75,7 +75,9 @@ export function StatsRow({
           edit={{ title: 'title' }}
         />
       ) : null}
-      <dl className={cn('@container m-0 grid gap-4', STAT_COLUMNS[cols])}>
+      <dl
+        className={cn('@container m-0 grid w-full gap-4', STAT_COLUMNS[cols])}
+      >
         {stats.map((stat, n) => (
           <div key={n} className="flex flex-col-reverse gap-1 text-center">
             <dt
@@ -589,7 +591,7 @@ export function MapCard({
           <span
             data-part="text"
             {...editable('address', 'longText')}
-            className="whitespace-pre-line"
+            className="min-w-0 whitespace-pre-line"
           >
             {address}
           </span>
@@ -607,7 +609,7 @@ export function MapCard({
                 <dt
                   data-part="meta"
                   {...editable(editPath('hours', n, 'days'))}
-                  className="font-semibold"
+                  className="font-semibold [overflow-wrap:anywhere]"
                 >
                   {row.days}
                 </dt>

@@ -151,6 +151,31 @@ export const Polished: Story = {
   },
 };
 
+/** A long name: the tick stays after its last word, and the badge under it. */
+export const LongNameWithATick: Story = {
+  args: {
+    name: 'The Long Way Round, a Podcast About Careers That Zigzag',
+    nameSize: 'xl',
+    verified: true,
+    badge: 'New episode every Friday',
+    tagline: 'Stories you can take on a walk',
+  },
+  play: async ({ canvasElement }) => {
+    const name = canvasElement.querySelector('[data-part="name"]')!;
+    const tick = canvasElement
+      .querySelector('[data-tick]')!
+      .getBoundingClientRect();
+    const lines = [...name.getClientRects()];
+    const last = lines[lines.length - 1]!;
+    await expect(lines.length).toBeGreaterThan(1);
+    await expect(tick.left).toBeGreaterThanOrEqual(last.right);
+    await expect(tick.left - last.right).toBeLessThan(12);
+    const middle = (tick.top + tick.bottom) / 2;
+    await expect(middle).toBeGreaterThan(last.top);
+    await expect(middle).toBeLessThan(last.bottom);
+  },
+};
+
 /** The highlight in the theme's display font. */
 export const HighlightInADisplayFont: Story = {
   args: {
