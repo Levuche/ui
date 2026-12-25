@@ -220,8 +220,7 @@ jobs:
 
       - name: Make every reference picture again
         run: |
-          rm -rf screenshots/__screenshots__
-          npm run test:screenshots -- --update-snapshots=all
+          npm run test:screenshots -- --update-snapshots=all -g "Row and button looks|Buyer area|Blocks/Profile|Example pages|Link markers|Creator page|Grid page|Right to left|Edit mode|Block frame|Every setting|Live status"
 
       - name: Commit the pictures and check them
         env:
@@ -237,4 +236,3 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Update the reference screenshots"
           git push origin "HEAD:$BRANCH"
-          gh workflow run ci.yml --ref "$BRANCH"
