@@ -166,6 +166,88 @@ test.describe('in a browser', () => {
     expect(onLeft).toBe(true);
   });
 
+  for (const dir of ['ltr', 'rtl'])
+    for (const tickSize of [undefined, 40])
+      test(`the tick stays after a long name’s last word (#560), ${dir}, ${tickSize ?? 'usual'} size`, async ({
+        page,
+      }) => {
+        // Every width, so the last word meets the line's end at some of them.
+        for (let width = 220; width <= 380; width += 8) {
+          await show(
+            page,
+            h(
+              'div',
+              { style: { width } },
+              header(tickSize ? { tickSize } : undefined, {
+                name: 'The Long Way Round and Back',
+                nameSize: 'lg',
+                badge: 'New',
+              })
+            ),
+            dir
+          );
+          const got = await page.evaluate(() => {
+            const name = document.querySelector('h1 [data-part="name"]')!;
+            const lines = [...name.getClientRects()];
+            const last = lines[lines.length - 1]!;
+            const tick = document
+              .querySelector('h1 [data-tick]')!
+              .getBoundingClientRect();
+            const head = document.querySelector('h1')!.getBoundingClientRect();
+            const rtl = document.documentElement.dir === 'rtl';
+            const middle = (tick.top + tick.bottom) / 2;
+            return {
+              lines: lines.length,
+              gap: rtl ? last.left - tick.right : tick.left - last.right,
+              onLastLine: middle > last.top && middle < last.bottom,
+              inside:
+                tick.left >= head.left - 1 && tick.right <= head.right + 1,
+            };
+          });
+          expect(got.lines, `${width}`).toBeGreaterThan(1);
+          expect(got.gap, `${width}`).toBeCloseTo(6, 0);
+          expect(got, `${width}`).toMatchObject({
+            onLastLine: true,
+            inside: true,
+          });
+        }
+      });
+
+  test('a badge under a long name follows the header’s align (#560)', async ({
+    page,
+  }) => {
+    const middle = async (align: string) => {
+      await show(
+        page,
+        h(
+          'div',
+          { style: { width: 300 } },
+          header(undefined, {
+            name: 'The Long Way Round and Back',
+            nameSize: 'xl',
+            badge: 'New episode every Friday',
+            align,
+          })
+        )
+      );
+      return page.evaluate(() => {
+        const head = document.querySelector('h1')!.getBoundingClientRect();
+        const badge = document
+          .querySelector('h1 [data-part="tag"]')!
+          .getBoundingClientRect();
+        return {
+          start: badge.left - head.left,
+          end: head.right - badge.right,
+        };
+      });
+    };
+    const center = await middle('center');
+    expect(center.start).toBeGreaterThan(5);
+    expect(Math.abs(center.start - center.end)).toBeLessThan(2);
+    expect((await middle('start')).start).toBeCloseTo(0, 0);
+    expect((await middle('end')).end).toBeCloseTo(0, 0);
+  });
+
   test('a tick with its own size keeps its check inside it', async ({
     page,
   }) => {
