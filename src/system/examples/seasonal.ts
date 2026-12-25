@@ -173,7 +173,7 @@ const GUIDE: Example = {
         nameWeight: 'black',
         nameColor: 'text',
         layout: 'stack',
-        verified: true,
+        verified: false,
         badge: 'New: The Christmas Baking Guide',
         tone: 'plain',
       },

@@ -46,11 +46,21 @@ function themeFor(category: CategoryContent, index: number) {
   return category.themes[(index + round) % category.themes.length];
 }
 
+/**
+ * A renamed brand keeps the address it had, so its page, its share picture
+ * and the links people saved still work (website#455).
+ */
+const KEPT_SLUGS: Record<string, string> = {
+  'Hearthwood Loaves': 'crumb-and-ember',
+  'Slow Jar Ferments': 'pickle-lantern',
+};
+const slugOf = (name: string) => KEPT_SLUGS[name] ?? slugify(name);
+
 function build(category: CategoryContent): Example[] {
   return category.brands.map(([name, tagline, highlight], index) => {
     const recipe = RECIPES[category.recipes[index % category.recipes.length]];
     return {
-      slug: slugify(name),
+      slug: slugOf(name),
       name,
       tagline,
       category: category.id,
@@ -78,7 +88,7 @@ function buildTiles(category: CategoryContent): Example[] {
   return TILE_BRANDS[category.id].map(([name, tagline, highlight], at) => {
     const index = category.brands.length + at;
     return {
-      slug: slugify(name),
+      slug: slugOf(name),
       name,
       tagline,
       category: category.id,
