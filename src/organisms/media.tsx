@@ -196,6 +196,7 @@ export function YouTubeVideo({
               ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg`
               : poster
           }
+          blank={{ title, edit: 'title', site: OUTSIDE_SERVICES.youtube.name }}
           ratio={upright ? 'vertical' : 'video'}
           href={watch}
           consent={consent}

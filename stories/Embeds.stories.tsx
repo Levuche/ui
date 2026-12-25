@@ -41,6 +41,42 @@ export const Spotify: Story = {
   },
 };
 
+/**
+ * No cover: the play button says what it plays and where it's from, so a
+ * page of songs and videos isn't a column of blank boxes (app#1501).
+ */
+export const WithoutACover: Story = {
+  render: () => (
+    <div className="flex flex-col gap-4">
+      <SpotifyEmbed
+        url="https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC"
+        title="Chai at dawn"
+      />
+      <SpotifyEmbed
+        url="https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC"
+        title="Chai at dawn"
+        showTitle
+      />
+      <InstagramPost
+        url="https://www.instagram.com/p/C1a2B3c4D5e/"
+        title="The first rain of the year, from the roof"
+      />
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const covers = canvasElement.querySelectorAll('[data-blank-cover]');
+    await expect(covers).toHaveLength(3);
+    await expect(covers[0]).toHaveTextContent('Chai at dawnSpotify');
+    // The title is above this one already.
+    await expect(covers[1]).toHaveTextContent('Spotify');
+    await expect(covers[1]).not.toHaveTextContent('Chai at dawn');
+    await expect(covers[2]).toHaveTextContent('Instagram');
+    await expect(
+      canvas.getAllByRole('link', { name: 'Play: Chai at dawn' })
+    ).toHaveLength(2);
+  },
+};
+
 /** A link Spotify can't play shows as a plain link. */
 export const NotSpotify: Story = {
   args: { url: 'https://example.com/chai', title: 'Chai at dawn' },

@@ -21,6 +21,7 @@ import {
 } from '../system/name-style';
 import { anchorId } from '../system/anchor-id';
 import { filled } from '../system/filled';
+import { autoDir } from '../system/language';
 
 /*
  * Blocks for the words on a page: a heading that starts a part of the page,
@@ -82,6 +83,7 @@ export function SectionHeading({
       <SiteHeading
         data-part="title"
         {...editable('title')}
+        {...autoDir(title)}
         as={headingAs}
         size="lg"
         className={cn(
@@ -96,6 +98,7 @@ export function SectionHeading({
         <p
           data-part="detail"
           {...editable('detail', 'longText')}
+          {...autoDir(detail)}
           className="text-site-text-2 m-0 leading-snug whitespace-pre-line"
         >
           {detail}
@@ -205,7 +208,10 @@ export function QuoteBlock({
         />
       </blockquote>
       {filled(name) ? (
-        <figcaption className="flex items-center gap-2.5 text-sm">
+        <figcaption
+          {...autoDir(name)}
+          className="flex items-center gap-2.5 text-sm"
+        >
           {avatar !== undefined ? (
             <Avatar
               name={name}

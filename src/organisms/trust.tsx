@@ -4,6 +4,7 @@ import { Block, type BlockRootProps } from '../atoms/block';
 import { ChevronDownIcon } from '../atoms/icons';
 import { cn } from '../system/cn';
 import { editPath, editable } from '../system/edit';
+import { autoDir } from '../system/language';
 import { Rating } from '../molecules/rating';
 import type { ImageSrc } from '../system/image';
 import { RichText } from '../molecules/rich-text';
@@ -159,7 +160,10 @@ export function FaqList(
       open={open[i] || undefined}
       className="bg-site-surface text-site-text rounded-block group"
     >
-      <summary className="min-h-control-md flex cursor-pointer list-none items-center justify-between gap-3 p-3 font-semibold [&::-webkit-details-marker]:hidden">
+      <summary
+        {...autoDir(item.question)}
+        className="min-h-control-md flex cursor-pointer list-none items-center justify-between gap-3 p-3 font-semibold [&::-webkit-details-marker]:hidden"
+      >
         <span data-part="title" {...editable(editPath('items', i, 'question'))}>
           {item.question}
         </span>

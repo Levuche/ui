@@ -636,3 +636,51 @@ test('the editor’s preview keeps a still button, never a link', () => {
   expect(preview).not.toContain(`href="${song}"`);
   expect(preview).toContain('data-preview-placeholder');
 });
+
+test('with no cover a player says what it is and where it’s from (app#1501)', () => {
+  const words = (node: ReturnType<typeof createElement>) =>
+    /data-blank-cover[\s\S]*?<\/summary>|data-blank-cover[\s\S]*$/.exec(
+      html(node)
+    )?.[0] ?? '';
+  for (const [url, site] of [
+    ['https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC', 'Spotify'],
+    ['https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'YouTube'],
+    ['https://www.tiktok.com/@chef/video/7212345678901234567', 'TikTok'],
+    // Opens the other site when the page runs no script.
+    ['https://www.twitch.tv/videos/2245678901', 'Twitch'],
+  ] as const) {
+    const blank = words(
+      createElement(LinkEmbed, { url, title: 'Chai at dawn' })
+    );
+    expect(blank, site).toContain('>Chai at dawn</span>');
+    expect(blank, site).toContain(`>${site}</span>`);
+    // Once: the title above the player isn't said again on it.
+    const titled = words(
+      createElement(LinkEmbed, { url, title: 'Chai at dawn', showTitle: true })
+    );
+    expect(titled, site).not.toContain('>Chai at dawn</span>');
+    expect(titled, site).toContain(`>${site}</span>`);
+    // With a cover it stays as it was.
+    expect(
+      html(
+        createElement(LinkEmbed, {
+          url,
+          title: 'Chai at dawn',
+          poster: '/cover.jpg',
+        })
+      ),
+      site
+    ).not.toContain('data-blank-cover');
+  }
+  const video = (poster?: null) =>
+    html(
+      createElement(YouTubeVideo, {
+        video: 'dQw4w9WgXcQ',
+        title: 'Chai at dawn',
+        poster,
+      })
+    );
+  expect(video(null)).toContain('data-blank-cover');
+  // Left empty, YouTube's own picture is the cover.
+  expect(video()).not.toContain('data-blank-cover');
+});

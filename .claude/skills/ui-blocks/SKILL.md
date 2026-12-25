@@ -142,7 +142,9 @@ true }` or `{ field, blank: true }` for a setting a product replaces, a
    player outside those origins (Twitch) opens with no script, and the
    fallback inside the `<object>` for a browser that can't load it (the
    cover again, with no words, so the edit-in-place test has no unmarked
-   text). Give `hrefEdit` (as `'url'`) when that address is the creator's
+   text). With no picture the cover says its title and service beside the
+   button (`blank`, app#1501): pass it for any new player, without the
+   title when that's already above. Give `hrefEdit` (as `'url'`) when that address is the creator's
    own setting, or the edit-in-place test finds the link unmarked. The
    owner chose playing on the page over opening the other site (18 Dec
    2026); what it costs is one more press on play inside the player, since
@@ -695,7 +697,10 @@ Japanese font covers in `missingScripts`) and `korean` apart. Right to left
 (ui#471): `<CreatorTheme>` adds `dir="rtl"` only when `languageDirection`
 says so, and `<RichText>` adds `dir="auto"` only to a block with Arabic or
 Hebrew letters, so other pages keep their exact markup (the app's old-pages
-test). Layout already uses logical classes (`ps-`, `start-`, `rtl:`); keep
+test). Give a title, question or name that sits with `<RichText>` the same,
+`{...autoDir(words)}` (`src/system/language.ts`, app#1505), or the two start
+from different sides on an English page; never style `[data-part]` in
+`tokens.css` for it (`parts.spec.ts` refuses). Layout already uses logical classes (`ps-`, `start-`, `rtl:`); keep
 it that way. Width and features (ui#472): `width`, `numbers`,
 `smallCaps` and `ligatures` in `TextStyle` draw `font-stretch` and
 `font-variant-*` (`textFeatureCss` for the type scale, `--ts-<part>-width`

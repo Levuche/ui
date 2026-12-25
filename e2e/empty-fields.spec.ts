@@ -35,6 +35,7 @@ const PICTURE_STAND_INS: Record<string, string> = {
   'now-playing': 'a music note on the cover',
   'audio-player': 'a music note on the cover',
   'social-card': 'the person’s initials',
+  'youtube-video': 'the title and YouTube’s name beside the play button',
 };
 
 const elements = (html: string) => (html.match(/<[a-zA-Z]/g) ?? []).length;
