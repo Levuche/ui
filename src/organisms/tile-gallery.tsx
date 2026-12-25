@@ -111,7 +111,7 @@ export function TileGallery({
           {title}
         </Heading>
       ) : null}
-      <div className="@container">
+      <div className="@container w-full">
         <ul
           className={cn(
             'm-0 grid list-none grid-cols-2 gap-2 p-0 [--cols:2]',

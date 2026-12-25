@@ -75,7 +75,9 @@ export function StatsRow({
           edit={{ title: 'title' }}
         />
       ) : null}
-      <dl className={cn('@container m-0 grid gap-4', STAT_COLUMNS[cols])}>
+      <dl
+        className={cn('@container m-0 grid w-full gap-4', STAT_COLUMNS[cols])}
+      >
         {stats.map((stat, n) => (
           <div key={n} className="flex flex-col-reverse gap-1 text-center">
             <dt

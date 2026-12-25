@@ -574,6 +574,8 @@
  * colours the tone doesn't change, so nothing refers back to itself. On a
  * strong colour (accent, band, notice) the softer text is the full "on"
  * colour: a creator's pair may only just pass 4.5:1, and any fading fails it.
+ * A box inside (surface-2) is a shade away from those words, darker under
+ * light ones and lighter under dark ones, so they read better on it, not worse.
  */
 [data-block][data-tone='accent'] {
   --site-surface: var(--site-accent);
@@ -581,7 +583,11 @@
   --site-text-2: var(--site-on-accent);
   --site-link: var(--site-on-accent);
   --site-border: color-mix(in oklab, var(--site-on-accent) 35%, transparent);
-  --site-surface-2: color-mix(in oklab, var(--site-on-accent) 16%, transparent);
+  --site-surface-2: color-mix(
+    in oklab,
+    oklch(from var(--site-on-accent) calc(1 - l) 0 0) 16%,
+    transparent
+  );
   --site-button: var(--site-on-accent);
   --site-on-button: var(--site-accent);
 }
@@ -591,7 +597,11 @@
   --site-text-2: var(--site-on-band);
   --site-link: var(--site-on-band);
   --site-border: color-mix(in oklab, var(--site-on-band) 35%, transparent);
-  --site-surface-2: color-mix(in oklab, var(--site-on-band) 16%, transparent);
+  --site-surface-2: color-mix(
+    in oklab,
+    oklch(from var(--site-on-band) calc(1 - l) 0 0) 16%,
+    transparent
+  );
   --site-button: var(--site-on-band);
   --site-on-button: var(--site-band);
 }
@@ -601,7 +611,11 @@
   --site-text-2: var(--site-on-notice);
   --site-link: var(--site-on-notice);
   --site-border: color-mix(in oklab, var(--site-on-notice) 30%, transparent);
-  --site-surface-2: color-mix(in oklab, var(--site-on-notice) 12%, transparent);
+  --site-surface-2: color-mix(
+    in oklab,
+    oklch(from var(--site-on-notice) calc(1 - l) 0 0) 12%,
+    transparent
+  );
   --site-button: var(--site-on-notice);
   --site-on-button: var(--site-notice);
 }
@@ -963,7 +977,11 @@
   --site-text-2: var(--surface-ink);
   --site-link: var(--surface-ink);
   --site-border: color-mix(in oklab, var(--surface-ink) 35%, transparent);
-  --site-surface-2: color-mix(in oklab, var(--surface-ink) 16%, transparent);
+  --site-surface-2: color-mix(
+    in oklab,
+    oklch(from var(--surface-ink) calc(1 - l) 0 0) 16%,
+    transparent
+  );
   --site-button: var(--surface-ink);
   --site-on-button: var(--surface-color);
   --block-fill: var(--surface-color);
