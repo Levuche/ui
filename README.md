@@ -56,7 +56,7 @@ Install a released version straight from GitHub (no npm account or token
 needed):
 
 ```bash
-npm install github:Levuche/ui#v0.32.4
+npm install github:Levuche/ui#v0.32.5
 ```
 
 The package ships TypeScript source. In a Next.js app:
@@ -2624,4 +2624,4 @@ Source-available, not open source. Copyright (c) 2026 Jagodana LLC. This reposit
 - **Needs a commercial licence:** any use by or for a business, including use inside a company, client work, and anything that earns money, such as selling it or running it as a paid service.
 - **Not licensed:** the Levuche name and logo, which are trademarks of Jagodana LLC. See [TRADEMARKS.md](TRADEMARKS.md).
 
-Copies and forks must keep [LICENSE.md](LICENSE.md) and the `Required Notice:` lines in [NOTICE](NOTICE). For a commercial licence, contact Jagodana LLC through [jagodana.com](https://jagodana.com).
+Copies and forks must keep [LICENSE.md](LICENSE.md) and the `Required Notice:` lines in [NOTICE](NOTICE). [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists what came from someone else, and where the example pages' pictures came from. For a commercial licence, contact Jagodana LLC through [jagodana.com](https://jagodana.com).

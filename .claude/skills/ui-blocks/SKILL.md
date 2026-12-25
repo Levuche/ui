@@ -77,7 +77,8 @@ true }` or `{ field, blank: true }` for a setting a product replaces, a
   An example must read as true as a real page (app#1239, #1240):
   `e2e/examples.spec.ts` checks it. A picture's description comes from
   `pictureAlt(name)` (`pictures.ts`, one line per picture; a new picture
-  in levuche.com's `public/examples` needs its line there), never from a
+  in levuche.com's `public/examples` needs its line there, and its source in
+  `THIRD_PARTY_NOTICES.md`, as anything taken from elsewhere does), never from a
   list beside the picture list, which went out of step. A social card
   whose platform can't link from a handle (Spotify) carries `href`.
   A player plays `SAMPLE_SONG` or `SAMPLE_VIDEO` (`/examples/sample-*`,
