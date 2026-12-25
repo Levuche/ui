@@ -2,7 +2,12 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { CreatorTheme, LogoTile, socialCardNeedsLink } from '../src';
+import {
+  CreatorTheme,
+  FONT_CATALOGUE,
+  LogoTile,
+  socialCardNeedsLink,
+} from '../src';
 import { EXAMPLES } from '../src/system/examples/catalog';
 import {
   EXAMPLE_PICTURE_ALTS,
@@ -40,6 +45,31 @@ function objects(value: unknown): Record<string, unknown>[] {
 const PICTURE = /^\/examples\/([a-z]+-\d)\.jpg$/;
 /** The field that describes a picture field, as imageAlt for image. */
 const altOf = (field: string) => (field === 'src' ? 'alt' : `${field}Alt`);
+
+test('THIRD_PARTY_NOTICES says where every example picture and font came from', () => {
+  const read = (file: string) =>
+    readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+  const notices = read('THIRD_PARTY_NOTICES.md');
+  // The list of categories the script draws, in the first section.
+  const drawn = /for ([a-z,\s]+)\) are flat/.exec(notices)![1]!;
+  const categories = drawn.split(/,\s*|\s+and\s+/).sort();
+  const shown = Object.keys(EXAMPLE_PICTURE_ALTS).map((name) =>
+    name.replace(/-\d$/, '')
+  );
+  expect([...new Set(shown)].sort()).toEqual(categories);
+  for (const file of [SAMPLE_SONG, SAMPLE_VIDEO])
+    expect(notices).toContain(file);
+  // Each font has a licence, and one that isn't the usual is named.
+  expect(notices).toContain(`lists ${FONT_CATALOGUE.length} font families`);
+  for (const font of FONT_CATALOGUE) {
+    expect(font.licenceFile, font.family).toBeTruthy();
+    if (font.licence !== 'OFL-1.1') expect(notices).toContain(font.family);
+  }
+  // It travels with the package.
+  expect(JSON.parse(read('package.json')).files).toContain(
+    'THIRD_PARTY_NOTICES.md'
+  );
+});
 
 test('every example picture has its description, and only it', () => {
   let checked = 0;

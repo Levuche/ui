@@ -23,6 +23,7 @@
     "README.md",
     "LICENSE.md",
     "NOTICE",
+    "THIRD_PARTY_NOTICES.md",
     "TRADEMARKS.md"
   ],
   "scripts": {
