@@ -216,6 +216,9 @@ export function CreatorHeader({
     <Avatar
       name={name}
       src={picture}
+      // The photo is the first thing on the page, so a screen reader says
+      // whose it is (#501). Initials stay silent: the name beside them says it.
+      alt={picture ? name.trim() : ''}
       size={avatarSize}
       // On a page of tiles it grows into the tile's free room (#273).
       sizes={`(min-width: 672px) 224px, ${avatarSize}px`}

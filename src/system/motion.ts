@@ -82,6 +82,26 @@ const round = (n: number) => Math.round(n * 100) / 100;
  */
 export const WORD_RING_GAP = 6;
 
+/** Marks creators type between a ring's words, besides the ring's own. */
+const RING_MARKS = ['•', '·', '∙', '|'];
+
+/**
+ * A ring's words with single spaces, no separator at the start or the end,
+ * and never two in a row. The ring adds its own where the words meet, so one
+ * the creator typed there showed twice (#502). Separators typed between
+ * words stay as typed.
+ */
+function ringWords(words: string, separator: string): string {
+  const own = separator.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const mark = `(?:[${RING_MARKS.join('')}]${own ? `|${own}` : ''})`;
+  const run = `${mark}(?:\\s*${mark})*`;
+  return words
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(new RegExp(`^${run}\\s*|\\s*${run}$`, 'g'), '')
+    .replace(new RegExp(`(${mark})(?:\\s*${mark})+`, 'g'), '$1');
+}
+
 /**
  * Lays out a ring of words around a picture `pictureSize` px wide: the font
  * size, how often the words go round, and the circle they sit on. The words
@@ -100,7 +120,9 @@ export function wordRingShape(
   const out = Math.min(40, Math.max(0, Number(reach) || 0));
   const radius = picture / 2 + out + WORD_RING_GAP;
   const length = 2 * Math.PI * radius;
-  const once = `${words.replace(/\s+/g, ' ').trim()} ${separator.trim()} `;
+  // Words that are only separators leave a ring of the separator alone.
+  const once =
+    `${ringWords(words, separator)} ${separator.trim()} `.trimStart();
   const wanted = Math.min(16, Math.max(10, picture * 0.14));
   // Shrink (down to 7 px) only when the words don't fit round once.
   const fontSize = round(

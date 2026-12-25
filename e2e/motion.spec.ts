@@ -69,6 +69,35 @@ test('the separator where the ring closes has a space after it too (ui#490)', ()
   }
 });
 
+test('a separator the creator typed at the ends is not shown twice (#502)', () => {
+  const plain = wordRingShape(76, '401k • Tax • Raises • Roth');
+  for (const typed of [
+    '401k • Tax • Raises • Roth •',
+    '• 401k • Tax • Raises • Roth',
+    ' •  401k • Tax • • Raises •• Roth • • ',
+    '401k • Tax • Raises • Roth·',
+  ])
+    expect(wordRingShape(76, typed), typed).toEqual(plain);
+  // The ring's seam still has one separator, and none are side by side.
+  const { text } = wordRingShape(76, '• 401k • Tax •');
+  expect(`${text}${text}`).not.toMatch(/•\s*•/);
+  expect(text.startsWith('401k • Tax • ')).toBe(true);
+  expect(text.endsWith('•\u00a0')).toBe(true);
+
+  // A mark typed between words stays as typed, whatever the ring's own is.
+  expect(wordRingShape(76, 'cook · write · share · ').text).toMatch(
+    /^cook · write · share •/
+  );
+  expect(wordRingShape(76, 'Chai * Stories *', '*').text).toMatch(
+    /^Chai \* Stories \*(?! \*)/
+  );
+  // Other marks belong to the words.
+  expect(wordRingShape(76, 'Open 24/7!').text).toMatch(/^Open 24\/7! •/);
+  // Only separators: a ring of the separator, never an empty or broken one.
+  for (const typed of ['•', '• • •', '|'])
+    expect(wordRingShape(76, typed).text, typed).toMatch(/^• • /);
+});
+
 test('a ring of words goes round the picture, outside it', () => {
   const ring = wordRingShape(76, 'Chai • Stories • Since 2019');
   expect(ring.radius).toBeGreaterThan(76 / 2);
