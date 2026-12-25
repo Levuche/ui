@@ -138,8 +138,8 @@ export function BookingCard({
       {filled(duration) || filled(price) ? (
         <p className="m-0 flex items-center justify-between gap-3 text-sm">
           {filled(duration) ? (
-            <span className="text-site-text-2 inline-flex items-center gap-1.5">
-              <ClockIcon size={16} />
+            <span className="text-site-text-2 inline-flex items-center gap-1.5 [overflow-wrap:anywhere]">
+              <ClockIcon size={16} className="flex-none" />
               <span
                 data-part="meta"
                 {...(sells
@@ -400,7 +400,7 @@ export function MembershipTier({
         <Heading
           data-part="title"
           {...editable(edit.title)}
-          className="text-block-title m-0 font-bold"
+          className="text-block-title m-0 min-w-0 font-bold"
         >
           <TitleWords text={title} highlight={highlight} />
         </Heading>

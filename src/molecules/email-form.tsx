@@ -70,7 +70,10 @@ export function EmailForm({
           <span
             className={cn(
               'flex gap-2',
-              layout === 'stack' ? 'flex-col' : 'flex-row'
+              layout === 'stack'
+                ? 'flex-col'
+                : // A long button goes below the box rather than off the card.
+                  'flex-row flex-wrap'
             )}
           >
             <SiteInput
@@ -82,14 +85,14 @@ export function EmailForm({
               placeholder={words.placeholder}
               readOnly={status === 'sending'}
               aria-invalid={status === 'error' || undefined}
-              className={layout === 'row' ? 'flex-1' : undefined}
+              className={layout === 'row' ? 'flex-[1_1_5rem]' : undefined}
             />
             {layout === 'row' ? (
               <SiteButton
                 type="submit"
                 variant={buttonVariant}
                 loading={status === 'sending'}
-                className="flex-none"
+                className="max-w-full flex-none [overflow-wrap:anywhere]"
               >
                 {button}
               </SiteButton>

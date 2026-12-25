@@ -26,6 +26,7 @@ export function CheckList({
           <span
             data-part="text"
             {...editable(path ? editPath(path, i) : undefined)}
+            className="min-w-0"
           >
             {item}
           </span>

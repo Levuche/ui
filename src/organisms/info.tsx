@@ -591,7 +591,7 @@ export function MapCard({
           <span
             data-part="text"
             {...editable('address', 'longText')}
-            className="whitespace-pre-line"
+            className="min-w-0 whitespace-pre-line"
           >
             {address}
           </span>
@@ -609,7 +609,7 @@ export function MapCard({
                 <dt
                   data-part="meta"
                   {...editable(editPath('hours', n, 'days'))}
-                  className="font-semibold"
+                  className="font-semibold [overflow-wrap:anywhere]"
                 >
                   {row.days}
                 </dt>

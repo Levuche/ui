@@ -10,15 +10,19 @@ import { part } from '../system/parts';
 import type { EditMarks } from '../system/edit';
 
 /**
- * First letters of up to two words: "Desi Origins" becomes "DO". Empty for
- * a missing name, which saved settings can leave.
+ * First letters of up to two words: "Desi Origins" becomes "DO". A word that
+ * starts with a sign or an emoji gives the first letter or number in it, and
+ * one with none its first character, whole. Empty for a missing name, which
+ * saved settings can leave.
  */
 export function initials(name: string) {
   return (typeof name === 'string' ? name : '')
     .trim()
     .split(/\s+/)
     .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
+    .map((word) =>
+      (/[\p{L}\p{N}]/u.exec(word)?.[0] ?? [...word][0] ?? '').toUpperCase()
+    )
     .join('');
 }
 
