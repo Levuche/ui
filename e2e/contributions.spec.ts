@@ -6,7 +6,8 @@ import { ContributionGraph, CreatorTheme } from '../src';
 /*
  * A year of contributions is wider than a phone. What shows first is the
  * newest weeks, the ones the current streak is about, in both reading
- * directions, and a year that fits starts at the card's own side.
+ * directions, and a year that fits starts at the card's own side. A
+ * section set to Centre or End never makes the page wider than the screen.
  */
 
 const WEEKS = 53;
@@ -19,9 +20,13 @@ const data = {
   longestStreak: 4,
 };
 
-for (const dir of ['ltr', 'rtl'] as const)
+const CASES = (['ltr', 'rtl'] as const).flatMap((dir) =>
+  (['start', 'center', 'end'] as const).map((align) => ({ dir, align }))
+);
+
+for (const { dir, align } of CASES)
   for (const width of [320, 390, 1280])
-    test(`the newest weeks show first, ${dir}, ${width} px`, async ({
+    test(`the newest weeks show first, ${dir}, ${align}, ${width} px`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 800 });
@@ -40,7 +45,7 @@ for (const dir of ['ltr', 'rtl'] as const)
             createElement(
               CreatorTheme,
               { theme: {} },
-              createElement(ContributionGraph, { data })
+              createElement(ContributionGraph, { data, align })
             )
           ),
         }

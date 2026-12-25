@@ -254,9 +254,10 @@ export function ContributionGraph({
               </p>
               {/* Laid out from its end, so on a phone, where a year is wider
                   than the card, the newest weeks show first and the older
-                  ones are a scroll away. */}
+                  ones are a scroll away. Never wider than the card, which a
+                  centred section would let it be. */}
               <div
-                className="flex flex-row-reverse overflow-x-auto"
+                className="flex max-w-full flex-row-reverse overflow-x-auto"
                 aria-hidden
               >
                 <div className="me-auto grid w-max flex-none grid-flow-col grid-rows-7 gap-[3px]">
