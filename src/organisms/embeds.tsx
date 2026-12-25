@@ -94,6 +94,12 @@ function EmbedBody({
             src={embed.src}
             title={title}
             poster={poster}
+            blank={{
+              // Said once: not again under the title above the player.
+              title: showTitle ? undefined : title,
+              edit: 'title',
+              site: OUTSIDE_SERVICES[embed.service].name,
+            }}
             ratio={embed.shape}
             playLabel={words.play.replace('{title}', title)}
             playIcon={<PlayIcon size={28} />}

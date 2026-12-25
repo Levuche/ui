@@ -20,6 +20,7 @@ import { useHydrated } from '../system/locale';
 import { usePageWords } from '../system/page-words';
 import { usePreviewMode } from '../system/preview-mode';
 import { useInOverlay } from '../system/in-overlay';
+import { filled } from '../system/filled';
 
 /** The shape of an embedded player. */
 export type FrameRatio =
@@ -83,11 +84,16 @@ const COVER_RATIOS: Record<FrameRatio, string> = {
  * full screen stays on the other site; only the fixed players in embeds.ts
  * reach it (IN_PAGE_PLAYER_ORIGINS), each at its own privacy-friendly
  * address; any other player in a sheet works as it does elsewhere.
+ *
+ * With no picture, `blank` writes what it is beside the button: its title
+ * and the service it's from (app#1501). A frame too narrow for words keeps
+ * the button alone. With a picture nothing changes.
  */
 export function PlayFrame({
   src,
   title,
   poster,
+  blank,
   playLabel,
   ratio = 'video',
   allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen',
@@ -112,6 +118,12 @@ export function PlayFrame({
   /** What's playing, for screen readers, such as "How tea came to India". */
   title: string;
   poster?: ImageSrc | null;
+  /**
+   * What the frame says when it has no picture: the title (leave it out
+   * when it's already above the frame), the setting it comes from, and the
+   * service's name.
+   */
+  blank?: { title?: string; edit?: string; site: string };
   /** The play button's name; defaults to "Play: {title}" in the page's language. */
   playLabel?: string;
   ratio?: FrameRatio;
@@ -271,7 +283,11 @@ export function PlayFrame({
       />
     );
   }
-  const label = playLabel ?? embedWords.play.replace('{title}', title);
+  const play = playLabel ?? embedWords.play.replace('{title}', title);
+  // Every word on the frame is in its name, for a visitor who speaks it.
+  const label = blank && !cover ? `${play}, ${blank.site}` : play;
+  const button = 'bg-site-button text-site-on-button';
+  /** The cover again, with no words: what an <object> falls back to. */
   const face = (
     <>
       {cover ? (
@@ -284,12 +300,58 @@ export function PlayFrame({
       ) : null}
       <span
         aria-hidden
-        className="bg-site-button text-site-on-button absolute top-1/2 left-1/2 flex size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full"
+        className={cn(
+          button,
+          'absolute top-1/2 left-1/2 flex size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full'
+        )}
       >
         {playIcon ?? <PlayIcon size={28} />}
       </span>
     </>
   );
+  // The control's own name (aria-label) says these words already.
+  const front =
+    blank && !cover ? (
+      <span
+        aria-hidden
+        data-blank-cover=""
+        className="@container absolute inset-0"
+      >
+        <span
+          className={cn(
+            'flex size-full items-center justify-center gap-3 p-3',
+            ratio === 'vertical' || ratio === 'square'
+              ? 'flex-col text-center'
+              : 'text-start'
+          )}
+        >
+          <span
+            className={cn(
+              button,
+              'flex size-16 flex-none items-center justify-center rounded-full'
+            )}
+          >
+            {playIcon ?? <PlayIcon size={28} />}
+          </span>
+          <span className="flex max-w-full min-w-0 flex-col gap-0.5 @max-[11rem]:hidden">
+            {filled(blank.title) ? (
+              <span
+                data-part="title"
+                {...editable(blank.edit)}
+                className="text-site-text line-clamp-3 text-base leading-tight font-bold [overflow-wrap:anywhere]"
+              >
+                {blank.title}
+              </span>
+            ) : null}{' '}
+            <span className="text-site-text-2 text-sm leading-tight">
+              {blank.site}
+            </span>
+          </span>
+        </span>
+      </span>
+    ) : (
+      face
+    );
   if (!hydrated && !preview && playsInPage(src)) {
     // No script yet, and on a live page there never is: the press opens the
     // <details>, and only then is the player drawn, so only then loaded.
@@ -304,7 +366,7 @@ export function PlayFrame({
             NO_MARKER
           )}
         >
-          {face}
+          {front}
         </summary>
         <object
           data={src}
@@ -352,7 +414,7 @@ export function PlayFrame({
         data-part="media"
         {...editable(hrefEdit, 'link')}
       >
-        {face}
+        {front}
       </a>
     );
   }
@@ -365,7 +427,7 @@ export function PlayFrame({
       aria-label={label}
       className={cn(frame, 'cursor-pointer border-0 p-0')}
     >
-      {face}
+      {front}
     </button>
   );
 }

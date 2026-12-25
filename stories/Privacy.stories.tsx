@@ -76,7 +76,7 @@ export const VideoAfterConsent: Story = {
   play: async ({ canvas, canvasElement }) => {
     await expect(canvasElement.querySelector('[data-consent]')).toBeNull();
     await expect(
-      canvas.getByRole('link', { name: 'Play: How tea came to India' })
+      canvas.getByRole('link', { name: 'Play: How tea came to India, YouTube' })
     ).toBeVisible();
   },
 };
@@ -239,7 +239,7 @@ export const SpotifyAfterConsent: StoryObj<typeof SpotifyEmbed> = {
   play: async ({ canvas }) => {
     await expect(canvas.queryByText(/This loads from/)).toBeNull();
     await expect(
-      canvas.getByRole('link', { name: 'Play: Chai at dawn' })
+      canvas.getByRole('link', { name: 'Play: Chai at dawn, Spotify' })
     ).toBeVisible();
   },
 };

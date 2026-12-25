@@ -4,6 +4,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { RichText } from '../src/molecules/rich-text';
 import {
   CreatorTheme,
+  FaqList,
+  QuoteBlock,
+  SectionHeading,
   hasRightToLeftLetters,
   languageDirection,
   languageScript,
@@ -71,4 +74,33 @@ test('a paragraph with Arabic or Hebrew letters picks its own direction', () => 
   expect(html).toContain('<p class="m-0" dir="auto">مرحبا بكم في صفحتي</p>');
   expect(html).toContain('<li class="m-0">one</li>');
   expect(html).toContain('<li class="m-0" dir="auto">שלום</li>');
+});
+
+test('a title, a question and a quote’s name pick their direction as the words with them do (app#1505)', () => {
+  const heading = (title: string, detail: string) =>
+    renderToStaticMarkup(createElement(SectionHeading, { title, detail }));
+  const arabic = heading('أسئلة شائعة', 'كل ما تريد معرفته');
+  expect(arabic).toMatch(/<h2[^>]* dir="auto"/);
+  expect(arabic).toMatch(/<p[^>]* dir="auto"/);
+  // Each part by its own words, and Latin ones keep the markup they had.
+  expect(heading('Questions', 'كل ما تريد معرفته')).not.toMatch(
+    /<h2[^>]* dir=/
+  );
+  expect(heading('Questions', 'All you need')).not.toContain('dir=');
+
+  const faq = renderToStaticMarkup(
+    createElement(FaqList, {
+      items: [
+        { question: 'كيف أطلب؟', answer: 'اكتب لي رسالة.' },
+        { question: 'How do I order?', answer: 'Write to me.' },
+      ],
+    })
+  );
+  expect(faq.match(/<summary[^>]* dir="auto"/g)).toHaveLength(1);
+  expect(faq.match(/<p[^>]* dir="auto"/g)).toHaveLength(1);
+
+  const quote = (name: string) =>
+    renderToStaticMarkup(createElement(QuoteBlock, { quote: 'مرحبا', name }));
+  expect(quote('ليلى')).toMatch(/<figcaption[^>]* dir="auto"/);
+  expect(quote('Leila')).not.toMatch(/<figcaption[^>]* dir=/);
 });

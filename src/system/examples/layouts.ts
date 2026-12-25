@@ -8,6 +8,7 @@ import type {
   Social,
 } from './types';
 import { pictureAlt } from './pictures';
+import { shopWindow, signature } from './signature';
 import { socialCardNeedsLink } from '../social';
 
 /*
@@ -122,7 +123,6 @@ function header(ctx: Ctx, layout: 'stack' | 'row' = 'stack'): ExampleBlock {
       nameWeight: (['bold', 'black', 'semibold', 'bold'] as const)[i % 4],
       nameColor: i % 5 === 2 ? 'accent' : 'text',
       layout,
-      verified: i % 3 === 0,
       ...(i % 4 === 1 ? { badge: BADGE[ctx.content.id] } : {}),
       tone: 'plain',
     },
@@ -192,6 +192,14 @@ function linkCard(ctx: Ctx, offset = 1): ExampleBlock {
     },
   };
 }
+
+/** What the page sells, with prices (signature.ts). */
+const shop = (ctx: Ctx) =>
+  shopWindow(ctx.content.id, ctx.index, ctx.content.pictures);
+
+/** The section the category is known for (signature.ts), if it has one. */
+const known = (ctx: Ctx) =>
+  signature(ctx.content.id, ctx.index, ctx.content.pictures);
 
 function booking(ctx: Ctx, accent = false): ExampleBlock {
   const offer = pick(ctx, ctx.content.bookings);
@@ -481,28 +489,31 @@ export const RECIPES: Record<RecipeId, Recipe> = {
       'Social icons keep your accounts one tap away without taking up room.',
     ],
     goals: ['links', 'grow'],
-    build: (ctx) => [
-      header(ctx),
-      socials(ctx),
-      featured(ctx),
-      links(ctx, 5),
-      quote(ctx),
-    ],
+    build: (ctx) =>
+      present([
+        header(ctx),
+        socials(ctx),
+        featured(ctx),
+        links(ctx, 5),
+        known(ctx),
+        quote(ctx),
+      ]),
   },
   shop: {
     id: 'shop',
     name: 'Shop front',
-    summary: 'One clear offer, the proof, and answers before they ask.',
+    summary: 'One main offer, a small shop, the proof and the answers.',
     why: [
       'One offer at the top with a picture makes the next step obvious.',
-      'Buyers’ words right under it answer “is it worth it?”.',
+      'The shop under it has a price on everything, so nobody has to ask.',
+      'Buyers’ words answer “is it worth it?”.',
       'A short FAQ clears the last doubts before they leave.',
     ],
     goals: ['sell', 'trust'],
     build: (ctx) => [
       header(ctx, ctx.index % 2 ? 'row' : 'stack'),
       featured(ctx),
-      linkCard(ctx),
+      shop(ctx),
       testimonials(ctx, 2, ctx.index % 2 ? 1 : 2),
       membership(ctx, ctx.index % 3 === 0 ? 'accent' : undefined),
       faqs(ctx),
@@ -558,14 +569,16 @@ export const RECIPES: Record<RecipeId, Recipe> = {
       'Social icons send them to follow you where you post most.',
     ],
     goals: ['grow', 'show'],
-    build: (ctx) => [
-      header(ctx),
-      socials(ctx),
-      video(ctx),
-      links(ctx, 4, 2),
-      grid(ctx, 4, 2),
-      featured(ctx, 1),
-    ],
+    build: (ctx) =>
+      present([
+        header(ctx),
+        socials(ctx),
+        video(ctx),
+        links(ctx, 4, 2),
+        known(ctx),
+        grid(ctx, 4, 2),
+        featured(ctx, 1),
+      ]),
   },
   story: {
     id: 'story',
@@ -577,14 +590,16 @@ export const RECIPES: Record<RecipeId, Recipe> = {
       'Links at the end give a next step for every kind of visitor.',
     ],
     goals: ['trust', 'links'],
-    build: (ctx) => [
-      header(ctx),
-      picture(ctx),
-      about(ctx),
-      quote(ctx),
-      links(ctx, 4, 1),
-      message(ctx),
-    ],
+    build: (ctx) =>
+      present([
+        header(ctx),
+        picture(ctx),
+        about(ctx),
+        known(ctx),
+        quote(ctx),
+        links(ctx, 4, 1),
+        message(ctx),
+      ]),
   },
   club: {
     id: 'club',
@@ -619,6 +634,8 @@ export const RECIPES: Record<RecipeId, Recipe> = {
       present([
         header(ctx, 'row'),
         map(ctx),
+        // What a visitor can buy there; a home cook has no counter.
+        ctx.content.id === 'local' ? shop(ctx) : null,
         booking(ctx),
         grid(ctx, 4, 2),
         message(ctx),

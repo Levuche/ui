@@ -502,7 +502,7 @@ export const BLOCKS = [
     appOnly: ['headingAs', 'children'],
     privacy: LOADS_NOTHING,
     accessibility: {
-      keyboard: 'Nothing to press.',
+      keyboard: 'There is nothing to press, so Tab goes past it.',
       screenReader:
         'The name as a heading, then the tagline; the picture is skipped, as the name beside it says who it is, and the tick is read by its own words.',
     },
@@ -2477,7 +2477,7 @@ export const BLOCKS = [
     appOnly: ['now', 'onDone', 'headingAs'],
     privacy: LOADS_NOTHING,
     accessibility: {
-      keyboard: 'Nothing to press.',
+      keyboard: 'There is nothing to press, so Tab goes past it.',
       screenReader:
         'A timer that isn’t read out every second; when it ends, the end words are read once.',
     },
@@ -2545,7 +2545,7 @@ export const BLOCKS = [
     privacy: LOADS_NOTHING,
     accessibility: {
       keyboard:
-        'Nothing to press, besides any links in the quotes. Laid out to swipe, the row is reached with Tab and moved with the arrow keys; where the browser draws them, its arrows and dots are buttons and links in the tab order.',
+        'Tab reaches only links in the quotes. Laid out to swipe, the row is reached with Tab and moved with the arrow keys; where the browser draws them, its arrows and dots are buttons and links in the tab order.',
       screenReader:
         'Each quote, who said it and a star rating read as words, in a list. A row to swipe is a named region, and each dot says which quote it goes to.',
     },
@@ -2760,7 +2760,7 @@ export const BLOCKS = [
     privacy: LOADS_NOTHING,
     accessibility: {
       keyboard: 'Tab reaches each picture that has a link.',
-      screenReader: 'Each picture’s alt text.',
+      screenReader: 'Each picture is read by its alt text.',
     },
   },
   {
@@ -2770,7 +2770,7 @@ export const BLOCKS = [
     group: 'forms',
     client: false,
     pack: 'core',
-    summary: 'Newsletter sign-up',
+    summary: 'A box that collects email addresses for your newsletter',
     settings: [
       {
         name: 'title',
@@ -3018,7 +3018,7 @@ export const BLOCKS = [
     accessibility: {
       keyboard: 'Tab reaches the picture when it’s a link, then each button.',
       screenReader:
-        'The picture’s alt text and its caption; its buttons are links read by their words.',
+        'The picture is read by its alt text and its caption; its buttons are links read by their words.',
     },
   },
   {
@@ -3569,7 +3569,7 @@ export const BLOCKS = [
     privacy: LOADS_NOTHING,
     accessibility: {
       keyboard:
-        'Nothing to press: it has no pause button (ui#482). It stops while hovered or off screen, and stands still for visitors who ask for less motion.',
+        'There is nothing to press, and no pause button (ui#482). It stops while hovered or off screen, and stands still for visitors who ask for less motion.',
       screenReader:
         'A labelled list of the phrases, each read once; the copies that make the loop are skipped.',
     },
@@ -3639,7 +3639,7 @@ export const BLOCKS = [
       keyboard:
         'Tab moves through name, email, message and the send button; Enter in the name or email box sends, and in the message box starts a new line.',
       screenReader:
-        'Each box by its label, which ones are required, and the result read out.',
+        'Each box is read by its label and says if it’s required; the result is read out when it arrives.',
     },
   },
   {
@@ -4084,7 +4084,7 @@ export const BLOCKS = [
         label: 'File name',
         type: 'text',
         maxLength: TEXT_LIMITS.name,
-        help: 'Left empty: the name, as "Desi Origins.vcf".',
+        help: 'Left empty, the name, as "Asha Rao.vcf".',
         panel: 'more',
       },
     ],
@@ -4302,7 +4302,7 @@ export const BLOCKS = [
     appOnly: ['locale', 'headingAs'],
     privacy: LOADS_NOTHING,
     accessibility: {
-      keyboard: 'Nothing to press.',
+      keyboard: 'There is nothing to press, so Tab goes past it.',
       screenReader:
         'Each number and its label, read as the final number, never as it counts up.',
     },
@@ -4367,7 +4367,7 @@ export const BLOCKS = [
     appOnly: ['headingAs'],
     privacy: LOADS_NOTHING,
     accessibility: {
-      keyboard: 'Nothing to press, besides any links.',
+      keyboard: 'Tab reaches only its links.',
       screenReader: 'An ordered list of milestones, each with its date.',
     },
   },
@@ -4442,7 +4442,7 @@ export const BLOCKS = [
     appOnly: ['headingAs'],
     privacy: LOADS_NOTHING,
     accessibility: {
-      keyboard: 'Nothing to press.',
+      keyboard: 'There is nothing to press, so Tab goes past it.',
       screenReader:
         'The heading at its level, so it shows in the page’s list of headings, then its line of detail.',
     },
@@ -4475,7 +4475,7 @@ export const BLOCKS = [
     appOnly: [],
     privacy: LOADS_NOTHING,
     accessibility: {
-      keyboard: 'Nothing to press, besides any links and buttons.',
+      keyboard: 'Tab reaches only its links and buttons.',
       screenReader:
         'Paragraphs, and lists as lists with their item count; bold and italic words read as words, links by their text. A picture beside the words is read by its alt text or skipped.',
     },
@@ -4520,7 +4520,7 @@ export const BLOCKS = [
     appOnly: [],
     privacy: LOADS_NOTHING,
     accessibility: {
-      keyboard: 'Nothing to press.',
+      keyboard: 'There is nothing to press, so Tab goes past it.',
       screenReader:
         'A quote, then who said it and what they do; the big quote mark and the picture are skipped, since the name is read.',
     },
@@ -4556,7 +4556,7 @@ export const BLOCKS = [
     appOnly: [],
     privacy: LOADS_NOTHING,
     accessibility: {
-      keyboard: 'Nothing to press.',
+      keyboard: 'There is nothing to press, so Tab goes past it.',
       screenReader:
         'A gap is skipped; a line is read as a separator between parts of the page.',
     },
@@ -5968,7 +5968,7 @@ export const BLOCKS = [
     appOnly: [...LIVE_APP_ONLY, 'locale', 'headingAs'],
     privacy: SERVER_FETCHED,
     accessibility: {
-      keyboard: 'Nothing to press.',
+      keyboard: 'There is nothing to press, so Tab goes past it.',
       screenReader:
         'The year’s total and the streaks in words; the squares are hidden from screen readers.',
     },
@@ -6576,7 +6576,8 @@ export const BLOCKS = [
     group: 'media',
     client: false,
     pack: 'media',
-    summary: 'A link from a listed service, as a player on your page',
+    summary:
+      'A video, a track or a post from YouTube, Spotify, TikTok, Vimeo and more, from its link',
     settings: [
       {
         name: 'url',
@@ -6585,7 +6586,7 @@ export const BLOCKS = [
         required: true,
         main: true,
         slow: true,
-        help: 'From a listed service; it plays in place.',
+        help: 'From YouTube, Spotify, TikTok, Vimeo, SoundCloud and more. It plays on your page.',
       },
       {
         name: 'title',
@@ -6891,7 +6892,7 @@ export const BLOCKS = [
       },
       {
         name: 'tile',
-        label: 'Size',
+        label: 'Tile size',
         type: 'choice',
         options: ['1x1', '2x1', '2x2'],
         optionLabels: {
@@ -7092,7 +7093,7 @@ export const BLOCKS = [
     appOnly: ['locale', 'now', 'headingAs'],
     privacy: LOADS_NOTHING,
     accessibility: {
-      keyboard: 'Nothing to press; the steps and the bar are read in order.',
+      keyboard: 'There is nothing to press, so Tab goes past it.',
       screenReader:
         'The title as a heading, the deadline and days left, a labelled list of steps each read as done or not done yet, and a progress bar named by the title with its percentage.',
     },
@@ -7190,7 +7191,7 @@ export const BLOCKS = [
     appOnly: ['locale', 'headingAs'],
     privacy: LOADS_NOTHING,
     accessibility: {
-      keyboard: 'Nothing to press.',
+      keyboard: 'There is nothing to press, so Tab goes past it.',
       screenReader:
         'A list of progress bars, each named by its label and read with its number.',
     },
@@ -7285,7 +7286,7 @@ export const BLOCKS = [
       },
       {
         name: 'tile',
-        label: 'Size',
+        label: 'Tile size',
         type: 'choice',
         options: ['2x1', '2x2'],
         optionLabels: {
@@ -7448,7 +7449,7 @@ export const BLOCKS = [
       },
       {
         name: 'tile',
-        label: 'Size',
+        label: 'Tile size',
         type: 'choice',
         options: ['2x1', '2x2'],
         optionLabels: { '2x1': 'Wide', '2x2': 'Large' },
@@ -7465,7 +7466,7 @@ export const BLOCKS = [
     appOnly: ['locale', 'now', 'live', 'visitorTimeZone'],
     privacy: LOADS_NOTHING,
     accessibility: {
-      keyboard: 'Nothing to press.',
+      keyboard: 'There is nothing to press, so Tab goes past it.',
       screenReader:
         'The title, the creator’s time and city, how far ahead or behind the visitor that is, and whether they’re open now; the time isn’t announced as it ticks.',
     },
