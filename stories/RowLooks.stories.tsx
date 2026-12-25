@@ -130,7 +130,9 @@ export const Edges: Story = {
       await expect(before.maskImage || before.webkitMaskImage).toContain(
         'data:image/svg+xml'
       );
-      await expect(before.filter).toContain('drop-shadow');
+      // On the row: on the masked ::before the mask would cut it off (#560).
+      await expect(getComputedStyle(row).filter).toContain('drop-shadow');
+      await expect(before.filter).toBe('none');
       await expect(getComputedStyle(row).maskImage).toBe('none');
       await expectTapSize(row, 'row');
     }

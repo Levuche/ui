@@ -284,6 +284,10 @@ export function fillEffectVars(
   if (clean.edge) {
     vars[`${prefix}-edge-depth`] = `${clean.edgeDepth ?? DEFAULT_EDGE_DEPTH}px`;
     words.push('edge', `edge-${clean.edge}`);
+    // tokens.css draws the line and the shadow around the row only when its
+    // fill hides them inside the shape (ui#560).
+    if (clean.fillOpacity !== undefined || clean.frost)
+      words.push('edge-glass');
   }
   return { vars, words };
 }

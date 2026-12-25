@@ -328,6 +328,9 @@ creator switches on; Levuche checks nothing (#295). Never call it
 "Verified" in a label, a help line or a screen-reader name: it's "Tick
 beside the name", drawn `aria-hidden` with `data-tick`, and named only by
 the creator's own `verifiedLabel` on the header. Keep the stored keys.
+Beside the name it's drawn in `data-name-tick`, in room kept after the
+name's last word, so it stays there when the name wraps (ui#560). As a
+flex item of its own it fell to the start of the next line.
 
 Header details (#314, `src/system/header-style.ts`): creator-header's
 `headerStyle` group. The ring and gap are two box-shadows on the avatar,
@@ -380,12 +383,18 @@ Shadows, glass and edges on rows and buttons (ui#365, ui#366,
   shadow and focus ring. So the row's fill is drawn again on its `::before`
   (`background: inherit`, masked), and the row's own background is kept to
   its words with `background-clip: text`, where the opaque words cover it.
-  The line and the shadow are `drop-shadow`s on that `::before`, so they
-  follow the shape. `::before` is free on rows and site buttons; keep it so
-  (a stretched link uses `::after`).
-- A `drop-shadow` follows the alpha of what it shadows, so a see-through
-  fill casts a fainter line and shadow, and a transparent outline button
-  casts none: the edge applies to `.bg-site-button` only.
+  The line and the shadow are `drop-shadow`s on the row, so they follow the
+  shape. Never put them on the masked `::before`: CSS applies a mask after a
+  filter, so it cuts off all that's outside the shape (ui#560, they were
+  invisible). A test that reads the `filter` value doesn't see that; the ones
+  in `e2e/fill-effects.spec.ts` count the drawn pixels. `::before` is free
+  on rows and site buttons; keep it so (a stretched link uses `::after`).
+- A see-through or frosted fill writes `edge-glass` and keeps its line and
+  shadow on the `::before`, faint and inside the shape: on the row, a
+  `drop-shadow` would outline the words through the fill, and a `filter`
+  makes the row a backdrop root, so the frost would stop seeing the page.
+  A transparent outline button casts none: the edge applies to
+  `.bg-site-button` only.
 - `opacity` under 1 on a row makes it a backdrop root, so a frosted
   `::before` would stop seeing the page on hover: with an edge and frost,
   the hover dims `::before`, not the row.
