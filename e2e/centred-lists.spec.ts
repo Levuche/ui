@@ -1,7 +1,7 @@
 import { createElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test, type Page } from '@playwright/test';
-import { CreatorTheme, contrastRatio, lookTheme } from '../src';
+import { CreatorTheme, contrastRatio, initials, lookTheme } from '../src';
 import { SITE_LOOK_NAMES } from '../src/system/looks';
 import { BLOCK_TONES } from '../src/system/look';
 import {
@@ -237,6 +237,25 @@ test('a word longer than the card breaks inside it', async ({ page }) => {
         url: 'https://www.npmjs.com/package/core',
       },
     },
+    'membership-card': {
+      title: LONG,
+      price: '$9',
+      perks: [LONG],
+      featured: true,
+      href: 'https://example.com/a',
+    },
+    'booking-card': {
+      title: LONG,
+      duration: LONG,
+      price: '$1,260.00',
+      href: 'https://example.com/a',
+    },
+    'map-card': {
+      place: LONG,
+      address: LONG,
+      hours: [{ days: LONG, time: '9:00–17:00' }],
+    },
+    'newsletter-band': { title: LONG, buttonLabel: LONG },
   };
   await page.setViewportSize({ width: 320, height: 900 });
   await draw(
@@ -263,4 +282,33 @@ test('a word longer than the card breaks inside it', async ({ page }) => {
     .locator('#drawn-test [data-block="top-picks"] [data-part="name"]')
     .evaluate((name) => name.getBoundingClientRect().width);
   expect(words).toBeGreaterThan(100);
+});
+
+test('a sign-up button goes below its box only where it has no room', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  const band = BLOCKS.find((block) => block.id === 'newsletter-band')!;
+  const beside = async (buttonLabel: string) => {
+    await draw(
+      page,
+      createElement(BLOCK_COMPONENT(band), { title: 'News', buttonLabel })
+    );
+    const [input, button] = await Promise.all(
+      ['input[type="email"]', 'button[type="submit"]'].map((one) =>
+        page.locator(`#drawn-test ${one}`).boundingBox()
+      )
+    );
+    return Math.abs(input!.y - button!.y) < 2;
+  };
+  expect(await beside('Subscribe')).toBe(true);
+  expect(await beside('Join the reading club today')).toBe(false);
+});
+
+test('initials are whole letters, never half an emoji', () => {
+  expect(initials('Desi Origins')).toBe('DO');
+  expect(initials('😀 Priya')).toBe('😀P');
+  expect(initials('😀<b>&" Page')).toBe('BP');
+  expect(initials('(new) shop')).toBe('NS');
+  expect(initials('')).toBe('');
 });
