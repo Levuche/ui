@@ -1,10 +1,14 @@
+import { itemLayoutFromColumns } from '../item-layout';
 import type {
   CategoryContent,
   ExampleBlock,
   ExampleGoal,
+  ExampleGrid,
   RecipeId,
   Social,
 } from './types';
+import { pictureAlt } from './pictures';
+import { socialCardNeedsLink } from '../social';
 
 /*
  * The page layouts the examples use: which sections, in which order, and why
@@ -23,6 +27,8 @@ export type Recipe = {
   /** Why it works, two or three lines for a creator. */
   why: string[];
   goals: ExampleGoal[];
+  /** For a page of tiles: where each of `build`'s sections sits. */
+  grid?: ExampleGrid;
   build: (ctx: Ctx) => ExampleBlock[];
 };
 
@@ -39,12 +45,32 @@ const SOCIAL: Record<Social, { href: string; label: string }> = {
   instagram: { href: 'https://www.instagram.com/example', label: 'Instagram' },
   youtube: { href: 'https://www.youtube.com/@example', label: 'YouTube' },
   tiktok: { href: 'https://www.tiktok.com/@example', label: 'TikTok' },
-  spotify: { href: 'https://open.spotify.com/', label: 'Spotify' },
+  spotify: {
+    href: 'https://open.spotify.com/artist/example',
+    label: 'Spotify',
+  },
   soundcloud: { href: 'https://soundcloud.com/example', label: 'SoundCloud' },
   pinterest: { href: 'https://www.pinterest.com/example', label: 'Pinterest' },
   twitch: { href: 'https://www.twitch.tv/example', label: 'Twitch' },
   website: { href: 'https://example.com', label: 'Website' },
   email: { href: 'mailto:hello@example.com', label: 'Email' },
+};
+
+/**
+ * The short word a header's badge shows beside the name: a status, as a
+ * creator writes there, not one of their products (app#1240).
+ */
+const BADGE: Record<CategoryContent['id'], string> = {
+  food: 'New recipes weekly',
+  fitness: 'Coach',
+  music: 'New single out',
+  art: 'Open for commissions',
+  beauty: 'Booking now',
+  coaching: 'Taking clients',
+  digital: 'New template',
+  writers: 'New episode',
+  local: 'Open today',
+  travel: 'On the road',
 };
 
 /** A made-up phone number in a range kept for fiction (NANP 555-01xx). */
@@ -74,19 +100,9 @@ function take<T>(ctx: Ctx, list: readonly T[], count: number, offset = 0) {
 const pic = (ctx: Ctx, offset = 0) =>
   `/examples/${pick(ctx, ctx.content.pictures, offset)}.jpg`;
 
-const PICTURE_WORDS: Record<string, string> = {
-  food: 'A warm illustration of a dish',
-  fitness: 'An illustration of training gear',
-  music: 'An illustration of a record and sound waves',
-  art: 'An illustration of a frame and a brush',
-  beauty: 'An illustration of make-up and a mirror',
-  coaching: 'An illustration of books and a bright idea',
-  digital: 'An illustration of a phone with cards',
-  writers: 'An illustration of an open book and a microphone',
-  local: 'An illustration of a little shop front',
-  travel: 'An illustration of mountains and the sea',
-};
-const alt = (ctx: Ctx) => PICTURE_WORDS[ctx.content.id] ?? 'An illustration';
+/** The alt text of the picture `pic(ctx, offset)` draws. */
+const alt = (ctx: Ctx, offset = 0) =>
+  pictureAlt(pick(ctx, ctx.content.pictures, offset));
 
 /** The page's header: name, tagline and avatar, shaped by the brand. */
 function header(ctx: Ctx, layout: 'stack' | 'row' = 'stack'): ExampleBlock {
@@ -107,7 +123,7 @@ function header(ctx: Ctx, layout: 'stack' | 'row' = 'stack'): ExampleBlock {
       nameColor: i % 5 === 2 ? 'accent' : 'text',
       layout,
       verified: i % 3 === 0,
-      ...(i % 4 === 1 ? { badge: pick(ctx, ctx.content.products).title } : {}),
+      ...(i % 4 === 1 ? { badge: BADGE[ctx.content.id] } : {}),
       tone: 'plain',
     },
   };
@@ -155,7 +171,7 @@ function featured(ctx: Ctx, offset = 0): ExampleBlock {
       title: product.title,
       detail: product.detail,
       image: pic(ctx, offset),
-      imageAlt: alt(ctx),
+      imageAlt: alt(ctx, offset),
       ratio: ctx.index % 2 ? 'wide' : 'video',
     },
   };
@@ -171,7 +187,7 @@ function linkCard(ctx: Ctx, offset = 1): ExampleBlock {
       detail: product.detail.split('.')[0],
       look: 'preview',
       image: pic(ctx, offset + 1),
-      imageAlt: alt(ctx),
+      imageAlt: alt(ctx, offset + 1),
       arrow: true,
     },
   };
@@ -220,7 +236,7 @@ function testimonials(ctx: Ctx, count: number, columns = 1): ExampleBlock {
         ...item,
         rating: 5,
       })),
-      columns,
+      ...itemLayoutFromColumns(columns),
       cardTone: ctx.index % 2 ? 'outline' : 'filled',
     },
   };
@@ -276,11 +292,15 @@ function video(ctx: Ctx): ExampleBlock {
 function grid(ctx: Ctx, count: 4 | 6, columns: 2 | 3): ExampleBlock {
   const pictures = Array.from({ length: count }, (_, step) => ({
     src: `/examples/${ctx.content.pictures[(ctx.index + step) % ctx.content.pictures.length]}.jpg`,
-    alt: alt(ctx),
+    alt: alt(ctx, step),
   }));
   return {
     type: 'image-grid',
-    props: { images: pictures, columns, ratio: 'square' },
+    props: {
+      images: pictures,
+      ...itemLayoutFromColumns(columns, 3),
+      ratio: 'square',
+    },
   };
 }
 
@@ -289,7 +309,7 @@ function picture(ctx: Ctx): ExampleBlock {
     type: 'site-image',
     props: {
       src: pic(ctx, 3),
-      alt: alt(ctx),
+      alt: alt(ctx, 3),
       caption: pick(ctx, ctx.content.headings, 1).detail,
       captionStyle: (['below', 'bar', 'chip'] as const)[ctx.index % 3],
       ratio: 'video',
@@ -306,7 +326,7 @@ function message(ctx: Ctx): ExampleBlock {
       to: email ? 'hello@example.com' : PHONE,
       name: ctx.name,
       detail: ctx.content.message,
-      message: `Hi ${ctx.name}, I have a question about`,
+      message: `Hi ${ctx.name}, I have a question.`,
       showTarget: false,
     },
   };
@@ -327,6 +347,125 @@ function map(ctx: Ctx): ExampleBlock | null {
     },
   };
 }
+
+/** A link as a tile: words alone, or a picture that fills it. */
+function tile(
+  ctx: Ctx,
+  offset: number,
+  shape: 'square' | 'wide' | 'tall',
+  picture = false
+): ExampleBlock {
+  const link = pick(ctx, ctx.content.links, offset);
+  return {
+    type: 'logo-tile',
+    props: {
+      href: `https://example.com/${slug(link.label)}`,
+      title: link.label,
+      shape,
+      ...(picture
+        ? {
+            look: 'preview',
+            image: pic(ctx, offset),
+            imageAlt: alt(ctx, offset),
+          }
+        : { look: 'text' }),
+      tileStyle: (['filled', 'soft', 'outline'] as const)[
+        (ctx.index + offset) % 3
+      ],
+    },
+  };
+}
+
+/** One of the brand's accounts as a wide card with its button. */
+function account(ctx: Ctx, offset: number): ExampleBlock {
+  const platforms = ctx.content.socials.filter(
+    (social) => social !== 'website' && social !== 'email'
+  );
+  const platform = platforms[(ctx.index + offset) % platforms.length];
+  const props = { platform, handle: 'example', tile: '2x1' };
+  // A platform whose profiles are found by an id, as Spotify's, needs the
+  // address or the card draws with no link and no button (app#1239).
+  return {
+    type: 'social-card',
+    props: socialCardNeedsLink(props)
+      ? { ...props, href: SOCIAL[platform].href }
+      : props,
+  };
+}
+
+/** Where the brand is, as a small map tile; a picture tile without a place. */
+function mapTile(ctx: Ctx): ExampleBlock {
+  const place = ctx.content.place;
+  if (!place) return tile(ctx, 5, 'square', true);
+  return {
+    type: 'map-card',
+    props: { ...place, form: 'tile', shape: 'square' },
+  };
+}
+
+/*
+ * The page of tiles (ui 0.18.0): the profile beside a grid of small, wide
+ * and tall tiles on a computer, and above it on a tablet and a phone. Rows
+ * are even, so 3 rows of 2 columns is a square on a computer and 3 rows of
+ * 5 columns on a phone or tablet. Places follow the order of `tilesPage`.
+ */
+const TILES_GRID: ExampleGrid = {
+  desktop: [
+    { x: 0, y: 0, w: 4, h: 6 },
+    { x: 4, y: 0, w: 2, h: 3 },
+    { x: 6, y: 0, w: 2, h: 3 },
+    { x: 8, y: 0, w: 2, h: 6 },
+    { x: 4, y: 3, w: 2, h: 3 },
+    { x: 6, y: 3, w: 2, h: 3 },
+    { x: 4, y: 6, w: 4, h: 3 },
+    { x: 8, y: 6, w: 2, h: 3 },
+    { x: 4, y: 9, w: 4, h: 3 },
+    { x: 8, y: 9, w: 2, h: 3 },
+  ],
+  tablet: [
+    { x: 1, y: 0, w: 8, h: 3 },
+    { x: 0, y: 3, w: 5, h: 3 },
+    { x: 5, y: 3, w: 5, h: 3 },
+    { x: 0, y: 11, w: 5, h: 6 },
+    { x: 0, y: 8, w: 5, h: 3 },
+    { x: 5, y: 8, w: 5, h: 3 },
+    { x: 0, y: 6, w: 10, h: 2 },
+    { x: 5, y: 11, w: 5, h: 3 },
+    { x: 0, y: 17, w: 10, h: 2 },
+    { x: 5, y: 14, w: 5, h: 3 },
+  ],
+  phone: [
+    { x: 0, y: 0, w: 10, h: 3 },
+    { x: 0, y: 3, w: 5, h: 3 },
+    { x: 5, y: 3, w: 5, h: 3 },
+    { x: 0, y: 11, w: 5, h: 6 },
+    { x: 0, y: 8, w: 5, h: 3 },
+    { x: 5, y: 8, w: 5, h: 3 },
+    { x: 0, y: 6, w: 10, h: 2 },
+    { x: 5, y: 11, w: 5, h: 3 },
+    { x: 0, y: 17, w: 10, h: 2 },
+    { x: 5, y: 14, w: 5, h: 3 },
+  ],
+};
+
+/** The profile as a tile of its own, so it fills its place on the grid. */
+function profileTile(ctx: Ctx): ExampleBlock {
+  const block = header(ctx);
+  return { ...block, props: { ...block.props, tone: 'surface' } };
+}
+
+const tilesPage = (ctx: Ctx): ExampleBlock[] => [
+  profileTile(ctx),
+  tile(ctx, 0, 'square', true),
+  tile(ctx, 1, 'square'),
+  tile(ctx, 2, 'tall', ctx.index % 2 === 0),
+  mapTile(ctx),
+  tile(ctx, 3, 'square', ctx.index % 2 === 1),
+  account(ctx, 0),
+  tile(ctx, 4, 'square'),
+  account(ctx, 1),
+  tile(ctx, 6, 'square', true),
+];
 
 const present = (blocks: (ExampleBlock | null)[]) =>
   blocks.filter((block): block is ExampleBlock => block !== null);
@@ -485,6 +624,19 @@ export const RECIPES: Record<RecipeId, Recipe> = {
         message(ctx),
         faqs(ctx, 2),
       ]),
+  },
+  tiles: {
+    id: 'tiles',
+    name: 'Page of tiles',
+    summary: 'Your links, accounts and place as tiles that line up.',
+    why: [
+      'Everything is one tap away with no scrolling on a computer: your profile stays beside the tiles.',
+      'Small, wide and tall tiles give each link its own weight, so the eye lands on the big ones first.',
+      'Pictures fill their tiles, so the page looks like you before anyone reads a word.',
+    ],
+    goals: ['reach', 'grow'],
+    grid: TILES_GRID,
+    build: tilesPage,
   },
 };
 

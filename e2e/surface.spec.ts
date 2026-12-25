@@ -1,13 +1,18 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import {
+  SCHEME_COLORS,
   SURFACE_FILLS,
   SURFACE_INK_COLORS,
+  blockPaint,
   TEXT_CONTRAST,
   cleanSurface,
   contrastRatio,
   lookProps,
+  mixHex,
   surfacePaint,
   surfaceProps,
   type BlockLook,
@@ -258,4 +263,76 @@ test('a shadow in the card’s colour takes the place of the block’s own', () 
     lookProps('link-card', { tone: 'plain', surface: { fill: 'glass' } })
       .className
   ).toMatch(/\bp-block\b/);
+});
+
+/* blockPaint: the colours a section is drawn in, for the editor's checks (app#748). */
+
+const light = { scheme: 'light' as const };
+const dark = { scheme: 'dark' as const };
+
+test('a section with no look is the theme’s card, with its words', () => {
+  expect(blockPaint(light)).toEqual({
+    fills: [SCHEME_COLORS.light.surface],
+    text: SCHEME_COLORS.light.text,
+    text2: SCHEME_COLORS.light.text2,
+  });
+});
+
+test('a tone swaps the colours as tokens.css does', () => {
+  expect(blockPaint(dark, { tone: 'accent' })).toEqual({
+    fills: [SCHEME_COLORS.dark.accent],
+    text: SCHEME_COLORS.dark.onAccent,
+    text2: SCHEME_COLORS.dark.onAccent,
+  });
+  expect(blockPaint(light, { tone: 'plain' }).fills).toEqual([
+    SCHEME_COLORS.light.bg,
+  ]);
+  // A theme's own colours count.
+  expect(
+    blockPaint(
+      { scheme: 'light', colors: { surface: '#102030' } },
+      { tone: 'surface' }
+    ).fills
+  ).toEqual(['#102030']);
+});
+
+test('a solid surface with no colour is the page’s accent, with the words on it', () => {
+  expect(blockPaint(dark, { surface: { fill: 'solid' } })).toEqual({
+    fills: [SCHEME_COLORS.dark.accent],
+    text: SCHEME_COLORS.dark.onAccent,
+    text2: SCHEME_COLORS.dark.onAccent,
+  });
+  const gradient = blockPaint(light, { surface: { fill: 'gradient' } });
+  expect(gradient.fills).toHaveLength(2);
+  expect(gradient.fills[0]).toBe(SCHEME_COLORS.light.accent);
+});
+
+test('a surface in its own colour is drawn as surfacePaint draws it', () => {
+  const paint = surfacePaint('#1d4ed8', { gradient: true, ink: 'auto' });
+  expect(
+    blockPaint(light, { surface: { fill: 'gradient', color: '#1d4ed8' } })
+  ).toEqual({
+    fills: [paint?.from, paint?.to],
+    text: paint?.ink,
+    text2: paint?.ink,
+  });
+});
+
+test('soft, outline and glass keep the page’s words, and tokens.css mixes as assumed', () => {
+  const soft = blockPaint(light, {
+    surface: { fill: 'soft', color: '#000000' },
+  });
+  expect(soft.text).toBe(SCHEME_COLORS.light.text);
+  expect(soft.fills).toEqual([
+    mixHex('#000000', 0.14, SCHEME_COLORS.light.surface),
+  ]);
+  expect(
+    blockPaint(light, { surface: { fill: 'outline', color: '#000000' } }).fills
+  ).toEqual([SCHEME_COLORS.light.bg]);
+  const tokens = readFileSync(
+    fileURLToPath(new URL('../src/tokens.css', import.meta.url)),
+    'utf8'
+  );
+  expect(tokens).toContain('var(--surface-color) 14%');
+  expect(tokens).toContain('var(--site-accent) 76%');
 });

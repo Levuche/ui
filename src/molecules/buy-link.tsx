@@ -85,6 +85,7 @@ export function BuyLink({
       <span
         {...editable(edit.sell, 'setting')}
         data-sell-state={closed}
+        data-part="button"
         className={cn(
           'border-site-border text-site-text-2 rounded-site-button min-h-control inline-flex items-center justify-center border-2 border-dashed px-4 text-center text-sm font-semibold',
           fullWidth && 'w-full',

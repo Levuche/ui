@@ -18,12 +18,27 @@ import { FormNotice } from '../molecules/form-notice';
 import { ItemHead, type HeadingTag } from '../molecules/item-head';
 import { Price } from '../molecules/price';
 import {
+  ProductFacts,
+  ProductGallery,
+  cleanProductImages,
+  type ProductFactsLabels,
+  type ProductFactsProps,
+} from '../molecules/product-facts';
+import {
   SellButton,
   SellField,
   type SellProps,
 } from '../molecules/sell-button';
 import { sellJson, type ItemSell, type SellState } from '../system/sell';
-import { columnSizes, type ImageSrc } from '../system/image';
+import type { ImageSrc } from '../system/image';
+import { ItemList } from '../molecules/item-list';
+import {
+  PACK_LAYOUT,
+  itemLayout,
+  itemPictureSizes,
+  takeItemLayout,
+  type ItemLayoutProps,
+} from '../system/item-layout';
 import { WORDS_EN } from '../system/words/en';
 import { usePageLocale, usePageWords } from '../system/page-words';
 import { filled } from '../system/filled';
@@ -80,32 +95,47 @@ export function PackRow({
         className="size-13"
         marks={editable('image', 'picture')}
       />
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span {...editable('title')} className="font-semibold">
-          {title}
-        </span>
-        {filled(detail) ? (
+      {/* The words and the price share a wrapping line: the words take at
+          least 8rem, and when the price doesn't fit beside them it goes
+          under them. With the price held beside them, a long price ("Pay
+          what you want, from $1") left the title a few pixels wide, a
+          letter a line (ui#514). */}
+      <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="flex min-w-0 flex-[1_1_8rem] flex-col gap-0.5">
           <span
-            {...editable('detail', 'longText')}
-            className="text-site-text-2 text-sm whitespace-pre-line"
+            data-part="title"
+            {...editable('title')}
+            className="font-semibold"
           >
-            {detail}
+            {title}
           </span>
-        ) : null}
-        {filled(duration) ? (
-          <span className="text-site-text-2 inline-flex items-center gap-1.5 text-sm">
-            <ClockIcon size={14} className="flex-none" />
-            <span {...editable('duration')}>{duration}</span>
-          </span>
-        ) : null}
+          {filled(detail) ? (
+            <span
+              data-part="detail"
+              {...editable('detail', 'longText')}
+              className="text-site-text-2 text-sm whitespace-pre-line"
+            >
+              {detail}
+            </span>
+          ) : null}
+          {filled(duration) ? (
+            <span className="text-site-text-2 inline-flex items-center gap-1.5 text-sm">
+              <ClockIcon size={14} className="flex-none" />
+              <span data-part="meta" {...editable('duration')}>
+                {duration}
+              </span>
+            </span>
+          ) : null}
+        </span>
+        <Price
+          saveLabel={saveLabel}
+          value={price}
+          was={was}
+          locked={selling ? 'sell' : undefined}
+          edit={{ save: 'saveLabel', value: 'price', was: 'was' }}
+          className="max-w-full"
+        />
       </span>
-      <Price
-        saveLabel={saveLabel}
-        value={price}
-        was={was}
-        locked={selling ? 'sell' : undefined}
-        edit={{ save: 'saveLabel', value: 'price', was: 'was' }}
-      />
     </>
   );
   const row = 'text-site-text flex items-center gap-3 no-underline';
@@ -113,7 +143,9 @@ export function PackRow({
     <Block name="pack-row" {...root}>
       {selling ? (
         <div className="flex flex-wrap items-center gap-3">
-          <div className={cn(row, 'min-w-48 flex-1')}>{body}</div>
+          {/* The button goes under the row when less than 12rem is left
+              beside it; a min-width of 12rem spilled out of a narrow card. */}
+          <div className={cn(row, 'min-w-0 flex-[1_1_12rem]')}>{body}</div>
           <SellButton
             edit={{ sell: 'sell' }}
             sell={sell}
@@ -188,6 +220,10 @@ export const PACK_CHECKOUT_LABELS: PackCheckoutLabels = WORDS_EN.packCheckout;
  * Checkout for a digital pack: the consent to start the download now (the
  * buyer gives up the 14-day right to cancel) must be ticked before the buy
  * button sends the form. `status` is how the payment went.
+ *
+ * For the app's own pages only (`appPagesOnly` in the registry): a
+ * creator's page posts no form, so it sells with a link to its buy page,
+ * and the consent box there is BuySummary's (ui#188).
  */
 export function PackCheckout({
   price,
@@ -236,6 +272,7 @@ export function PackCheckout({
           className="accent-site-button m-0 size-5.5 flex-none"
         />
         <span
+          data-part="text"
           {...editable('consent', 'longText')}
           className="whitespace-pre-line"
         >
@@ -253,8 +290,16 @@ export function PackCheckout({
       </BuyButton>
       <FormNotice
         status={status}
-        sent={<span {...editable('labels.sent')}>{words.sent}</span>}
-        error={<span {...editable('labels.error')}>{words.error}</span>}
+        sent={
+          <span data-part="message" {...editable('labels.sent')}>
+            {words.sent}
+          </span>
+        }
+        error={
+          <span data-part="message" {...editable('labels.error')}>
+            {words.error}
+          </span>
+        }
       />
     </Block>
   );
@@ -289,10 +334,20 @@ export function FeaturedPack({
   sponsored,
   nofollow,
   opens,
+  images,
+  options,
+  stockLeft,
+  lowStockAt,
+  shippingLine,
+  priceFrom,
+  productLabels,
   ...root
 }: BlockRootProps &
   LinkBehavior &
-  SellProps & {
+  SellProps &
+  ProductFactsProps & {
+    /** The words for "From {price}", "Only {n} left" and the pictures. */
+    productLabels?: Partial<ProductFactsLabels>;
     /** With `was`, what the visitor saves ("Save {amount}"); null hides it. */
     saveLabel?: string | null;
     /** A small tilted label over the top corner, such as "Most popular". */
@@ -312,7 +367,7 @@ export function FeaturedPack({
      */
     action?: ReactNode;
     /**
-     * A checkout on another site, for a product not sold through BuildBase.
+     * A checkout on another site, for a product you sell there.
      * Not used with `sell`.
      */
     href?: string;
@@ -320,8 +375,13 @@ export function FeaturedPack({
     headingAs?: HeadingTag;
   }) {
   const own = usePageWords('props');
+  const productWords = usePageWords('productFacts', productLabels);
   const buttonLabel =
     buttonLabelProp === undefined ? own.takeIt : buttonLabelProp;
+  // The product's own pictures, from the app, come before the picture typed
+  // into the section; several are a row to swipe.
+  const pictures = cleanProductImages(images);
+  const onePicture = pictures.length === 1 ? pictures[0] : null;
   return (
     <Block
       as="article"
@@ -330,29 +390,58 @@ export function FeaturedPack({
       className={cn('relative', root.className)}
     >
       {filled(ribbon) ? (
-        <Ribbon {...editable('ribbon')}>{ribbon}</Ribbon>
+        <Ribbon data-part="tag" {...editable('ribbon')}>
+          {ribbon}
+        </Ribbon>
+      ) : null}
+      {pictures.length > 1 ? (
+        <ProductGallery
+          images={pictures}
+          title={title}
+          ratio={ratio === undefined || ratio === 'auto' ? 'square' : ratio}
+          labels={productLabels}
+        />
       ) : null}
       <ItemHead
         title={title}
         detail={detail}
-        image={image === undefined ? null : image}
-        imageAlt={imageAlt}
+        image={
+          pictures.length > 1
+            ? null
+            : onePicture
+              ? onePicture.src
+              : image === undefined
+                ? null
+                : image
+        }
+        imageAlt={onePicture ? onePicture.alt : imageAlt}
         ratio={ratio}
         media="top"
         headingAs={headingAs}
-        edit={{ title: 'title', detail: 'detail', image: 'image' }}
+        edit={{
+          title: 'title',
+          detail: 'detail',
+          image: pictures.length ? undefined : 'image',
+        }}
       />
+      <ProductFacts options={options} labels={productLabels} />
       {filled(duration) ? (
         <p className="text-site-text-2 m-0 inline-flex items-center gap-1.5 text-sm">
           <ClockIcon size={16} className="flex-none" />
-          <span {...editable('duration')}>{duration}</span>
+          <span data-part="meta" {...editable('duration')}>
+            {duration}
+          </span>
         </p>
       ) : null}
-      <div className="flex items-center justify-between gap-3">
+      {/* In a narrow card the button goes under the price. Kept on one
+          line with it, the button was squeezed until its words broke one
+          letter a line (app#1039). */}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <Price
           saveLabel={saveLabel}
           value={price}
           was={was}
+          from={priceFrom ? productWords.from : undefined}
           size="lg"
           locked={sellJson(sell) ? 'sell' : undefined}
           edit={{ save: 'saveLabel', value: 'price', was: 'was' }}
@@ -379,75 +468,118 @@ export function FeaturedPack({
           ) : (
             <span
               {...editable('buttonLabel')}
+              data-part="button"
               className={siteButtonClasses({ size: 'sm' })}
             >
               {buttonLabel}
             </span>
           ))}
       </div>
+      <ProductFacts
+        stockLeft={stockLeft}
+        lowStockAt={lowStockAt}
+        shippingLine={shippingLine}
+        labels={productLabels}
+      />
     </Block>
   );
 }
 
-/** Smaller packs, two to a row on a phone and up to four on a desktop. */
-export function PackGrid({
-  packs,
-  columns = 2,
-  buttonLabel: buttonLabelProp,
-  sellLabels,
-  renderBuy,
-  saveLabel,
-  ...root
-}: BlockRootProps &
-  Pick<SellProps, 'sellLabels' | 'renderBuy'> & {
-    /** With `was`, what the visitor saves ("Save {amount}"); null hides it. */
-    saveLabel?: string | null;
-    packs: (LinkBehavior & {
-      title: string;
-      price: string;
-      was?: string;
-      image?: ImageSrc | null;
-      href?: string;
-      /** Sells the creator's item, with a buy link on the tile. */
-      sell?: ItemSell;
-      sellState?: SellState;
-      /** The item's buy page, from the app (see SellProps.buyHref). */
-      buyHref?: string;
-    })[];
-    /** The words on each buy button, for packs with `sell`. */
-    buttonLabel?: ReactNode;
-    /** Packs to a row from a tablet up; two on a phone. */
-    columns?: 2 | 3 | 4;
-  }) {
+/** Smaller packs, two to a row unless set otherwise. */
+export function PackGrid(
+  props: BlockRootProps &
+    ItemLayoutProps &
+    Pick<SellProps, 'sellLabels' | 'renderBuy'> & {
+      /** With `was`, what the visitor saves ("Save {amount}"); null hides it. */
+      saveLabel?: string | null;
+      /** The words for "From {price}" and "Only {n} left". */
+      productLabels?: Partial<ProductFactsLabels>;
+      packs: (LinkBehavior &
+        ProductFactsProps & {
+          title: string;
+          price: string;
+          was?: string;
+          image?: ImageSrc | null;
+          href?: string;
+          /** Sells the creator's item, with a buy link on the tile. */
+          sell?: ItemSell;
+          sellState?: SellState;
+          /**
+           * This product's own buy page, from the app: the grid has one per
+           * product, "/buy/<section>/<product>" (see `buyPath`).
+           */
+          buyHref?: string;
+        })[];
+      /** The words on each buy button, for packs with `sell`. */
+      buttonLabel?: ReactNode;
+    }
+) {
+  const [
+    layoutProps,
+    {
+      packs,
+      buttonLabel: buttonLabelProp,
+      sellLabels,
+      renderBuy,
+      saveLabel,
+      productLabels,
+      ...root
+    },
+  ] = takeItemLayout(props);
+  const layout = itemLayout(layoutProps, PACK_LAYOUT);
   const own = usePageWords('props');
+  const productWords = usePageWords('productFacts', productLabels);
   const buttonLabel = buttonLabelProp === undefined ? own.buy : buttonLabelProp;
   return (
     <Block name="pack-grid" defaults={{ tone: 'plain' }} {...root}>
-      <ul
-        className={cn(
-          'm-0 grid list-none grid-cols-2 gap-2.5 p-0 text-sm',
-          columns === 3 && 'md:grid-cols-3',
-          columns === 4 && 'md:grid-cols-4'
-        )}
-      >
+      <ItemList layout={layout} minWidth={8} className="text-sm">
         {packs.map(
-          ({ title, price, was, image, href, sell, sellState, ...link }, i) => {
+          (
+            {
+              title,
+              price,
+              was,
+              image,
+              href,
+              sell,
+              sellState,
+              images,
+              options,
+              stockLeft,
+              lowStockAt,
+              shippingLine,
+              priceFrom,
+              ...link
+            },
+            i
+          ) => {
             const selling = Boolean(sellJson(sell));
+            // The product's first picture, from the app, before the typed one.
+            const first = cleanProductImages(images)[0];
             const body = (
               <>
                 <Thumb
-                  src={image}
-                  sizes={columnSizes(1 / columns, 1 / 2)}
+                  src={first ? first.src : image}
+                  alt={first ? first.alt : undefined}
+                  sizes={itemPictureSizes(layout)}
                   className="h-15 w-full"
-                  marks={editable(editPath('packs', i, 'image'), 'picture')}
+                  marks={
+                    first
+                      ? undefined
+                      : editable(editPath('packs', i, 'image'), 'picture')
+                  }
                 />
-                <strong {...editable(editPath('packs', i, 'title'))}>
+                <strong
+                  data-part="title"
+                  {...editable(editPath('packs', i, 'title'))}
+                >
                   {title}
                 </strong>
                 <Price
                   saveLabel={saveLabel}
                   value={price}
                   was={was}
+                  from={priceFrom ? productWords.from : undefined}
                   size="sm"
                   locked={selling ? editPath('packs', i, 'sell') : undefined}
                   edit={{
@@ -456,49 +588,57 @@ export function PackGrid({
                     was: editPath('packs', i, 'was'),
                   }}
                 />
+                <ProductFacts
+                  options={options}
+                  stockLeft={stockLeft}
+                  lowStockAt={lowStockAt}
+                  shippingLine={shippingLine}
+                  labels={productLabels}
+                  size="sm"
+                />
               </>
             );
             const tile =
               'bg-site-surface text-site-text rounded-block flex h-full flex-col gap-1.5 p-2.5 no-underline';
-            return (
-              <li key={`${i}-${title}`} className="m-0">
-                {selling ? (
-                  <div className={tile}>
-                    {body}
-                    <SellButton
-                      edit={{ sell: editPath('packs', i, 'sell') }}
-                      sell={sell}
-                      sellState={sellState}
-                      sellLabels={sellLabels}
-                      buyHref={link.buyHref}
-                      renderBuy={renderBuy}
-                      size="sm"
-                      className="mt-auto"
-                    >
-                      <span {...editable('buttonLabel')}>{buttonLabel}</span>
-                    </SellButton>
-                  </div>
-                ) : href ? (
-                  <SiteLink
-                    {...editable(editPath('packs', i, 'href'), 'link')}
-                    href={href}
-                    newTab={link.newTab}
-                    sponsored={link.sponsored}
-                    nofollow={link.nofollow}
-                    opens={link.opens}
-                    action="view_product"
-                    className={tile}
-                  >
-                    {body}
-                  </SiteLink>
-                ) : (
-                  <div className={tile}>{body}</div>
-                )}
-              </li>
+            const key = `${i}-${title}`;
+            return selling ? (
+              <div key={key} className={tile}>
+                {body}
+                <SellButton
+                  edit={{ sell: editPath('packs', i, 'sell') }}
+                  sell={sell}
+                  sellState={sellState}
+                  sellLabels={sellLabels}
+                  buyHref={link.buyHref}
+                  renderBuy={renderBuy}
+                  size="sm"
+                  className="mt-auto"
+                >
+                  <span {...editable('buttonLabel')}>{buttonLabel}</span>
+                </SellButton>
+              </div>
+            ) : href ? (
+              <SiteLink
+                key={key}
+                {...editable(editPath('packs', i, 'href'), 'link')}
+                href={href}
+                newTab={link.newTab}
+                sponsored={link.sponsored}
+                nofollow={link.nofollow}
+                opens={link.opens}
+                action="view_product"
+                className={tile}
+              >
+                {body}
+              </SiteLink>
+            ) : (
+              <div key={key} className={tile}>
+                {body}
+              </div>
             );
           }
         )}
-      </ul>
+      </ItemList>
     </Block>
   );
 }
@@ -576,28 +716,34 @@ export function CreditPack({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Heading
+          data-part="value"
           {...editable('labels.credits')}
           className="text-block-title m-0 font-bold tabular-nums"
         >
           {words.credits.replace('{n}', count.format(credits))}
         </Heading>
         {featured && featuredLabel ? (
-          <Badge {...editable('featuredLabel')} tone="solid">
+          <Badge data-part="tag" {...editable('featuredLabel')} tone="solid">
             {featuredLabel}
           </Badge>
         ) : bonus ? (
-          <Badge {...editable('labels.bonus')} tone="outline">
+          <Badge data-part="tag" {...editable('labels.bonus')} tone="outline">
             {words.bonus.replace('{n}', count.format(bonus))}
           </Badge>
         ) : null}
       </div>
       {featured && featuredLabel && bonus ? (
-        <p {...editable('labels.bonus')} className="m-0 text-sm font-semibold">
+        <p
+          data-part="tag"
+          {...editable('labels.bonus')}
+          className="m-0 text-sm font-semibold"
+        >
           {words.bonus.replace('{n}', count.format(bonus))}
         </p>
       ) : null}
       {filled(detail) ? (
         <p
+          data-part="detail"
           {...editable('detail', 'longText')}
           className="text-site-text-2 m-0 text-sm whitespace-pre-line"
         >
@@ -615,7 +761,11 @@ export function CreditPack({
         />
       </p>
       {filled(expires) ? (
-        <p {...editable('expires')} className="text-site-text-2 m-0 text-sm">
+        <p
+          data-part="meta"
+          {...editable('expires')}
+          className="text-site-text-2 m-0 text-sm"
+        >
           {expires}
         </p>
       ) : null}

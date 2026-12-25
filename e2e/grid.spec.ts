@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import {
   GRID_COLUMNS,
   defaultLayout,
+  evenRowsFor,
   fitHeights,
   fitLayout,
   layoutBottom,
@@ -12,6 +13,7 @@ import {
   type GridBlockSpec,
   type GridLayout,
 } from '../src/system/grid';
+import { blockGridSize } from '../src/system/registry';
 
 /* Plain checks of the grid helpers the page editor relies on. No browser. */
 
@@ -169,6 +171,101 @@ test('a block covering another moves down, and new blocks go at the bottom', () 
   );
 });
 
+test('a row whose blocks had to grow wraps, with no zigzag (ui#249)', () => {
+  const blocks: GridBlockSpec[] = [
+    { i: 'profile', kind: 'profile' },
+    { i: 'a', kind: 'card' },
+    { i: 'b', kind: 'card' },
+    { i: 'c', kind: 'card' },
+    { i: 'd', kind: 'card' },
+    { i: 'under', kind: 'media' },
+  ];
+  // Four cards saved 2 columns wide beside the profile; a card needs 3.
+  const fitted = fitLayout(
+    [
+      { i: 'profile', x: 0, y: 0, w: 3, h: 12 },
+      { i: 'a', x: 3, y: 0, w: 2, h: 3 },
+      { i: 'b', x: 5, y: 0, w: 2, h: 3 },
+      { i: 'c', x: 7, y: 0, w: 2, h: 3 },
+      { i: 'd', x: 9, y: 0, w: 1, h: 3 },
+      { i: 'under', x: 3, y: 3, w: 7, h: 4 },
+    ],
+    blocks,
+    'desktop'
+  );
+  const layout = byId(fitted);
+  // Two rows of two, each from the row's left edge.
+  expect(layout.a).toMatchObject({ x: 3, y: 0, w: 3 });
+  expect(layout.b).toMatchObject({ x: 6, y: 0, w: 3 });
+  expect(layout.c).toMatchObject({ x: 3, y: 3, w: 3 });
+  expect(layout.d).toMatchObject({ x: 6, y: 3, w: 3 });
+  // What was under the row is under both rows now.
+  expect(layout.under).toMatchObject({ x: 3, y: 6 });
+  expect(overlapping(fitted)).toEqual([]);
+
+  // On a phone a card needs 7 columns: two saved side by side stack at the
+  // left edge, where before the second one was pushed to the right.
+  const phone = byId(
+    fitLayout(
+      [
+        { i: 'a', x: 0, y: 0, w: 5, h: 3 },
+        { i: 'b', x: 5, y: 0, w: 5, h: 3 },
+        { i: 'c', x: 0, y: 3, w: 5, h: 3 },
+        { i: 'd', x: 5, y: 3, w: 5, h: 3 },
+      ],
+      blocks.slice(1, 5),
+      'phone'
+    )
+  );
+  expect([phone.a, phone.b, phone.c, phone.d].map((item) => item!.x)).toEqual([
+    0, 0, 0, 0,
+  ]);
+  expect([phone.a, phone.b, phone.c, phone.d].map((item) => item!.y)).toEqual([
+    0, 3, 6, 9,
+  ]);
+});
+
+test('a section is only small in its small form (ui#253)', () => {
+  // A map card is a whole card unless it's shown as a tile.
+  expect(blockGridSize('map-card')).toBeUndefined();
+  expect(blockGridSize('map-card', {})).toBeUndefined();
+  expect(blockGridSize('map-card', { form: 'card' })).toBeUndefined();
+  const tile = blockGridSize('map-card', { form: 'tile' });
+  expect(tile).toMatchObject({ minWidth: 7, minHeight: 7 });
+  expect(limitsFor('card', 'desktop', tile).minW).toBe(2);
+  expect(limitsFor('card', 'phone', tile).minW).toBeLessThanOrEqual(5);
+  // A section with no forms keeps its one size, with or without settings.
+  expect(blockGridSize('social-card', { tile: '2x2' })).toEqual(
+    blockGridSize('social-card')
+  );
+  expect(blockGridSize('nothing-here', {})).toBeUndefined();
+});
+
+test('a block with its own smallest size can be a small tile (ui#248)', () => {
+  expect(limitsFor('card', 'desktop', { minWidth: 9 }).minW).toBe(2);
+  expect(limitsFor('card', 'phone', { minWidth: 9 }).minW).toBe(5);
+  const blocks: GridBlockSpec[] = [
+    { i: 'a', kind: 'card', size: { minWidth: 9 } },
+    { i: 'b', kind: 'card', size: { minWidth: 9 } },
+    { i: 'c', kind: 'card' },
+  ];
+  const layout = byId(
+    fitLayout(
+      [
+        { i: 'a', x: 0, y: 0, w: 2, h: 3 },
+        { i: 'b', x: 2, y: 0, w: 2, h: 3 },
+        { i: 'c', x: 4, y: 0, w: 2, h: 3 },
+      ],
+      blocks,
+      'desktop'
+    )
+  );
+  expect(layout.a).toMatchObject({ x: 0, w: 2 });
+  expect(layout.b).toMatchObject({ x: 2, w: 2 });
+  // The one without keeps its kind's 3 columns.
+  expect(layout.c).toMatchObject({ x: 4, w: 3 });
+});
+
 test('a page gets the default arrangement on screens with nothing saved', () => {
   const saved: GridLayout = [{ i: 'profile', x: 0, y: 0, w: 3, h: 5 }];
   const layouts = pageLayouts(BLOCKS, { desktop: saved });
@@ -245,4 +342,32 @@ test('fits the default arrangement on every screen without overlaps', () => {
       expect(item.h, `${screen} ${item.i}`).toBeGreaterThanOrEqual(before.h);
     }
   }
+});
+
+test('with even rows a short card is one row on a tablet (ui#281)', () => {
+  // Rows that fit their content: a card's 7rem is two 3rem rows everywhere.
+  for (const screen of ['phone', 'tablet', 'desktop'] as const)
+    expect(limitsFor('card', screen).minH, screen).toBe(2);
+  // Even rows: a tablet's row is about 6.5rem, so one is enough there; a
+  // phone's and a desktop's rows are near 3rem, so nothing changes.
+  expect(limitsFor('card', 'tablet', undefined, 'even').minH).toBe(1);
+  expect(limitsFor('card', 'phone', undefined, 'even').minH).toBe(2);
+  expect(limitsFor('card', 'desktop', undefined, 'even').minH).toBe(2);
+  // A video still needs two rows on a tablet, and never more than before.
+  expect(limitsFor('media', 'tablet', undefined, 'even').minH).toBe(2);
+  expect(evenRowsFor(7, 'tablet')).toBe(1);
+  expect(evenRowsFor(11, 'tablet')).toBe(2);
+  for (const kind of ['profile', 'link', 'tile', 'chip', 'text'] as const)
+    for (const screen of ['phone', 'tablet', 'desktop'] as const)
+      expect(
+        limitsFor(kind, screen, undefined, 'even').minH,
+        `${kind} ${screen}`
+      ).toBeLessThanOrEqual(limitsFor(kind, screen).minH);
+
+  // A saved one-row card keeps its row with even rows, and grows without.
+  const blocks: GridBlockSpec[] = [{ i: 'save', kind: 'card' }];
+  const saved: GridLayout = [{ i: 'save', x: 0, y: 0, w: 5, h: 1 }];
+  expect(fitLayout(saved, blocks, 'tablet', 'even')[0]!.h).toBe(1);
+  expect(fitLayout(saved, blocks, 'tablet')[0]!.h).toBe(2);
+  expect(pageLayouts(blocks, { tablet: saved }, 'even').tablet[0]!.h).toBe(1);
 });

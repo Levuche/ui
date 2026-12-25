@@ -113,6 +113,7 @@ export function AudioBar({
 
   return (
     <div
+      data-part="media"
       {...editable(edit.src, 'link')}
       data-audio-bar=""
       className={cn(
@@ -152,14 +153,19 @@ export function AudioBar({
               newTab
               action="audio_open"
             >
-              <span {...editable(edit.title)}>{title}</span>
+              <span data-part="title" {...editable(edit.title)}>
+                {title}
+              </span>
             </SiteLink>
           ) : (
-            <span {...editable(edit.title)}>{title}</span>
+            <span data-part="title" {...editable(edit.title)}>
+              {title}
+            </span>
           )}
         </p>
         {filled(detail) ? (
           <p
+            data-part="detail"
             {...editable(edit.detail)}
             className="text-site-text-2 m-0 truncate text-xs"
           >
@@ -209,6 +215,7 @@ export function AudioBar({
         />
         {transcriptHref ? (
           <SiteLink
+            data-part="link"
             {...editable(edit.transcriptHref, 'link')}
             href={transcriptHref}
             action="audio_transcript"

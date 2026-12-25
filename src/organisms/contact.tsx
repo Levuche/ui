@@ -21,7 +21,8 @@ import {
   type MessageChannel,
 } from '../system/message';
 import type { FormStatus } from '../system/state';
-import { Field } from '../molecules/field';
+import { Field, RequiredMark } from '../molecules/field';
+import { SpamTrap } from '../molecules/spam-trap';
 import { FormNotice } from '../molecules/form-notice';
 import { ItemHead, type HeadingTag } from '../molecules/item-head';
 import { WORDS_EN } from '../system/words/en';
@@ -34,6 +35,8 @@ export type ContactFormLabels = {
   name: string;
   email: string;
   message: string;
+  /** Beside each question, as every one must be answered. */
+  required: string;
   button: string;
   sent: ReactNode;
   error: ReactNode;
@@ -84,6 +87,13 @@ export function ContactForm({
   const words = usePageWords('contactForm', labels);
   const sent = status === 'sent' && hideWhenSent;
   const busy = status === 'sending';
+  // Every question must be answered, so each says so, as a form section's
+  // required questions do (ui#297).
+  const required = (
+    <RequiredMark>
+      <span {...editable('labels.required')}>{words.required}</span>
+    </RequiredMark>
+  );
   return (
     <Block
       as="form"
@@ -107,7 +117,12 @@ export function ContactForm({
         <>
           {askName ? (
             <Field
-              label={<span {...editable('labels.name')}>{words.name}</span>}
+              label={
+                <>
+                  <span {...editable('labels.name')}>{words.name}</span>
+                  {required}
+                </>
+              }
               name="name"
               autoComplete="name"
               required
@@ -115,7 +130,12 @@ export function ContactForm({
             />
           ) : null}
           <Field
-            label={<span {...editable('labels.email')}>{words.email}</span>}
+            label={
+              <>
+                <span {...editable('labels.email')}>{words.email}</span>
+                {required}
+              </>
+            }
             name="email"
             type="email"
             autoComplete="email"
@@ -123,7 +143,12 @@ export function ContactForm({
             readOnly={busy}
           />
           <Field
-            label={<span {...editable('labels.message')}>{words.message}</span>}
+            label={
+              <>
+                <span {...editable('labels.message')}>{words.message}</span>
+                {required}
+              </>
+            }
             name="message"
             multiline
             rows={4}
@@ -131,15 +156,8 @@ export function ContactForm({
             required
             readOnly={busy}
           />
-          {/* Only bots see and fill this. */}
-          <input
-            type="text"
-            name="website"
-            tabIndex={-1}
-            autoComplete="off"
-            aria-hidden
-            className="absolute -start-[9999px] size-px opacity-0"
-          />
+          {/* Only bots fill this (ui#294). */}
+          <SpamTrap />
           {children}
           <SiteButton
             type="submit"
@@ -154,8 +172,16 @@ export function ContactForm({
       )}
       <FormNotice
         status={status}
-        sent={<span {...editable('labels.sent')}>{words.sent}</span>}
-        error={<span {...editable('labels.error')}>{words.error}</span>}
+        sent={
+          <span data-part="message" {...editable('labels.sent')}>
+            {words.sent}
+          </span>
+        }
+        error={
+          <span data-part="message" {...editable('labels.error')}>
+            {words.error}
+          </span>
+        }
       />
     </Block>
   );
@@ -287,6 +313,7 @@ export function SaveContact({
         href={href}
         download={file}
         data-action="save_contact"
+        data-part="button"
         className={siteButtonClasses({
           variant: buttonVariant,
           fullWidth: true,
@@ -411,6 +438,7 @@ export function MessageCard({
           ) : null}
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <Heading
+              data-part="name"
               {...editable('name')}
               className="text-block-title m-0 leading-tight font-bold [overflow-wrap:anywhere]"
             >
@@ -418,6 +446,7 @@ export function MessageCard({
             </Heading>
             {filled(detail) ? (
               <p
+                data-part="detail"
                 {...editable('detail', 'longText')}
                 className="text-site-text-2 m-0 text-sm whitespace-pre-line"
               >
@@ -439,6 +468,7 @@ export function MessageCard({
             <p className="bg-site-surface-2 text-site-text rounded-block-inner m-0 max-w-[90%] self-start rounded-ss-sm px-3.5 py-2.5 text-start text-sm [overflow-wrap:anywhere] whitespace-pre-line">
               <span className="sr-only">{words.preview}: </span>
               <span
+                data-part="text"
                 {...editable('message', 'longText')}
                 className="whitespace-pre-line"
               >
@@ -456,7 +486,11 @@ export function MessageCard({
             fieldLabel={
               <span {...editable('labels.message')}>{words.message}</span>
             }
-            hint={<span {...editable('labels.hint')}>{words.hint}</span>}
+            hint={
+              <span data-part="detail" {...editable('labels.hint')}>
+                {words.hint}
+              </span>
+            }
             button={
               <span
                 {...editable(

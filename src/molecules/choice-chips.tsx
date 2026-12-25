@@ -32,6 +32,7 @@ export function ChoiceChips({
       {options.map((option) => (
         <label
           key={option.value}
+          data-part="button"
           className="bg-site-surface-2 text-site-text has-checked:bg-site-button has-checked:text-site-on-button has-focus-visible:outline-site-button rounded-site-button min-h-control inline-flex cursor-pointer items-center px-4 font-bold tabular-nums has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
         >
           <input

@@ -62,6 +62,7 @@ export function AddToCalendar({
     >
       <summary
         data-action="calendar_open"
+        data-part="button"
         className={siteButtonClasses({
           variant,
           size,
@@ -97,6 +98,7 @@ export function AddToCalendar({
             download={links.fileName}
             type="text/calendar"
             data-action="calendar_ics"
+            data-part="button"
             className={siteButtonClasses({
               variant: 'soft',
               size: 'sm',

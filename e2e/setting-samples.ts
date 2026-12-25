@@ -47,6 +47,9 @@ const BLOCK_SAMPLES: Record<string, Record<string, unknown>> = {
     url: 'https://music.apple.com/us/album/chai-at-dawn/1440857781',
   },
   'deezer-embed': { url: 'https://www.deezer.com/en/track/3135556' },
+  'amazon-music-embed': {
+    url: 'https://music.amazon.com/albums/B0CHAI2024',
+  },
   'tiktok-video': {
     url: 'https://www.tiktok.com/@chef/video/7212345678901234567',
   },
@@ -80,6 +83,23 @@ const GROUP_SAMPLES: Record<string, Record<string, unknown>> = {
     corner: 'top',
     overlap: 'edge',
   },
+  // A text style (#306) is checked against the card in the editor
+  // (textStyleIssue), so the sample keeps the card's colour: a fixed one
+  // can't be readable on every fill the other samples pick.
+  titleStyle: { family: 'heading', size: 18, weight: '700', spacing: 1 },
+  detailStyle: { size: 14, weight: '500' },
+  // Plays only count with an effect (ui#319).
+  attention: { effect: 'wiggle', plays: 3 },
+};
+
+/**
+ * Every field of these groups is sampled, but a button's fill and words
+ * can't both be the sample colour: with a see-through fill (ui#365) they
+ * no longer read as one block of colour. So they take a pair that reads,
+ * mostly opaque, as a creator would pick.
+ */
+const READABLE_GROUPS: Record<string, Record<string, unknown>> = {
+  buttonStyle: { fill: '#FFF8F1', ink: '#9A3D1A', fillOpacity: 90 },
 };
 
 /** Text settings that take a code, not words. */
@@ -89,6 +109,9 @@ const NAMED: Record<string, unknown> = {
   currency: 'EUR',
   // A word of every sample title, as "Sample title 1".
   highlight: 'Sample',
+  // A cleaned own icon (ui#325).
+  iconSvg:
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="currentColor"/></svg>',
   price: '$10',
   was: '$20',
   yearlyPrice: '$100',
@@ -104,6 +127,26 @@ const SITE = 'https://example.com';
 
 /** The data the app fetches for a block, as it would hand it over. */
 export const APP_DATA: Record<string, Record<string, unknown>> = {
+  // The modules the app reads from the course (ui#201).
+  'course-card': {
+    outline: [
+      { title: 'Whole spices', lessons: 3 },
+      { title: 'Roasting and grinding', lessons: 4 },
+      { title: 'Blends to keep', lessons: 5 },
+    ],
+  },
+  // The creator's own affiliate program, from the app (ui#430).
+  'share-and-earn': {
+    program: {
+      joinHref: 'https://app.levuche.com/affiliates/join/p_1',
+      rate: 20,
+      joining: 'approval',
+    },
+  },
+  // The product's currency: the amounts are in its minor units (ui#191).
+  'tip-jar': { currencyCode: 'USD' },
+  // The app's price line for a product (made-up price).
+  'event-card': { priceLine: 'From $25' },
   'slot-picker': {
     data: [10, 11, 14].map((hour) =>
       new Date(SAMPLE_NOW + 86_400_000 + hour * 3_600_000).toISOString()
@@ -288,7 +331,12 @@ export function sampleValue(
       });
     }
     case 'group':
-      return GROUP_SAMPLES[field.name] ?? sampleProps(field.fields, blockId, n);
+      return (
+        GROUP_SAMPLES[field.name] ?? {
+          ...sampleProps(field.fields, blockId, n),
+          ...READABLE_GROUPS[field.name],
+        }
+      );
     case 'words':
       return words(field.from);
     case 'product':
@@ -331,6 +379,23 @@ export function leastProps(
   }
   return props;
 }
+
+/**
+ * What the app gives a shipped product (ui#205, PRODUCT_FACTS_APP_ONLY):
+ * every-setting draws each block and list that takes it once with these,
+ * so the words for them show.
+ */
+export const PRODUCT_APP_DATA = {
+  images: [1, 2].map((n) => ({
+    src: `${SITE}/products/${n}.jpg`,
+    alt: `Product picture ${n}`,
+  })),
+  options: [{ name: 'Size', values: ['S', 'M', 'L'] }],
+  stockLeft: 2,
+  lowStockAt: 5,
+  shippingLine: '+ shipping',
+  priceFrom: true,
+};
 
 /** The buy page the app gives a block that sells, a path on the site. */
 export const SAMPLE_BUY_HREF = '/buy/sample';

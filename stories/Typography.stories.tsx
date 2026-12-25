@@ -11,7 +11,7 @@ import {
 } from '../src';
 
 /*
- * Type on a page (C11): a heading font apart from the page's font, picked
+ * Type on a page (C11): a heading font apart from the page’s font, picked
  * from a wider list of fonts devices already have, or the creator's own
  * uploaded font, and a text size for the whole page. A section can take its
  * own heading font too. Left unset, every page draws as it did.
@@ -120,6 +120,82 @@ export const SectionHeadingFont: Story = {
     await expect(family('h2')).toContain('Iowan Old Style');
     await expect(family('[data-block="section-heading"] h3')).toContain(
       'Bahnschrift'
+    );
+  },
+};
+
+/**
+ * Headings and subheadings in the page's colours for them (app#3): the
+ * section's title takes one, a title inside it the other, the words under
+ * them keep the text's colour, and a heading on a band keeps the band's.
+ */
+export const HeadingColours: Story = {
+  render: () => (
+    <CreatorTheme
+      theme={{
+        colors: { bg: '#F6F0E6' },
+        headingColor: '#9A3E16',
+        subheadingColor: '#1F4E79',
+      }}
+      className="flex flex-col gap-3 p-6"
+    >
+      <SiteHeading>New recipes</SiteHeading>
+      <SectionHeading
+        title="Breakfast"
+        detail="Quick ones for weekdays."
+        headingAs="h3"
+      />
+      <SectionHeading title="On a band" tone="band" />
+    </CreatorTheme>
+  ),
+  play: async ({ canvasElement }) => {
+    const color = (selector: string) =>
+      getComputedStyle(canvasElement.querySelector(selector)!).color;
+    await expect(color('h2')).toBe('rgb(154, 62, 22)');
+    await expect(color('h3')).toBe('rgb(31, 78, 121)');
+    await expect(color('[data-block="section-heading"] p')).not.toBe(
+      'rgb(31, 78, 121)'
+    );
+    await expect(color('[data-tone="band"] h2')).not.toBe('rgb(154, 62, 22)');
+  },
+};
+
+/**
+ * An Auto page's dark version with heading colours of its own (app#3): the
+ * light version's maroon and blue wouldn't read on the dark page, so it
+ * takes a lighter orange and a lighter blue. Drawn as an editor's
+ * preview of the dark version, so it looks the same on every device.
+ */
+export const DarkVersionHeadingColours: Story = {
+  render: () => (
+    <CreatorTheme
+      theme={{
+        scheme: 'auto',
+        colors: { bg: '#F6F0E6' },
+        darkColors: { bg: '#141414' },
+        headingColor: '#9A3E16',
+        darkHeadingColor: '#F2A97E',
+        subheadingColor: '#1F4E79',
+        darkSubheadingColor: '#9CC7F0',
+      }}
+      scheme="dark"
+      className="flex flex-col gap-3 p-6"
+    >
+      <SiteHeading>New recipes</SiteHeading>
+      <SectionHeading
+        title="Breakfast"
+        detail="Quick ones for weekdays."
+        headingAs="h3"
+      />
+    </CreatorTheme>
+  ),
+  play: async ({ canvasElement }) => {
+    const color = (selector: string) =>
+      getComputedStyle(canvasElement.querySelector(selector)!).color;
+    await expect(color('h2')).toBe('rgb(242, 169, 126)');
+    await expect(color('h3')).toBe('rgb(156, 199, 240)');
+    await expect(color('[data-block="section-heading"] p')).not.toBe(
+      'rgb(156, 199, 240)'
     );
   },
 };

@@ -1,66 +1,71 @@
 import { Block, type BlockRootProps } from '../atoms/block';
 import { SiteLink } from '../atoms/link';
 import { Thumb } from '../atoms/thumb';
-import { cn } from '../system/cn';
 import { editable, editPath } from '../system/edit';
 import { PlayFrame } from '../molecules/play-frame';
 import { CardActions } from '../molecules/card-actions';
 import type { CardAction } from '../system/card-actions';
-import { columnSizes, type ImageSrc } from '../system/image';
+import type { ImageSrc } from '../system/image';
+import { ItemList } from '../molecules/item-list';
+import {
+  PICTURE_MIN_WIDTH,
+  REEL_LAYOUT,
+  itemLayout,
+  itemPictureSizes,
+  takeItemLayout,
+  type ItemLayoutProps,
+} from '../system/item-layout';
 import { OUTSIDE_SERVICES, type ConsentLabels } from '../system/privacy';
+import { youtubePlaylistId } from '../system/embeds';
 import { usePageWords } from '../system/page-words';
 
-/** Reel thumbnails in a grid of three (9:14), each one a link if given. */
-export function ReelGrid({
-  reels,
-  columns = 3,
-  ...root
-}: BlockRootProps & {
-  reels: { image?: ImageSrc | null; label?: string; href?: string }[];
-  columns?: 2 | 3 | 4;
-}) {
+/** Reel thumbnails (9:14), three to a row unless set otherwise, each one a link if given. */
+export function ReelGrid(
+  props: BlockRootProps &
+    ItemLayoutProps & {
+      reels: { image?: ImageSrc | null; label?: string; href?: string }[];
+    }
+) {
+  const [layoutProps, { reels, ...root }] = takeItemLayout(props);
+  const layout = itemLayout(layoutProps, REEL_LAYOUT);
   const own = usePageWords('props');
   return (
     <Block name="reel-grid" defaults={{ tone: 'plain' }} {...root}>
-      <ul
-        className={cn(
-          'm-0 grid list-none gap-2 p-0',
-          columns === 2 ? 'grid-cols-2' : 'grid-cols-3',
-          columns === 4 && 'md:grid-cols-4'
-        )}
+      <ItemList
+        layout={layout}
+        minWidth={PICTURE_MIN_WIDTH}
+        className="[--items-gap:0.5rem]"
       >
         {reels.map((reel, i) => {
           const tile = (
             <Thumb
               src={reel.image}
               ratio="reel"
-              sizes={columnSizes(1 / columns, 1 / Math.min(columns, 3))}
+              sizes={itemPictureSizes(layout)}
               className="w-full"
               marks={editable(editPath('reels', i, 'image'), 'picture')}
             />
           );
-          return (
-            <li key={i} className="m-0">
-              {reel.href ? (
-                <SiteLink
-                  href={reel.href}
-                  newTab
-                  action="open_reel"
-                  {...editable(editPath('reels', i, 'href'), 'link')}
-                  aria-label={
-                    reel.label?.trim() || own.reel.replace('{n}', String(i + 1))
-                  }
-                  className="block"
-                >
-                  {tile}
-                </SiteLink>
-              ) : (
-                tile
-              )}
-            </li>
+          return reel.href ? (
+            <SiteLink
+              key={i}
+              href={reel.href}
+              newTab
+              action="open_reel"
+              data-part="card"
+              {...editable(editPath('reels', i, 'href'), 'link')}
+              aria-label={
+                reel.label?.trim() || own.reel.replace('{n}', String(i + 1))
+              }
+              className="block"
+            >
+              {tile}
+            </SiteLink>
+          ) : (
+            <div key={i}>{tile}</div>
           );
         })}
-      </ul>
+      </ItemList>
     </Block>
   );
 }
@@ -113,6 +118,11 @@ export function isShortsLink(input: string): boolean {
  * when the visitor presses play, so the page stays fast and sets no YouTube
  * cookies until then. With `consent={false}` it also skips YouTube's picture
  * and says what loading will share before the visitor presses Load.
+ *
+ * A playlist's link (youtube.com/playlist?list=…) plays the playlist, and a
+ * video's link inside a playlist plays that video, then the rest of the
+ * list. A playlist's own link has no video to take a picture from, so it
+ * shows the cover picture, or none, until play.
  */
 export function YouTubeVideo({
   video,
@@ -126,7 +136,7 @@ export function YouTubeVideo({
   consentLabels,
   ...root
 }: BlockRootProps & {
-  /** The video's address or id. */
+  /** The video's or playlist's address, or a video's id. */
   video: string;
   /** What the video is, for screen readers, such as "How tea came to India". */
   title: string;
@@ -149,24 +159,40 @@ export function YouTubeVideo({
   consentLabels?: Partial<ConsentLabels>;
 }) {
   const id = youtubeId(video);
-  if (!id) return null;
+  const list = youtubePlaylistId(video);
+  if (!id && !list) return null;
   // A Shorts link is upright however the toggle was left.
-  const upright = vertical || isShortsLink(video);
-  const from = start && start > 0 ? `&start=${Math.floor(start)}` : '';
-  // The video on YouTube itself, for a page that runs no script.
-  const watch = upright
-    ? `https://www.youtube.com/shorts/${id}`
-    : `https://www.youtube.com/watch?v=${id}${start && start > 0 ? `&t=${Math.floor(start)}` : ''}`;
+  const upright = Boolean(id) && (vertical || isShortsLink(video));
+  const seconds = id && start && start > 0 ? Math.floor(start) : 0;
+  const inList = list ? `&list=${list}` : '';
+  // The player: the video (in its playlist, when the link has one), or
+  // the playlist from its first video.
+  const src = id
+    ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0${inList}${seconds ? `&start=${seconds}` : ''}`
+    : `https://www.youtube-nocookie.com/embed/videoseries?list=${list}&autoplay=1&rel=0`;
+  // The video or playlist on YouTube itself, for a page that runs no script.
+  const watch = !id
+    ? `https://www.youtube.com/playlist?list=${list}`
+    : upright
+      ? `https://www.youtube.com/shorts/${id}`
+      : `https://www.youtube.com/watch?v=${id}${inList}${seconds ? `&t=${seconds}` : ''}`;
   return (
     <Block name="youtube-video" defaults={{ tone: 'plain' }} {...root}>
       {/* The cover picture, or YouTube's own when it's left empty. */}
-      <div {...editable('poster', 'picture')}>
+      {/* In a tile taller than the video, the cover takes the room left
+          (tokens.css, #273). */}
+      <div
+        data-part="media"
+        {...editable('poster', 'picture')}
+        className="lv-tile-fill"
+      >
         <PlayFrame
-          src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0${from}`}
+          className="lv-tile-grow"
+          src={src}
           title={title}
           playLabel={playLabel}
           poster={
-            poster === undefined && consent !== false
+            poster === undefined && consent !== false && id
               ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg`
               : poster
           }

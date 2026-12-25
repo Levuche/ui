@@ -4,3 +4,9 @@ test-results
 playwright-report
 package-lock.json
 storybook-static
+
+# The PolyForm licence text must stay word for word, so Prettier leaves it alone.
+LICENSE.md
+
+# Copied as it is from the app's font build (Levuche/app scripts/fonts).
+src/system/font-catalogue-data.ts

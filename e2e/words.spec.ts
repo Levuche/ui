@@ -66,7 +66,20 @@ test('each block’s English labels are the English word set', () => {
     ['audioBar', ui.AUDIO_BAR_LABELS],
     ['sell', ui.SELL_LABELS],
     ['buySummary', ui.BUY_SUMMARY_LABELS],
+    ['buyTimes', ui.BUY_TIMES_LABELS],
+    ['accessRequest', ui.ACCESS_REQUEST_LABELS],
+    ['buyerAccount', ui.BUYER_ACCOUNT_LABELS],
+    ['subscriptionManage', ui.SUBSCRIPTION_MANAGE_LABELS],
+    ['membersArea', ui.MEMBERS_AREA_LABELS],
     ['orderSummary', ui.ORDER_SUMMARY_LABELS],
+    ['serviceCard', ui.SERVICE_CARD_LABELS],
+    ['shareAndEarn', ui.SHARE_AND_EARN_LABELS],
+    ['orderDetails', ui.ORDER_DETAILS_LABELS],
+    ['productFacts', ui.PRODUCT_FACTS_LABELS],
+    ['buyOptions', ui.BUY_OPTIONS_LABELS],
+    ['buyDetails', ui.BUY_DETAILS_LABELS],
+    ['courseOutline', ui.COURSE_OUTLINE_LABELS],
+    ['lessonPage', ui.LESSON_PAGE_LABELS],
     ['creditPack', ui.CREDIT_PACK_LABELS],
     ['slotPicker', ui.SLOT_PICKER_LABELS],
     ['tipJar', ui.TIP_JAR_LABELS],
@@ -116,6 +129,12 @@ test('each block’s English labels are the English word set', () => {
   for (const [group, labels] of blocks) {
     expect(labels, group).toEqual(WORDS_EN[group]);
   }
+  // A service card's closed states take the shop's words with its own
+  // three in place: "Not taking requests" rather than "orders".
+  expect(ui.SERVICE_SELL_LABELS).toEqual({
+    ...WORDS_EN.sell,
+    ...WORDS_EN.serviceClosed,
+  });
 });
 
 test('only language tags a browser understands get through', () => {
@@ -218,14 +237,14 @@ test('the moving words and the social card follow the page language', () => {
       })
     )
   );
-  expect(html).toContain(WORDS_DE.textStrip.pause);
-  expect(html).toContain(WORDS_DE.logoStrip.pause);
-  expect(html).not.toContain(WORDS_EN.logoStrip.pause);
-  // The ring's button only comes once the page runs its script (see
-  // motion.spec.ts), and its words come from the page then too.
-  expect(html).not.toContain(WORDS_EN.wordRing.pause);
+  // The strips and the ring have no pause button (ui#482), so no pause
+  // words in any language.
+  for (const words of [WORDS_DE, WORDS_EN]) {
+    expect(html).not.toContain(words.textStrip.pause);
+    expect(html).not.toContain(words.logoStrip.pause);
+    expect(html).not.toContain(words.wordRing.pause);
+  }
   expect(html).toContain(WORDS_DE.socialCard.follow);
-  expect(html).not.toContain(WORDS_EN.textStrip.pause);
 });
 
 test('consent notices, stars, the QR code and counts follow the page language', () => {

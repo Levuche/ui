@@ -1,6 +1,28 @@
-import { useId, type ChangeEvent, type ReactNode } from 'react';
+import {
+  useId,
+  type ChangeEvent,
+  type HTMLAttributes,
+  type ReactNode,
+} from 'react';
 import { SiteInput, SiteTextarea } from '../atoms/input';
 import { cn } from '../system/cn';
+
+/**
+ * The "Required" beside a question's label. The space before it keeps it a
+ * word of its own in the box's accessible name ("Your email Required", not
+ * "Your emailRequired", ui#297); a margin alone doesn't count as one. The
+ * box itself also carries `required`, so it's announced as required too.
+ */
+export function RequiredMark({ children }: { children: ReactNode }) {
+  return (
+    <>
+      {' '}
+      <span className="text-site-text-2 ms-1 text-xs font-normal">
+        {children}
+      </span>
+    </>
+  );
+}
 
 /**
  * A labelled text box: the label above, an optional hint under it. `multiline`
@@ -37,6 +59,15 @@ export function Field({
   rows?: number;
   maxLength?: number;
   readOnly?: boolean;
+  /** The keyboard a phone shows, as `decimal` for an amount. */
+  inputMode?: HTMLAttributes<HTMLInputElement>['inputMode'];
+  /** A number box's step and least value, as "0.01" and "0". */
+  step?: string;
+  min?: string;
+  /** A number box's most, as "10". */
+  max?: string;
+  /** The form the box belongs to, when it sits outside it. */
+  form?: string;
   className?: string;
 }) {
   const auto = useId();
@@ -46,8 +77,12 @@ export function Field({
   const described = [hintId, errorId].filter(Boolean).join(' ') || undefined;
   const invalid = error ? true : undefined;
   return (
-    <div className={cn('flex flex-col gap-1', className)}>
-      <label htmlFor={fieldId} className="text-sm font-semibold">
+    <div data-part="field" className={cn('flex flex-col gap-1', className)}>
+      <label
+        htmlFor={fieldId}
+        data-part="label"
+        className="text-sm font-semibold"
+      >
         {label}
       </label>
       {multiline ? (
@@ -66,12 +101,20 @@ export function Field({
         />
       )}
       {hint ? (
-        <p id={hintId} className="text-site-text-2 m-0 text-xs">
+        <p
+          id={hintId}
+          data-part="detail"
+          className="text-site-text-2 m-0 text-xs"
+        >
           {hint}
         </p>
       ) : null}
       {error ? (
-        <p id={errorId} className="m-0 text-sm font-semibold">
+        <p
+          id={errorId}
+          data-part="message"
+          className="m-0 text-sm font-semibold"
+        >
           {error}
         </p>
       ) : null}

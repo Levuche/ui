@@ -6,6 +6,7 @@ import {
   APP_DATA,
   BLOCKS,
   BLOCK_COMPONENT,
+  PRODUCT_APP_DATA,
   SAMPLE_NOW,
   appProps,
   leastProps,
@@ -33,7 +34,7 @@ const BROWSER_ONLY: Record<string, string> = {
   'image-carousel.defaultIndex':
     'Scrolled to once the page runs: CarouselIndexPastEnd in Pictures.stories.tsx',
   'image-carousel.autoplay':
-    'Moves, with its pause button, once the page runs: CarouselAutoplay in Pictures.stories.tsx',
+    'Moves once the page runs: CarouselAutoplay in Pictures.stories.tsx',
   'image-carousel.loop':
     'The arrows show once the page runs: Carousel in Pictures.stories.tsx',
   'image-carousel.showDots':
@@ -46,8 +47,6 @@ const BROWSER_ONLY: Record<string, string> = {
     'The Load notice waits for the page to run: Privacy.stories.tsx',
   'booking-embed.consentLabels':
     'The Load notice waits for the page to run: Privacy.stories.tsx',
-  'creator-header.wordRingLabels':
-    "The ring's pause button waits for the page to run: Profile.stories.tsx",
   'ticket-embed.display':
     'Without script it is a plain link either way: LumaTickets and LumaTicketsInThePage in EventEmbeds.stories.tsx',
   'ticket-embed.height':
@@ -79,6 +78,16 @@ const SERVER_ONLY: Record<string, string> = {
 };
 
 /**
+ * Settings kept only so saved pages still load: the pause buttons they
+ * named are gone (ui#482). They must change nothing on the page.
+ */
+const RETIRED: Record<string, string> = {
+  'creator-header.wordRingLabels': 'The ring has no pause button (ui#482)',
+  'logo-strip.labels': 'The strip has no pause button (ui#482)',
+  'text-strip.labels': 'The strip has no pause button (ui#482)',
+};
+
+/**
  * Blocks that draw nothing at all when they have nothing to show, so they
  * leave no empty strip or card on the page (empty-fields.spec.ts).
  */
@@ -105,6 +114,9 @@ const STATES: Props[] = [
   { media: undefined },
   // A link to a sheet or pop-up on the page, which `opens` opens over it.
   { href: '#more' },
+  // A wide social card with no posts read from the platform, which shows
+  // the creator's own pictures instead (ui#252).
+  { posts: undefined, tile: '2x1' },
 ];
 
 /** The states of a sale the app can give, beside idle. */
@@ -200,6 +212,10 @@ for (const block of BLOCKS) {
       ...[full, least, usual].flatMap((base) =>
         STATES.map((state) => ({ ...base, ...state }))
       ),
+      // A shipped product, with what the app gives it (ui#205).
+      ...((block.appOnly as readonly string[]).includes('priceFrom')
+        ? [{ ...full, ...PRODUCT_APP_DATA }]
+        : []),
     ];
     for (const other of fields) {
       const without = { ...full };
@@ -231,6 +247,15 @@ for (const block of BLOCKS) {
           sellState: 'sold_out',
         })),
       });
+      if (((other.appOnly ?? []) as readonly string[]).includes('priceFrom')) {
+        contexts.push({
+          ...full,
+          [other.name]: (items as Props[]).map((item) => ({
+            ...item,
+            ...PRODUCT_APP_DATA,
+          })),
+        });
+      }
       // Each item a link to a sheet or pop-up, for a block-wide `opens`.
       contexts.push({
         ...full,
@@ -274,6 +299,10 @@ for (const block of BLOCKS) {
         expect(changes, `${key} must not reach the page`).toBe(false);
         continue;
       }
+      if (RETIRED[key]) {
+        expect(changes, `${key} is retired, so it shows nowhere`).toBe(false);
+        continue;
+      }
       if (!changes && !BROWSER_ONLY[key]) still.push(key);
       // A setting listed as browser-only that shows on the server belongs
       // in this test instead.
@@ -286,6 +315,9 @@ for (const block of BLOCKS) {
     // Fetching again keeps what's there on the page, and when it was fetched
     // stays off it (LiveProps), so these two look the same as idle.
     const unseen = new Set(['loading again', 'updated']);
+    // With a product, an event card leaves sold out to the buy page, since a
+    // cached page can't know (ui#196, app#345 E-S2): the link stays.
+    if (block.id === 'event-card') unseen.add('sellState sold_out');
     if (takes.has('loading')) {
       states.push(
         ['loading', { data: undefined, loading: true }],
@@ -299,9 +331,15 @@ for (const block of BLOCKS) {
         ['updated', { updatedAt: new Date(SAMPLE_NOW - 60_000).toISOString() }]
       );
     }
+    // A block that is a link once it sells (a lead magnet with its free
+    // product) is a form only without one: its form's states show there.
+    const asForm: Props | undefined =
+      takes.has('status') && takes.has('buyHref') && full.sell
+        ? { sell: undefined }
+        : undefined;
     if (takes.has('status')) {
       for (const status of ['sending', 'sent', 'error']) {
-        states.push([`status ${status}`, { status }]);
+        states.push([`status ${status}`, { status, ...asForm }]);
       }
     }
     if (takes.has('sellState')) {
@@ -329,6 +367,9 @@ for (const block of BLOCKS) {
       }
     }
     const idle = render(Component, { ...app, ...own(full) }).html;
+    const idleForm = asForm
+      ? render(Component, { ...app, ...own({ ...full, ...asForm }) }).html
+      : idle;
     const same: string[] = [];
     for (const [label, state] of states) {
       const { html: shown, errors } = render(Component, {
@@ -337,7 +378,8 @@ for (const block of BLOCKS) {
       });
       expect(shown, label).toContain(`data-block="${block.id}"`);
       expect(errors, label).toEqual([]);
-      if ((shown === idle) !== unseen.has(label)) same.push(label);
+      const base = label.startsWith('status ') ? idleForm : idle;
+      if ((shown === base) !== unseen.has(label)) same.push(label);
     }
     expect(
       same,

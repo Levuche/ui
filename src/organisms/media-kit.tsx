@@ -84,7 +84,11 @@ function PartHeading({
   children: ReactNode;
 }) {
   return (
-    <Tag {...editable(path)} className="text-site-text-2 m-0 text-xs font-bold">
+    <Tag
+      data-part="title"
+      {...editable(path)}
+      className="text-site-text-2 m-0 text-xs font-bold"
+    >
       {children}
     </Tag>
   );
@@ -196,12 +200,14 @@ export function MediaKit({
                 className="bg-site-surface-2 rounded-block-inner flex flex-col-reverse gap-0.5 p-3"
               >
                 <dt
+                  data-part="label"
                   {...editable(editPath('numbers', index, 'label'))}
                   className="text-site-text-2 text-xs"
                 >
                   {item.label}
                 </dt>
                 <dd
+                  data-part="value"
                   {...editable(editPath('numbers', index, 'value'))}
                   className="text-block-title m-0 font-bold tabular-nums"
                 >
@@ -213,7 +219,9 @@ export function MediaKit({
           {typeof asOf === 'string' && filled(asOf) ? (
             <p className="text-site-text-2 m-0 text-xs">
               {asOfLine[0]}
-              <span {...editable('asOf')}>{asOf.trim()}</span>
+              <span data-part="meta" {...editable('asOf')}>
+                {asOf.trim()}
+              </span>
               {asOfLine[1]}
             </p>
           ) : null}
@@ -230,6 +238,7 @@ export function MediaKit({
               <li key={index} className="m-0 flex flex-col gap-0.5 py-2">
                 <span className="flex items-baseline justify-between gap-3">
                   <span
+                    data-part="name"
                     {...editable(editPath('rates', index, 'name'))}
                     className="min-w-0 font-semibold"
                   >
@@ -237,6 +246,7 @@ export function MediaKit({
                   </span>
                   {filled(item.price) ? (
                     <span
+                      data-part="price"
                       {...editable(editPath('rates', index, 'price'))}
                       className="flex-none font-bold tabular-nums"
                     >
@@ -246,6 +256,7 @@ export function MediaKit({
                 </span>
                 {filled(item.detail) ? (
                   <span
+                    data-part="detail"
                     {...editable(editPath('rates', index, 'detail'))}
                     className="text-site-text-2 text-sm"
                   >
@@ -270,6 +281,7 @@ export function MediaKit({
               // Logos are at most 128 px wide (max-w-32).
               const mark = source ? (
                 <img
+                  data-part="picture"
                   {...editable(editPath(path, 'src'), 'picture')}
                   {...imageAttrs(source, '128px')}
                   alt={item.alt}
@@ -277,6 +289,7 @@ export function MediaKit({
                 />
               ) : (
                 <span
+                  data-part="caption"
                   {...editable(editPath(path, 'alt'))}
                   className="text-site-text-2 font-bold"
                 >
@@ -294,6 +307,7 @@ export function MediaKit({
                       opens={item.opens}
                       action="partner_click"
                       className="min-h-control flex items-center"
+                      data-part="link"
                       {...editable(editPath(path, 'href'), 'link')}
                     >
                       {mark}

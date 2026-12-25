@@ -3,6 +3,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import {
   FeaturedLink,
   ImageGrid,
+  itemLayoutFromColumns,
   LinkList,
   SocialIcons,
   type SiteHover,
@@ -51,7 +52,7 @@ function HoverPage({
         hover={linksHover}
       />
       <ImageGrid
-        columns={2}
+        {...itemLayoutFromColumns(2, 3)}
         images={[
           {
             src: picture('#0f766e', 'Assam'),

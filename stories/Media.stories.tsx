@@ -44,6 +44,37 @@ export const Vertical: Story = {
   },
 };
 
+/**
+ * A playlist's link plays the playlist from its first video (app#12). With
+ * no script the button opens the playlist on YouTube.
+ */
+export const Playlist: Story = {
+  args: {
+    video:
+      'https://www.youtube.com/playlist?list=PLOU2XLYxmsILxA2bQ2zNylxpjso-CCKds',
+    title: 'Tea, start to finish',
+  },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const play = canvas.getByRole('link', {
+      name: 'Play: Tea, start to finish',
+    });
+    await expect(play).toHaveAttribute(
+      'href',
+      'https://www.youtube.com/playlist?list=PLOU2XLYxmsILxA2bQ2zNylxpjso-CCKds'
+    );
+    await expect(canvasElement.querySelector('iframe')).toBeNull();
+    await userEvent.click(play);
+    await waitFor(() =>
+      expect(canvasElement.querySelector('iframe')).not.toBeNull()
+    );
+    await expect(
+      canvasElement.querySelector('iframe')?.getAttribute('src')
+    ).toMatch(
+      /^https:\/\/www\.youtube-nocookie\.com\/embed\/videoseries\?list=PLOU2XLYxmsILxA2bQ2zNylxpjso-CCKds&/
+    );
+  },
+};
+
 export const Reels: StoryObj<typeof ReelGrid> = {
   render: () => <ReelGrid reels={[{}, {}, {}]} />,
 };

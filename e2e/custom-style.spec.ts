@@ -12,6 +12,7 @@ import {
   LinkCard,
   lookProps,
   MAX_SECTION_CSS,
+  customStyleTooLong,
   MAX_SITE_CSS,
   PAGE_CUSTOM_STYLE_SETTING,
   scopedCustomStyle,
@@ -79,6 +80,90 @@ test('a section’s style can’t reach the page or its neighbours', () => {
   }
   expect(scoped(':scope ~ div { color: red }', 'site').css).toBe('');
   expect(scoped('p body { color: red }', 'site').css).toBe('');
+});
+
+test('a section can’t move, lift or animate itself out of its place', () => {
+  for (const css of [
+    '& { position: absolute; inset: 0; z-index: 99999 }',
+    'position: relative; top: -400px',
+    '& { transform: translateY(-400px) }',
+    ':scope { translate: 0 -400px }',
+    '&:hover { scale: 40 }',
+    '& { margin-top: -900px }',
+    'margin: 0 0 -20rem',
+    '& { animation: slide 1s infinite } @keyframes slide { to { opacity: 0 } }',
+    'z-index: 2',
+  ]) {
+    const out = scoped(css);
+    expect(out.issues.length, css).toBeGreaterThan(0);
+    expect(out.css, css).not.toMatch(
+      /position|inset|top:|z-index|transform|translate|scale|margin-top|margin:0 0 -|animation:/
+    );
+  }
+  // What's inside the section keeps every one of them.
+  const inside =
+    '.badge { position: absolute; top: -8px; z-index: 2; transform: rotate(4deg); margin-top: -4px }';
+  expect(scoped(inside).issues).toEqual([]);
+  // A page's own style isn't a section: its root keeps them.
+  expect(scoped('position: relative; top: 4px', 'site').issues).toEqual([]);
+});
+
+test('a section can’t stop clipping what’s inside it', () => {
+  for (const css of [
+    'overflow: visible',
+    '& { overflow-y: auto }',
+    ':scope { overflow: clip visible }',
+    'clip-path: none',
+    '& { -webkit-clip-path: inset(-100vh) }',
+    'overflow-clip-margin: 100vh',
+  ]) {
+    const out = scoped(css);
+    expect(out.issues.length, css).toBeGreaterThan(0);
+    expect(out.css, css).not.toMatch(/overflow|clip-path/);
+  }
+  // Values that still clip are kept, and inside the section anything goes.
+  for (const css of [
+    'overflow: hidden',
+    '& { overflow: clip }',
+    '.photo { overflow: visible; clip-path: circle(50%) }',
+  ]) {
+    expect(scoped(css).issues, css).toEqual([]);
+  }
+});
+
+test('content: holds a mark, not words', () => {
+  for (const css of [
+    'h2::after { content: "→" }',
+    'li::before { content: "•" }',
+    'p::after { content: "" }',
+    'p::after { content: "..." }',
+  ])
+    expect(scoped(css).issues, css).toEqual([]);
+  for (const css of [
+    'h2::after { content: "Pay here: example.com" }',
+    "p::before { content: 'Call me' }",
+  ]) {
+    const out = scoped(css);
+    expect(out.issues.length, css).toBe(1);
+    expect(out.css, css).toBe('');
+  }
+});
+
+test('motion is written so reduced motion stops it', () => {
+  const css =
+    '.dot { animation: pulse 2s infinite } a { transition: color .2s } @keyframes pulse { to { opacity: .4 } }';
+  const out = scoped(css);
+  expect(out.issues).toEqual([]);
+  expect(out.css).toContain(
+    `@media (prefers-reduced-motion: no-preference){${self(css)} .dot${EDIT_UI_EXCLUDED}{animation:${customStyleKey(css)}-pulse 2s infinite}}`
+  );
+  expect(out.css).toContain(
+    `@media (prefers-reduced-motion: no-preference){${self(css)} a${EDIT_UI_EXCLUDED}{transition:color .2s}}`
+  );
+  // Still-only rules stay as they were.
+  expect(scoped('h2 { color: red }').css).not.toContain(
+    'prefers-reduced-motion'
+  );
 });
 
 test('nothing loads files or runs code', () => {
@@ -224,10 +309,42 @@ test('too long is refused whole, with the limit', () => {
   const rule = 'h2 { color: red }\n';
   const section = rule.repeat(Math.ceil(MAX_SECTION_CSS / rule.length) + 1);
   expect(scoped(section).css).toBe('');
-  expect(scoped(section).issues[0]!.message).toContain('2,000');
+  expect(scoped(section).issues[0]!.message).toContain('6,000');
   expect(scoped(section, 'site').issues).toEqual([]);
   const site = rule.repeat(Math.ceil(MAX_SITE_CSS / rule.length) + 1);
   expect(scoped(site, 'site').issues[0]!.message).toContain('10,000');
+});
+
+test('a section holds 6,000 characters: at the limit, one over and a paste over', () => {
+  expect(MAX_SECTION_CSS).toBe(6000);
+  // A rule, then a comment that runs to the length asked for.
+  const fill = (length: number) =>
+    'h2 { color: red }\n/*' + 'x'.repeat(length - 22) + '*/';
+  // At the limit: drawn.
+  expect(scoped(fill(MAX_SECTION_CSS)).issues).toEqual([]);
+  expect(scoped(fill(MAX_SECTION_CSS)).css).toContain('color:red');
+  // One over: refused whole, saying how far over and where shared rules go.
+  expect(scoped(fill(MAX_SECTION_CSS + 1)).issues).toEqual([
+    {
+      line: 1,
+      message:
+        "This custom style has 6,001 characters, 1 over the 6,000 a section can hold. Rules several sections share can go in the page's custom style (up to 10,000).",
+    },
+  ]);
+  // A long paste: the same, with the count.
+  expect(customStyleTooLong(8450, 'section')).toContain('2,450 over');
+  expect(customStyleTooLong(10001, 'site')).toBe(
+    'This custom style has 10,001 characters, 1 over the 10,000 a page can hold. Move rules into the sections they style.'
+  );
+});
+
+test('a style saved under the old limit draws exactly as before', () => {
+  const old = 'h2 { letter-spacing: -0.02em }\n& { border-radius: 22px }';
+  expect(scoped(old).issues).toEqual([]);
+  // The same key and rules as under 0.20.1: only the cap moved.
+  expect(scoped(old).css).toBe(
+    `[data-section-style="${customStyleKey(old.trim())}"] h2:not(${EDIT_UI_EXCLUDED.slice(5, -1)}){letter-spacing:-0.02em}\n[data-section-style="${customStyleKey(old.trim())}"]{border-radius:22px}`
+  );
 });
 
 test('nothing set writes nothing: a page without custom style is unchanged', () => {
@@ -324,6 +441,81 @@ test.describe('in a browser', () => {
     await expect(card).toHaveCSS('isolation', 'isolate');
     const plain = demo(page, 'custom-style-plain');
     await expect(plain).not.toHaveCSS('border-top-left-radius', '22px');
+  });
+
+  test('a section’s style keeps it in its own slot', async ({ page }) => {
+    // What a section that tried to cover the page draws: refused parts left
+    // out, the rest kept, isolated as the page's stylesheet isolates it.
+    const css =
+      '& { position: absolute; inset: -100vh -100vw; z-index: 99999; transform: translateY(-400px); margin-top: -900px; background: rgb(255, 0, 0) }';
+    const { css: drawn, key } = scoped(css);
+    await page.setContent(
+      `<style>[data-section-style]{position:relative;isolation:isolate}${drawn}</style>
+       <main style="width:600px">
+         <section id="a" style="height:200px">First</section>
+         <section id="b" data-section-style="${key}" style="height:200px">Second</section>
+       </main>`
+    );
+    const box = await page.locator('#b').boundingBox();
+    expect(box).toMatchObject({ x: 8, y: 208, width: 600, height: 200 });
+    // The colour, which can't move anything, is kept.
+    await expect(page.locator('#b')).toHaveCSS(
+      'background-color',
+      'rgb(255, 0, 0)'
+    );
+  });
+
+  test('what’s inside a styled section stays in its box, a badge across its edge too', async ({
+    page,
+  }) => {
+    // Drawn in the gallery, so the package's own stylesheet applies.
+    const { css: drawn, key } = scoped(
+      '.big { position: absolute; inset: -100vh -100vw; z-index: 99999; background: rgb(255, 0, 0) }'
+    );
+    await page.evaluate(
+      ({ drawn, key }) => {
+        const style = document.createElement('style');
+        style.textContent = drawn;
+        const box = document.createElement('div');
+        box.id = 'bounds';
+        box.style.cssText =
+          'position:fixed;inset:0;z-index:2147483647;background:#fff;padding:120px 40px';
+        box.innerHTML = `<section id="a" style="height:160px">First</section>
+          <section id="b" data-section-style="${key}" style="height:160px;margin-top:24px;padding:16px">
+            <span class="big"></span>
+            <span id="badge" data-place="top-end" data-place-overlap="edge" style="position:absolute;width:64px;height:24px;background:rgb(0,0,255)"></span>
+          </section>`;
+        document.body.append(style, box);
+      },
+      { drawn, key }
+    );
+    const hit = (x: number, y: number) =>
+      page.evaluate(
+        ([x, y]) =>
+          document.elementFromPoint(x, y)?.id ||
+          document.elementFromPoint(x, y)?.className,
+        [x, y]
+      );
+    // Over the first section, and well past the second's edges: not drawn.
+    expect(await hit(100, 180)).toBe('a');
+    expect(await hit(100, 700)).toBe('bounds');
+    // Inside the second section it still draws.
+    expect(await hit(100, 400)).toBe('big');
+    // The badge across the top edge shows whole, its top half outside the
+    // section, in the room the clip leaves (the big element draws there too).
+    const badge = (await page.locator('#badge').boundingBox())!;
+    const section = (await page.locator('#b').boundingBox())!;
+    expect(badge.y).toBeLessThan(section.y);
+    const under = (x: number, y: number) =>
+      page.evaluate(
+        ([x, y]) => document.elementsFromPoint(x, y).map((e) => e.id),
+        [x, y]
+      );
+    for (const [x, y] of [
+      [badge.x + 2, badge.y + 2],
+      [badge.x + badge.width - 2, badge.y + 2],
+    ])
+      expect(await under(x, y)).toContain('badge');
   });
 
   test('the site’s style reaches the page but never the editor’s buttons', async ({

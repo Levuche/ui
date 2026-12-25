@@ -19,7 +19,7 @@ import {
   type NameColor,
   type NameWeight,
 } from '../system/name-style';
-import { anchorId } from '../system/rich-text';
+import { anchorId } from '../system/anchor-id';
 import { filled } from '../system/filled';
 
 /*
@@ -80,6 +80,7 @@ export function SectionHeading({
       className={cn('scroll-mt-6 justify-end gap-1', root.className)}
     >
       <SiteHeading
+        data-part="title"
         {...editable('title')}
         as={headingAs}
         size="lg"
@@ -93,6 +94,7 @@ export function SectionHeading({
       </SiteHeading>
       {filled(detail) ? (
         <p
+          data-part="detail"
           {...editable('detail', 'longText')}
           className="text-site-text-2 m-0 leading-snug whitespace-pre-line"
         >
@@ -193,12 +195,14 @@ export function QuoteBlock({
         >
           “
         </span>
-        <p
-          {...editable('quote', 'longText')}
-          className="text-block-title m-0 leading-snug font-semibold whitespace-pre-line"
-        >
-          {quote}
-        </p>
+        {/* Rich text, as the setting says: **bold**, *italic*, links and
+            lists are drawn, not shown as written (#275). */}
+        <RichText
+          text={quote}
+          part="quote"
+          marks={editable('quote', 'longText')}
+          className="text-block-title leading-snug font-semibold [&_strong]:font-extrabold"
+        />
       </blockquote>
       {filled(name) ? (
         <figcaption className="flex items-center gap-2.5 text-sm">
@@ -211,11 +215,19 @@ export function QuoteBlock({
             />
           ) : null}
           <span className="flex min-w-0 flex-col">
-            <span {...editable('name')} className="font-semibold">
+            <span
+              data-part="name"
+              {...editable('name')}
+              className="font-semibold"
+            >
               {name}
             </span>
             {filled(detail) ? (
-              <span {...editable('detail')} className="text-site-text-2">
+              <span
+                data-part="detail"
+                {...editable('detail')}
+                className="text-site-text-2"
+              >
                 {detail}
               </span>
             ) : null}

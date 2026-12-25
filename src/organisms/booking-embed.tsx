@@ -162,7 +162,9 @@ export function BookingEmbed({
           <li className="inline-flex items-center gap-1.5">
             <ClockIcon size={16} className="flex-none" />
             <span className="sr-only">{words.length}: </span>
-            <span {...editable('duration')}>{duration}</span>
+            <span data-part="meta" {...editable('duration')}>
+              {duration}
+            </span>
           </li>
         ) : null}
         {nextFree && nextTime ? (
@@ -220,7 +222,9 @@ export function BookingEmbed({
       action="booking_fallback"
       className="self-center"
     >
-      <span {...editable('labels.fallback')}>{words.fallback}</span>
+      <span data-part="message" {...editable('labels.fallback')}>
+        {words.fallback}
+      </span>
     </SiteLinkButton>
   );
 
@@ -288,7 +292,11 @@ export function BookingEmbed({
           </SiteButton>
           <SiteDialog
             ref={dialog}
-            title={<span {...editable('title')}>{title}</span>}
+            title={
+              <span data-part="title" {...editable('title')}>
+                {title}
+              </span>
+            }
             size="lg"
             onClose={() => {
               setOpen(false);

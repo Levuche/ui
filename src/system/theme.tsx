@@ -1,18 +1,47 @@
 import type { CSSProperties, HTMLAttributes } from 'react';
-import { pageBackgroundProps, type PageBackground } from './background';
+import {
+  backgroundMotion,
+  pageBackgroundProps,
+  type PageBackground,
+} from './background';
+import { BackgroundPause, BackgroundVideo } from './background-motion';
+import type { SiteAttention } from './attention';
 import { cn } from './cn';
+import { highlightSmallStyle } from './contrast';
+import { OVERLAY_MOTIONS, type OverlayMotion } from './overlay';
 import { customStyleAttributes, customStyleSheet } from './custom-style';
-import { safeLanguage, type PageWordsInput } from './language';
+import {
+  languageDirection,
+  safeLanguage,
+  type PageWordsInput,
+} from './language';
 import { PageProvider, type PageSettings } from './page-context';
 import { rememberPage } from './page-words';
+import { isSafeColor } from './safe-color';
+import { darkHeadingColors, ownColor, schemeTheme } from './scheme-theme';
+import { hasSectionDefaults, type SectionDefaults } from './section-defaults';
 import { sizingAttributes, sizingStyle, type SiteSizing } from './sizing';
 import {
+  catalogueFontsIn,
   fontFaceCss,
   isSafeFont,
+  parseFontRef,
+  resolveFont,
   SITE_TEXT_SIZES,
   type SiteFontFace,
   type SiteTextSize,
 } from './typography';
+import { catalogueFontFaceCss, cleanCatalogueIds } from './font-catalogue';
+import {
+  typeScaleCatalogueFonts,
+  typeScaleCss,
+  type TypeScale,
+} from './type-scale';
+
+// Kept here too for code that reads them from the theme. A file that needs
+// only these imports them from their own, which bring no font catalogue.
+export { isSafeColor } from './safe-color';
+export { schemeTheme } from './scheme-theme';
 
 export { isSafeFont };
 
@@ -69,6 +98,20 @@ export const SITE_HOVERS = ['lift', 'tint', 'zoom', 'glow', 'none'] as const;
 export type SiteHover = (typeof SITE_HOVERS)[number];
 
 /**
+ * What links, linked cards and chosen buttons do on tap and click (ui#318):
+ *
+ * - auto: as the hover choice, as before (lift and zoom press a little,
+ *   the others stay still)
+ * - press: press down, so a tap on a phone shows
+ * - none: stay still
+ *
+ * A block can pick its own (BlockLook.tap). Never for visitors who ask for
+ * less motion.
+ */
+export const SITE_TAPS = ['auto', 'press', 'none'] as const;
+export type SiteTap = (typeof SITE_TAPS)[number];
+
+/**
  * How the page's sections appear when it opens (C12):
  *
  * - none: they are simply there (the default)
@@ -84,6 +127,20 @@ export type SiteHover = (typeof SITE_HOVERS)[number];
  */
 export const SITE_ENTRANCES = ['none', 'fade', 'rise', 'stagger'] as const;
 export type SiteEntrance = (typeof SITE_ENTRANCES)[number];
+
+/**
+ * When the page's entrance, and each section's own, plays (ui#317):
+ *
+ * - open: as the page opens (the default, as before)
+ * - scroll: as each section scrolls into view, done once it's in. Sections
+ *   already in view when the page opens are simply there.
+ *
+ * CSS scroll-driven animation, so it needs no script. Where the browser
+ * can't run it, the sections are simply there. Never for visitors who ask
+ * for less motion.
+ */
+export const SITE_ENTRANCE_TRIGGERS = ['open', 'scroll'] as const;
+export type SiteEntranceTrigger = (typeof SITE_ENTRANCE_TRIGGERS)[number];
 
 /**
  * Light, dark, or `auto`: whichever the visitor's device is set to, with a
@@ -131,8 +188,23 @@ export type SiteTheme = SiteSizing & {
    * @font-face rules. `font` and `headingFont` name them by family.
    */
   fonts?: SiteFontFace[];
+  /**
+   * Families from the free catalogue (font-catalogue.ts) the page uses
+   * anywhere, by id, as "playfair-display": drawn as @font-face rules from
+   * fonts.levuche.page, at most MAX_CATALOGUE_FONTS. A family that `font`,
+   * `headingFont`, `displayFont` or `highlightFont` names as "g:<id>" is
+   * drawn without being listed here.
+   */
+  catalogueFonts?: readonly string[];
   /** The page's text size; see SiteTextSize. Left out, `normal`. */
   textSize?: SiteTextSize;
+  /**
+   * The page's named text styles: title, subtitle, body, small and button,
+   * each a TextStyle every section takes unless it sets its own (ui#465,
+   * type-scale.ts). A free font a style names is loaded like `font`'s.
+   * Left out, or a style left out, the page draws as before.
+   */
+  typeScale?: TypeScale;
   /**
    * A second font for a few words set apart, such as the highlighted words of
    * the header's tagline. Left out, they use `font`.
@@ -140,7 +212,7 @@ export type SiteTheme = SiteSizing & {
   displayFont?: string;
   /**
    * The font for words set apart (the tagline's and any title's or text's
-   * `highlight`) on its own, apart from headings (gap 4 of the Gui Paulino
+   * `highlight`) on its own, apart from headings (gap 4 of the reference page
    * rebuild, 6 Dec 2026), as a CSS font-family list. Left out, they use
    * `displayFont`, then `font`, as before.
    */
@@ -153,12 +225,68 @@ export type SiteTheme = SiteSizing & {
    * Left out, words set apart are in the text's colour, as before.
    */
   highlightColor?: string;
+  /**
+   * The colour of the page's headings (app#3): the creator's name and each
+   * section's title (h1 and h2), as a plain colour (isSafeColor). It shows on
+   * the page and on plain, filled and muted cards; a card with its own fill,
+   * a coloured tone or a section with its own colours keeps its own
+   * headings' colour (tokens.css). A heading the creator or the block gave
+   * another colour, such as the accent or a name tint, keeps it.
+   * headingColorIssue checks it reads. Left out, headings are in the text's
+   * colour, as before.
+   */
+  headingColor?: string;
+  /**
+   * The colour of the page's subheadings (app#3): the titles inside a
+   * section, such as a card's, a link's or a question's (h3 to h6). The same
+   * rules as headingColor. Left out, they are in the text's colour.
+   */
+  subheadingColor?: string;
+  /**
+   * With scheme `auto`, the headings' colour in the dark version (app#3): one
+   * colour rarely reads on both a light and a dark page, so each version can
+   * have its own. headingColor is then the light version's. Left out, the
+   * dark version uses headingColor, or the text's colour when that's left
+   * out too. Ignored for light and dark. headingColorIssue with the version
+   * `dark` checks it reads.
+   */
+  darkHeadingColor?: string;
+  /**
+   * With scheme `auto`, the subheadings' colour in the dark version. The same
+   * rules as darkHeadingColor, with subheadingColor as the light version's.
+   */
+  darkSubheadingColor?: string;
   /** How cards look; see SiteCardStyle. */
   cards?: SiteCardStyle;
+  /**
+   * A shadow, card style, button style and badge style every section takes
+   * unless it sets its own (ui#323, section-defaults.ts). A page shadow or
+   * card style takes the place of `cards`' line or shadow, as a section's
+   * own does. Left out, every section draws as before.
+   */
+  sectionDefaults?: SectionDefaults;
   /** What links do under the pointer; see SiteHover. */
   hover?: SiteHover;
+  /** What links do on tap and click; see SiteTap. */
+  tap?: SiteTap;
   /** How the page's sections appear when it opens; see SiteEntrance. */
   entrance?: SiteEntrance;
+  /**
+   * When the entrances play: as the page opens, or as each section scrolls
+   * into view; see SiteEntranceTrigger.
+   */
+  entranceWhen?: SiteEntranceTrigger;
+  /**
+   * Whether sections may catch the eye with a shine or a wiggle (ui#319,
+   * BlockLook `attention`). Off keeps them all still. Left out, on.
+   */
+  attention?: SiteAttention;
+  /**
+   * How the page's sheets and pop-ups move (ui#320, OverlayMotion): slide
+   * in only, as before, slide in and out, or stay still. A sheet can pick
+   * its own (`opens.motion`). Left out, `in`.
+   */
+  sheetMotion?: OverlayMotion;
   /**
    * The page's own background behind every block: a glow of the accent from
    * a corner, a gradient, a faint pattern or a dimmed picture, over the
@@ -206,112 +334,6 @@ const BUTTON_SHAPES: Record<SiteButtonShape, string> = {
   pill: '9999px',
 };
 
-/** A number as CSS writes one: 12, -4, 0.5, .5 or 1e2. */
-const CSS_NUMBER = /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i;
-
-/** One part of a colour function: its number, and whether it ended in %. */
-function colorPart(
-  part: string
-): { value: number; percent: boolean; deg: boolean } | null {
-  const match = /^(.*?)(%|deg)?$/i.exec(part);
-  const number = match?.[1] ?? '';
-  if (!CSS_NUMBER.test(number)) return null;
-  const value = Number(number);
-  if (!Number.isFinite(value)) return null;
-  const unit = match?.[2]?.toLowerCase();
-  return { value, percent: unit === '%', deg: unit === 'deg' };
-}
-
-/** Whether a part sits in [0, max], or [0, 100] as a percentage. */
-const within = (part: ReturnType<typeof colorPart>, max: number): boolean =>
-  !!part &&
-  !part.deg &&
-  part.value >= 0 &&
-  part.value <= (part.percent ? 100 : max);
-
-/** A hue: any number, with or without deg, never a percentage. */
-const isHue = (part: ReturnType<typeof colorPart>) => !!part && !part.percent;
-
-/**
- * The parts of a colour function, in its comma form, `rgb(1, 2, 3, 0.5)`, or
- * its space form, `rgb(1 2 3 / 0.5)`. Null when the parts are empty or mixed.
- */
-function colorParts(
-  inside: string
-): { parts: string[]; alpha?: string } | null {
-  const text = inside.trim();
-  if (text.includes(',')) {
-    if (text.includes('/')) return null;
-    const parts = text.split(',').map((part) => part.trim());
-    if (parts.some((part) => part === '')) return null;
-    if (parts.length === 4)
-      return { parts: parts.slice(0, 3), alpha: parts[3] };
-    return parts.length === 3 ? { parts } : null;
-  }
-  const [main, alpha, ...more] = text.split('/').map((part) => part.trim());
-  if (more.length || alpha === '') return null;
-  const parts = (main ?? '').split(/\s+/).filter(Boolean);
-  return parts.length === 3 ? { parts, alpha } : null;
-}
-
-/**
- * Whether a colour is safe and usable: hex with 3, 4, 6 or 8 digits, or
- * rgb(), rgba(), hsl(), hsla() or oklch() with three parts in range and an
- * optional alpha from 0 to 1 (or 0% to 100%). Anything else, a CSS keyword
- * or `url(...)` included, is refused, so nothing a creator types reaches a
- * style it shouldn't.
- */
-export function isSafeColor(value: string) {
-  if (typeof value !== 'string' || value.length > 100) return false;
-  const text = value.trim();
-  if (/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(text)) return true;
-  const call = /^(rgba?|hsla?|oklch)\(([^()]*)\)$/i.exec(text);
-  if (!call) return false;
-  const name = call[1]!.toLowerCase();
-  const read = colorParts(call[2]!);
-  if (!read) return false;
-  const [a, b, c] = read.parts.map(colorPart);
-  if (read.alpha !== undefined && !within(colorPart(read.alpha), 1)) {
-    return false;
-  }
-  if (name === 'rgb' || name === 'rgba') {
-    return [a, b, c].every((part) => within(part, 255));
-  }
-  if (name === 'hsl' || name === 'hsla') {
-    // Saturation and lightness are percentages; the space form may drop %.
-    return isHue(a) && within(b, 100) && within(c, 100);
-  }
-  // oklch: lightness 0 to 1 (or %), chroma from 0 (0.4 is about the most
-  // a screen shows, but more is allowed and clipped), then a hue.
-  return (
-    within(a, 1) &&
-    !!b &&
-    !b.deg &&
-    b.value >= 0 &&
-    (b.percent ? b.value <= 100 : b.value <= 1) &&
-    isHue(c)
-  );
-}
-
-/**
- * One version of a theme: for scheme `auto`, the light or the dark one, with
- * that version's colours as `colors`. A light or dark theme has only one
- * version, so it comes back as it is. Contrast checks and an editor's
- * preview of each version use it.
- */
-export function schemeTheme(
-  theme: SiteTheme,
-  scheme: 'light' | 'dark'
-): SiteTheme {
-  if (theme.scheme !== 'auto') return theme;
-  const version: SiteTheme = { ...theme, scheme };
-  delete version.darkColors;
-  delete version.colors;
-  const colors = scheme === 'dark' ? theme.darkColors : theme.colors;
-  if (colors) version.colors = colors;
-  return version;
-}
-
 /** A theme's colours as CSS variables, `--site-<prefix>bg` and so on. */
 function colorVars(
   style: Record<string, string>,
@@ -324,6 +346,66 @@ function colorVars(
       style[name.replace('--site-', `--site-${prefix}`)] = value.trim();
     }
   }
+}
+
+/**
+ * A section's dark colours (BlockLook.darkColors, ui#324), for tokens.css to
+ * use on an Auto page when the visitor's device is dark. Each colour the
+ * section sets, light or dark, gets a `--block-dark-bg` and so on: its dark
+ * value, or its light value when it has no dark one, so an empty dark
+ * version keeps the section as it is today. `keys` names them ("bg
+ * text-2") for the data-dark-colors attribute, so a colour the section
+ * doesn't set keeps following the page and the section's tone. Empty when
+ * there's no valid dark colour, so nothing changes.
+ */
+export function sectionDarkStyle(
+  colors: SiteColors | undefined,
+  darkColors: SiteColors | undefined
+): { style: Record<string, string>; keys: string } {
+  const dark: Record<string, string> = {};
+  colorVars(dark, darkColors, '');
+  if (!Object.keys(dark).length) return { style: {}, keys: '' };
+  const both: Record<string, string> = {};
+  colorVars(both, colors, '');
+  Object.assign(both, dark);
+  const names = Object.keys(both).map((name) => name.slice('--site-'.length));
+  return {
+    style: Object.fromEntries(
+      names.map((name) => [`--block-dark-${name}`, both[`--site-${name}`]])
+    ),
+    keys: names.join(' '),
+  };
+}
+
+/**
+ * A theme's font field as CSS: a font-family list as before, or a
+ * prefixed reference to a device or catalogue font ("d:humanist",
+ * "g:inter", typography.ts FontRef). An uploaded font is named here by its
+ * family, as before.
+ */
+function themeFont(value: unknown): string | undefined {
+  if (typeof value !== 'string' || !value) return undefined;
+  // No prefix: a font list, read exactly as before references.
+  if (!/^[a-z]:/.test(value)) return isSafeFont(value) ? value : undefined;
+  const ref = parseFontRef(value);
+  if (ref && ref.kind !== 'device' && ref.kind !== 'catalogue')
+    return undefined;
+  return resolveFont(value);
+}
+
+/** The catalogue families a theme draws: those listed, then those its fonts name. */
+function themeCatalogueFonts(theme: SiteTheme | undefined): string[] {
+  if (!theme) return [];
+  return cleanCatalogueIds([
+    ...(Array.isArray(theme.catalogueFonts) ? theme.catalogueFonts : []),
+    ...catalogueFontsIn([
+      theme.font,
+      theme.headingFont,
+      theme.displayFont,
+      theme.highlightFont,
+    ]),
+    ...typeScaleCatalogueFonts(theme.typeScale),
+  ]);
 }
 
 /**
@@ -347,48 +429,116 @@ export function siteThemeStyle(theme: SiteTheme = {}): CSSProperties {
   }
   // Width, gap, and an exact roundness that wins over the shapes above.
   Object.assign(style, sizingStyle(theme));
-  if (theme.font && isSafeFont(theme.font)) {
-    style['--site-font'] = theme.font;
-  }
-  if (theme.headingFont && isSafeFont(theme.headingFont)) {
-    style['--site-heading-font'] = theme.headingFont;
-  }
-  if (theme.displayFont && isSafeFont(theme.displayFont)) {
-    style['--site-display-font'] = theme.displayFont;
-  }
-  if (theme.highlightFont && isSafeFont(theme.highlightFont)) {
-    style['--site-highlight-font'] = theme.highlightFont;
-  }
+  const font = themeFont(theme.font);
+  if (font) style['--site-font'] = font;
+  const headingFont = themeFont(theme.headingFont);
+  if (headingFont) style['--site-heading-font'] = headingFont;
+  const displayFont = themeFont(theme.displayFont);
+  if (displayFont) style['--site-display-font'] = displayFont;
+  const highlightFont = themeFont(theme.highlightFont);
+  if (highlightFont) style['--site-highlight-font'] = highlightFont;
   if (theme.highlightColor && isSafeColor(theme.highlightColor)) {
     style['--site-highlight-color'] = theme.highlightColor;
+    // A shade that reads, for small words, where the colour is faint.
+    Object.assign(style, highlightSmallStyle(theme.highlightColor, theme));
+  }
+  const heading = ownColor(theme.headingColor);
+  const subheading = ownColor(theme.subheadingColor);
+  if (theme.scheme === 'auto') {
+    // Each version's heading colours; tokens.css picks one by the device.
+    const dark = darkHeadingColors(theme);
+    if (heading) style['--site-light-heading-color'] = heading;
+    if (subheading) style['--site-light-subheading-color'] = subheading;
+    if (dark.heading) style['--site-dark-heading-color'] = dark.heading;
+    if (dark.subheading) {
+      style['--site-dark-subheading-color'] = dark.subheading;
+    }
+  } else {
+    if (heading) style['--site-heading-color'] = heading;
+    if (subheading) style['--site-subheading-color'] = subheading;
   }
   Object.assign(style, pageBackgroundProps(theme.background).style);
   return style as CSSProperties;
 }
 
 /**
+ * data-heading-color and data-subheading-color, which turn on tokens.css's
+ * heading colour rules: empty on a light or dark page; on an Auto page, the
+ * versions that have a colour ("light dark", "light" or "dark").
+ */
+function headingColorAttributes(theme: SiteTheme) {
+  const attributes: Record<string, string> = {};
+  const dark =
+    theme.scheme === 'auto'
+      ? darkHeadingColors(theme)
+      : { heading: undefined, subheading: undefined };
+  for (const [name, light, inDark] of [
+    ['data-heading-color', theme.headingColor, dark.heading],
+    ['data-subheading-color', theme.subheadingColor, dark.subheading],
+  ] as const) {
+    const versions =
+      theme.scheme === 'auto'
+        ? [ownColor(light) && 'light', inDark && 'dark'].filter(Boolean)
+        : ownColor(light)
+          ? ['']
+          : [];
+    if (versions.length) attributes[name] = versions.join(' ');
+  }
+  return attributes;
+}
+
+/**
  * The data attributes for a theme's card style, hover, entrance, page
- * background, content width and section gap, which tokens.css turns into
+ * background, content width, section gap and heading colours, which tokens.css turns into
  * styles. Unknown values are dropped, so the
  * defaults apply.
  */
 export function siteThemeAttributes(theme: SiteTheme = {}) {
   const cards = SITE_CARD_STYLES.find((value) => value === theme.cards);
   const hover = SITE_HOVERS.find((value) => value === theme.hover);
+  const tap = SITE_TAPS.find((value) => value === theme.tap);
   const entrance = SITE_ENTRANCES.find((value) => value === theme.entrance);
+  const sheetMotion = OVERLAY_MOTIONS.find(
+    (value) => value === theme.sheetMotion
+  );
+  const entranceWhen = SITE_ENTRANCE_TRIGGERS.find(
+    (value) => value === theme.entranceWhen
+  );
   const page = pageBackgroundProps(theme.background);
   const textSize = SITE_TEXT_SIZES.find((value) => value === theme.textSize);
   return {
+    ...headingColorAttributes(theme),
     ...(cards && cards !== 'flat' ? { 'data-cards': cards } : {}),
     ...(textSize && textSize !== 'normal'
       ? { 'data-text-size': textSize }
       : {}),
     ...(hover && hover !== 'lift' ? { 'data-hover': hover } : {}),
+    ...(tap && tap !== 'auto' ? { 'data-tap': tap } : {}),
     ...(entrance && entrance !== 'none' ? { 'data-entrance': entrance } : {}),
+    ...(entranceWhen === 'scroll' ? { 'data-entrance-when': 'scroll' } : {}),
+    ...(theme.attention === 'off' ? { 'data-attention-off': '' } : {}),
+    ...(sheetMotion && sheetMotion !== 'in'
+      ? { 'data-overlay-motion': sheetMotion }
+      : {}),
     ...sizingAttributes(theme),
     'data-page-background': page['data-page-background'],
     'data-page-pattern': page['data-page-pattern'],
     'data-page-background-move': page['data-page-background-move'],
+    ...(page['data-page-picture-fade']
+      ? { 'data-page-picture-fade': page['data-page-picture-fade'] }
+      : {}),
+    ...(page['data-page-picture-blur'] !== undefined
+      ? { 'data-page-picture-blur': '' }
+      : {}),
+    ...(page['data-page-background-list'] !== undefined
+      ? { 'data-page-background-list': '' }
+      : {}),
+    ...(page['data-page-background-drift'] !== undefined
+      ? { 'data-page-background-drift': '' }
+      : {}),
+    ...(page['data-page-background-video'] !== undefined
+      ? { 'data-page-background-video': '' }
+      : {}),
   };
 }
 
@@ -435,23 +585,81 @@ export function CreatorTheme({
   // A version of an auto theme, or the theme as it is.
   const drawn = theme && wanted !== 'auto' ? schemeTheme(theme, wanted) : theme;
   const language = safeLanguage(theme?.language);
+  const sectionDefaults = hasSectionDefaults(theme?.sectionDefaults)
+    ? theme.sectionDefaults
+    : undefined;
+  // The colours a section's own shade is worked out on; a plain light page
+  // needs none said.
+  const colors: PageSettings['colors'] =
+    drawn?.colors || drawn?.darkColors || wanted !== 'light'
+      ? {
+          scheme: wanted,
+          ...(drawn?.colors ? { colors: drawn.colors } : {}),
+          ...(drawn?.darkColors ? { darkColors: drawn.darkColors } : {}),
+        }
+      : undefined;
   const page: PageSettings | null =
-    language || words ? { language, words } : null;
+    language || words || sectionDefaults || colors
+      ? {
+          language,
+          words,
+          ...(sectionDefaults ? { sectionDefaults } : {}),
+          ...(colors ? { colors } : {}),
+        }
+      : null;
   if (page) rememberPage(page);
-  const faces = fontFaceCss(theme?.fonts);
+  // The page's own uploaded fonts come last, so one named like a free font
+  // ("Inter") is the one that draws: of two rules for the same family, weight
+  // and style a browser takes the later, and the free font's rules would
+  // otherwise win for every letter in their unicode-range.
+  const faces = [
+    catalogueFontFaceCss(themeCatalogueFonts(theme)),
+    fontFaceCss(theme?.fonts),
+  ]
+    .filter(Boolean)
+    .join('\n');
+  // A page background that keeps moving comes with its pause button.
+  const motion = backgroundMotion(drawn?.background);
   const custom = customStyleSheet(theme?.customCss, sectionCss);
+  const typeScale = typeScaleCss(theme?.typeScale);
   return (
     <div
       data-site={SITE_SCHEMES.includes(wanted) ? wanted : 'light'}
+      // The dark version of an auto theme, shown alone: sections draw their
+      // own dark colours in it, as on a dark device (ui#324).
+      {...(theme?.scheme === 'auto' && wanted === 'dark'
+        ? { 'data-site-version': 'dark' }
+        : {})}
       className={cn('bg-site-bg text-site-text', className)}
       style={{ ...siteThemeStyle(drawn), ...style }}
       lang={language}
+      // A page in Arabic, Hebrew or another right-to-left language reads
+      // right to left (ui#471); others keep the markup they had.
+      {...(languageDirection(language) === 'rtl' ? { dir: 'rtl' } : {})}
       {...siteThemeAttributes(drawn)}
       {...customStyleAttributes(theme?.customCss, 'site')}
+      {...(typeScale ? { 'data-type-scale': '' } : {})}
       {...props}
     >
-      {faces ? (
-        <style data-site-fonts="" dangerouslySetInnerHTML={{ __html: faces }} />
+      {/* The fonts and the type scale share one place among the children,
+          so a page with no type scale keeps the very markup it had before
+          (React's ids for the sections after it come from that place). */}
+      {faces || typeScale ? (
+        <>
+          {faces ? (
+            <style
+              data-site-fonts=""
+              dangerouslySetInnerHTML={{ __html: faces }}
+            />
+          ) : null}
+          {typeScale ? (
+            // Written from checked fields only (type-scale.ts): no `<`.
+            <style
+              data-site-type=""
+              dangerouslySetInnerHTML={{ __html: typeScale }}
+            />
+          ) : null}
+        </>
       ) : null}
       {custom ? (
         // Checked and re-written by custom-style.ts: it can't hold a `<`.
@@ -460,7 +668,18 @@ export function CreatorTheme({
           dangerouslySetInnerHTML={{ __html: custom }}
         />
       ) : null}
-      {page ? <PageProvider value={page}>{children}</PageProvider> : children}
+      {motion?.video ? <BackgroundVideo video={motion.video} /> : null}
+      {page ? (
+        <PageProvider value={page}>
+          {children}
+          {motion ? <BackgroundPause page /> : null}
+        </PageProvider>
+      ) : (
+        <>
+          {children}
+          {motion ? <BackgroundPause page /> : null}
+        </>
+      )}
     </div>
   );
 }

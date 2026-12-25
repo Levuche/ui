@@ -327,7 +327,17 @@ test('an agent is told what `opens` and a section’s pop-up name take, in plain
   expect(opens.description).toContain('#name');
   expect(opens.additionalProperties).toBe(false);
   expect(opens.properties.as.enum).toEqual(['page', 'sheet', 'popup']);
-  expect(Object.keys(opens.properties)).toEqual(['as', 'title', 'subtitle']);
+  expect(Object.keys(opens.properties)).toEqual([
+    'as',
+    'title',
+    'subtitle',
+    // The sheet's own look (ui#327, e2e/price-pill.spec.ts).
+    'titleWeight',
+    'handle',
+    'divider',
+    // How it moves (ui#320, e2e/sheet-motion.spec.ts).
+    'motion',
+  ]);
   const look = settingsToJsonSchema(
     LOOK_SETTINGS as unknown as readonly SettingField[]
   ) as { properties: Record<string, { type: string; description: string }> };

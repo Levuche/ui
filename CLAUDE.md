@@ -6,14 +6,14 @@ account ids, emails or anyone's personal data.
 ## Start here
 
 1. Read the shared skills `levuche-skills`, then `levuche-map`. They live
-   only in `Levuche/design`: read
-   `../design/.claude/skills/<name>/SKILL.md` when design is cloned beside
-   this repo (`git -C ../design pull` if it may be old). If it isn't, clone
-   it there (`git clone https://github.com/Levuche/design ../design`) or
-   read one file with
-   `gh api repos/Levuche/design/contents/.claude/skills/<name>/SKILL.md -H "Accept: application/vnd.github.raw"`.
-   This repo's own skills are in `.claude/skills/`; if your Skill tool
-   doesn't list them, read the files.
+   only in `Levuche/design`, and `.claude/shared-skills.mjs` copies them
+   into this repo's `.claude/skills/` (git-ignored) at the start of every
+   session, from `../design` when it's beside this repo or from a clone in
+   `.claude/.design-cache` (design#100). So your Skill tool lists them
+   with this repo's own. If it doesn't (a session started above the repos
+   runs no hook), run `npm run skills` and read
+   `.claude/skills/<name>/SKILL.md`. The copies are replaced on every run:
+   change a shared skill only in `Levuche/design`.
 2. Read README ("Adding a block", "Branches and releases") and `.github/CONTRIBUTING.md`.
 3. Load the skills for the job (each one's description says when).
 
@@ -38,6 +38,11 @@ doc, share picture), with an issue for each. Nobody should have to ask.
 Work for a module that isn't built yet (selling) stays pending: don't
 build ahead of it.
 
+Every component is tested in the scenarios in `levuche-new-section`
+"Test every scenario" (`ui-blocks` says where each is checked here), and
+each piece of work has one issue, linked or opened first and kept current.
+`AGENTS.md` says the same for agents that don't read this file.
+
 ## This repo's own skills
 
 | Skill       | Use it for                                                                                   |
@@ -47,7 +52,7 @@ build ahead of it.
 Shared skills (in `Levuche/design`, used by every repo): `levuche-skills`, `levuche-map`,
 `levuche-brand`, `levuche-design-system`, `levuche-release`,
 `levuche-new-section`,
-`levuche-live-check`, `levuche-sign-in-billing`, `buildbase`, `cloudflare`,
+`levuche-live-check`, `levuche-design-sense`, `levuche-sign-in-billing`, `buildbase`, `cloudflare`,
 `github`, `stripe-checkout`, `google-analytics`, `nextjs`, `testing`.
 
 ## Before you push

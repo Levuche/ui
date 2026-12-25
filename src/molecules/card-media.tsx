@@ -1,11 +1,12 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { Avatar } from '../atoms/avatar';
 import { SectionStatus } from '../atoms/section-status';
 import { Thumb } from '../atoms/thumb';
-import type {
-  CardMediaPlace,
-  CardMediaSize,
-  ShownCardMedia,
+import {
+  mediaPictureStyle,
+  type CardMediaPlace,
+  type CardMediaSize,
+  type ShownCardMedia,
 } from '../system/card-media';
 import { cn } from '../system/cn';
 import { iconTileStyle } from '../system/link-marker';
@@ -71,6 +72,11 @@ const FAN: Record<
   },
 };
 
+/** How far apart a fan's covers sit, in px, at each size (start-3.5, -5, -7). */
+const FAN_SPREAD: Record<CardMediaSize, number> = { sm: 14, md: 20, lg: 28 };
+
+const rem = (px: number) => `${Math.round((px / 16) * 10000) / 10000}rem`;
+
 /** Each stacked picture's size and how far it tucks under the one before. */
 const STACK: Record<CardMediaSize, { size: string; tuck: string; px: number }> =
   {
@@ -112,15 +118,16 @@ export function CardMediaView({
       </span>
     );
   }
-  const { size } = media;
+  const { size, look } = media;
   if (media.type === 'picture') {
     return (
       <Thumb
         src={media.src}
         alt={media.alt}
         ratio="square"
-        sizes={`${PICTURE[size].px}px`}
+        sizes={`${look?.width ?? PICTURE[size].px}px`}
         className={cn(PICTURE[size].className, 'flex-none')}
+        style={mediaPictureStyle(look)}
         marks={editable(`${edit}.src`, 'picture')}
       />
     );
@@ -129,7 +136,20 @@ export function CardMediaView({
     return (
       <span
         data-card-media-icon=""
-        style={iconTileStyle(media.color)}
+        data-part="row-icon-tile"
+        style={
+          look
+            ? {
+                ...iconTileStyle(media.color),
+                ...mediaPictureStyle(look),
+                ...(look.width !== undefined
+                  ? {
+                      fontSize: `${Math.round((look.width / 16) * 0.45 * 1000) / 1000}rem`,
+                    }
+                  : {}),
+              }
+            : iconTileStyle(media.color)
+        }
         className={cn(
           'rounded-block-inner flex flex-none items-center justify-center leading-none',
           'bg-[color-mix(in_oklab,var(--site-accent)_16%,var(--site-surface))]',
@@ -147,7 +167,11 @@ export function CardMediaView({
             marks={editable(`${edit}.src`, 'picture')}
           />
         ) : (
-          <span aria-hidden="true" {...editable(`${edit}.icon`)}>
+          <span
+            aria-hidden="true"
+            data-part="icon"
+            {...editable(`${edit}.icon`)}
+          >
             {media.icon}
           </span>
         )}
@@ -157,21 +181,46 @@ export function CardMediaView({
   if (media.type === 'covers') {
     const fan = FAN[size];
     const one = media.covers.length === 1;
+    // Its own width and spread replace the size's (ui#311): the box holds
+    // the covers spread out and leaned, as the size's boxes do.
+    const own = look && (look.width !== undefined || look.spread !== undefined);
+    const width = look?.width ?? fan.px;
+    const spread = look?.spread ?? FAN_SPREAD[size];
     return (
-      <span className={cn('relative isolate block', fan.box, 'flex-none')}>
+      <span
+        className={cn('relative isolate block', fan.box, 'flex-none')}
+        style={
+          own
+            ? {
+                width: rem(width + 2 * spread),
+                height: rem(Math.round(width * 1.55)),
+              }
+            : undefined
+        }
+      >
         {media.covers.map((cover, i) => (
           <Thumb
             key={cover.index}
             src={cover.src}
             alt={cover.alt ?? ''}
             ratio="portrait"
-            sizes={`${fan.px}px`}
+            sizes={`${width}px`}
             className={cn(
               'ring-site-surface absolute',
               fan.cover,
               'shadow-md ring-2',
               fan.at[one ? 1 : i]
             )}
+            style={
+              look
+                ? {
+                    ...mediaPictureStyle(look, { square: false }),
+                    ...(own
+                      ? { insetInlineStart: rem((one ? 1 : i) * spread) }
+                      : {}),
+                  }
+                : undefined
+            }
             marks={editable(
               editPath(`${edit}.covers`, cover.index, 'src'),
               'picture'
@@ -194,12 +243,22 @@ export function CardMediaView({
             src={cover.src}
             alt={cover.alt ?? ''}
             ratio="square"
-            sizes={`${stack.px}px`}
+            sizes={`${look?.width ?? stack.px}px`}
             className={cn(
               'ring-site-surface ring-2',
               stack.size,
               i > 0 && stack.tuck
             )}
+            style={
+              look
+                ? {
+                    ...mediaPictureStyle(look),
+                    ...(i > 0 && look.spread !== undefined
+                      ? { marginInlineStart: rem(-look.spread) }
+                      : {}),
+                  }
+                : undefined
+            }
             marks={editable(
               editPath(`${edit}.covers`, cover.index, 'src'),
               'picture'
@@ -209,13 +268,29 @@ export function CardMediaView({
       </span>
     );
   }
+  // A photo's line and corners reach its picture or initials through CSS
+  // (tokens.css), since the avatar writes its own size inline.
+  const photoLook = mediaPictureStyle(look && { ...look, width: undefined });
   return (
-    <span className="relative block flex-none">
+    <span
+      className="relative block flex-none"
+      {...(photoLook
+        ? {
+            'data-card-media-photo': '',
+            style: {
+              ...(photoLook.border ? { '--media-line': photoLook.border } : {}),
+              ...(photoLook.borderRadius !== undefined
+                ? { '--media-radius': photoLook.borderRadius }
+                : {}),
+            } as CSSProperties,
+          }
+        : {})}
+    >
       <Avatar
         name={media.name}
         src={media.src}
         alt={media.alt}
-        size={PHOTO[size]}
+        size={look?.width ?? PHOTO[size]}
         marks={editable(`${edit}.src`, 'picture')}
       />
       {media.live ? (
@@ -232,11 +307,28 @@ export function CardMediaView({
 }
 
 /**
+ * The least room a card's words take beside its media: about ten letters of
+ * a title. Below it the media wraps onto its own line (see MediaBeside).
+ * It replaces the words box's `flex-1`, so the words still fill the row;
+ * `min-w-0` stays, so one word longer than the whole card still breaks
+ * rather than spilling out.
+ */
+const BESIDE_MIN = 'min-w-0 flex-[1_1_9rem]';
+
+/**
  * A card's words with its media before them, after them or on top. `usual`
  * is where the card puts it when the creator hasn't picked: after the words
  * on an action card, before them elsewhere. `as` is `span` inside a link.
  * Draw it only when there's media to show (cleanCardMedia), so a card
  * without any keeps its HTML exactly.
+ *
+ * Beside the words, the media wraps onto its own line, above them (below
+ * them when it sits at the end), once the card has less than `BESIDE_MIN`
+ * left for the words (app#1180, 20 Dec 2026). Before, a two-up
+ * grid on a phone squeezed the words into a column a few letters wide, so
+ * "chocolate" and "Snickerdoodles" broke in the middle. It's the row
+ * wrapping, not a screen width, so it follows the card wherever it sits,
+ * and a wide card keeps its media beside the words.
  */
 export function MediaBeside({
   media,
@@ -270,13 +362,23 @@ export function MediaBeside({
       className={cn(
         place === 'top'
           ? 'flex flex-col items-start gap-3'
-          : 'flex items-center gap-4',
+          : cn(
+              // `content-start`: in a card taller than its words (a grid
+              // row), the media and the words sit together at the top
+              // rather than spreading apart.
+              'flex flex-wrap content-start items-center gap-x-4 gap-y-3',
+              // On its own line, the media follows the card's alignment.
+              '[.text-center_&]:justify-center [.text-end_&]:justify-end'
+            ),
         className
       )}
     >
       {place === 'end' ? null : art}
       <Tag
-        className={cn(wordsClassName, place === 'top' && 'w-full flex-none')}
+        className={cn(
+          wordsClassName,
+          place === 'top' ? 'w-full flex-none' : BESIDE_MIN
+        )}
       >
         {children}
       </Tag>

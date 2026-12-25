@@ -170,6 +170,7 @@ test('the footer’s settings are plain, optional and described for agents', () 
     'menu',
     'copyright',
     'credits',
+    'divider',
   ]);
   for (const field of FOOTER_SETTINGS) {
     expect('required' in field && field.required, field.name).toBeFalsy();
@@ -195,10 +196,32 @@ test('the footer’s settings are plain, optional and described for agents', () 
 test('the footer section offers the small links, copyright and credits', () => {
   const footer = BLOCKS.find((block) => block.id === 'creator-footer');
   const names = footer?.settings.map((field) => field.name) ?? [];
-  for (const name of ['menu', 'copyright', 'credits', 'menuLabel']) {
+  for (const name of ['menu', 'copyright', 'credits', 'divider', 'menuLabel']) {
     expect(names, name).toContain(name);
   }
   expect(footer?.appOnly).toContain('year');
+});
+
+test('the line above the footer stays unless it is turned off (ui#316)', () => {
+  // Saved before, or left on: the line, exactly as before.
+  expect(draw()).toContain('border-t');
+  expect(draw({ divider: true })).toBe(draw());
+  expect(draw()).not.toContain('data-footer-divider');
+  // Off: no line, in the one-row footer and the column one, policies kept.
+  for (const props of [{}, { copyright: '© {year} Ana' }]) {
+    const off = draw({ ...props, divider: false });
+    expect(off).not.toContain('border-t');
+    expect(off).toContain('data-footer-divider="off"');
+    expect(off).toContain('href="/privacy"');
+  }
+  // Only false is kept from a saved footer.
+  expect(cleanFooter({ divider: false })).toEqual({ divider: false });
+  expect(cleanFooter({ divider: true })).toEqual({});
+  expect(cleanFooter({ divider: 'no' })).toEqual({});
+  expect(hasFooterContent(cleanFooter({ divider: false }))).toBe(false);
+  const field = FOOTER_SETTINGS.find((one) => one.name === 'divider');
+  expect(field?.type).toBe('toggle');
+  expect(field && 'default' in field && field.default).toBe(true);
 });
 
 /* In a real browser, through the gallery's footer. */

@@ -14,8 +14,10 @@ import {
   LogoStrip,
   NewsletterBand,
   noScriptProblems,
+  PricingTable,
   TextStrip,
   VideoTile,
+  YouTubeVideo,
 } from '../src';
 import type { BlockInfo } from '../src/system/registry';
 
@@ -209,10 +211,10 @@ const motionOf = (root: HTMLElement, block: string) =>
     ?.getAnimations()[0];
 
 /**
- * Words and logos that keep moving can be stopped with no script: the pause
- * button is a tick box, and CSS stops the row while it's ticked (WCAG 2.2.2).
+ * Words and logos that keep moving, on a page with no script: no pause
+ * button or tick box (ui#482), and they keep moving.
  */
-export const MovingStripsPause: Story = {
+export const MovingStripsKeepMoving: Story = {
   render: () => (
     <AsLivePage>
       <div className="flex flex-col gap-6">
@@ -231,22 +233,14 @@ export const MovingStripsPause: Story = {
   ),
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelectorAll('button')).toHaveLength(0);
-    for (const [block, name] of [
-      ['text-strip', 'Stop the moving words'],
-      ['logo-strip', 'Stop the moving logos'],
-    ] as const) {
+    await expect(
+      canvasElement.querySelectorAll('input[type="checkbox"]')
+    ).toHaveLength(0);
+    for (const block of ['text-strip', 'logo-strip']) {
       const motion = motionOf(canvasElement, block);
-      // Nothing moves for visitors who ask for less motion: no switch either.
+      // Nothing moves for visitors who ask for less motion.
       if (!motion) continue;
-      const box = canvasElement.querySelector<HTMLInputElement>(
-        `[data-block="${block}"] input[type="checkbox"]`
-      )!;
-      await expect(box).toHaveAccessibleName(name);
       await expect(motion.playState).toBe('running');
-      await userEvent.click(box);
-      await waitFor(() => expect(motion.playState).toBe('paused'));
-      await userEvent.click(box);
-      await waitFor(() => expect(motion.playState).toBe('running'));
     }
     await expectNothingDead(canvasElement);
   },
@@ -275,6 +269,52 @@ export const NewsletterTileOpensInThePage: Story = {
     await expect(form.method).toBe('post');
     await expect(form.getAttribute('action')).toBe('?form=b1');
     await expectNothingDead(canvasElement);
+  },
+};
+
+/**
+ * Another site's player plays in place (ui#495): the cover is the summary of
+ * a `<details>`, and the press that opens it puts the player where the cover
+ * was. Nothing loads from the other site before the press.
+ */
+export const PlayerPlaysInPlace: Story = {
+  render: () => (
+    <AsLivePage>
+      <YouTubeVideo
+        video="https://www.youtube.com/watch?v=M7lc1UVf-VE"
+        title="How tea came to India"
+        poster={picture('#0f766e', 'Tea')}
+      />
+    </AsLivePage>
+  ),
+  play: async ({ canvasElement }) => {
+    const frame = canvasElement.querySelector<HTMLDetailsElement>(
+      'details[data-player="in-place"]'
+    )!;
+    const cover = frame.querySelector('summary')!;
+    const player = frame.querySelector('object')!;
+    await expect(frame.open).toBe(false);
+    await expect(cover).toBeVisible();
+    await expect(cover.getAttribute('aria-label')).toBe(
+      'Play: How tea came to India'
+    );
+    await expect(player).not.toBeVisible();
+    await expect(canvasElement.querySelector('iframe')).toBeNull();
+    await expectNothingDead(canvasElement);
+    const before = frame.getBoundingClientRect();
+    await userEvent.click(cover);
+    await expect(frame.open).toBe(true);
+    await waitFor(() => expect(player).toBeVisible());
+    await expect(cover).not.toBeVisible();
+    await expect(player.data).toContain(
+      'https://www.youtube-nocookie.com/embed/M7lc1UVf-VE'
+    );
+    // The player has the cover's place: the frame didn't change size.
+    const after = frame.getBoundingClientRect();
+    await expect(Math.round(after.height)).toBe(Math.round(before.height));
+    await expect(Math.round(player.getBoundingClientRect().width)).toBe(
+      Math.round(after.width)
+    );
   },
 };
 
@@ -336,6 +376,61 @@ export const LocalTimeShowsThePlace: Story = {
   play: async ({ canvasElement }) => {
     await expect(canvasElement.textContent).toContain('Mumbai');
     await expect(canvasElement.textContent).not.toContain('--:--');
+    await expectNothingDead(canvasElement);
+  },
+};
+
+/**
+ * The pricing table's Monthly and Yearly switch is two radios CSS reads:
+ * both periods are in the page and the one picked shows, price, lines and
+ * buy link together (ui#199).
+ */
+export const PricingSwitchesWithNoScript: Story = {
+  render: () => (
+    <AsLivePage>
+      <PricingTable
+        plans={[
+          {
+            name: 'Member',
+            price: '₹299',
+            yearlyPrice: '₹2,999',
+            perks: ['Every recipe'],
+            href: '/join/month',
+            yearlyHref: '/join/year',
+            trialLine: 'Free for 7 days',
+          },
+          {
+            name: 'Patron',
+            price: '₹999',
+            perks: ['Everything'],
+            href: '/join/patron',
+          },
+        ]}
+      />
+    </AsLivePage>
+  ),
+  play: async ({ canvasElement }) => {
+    const shownLinks = () =>
+      [...canvasElement.querySelectorAll<HTMLAnchorElement>('a')]
+        .filter((link) => link.checkVisibility())
+        .map((link) => link.getAttribute('href'));
+    const trial = [...canvasElement.querySelectorAll('p')].find(
+      (p) => p.textContent === 'Free for 7 days'
+    )!;
+    await expect(shownLinks()).toEqual(['/join/month', '/join/patron']);
+    await expect(trial).toBeVisible();
+    const yearly = canvasElement.querySelector<HTMLInputElement>(
+      'input[value="yearly"]'
+    )!;
+    await userEvent.click(yearly);
+    await waitFor(() =>
+      expect(shownLinks()).toEqual(['/join/year', '/join/patron'])
+    );
+    await expect(trial).not.toBeVisible();
+    await userEvent.keyboard('{ArrowLeft}');
+    await waitFor(() =>
+      expect(shownLinks()).toEqual(['/join/month', '/join/patron'])
+    );
     await expectNothingDead(canvasElement);
   },
 };

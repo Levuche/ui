@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useRef, useState, type ReactNode } from 'react';
+import { useId, useRef, type ReactNode } from 'react';
 import { cn } from '../system/cn';
 import { editable } from '../system/edit';
 import { useOnScreen } from '../system/effects';
@@ -10,9 +10,8 @@ import {
   wordRingShape,
 } from '../system/motion';
 import { useHydrated } from '../system/locale';
-import { MotionToggle, type MotionToggleLabels } from './motion-toggle';
+import { type MotionToggleLabels } from './motion-toggle';
 import { WORDS_EN } from '../system/words/en';
-import { usePageWords } from '../system/page-words';
 
 export type WordRingLabels = MotionToggleLabels;
 
@@ -20,18 +19,20 @@ export const WORD_RING_LABELS: WordRingLabels = WORDS_EN.wordRing;
 
 /**
  * Words in a ring that turns slowly around a picture, as CreatorHeader's
- * `wordRing` draws them. Once the page runs its script, it turns on with a
- * pause button and holds still while it's off screen. A page that runs no
- * script, such as a published creator page, can't pause it, so there the
- * ring turns once in under five seconds, stops on its first word and shows
- * no button. It doesn't turn for visitors who ask for less motion. Screen
- * readers hear the words once, in order; the drawn ring is hidden from them.
+ * `wordRing` draws them. The words sit a small gap past the photo's ring
+ * (`reach`), so they never touch it. Once the page runs its script, it
+ * turns on and holds still while it's off screen; there's no pause button
+ * (ui#482). A page that runs no script, such as a published creator page,
+ * turns it once in under five seconds and stops on its first word. It
+ * doesn't turn for visitors who ask for less motion. Screen readers hear
+ * the words once, in order; the drawn ring is hidden from them.
  */
 export function WordRing({
   words,
   size,
   speed,
   separator = '•',
+  reach = 0,
   labels,
   edit,
   className,
@@ -44,6 +45,9 @@ export function WordRing({
   speed?: number;
   /** Drawn between each time the words go round. */
   separator?: string;
+  /** How far the photo's own ring reaches past its edge, in px. */
+  reach?: number;
+  /** No longer used: there's no pause button to label (ui#482). */
   labels?: Partial<WordRingLabels>;
   /** The words' setting path, for edit mode (see edit.ts). */
   edit?: string;
@@ -51,15 +55,14 @@ export function WordRing({
   /** The picture. */
   children: ReactNode;
 }) {
-  const text = usePageWords('wordRing', labels);
+  void labels;
   // useId's characters aren't all safe in a url(#id) reference.
   const pathId = `ring-${useId().replace(/[^\w-]/g, '')}`;
   const box = useRef<HTMLDivElement>(null);
   const onScreen = useOnScreen(box);
-  const [playing, setPlaying] = useState(true);
-  // Until the script runs, nothing can pause the ring, so it stops by itself.
+  // Until the script runs, the ring turns once and stops by itself.
   const hydrated = useHydrated();
-  const shape = wordRingShape(size, words, separator);
+  const shape = wordRingShape(size, words, separator, reach);
   return (
     <div
       ref={box}
@@ -86,14 +89,14 @@ export function WordRing({
         style={{
           ['--ring-turn' as string]: `${motionSeconds(speed, 24)}s`,
           ['--ring-once' as string]: `${noScriptTurnSeconds(speed, 24)}s`,
-          animationPlayState:
-            !hydrated || (playing && onScreen) ? undefined : 'paused',
+          animationPlayState: !hydrated || onScreen ? undefined : 'paused',
         }}
       >
         <defs>
           <path id={pathId} d={shape.path} fill="none" />
         </defs>
         <text
+          data-part="caption"
           {...editable(edit)}
           fill="currentColor"
           fontSize={shape.fontSize}
@@ -113,14 +116,6 @@ export function WordRing({
       <span {...editable(edit)} className="sr-only">
         {words}
       </span>
-      {hydrated ? (
-        <MotionToggle
-          playing={playing}
-          onToggle={() => setPlaying(!playing)}
-          labels={text}
-          className="bg-site-surface absolute -end-1 -bottom-1 shadow-sm"
-        />
-      ) : null}
     </div>
   );
 }

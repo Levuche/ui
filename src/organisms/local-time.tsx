@@ -8,6 +8,7 @@ import { useHydrated, useVisitorLocale } from '../system/locale';
 import { usePageWords } from '../system/page-words';
 import { WORDS_EN } from '../system/words/en';
 import {
+  describeHours,
   describeOffset,
   formatLocalDate,
   isLocalTimeCity,
@@ -204,7 +205,15 @@ export function LocalTime({
   const under: { text: string; marks?: EditMarks }[] = [];
   if (date) under.push({ text: date });
   // Already in the clock's place while there is no clock.
-  if (showCity && place && !(at === null && !hydrated)) {
+  // With no clock (a page with no script, or one made without a time) the
+  // city stands where the time would, and the hours are written out under
+  // it: "Open now" can't be known there, but when the creator is around
+  // can, so the tile is never just a city's name (#276).
+  const noClock = at === null && !hydrated;
+  const written = noClock ? describeHours(hours, shownLocale) : null;
+  if (written)
+    under.push({ text: written, marks: editable('hours', 'setting') });
+  if (showCity && place && !noClock) {
     under.push({
       text: place,
       marks: cityName?.trim()
@@ -223,6 +232,7 @@ export function LocalTime({
     >
       {words.title ? (
         <p
+          data-part="title"
           {...editable('labels.title')}
           className="text-site-text-2 m-0 text-sm font-semibold"
         >
@@ -312,7 +322,10 @@ export function LocalTime({
                     open ? 'bg-site-accent' : 'bg-site-text-2'
                   )}
                 />
-                <span {...editable(open ? 'labels.open' : 'labels.away')}>
+                <span
+                  data-part="status"
+                  {...editable(open ? 'labels.open' : 'labels.away')}
+                >
                   {open ? words.open : words.away}
                 </span>
               </span>

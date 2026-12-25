@@ -109,6 +109,42 @@ export const Videos: Story = {
   },
 };
 
+/** A cover with its own size, as YouTube's are: larger than the phone. */
+const COVER = {
+  src: `data:image/svg+xml,${encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720"><rect width="1280" height="720" fill="#b45309"/></svg>'
+  )}`,
+  width: 1280,
+  height: 720,
+};
+
+/**
+ * On the narrowest phone, one to a row: each cover is as wide as the list,
+ * whatever its own size, and nothing slides sideways.
+ */
+export const VideosOnASmallPhone: Story = {
+  globals: onScreen('small'),
+  args: { data: VIDEOS.map((video) => ({ ...video, thumbnail: COVER })) },
+  play: async ({ canvasElement }) => {
+    const list = canvasElement.querySelector('ul')!;
+    const covers = list.querySelectorAll('img');
+    await expect(covers).toHaveLength(4);
+    for (const cover of covers)
+      await expect(Math.round(cover.getBoundingClientRect().width)).toBe(
+        Math.round(list.getBoundingClientRect().width)
+      );
+    await expect(canvasElement.scrollWidth).toBeLessThanOrEqual(
+      canvasElement.clientWidth
+    );
+  },
+};
+
+/** On a usual phone too. */
+export const VideosOnAPhone: Story = {
+  ...VideosOnASmallPhone,
+  globals: onScreen('phone'),
+};
+
 /** While the app fetches the channel. */
 export const VideosLoading: Story = {
   args: { data: null, loading: true },
@@ -127,6 +163,25 @@ export const Posts: StoryObj<typeof LatestPosts> = {
       'datetime',
       '2026-11-12'
     );
+  },
+};
+
+/** A picture keeps its square beside a long post, never a tall strip. */
+export const PostsWithPictures: StoryObj<typeof LatestPosts> = {
+  globals: onScreen('small'),
+  render: () => (
+    <LatestPosts
+      title="From the blog"
+      data={POSTS.map((post) => ({ ...post, image: COVER }))}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const pictures = canvasElement.querySelectorAll('li img');
+    await expect(pictures).toHaveLength(2);
+    for (const picture of pictures) {
+      const { width, height } = picture.getBoundingClientRect();
+      await expect(Math.round(height)).toBe(Math.round(width));
+    }
   },
 };
 
@@ -199,6 +254,64 @@ export const Events: StoryObj<typeof EventList> = {
     ).toBe('20261206T133000Z/20261206T163000Z');
     const file = first.getByRole('link', { name: 'Other calendars (.ics)' });
     await expect(file).toHaveAttribute('download', 'live-cooking-night.ics');
+  },
+};
+
+/** On the narrowest phone the buttons go below, never over the words. */
+export const EventsOnASmallPhone: StoryObj<typeof EventList> = {
+  globals: onScreen('small'),
+  render: () => <EventList title="Coming up" data={EVENTS} />,
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByText('Sold out')).toBeVisible();
+    for (const row of canvasElement.querySelectorAll('li:has(time)')) {
+      const words = row.firstElementChild!;
+      const buttons = words.nextElementSibling!;
+      // The words fit in their own space, and the buttons start under it.
+      await expect(words.scrollWidth).toBeLessThanOrEqual(words.clientWidth);
+      await expect(buttons.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+        words.getBoundingClientRect().bottom
+      );
+      // Room to read, not a letter or two a line.
+      await expect(words.clientWidth).toBeGreaterThanOrEqual(192);
+    }
+    await expect(canvasElement.scrollWidth).toBeLessThanOrEqual(
+      canvasElement.clientWidth
+    );
+  },
+};
+
+/**
+ * On a usual phone too: both buttons fit on one line there, so the row used
+ * to stay whole and leave the words a letter or two a line.
+ */
+export const EventsOnAPhone: StoryObj<typeof EventList> = {
+  ...EventsOnASmallPhone,
+  globals: onScreen('phone'),
+};
+
+/** Events as cards in a row to swipe: each keeps its ticket link. */
+export const EventsToSwipe: StoryObj<typeof EventList> = {
+  render: () => (
+    <EventList
+      title="Coming up"
+      data={EVENTS}
+      itemLayout="carousel"
+      perPhone={1}
+      perTablet={2}
+      perComputer={2}
+    />
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const row = canvas.getByRole('region', { name: 'Coming up' });
+    await expect(row).toHaveAttribute('tabindex', '0');
+    await expect(
+      canvasElement.querySelectorAll('[data-items="carousel"] > li')
+    ).toHaveLength(2);
+    await expect(
+      canvas.getByRole('link', {
+        name: 'Tickets: Live cooking night, Sat 6 Dec',
+      })
+    ).toBeVisible();
   },
 };
 

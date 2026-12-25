@@ -103,6 +103,7 @@ export function BeforeAfter({
           {showLabels ? (
             <>
               <Badge
+                data-part="label"
                 {...editable('labels.before')}
                 className="absolute start-2 top-2"
                 aria-hidden
@@ -110,6 +111,7 @@ export function BeforeAfter({
                 {words.before}
               </Badge>
               <Badge
+                data-part="label"
                 {...editable('labels.after')}
                 className="absolute end-2 top-2"
                 aria-hidden
@@ -168,6 +170,7 @@ export function BeforeAfter({
               />
               {showLabels ? (
                 <Badge
+                  data-part="label"
                   {...editable(`labels.${side}`)}
                   className="absolute start-2 top-2"
                 >
@@ -180,6 +183,7 @@ export function BeforeAfter({
       )}
       {filled(caption) ? (
         <figcaption
+          data-part="caption"
           {...editable('caption')}
           className="text-site-text-2 text-sm"
         >

@@ -25,6 +25,13 @@ export type Embed = {
    * (see tintedSrc).
    */
   tint?: string;
+  /**
+   * For a player that must be told which site it's on (Twitch): the name of
+   * the address's setting that the page's own host goes in when play is
+   * pressed (see hostedSrc). Such a player can't play in a sheet on a page
+   * that runs no script, so it isn't in IN_PAGE_PLAYER_ORIGINS.
+   */
+  host?: string;
 };
 
 export const EMBED_SERVICES = [
@@ -37,8 +44,60 @@ export const EMBED_SERVICES = [
   'loom',
   'applemusic',
   'deezer',
+  'applepodcasts',
+  'twitch',
+  'x',
+  'threads',
+  'amazonmusic',
 ] as const;
 export type EmbedService = (typeof EMBED_SERVICES)[number];
+
+/**
+ * Where the players above load from. A player in a sheet or pop-up plays in
+ * the page on a live page that runs no script (ui#364), so the live page's
+ * security rules must let these, and only these, load there: the app adds
+ * them to the live page's object-src and frame-src. A player from anywhere
+ * else in a sheet keeps its plain link out. Twitch isn't here: its player
+ * needs the page's host, which only script can fill in (see `host`).
+ * Amazon Music has one address for each country site (AMAZON_MUSIC_HOSTS).
+ */
+export const IN_PAGE_PLAYER_ORIGINS = [
+  'https://www.youtube-nocookie.com',
+  'https://open.spotify.com',
+  'https://www.tiktok.com',
+  'https://www.instagram.com',
+  'https://player.vimeo.com',
+  'https://w.soundcloud.com',
+  'https://www.loom.com',
+  'https://embed.music.apple.com',
+  'https://widget.deezer.com',
+  'https://embed.podcasts.apple.com',
+  'https://platform.twitter.com',
+  'https://www.threads.com',
+  // Amazon Music plays from the country site the link is on (ui#498).
+  'https://music.amazon.com',
+  'https://music.amazon.co.uk',
+  'https://music.amazon.de',
+  'https://music.amazon.fr',
+  'https://music.amazon.it',
+  'https://music.amazon.es',
+  'https://music.amazon.co.jp',
+  'https://music.amazon.in',
+  'https://music.amazon.ca',
+  'https://music.amazon.com.au',
+  'https://music.amazon.com.br',
+  'https://music.amazon.com.mx',
+] as const;
+
+/** Whether a player's address may play in the page; see above. */
+export function playsInPage(src: string): boolean {
+  try {
+    const url = new URL(src);
+    return (IN_PAGE_PLAYER_ORIGINS as readonly string[]).includes(url.origin);
+  } catch {
+    return false;
+  }
+}
 
 const parse = (input: string) => {
   try {
@@ -228,6 +287,62 @@ export function deezerEmbed(input: string): Embed | null {
   };
 }
 
+/** Amazon Music's country sites: a link plays from the one it is on. */
+export const AMAZON_MUSIC_HOSTS = [
+  'music.amazon.com',
+  'music.amazon.co.uk',
+  'music.amazon.de',
+  'music.amazon.fr',
+  'music.amazon.it',
+  'music.amazon.es',
+  'music.amazon.co.jp',
+  'music.amazon.in',
+  'music.amazon.ca',
+  'music.amazon.com.au',
+  'music.amazon.com.br',
+  'music.amazon.com.mx',
+] as const;
+const AMAZON_MUSIC_KINDS = new Set([
+  'albums',
+  'tracks',
+  'playlists',
+  'user-playlists',
+]);
+/** Amazon's id for a song, an album or one of its own playlists. */
+const AMAZON_MUSIC_ID = /^B[0-9A-Z]{9}$/;
+/** A listener's own playlist: 32 hex digits and its store's four letters. */
+const AMAZON_USER_PLAYLIST = /^[0-9a-f]{32}[a-z]{4}$/;
+
+/**
+ * An Amazon Music song, album or playlist, as music.amazon.com/albums/B0…
+ * (with ?trackAsin=B0… for one song of an album), /tracks/B0…,
+ * /playlists/B0… or /user-playlists/…, on any of Amazon Music's country
+ * sites. Amazon's player finds the music by its id alone, and plays from
+ * the country site the link is on. Its own code asks for 250 px for a song
+ * and 550 px for a list; every one takes the `tall` shape here, so a song's
+ * player is never cut and a list scrolls inside (ui#498). An artist's page
+ * and a podcast aren't here: they stay a plain link.
+ */
+export function amazonMusicEmbed(input: string): Embed | null {
+  const url = parse(input);
+  if (!url) return null;
+  const host = hostOf(url);
+  if (!(AMAZON_MUSIC_HOSTS as readonly string[]).includes(host)) return null;
+  const [kind, id, ...extra] = parts(url);
+  if (!kind || !AMAZON_MUSIC_KINDS.has(kind) || !id || extra.length)
+    return null;
+  const valid =
+    kind === 'user-playlists' ? AMAZON_USER_PLAYLIST : AMAZON_MUSIC_ID;
+  if (!valid.test(id)) return null;
+  const song = kind === 'albums' ? url.searchParams.get('trackAsin') : null;
+  if (song !== null && !AMAZON_MUSIC_ID.test(song)) return null;
+  return {
+    service: 'amazonmusic',
+    src: `https://${host}/embed/${song ?? id}/`,
+    shape: 'tall',
+  };
+}
+
 /** A Loom recording, as loom.com/share/abc. */
 export function loomEmbed(input: string): Embed | null {
   const url = parse(input);
@@ -246,13 +361,173 @@ export function loomEmbed(input: string): Embed | null {
   };
 }
 
-/** A YouTube video, through the privacy-enhanced player. */
+/**
+ * An Apple Podcasts show or one episode of it, as
+ * podcasts.apple.com/us/podcast/name/id123, with ?i=456 for an episode.
+ */
+export function applePodcastsEmbed(input: string): Embed | null {
+  const url = parse(input);
+  if (!url || hostOf(url) !== 'podcasts.apple.com') return null;
+  const [store, kind, ...rest] = parts(url);
+  if (
+    !store ||
+    !/^[a-z]{2}$/i.test(store) ||
+    kind !== 'podcast' ||
+    rest.length < 1 ||
+    rest.length > 2
+  )
+    return null;
+  const id = rest[rest.length - 1] ?? '';
+  if (!/^id\d{4,15}$/.test(id)) return null;
+  // As with Apple Music, a name in another script (or anything odd) is left
+  // out, and the player still finds the show by id.
+  const name = rest.length === 2 && /^[\w-]{1,120}$/.test(rest[0] ?? '');
+  const episode = url.searchParams.get('i');
+  if (episode !== null && !/^\d{4,20}$/.test(episode)) return null;
+  const path = [store.toLowerCase(), kind, ...(name ? [rest[0]] : []), id];
+  return {
+    service: 'applepodcasts',
+    src: `https://embed.podcasts.apple.com/${path.join('/')}${episode ? `?i=${episode}` : ''}`,
+    shape: episode ? 'track' : 'tall',
+  };
+}
+
+/** A start time in a Twitch video's link, as 1h2m3s, 95s or 95. */
+const TWITCH_TIME = /^(?=\d)(\d{1,2}h)?(\d{1,4}m)?(\d{1,6}s?)?$/;
+
+/**
+ * A past Twitch broadcast or a clip: twitch.tv/videos/123 (with ?t=1h2m3s to
+ * start there), twitch.tv/name/clip/Slug or clips.twitch.tv/Slug. Twitch's
+ * player must be told the page's host, which the press fills in (`host`).
+ * A channel's own address isn't here: its live player is the Live status
+ * block's.
+ */
+export function twitchEmbed(input: string): Embed | null {
+  const url = parse(input);
+  if (!url) return null;
+  const host = hostOf(url);
+  const path = parts(url);
+  const clipSlug = /^[A-Za-z0-9_-]{6,100}$/;
+  let clip: string | undefined;
+  if (host === 'clips.twitch.tv') {
+    if (path.length !== 1) return null;
+    clip = path[0];
+  } else if (host === 'twitch.tv') {
+    if (path.length === 2 && path[0] === 'videos') {
+      const id = path[1] ?? '';
+      if (!/^\d{5,15}$/.test(id)) return null;
+      const t = url.searchParams.get('t');
+      const time = t && TWITCH_TIME.test(t) ? t : null;
+      return {
+        service: 'twitch',
+        src: `https://player.twitch.tv/?video=v${id}&autoplay=true${time ? `&time=${time}` : ''}`,
+        shape: 'video',
+        host: 'parent',
+      };
+    }
+    if (path.length !== 3 || path[1] !== 'clip') return null;
+    clip = path[2];
+  } else return null;
+  if (!clip || !clipSlug.test(clip)) return null;
+  return {
+    service: 'twitch',
+    src: `https://clips.twitch.tv/embed?clip=${clip}&autoplay=true`,
+    shape: 'video',
+    host: 'parent',
+  };
+}
+
+/**
+ * One post on X, as x.com/name/status/123 (or twitter.com, or a photo or
+ * video link inside the post), through X's own post page for embedding,
+ * with X's "do not track" on.
+ */
+export function xPostEmbed(input: string): Embed | null {
+  const url = parse(input);
+  if (!url) return null;
+  const host = hostOf(url).replace(/^mobile\./, '');
+  if (host !== 'x.com' && host !== 'twitter.com') return null;
+  const path = parts(url);
+  const at = path.indexOf('status');
+  const user = path[at - 1];
+  const id = path[at + 1];
+  if (
+    at < 1 ||
+    !user ||
+    !(/^\w{1,15}$/.test(user) || (at === 2 && path[0] === 'i')) ||
+    !id ||
+    !/^\d{5,25}$/.test(id) ||
+    path.length > at + 4
+  )
+    return null;
+  return {
+    service: 'x',
+    src: `https://platform.twitter.com/embed/Tweet.html?id=${id}&dnt=true`,
+    // Like an Instagram post: room for a picture under the words.
+    shape: 'vertical',
+  };
+}
+
+/**
+ * One Threads post, as threads.com/@name/post/Code (or threads.net), through
+ * the post's own page for embedding.
+ */
+export function threadsPostEmbed(input: string): Embed | null {
+  const url = parse(input);
+  if (!url) return null;
+  const host = hostOf(url);
+  if (host !== 'threads.com' && host !== 'threads.net') return null;
+  const [user, kind, code, ...extra] = parts(url);
+  if (
+    !user ||
+    !/^@[\w.]{1,30}$/.test(user) ||
+    kind !== 'post' ||
+    !code ||
+    !/^[A-Za-z0-9_-]{5,40}$/.test(code) ||
+    extra.length
+  )
+    return null;
+  return {
+    service: 'threads',
+    src: `https://www.threads.com/${user}/post/${code}/embed`,
+    shape: 'vertical',
+  };
+}
+
+/**
+ * The playlist id from a YouTube address with `list=`: a playlist's own
+ * page (youtube.com/playlist?list=…) or a video's link inside one
+ * (watch?v=…&list=…, youtu.be/…?list=…). Null when it has none. A list
+ * id is letters, digits, "-" and "_", 12 to 64 of them, so a visitor's own
+ * private lists (WL, LL) never count.
+ */
+export function youtubePlaylistId(input: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(input.trim());
+  } catch {
+    return null;
+  }
+  const host = url.hostname.replace(/^(www|m|music)\./, '');
+  if (!['youtu.be', 'youtube.com', 'youtube-nocookie.com'].includes(host))
+    return null;
+  const list = url.searchParams.get('list');
+  return list && /^[\w-]{12,64}$/.test(list) ? list : null;
+}
+
+/**
+ * A YouTube video, through the privacy-enhanced player: in its playlist
+ * when the link has one, or a playlist's own link from its first video.
+ */
 export function youtubeEmbed(input: string, id: string | null): Embed | null {
-  if (!id) return null;
+  const list = parse(input) ? youtubePlaylistId(input) : null;
+  if (!id && !list) return null;
   return {
     service: 'youtube',
-    src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`,
-    shape: /\/shorts\//.test(input) ? 'vertical' : 'video',
+    src: id
+      ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0${list ? `&list=${list}` : ''}`
+      : `https://www.youtube-nocookie.com/embed/videoseries?list=${list}&autoplay=1&rel=0`,
+    shape: id && /\/shorts\//.test(input) ? 'vertical' : 'video',
   };
 }
 
@@ -265,6 +540,11 @@ const PARSERS = [
   loomEmbed,
   appleMusicEmbed,
   deezerEmbed,
+  applePodcastsEmbed,
+  twitchEmbed,
+  xPostEmbed,
+  threadsPostEmbed,
+  amazonMusicEmbed,
 ];
 
 /**
@@ -282,6 +562,28 @@ export function tintedSrc(
   try {
     const url = new URL(src);
     url.searchParams.set(tint, hex);
+    return url.toString();
+  } catch {
+    return src;
+  }
+}
+
+/**
+ * A player's address with the page's own host put in, for a player that
+ * must be told which site it's on (`host` names its setting, as Twitch's
+ * `parent`). A host is letters, digits, dots and dashes only; anything else
+ * (or none) leaves the address as it was.
+ */
+export function hostedSrc(
+  src: string,
+  host: string | undefined,
+  pageHost: string | null | undefined
+): string {
+  if (!host || !pageHost || !/^[a-z0-9]([a-z0-9.-]{0,252})$/i.test(pageHost))
+    return src;
+  try {
+    const url = new URL(src);
+    url.searchParams.set(host, pageHost.toLowerCase());
     return url.toString();
   } catch {
     return src;

@@ -35,7 +35,7 @@ export type ButtonLook = {
   /** An icon after the words, such as an arrow. */
   iconEnd?: ReactNode;
   /**
-   * Ends the button with an arrow (gap 1 of the Gui Paulino rebuild, 6 Dec
+   * Ends the button with an arrow (gap 1 of the reference page rebuild, 6 Dec
    * 2026). On a full-width button the words go to the start and the arrow
    * to the far end, as a bar across a card; it turns in right-to-left text.
    */
@@ -48,6 +48,7 @@ export function ButtonArrow() {
     <ArrowRightIcon
       size={18}
       data-button-arrow=""
+      data-part="button-icon"
       className="shrink-0 rtl:-scale-x-100"
     />
   );
@@ -113,6 +114,7 @@ export function SiteButton({
       type={type}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
+      data-part="button"
       {...(action ? { 'data-action': action } : {})}
       className={siteButtonClasses({
         variant,
@@ -155,6 +157,7 @@ export function SiteLinkButton({
   }) {
   return (
     <SiteLink
+      data-part="button"
       className={siteButtonClasses({
         variant,
         size,

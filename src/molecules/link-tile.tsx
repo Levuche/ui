@@ -11,9 +11,10 @@ import { SiteLink } from '../atoms/link';
 import { Thumb } from '../atoms/thumb';
 import { cn } from '../system/cn';
 import { editable, type EditPaths } from '../system/edit';
+import type { PartName } from '../system/parts';
 import type { LinkBehavior } from '../system/href';
 import { cssImageUrl, type ImageSrc } from '../system/image';
-import { isSafeColor } from '../system/theme';
+import { isSafeColor } from '../system/safe-color';
 import { filled } from '../system/filled';
 
 /** How a link tile looks. */
@@ -43,6 +44,24 @@ export type LinkTileVariant = (typeof LINK_TILE_VARIANTS)[number];
  */
 export const LINK_TILE_LOOKS = ['preview', 'favicon', 'text'] as const;
 export type LinkTileLook = (typeof LINK_TILE_LOOKS)[number];
+
+/**
+ * The shape a square tile starts from: square, wide (two squares side by
+ * side) or tall (two squares, one over the other). The wide and tall
+ * heights count the grid's gap, so on a grid a wide tile is exactly as tall
+ * as the small square beside it and a tall one as two of them. They read
+ * the width of the nearest container (LogoTile is one). Whatever its shape,
+ * a tile in a taller cell grows to fill it.
+ */
+export const LINK_TILE_SHAPES = ['square', 'wide', 'tall'] as const;
+export type LinkTileShape = (typeof LINK_TILE_SHAPES)[number];
+
+/** The grid's gap is 1rem (GRID_GAP): half a wide tile less half a gap. */
+export const TILE_SHAPES: Record<LinkTileShape, string> = {
+  square: 'aspect-square min-h-28',
+  wide: 'min-h-[max(7rem,calc((100cqw-1rem)/2))]',
+  tall: 'min-h-[calc(200cqw+1rem)]',
+};
 
 const TILE_STYLES: Record<LinkTileStyle, string> = {
   filled: 'bg-site-surface text-site-text',
@@ -78,6 +97,15 @@ function tintStyle(tint: string | undefined, style?: CSSProperties) {
   return { ...style, '--tile-tint': tint.trim() } as CSSProperties;
 }
 
+/*
+ * In a narrow Link card (under 20rem, the `link-card` container) a wide
+ * preview picture or the card's own media takes a line of its own above
+ * the words, so the words and the arrow keep the card's width instead of
+ * being squeezed to a few letters a line (#268).
+ */
+const NARROW_WRAP = '@max-xs/link-card:flex-wrap';
+const NARROW_ABOVE = '@max-xs/link-card:basis-full';
+
 /** What sits beside or above the words. */
 type Mark =
   | { type: 'picture'; src: ImageSrc | null }
@@ -109,11 +137,12 @@ function pickMark(
 }
 
 /** The small arrow in a square tile's corner: it says the tile goes somewhere. */
-function ArrowBadge() {
+export function ArrowBadge() {
   return (
     <span
       aria-hidden
       data-arrow-badge=""
+      data-part="arrow-circle"
       className="bg-site-surface text-site-text border-site-border absolute end-2 top-2 z-10 flex size-7 items-center justify-center rounded-full border"
     >
       <ArrowRightIcon
@@ -153,6 +182,7 @@ export function LinkTile({
   tileStyle = 'filled',
   align = 'start',
   variant = 'row',
+  shape: tileShape = 'square',
   look,
   tint,
   action = 'link_click',
@@ -196,6 +226,8 @@ export function LinkTile({
     /** `center` centres the words, as on many link pages. Rows only. */
     align?: 'start' | 'center';
     variant?: LinkTileVariant;
+    /** A square tile's shape (see LINK_TILE_SHAPES). Square tiles only. */
+    shape?: LinkTileShape;
     look?: LinkTileLook;
     /**
      * The link's brand colour, as "#ff0000". A chip is washed with it (with
@@ -231,6 +263,7 @@ export function LinkTile({
   const mark = pickMark(shows, image, picture, safePicture(favicon), icon);
   const tinted = shape === 'chip' || (shape === 'icon' && Boolean(tint));
   const link = {
+    'data-part': 'link-row' as PartName,
     ...props,
     ...editable(edit.href, 'link'),
     href,
@@ -252,11 +285,14 @@ export function LinkTile({
         {...link}
         className={cn(
           'rounded-block flex min-h-14 items-center gap-3 p-3 font-semibold no-underline hover:opacity-90',
+          besidePlace !== 'top' && NARROW_WRAP,
           colours,
           className
         )}
       >
-        {besidePlace === 'start' ? beside : null}
+        {besidePlace === 'start' ? (
+          <span className={cn('flex flex-none', NARROW_ABOVE)}>{beside}</span>
+        ) : null}
         <span
           className={cn(
             'flex min-w-0 flex-1 flex-col gap-0.5',
@@ -266,13 +302,26 @@ export function LinkTile({
           {top ? <span className="mb-1.5 flex">{beside}</span> : null}
           {children}
           {filled(detail) ? (
-            <span className="text-site-text-2 text-sm font-normal">
+            <span
+              data-part="detail"
+              className="text-site-text-2 text-sm font-normal"
+            >
               {detail}
             </span>
           ) : null}
           {below}
         </span>
-        {besidePlace === 'end' ? beside : null}
+        {besidePlace === 'end' ? (
+          <span
+            className={cn(
+              'flex flex-none',
+              NARROW_ABOVE,
+              '@max-xs/link-card:order-first'
+            )}
+          >
+            {beside}
+          </span>
+        ) : null}
         <Trailing trailing={trailing} />
       </SiteLink>
     );
@@ -307,7 +356,11 @@ export function LinkTile({
             className="size-6 rounded-none"
           />
         ) : mark ? (
-          <span aria-hidden className="flex size-6 items-center justify-center">
+          <span
+            aria-hidden
+            data-part="icon"
+            className="flex size-6 items-center justify-center"
+          >
             {icon}
           </span>
         ) : null}
@@ -319,11 +372,16 @@ export function LinkTile({
   if (shape === 'icon') {
     // A preview picture fills the tile; any other picture is a logo.
     const cover = shows === 'preview' && mark?.type === 'picture';
+    const starts = LINK_TILE_SHAPES.includes(tileShape) ? tileShape : 'square';
     return (
       <SiteLink
         {...link}
+        data-shape={starts}
+        // flex-auto: its shape is where it starts, and in a taller cell of
+        // a grid it takes the room left, so the row ends level.
         className={cn(
-          'rounded-block relative flex aspect-square min-h-28 flex-col gap-2 overflow-hidden p-3 font-semibold no-underline hover:opacity-90',
+          'rounded-block relative flex flex-auto flex-col gap-2 overflow-hidden p-3 font-semibold no-underline hover:opacity-90',
+          TILE_SHAPES[starts],
           cover
             ? 'items-start justify-end'
             : 'items-center justify-center text-center',
@@ -336,7 +394,11 @@ export function LinkTile({
             src={mark.src}
             alt={imageAlt}
             marks={editable(edit.image, 'picture')}
-            sizes="(min-width: 768px) 288px, 50vw"
+            sizes={
+              starts === 'wide'
+                ? '(min-width: 768px) 576px, 100vw'
+                : '(min-width: 768px) 288px, 50vw'
+            }
             className="absolute inset-0 size-full rounded-none"
           />
         ) : mark?.type === 'picture' ? (
@@ -347,7 +409,7 @@ export function LinkTile({
             ratio="square"
             fit="contain"
             sizes="160px"
-            className="w-3/5"
+            className={starts === 'wide' ? 'w-1/4 min-w-12' : 'w-3/5 max-w-40'}
           />
         ) : mark?.type === 'favicon' ? (
           <Thumb
@@ -356,21 +418,28 @@ export function LinkTile({
             ratio="square"
             fit="contain"
             sizes="96px"
-            className="w-2/5 rounded-none"
+            className={cn(
+              'rounded-none',
+              starts === 'wide' ? 'w-1/6 min-w-10' : 'w-2/5 max-w-24'
+            )}
           />
         ) : mark ? (
           <span
             aria-hidden
+            data-part="icon"
             className="flex items-center justify-center [&_svg]:size-12"
           >
             {icon}
           </span>
         ) : null}
+        {/* Over a picture the name is a chip that takes two lines before
+            it is cut, so a short name on a half-width phone tile reads in
+            full (app#1244). */}
         <span
           className={cn(
             'max-w-full',
             cover
-              ? 'bg-site-surface text-site-text relative z-10 truncate rounded-full px-2.5 py-1 text-sm'
+              ? 'bg-site-surface text-site-text rounded-block-inner relative z-10 line-clamp-2 px-2.5 py-1 text-sm leading-snug'
               : mark
                 ? 'line-clamp-2 text-sm'
                 : 'line-clamp-3 text-lg'
@@ -394,7 +463,12 @@ export function LinkTile({
     <SiteLink
       {...link}
       className={cn(
-        'rounded-block flex min-h-14 items-center gap-3 p-3 font-semibold no-underline hover:opacity-90',
+        'rounded-block flex items-center gap-3 p-3 font-semibold no-underline hover:opacity-90',
+        // A row with a picture or icon stays as tall as it was; one with
+        // only words is as tall as they are, never under a tap target
+        // (ui#301: 56 px left a band under one line of words).
+        mark ? 'min-h-14' : 'min-h-control',
+        wide && NARROW_WRAP,
         colours,
         className
       )}
@@ -406,11 +480,17 @@ export function LinkTile({
           marks={editable(edit.image, 'picture')}
           ratio={wide ? 'video' : 'square'}
           sizes={wide ? '96px' : '48px'}
-          className={cn('rounded-block-inner flex-none', markSize)}
+          className={cn(
+            'rounded-block-inner flex-none',
+            markSize,
+            wide && ['@max-xs/link-card:w-full', NARROW_ABOVE]
+          )}
         />
       ) : mark ? (
         <span
           aria-hidden
+          data-part="row-icon-tile"
+          data-row-tile=""
           className="bg-site-surface-2 rounded-block-inner flex size-10 flex-none items-center justify-center"
           {...(iconTile ? { 'data-icon-tile': '', style: iconTile } : {})}
         >
@@ -436,7 +516,12 @@ export function LinkTile({
       >
         {children}
         {filled(detail) ? (
-          <span className="text-site-text-2 text-sm font-normal">{detail}</span>
+          <span
+            data-part="detail"
+            className="text-site-text-2 text-sm font-normal"
+          >
+            {detail}
+          </span>
         ) : null}
         {below}
       </span>

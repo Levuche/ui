@@ -141,6 +141,23 @@ export const Repos: StoryObj<typeof RepoList> = {
   },
 };
 
+/** A name with no place to break stays in its card on the narrowest phone. */
+export const ReposWithALongName: StoryObj<typeof RepoList> = {
+  globals: onScreen('small'),
+  render: () => (
+    <RepoList
+      title="Pinned"
+      data={[{ ...REPOS[0], name: 'averyveryverylongname'.repeat(4) }]}
+      locale="en"
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.scrollWidth).toBeLessThanOrEqual(
+      canvasElement.clientWidth
+    );
+  },
+};
+
 /** A package's version, weekly downloads and a chart, on a tablet. */
 export const Package: StoryObj<typeof PackageStats> = {
   globals: onScreen('tablet'),
@@ -183,5 +200,36 @@ export const Stack: StoryObj<typeof TechStack> = {
     await expect(
       canvas.getByRole('link', { name: 'TypeScript' })
     ).toHaveAttribute('target', '_blank');
+  },
+};
+
+/**
+ * The same chips in a grid on a phone (ui#284): two to a row, each the same
+ * width, where the words would wrap them unevenly.
+ */
+export const StackAsAGrid: StoryObj<typeof TechStack> = {
+  globals: onScreen('phone'),
+  render: () => (
+    <TechStack
+      title="What I use"
+      itemLayout="grid"
+      items={[
+        { name: 'TypeScript', href: 'https://example.com/ts' },
+        { name: 'Rust' },
+        { name: 'Postgres' },
+        { name: 'Tailwind CSS' },
+      ]}
+    />
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getAllByRole('listitem')).toHaveLength(4);
+    const list = canvasElement.querySelector('[data-items]');
+    await expect(list?.getAttribute('data-items')).toBe('grid');
+    const [one, two] = [...canvasElement.querySelectorAll('li')].map((li) =>
+      li.getBoundingClientRect()
+    );
+    // Two to a row, the same width.
+    await expect(Math.round(one.top)).toBe(Math.round(two.top));
+    await expect(Math.round(one.width)).toBe(Math.round(two.width));
   },
 };

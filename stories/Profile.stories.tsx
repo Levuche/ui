@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, userEvent, waitFor } from 'storybook/test';
+import { expect } from 'storybook/test';
 import { Avatar, CreatorHeader, CreatorTheme } from '../src';
-import { expectTapSize } from './expect-tap-size';
 
 const meta = {
   title: 'Blocks/Profile',
@@ -43,6 +42,42 @@ export const Header: Story = {
   },
 };
 
+/**
+ * Its own details (#314), the test's header with settings only: a 96 px
+ * photo with a 4 px cream gap and a 3 px orange ring, a 26 px blue tick
+ * with a 3 px cream line on the photo, and the name at 27 px, drawn tight.
+ */
+export const OwnPhotoTickAndName: Story = {
+  args: {
+    avatarSize: 96,
+    verified: true,
+    verifiedColor: '#0B99F6',
+    nameWeight: 'black',
+    headerStyle: {
+      ringColor: '#DC6530',
+      ringWidth: 3,
+      gap: 4,
+      gapColor: '#FFF4E0',
+      tickPlace: 'photo',
+      tickSize: 26,
+      tickLine: '#FFF4E0',
+      tickLineWidth: 3,
+      nameSize: 27,
+      nameSpacing: -1.1,
+    },
+  },
+  play: async ({ canvas, canvasElement }) => {
+    // The tick sits on the photo now, not in the heading, and is still a
+    // plain mark screen readers skip (#295).
+    const tick = canvasElement.querySelector<HTMLElement>('[data-tick]')!;
+    await expect(tick).toHaveAttribute('aria-hidden', 'true');
+    await expect(tick.getBoundingClientRect().width).toBe(26);
+    const heading = canvas.getByRole('heading', { level: 1 });
+    await expect(heading).toHaveAccessibleName('Desi Origins');
+    await expect(getComputedStyle(heading).fontSize).toBe('27px');
+  },
+};
+
 /** Lined up on the start side, as in a row of blocks. */
 export const AlignedStart: Story = {
   args: { align: 'start' },
@@ -63,7 +98,34 @@ export const AvatarSizes: StoryObj<typeof Avatar> = {
   ),
 };
 
-/** A bigger name with a verified tick, a ringed photo and a highlight. */
+/** A wide photo: the left third is the face, the rest is the background. */
+const WIDE_PHOTO =
+  'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 1"%3E%3Crect width="3" height="1" fill="%23d6d3d1"/%3E%3Crect width="1" height="1" fill="%23c2410c"/%3E%3C/svg%3E';
+
+/**
+ * The same wide photo cropped to a circle (ui#326): in the middle, as
+ * before, and with its focal point on the face at the left, which keeps the
+ * face in view at every size.
+ */
+export const PictureFocalPoint: StoryObj<typeof Avatar> = {
+  render: () => (
+    <div className="flex items-end gap-3">
+      <Avatar name="Middle" src={WIDE_PHOTO} size={76} />
+      <Avatar
+        name="On the face"
+        src={{ src: WIDE_PHOTO, focus: { x: 0, y: 50 } }}
+        size={76}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const [middle, face] = canvasElement.querySelectorAll('img');
+    await expect(middle.style.objectPosition).toBe('');
+    await expect(face.style.objectPosition).toBe('0% 50%');
+  },
+};
+
+/** A bigger name with a tick, a ringed photo and a highlight. */
 export const Polished: Story = {
   args: {
     nameSize: 'xl',
@@ -73,7 +135,11 @@ export const Polished: Story = {
     highlight: 'everyday things',
   },
   play: async ({ canvas, canvasElement }) => {
-    await expect(canvas.getByRole('img', { name: 'Verified' })).toBeVisible();
+    // The tick shows, but it's a plain mark: nobody hears "Verified" (#295).
+    const tick = canvasElement.querySelector<HTMLElement>('[data-tick]')!;
+    await expect(tick).toBeVisible();
+    await expect(tick).toHaveAttribute('aria-hidden', 'true');
+    await expect(canvas.queryByRole('img', { name: /verified/i })).toBeNull();
     const words = canvas.getByText('everyday things');
     await expect(words.tagName).toBe('EM');
     // The ring leaves a see-through gap: an outline, not a filled offset.
@@ -201,7 +267,7 @@ export const HeaderWithPicture: Story = {
 
 /**
  * Words in a ring that turns slowly around the picture. Screen readers hear
- * them once, in order; the pause button stops the ring, and it stays still
+ * them once, in order. It has no pause button (ui#482), and it stays still
  * for visitors who ask for less motion.
  */
 export const WordRing: Story = {
@@ -224,6 +290,12 @@ export const WordRing: Story = {
     const picture = canvas.getByText('DO').getBoundingClientRect();
     const box = ring.getBoundingClientRect();
     await expect(box.width).toBeGreaterThan(picture.width + 20);
+    // The words' circle clears the picture by a small gap, and no more.
+    const radius = Number(
+      ring.querySelector('path')?.getAttribute('d')?.split(' ')[4]
+    );
+    await expect(radius).toBeGreaterThan(picture.width / 2);
+    await expect(radius).toBeLessThanOrEqual(picture.width / 2 + 12);
     await expect(
       Math.abs(box.left + box.width / 2 - (picture.left + picture.width / 2))
     ).toBeLessThan(1);
@@ -233,15 +305,9 @@ export const WordRing: Story = {
       return;
     }
     await expect(turn).toBeDefined();
-    const pause = canvas.getByRole('button', {
-      name: 'Stop the turning words',
-    });
-    await expectTapSize(pause, 'ring pause button');
-    await userEvent.click(pause);
-    await waitFor(() => expect(turn?.playState).toBe('paused'));
-    await expect(
-      canvas.getByRole('button', { name: 'Turn the words again' })
-    ).toBeVisible();
+    await expect(turn?.playState).toBe('running');
+    // No pause button on the ring (ui#482).
+    await expect(header.querySelector('[data-word-ring] button')).toBeNull();
   },
 };
 

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 import {
+  cleanOwnIcon,
   FeaturedLink,
   LinkCard,
   SiteImage,
@@ -151,7 +152,7 @@ export const NoButtons: Story = {
 };
 
 /**
- * A button across the card ending in an arrow (from the Gui Paulino
+ * A button across the card ending in an arrow (from the reference page
  * rebuild): the words at the start, the arrow at the end, and a price
  * struck through in the detail line.
  */
@@ -178,5 +179,111 @@ export const AcrossWithArrow: Story = {
       card.getBoundingClientRect().width * 0.6
     );
     await expect(canvasElement.querySelector('s')?.textContent).toBe('$90');
+  },
+};
+
+/**
+ * The card's own button style (ui#307), set to the customisation test's
+ * values with settings only: a pale fill and dark orange words used
+ * exactly, 44 px tall (the test's 40 px is under the least a button may be), 12 px corners, the heading font at 800 and 16 px,
+ * and a chevron for the arrow.
+ */
+export const WithItsOwnButtonStyle: Story = {
+  render: () => (
+    <LinkCard
+      href="https://example.com/presets"
+      title="Lightroom presets"
+      detail="12 warm film looks for travel photos"
+      tileStyle="plain"
+      arrow={false}
+      surface={{ fill: 'gradient', color: '#dc6530', ink: 'light' }}
+      buttonStyle={{
+        fill: '#FFF8F1',
+        ink: '#9A3D1A',
+        height: 44,
+        radius: 12,
+        family: 'heading',
+        weight: '800',
+        size: 16,
+        arrow: 'chevron',
+      }}
+      actions={[
+        {
+          label: 'Get the presets',
+          href: 'https://example.com/buy',
+          width: 'full',
+          arrow: true,
+        },
+      ]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const [button] = await checkButtons(canvasElement, 1);
+    const css = getComputedStyle(button);
+    await expect(css.backgroundColor).toBe('rgb(255, 248, 241)');
+    await expect(css.color).toBe('rgb(154, 61, 26)');
+    await expect(css.borderTopLeftRadius).toBe('12px');
+    await expect(css.fontWeight).toBe('800');
+    await expect(css.fontSize).toBe('16px');
+  },
+};
+
+/**
+ * Buttons that start with an icon from the set (ui#325), in each button
+ * style's own text colour. The second button has none.
+ */
+export const WithIcons: Story = {
+  args: {
+    actions: [
+      {
+        label: 'Buy ticket',
+        href: 'https://example.com/tickets',
+        icon: 'ticket',
+      },
+      {
+        label: 'Watch trailer',
+        href: 'https://example.com/trailer',
+        icon: 'play',
+        style: 'soft',
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const buttons = await checkButtons(canvasElement, 2);
+    for (const button of buttons) {
+      const icon = button.querySelector<SVGElement>('[data-site-icon]');
+      await expect(icon).not.toBeNull();
+      await expect(getComputedStyle(icon!).color).toBe(
+        getComputedStyle(button).color
+      );
+    }
+  },
+};
+
+/**
+ * A button that starts with the creator's own icon (ui#325), cleaned and
+ * drawn in the button's own text colour, over the icon from the set.
+ */
+export const WithOwnIcon: Story = {
+  args: {
+    actions: [
+      {
+        label: 'Visit the garden',
+        href: 'https://example.com/garden',
+        icon: 'ticket',
+        iconSvg: cleanOwnIcon(
+          '<svg viewBox="0 0 24 24"><path fill="#15803d" d="M20 4c-9 0-15 5-15 12 0 2 1 4 2 4 6 0 13-6 13-16z"/></svg>'
+        ).svg,
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const [button] = await checkButtons(canvasElement, 1);
+    await expect(button.querySelector('[data-site-icon]')).toBeNull();
+    const icon = button.querySelector<SVGElement>('[data-own-icon]');
+    await expect(icon).not.toBeNull();
+    await expect(getComputedStyle(icon!.querySelector('path')!).fill).toBe(
+      getComputedStyle(button).color
+    );
   },
 };

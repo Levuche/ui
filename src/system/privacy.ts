@@ -7,6 +7,7 @@
  * use them too.
  */
 
+import { AMAZON_MUSIC_HOSTS } from './embeds';
 import { WORDS_EN } from './words/en';
 
 /**
@@ -79,10 +80,26 @@ export const OUTSIDE_SERVICES = {
     hosts: ['widget.deezer.com'],
     cookies: 'marketing',
   },
+  applepodcasts: {
+    name: 'Apple Podcasts',
+    hosts: ['embed.podcasts.apple.com'],
+    cookies: 'marketing',
+  },
   loom: { name: 'Loom', hosts: ['www.loom.com'], cookies: 'statistics' },
+  x: { name: 'X', hosts: ['platform.twitter.com'], cookies: 'marketing' },
+  threads: {
+    name: 'Threads',
+    hosts: ['www.threads.com'],
+    cookies: 'marketing',
+  },
+  amazonmusic: {
+    name: 'Amazon Music',
+    hosts: AMAZON_MUSIC_HOSTS,
+    cookies: 'marketing',
+  },
   twitch: {
     name: 'Twitch',
-    hosts: ['player.twitch.tv'],
+    hosts: ['player.twitch.tv', 'clips.twitch.tv'],
     cookies: 'marketing',
   },
   openstreetmap: {

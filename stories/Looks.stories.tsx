@@ -112,3 +112,52 @@ export const LightAndDark: Story = {
     }
   },
 };
+
+/**
+ * A section with its own colours, and its own dark ones (ui#324), on an
+ * Auto page: each version as an editor previews it. The dark version takes
+ * the section's dark background and keeps its light text colour, which has
+ * no dark one. On a live page the visitor's device picks.
+ */
+export const SectionInDarkMode: Story = {
+  name: 'A section’s own dark colours',
+  render: () => (
+    <div className="grid gap-4 p-4 sm:grid-cols-2">
+      {(['light', 'dark'] as const).map((scheme) => (
+        <CreatorTheme
+          key={scheme}
+          theme={lookTheme('clean', 'auto')}
+          scheme={scheme}
+          data-version={scheme}
+          className="flex flex-col gap-3 p-5"
+        >
+          <BookingCard
+            title="Clay workshop"
+            detail="Saturdays, 10 to 1."
+            duration="3 hours"
+            price="$60"
+            href="https://example.com/book"
+            colors={{ surface: '#fdf6ec', text: '#3b2a1a' }}
+            darkColors={{ surface: '#2b1d14', text: '#f5e9dc' }}
+          />
+        </CreatorTheme>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const card = (scheme: string) =>
+      canvasElement.querySelector<HTMLElement>(
+        `[data-version="${scheme}"] [data-block]`
+      )!;
+    await expect(
+      getComputedStyle(card('light')).getPropertyValue('--site-surface').trim()
+    ).toBe('#fdf6ec');
+    await expect(
+      getComputedStyle(card('dark')).getPropertyValue('--site-surface').trim()
+    ).toBe('#2b1d14');
+    await expect(card('light')).toHaveAttribute(
+      'data-dark-colors',
+      'surface text'
+    );
+  },
+};

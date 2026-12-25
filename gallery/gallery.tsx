@@ -5,6 +5,8 @@ import {
   AppIcon,
   TileGallery,
   BookingCard,
+  ServiceCard,
+  ShareAndEarn,
   Countdown,
   DiscountCode,
   EventCard,
@@ -57,9 +59,12 @@ import {
   LockedLinkDemo,
   NewsletterDemo,
   OverlayDemo,
+  PlayerSheetDemo,
   TypographyDemo,
   TipJarDemo,
   EntranceDemo,
+  HoverPartsDemo,
+  SectionDefaultsDemo,
   SizingDemo,
   CustomStyleDemo,
 } from './demos';
@@ -217,7 +222,6 @@ export function Panel({
             followers={86400}
             verified
             icon={<VideoIcon size={22} />}
-            headingAs="p"
           />
         </Group>
 
@@ -363,6 +367,22 @@ export function Panel({
             href="https://example.com/book"
             headingAs="p"
           />
+          <ServiceCard
+            title="Script review"
+            detail="I read your script and send notes on what to cut."
+            includes={['Line-by-line notes', 'A 10-minute voice memo']}
+            price="$40"
+            headingAs="p"
+          />
+          <ShareAndEarn
+            detail="Love the presets? Share them and earn on every sale."
+            program={{
+              joinHref: 'https://app.levuche.com/affiliates/join/p_1',
+              rate: 20,
+              joining: 'approval',
+            }}
+            headingAs="p"
+          />
           <MembershipCard
             title="Insiders"
             price="$5"
@@ -399,12 +419,24 @@ export function Panel({
           <OverlayDemo id={id} />
         </Group>
 
+        <Group id={id} name="player-sheet" title="A player in a sheet">
+          <PlayerSheetDemo id={id} />
+        </Group>
+
         <Group id={id} name="type" title="Heading font and text size">
           <TypographyDemo theme={theme} />
         </Group>
 
         <Group id={id} name="entrance" title="How sections appear">
           <EntranceDemo theme={theme} />
+        </Group>
+
+        <Group id={id} name="hover-parts" title="Tap and hover per part">
+          <HoverPartsDemo theme={theme} />
+        </Group>
+
+        <Group id={id} name="section-defaults" title="Every section’s look">
+          <SectionDefaultsDemo theme={theme} />
         </Group>
 
         <Group id={id} name="sizing" title="Width, spacing and corners">
@@ -529,6 +561,22 @@ export function Panel({
                 detail: 'Bought the reel pack',
                 rating: 5,
               },
+            ]}
+          />
+          <Testimonials
+            itemLayout="carousel"
+            items={[
+              {
+                quote: 'Short, clear and fun. My students love these.',
+                name: 'Arjun S.',
+                detail: 'Insiders member',
+              },
+              {
+                quote: 'The templates look like I paid a designer.',
+                name: 'Ira D.',
+                rating: 5,
+              },
+              { quote: 'Worth it.', name: 'Sam O.' },
             ]}
           />
           <FaqList

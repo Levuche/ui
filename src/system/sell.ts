@@ -14,6 +14,7 @@
  * hidden `sell` field, as JSON; a server action reads it with `readSell`.
  */
 
+import { sameSitePath } from './href';
 import { WORDS_EN } from './words/en';
 
 /** An item from a seller: one-time, a subscription price, a booking or free. */
@@ -32,6 +33,13 @@ export type ItemSell = {
   /** The chosen slot's start, as an ISO time, for an item booked by time. */
   slotStart?: string;
   couponCode?: string;
+  /**
+   * The buyer's chosen options for an item that comes in sizes or colours,
+   * by axis: `{ size: 'm', colour: 'navy' }`. Up to 3 keys; each key and
+   * value 1 to 16 letters, digits, - or _ (`OPTION_VALUE`). The app maps
+   * them to its variant and checks them again.
+   */
+  optionValues?: Record<string, string>;
 };
 
 /**
@@ -60,6 +68,36 @@ export type SellKind = 'item' | 'plan' | 'credits';
 export const CREATOR_SELLS = ['item'] as const;
 export type CreatorSellKind = (typeof CREATOR_SELLS)[number];
 
+/**
+ * The kinds of product a creator sells, by what the buyer gets. The app
+ * maps each of its item types to one (a "call" item type is a `booking`),
+ * and a product setting can take only some (`ProductSetting.itemKinds`):
+ * a booking card sells bookings, never a download. The app's product
+ * picker filters by it, and its server check refuses any other kind.
+ */
+export const ITEM_KINDS = [
+  'download',
+  'tip',
+  'free',
+  'booking',
+  'event',
+  'membership',
+  'course',
+  'service',
+  'physical',
+] as const;
+export type ItemKind = (typeof ITEM_KINDS)[number];
+
+/** Whether a product of `kind` fits a setting that takes `kinds` (all, when left out). */
+export function itemKindFits(
+  kind: unknown,
+  kinds: readonly ItemKind[] | undefined
+): boolean {
+  if (typeof kind !== 'string') return false;
+  if (!(ITEM_KINDS as readonly string[]).includes(kind)) return false;
+  return !kinds || kinds.length === 0 || kinds.includes(kind as ItemKind);
+}
+
 export function sellKind(ref: SellRef): SellKind {
   if ('planVersionId' in ref) return 'plan';
   if ('creditPackageId' in ref) return 'credits';
@@ -86,12 +124,51 @@ export type SellLabels = {
   soldOut: string;
   unavailable: string;
   notTakingOrders: string;
+  /** Pay what you want, with a least amount and none suggested. */
+  fromMinimum: string;
+  /** Pay what you want, with a suggested amount. */
+  orMore: string;
 };
 
 export const SELL_LABELS: SellLabels = WORDS_EN.sell;
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
+
+/**
+ * The buy page of a section, as "/buy/<section>", or of one product in a
+ * section that sells several (`buyPages: 'each'` in the registry, as the
+ * product grid), as "/buy/<section>/<product>". Undefined when either part
+ * isn't 1 to 64 letters, digits, - or _, so a block never links somewhere
+ * it shouldn't. The app builds every `buyHref` with it.
+ */
+export function buyPath(section: string, product?: string): string | undefined {
+  if (!ID.test(section)) return undefined;
+  if (product === undefined) return `/buy/${section}`;
+  return ID.test(product) ? `/buy/${section}/${product}` : undefined;
+}
+
+/**
+ * The price line of a pay-what-you-want product, from amounts the app has
+ * already written in the product's currency: "{suggested} or more" when
+ * the creator suggests an amount, else "From {minimum}". Undefined with
+ * neither, so the block keeps its own price. The words are the page's
+ * (`sell.orMore`, `sell.fromMinimum`).
+ */
+export function payWhatYouWantPrice(
+  amounts: { minimum?: string | null; suggested?: string | null },
+  words: Pick<SellLabels, 'fromMinimum' | 'orMore'> = SELL_LABELS
+): string | undefined {
+  const suggested = amounts.suggested?.trim();
+  if (suggested) return words.orMore.replace('{suggested}', suggested);
+  const minimum = amounts.minimum?.trim();
+  if (minimum) return words.fromMinimum.replace('{minimum}', minimum);
+  return undefined;
+}
 const CODE = /^[A-Za-z0-9_-]{1,64}$/;
+/** An option's key or value on an item: 1 to 16 letters, digits, - or _. */
+export const OPTION_VALUE = /^[A-Za-z0-9_-]{1,16}$/;
+/** The most option keys an item carries. */
+export const MOST_OPTION_VALUES = 3;
 /**
  * An affiliate code as BuildBase makes them: 3 to 32 letters, digits, - or
  * _. The same rule as `isReferralCode` in @levuche/kit (`src/referral.ts`),
@@ -120,6 +197,28 @@ const isoTime = (value: unknown) =>
   !Number.isNaN(Date.parse(value))
     ? value
     : undefined;
+
+/**
+ * Option values kept whole or not at all: an object of 1 to 3 keys, each
+ * key and value matching OPTION_VALUE. Anything else is dropped, since a
+ * half-kept choice would buy the wrong variant.
+ */
+function optionValues(value: unknown): Record<string, string> | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return undefined;
+  }
+  const entries = Object.entries(value as Record<string, unknown>);
+  if (entries.length === 0 || entries.length > MOST_OPTION_VALUES) {
+    return undefined;
+  }
+  const kept: Record<string, string> = {};
+  for (const [key, option] of entries) {
+    if (!OPTION_VALUE.test(key) || typeof option !== 'string') return undefined;
+    if (!OPTION_VALUE.test(option)) return undefined;
+    kept[key] = option;
+  }
+  return kept;
+}
 
 /** Drops the keys that are undefined, so the JSON stays small. */
 function compact<T extends object>(value: T): T {
@@ -167,6 +266,7 @@ export function cleanSellRef(value: unknown): SellRef | null {
     recurring: v.recurring === true ? true : undefined,
     slotStart: isoTime(v.slotStart),
     couponCode: text(v.couponCode, CODE),
+    optionValues: optionValues(v.optionValues),
   });
 }
 
@@ -230,4 +330,84 @@ export function referralHref(href: string, code: string | null | undefined) {
     .split('&')
     .filter((part) => part && !/^ref(=|$)/.test(part));
   return `${path}?${[...kept, `ref=${ref}`].join('&')}${hash}`;
+}
+
+/**
+ * How many digits a currency's minor unit has, by ISO 4217: 2 for USD
+ * (cents), 0 for JPY, 3 for KWD. Intl's own count is how amounts are
+ * usually shown, and differs for a few (it shows IDR with none), so an
+ * amount in minor units is read with this one.
+ */
+export function minorDigits(currency: string): number {
+  const code = currency.trim().toUpperCase();
+  if (ZERO_DIGITS.has(code)) return 0;
+  if (THREE_DIGITS.has(code)) return 3;
+  if (code === 'CLF' || code === 'UYW') return 4;
+  return 2;
+}
+
+const ZERO_DIGITS = new Set(
+  'BIF CLP DJF GNF ISK JPY KMF KRW PYG RWF UGX UYI VND VUV XAF XOF XPF'.split(
+    ' '
+  )
+);
+const THREE_DIGITS = new Set('BHD IQD JOD KWD LYD OMR TND'.split(' '));
+
+/**
+ * An amount in minor units (cents for USD, yen for JPY) in its currency's
+ * own way, with no zeros after a whole amount: "$5", "$2.50", "¥500",
+ * "€3". A currency Intl doesn't know shows as the number and its code,
+ * never as an error on the screen.
+ */
+export function minorAmount(minor: number, currency: string, locale?: string) {
+  const code = currency.trim().toUpperCase();
+  const digits = minorDigits(code);
+  const major = minor / 10 ** digits;
+  try {
+    return new Intl.NumberFormat(locale ?? 'en-US', {
+      style: 'currency',
+      currency: code,
+      minimumFractionDigits: Number.isInteger(major) ? 0 : digits,
+      maximumFractionDigits: digits,
+    }).format(major);
+  } catch {
+    return `${minor} ${code}`;
+  }
+}
+
+/** One amount a tip jar links to: its words ("$5") and its buy page. */
+export type TipAmount = {
+  label: string;
+  /** The buy page for this amount, a path on this site. */
+  buyHref?: string | null;
+};
+
+/**
+ * A tip jar's amounts as links (see TipJar). Each amount is in minor units
+ * of the item's `currency`, a code such as "USD" or "JPY" from the product,
+ * and links to the item's buy page with the amount added as `?amount=`, in
+ * the same minor units, for the buy page to start with. Amounts that aren't
+ * whole numbers above 0 are left out, and with no buy page on this site no
+ * amount links anywhere.
+ */
+export function tipAmounts(
+  amounts: readonly unknown[],
+  {
+    currency,
+    buyHref,
+    locale,
+  }: { currency: string; buyHref?: string | null; locale?: string }
+): TipAmount[] {
+  const path = sameSitePath(buyHref);
+  return amounts
+    .filter(
+      (minor): minor is number =>
+        typeof minor === 'number' && Number.isInteger(minor) && minor > 0
+    )
+    .map((minor) => ({
+      label: minorAmount(minor, currency, locale),
+      buyHref: path
+        ? `${path}${path.includes('?') ? '&' : '?'}amount=${minor}`
+        : undefined,
+    }));
 }

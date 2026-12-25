@@ -1,10 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor } from 'storybook/test';
 import {
+  CreatorTheme,
   LinkCard,
   SiteOverlay,
   SitePage,
   TextBlock,
+  YouTubeVideo,
   pageOverlays,
   type LinkOpens,
 } from '../src';
@@ -185,5 +187,93 @@ export const FocusStaysInside: Story = {
     await expect(card.matches(':focus')).toBe(false);
     sheet.requestClose();
     await waitFor(() => expect(sheet.open).toBe(false));
+  },
+};
+
+const trailer = {
+  href: '#trailer',
+  title: 'Watch the trailer',
+  opens: { as: 'sheet', title: 'The trailer' } satisfies LinkOpens,
+};
+
+/**
+ * A video in a sheet (ui#364) plays in the page with no script: the player
+ * is in the page's HTML, but a closed sheet isn't drawn, so nothing loads
+ * from YouTube until the visitor opens it. Closing it doesn't stop the video
+ * (see PlayFrame). Loading and closing are tested in e2e/player-sheet-browser.spec.ts, away
+ * from the real YouTube.
+ */
+export const PlayerInASheet: Story = {
+  render: () => {
+    const [sheet] = pageOverlays([{ props: trailer }]);
+    return (
+      <SitePage>
+        <LinkCard {...trailer} />
+        <SiteOverlay overlay={sheet}>
+          <YouTubeVideo
+            video="https://www.youtube.com/watch?v=M7lc1UVf-VE"
+            title="How tea came to India"
+            poster={null}
+          />
+        </SiteOverlay>
+      </SitePage>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const [sheet] = dialogs(canvasElement);
+    await expect(sheet.open).toBe(false);
+    const player = sheet.querySelector('object')!;
+    await expect(player.getAttribute('data')).toContain(
+      'https://www.youtube-nocookie.com/embed/M7lc1UVf-VE'
+    );
+    await expect(player).toHaveAccessibleName('How tea came to India');
+    // Closed, it isn't drawn, so it hasn't loaded.
+    await expect(player.getBoundingClientRect().width).toBe(0);
+    await expect(sheet.querySelector('iframe')).toBeNull();
+    // A link to the video on YouTube is inside, for a browser that can't load it.
+    await expect(player.querySelector('a')?.getAttribute('href')).toBe(
+      'https://www.youtube.com/watch?v=M7lc1UVf-VE'
+    );
+  },
+};
+
+/**
+ * Slide in and out (ui#320): the page's `sheetMotion` slides the sheet down
+ * as it closes, with no script. Left out, a sheet goes at once, as before;
+ * `none` keeps it still. Always still for visitors who ask for less motion.
+ */
+export const SlidesInAndOut: Story = {
+  render: () => {
+    const card = {
+      href: '#motion-guides',
+      title: 'Guides from $12',
+      opens: { as: 'sheet' as const, title: 'Pick your guide' },
+    };
+    const [sheet] = pageOverlays([{ props: card }]);
+    return (
+      <CreatorTheme theme={{ sheetMotion: 'in-out' }}>
+        <LinkCard {...card} />
+        <SiteOverlay overlay={sheet}>
+          <TextBlock text="Thirteen short guides on where things began." />
+        </SiteOverlay>
+      </CreatorTheme>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const [sheet] = dialogs(canvasElement);
+    const card = canvasElement.querySelector<HTMLButtonElement>(
+      'button[data-opens="sheet"]'
+    )!;
+    // The story's own page frame: it sits inside the gallery's.
+    await expect(
+      card.closest('[data-site]')?.getAttribute('data-overlay-motion')
+    ).toBe('in-out');
+    await userEvent.click(card);
+    await waitFor(() => expect(sheet.open).toBe(true));
+    sheet.requestClose();
+    await waitFor(() => expect(sheet.open).toBe(false));
+    // Closed, and gone once it has slid away.
+    await waitFor(() => expect(getComputedStyle(sheet).display).toBe('none'));
+    await expect(document.activeElement).toBe(card);
   },
 };

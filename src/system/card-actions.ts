@@ -1,8 +1,9 @@
 import { filled } from './filled';
 import type { LinkBehavior } from './href';
+import type { SiteIconName } from './site-icons';
 
 /*
- * Buttons inside a card (C2 of the Gui Paulino clone test, 5 Dec 2026): a
+ * Buttons inside a card (C2 of the reference page rebuild test, 5 Dec 2026): a
  * card can carry up to two buttons of its own under its words, as "Watch
  * trailer" and "Buy ticket" on an event, or "Read more" under a text. One
  * shared setting (CARD_ACTIONS_SETTINGS in settings.ts) on every card that
@@ -16,7 +17,7 @@ export type CardButtonStyle = (typeof CARD_BUTTON_STYLES)[number];
 
 /**
  * How wide a card's button is: as wide as its words, or across the card
- * (gap 1 of the Gui Paulino rebuild, 6 Dec 2026). Left out, as its words.
+ * (gap 1 of the reference page rebuild, 6 Dec 2026). Left out, as its words.
  */
 export const CARD_BUTTON_WIDTHS = ['fit', 'full'] as const;
 export type CardButtonWidth = (typeof CARD_BUTTON_WIDTHS)[number];
@@ -39,6 +40,17 @@ export type CardAction = LinkBehavior & {
    * start and the arrow to the far end.
    */
   arrow?: boolean;
+  /**
+   * An icon from the set before the words (ui#325), in the button's own
+   * text colour. Left out, or a name not in the set, the button has none.
+   */
+  icon?: SiteIconName;
+  /**
+   * The creator's own icon before the words (ui#325): an SVG cleanOwnIcon
+   * wrote, in the button's own text colour. It wins over `icon`; anything
+   * that isn't a clean icon draws nothing.
+   */
+  iconSvg?: string;
 };
 
 /** A button ready to draw, with its place in the list kept for edit marks. */

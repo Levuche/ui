@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
 import {
   CameraIcon,
+  cleanOwnIcon,
+  CreatorTheme,
   FeaturedLink,
   LinkList,
   LinkTile,
@@ -198,4 +200,150 @@ export const EveryPlatformIcon: StoryObj<typeof SocialIcons> = {
 export const EveryPlatformIconDark: StoryObj<typeof SocialIcons> = {
   ...EveryPlatformIcon,
   globals: { theme: 'dark' },
+};
+
+/**
+ * Icons from the built-in set (ui#325) in each row's small tile, plain and
+ * in a tile of the row's own colour, drawn so they read on it.
+ */
+export const IconsFromTheSet: Story = {
+  args: {
+    label: 'Desi Origins links',
+    links: [
+      {
+        label: 'New songs',
+        href: 'https://example.com/music',
+        iconName: 'music',
+      },
+      {
+        label: 'Book a call',
+        href: 'https://example.com/call',
+        iconName: 'calendar',
+      },
+      {
+        label: 'The shop',
+        href: 'https://example.com/shop',
+        iconName: 'shop',
+        iconColor: '#facc15',
+      },
+      {
+        label: 'Newsletter',
+        href: 'mailto:hello@example.com',
+        iconName: 'mail',
+        iconColor: '#1d4ed8',
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const icons = canvasElement.querySelectorAll('[data-site-icon]');
+    await expect(icons).toHaveLength(4);
+    for (const icon of icons) {
+      await expect(icon).toHaveAttribute('aria-hidden', 'true');
+    }
+  },
+};
+
+/** A creator's own leaf, as a drawing app saves it: colours and a title. */
+const OWN_LEAF = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24">
+  <title>Leaf</title>
+  <path fill="#15803d" d="M20 4c-9 0-15 5-15 12 0 2 1 4 2 4 6 0 13-6 13-16z"/>
+  <path fill="none" stroke="#14532d" stroke-width="2" stroke-linecap="round" d="M4 20 14 10"/>
+</svg>`;
+
+/**
+ * Own icons (ui#325): an SVG the creator uploads, cleaned to plain shapes
+ * and drawn in the tile's colours, plain and in a tile of its own colour.
+ * An emoji still wins over it.
+ */
+export const OwnIcons: Story = {
+  args: {
+    label: 'Desi Origins links',
+    links: [
+      {
+        label: 'Tea garden',
+        href: 'https://example.com/garden',
+        iconSvg: cleanOwnIcon(OWN_LEAF).svg,
+      },
+      {
+        label: 'Tea garden, in its own colour',
+        href: 'https://example.com/garden-tile',
+        iconSvg: cleanOwnIcon(OWN_LEAF).svg,
+        iconColor: '#facc15',
+      },
+      {
+        label: 'Emoji first',
+        href: 'https://example.com/emoji',
+        emoji: '🍵',
+        iconSvg: cleanOwnIcon(OWN_LEAF).svg,
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const icons = canvasElement.querySelectorAll('[data-own-icon]');
+    await expect(icons).toHaveLength(2);
+    for (const icon of icons) {
+      await expect(icon).toHaveAttribute('aria-hidden', 'true');
+      // Drawn in the tile's colours, none of the file's own.
+      await expect(icon.innerHTML).not.toMatch(/#15803d|#14532d|title/);
+    }
+    await expect(within(canvasElement).getByText('🍵')).toBeVisible();
+  },
+};
+
+const SCREENS = { phone: 390, tablet: 820, computer: 1200 } as const;
+
+/** Links in the first row, by where they start. */
+const firstRow = (frame: HTMLElement) => {
+  const items = [...frame.querySelectorAll<HTMLElement>('[data-items] > li')];
+  const top = items[0].getBoundingClientRect().top;
+  return items.filter((li) => li.getBoundingClientRect().top === top).length;
+};
+
+const SIX = Array.from({ length: 6 }, (_, i) => ({
+  label: ['Music', 'Videos', 'Shop', 'Blog', 'Podcast', 'Mail'][i],
+  href: `https://example.com/${i + 1}`,
+  iconName: (['music', 'video', 'shop', 'pen', 'mic', 'mail'] as const)[i],
+}));
+
+/**
+ * The shared layouts (ui#284): square tiles in a grid, with no counts
+ * set, start from the shape's own: 2 on a phone, 3 on a tablet, 4 on a
+ * computer. Each frame is as wide as the editor's previews.
+ */
+export const OnTheSharedLayouts: Story = {
+  args: { links: SIX, variant: 'icon', itemLayout: 'grid' },
+  parameters: { frame: 'wide' },
+  render: (args) => (
+    <div className="flex flex-col gap-8 p-4">
+      {Object.entries(SCREENS).map(([screen, width]) => (
+        <section key={screen} className="flex flex-col gap-2">
+          <h2 className="m-0 text-sm font-bold">
+            {screen} ({width} px)
+          </h2>
+          <CreatorTheme
+            data-testid={screen}
+            style={{ width, maxWidth: '100%' }}
+            className="border-site-border border p-4"
+          >
+            <LinkList {...args} />
+          </CreatorTheme>
+        </section>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(firstRow(canvas.getByTestId('phone'))).toBe(2);
+    await expect(firstRow(canvas.getByTestId('tablet'))).toBe(3);
+    await expect(firstRow(canvas.getByTestId('computer'))).toBe(4);
+  },
+};
+
+/** Rows to swipe on a phone: one whole row and the next peeking in. */
+export const RowsToSwipe: Story = {
+  args: { links: SIX, itemLayout: 'carousel', label: 'My links' },
+  play: async ({ canvas }) => {
+    const region = canvas.getByRole('region', { name: 'My links' });
+    await expect(region).toHaveAttribute('tabindex', '0');
+    await expect(region.scrollWidth).toBeGreaterThan(region.clientWidth);
+  },
 };

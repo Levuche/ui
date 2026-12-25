@@ -202,8 +202,15 @@ type BlockProblems<E extends Entry> = ObjectProblems<
 
 type EachBlock<E> = E extends Entry ? BlockProblems<E> : never;
 
+/**
+ * Look props a block offers in its own settings rather than every block
+ * sharing them in LOOK_SETTINGS: the button style (ui#307) is only on
+ * sections with buttons. Each block that lists it is checked as its own.
+ */
+type OwnLook = 'buttonStyle';
+
 type AllProblems =
-  | ObjectProblems<typeof LOOK_SETTINGS, never, BlockLook, 'look', never>
+  | ObjectProblems<typeof LOOK_SETTINGS, OwnLook, BlockLook, 'look', never>
   | EachBlock<Entry>;
 
 type NoProblems<T extends never> = T;

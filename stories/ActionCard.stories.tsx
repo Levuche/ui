@@ -214,3 +214,34 @@ export const RibbonsOnOtherCards: Story = {
     await expect(canvas.getByText('Best value')).toBeVisible();
   },
 };
+
+/*
+ * The title and detail text styles (#306), set to the values from the
+ * customisation test: heading font, 21px, 800, white; detail 14px white.
+ * The test's 85% white detail reads 4.17:1 on the default amber accent, under
+ * 4.5:1, so `textStyleIssue` warns about it in the editor; here it's 95%.
+ * Settings only, no custom style.
+ */
+export const WithTextStyles: Story = {
+  args: {
+    titleStyle: {
+      family: 'heading',
+      size: 21,
+      weight: '800',
+      spacing: -0.5,
+      color: '#ffffff',
+    },
+    detailStyle: { size: 14, color: '#ffffff', opacity: 95 },
+  },
+  play: async ({ canvas }) => {
+    const title = canvas.getByRole('heading', { name: 'Book a 1:1 call' });
+    const style = getComputedStyle(title);
+    await expect(style.fontSize).toBe('21px');
+    await expect(style.fontWeight).toBe('800');
+    await expect(style.color).toBe('rgb(255, 255, 255)');
+    const detail = canvas.getByText(
+      'Thirty minutes on your next video, with notes after'
+    );
+    await expect(getComputedStyle(detail).fontSize).toBe('14px');
+  },
+};

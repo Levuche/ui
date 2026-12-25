@@ -1,6 +1,6 @@
 /*
  * Short text with words set apart: a tagline today, and later any heading,
- * card title or text that takes "Words to set apart". The text may carry
+ * card title or text that takes "Highlighted words". The text may carry
  * the inline marks of rich-text.ts (**bold**, *italic*, _italic_,
  * ~~struck through~~); they're read, never shown as typed. Links aren't
  * read here, so an address in a tagline stays words, as it always has. The words to set apart are found
@@ -8,10 +8,14 @@
  * them, on either side. Plain functions only, so this runs anywhere.
  */
 import {
+  isRichDocText,
   parseInline,
+  richTextWords,
   type RichBlock,
   type RichInline,
   type RichLine,
+  type RichLineStyle,
+  type RichSize,
 } from './rich-text';
 
 /** A run of text with the marks it's drawn with. */
@@ -75,6 +79,8 @@ function readRuns(text: string): HighlightRun[] {
  */
 export function plainWords(text: string | null | undefined): string {
   if (typeof text !== 'string') return '';
+  // A rich document's words (app#1150), never its JSON.
+  if (isRichDocText(text)) return richTextWords(text, { headings: true });
   return readRuns(text)
     .map((run) => run.text)
     .join('');
@@ -134,15 +140,21 @@ export function isPlainRuns(runs: HighlightRun[]): boolean {
  */
 export type MarkedInline =
   | { type: 'text'; text: string }
-  | { type: 'strong' | 'em' | 'del' | 'mark'; children: MarkedInline[] }
-  | { type: 'link'; href: string; children: MarkedInline[] };
+  | {
+      type: 'strong' | 'em' | 'del' | 'mark' | 'u' | 'hl';
+      children: MarkedInline[];
+    }
+  | { type: 'link'; href: string; children: MarkedInline[] }
+  | { type: 'color'; color: string; children: MarkedInline[] }
+  | { type: 'font'; font: string; children: MarkedInline[] }
+  | { type: 'size'; size: RichSize; children: MarkedInline[] };
 
 /** A line of rich text that may hold words set apart. */
 export type MarkedLine = MarkedInline[];
 
 /** A text section's block, with its lines marked (see markRichBlocks). */
 export type MarkedBlock =
-  | { type: 'paragraph'; lines: MarkedLine[] }
+  | { type: 'paragraph'; lines: MarkedLine[]; style?: RichLineStyle }
   | { type: 'list'; ordered: boolean; start: number; items: MarkedLine[] }
   | { type: 'heading'; level: 2 | 3; line: MarkedLine };
 

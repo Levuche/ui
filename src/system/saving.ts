@@ -86,6 +86,25 @@ export function yearlySaving(monthly: string, yearly: string): number | null {
   return percent >= 1 ? percent : null;
 }
 
+/**
+ * The whole percent a year saves over twelve months, from the two prices'
+ * amounts in minor units as the product gives them (ui#199): 29900 a month
+ * and 299900 a year save 16. Null when either isn't a whole positive
+ * number of minor units, or the year saves less than 1%. Use it over
+ * yearlySaving whenever the amounts are known, since price text can be
+ * worded in ways it can't read.
+ */
+export function yearlySavingFromAmounts(
+  monthly: unknown,
+  yearly: unknown
+): number | null {
+  const whole = (n: unknown): n is number =>
+    typeof n === 'number' && Number.isSafeInteger(n) && n > 0;
+  if (!whole(monthly) || !whole(yearly)) return null;
+  const percent = Math.floor((1 - yearly / (monthly * 12)) * 100);
+  return percent >= 1 ? percent : null;
+}
+
 /** The words a saving line fills in. */
 export const SAVING_FILLS = ['{amount}', '{percent}'] as const;
 

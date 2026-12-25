@@ -21,8 +21,21 @@
  * A browser loads a face only when words on the page use it, so weights and
  * styles that aren't used cost nothing.
  *
+ * A font can also be named by a reference (FontRef), as a text style or a
+ * section's setting stores it: the page's two fonts, a device font, a family
+ * from the free catalogue (font-catalogue.ts) or an uploaded font.
+ * resolveFont turns one into a font-family list, and fontRefCss into the CSS
+ * for a font with its weight and style. Free-text lists saved before
+ * references existed still read as they are.
+ *
  * Plain data and plain functions only.
  */
+import {
+  catalogueFallbackFamily,
+  catalogueFamily,
+  catalogueFontKind,
+  catalogueWeight,
+} from './font-catalogue';
 
 /**
  * The page's text size. `normal` is the size every page has today; `compact`
@@ -182,20 +195,31 @@ export function siteFont(id: unknown): SiteFont | undefined {
   return SITE_FONTS.find((font) => font.id === id);
 }
 
-/** Only font names made of letters, digits, spaces, quotes, commas and hyphens. */
+/**
+ * Only font names made of letters, digits, spaces, quotes, commas and
+ * hyphens. Letters, their joining marks and digits of any script count (as
+ * isSafeFontFamily takes them), so an uploaded font named "Größe" or "字体"
+ * can be a page's font; nothing that could end a name or a rule inside CSS
+ * does.
+ */
 export function isSafeFont(value: string) {
-  return typeof value === 'string' && /^[\w\s"',-]{1,200}$/.test(value);
+  return (
+    typeof value === 'string' &&
+    /^[\p{L}\p{M}\p{N}_\s"',-]{1,200}$/u.test(value)
+  );
 }
 
 /**
  * Whether a name can be an uploaded font's family: 1 to 40 letters, digits,
- * spaces and hyphens, starting with a letter or digit. No quotes, commas or
- * anything else that could end the name inside CSS.
+ * spaces and hyphens, starting with a letter or digit. Letters of any
+ * script count, with the marks that join them (the vowel signs of Hindi, an
+ * accent typed apart from its letter). No quotes, commas or anything else
+ * that could end the name inside CSS.
  */
 export function isSafeFontFamily(value: unknown): value is string {
   return (
     typeof value === 'string' &&
-    /^[\p{L}\p{N}][\p{L}\p{N} -]{0,39}$/u.test(value) &&
+    /^[\p{L}\p{N}][\p{L}\p{M}\p{N} -]{0,39}$/u.test(value) &&
     value.trim() === value
   );
 }
@@ -209,6 +233,26 @@ export function siteFontStack(
   kind: SiteFontKind = 'sans'
 ): string {
   return `'${family}', ${FONT_FALLBACKS[kind] ?? FONT_FALLBACKS.sans}`;
+}
+
+/**
+ * The name in `u:<name>`, a reference to one of the page's own uploaded
+ * fonts by its family, if the name is safe (isSafeFontFamily); null for
+ * anything else. Rich text's font marks and text styles store an uploaded
+ * font this way.
+ */
+export function ownFontRefName(value: unknown): string | null {
+  if (typeof value !== 'string' || !value.startsWith('u:')) return null;
+  const name = value.slice(2);
+  return isSafeFontFamily(name) ? name : null;
+}
+
+/**
+ * The font-family list for one of the page's own fonts picked for some
+ * words: the font, then the page's font while it loads or if it's gone.
+ */
+export function ownFontList(name: string): string {
+  return `'${name}', var(--site-font)`;
 }
 
 /** The first family a font-family list names, without its quotes. */
@@ -233,8 +277,15 @@ const FORMAT_ENDINGS: Record<string, FontFormat> = {
   otf: 'opentype',
 };
 
-/** The most faces a page can load, such as two families in three styles. */
-export const MAX_FONT_FACES = 8;
+/**
+ * The most font families a page can upload. A family can have several faces
+ * (MAX_FONT_FACES in all), and a browser only fetches a face that words on
+ * the page use, so many faces cost the page nothing until they're drawn.
+ */
+export const MAX_FONT_FAMILIES = 20;
+
+/** The most faces a page can load: MAX_FONT_FAMILIES in four styles each. */
+export const MAX_FONT_FACES = MAX_FONT_FAMILIES * 4;
 
 /**
  * One file of a font the creator uploaded. A page loads it only when words
@@ -276,11 +327,13 @@ const weightOf = (value: unknown): number | undefined =>
 /**
  * The faces that can be drawn, cleaned: a safe family name, a plain address
  * whose kind is known, a weight from 1 to 1000 and a style. Anything else is
- * left out, and at most MAX_FONT_FACES are kept.
+ * left out, and at most MAX_FONT_FACES are kept, from at most
+ * MAX_FONT_FAMILIES families.
  */
 export function cleanFontFaces(faces: unknown): Required<SiteFontFace>[] {
   if (!Array.isArray(faces)) return [];
   const kept: Required<SiteFontFace>[] = [];
+  const families = new Set<string>();
   for (const face of faces) {
     if (kept.length >= MAX_FONT_FACES) break;
     if (!face || typeof face !== 'object') continue;
@@ -293,6 +346,8 @@ export function cleanFontFaces(faces: unknown): Required<SiteFontFace>[] {
       FONT_FORMATS.find((one) => one === format) ??
       (ending ? FORMAT_ENDINGS[ending] : undefined);
     if (!kind) continue;
+    if (!families.has(family) && families.size >= MAX_FONT_FAMILIES) continue;
+    families.add(family);
     const light = weightOf(weight) ?? 400;
     const heavy = weightOf(weightTo);
     kept.push({
@@ -351,4 +406,165 @@ export function fontPreloads(
     }
   }
   return found.slice(0, 2);
+}
+
+/**
+ * A reference to a font, as a setting stores it:
+ *
+ *   heading       the page's heading font (or its font, when it has none)
+ *   text          the page's font
+ *   d:<id>        a device font from SITE_FONTS, as "d:humanist"; a bare id,
+ *                 as text styles saved before references, means the same
+ *   g:<id>        a family from the free catalogue, as "g:playfair-display"
+ *   u:<id>        a font the creator uploaded, by its id
+ */
+export type FontRef =
+  'heading' | 'text' | `d:${string}` | `g:${string}` | `u:${string}`;
+
+/** What a reference names, once read. */
+export type ParsedFontRef =
+  | { kind: 'heading' }
+  | { kind: 'text' }
+  | { kind: 'device'; id: string }
+  | { kind: 'catalogue'; id: string }
+  | { kind: 'upload'; id: string };
+
+/** An id after a reference's prefix: lowercase letters, digits and hyphens. */
+const REF_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
+
+/**
+ * What a font reference names, or undefined when it isn't one (a free-text
+ * font list, an empty value, anything else). Only checks the shape: whether
+ * the font exists is resolveFont's job.
+ */
+export function parseFontRef(value: unknown): ParsedFontRef | undefined {
+  if (typeof value !== 'string') return undefined;
+  if (value === 'heading' || value === 'text') return { kind: value };
+  if (siteFont(value)) return { kind: 'device', id: value };
+  const prefix = value.slice(0, 2);
+  const id = value.slice(2);
+  if (!REF_ID.test(id)) return undefined;
+  if (prefix === 'd:') return { kind: 'device', id };
+  if (prefix === 'g:') return { kind: 'catalogue', id };
+  if (prefix === 'u:') return { kind: 'upload', id };
+  return undefined;
+}
+
+/** A font the creator uploaded, as a reference finds it. */
+export type UploadedFont = {
+  /** The id `u:<id>` names it by. */
+  id: string;
+  /** Its family, as its SiteFontFace rules name it (isSafeFontFamily). */
+  family: string;
+  /** The device fonts it falls back to: sans if left out. */
+  kind?: SiteFontKind;
+};
+
+/** What resolving a reference can use beyond the built-in lists. */
+export type FontContext = {
+  /** The page's uploaded fonts, for `u:` references. */
+  uploads?: readonly UploadedFont[];
+};
+
+/** The page's heading font, falling back to its font, as CSS. */
+export const HEADING_FONT_VAR = 'var(--site-heading-font, var(--site-font))';
+/** The page's font, as CSS. */
+export const TEXT_FONT_VAR = 'var(--site-font)';
+
+/**
+ * The font-family list for a font reference, or for a free-text list saved
+ * before references (kept as it is when it's safe). Undefined for a
+ * reference to a font that doesn't exist and for anything unsafe, so the
+ * words keep the font around them.
+ */
+export function resolveFont(
+  value: unknown,
+  context: FontContext = {}
+): string | undefined {
+  const ref = parseFontRef(value);
+  if (!ref) {
+    return typeof value === 'string' && value.trim() && isSafeFont(value)
+      ? value
+      : undefined;
+  }
+  switch (ref.kind) {
+    case 'heading':
+      return HEADING_FONT_VAR;
+    case 'text':
+      return TEXT_FONT_VAR;
+    case 'device':
+      return siteFont(ref.id)?.stack;
+    case 'catalogue': {
+      const family = catalogueFamily(ref.id);
+      if (!family) return undefined;
+      const kind = catalogueFontKind(family);
+      // The sized device font comes first while the family loads, so words
+      // take the same room before and after (font-catalogue.ts).
+      const fallback = catalogueFallbackFamily(family);
+      return fallback
+        ? `'${family.family}', '${fallback}', ${FONT_FALLBACKS[kind]}`
+        : siteFontStack(family.family, kind);
+    }
+    case 'upload': {
+      const font = context.uploads?.find((one) => one.id === ref.id);
+      return font && isSafeFontFamily(font.family)
+        ? siteFontStack(font.family, font.kind)
+        : undefined;
+    }
+  }
+}
+
+/** A font with its weight and style, as a setting stores them. */
+export type FontChoice = {
+  font?: unknown;
+  /** 1 to 1000; for a catalogue family, the nearest weight it has. */
+  weight?: unknown;
+  italic?: unknown;
+};
+
+/**
+ * The CSS for a font choice: its font-family list, weight and style, each
+ * only when it's set and safe. A catalogue family's weight snaps to one it
+ * has, so the browser never draws a fake bold; a family with no italic gets
+ * no font-style, so the browser never slants it.
+ */
+export function fontRefCss(
+  choice: FontChoice,
+  context: FontContext = {}
+): { fontFamily?: string; fontWeight?: number; fontStyle?: 'italic' } {
+  const css: {
+    fontFamily?: string;
+    fontWeight?: number;
+    fontStyle?: 'italic';
+  } = {};
+  const family = resolveFont(choice.font, context);
+  if (family) css.fontFamily = family;
+  const ref = parseFontRef(choice.font);
+  const catalogued =
+    ref?.kind === 'catalogue' ? catalogueFamily(ref.id) : undefined;
+  const weight = weightOf(choice.weight);
+  if (weight)
+    css.fontWeight = catalogued ? catalogueWeight(catalogued, weight) : weight;
+  if (choice.italic === true && (!catalogued || catalogued.italic))
+    css.fontStyle = 'italic';
+  return css;
+}
+
+/**
+ * The catalogue families a page's font values name, each once, in order:
+ * what a page loads @font-face rules for (catalogueFontFaceCss). Values
+ * that aren't `g:` references to a family that exists are skipped.
+ */
+export function catalogueFontsIn(values: Iterable<unknown>): string[] {
+  const found: string[] = [];
+  for (const value of values) {
+    const ref = parseFontRef(value);
+    if (
+      ref?.kind === 'catalogue' &&
+      catalogueFamily(ref.id) &&
+      !found.includes(ref.id)
+    )
+      found.push(ref.id);
+  }
+  return found;
 }

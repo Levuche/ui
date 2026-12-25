@@ -4,7 +4,7 @@ import { FormSection, type FormField } from '../src';
 import { expectTapSize } from './expect-tap-size';
 
 /*
- * The form section (C7 of the Gui Paulino clone test): the creator's own
+ * The form section (C7 of the reference page rebuild test): the creator's own
  * questions, checked by the browser before sending (no script needed) and
  * by the server after.
  */
@@ -56,8 +56,8 @@ export const Questions: Story = {
     await expect(
       canvas.getByRole('group', { name: 'Weekend' })
     ).toBeInTheDocument();
-    const send = canvas.getByRole('button', { name: 'Send' });
-    await expectTapSize(send, 'Send');
+    const send = canvas.getByRole('button', { name: 'Send answers' });
+    await expectTapSize(send, 'Send answers');
     await userEvent.click(send);
     await expect(args.onSubmit).toHaveBeenCalled();
   },
@@ -69,7 +69,7 @@ export const Questions: Story = {
  */
 export const MissingOutlined: Story = {
   play: async ({ canvas, args }) => {
-    await userEvent.click(canvas.getByRole('button', { name: 'Send' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Send answers' }));
     await expect(args.onSubmit).not.toHaveBeenCalled();
     const name = canvas.getByLabelText(/Your name/);
     await expect(name).toHaveFocus();
@@ -93,7 +93,9 @@ export const Keyboard: Story = {
     await userEvent.tab();
     await expect(canvas.getByLabelText(/^Email/)).toHaveFocus();
     await userEvent.tab();
-    await expect(canvas.getByRole('button', { name: 'Send' })).toHaveFocus();
+    await expect(
+      canvas.getByRole('button', { name: 'Send answers' })
+    ).toHaveFocus();
   },
 };
 
@@ -120,7 +122,9 @@ export const Sent: Story = {
   args: { status: 'sent' },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('status')).toHaveTextContent(/Thanks/);
-    await expect(canvas.queryByRole('button', { name: 'Send' })).toBeNull();
+    await expect(
+      canvas.queryByRole('button', { name: 'Send answers' })
+    ).toBeNull();
   },
 };
 
@@ -166,5 +170,35 @@ export const OwnWords: Story = {
     await expect(canvasElement.textContent).toContain(
       'Your answers go into the booking.'
     );
+  },
+};
+
+/**
+ * Name and email side by side (ui#315): two half questions share a row once
+ * the form is wide enough, stack on a phone, and Tab still goes name, email,
+ * phone.
+ */
+export const HalfWidth: Story = {
+  args: {
+    fields: [
+      { label: 'Your name', required: true, width: 'half' },
+      { label: 'Email', type: 'email', required: true, width: 'half' },
+      ...QUESTIONS.slice(2),
+    ],
+  },
+  play: async ({ canvas, canvasElement }) => {
+    const name = canvas.getByLabelText(/Your name/);
+    const email = canvas.getByLabelText(/^Email/);
+    const wide =
+      (canvasElement.querySelector('[data-field-row]')?.clientWidth ?? 0) >=
+      28 * 16;
+    const top = (input: HTMLElement) => input.getBoundingClientRect().top;
+    if (wide) await expect(top(email)).toBe(top(name));
+    else await expect(top(email)).toBeGreaterThan(top(name));
+    await userEvent.click(name);
+    await userEvent.tab();
+    await expect(email).toHaveFocus();
+    await userEvent.tab();
+    await expect(canvas.getByLabelText(/Phone/)).toHaveFocus();
   },
 };

@@ -20,7 +20,7 @@ import {
 import { BLOCKS } from './setting-samples';
 
 /*
- * The settings the Gui Paulino rebuild (6 Dec 2026) found missing, each one
+ * The settings the reference page rebuild (6 Dec 2026) found missing, each one
  * shared rather than for that page: a card button across the card ending in
  * an arrow (1), struck-through words (2), a booking with no price or length
  * (3), a font (4) and a colour (5) for words set apart, a form's button
@@ -170,19 +170,20 @@ test('5: a colour for words set apart has to read', () => {
   expect(highlightColorIssue('#9A3E16', { colors: { bg: '#F6F0E6' } })).toBe(
     null
   );
-  // They can sit in body text, so they need what body text needs.
-  expect(
-    highlightColorIssue('#DC6530', { colors: { bg: '#F6F0E6' } })?.needed
-  ).toBe(4.5);
+  // A title carries it at 3:1; small words draw a deeper shade (app#731,
+  // highlight-small.spec.ts).
+  expect(highlightColorIssue('#DC6530', { colors: { bg: '#F6F0E6' } })).toBe(
+    null
+  );
   const faint = highlightColorIssue('#F6E0D0', { colors: { bg: '#FFFFFF' } });
-  expect(faint?.needed).toBe(4.5);
+  expect(faint?.needed).toBe(3);
   expect(highlightColorIssue('url(x)')).toBe(null);
 });
 
 test('6: a form takes its own button words and a line under the button', () => {
   const fields = [{ label: 'Your name' }];
   const plain = html(FormSection, { fields });
-  expect(plain).toContain('Send');
+  expect(plain).toContain('>Send answers<');
   const own = html(FormSection, {
     fields,
     buttonLabel: 'Pick a time',
@@ -190,7 +191,7 @@ test('6: a form takes its own button words and a line under the button', () => {
     buttonNote: 'Your answers go into the booking.',
   });
   expect(own).toContain('Pick a time');
-  expect(own).not.toContain('>Send<');
+  expect(own).not.toContain('>Send answers<');
   expect(own).toContain('data-button-arrow');
   expect(own).toContain('Your answers go into the booking.');
 });

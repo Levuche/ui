@@ -22,6 +22,11 @@ import { filled } from '../system/filled';
  * One picture, with an optional caption, and a link if given. The caption
  * sits under the picture, or over it on a frosted bar or a small label
  * (`captionStyle`).
+ *
+ * `fill` is for a picture on a grid: where its tile is taller than its
+ * shape (a taller section shares its row), the picture grows to the tile's
+ * height, cropped from the middle, so the row ends level. Alone in its row
+ * it keeps its shape. Off a grid it changes nothing.
  */
 export function SiteImage({
   src,
@@ -32,6 +37,7 @@ export function SiteImage({
   href,
   ratio = 'auto',
   fit = 'cover',
+  fill = false,
   actions,
   newTab,
   sponsored,
@@ -54,6 +60,8 @@ export function SiteImage({
     href?: string;
     ratio?: ThumbRatio;
     fit?: 'cover' | 'contain';
+    /** Grows to the height of its tile on a grid (see above). */
+    fill?: boolean;
     /** Up to two buttons under the picture (see card-actions.ts). */
     actions?: CardAction[];
   }) {
@@ -73,7 +81,12 @@ export function SiteImage({
       alt={description}
       ratio={ratio}
       fit={fit}
-      className={cn('w-full', over && !href && UNDER_CAPTION)}
+      // flex-auto: its shape is where it starts, and it takes the room left.
+      className={cn(
+        'w-full',
+        over && !href && UNDER_CAPTION,
+        fill && 'min-h-0 flex-auto'
+      )}
       marks={editable('src', 'picture')}
     />
   );
@@ -83,7 +96,15 @@ export function SiteImage({
       name="site-image"
       defaults={{ tone: 'plain' }}
       {...root}
-      className={cn('m-0', over && 'grid grid-cols-1', root.className)}
+      data-fill={fill ? '' : undefined}
+      className={cn(
+        'm-0',
+        over && 'grid grid-cols-1',
+        // A grid stretches the picture's cell by itself; a column has to
+        // be told which child takes the room.
+        fill && (over ? 'grid-rows-[1fr]' : 'flex flex-col'),
+        root.className
+      )}
     >
       {href ? (
         <SiteLink
@@ -94,7 +115,11 @@ export function SiteImage({
           opens={opens}
           action="image_click"
           aria-label={linkName || undefined}
-          className={cn('block', over && UNDER_CAPTION)}
+          className={cn(
+            fill ? 'flex min-h-0 flex-auto flex-col' : 'block',
+            over && UNDER_CAPTION
+          )}
+          data-part="link"
           {...editable('href', 'link')}
         >
           {picture}
@@ -179,6 +204,7 @@ export function LogoStrip({
     // Logos are at most 160 px wide (max-w-40).
     const image = source ? (
       <img
+        data-part="picture"
         {...editable(editPath(path, 'src'), 'picture')}
         {...imageAttrs(source, '160px')}
         alt={hidden ? '' : logo.alt}
@@ -191,6 +217,7 @@ export function LogoStrip({
       />
     ) : (
       <span
+        data-part="caption"
         {...editable(editPath(path, 'alt'))}
         className="text-site-text-2 font-bold"
       >
@@ -215,6 +242,7 @@ export function LogoStrip({
             opens={logo.opens}
             action="logo_click"
             className="flex items-center"
+            data-part="link"
             {...editable(editPath(path, 'href'), 'link')}
           >
             {image}
@@ -236,6 +264,7 @@ export function LogoStrip({
     >
       {filled(title) ? (
         <Heading
+          data-part="title"
           {...editable('title')}
           className="text-site-text-2 m-0 text-xs font-bold"
         >

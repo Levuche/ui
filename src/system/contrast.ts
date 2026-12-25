@@ -2,21 +2,22 @@ import {
   cleanBackground,
   cleanPageBackground,
   MIN_GRADIENT_STRENGTH,
+  weakestCover,
   type BackgroundFill,
+  type BackgroundPattern,
   type BackgroundInk,
   type BlockBackground,
+  type CleanImageBackground,
+  type CleanVideoBackground,
   type CleanLayer,
   type CleanLayeredBackground,
   type PageBackground,
 } from './background';
 import type { BlockLook } from './look';
 import { nameTint, type NameLook } from './name-style';
-import {
-  isSafeColor,
-  schemeTheme,
-  type SiteColors,
-  type SiteTheme,
-} from './theme';
+import { isSafeColor } from './safe-color';
+import { schemeTheme } from './scheme-theme';
+import type { SiteColors, SiteTheme } from './theme';
 
 /*
  * Contrast checks for a creator's own colours. isSafeColor only says a colour
@@ -86,6 +87,8 @@ export const SCHEME_COLORS: Record<'light' | 'dark', Required<SiteColors>> = {
 /** Text needs 4.5:1; buttons and other controls need 3:1 against the page. */
 export const TEXT_CONTRAST = 4.5;
 export const CONTROL_CONTRAST = 3;
+/** Large words, such as a section's title, need 3:1 (WCAG 1.4.3). */
+export const LARGE_TEXT_CONTRAST = 3;
 
 /** The pairs the blocks draw, foreground on background. */
 const PAIRS: readonly {
@@ -173,7 +176,11 @@ export function contrastIssues(theme: SiteTheme = {}): ContrastIssue[] {
   return inBoth(theme, oneContrastIssues);
 }
 
-function oneContrastIssues(theme: SiteTheme): ContrastIssue[] {
+function oneContrastIssues(
+  theme: SiteTheme,
+  /** The keys a fix may change; left out, every colour the theme sets. */
+  changeable?: ReadonlySet<ColorKey>
+): ContrastIssue[] {
   const scheme = theme.scheme === 'dark' ? 'dark' : 'light';
   const chosen = new Set<ColorKey>();
   const colors: Record<ColorKey, Rgba> = {} as Record<ColorKey, Rgba>;
@@ -181,7 +188,7 @@ function oneContrastIssues(theme: SiteTheme): ContrastIssue[] {
     const own = theme.colors?.[key];
     const parsed =
       typeof own === 'string' && isSafeColor(own) ? parseColor(own) : null;
-    if (parsed) chosen.add(key);
+    if (parsed && (!changeable || changeable.has(key))) chosen.add(key);
     colors[key] = parsed ?? (parseColor(SCHEME_COLORS[scheme][key]) as Rgba);
   }
   // A see-through colour is seen over the page, and the page over white or
@@ -211,6 +218,50 @@ function oneContrastIssues(theme: SiteTheme): ContrastIssue[] {
     });
   }
   return issues;
+}
+
+/**
+ * The pairs a section's own colours (BlockLook.colors and darkColors,
+ * ui#324) make too faint to read on this page, each with a nearby colour
+ * that passes. A section's colours are laid over the page's, as on the page,
+ * and only pairs with at least one of the section's own colours are kept:
+ * the page's own pairs are contrastIssues'. On an Auto page the dark version
+ * is checked too: there the section's light colours stay unless it has dark
+ * ones, which is just the case this catches, and an issue there has
+ * `inDark: true` and a key of darkColors to change. A section with no
+ * colours of its own has no issues.
+ */
+export function sectionContrastIssues(
+  theme: SiteTheme = {},
+  look: Pick<BlockLook, 'colors' | 'darkColors'> = {}
+): ContrastIssue[] {
+  const check = (version: SiteTheme, own: SiteColors) => {
+    const keys = new Set(
+      (Object.keys(own) as ColorKey[]).filter((key) => {
+        const value = own[key];
+        return typeof value === 'string' && isSafeColor(value);
+      })
+    );
+    if (!keys.size) return [];
+    const colors: SiteColors = { ...version.colors };
+    for (const key of keys) colors[key] = own[key];
+    return oneContrastIssues({ ...version, colors }, keys).filter(
+      (issue) => keys.has(issue.foreground) || keys.has(issue.background)
+    );
+  };
+  const light = look.colors ?? {};
+  if (theme.scheme !== 'auto') return check(theme, light);
+  return [
+    ...check(schemeTheme(theme, 'light'), light),
+    ...check(schemeTheme(theme, 'dark'), {
+      ...light,
+      ...look.darkColors,
+    }).map((issue) => ({
+      ...issue,
+      label: `${issue.label} in dark mode`,
+      inDark: true as const,
+    })),
+  ];
 }
 
 /**
@@ -249,6 +300,26 @@ export function contrastRatio(foreground: string, background: string) {
   if (!fg || !bg) return null;
   const back = over(bg, WHITE);
   return contrast(over(fg, back), back);
+}
+
+/**
+ * `color` as #rrggbb, moved in lightness (same hue) only as far as it must
+ * to reach `needed` against `against`: an icon in its own colour on its
+ * tile, say. Null when either isn't a plain colour.
+ */
+export function readableOn(
+  color: string,
+  against: string,
+  needed: number
+): string | null {
+  const fg = isSafeColor(color) ? parseColor(color) : null;
+  const bg = isSafeColor(against) ? parseColor(against) : null;
+  if (!fg || !bg) return null;
+  const back = over(bg, WHITE);
+  const front = over(fg, back);
+  return contrast(front, back) >= needed
+    ? toHex(front)
+    : nearestPassing(front, back, needed);
 }
 
 /**
@@ -298,7 +369,7 @@ type BlockPalette = {
   /** The block's text colours, each with a name for the creator. */
   texts: [string, Rgba][];
   /** A theme colour as it reads inside the block's tone. */
-  color: (key: BackgroundFill | BackgroundInk) => Rgba;
+  color: (key: BackgroundFill | BackgroundInk | 'onAccent') => Rgba;
 };
 
 /** `share` of `top` laid over `under`. */
@@ -341,7 +412,7 @@ function blockPalette(
   const strong = (fill: Rgba, on: Rgba, line: number, panel: number) => ({
     fill,
     texts: [['Text', on]] as [string, Rgba][],
-    color: (key: BackgroundFill | BackgroundInk) =>
+    color: (key: BackgroundFill | BackgroundInk | 'onAccent') =>
       key === 'surface'
         ? fill
         : key === 'text' || key === 'text2' || key === 'link'
@@ -377,6 +448,51 @@ function blockPalette(
 }
 
 /**
+ * `share` (0 to 1) of colour `top` over `under`, as #rrggbb: tokens.css's
+ * color-mix, worked out in sRGB, which is near enough for a contrast check.
+ * Null when either isn't a plain colour.
+ */
+export function mixHex(top: string, share: number, under: string) {
+  const a = isSafeColor(top) ? parseColor(top) : null;
+  const b = isSafeColor(under) ? parseColor(under) : null;
+  if (!a || !b) return null;
+  return toHex(mix(over(a, WHITE), share, over(b, WHITE)));
+}
+
+/** A tone's colours, as #rrggbb: what `blockPaint` (surface.ts) starts from. */
+export type TonePaint = {
+  /** The colour behind the words. */
+  fill: string;
+  /** The words. */
+  text: string;
+  /** The softer words: the same as `text` on a strong tone. */
+  text2: string;
+  /** The page's accent and the words on it, inside this block. */
+  accent: string;
+  onAccent: string;
+};
+
+/**
+ * The colours a block's tone draws it in, for one version of the theme
+ * (see schemeTheme): as tokens.css swaps them, with the block's own colours
+ * over the theme's. For the editor's checks; see blockPaint.
+ */
+export function tonePaint(
+  theme: SiteTheme,
+  look: Pick<BlockLook, 'tone' | 'colors'> = {}
+): TonePaint {
+  const block = blockPalette(theme, look);
+  const [text, text2] = block.texts;
+  return {
+    fill: toHex(block.fill),
+    text: toHex(text[1]),
+    text2: toHex((text2 ?? text)[1]),
+    accent: toHex(block.color('accent')),
+    onAccent: toHex(block.color('onAccent')),
+  };
+}
+
+/**
  * Text on a picture under a layer of `fill` at `dim` percent, against the
  * worst picture there could be. Any pixel lands between the layer over black
  * and the layer over white; if the text's own lightness is in that range,
@@ -390,16 +506,53 @@ function pictureRatio(text: Rgba, fill: Rgba, dim: number) {
   return Math.min(contrast(text, dark), contrast(text, light));
 }
 
+/**
+ * A picture's cover raised so its faintest part is at least `value`
+ * percent: the dim, and the fade's strength when it has one.
+ */
+function strongerCover<T extends CleanImageBackground | CleanVideoBackground>(
+  clean: T,
+  value: number
+): T {
+  return {
+    ...clean,
+    dim: Math.max(clean.dim, value),
+    ...(clean.fade
+      ? { fadeStrength: Math.max(clean.fadeStrength ?? 100, value) }
+      : {}),
+  };
+}
+
+const BLACK: Rgba = { r: 0, g: 0, b: 0, a: 1 };
+
+/**
+ * The colours a pattern's ink can make over `under`: its ink at `share`,
+ * or for grain, which has dark and light specks (ui#368), both.
+ */
+function inksOver(
+  pattern: BackgroundPattern,
+  ink: Rgba | null,
+  share: number,
+  under: Rgba
+): Rgba[] {
+  if (pattern === 'grain')
+    return [mix(BLACK, share, under), mix(WHITE, share, under)];
+  return ink ? [mix(ink, share, under)] : [];
+}
+
 /** Text on a pattern's lines: the ink at `opacity` percent over the fill. */
 function patternRatio(
   text: Rgba,
   block: BlockPalette,
+  pattern: BackgroundPattern,
   ink: Rgba,
   opacity: number
 ) {
   return Math.min(
     contrast(text, block.fill),
-    contrast(text, mix(ink, opacity / 100, block.fill))
+    ...inksOver(pattern, ink, opacity / 100, block.fill).map((color) =>
+      contrast(text, color)
+    )
   );
 }
 
@@ -421,8 +574,9 @@ function layersRatio(text: Rgba, block: BlockPalette, layers: CleanLayer[]) {
           : block.color(stop)
       );
     } else if (layer.type === 'image') {
-      const dark = mix(block.fill, layer.dim / 100, { r: 0, g: 0, b: 0, a: 1 });
-      const light = mix(block.fill, layer.dim / 100, WHITE);
+      const cover = weakestCover(layer) / 100;
+      const dark = mix(block.fill, cover, { r: 0, g: 0, b: 0, a: 1 });
+      const light = mix(block.fill, cover, WHITE);
       const lum = luminance(text);
       if (lum >= luminance(dark) && lum <= luminance(light)) return 1;
       colors = [dark, light];
@@ -430,10 +584,13 @@ function layersRatio(text: Rgba, block: BlockPalette, layers: CleanLayer[]) {
       const ink = layer.ownColor
         ? parseColor(layer.ownColor)
         : block.color(layer.color);
-      if (!ink) continue;
       const share =
         (layer.type === 'glow' ? layer.strength : layer.opacity) / 100;
-      colors = [...colors, ...colors.map((color) => mix(ink, share, color))];
+      const pattern = layer.type === 'pattern' ? layer.pattern : 'dots';
+      colors = [
+        ...colors,
+        ...colors.flatMap((color) => inksOver(pattern, ink, share, color)),
+      ];
     }
   }
   return Math.min(...colors.map((color) => contrast(text, color)));
@@ -458,9 +615,14 @@ function gentlerLayers(
           ...layer,
           strength: less(layer.strength, MIN_GRADIENT_STRENGTH),
         };
+      const stronger = (value: number) =>
+        Math.round(value + ((100 - value) * step) / 20);
       return {
         ...layer,
-        dim: Math.round(layer.dim + ((100 - layer.dim) * step) / 20),
+        dim: stronger(layer.dim),
+        ...(layer.fade
+          ? { fadeStrength: stronger(layer.fadeStrength ?? 100) }
+          : {}),
       };
     }),
   };
@@ -559,12 +721,20 @@ function oneBackgroundIssues(
 
   const ratioAt = (text: Rgba, value: number) =>
     clean.type === 'pattern'
-      ? patternRatio(text, block, block.color(clean.color), value)
+      ? patternRatio(
+          text,
+          block,
+          clean.pattern,
+          block.color(clean.color),
+          value
+        )
       : pictureRatio(text, block.fill, value);
+  // A picture is measured at the faintest part of its cover.
   const passes = (value: number) =>
     block.texts.every(([, text]) => ratioAt(text, value) >= TEXT_CONTRAST);
   // A picture needs a stronger layer; a pattern, fainter lines.
-  const current = clean.type === 'pattern' ? clean.opacity : clean.dim;
+  const current =
+    clean.type === 'pattern' ? clean.opacity : weakestCover(clean);
   const steps =
     clean.type === 'pattern'
       ? Array.from({ length: current }, (_, i) => current - i)
@@ -575,7 +745,7 @@ function oneBackgroundIssues(
       ? undefined
       : clean.type === 'pattern'
         ? { ...clean, opacity: value }
-        : { ...clean, dim: value };
+        : strongerCover(clean, value);
   const where = clean.type === 'pattern' ? 'the pattern' : 'the picture';
   for (const [label, text] of block.texts) {
     const ratio = ratioAt(text, current);
@@ -691,7 +861,7 @@ export function fixPageBackground(
 export type NameColorIssue = {
   /** The contrast now, to two decimals. */
   ratio: number;
-  /** What it needs: 4.5, as for any text. */
+  /** What it needs: 4.5 as for any text, or 3 for words set apart. */
   needed: number;
   /** The theme's text colour passes there, so the editor can offer it. */
   suggestion?: 'text';
@@ -712,12 +882,21 @@ export function nameColorIssue(
   look: Pick<BlockLook, 'tone' | 'colors'> = {},
   theme: SiteTheme = {}
 ): NameColorIssue | null {
+  return wordsColorIssue(name, look, theme, TEXT_CONTRAST);
+}
+
+/** nameColorIssue for words that need `needed`: 4.5, or 3 for large ones. */
+function wordsColorIssue(
+  name: Pick<NameLook, 'color' | 'tint'>,
+  look: Pick<BlockLook, 'tone' | 'colors'>,
+  theme: SiteTheme,
+  needed: number
+): NameColorIssue | null {
   if (theme.scheme === 'auto') {
-    const dark = nameColorIssue(name, look, schemeTheme(theme, 'dark'));
-    return (
-      nameColorIssue(name, look, schemeTheme(theme, 'light')) ??
-      (dark ? { ...dark, inDark: true } : null)
-    );
+    const version = (scheme: 'light' | 'dark') =>
+      wordsColorIssue(name, look, schemeTheme(theme, scheme), needed);
+    const dark = version('dark');
+    return version('light') ?? (dark ? { ...dark, inDark: true } : null);
   }
   const block = blockPalette(theme, look);
   const tint = nameTint(name.tint);
@@ -728,39 +907,162 @@ export function nameColorIssue(
     name.color === 'accent' || name.color === 'link' ? name.color : 'text';
   const ink = own ? over(own, block.fill) : block.color(key);
   const ratio = contrast(ink, block.fill);
-  if (ratio >= TEXT_CONTRAST) return null;
-  const text = contrast(block.color('text'), block.fill) >= TEXT_CONTRAST;
+  if (ratio >= needed) return null;
+  const text = contrast(block.color('text'), block.fill) >= needed;
   return {
     ratio: Math.floor(ratio * 100) / 100,
-    needed: TEXT_CONTRAST,
+    needed,
     ...(text ? { suggestion: 'text' as const } : {}),
   };
 }
 
 /* ---------- Words set apart in their own colour ---------- */
 
+type HighlightLook = Pick<BlockLook, 'tone' | 'colors'>;
+
 /**
- * Whether words set apart in their own colour (SiteTheme or BlockLook
- * `highlightColor`, gap 5 of the Gui Paulino rebuild) can be read, by WCAG
- * 2.2 AA (4.5:1, as any text). Null when they can, or when the colour isn't
+ * Where a colour for words set apart shows: a section's own on its own tone,
+ * the page's on the page and on a plain or muted card (cards with their own
+ * fill or a coloured tone keep their words' colour, tokens.css).
+ */
+const highlightPlaces = (look?: HighlightLook): HighlightLook[] =>
+  look ? [look] : [{ tone: 'plain' }, { tone: 'surface' }, { tone: 'muted' }];
+
+/**
+ * Whether a colour for words set apart (SiteTheme or BlockLook
+ * `highlightColor`, gap 5 of the reference page rebuild) can be used, by WCAG
+ * 2.2 AA. It has to reach 3:1, what large words need: a title shows the
+ * colour exactly, and smaller words draw it in a shade that reaches 4.5:1
+ * (highlightSmallColor, app#731). Null when it can, or when the colour isn't
  * one isSafeColor lets through. With no `look`, it's the page's colour,
- * checked where it shows: on the page and on a plain card (cards with
- * their own fill or a coloured tone keep their words' colour, tokens.css).
+ * checked on the page and on plain cards; with one, the section's own.
  */
 export function highlightColorIssue(
   color: unknown,
   theme: SiteTheme = {},
-  look?: Pick<BlockLook, 'tone' | 'colors'>
+  look?: HighlightLook
+): NameColorIssue | null {
+  // On a muted card the page's colour is drawn in the shade, titles too.
+  const places = highlightPlaces(look).filter(
+    (place) => look || place.tone !== 'muted'
+  );
+  return tintIssue(color, theme, places, LARGE_TEXT_CONTRAST);
+}
+
+/** The first place a colour doesn't reach `needed`, or null. */
+function tintIssue(
+  color: unknown,
+  theme: SiteTheme,
+  places: HighlightLook[],
+  needed: number
 ): NameColorIssue | null {
   if (typeof color !== 'string' || !isSafeColor(color)) return null;
-  const where: Pick<BlockLook, 'tone' | 'colors'>[] = look
-    ? [look]
-    : [{ tone: 'plain' }, { tone: 'surface' }, { tone: 'muted' }];
-  for (const one of where) {
-    const issue = nameColorIssue({ tint: color }, one, theme);
+  for (const place of places) {
+    const issue = wordsColorIssue({ tint: color }, place, theme, needed);
     if (issue) return issue;
   }
   return null;
+}
+
+/**
+ * The shade small words set apart are drawn in (app#731): the colour moved
+ * in lightness, same hue, only as far as it must to reach 4.5:1 everywhere it
+ * shows, as #rrggbb, or the text colour where no shade can. Null when the
+ * colour itself reads there, so it's drawn as it is, or isn't a plain one.
+ * For one version of an Auto page, pass schemeTheme's; with scheme `auto` it
+ * answers for the light one.
+ */
+export function highlightSmallColor(
+  color: unknown,
+  theme: SiteTheme = {},
+  look?: HighlightLook
+): string | null {
+  if (typeof color !== 'string' || !isSafeColor(color)) return null;
+  const own = parseColor(color);
+  if (!own) return null;
+  const version = schemeTheme(theme, 'light');
+  const blocks = highlightPlaces(look).map((place) =>
+    blockPalette(version, place)
+  );
+  const reads = (ink: Rgba) =>
+    blocks.every(
+      ({ fill }) => contrast(over(ink, fill), fill) >= TEXT_CONTRAST
+    );
+  if (reads(own)) return null;
+  // The nearest shade for each place; one of them usually reads on them all.
+  const shades = blocks
+    .map(({ fill }) => nearestPassing(over(own, fill), fill, TEXT_CONTRAST))
+    .filter((shade) => reads(parseColor(shade) as Rgba));
+  const lightness = (value: Rgba) => toOklch(value).L;
+  const from = lightness(over(own, blocks[0]!.fill));
+  const away = (shade: string) =>
+    Math.abs(lightness(parseColor(shade) as Rgba) - from);
+  const [nearest] = shades.sort((a, b) => away(a) - away(b));
+  return nearest ?? toHex(blocks[0]!.color('text'));
+}
+
+/**
+ * The CSS variables that draw small words set apart in their shade, for the
+ * page (no `look`) or a section with its own `highlightColor`. On an Auto
+ * page each version has its own, and tokens.css picks one by the visitor's
+ * device. Empty for the page where every shade is the colour itself; a
+ * section always says its own, so the page's never lands on its words.
+ */
+export function highlightSmallStyle(
+  color: unknown,
+  theme: SiteTheme = {},
+  look?: HighlightLook & Pick<BlockLook, 'darkColors'>
+): Record<string, string> {
+  if (typeof color !== 'string' || !isSafeColor(color)) return {};
+  const shade = (version: SiteTheme, colors?: SiteColors) =>
+    highlightSmallColor(
+      color,
+      version,
+      look && { tone: look.tone, colors: colors ?? look.colors }
+    );
+  const own = color.trim();
+  if (theme.scheme !== 'auto') {
+    const small = shade(theme);
+    return small || look ? { '--site-highlight-small': small ?? own } : {};
+  }
+  const light = shade(schemeTheme(theme, 'light'));
+  const dark = shade(schemeTheme(theme, 'dark'), {
+    ...look?.colors,
+    ...look?.darkColors,
+  });
+  if (!light && !dark && !look) return {};
+  return {
+    '--site-light-highlight-small': light ?? own,
+    '--site-dark-highlight-small': dark ?? own,
+  };
+}
+
+/* ---------- The page's heading colours ---------- */
+
+/**
+ * Whether the page's colour for headings or subheadings (SiteTheme
+ * `headingColor` or `subheadingColor`, app#3) can be read, by WCAG 2.2 AA.
+ * It asks for 4.5:1, as for any text, so a small title inside a card reads
+ * too. Checked where the colour shows: on the page and on plain, filled and
+ * muted cards (a card with its own fill, a coloured tone or a section with
+ * its own colours keeps its headings' colour, tokens.css), in both versions
+ * of an Auto page. With `version`, an Auto page's colour for that version
+ * alone (headingColor for `light`, darkHeadingColor for `dark`) is checked
+ * on that version only. Null when it reads, or when the colour isn't one
+ * isSafeColor lets through.
+ */
+export function headingColorIssue(
+  color: unknown,
+  theme: SiteTheme = {},
+  version?: 'light' | 'dark'
+): NameColorIssue | null {
+  if (version && theme.scheme === 'auto') {
+    // One version's own colour (SiteTheme darkHeadingColor): checked only
+    // where it shows.
+    const issue = headingColorIssue(color, schemeTheme(theme, version));
+    return issue && version === 'dark' ? { ...issue, inDark: true } : issue;
+  }
+  return tintIssue(color, theme, highlightPlaces(), TEXT_CONTRAST);
 }
 
 /* ---------- A card's own surface ---------- */
@@ -806,6 +1108,8 @@ export function surfacePaint(
     color2?: string;
     ink?: 'auto' | 'light' | 'dark';
     needed?: number;
+    /** The colours as given, not moved for the words (ui#308). */
+    exact?: boolean;
   } = {}
 ): SurfacePaint | null {
   const read = (value: string | undefined) =>
@@ -838,7 +1142,7 @@ export function surfacePaint(
   const away = chosen === 'light' ? 0 : 1;
   const needed = (options.needed ?? TEXT_CONTRAST) + 0.05;
   const readable = (fill: Rgba) =>
-    contrast(ink, fill) >= needed
+    options.exact || contrast(ink, fill) >= needed
       ? fill
       : moveLightness(fill, away, (l) => {
           const { C, h } = toOklch(fill);

@@ -6,9 +6,9 @@ import { editable } from '../system/edit';
 import { filled } from '../system/filled';
 import {
   cleanFormFields,
+  formRows,
   FORM_LONG_MAX,
   FORM_SHORT_MAX,
-  FORM_TRAP,
   type FormAnswerProblem,
   type FormField,
   type FormQuestionStyle,
@@ -18,7 +18,8 @@ import {
 import type { FormStatus } from '../system/state';
 import { usePageWords } from '../system/page-words';
 import { WORDS_EN } from '../system/words/en';
-import { Field } from '../molecules/field';
+import { Field, RequiredMark } from '../molecules/field';
+import { SpamTrap } from '../molecules/spam-trap';
 import { FormNotice } from '../molecules/form-notice';
 import { ItemHead, type HeadingTag } from '../molecules/item-head';
 
@@ -112,8 +113,8 @@ export function FormSection({
   labels?: Partial<FormSectionLabels>;
   buttonVariant?: SiteButtonVariant;
   /**
-   * The button's words, as "Pick a time" (gap 6 of the Gui Paulino
-   * rebuild). Left out or blank, the page's "Send" (`labels.button`).
+   * The button's words, as "Pick a time" (gap 6 of the reference page
+   * rebuild). Left out or blank, the page's "Send answers" (`labels.button`).
    */
   buttonLabel?: string;
   /** Ends the button with an arrow (see BUTTON_ARROW_SETTING). */
@@ -148,7 +149,10 @@ export function FormSection({
   const shownProblem = (field: ShownFormField) => {
     const problem = problems?.[field.name];
     return problem && PROBLEM_WORDS[problem] ? (
-      <span {...editable(`labels.${PROBLEM_WORDS[problem]}`)}>
+      <span
+        data-part="message"
+        {...editable(`labels.${PROBLEM_WORDS[problem]}`)}
+      >
         {words[PROBLEM_WORDS[problem]]}
       </span>
     ) : undefined;
@@ -174,12 +178,57 @@ export function FormSection({
         {field.label}
       </span>
       {field.required ? (
-        <span className="text-site-text-2 ms-2 text-xs font-normal">
+        <RequiredMark>
           <span {...editable('labels.required')}>{words.required}</span>
-        </span>
+        </RequiredMark>
       ) : null}
     </>
   );
+  /** One question, drawn on its own or as one of a row’s two halves. */
+  const question = (field: ShownFormField) => {
+    const problem = shownProblem(field);
+    const help = field.help ? (
+      <span {...editable(`fields.${field.index}.help`)}>{field.help}</span>
+    ) : undefined;
+    if (field.type === 'choice' || field.type === 'choices') {
+      return (
+        <PickQuestion
+          key={field.index}
+          field={field}
+          legend={label(field)}
+          help={help}
+          problem={problem}
+          picked={given(field)}
+          busy={busy}
+        />
+      );
+    }
+    return (
+      <Field
+        key={field.index}
+        label={label(field)}
+        hint={help}
+        error={problem}
+        name={field.name}
+        type={
+          field.type === 'email'
+            ? 'email'
+            : field.type === 'phone'
+              ? 'tel'
+              : undefined
+        }
+        multiline={field.type === 'longText'}
+        rows={field.type === 'longText' ? 4 : undefined}
+        maxLength={field.type === 'longText' ? FORM_LONG_MAX : FORM_SHORT_MAX}
+        autoComplete={autoCompleteFor(field)}
+        placeholder={field.placeholder}
+        required={field.required}
+        defaultValue={given(field)[0]}
+        readOnly={busy}
+      />
+    );
+  };
+
   return (
     <Block
       as="form"
@@ -201,62 +250,22 @@ export function FormSection({
       ) : null}
       {sent ? null : (
         <>
-          {questions.map((field) => {
-            const problem = shownProblem(field);
-            const help = field.help ? (
-              <span {...editable(`fields.${field.index}.help`)}>
-                {field.help}
-              </span>
-            ) : undefined;
-            if (field.type === 'choice' || field.type === 'choices') {
-              return (
-                <PickQuestion
-                  key={field.index}
-                  field={field}
-                  legend={label(field)}
-                  help={help}
-                  problem={problem}
-                  picked={given(field)}
-                  busy={busy}
-                />
-              );
-            }
-            return (
-              <Field
-                key={field.index}
-                label={label(field)}
-                hint={help}
-                error={problem}
-                name={field.name}
-                type={
-                  field.type === 'email'
-                    ? 'email'
-                    : field.type === 'phone'
-                      ? 'tel'
-                      : undefined
-                }
-                multiline={field.type === 'longText'}
-                rows={field.type === 'longText' ? 4 : undefined}
-                maxLength={
-                  field.type === 'longText' ? FORM_LONG_MAX : FORM_SHORT_MAX
-                }
-                autoComplete={autoCompleteFor(field)}
-                placeholder={field.placeholder}
-                required={field.required}
-                defaultValue={given(field)[0]}
-                readOnly={busy}
-              />
-            );
-          })}
-          {/* Only bots see and fill this. */}
-          <input
-            type="text"
-            name={FORM_TRAP}
-            tabIndex={-1}
-            autoComplete="off"
-            aria-hidden
-            className="absolute -start-[9999px] size-px opacity-0"
-          />
+          {formRows(questions).map((row) =>
+            row.length === 1 ? (
+              question(row[0])
+            ) : (
+              // Two half questions (ui#315): side by side once the form is
+              // 28rem wide, stacked on a phone. Order and tab order are the
+              // list's; with no half questions this wrapper is never drawn.
+              <div key={row[0].index} data-field-row className="@container">
+                <div className="gap-block-gap grid items-start @md:grid-cols-2 [&>*]:min-w-0">
+                  {row.map(question)}
+                </div>
+              </div>
+            )
+          )}
+          {/* Only bots fill this (ui#294). */}
+          <SpamTrap />
           <SiteButton
             type="submit"
             variant={buttonVariant}
@@ -273,6 +282,7 @@ export function FormSection({
           </SiteButton>
           {filled(buttonNote) ? (
             <p
+              data-part="detail"
               {...editable('buttonNote')}
               className="text-site-text-2 m-0 text-center text-xs"
             >
@@ -283,8 +293,16 @@ export function FormSection({
       )}
       <FormNotice
         status={status}
-        sent={<span {...editable('labels.sent')}>{words.sent}</span>}
-        error={<span {...editable('labels.error')}>{words.error}</span>}
+        sent={
+          <span data-part="message" {...editable('labels.sent')}>
+            {words.sent}
+          </span>
+        }
+        error={
+          <span data-part="message" {...editable('labels.error')}>
+            {words.error}
+          </span>
+        }
       />
     </Block>
   );
@@ -336,12 +354,14 @@ function PickQuestion({
         // A second, smaller line (gap 7), read with the option.
         <span className="flex min-w-0 flex-col">
           <span
+            data-part="label"
             {...editable(`fields.${field.index}.options.${item.index}.label`)}
             className="[overflow-wrap:anywhere]"
           >
             {item.label}
           </span>
           <span
+            data-part="detail"
             {...editable(`fields.${field.index}.options.${item.index}.hint`)}
             className="text-site-text-2 text-xs [overflow-wrap:anywhere]"
           >
@@ -350,6 +370,7 @@ function PickQuestion({
         </span>
       ) : (
         <span
+          data-part="label"
           {...editable(`fields.${field.index}.options.${item.index}.label`)}
           className="[overflow-wrap:anywhere]"
         >
@@ -380,6 +401,7 @@ function PickQuestion({
             className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0"
           >
             <legend
+              data-part="label"
               {...editable(
                 `fields.${field.index}.options.${group.options[0].index}.group`
               )}

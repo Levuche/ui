@@ -1,4 +1,9 @@
 import type { CSSProperties } from 'react';
+import { buttonStyleProps, type ButtonStyle } from './button-style';
+import {
+  sectionTextStyleProps,
+  type SectionTextStyles,
+} from './section-text-style';
 import {
   backgroundProps,
   type BackgroundPattern,
@@ -8,15 +13,24 @@ import {
 import type { BlockBadge } from './badge';
 import type { BlockStatus } from './status';
 import { cn } from './cn';
+import { highlightSmallStyle } from './contrast';
 import { customStyleAttributes } from './custom-style';
 import { overlayName } from './overlay';
+import type { PageSettings } from './page-context';
 import { showWhenMark, type BlockShowWhen } from './page-state';
+import { spaceProps, type BlockSpace } from './space';
+import { attentionProps, type BlockAttention } from './attention';
+import { given, hasSectionDefaults } from './section-defaults';
 import { surfaceProps, type BlockSurface, type SurfaceFill } from './surface';
+import { isSafeColor } from './safe-color';
 import {
   SITE_HOVERS,
+  SITE_TAPS,
+  sectionDarkStyle,
   siteThemeStyle,
   type SiteColors,
   type SiteHover,
+  type SiteTap,
 } from './theme';
 
 /*
@@ -74,11 +88,29 @@ export type BlockShadow = (typeof BLOCK_SHADOWS)[number];
 /**
  * How the block appears when the page loads. `none` leaves it to the page's
  * entrance (SiteTheme.entrance), which is still unless the page picks one;
- * any other choice replaces the page's for this block. Always off for
- * visitors who ask their device for less motion.
+ * `still` keeps this block still whatever the page picks (ui#317); any
+ * other choice replaces the page's for this block. Always off for visitors
+ * who ask their device for less motion.
  */
-export const BLOCK_MOTIONS = ['none', 'fade', 'rise', 'scale'] as const;
+export const BLOCK_MOTIONS = [
+  'none',
+  'fade',
+  'rise',
+  'scale',
+  'still',
+] as const;
 export type BlockMotion = (typeof BLOCK_MOTIONS)[number];
+
+/**
+ * How the items of a list section (its link rows or cards) appear
+ * (ui#317): `together` with the section (the default, as before), or
+ * `one-by-one`, a short step apart, so the last is in place within about a
+ * second. On a page whose entrances play as sections scroll into view, each
+ * item comes in as it does. Always still for visitors who ask their device
+ * for less motion.
+ */
+export const BLOCK_ITEM_ENTRANCES = ['together', 'one-by-one'] as const;
+export type BlockItemEntrance = (typeof BLOCK_ITEM_ENTRANCES)[number];
 
 /**
  * A small loop the block keeps doing once it's on the page:
@@ -114,10 +146,24 @@ export type BlockLook = {
   align?: BlockAlign;
   shadow?: BlockShadow;
   motion?: BlockMotion;
+  /** How the items of a list section appear; see BlockItemEntrance. */
+  itemEntrance?: BlockItemEntrance;
   /** A small loop the block keeps doing; see BlockEffect. */
   effect?: BlockEffect;
+  /**
+   * A shine or a short wiggle that plays a few times to catch the eye, on
+   * one section per page (ui#319, attention.ts). It takes the place of
+   * `effect`. Left out, nothing plays.
+   */
+  attention?: BlockAttention;
   /** This block's own colours, over the page theme's. Same keys as a theme. */
   colors?: SiteColors;
+  /**
+   * The colours this block uses on an Auto page when the visitor's device
+   * is dark (ui#324), same keys. A key left out keeps its colour from
+   * `colors`, or the page's dark version's. Ignored on light and dark pages.
+   */
+  darkColors?: SiteColors;
   /**
    * This block's own font, as a CSS font-family list. Its headings take it
    * too, unless `headingFont` is set.
@@ -170,6 +216,11 @@ export type BlockLook = {
    * the blocks leaves it out; the block itself only writes `data-show-when`.
    */
   showWhen?: BlockShowWhen;
+  /**
+   * This section's own space above and below it, in px (0 to 96), in place
+   * of the page's gap on that side (see space.ts). One-column pages only.
+   */
+  space?: BlockSpace;
   /** Hide the block on these screens. Grid pages place blocks per screen instead. */
   hideOn?: BlockScreen[];
   /**
@@ -178,12 +229,35 @@ export type BlockLook = {
    */
   hover?: SiteHover;
   /**
+   * This section's card, its buttons and its rows under the pointer, each
+   * over the section's `hover` and then the page's (ui#318). Buttons only
+   * take an effect when `buttonHover` is set.
+   */
+  cardHover?: SiteHover;
+  buttonHover?: SiteHover;
+  rowHover?: SiteHover;
+  /** What this section's links do on tap and click (see SiteTap). */
+  tap?: SiteTap;
+  /**
    * This section's own CSS (C19, see custom-style.ts), for the last details
    * no setting covers. Checked and scoped to the section: it can't reach the
    * rest of the page, load files or run anything. The page draws the rules
    * (CreatorTheme sectionCss); the block only writes data-section-style.
    */
   customCss?: string;
+  /**
+   * The section's buttons: exact fill and words colours, height, corners,
+   * font, weight, text size and arrow (ui#307, see button-style.ts). Drawn
+   * as CSS variables and data-button-style; nothing when empty.
+   */
+  buttonStyle?: ButtonStyle;
+  /**
+   * This section's own text styles, by kind of words (ui#466, see
+   * section-text-style.ts): its titles, the lines under them, paragraphs,
+   * labels and so on, each one of the page's named styles and any field
+   * over it. Drawn as CSS variables and data-text-style; nothing when empty.
+   */
+  textStyles?: SectionTextStyles;
 };
 
 const LOOK_KEYS = [
@@ -193,8 +267,11 @@ const LOOK_KEYS = [
   'align',
   'shadow',
   'motion',
+  'itemEntrance',
   'effect',
+  'attention',
   'colors',
+  'darkColors',
   'font',
   'headingFont',
   'highlightColor',
@@ -206,7 +283,14 @@ const LOOK_KEYS = [
   'showWhen',
   'hideOn',
   'hover',
+  'cardHover',
+  'buttonHover',
+  'rowHover',
+  'tap',
+  'space',
   'customCss',
+  'buttonStyle',
+  'textStyles',
 ] as const satisfies readonly (keyof BlockLook)[];
 
 /**
@@ -262,10 +346,17 @@ const SHADOW_CLASSES: Record<BlockShadow, string> = {
   lg: 'shadow-lg',
 };
 
+/*
+ * Hide on follows the page's own width, as the grid and item counts do
+ * (GRID_BREAKPOINTS, 48rem and 64rem): the nearest `site-screen` container
+ * is the SiteGrid, or the page's frame (`[data-site]`). So a phone preview
+ * inside a wide editor hides what a phone hides (app#1189). Outside a page
+ * frame nothing is hidden.
+ */
 const HIDE_CLASSES: Record<BlockScreen, string> = {
-  phone: 'max-md:hidden',
-  tablet: 'md:max-lg:hidden',
-  desktop: 'lg:hidden',
+  phone: '@max-3xl/site-screen:hidden',
+  tablet: '@3xl/site-screen:@max-5xl/site-screen:hidden',
+  desktop: '@5xl/site-screen:hidden',
 };
 
 /** What the look puts on a block's element. */
@@ -277,7 +368,17 @@ export type LookProps = {
   'data-block-size': BlockScale;
   'data-radius': BlockRadius;
   'data-motion'?: BlockMotion;
+  'data-items-entrance'?: 'one-by-one';
   'data-effect'?: BlockEffect;
+  /** Set when the block catches the eye once (attention.ts). */
+  'data-attention'?: 'shine' | 'wiggle';
+  /** The colours this block sets for an Auto page's dark version (ui#324). */
+  'data-dark-colors'?: string;
+  /**
+   * The section sets its own page, card or text colour, so the page's
+   * heading colours (SiteTheme headingColor) leave its headings alone.
+   */
+  'data-own-colors'?: '';
   /** Set when the block picks its own shadow, which wins over the card style. */
   'data-shadow'?: BlockShadow;
   /** Set when the block has its own surface (see surface.ts). */
@@ -290,10 +391,23 @@ export type LookProps = {
   'data-background-move'?: 'true';
   /** Set when the block picks its own hover, which wins over the theme's. */
   'data-hover'?: SiteHover;
+  'data-card-hover'?: SiteHover;
+  'data-button-hover'?: SiteHover;
+  'data-row-hover'?: SiteHover;
+  'data-tap'?: SiteTap;
   /** The sheet or pop-up the block shows in (see overlay.ts). */
   'data-overlay'?: string;
   /** When the block shows, as "after answered" (see page-state.ts). */
   'data-show-when'?: string;
+  /** The button style's fields set, as words (see button-style.ts). */
+  'data-button-style'?: string;
+  /** The text styles' fields set, as words (see section-text-style.ts). */
+  'data-text-style'?: string;
+  /** Set when the block has its own space above or below (see space.ts). */
+  'data-space-top'?: '';
+  'data-space-bottom'?: '';
+  /** Set when the block has its own `highlightColor` (tokens.css). */
+  'data-highlight-small'?: '';
   /** The key of the block's own custom style (see custom-style.ts). */
   'data-section-style'?: string;
 };
@@ -310,12 +424,15 @@ export type LookProps = {
  * @param name The block's id from the registry (see registry.ts), written as
  *   data-block so tests, analytics and the editor can find it.
  * @param defaults The block's own defaults, used where the creator set none.
+ * @param page The page's colours (usePage().colors), which the shade of the
+ *   block's own `highlightColor` for small words is worked out on.
  */
 export function lookProps(
   name: string,
   look: BlockLook = {},
   defaults: BlockLook = {},
-  className?: string
+  className?: string,
+  page?: PageSettings['colors']
 ): LookProps {
   const tone = oneOf(BLOCK_TONES, look.tone) ?? defaults.tone ?? 'surface';
   const size = oneOf(BLOCK_SCALES, look.size) ?? defaults.size ?? 'md';
@@ -323,8 +440,15 @@ export function lookProps(
   const align = oneOf(BLOCK_ALIGNS, look.align) ?? defaults.align;
   const shadow = oneOf(BLOCK_SHADOWS, look.shadow) ?? defaults.shadow;
   const motion = oneOf(BLOCK_MOTIONS, look.motion) ?? defaults.motion;
+  const items =
+    oneOf(BLOCK_ITEM_ENTRANCES, look.itemEntrance) ?? defaults.itemEntrance;
   const effect = oneOf(BLOCK_EFFECTS, look.effect) ?? defaults.effect;
   const hover = oneOf(SITE_HOVERS, look.hover) ?? defaults.hover;
+  const cardHover = oneOf(SITE_HOVERS, look.cardHover) ?? defaults.cardHover;
+  const buttonHover =
+    oneOf(SITE_HOVERS, look.buttonHover) ?? defaults.buttonHover;
+  const rowHover = oneOf(SITE_HOVERS, look.rowHover) ?? defaults.rowHover;
+  const tap = oneOf(SITE_TAPS, look.tap) ?? defaults.tap;
   const overlay = overlayName(look.overlay ?? defaults.overlay);
   const showWhen = showWhenMark(look.showWhen ?? defaults.showWhen);
   const hideOn = (look.hideOn ?? defaults.hideOn ?? []).filter((screen) =>
@@ -336,6 +460,34 @@ export function lookProps(
   const { style: surfaceStyle, ...surface } = surfaceProps(
     look.surface ?? defaults.surface
   );
+  const { style: spaceStyle, ...space } = spaceProps(
+    look.space ?? defaults.space
+  );
+  const { style: buttonStyle, ...buttons } = buttonStyleProps(
+    look.buttonStyle ?? defaults.buttonStyle
+  );
+  const { style: textStyle, ...texts } = sectionTextStyleProps(
+    look.textStyles ?? defaults.textStyles
+  );
+  const { style: attentionStyle, ...attention } = attentionProps(
+    look.attention ?? defaults.attention
+  );
+  const { style: darkStyle, keys: darkKeys } = sectionDarkStyle(
+    look.colors ?? defaults.colors,
+    look.darkColors ?? defaults.darkColors
+  );
+  const highlightColor = look.highlightColor ?? defaults.highlightColor;
+  const highlight =
+    typeof highlightColor === 'string' && isSafeColor(highlightColor)
+      ? {
+          '--site-highlight-color': highlightColor,
+          ...highlightSmallStyle(highlightColor, page, {
+            tone,
+            colors: look.colors ?? defaults.colors,
+            darkColors: look.darkColors ?? defaults.darkColors,
+          }),
+        }
+      : undefined;
   // A shadow in the card's colour takes the place of the block's own.
   const ownShadow = surface['data-surface']
     ? (oneOf(BLOCK_SHADOWS, (look.surface ?? defaults.surface)?.shadow) ??
@@ -361,23 +513,114 @@ export function lookProps(
           defaults.headingFont ??
           look.font ??
           defaults.font,
-        highlightColor: look.highlightColor ?? defaults.highlightColor,
       }),
+      ...highlight,
+      ...darkStyle,
       ...backgroundStyle,
       ...surfaceStyle,
+      ...buttonStyle,
+      ...textStyle,
+      ...spaceStyle,
+      ...attentionStyle,
     } as CSSProperties,
     'data-block': name,
     'data-tone': tone,
     'data-block-size': size,
     'data-radius': radius,
     ...(motion && motion !== 'none' ? { 'data-motion': motion } : {}),
-    ...(effect && effect !== 'none' ? { 'data-effect': effect } : {}),
+    ...(items === 'one-by-one' ? { 'data-items-entrance': items } : {}),
+    // An attention effect takes the place of the gentle movement.
+    ...(effect && effect !== 'none' && !attention['data-attention']
+      ? { 'data-effect': effect }
+      : {}),
+    ...attention,
     ...(ownShadow ? { 'data-shadow': ownShadow } : {}),
     ...surface,
     ...background,
     ...(hover ? { 'data-hover': hover } : {}),
+    ...(cardHover ? { 'data-card-hover': cardHover } : {}),
+    ...(buttonHover ? { 'data-button-hover': buttonHover } : {}),
+    ...(rowHover ? { 'data-row-hover': rowHover } : {}),
+    ...(tap && tap !== 'auto' ? { 'data-tap': tap } : {}),
+    ...space,
     ...(overlay ? { 'data-overlay': overlay } : {}),
     ...(showWhen ? { 'data-show-when': showWhen } : {}),
+    ...(darkKeys ? { 'data-dark-colors': darkKeys } : {}),
+    ...(highlight ? { 'data-highlight-small': '' as const } : {}),
+    ...(ownsColors(look.colors ?? defaults.colors) ||
+    ownsColors(look.darkColors ?? defaults.darkColors)
+      ? { 'data-own-colors': '' as const }
+      : {}),
     ...customStyleAttributes(look.customCss ?? defaults.customCss, 'section'),
+    ...buttons,
+    ...texts,
+  };
+}
+
+/**
+ * Whether a section's colours change what its headings sit on or are
+ * written in (its page, card or text colour), as a safe colour.
+ */
+function ownsColors(colors: SiteColors | undefined): boolean {
+  return (['bg', 'surface', 'surface2', 'text'] as const).some((key) => {
+    const value = colors?.[key];
+    return typeof value === 'string' && isSafeColor(value);
+  });
+}
+
+/**
+ * One version of a section's look on an Auto page, for contrast checks and
+ * an editor's preview of each (ui#324), as schemeTheme gives the page's:
+ * for `dark`, its dark colours over its own; for `light`, its own. Run the
+ * checks with the matching schemeTheme. Without dark colours the look comes
+ * back as it is.
+ */
+export function schemeLook<T extends Pick<BlockLook, 'colors' | 'darkColors'>>(
+  look: T,
+  scheme: 'light' | 'dark'
+): T {
+  if (!('darkColors' in look)) return look;
+  const { darkColors, ...version } = look;
+  if (scheme === 'dark' && darkColors && Object.keys(darkColors).length) {
+    return { ...version, colors: { ...look.colors, ...darkColors } } as T;
+  }
+  return version as T;
+}
+
+const isLookRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/**
+ * A section's look and the block's defaults, with the page's section
+ * defaults laid in as described above. Returns the same objects when the
+ * page sets nothing, so a page without them draws exactly as before.
+ */
+export function withSectionDefaults(
+  look: BlockLook,
+  defaults: BlockLook | undefined,
+  page: unknown
+): { look: BlockLook; defaults: BlockLook | undefined } {
+  if (!hasSectionDefaults(page)) return { look, defaults };
+  const tone =
+    BLOCK_TONES.find((value) => value === look.tone) ??
+    defaults?.tone ??
+    'surface';
+  const fromPage: BlockLook = {};
+  const shadow = BLOCK_SHADOWS.find((value) => value === page.shadow);
+  if (shadow && tone !== 'plain') fromPage.shadow = shadow;
+  if (isLookRecord(page.surface) && tone === 'surface' && !look.surface) {
+    fromPage.surface = page.surface as BlockSurface;
+  }
+  const nextLook: BlockLook = { ...look };
+  if (isLookRecord(page.buttonStyle)) {
+    const own = look.buttonStyle ?? defaults?.buttonStyle;
+    nextLook.buttonStyle = {
+      ...(page.buttonStyle as ButtonStyle),
+      ...(isLookRecord(own) ? given(own) : {}),
+    };
+  }
+  return {
+    look: nextLook,
+    defaults: { ...defaults, ...fromPage },
   };
 }

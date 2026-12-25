@@ -104,13 +104,13 @@ export const EveryCorner: Story = {
 export const OnAPicture: Story = {
   render: () => (
     <div className="flex flex-col gap-10 p-6">
-      <CreatorHeader name="Gui Paulino" presence={{ state: 'online' }} />
+      <CreatorHeader name="Grey Pine" presence={{ state: 'online' }} />
       <BookingCard
         title="Book a free call"
         price="Free"
         duration="15 min"
         href="https://example.com/book"
-        media={{ type: 'photo', name: 'Gui Paulino' }}
+        media={{ type: 'photo', name: 'Grey Pine' }}
         presence={{ state: 'online', label: 'Here now' }}
       />
     </div>
@@ -125,6 +125,76 @@ export const OnAPicture: Story = {
       await expect(mark.hasAttribute('data-place-round')).toBe(true);
     }
     await expect(marks[1]!.title).toBe('Here now');
+  },
+};
+
+/**
+ * A dot's ring (ui#312): the card's colour (as before), its own colour to
+ * match a picture's border, or none. Each state keeps its shape without it.
+ */
+export const DotRing: Story = {
+  render: () => (
+    <div className="flex flex-col gap-10 p-6">
+      <CreatorHeader name="Card colour" presence={{ state: 'online' }} />
+      <CreatorHeader
+        name="Own colour"
+        presence={{
+          state: 'live',
+          ring: 'color',
+          ringColor: '#ea580c',
+          ringWidth: 3,
+        }}
+      />
+      <CreatorHeader
+        name="No ring"
+        presence={{ state: 'away', ring: 'none' }}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const dots = [
+      ...canvasElement.querySelectorAll<HTMLElement>('[data-status-dot]'),
+    ].map((dot) => getComputedStyle(dot).boxShadow);
+    await expect(dots).toHaveLength(3);
+    await expect(dots[0]).toContain('0px 0px 0px 2px');
+    await expect(dots[1]).toContain('rgb(234, 88, 12) 0px 0px 0px 3px');
+    // Away keeps its hollow ring inside, with nothing around it.
+    await expect(dots[2]).toContain('inset');
+    await expect(dots[2]).toContain('0px 0px 0px 0px');
+  },
+};
+
+/**
+ * A dot's pulse (ui#322): as its state (only live pulses), none, or a few
+ * times for any state. A live dot that stays still has a hole in its middle.
+ */
+export const DotPulse: Story = {
+  render: () => (
+    <div className="flex flex-col gap-10 p-6">
+      <CreatorHeader
+        name="Online, a few times"
+        presence={{ state: 'online', pulse: 'few' }}
+      />
+      <CreatorHeader name="Live, as before" presence={{ state: 'live' }} />
+      <CreatorHeader
+        name="Live, still"
+        presence={{ state: 'live', pulse: 'none' }}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const dots = [
+      ...canvasElement.querySelectorAll<HTMLElement>('[data-status-dot]'),
+    ];
+    await expect(dots).toHaveLength(3);
+    const less = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const spread = getComputedStyle(dots[0]!, '::before').animationName;
+    await expect(spread).toBe(less ? 'none' : 'levuche-status-ring');
+    // Still live keeps a shape of its own: a hole in its middle.
+    await expect(getComputedStyle(dots[2]!).backgroundImage).toContain(
+      'radial-gradient'
+    );
+    await expect(getComputedStyle(dots[1]!).backgroundImage).toBe('none');
   },
 };
 

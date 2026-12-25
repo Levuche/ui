@@ -18,6 +18,8 @@ export {
   relatedExamples,
   slugify as exampleSlug,
 } from './catalog';
+export { COLUMN_EXAMPLES } from './columns';
+export { SEASONAL_EXAMPLES } from './seasonal';
 export {
   RECIPES as EXAMPLE_LAYOUTS,
   RECIPE_LIST as EXAMPLE_LAYOUT_LIST,
@@ -47,6 +49,8 @@ export {
   type Example,
   type ExampleBlock,
   type ExampleGoal,
+  type ExampleGrid,
+  type ExamplePlace,
   type RecipeId as ExampleLayoutId,
   type Social as ExampleSocial,
 } from './types';

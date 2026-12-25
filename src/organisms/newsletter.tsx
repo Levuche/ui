@@ -77,6 +77,7 @@ export function NewsletterBand({
   };
   const about = filled(detail) ? (
     <p
+      data-part="detail"
       {...editable('detail', 'longText')}
       className="text-site-text-2 m-0 text-sm whitespace-pre-line"
     >
@@ -85,7 +86,11 @@ export function NewsletterBand({
   ) : null;
   const heading = (
     <div className="flex flex-col gap-1">
-      <Heading {...editable('title')} className="m-0 font-bold">
+      <Heading
+        data-part="title"
+        {...editable('title')}
+        className="m-0 font-bold"
+      >
         <TitleWords text={title} highlight={highlight} />
       </Heading>
       {about}
@@ -102,9 +107,20 @@ export function NewsletterBand({
       >
         {heading}
         <DialogButton
-          label={<span {...editable('tileLabels.open')}>{words.open}</span>}
+          // The title goes with the button's words for a screen reader, so
+          // "Sign up" says what it signs up for in a list of buttons (ui#298).
+          label={
+            <>
+              <span {...editable('tileLabels.open')}>{words.open}</span>
+              {filled(title) ? (
+                <span className="sr-only">
+                  : <TitleWords text={title} highlight={highlight} />
+                </span>
+              ) : null}
+            </>
+          }
           title={
-            <span {...editable('title')}>
+            <span data-part="title" {...editable('title')}>
               <TitleWords text={title} highlight={highlight} />
             </span>
           }
@@ -114,6 +130,8 @@ export function NewsletterBand({
           variant="outline"
           icon={<EmailIcon size={18} />}
           action="newsletter_open"
+          // After a send, open on how it went (ui#264).
+          open={status === 'sent' || status === 'error'}
         >
           {about}
           <EmailForm

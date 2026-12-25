@@ -75,3 +75,18 @@ export const OwnFooter: Story = {
     ).toBeVisible();
   },
 };
+
+/** `divider={false}` (ui#316): no line above, the policy links kept. */
+export const NoLineAbove: Story = {
+  args: { divider: false },
+  play: async ({ canvasElement, canvas }) => {
+    const footer = canvasElement.querySelector('footer');
+    await expect(footer).toHaveAttribute('data-footer-divider', 'off');
+    await expect(getComputedStyle(footer as HTMLElement).borderTopWidth).toBe(
+      '0px'
+    );
+    await expect(
+      canvas.getByRole('navigation', { name: 'Site policies' })
+    ).toBeVisible();
+  },
+};

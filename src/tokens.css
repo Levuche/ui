@@ -81,6 +81,149 @@
   margin-bottom: var(--site-section-gap);
 }
 /*
+ * A section's own space above and below it (ui#309, space.ts), in the
+ * one-column page. The page puts its gap between sections; a side that is
+ * set replaces that gap with its own space, by a margin of the difference
+ * (which can be less than nothing). --page-gap follows the page's gap
+ * class and the theme's sectionGap. The first section has no gap above it
+ * and the last none below, so their outer sides take the space as it is.
+ * Where the section above sets its bottom and this one its top, this one
+ * wins. A section in a page of tiles (SiteGrid) keeps the page's gap.
+ * Only sections with data-space-* change, so other pages draw the same.
+ */
+[data-site-page] {
+  --page-gap: 1.5rem;
+}
+[data-site-page].gap-4 {
+  --page-gap: 1rem;
+}
+[data-site-page].gap-8 {
+  --page-gap: 2rem;
+}
+[data-site][data-section-gap] [data-site-page] {
+  --page-gap: var(--site-section-gap);
+}
+[data-site-page] [data-space-top]:where(:not([data-block] [data-block])) {
+  margin-top: calc(var(--block-space-top) - var(--page-gap));
+}
+[data-site-page] [data-space-bottom]:where(:not([data-block] [data-block])) {
+  margin-bottom: calc(var(--block-space-bottom) - var(--page-gap));
+}
+[data-site-page] > [data-space-top]:first-child,
+[data-site-page] > :first-child > [data-space-top] {
+  margin-top: var(--block-space-top);
+}
+[data-site-page] > [data-space-bottom]:last-child,
+[data-site-page] > :last-child > [data-space-bottom] {
+  margin-bottom: var(--block-space-bottom);
+}
+[data-site-page]
+  > [data-space-bottom]:has(+ [data-space-top], + * > [data-space-top]),
+[data-site-page]
+  > :has(+ [data-space-top], + * > [data-space-top])
+  > [data-space-bottom] {
+  margin-bottom: 0;
+}
+/*
+ * A page of tiles (SiteGrid with even rows): a tile is as tall as its rows,
+ * often taller than what's in it. What's in it sits in the middle of the
+ * tile, not at the top with an empty band under it (#273). A part that
+ * grows (a picture that fills, a cover tile, a map) still takes the room.
+ * Pages with rows as tall as their content have no room to share out.
+ */
+[data-site-grid][data-rows='even']
+  [data-grid-block]
+  [data-block]:not([data-block] [data-block]) {
+  justify-content: center;
+}
+/*
+ * A Featured product keeps its own height in a row beside a taller section
+ * (ui#514). SiteGrid grows each block to its row (`*:grow`) so cards side by
+ * side line up, but a product card grown that way showed a large empty box
+ * under its price and button. On a page of tiles (even rows) it still fills
+ * its tile, with what's in it in the middle (above).
+ */
+[data-site-grid]:not([data-rows='even'])
+  [data-grid-block]
+  [data-block='featured-pack']:not([data-block] [data-block]) {
+  flex-grow: 0;
+}
+/*
+ * The profile, picture over name, in a tile with room to spare: the picture
+ * grows into it, up to 14rem and never wider than the tile, and never
+ * smaller than its own size. So a tall profile tile is a big picture with
+ * the name under it, not a small one in an empty card. A picture with a
+ * word ring or a status on it keeps its size.
+ */
+[data-site-grid][data-rows='even']
+  [data-grid-block]
+  [data-block='creator-header']
+  > [data-profile-stack] {
+  flex: 1 1 auto;
+  align-self: stretch;
+  justify-content: center;
+  min-height: 0;
+  container-type: inline-size;
+}
+[data-site-grid][data-rows='even']
+  [data-grid-block]
+  [data-block='creator-header']
+  > [data-profile-stack]
+  > [data-avatar] {
+  flex: 1 1 var(--avatar-size);
+  width: auto !important;
+  height: auto !important;
+  aspect-ratio: 1;
+  min-height: var(--avatar-size);
+  max-height: min(14rem, 100cqw);
+}
+/*
+ * A QR code in a tile with room to spare grows into it the same way, up to
+ * 20rem and never wider than the tile: easier to scan, and no empty band
+ * around a small code.
+ */
+[data-site-grid][data-rows='even']
+  [data-grid-block]
+  [data-block='qr-code']
+  > [data-qr-box] {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  align-self: stretch;
+  justify-content: center;
+  width: 100%;
+  min-height: 0;
+  margin-inline: 0;
+  container-type: inline-size;
+}
+[data-site-grid][data-rows='even']
+  [data-grid-block]
+  [data-block='qr-code']
+  > [data-qr-box]
+  > img {
+  flex: 1 1 var(--qr-size);
+  width: auto !important;
+  height: auto !important;
+  min-height: var(--qr-size);
+  max-height: min(20rem, 100cqw);
+  margin-inline: 0;
+}
+/*
+ * A picture or a video's cover in a tile taller than its card grows to the
+ * tile's height, cropped from the middle, in place of an empty band: its
+ * box is marked lv-tile-fill and the picture lv-tile-grow. Its shape is
+ * where it starts, so it's never smaller than the creator's ratio.
+ */
+[data-site-grid][data-rows='even'] [data-grid-block] .lv-tile-fill {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+[data-site-grid][data-rows='even'] [data-grid-block] .lv-tile-grow {
+  flex: 1 0 auto;
+}
+/*
  * Custom style (C19, custom-style.ts). A page or a section with its own CSS
  * is a stacking context and holds what it places absolutely, so its rules
  * can't lift anything over the editor or the page around it. In the base
@@ -91,6 +234,26 @@
   [data-section-style] {
     position: relative;
     isolation: isolate;
+  }
+}
+/*
+ * A section with its own style also keeps what's inside it in its box, as
+ * a card does. The margin leaves room for a badge or a
+ * status across the section's edge (placement.ts, overlap 'edge'), which
+ * reaches about 0.75rem out. Overflow clip keeps the section's own shadow,
+ * which a clip-path would cut. Unlayered and !important, over the rules
+ * below that let a section with an edge badge stop clipping; the section's
+ * own style can't set these (custom-style.ts).
+ */
+[data-section-style] {
+  overflow: clip !important;
+  overflow-clip-margin: 1.5rem !important;
+}
+/* Where overflow-clip-margin isn't known, a clip-path with the same room. */
+@supports not (overflow-clip-margin: 1px) {
+  [data-section-style] {
+    overflow: visible !important;
+    clip-path: inset(-1.5rem) !important;
   }
 }
 [data-site='light'] {
@@ -172,6 +335,84 @@
     --site-danger-bg: #2a1220;
     color-scheme: dark;
   }
+}
+
+/*
+ * A section's own dark colours (BlockLook.darkColors, ui#324), on an Auto
+ * page when the visitor's device is dark, and in an editor's preview of an
+ * Auto page's dark version (data-site-version). data-dark-colors names each
+ * colour the section sets; its light value is in the style attribute, so
+ * the dark one takes its place with !important. A colour the section
+ * doesn't set keeps following the page's dark version and the section's
+ * tone.
+ */
+@media (prefers-color-scheme: dark) {
+  [data-site='auto'] [data-dark-colors~='bg'] {
+    --site-bg: var(--block-dark-bg) !important;
+  }
+  [data-site='auto'] [data-dark-colors~='surface'] {
+    --site-surface: var(--block-dark-surface) !important;
+  }
+  [data-site='auto'] [data-dark-colors~='surface-2'] {
+    --site-surface-2: var(--block-dark-surface-2) !important;
+  }
+  [data-site='auto'] [data-dark-colors~='border'] {
+    --site-border: var(--block-dark-border) !important;
+  }
+  [data-site='auto'] [data-dark-colors~='text'] {
+    --site-text: var(--block-dark-text) !important;
+  }
+  [data-site='auto'] [data-dark-colors~='text-2'] {
+    --site-text-2: var(--block-dark-text-2) !important;
+  }
+  [data-site='auto'] [data-dark-colors~='link'] {
+    --site-link: var(--block-dark-link) !important;
+  }
+  [data-site='auto'] [data-dark-colors~='accent'] {
+    --site-accent: var(--block-dark-accent) !important;
+  }
+  [data-site='auto'] [data-dark-colors~='on-accent'] {
+    --site-on-accent: var(--block-dark-on-accent) !important;
+  }
+  [data-site='auto'] [data-dark-colors~='band'] {
+    --site-band: var(--block-dark-band) !important;
+  }
+  [data-site='auto'] [data-dark-colors~='on-band'] {
+    --site-on-band: var(--block-dark-on-band) !important;
+  }
+}
+[data-site-version='dark'] [data-dark-colors~='bg'] {
+  --site-bg: var(--block-dark-bg) !important;
+}
+[data-site-version='dark'] [data-dark-colors~='surface'] {
+  --site-surface: var(--block-dark-surface) !important;
+}
+[data-site-version='dark'] [data-dark-colors~='surface-2'] {
+  --site-surface-2: var(--block-dark-surface-2) !important;
+}
+[data-site-version='dark'] [data-dark-colors~='border'] {
+  --site-border: var(--block-dark-border) !important;
+}
+[data-site-version='dark'] [data-dark-colors~='text'] {
+  --site-text: var(--block-dark-text) !important;
+}
+[data-site-version='dark'] [data-dark-colors~='text-2'] {
+  --site-text-2: var(--block-dark-text-2) !important;
+}
+[data-site-version='dark'] [data-dark-colors~='link'] {
+  --site-link: var(--block-dark-link) !important;
+}
+[data-site-version='dark'] [data-dark-colors~='accent'] {
+  --site-accent: var(--block-dark-accent) !important;
+}
+[data-site-version='dark'] [data-dark-colors~='on-accent'] {
+  --site-on-accent: var(--block-dark-on-accent) !important;
+}
+[data-site-version='dark'] [data-dark-colors~='band'] {
+  --site-band: var(--block-dark-band) !important;
+}
+[data-site-version='dark'] [data-dark-colors~='on-band'] {
+  --site-on-band: var(--block-dark-on-band) !important;
 }
 
 /*
@@ -261,6 +502,17 @@
 [data-site] {
   --site-field: var(--site-bg);
   --site-on-field: var(--site-text);
+  /*
+   * A text box's edge, at least 3:1 against the box (WCAG 1.4.11, ui#297):
+   * the page's border colour is for cards and can be as pale as mint on
+   * white. 60% of the box's text over the box clears 3:1 in every sample
+   * theme (contrast.spec.ts).
+   */
+  --site-field-border: color-mix(
+    in srgb,
+    var(--site-on-field) 60%,
+    var(--site-field)
+  );
   --site-page-surface: var(--site-surface);
   --site-page-surface-2: var(--site-surface-2);
   --site-page-text: var(--site-text);
@@ -397,6 +649,35 @@
   background-position: var(--block-picture-position, center);
   background-repeat: no-repeat;
 }
+/*
+ * A cover that fades from one side (ImageBackground.fade): background.ts
+ * writes the whole fade, from theme variables and numbers, as --block-cover.
+ * Only a block that says it fades reads it, so a block inside never does.
+ */
+[data-block][data-background='image'][data-picture-fade] {
+  background-image: var(--block-cover), var(--block-picture);
+}
+/*
+ * A blurred picture (ImageBackground.blur): Block puts a layer of its own
+ * first in the block, under the words, that blurs what's behind it, the
+ * picture and its cover. CSS alone, so it works on a live page with no
+ * script. In the base layer, so a block's own position classes still win.
+ */
+@layer base {
+  [data-block][data-picture-blur] {
+    position: relative;
+    isolation: isolate;
+  }
+}
+[data-picture-blur-layer] {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(var(--block-blur, 0px));
+  backdrop-filter: blur(var(--block-blur, 0px));
+}
 /* Patterns: thin lines in --block-ink, a theme colour at a low strength. */
 [data-block][data-pattern='lines'] {
   background-image: repeating-linear-gradient(
@@ -474,7 +755,7 @@
 }
 /*
  * Words set apart in the page's colour for them (SiteTheme highlightColor,
- * gap 5 of the Gui Paulino rebuild) would sit on a card's own fill or a
+ * gap 5 of the reference page rebuild) would sit on a card's own fill or a
  * coloured tone they were never checked against, so there they keep the
  * card's words' colour. A section's own colour for them (BlockLook
  * highlightColor) is written on the block itself, inline, so it still wins.
@@ -486,6 +767,135 @@
   [data-tone='notice']
 ) {
   --site-highlight-color: initial;
+  --site-highlight-small: initial;
+}
+/*
+ * Small words set apart take a shade of that colour that reads at 4.5:1
+ * (--site-highlight-small, highlightSmallStyle, app#731), while a title
+ * shows the colour itself. On an Auto page each version has its own shade.
+ * With none written the name below stays unset, and the colour is used.
+ */
+[data-site='auto'],
+[data-site='auto'] [data-highlight-small] {
+  --site-highlight-small: var(--site-light-highlight-small);
+}
+@media (prefers-color-scheme: dark) {
+  [data-site='auto'],
+  [data-site='auto'] [data-highlight-small] {
+    --site-highlight-small: var(--site-dark-highlight-small);
+  }
+}
+/*
+ * Titles this small are read as text, so they take the shade too, and so do
+ * those on a muted card in the page's colour, which is checked on the page
+ * and on plain cards.
+ */
+[data-block-size='sm'],
+[data-tone='muted']:not([data-highlight-small]),
+[data-text-size='compact'] [data-block-size]:not([data-block-size='lg']) {
+  --site-highlight-title: var(--site-highlight-small);
+}
+
+/*
+ * Headings in the page's colours for them (SiteTheme headingColor and
+ * subheadingColor, app#3): the name and section titles (h1, h2), and the
+ * titles inside sections (h3 to h6). Each changes --site-text on the heading
+ * itself, so every heading drawn in the text's colour follows it, while one
+ * the creator or the block gave another colour (the accent, a name tint, the
+ * softer text) keeps that colour. Not inside a card with its own fill, a
+ * coloured tone or a section with its own colours, which the colours were
+ * never checked against (headingColorIssue checks the page and plain,
+ * filled and muted cards).
+ */
+[data-site][data-heading-color='']
+  :is(h1, h2):not(
+    :is(
+        [data-surface],
+        [data-tone='accent'],
+        [data-tone='band'],
+        [data-tone='notice'],
+        [data-own-colors]
+      )
+      *
+  ) {
+  --site-text: var(--site-heading-color);
+}
+[data-site][data-subheading-color='']
+  :is(h3, h4, h5, h6):not(
+    :is(
+        [data-surface],
+        [data-tone='accent'],
+        [data-tone='band'],
+        [data-tone='notice'],
+        [data-own-colors]
+      )
+      *
+  ) {
+  --site-text: var(--site-subheading-color);
+}
+
+/*
+ * On an Auto page each version has its own heading colours
+ * (--site-light-heading-color and --site-dark-heading-color, written by
+ * siteThemeStyle), and data-heading-color names the versions that have one
+ * ("light dark", "light" or "dark"), so a version without one keeps its
+ * headings as they are.
+ */
+@media not (prefers-color-scheme: dark) {
+  [data-site='auto'][data-heading-color~='light']
+    :is(h1, h2):not(
+      :is(
+          [data-surface],
+          [data-tone='accent'],
+          [data-tone='band'],
+          [data-tone='notice'],
+          [data-own-colors]
+        )
+        *
+    ) {
+    --site-text: var(--site-light-heading-color);
+  }
+  [data-site='auto'][data-subheading-color~='light']
+    :is(h3, h4, h5, h6):not(
+      :is(
+          [data-surface],
+          [data-tone='accent'],
+          [data-tone='band'],
+          [data-tone='notice'],
+          [data-own-colors]
+        )
+        *
+    ) {
+    --site-text: var(--site-light-subheading-color);
+  }
+}
+@media (prefers-color-scheme: dark) {
+  [data-site='auto'][data-heading-color~='dark']
+    :is(h1, h2):not(
+      :is(
+          [data-surface],
+          [data-tone='accent'],
+          [data-tone='band'],
+          [data-tone='notice'],
+          [data-own-colors]
+        )
+        *
+    ) {
+    --site-text: var(--site-dark-heading-color);
+  }
+  [data-site='auto'][data-subheading-color~='dark']
+    :is(h3, h4, h5, h6):not(
+      :is(
+          [data-surface],
+          [data-tone='accent'],
+          [data-tone='band'],
+          [data-tone='notice'],
+          [data-own-colors]
+        )
+        *
+    ) {
+    --site-text: var(--site-dark-subheading-color);
+  }
 }
 
 /*
@@ -514,6 +924,29 @@
     var(--site-accent) 76%,
     oklch(from var(--site-on-accent) calc(1 - l) 0 0)
   );
+}
+/*
+ * A card's own colours in dark mode (BlockSurface.darkColor, ui#324): on an
+ * Auto page when the device is dark, and in an editor's preview of the dark
+ * version (data-site-version). surface.ts writes --surface-dark-* only with
+ * data-surface-dark, already worked out so the words can be read; they win
+ * over the light ones written on the element. A variable it didn't write
+ * (no gradient end, no button colour) is left empty, so its own fallback is
+ * used as in light mode.
+ */
+@media (prefers-color-scheme: dark) {
+  [data-site='auto'] [data-surface-dark] {
+    --surface-color: var(--surface-dark-color) !important;
+    --surface-color-2: var(--surface-dark-color-2) !important;
+    --surface-ink: var(--surface-dark-ink) !important;
+    --surface-button: var(--surface-dark-button) !important;
+  }
+}
+[data-site-version='dark'] [data-surface-dark] {
+  --surface-color: var(--surface-dark-color) !important;
+  --surface-color-2: var(--surface-dark-color-2) !important;
+  --surface-ink: var(--surface-dark-ink) !important;
+  --surface-button: var(--surface-dark-button) !important;
 }
 /* The card's own colour is the accent inside it: buttons, badges, rings. */
 :is([data-block][data-tone], [data-item-card])[data-surface-own] {
@@ -615,6 +1048,42 @@
     0 22px 44px -12px color-mix(in oklab, var(--surface-color) 55%, transparent);
 }
 /*
+ * A card's own top line and shadow (ui#308). The line is a background layer
+ * one to three px tall along the top, over the fill (and its gradient);
+ * a card with its own background layers keeps those and has no line. The
+ * own shadow takes the place of the sizes above and the section's shadow.
+ * Corners and padding need no rule: surface.ts sets --block-radius and
+ * --block-pad on the card itself.
+ */
+:is([data-block], [data-item-card])[data-surface][data-surface-line]:not(
+    [data-background]
+  ) {
+  background-image: linear-gradient(var(--surface-line), var(--surface-line));
+  background-size: 100% var(--surface-line-width, 1px);
+  background-position: top;
+  background-repeat: no-repeat;
+}
+:is(
+    [data-block],
+    [data-item-card]
+  )[data-surface='gradient'][data-surface-line]:not([data-background]) {
+  background-image:
+    linear-gradient(var(--surface-line), var(--surface-line)),
+    linear-gradient(
+      var(--surface-angle, 135deg),
+      var(--surface-color),
+      var(--surface-color-2, var(--surface-color))
+    );
+  background-size:
+    100% var(--surface-line-width, 1px),
+    100% 100%;
+  background-position: top, center;
+  background-repeat: no-repeat;
+}
+:is([data-block], [data-item-card])[data-surface][data-surface-own-shadow] {
+  box-shadow: var(--surface-own-shadow);
+}
+/*
  * Pinning something small to a corner or an edge of its nearest positioned
  * box (src/system/placement.ts): data-place is the anchor, written with
  * start and end so a right-to-left page mirrors it, and data-place-overlap
@@ -622,8 +1091,12 @@
  * puts a corner on a circle drawn in its box (a status dot on a profile
  * picture), centred on that point. --place-x and --place-y move it, so a
  * rotate (a badge's tilt) adds to them without replacing them.
+ *
+ * Every rule needs data-place-overlap too, which placementProps always
+ * writes, so an app's own element that happens to carry a bare data-place
+ * isn't pulled out of its box (#267: the app's Arrange tiles were).
  */
-[data-place] {
+[data-place][data-place-overlap] {
   --place-flip: 1;
   --place-gap: calc(var(--block-pad, 0.875rem) * 0.6);
   --place-out: 0.5rem;
@@ -632,7 +1105,7 @@
   margin: 0;
   translate: var(--place-x, 0) var(--place-y, 0);
 }
-[data-place]:dir(rtl) {
+[data-place][data-place-overlap]:dir(rtl) {
   --place-flip: -1;
 }
 [data-place-overlap='inside']:is([data-place^='top']) {
@@ -670,14 +1143,41 @@
   --place-x: calc(50% * var(--place-flip));
 }
 /* The middle of an edge: centred along it, whichever way the words run. */
-[data-place]:is([data-place='top'], [data-place='bottom']) {
+[data-place][data-place-overlap]:is([data-place='top'], [data-place='bottom']) {
   left: 50%;
   --place-x: -50%;
 }
-[data-place]:is([data-place='start'], [data-place='end']) {
+[data-place][data-place-overlap]:is([data-place='start'], [data-place='end']) {
   top: 50%;
   --place-y: -50%;
 }
+/*
+ * A tile's corner arrow (ArrowBadge) sits in the top end corner, where a
+ * badge or a status goes too when no corner is picked. With one pinned
+ * there, the arrow moves to the bottom end corner, so neither covers the
+ * other and "New episode" isn't cut to "New episo" (#274).
+ */
+[data-block]:has([data-place='top-end']) [data-arrow-badge] {
+  top: auto;
+  bottom: 0.5rem;
+}
+
+/*
+ * PricingTable draws each plan's monthly and yearly price and button, and
+ * its Monthly / Yearly radios pick which shows, with no script (ui#199).
+ * Unlayered, so no utility on the wrapper can show the hidden period.
+ */
+[data-block='pricing-table']:has(
+    [data-period-switch] input[value='yearly']:checked
+  )
+  [data-period='monthly'],
+[data-block='pricing-table']:not(
+    :has([data-period-switch] input[value='yearly']:checked)
+  )
+  [data-period='yearly'] {
+  display: none;
+}
+
 [data-place-round]:is([data-place^='top-']) {
   top: 14.6%;
   --place-y: -50%;
@@ -726,8 +1226,47 @@
   color: var(--site-text);
   box-shadow: inset 0 0 0 1.5px var(--badge-color, var(--site-button));
 }
+/*
+ * A badge's own colour in dark mode (ui#324, badgeProps): on a page that
+ * follows the visitor's device when it's dark, and in the editor's dark
+ * preview. Over its inline light colours, so these need !important. A
+ * tint or a line has no ink of its own, so --badge-ink falls back as before.
+ */
+@media (prefers-color-scheme: dark) {
+  [data-site='auto'] [data-badge-dark] {
+    --badge-color: var(--badge-dark-color) !important;
+    --badge-ink: var(--badge-dark-ink) !important;
+  }
+}
+[data-site-version='dark'] [data-badge-dark] {
+  --badge-color: var(--badge-dark-color) !important;
+  --badge-ink: var(--badge-dark-ink) !important;
+}
 [data-badge][data-place-overlap='edge'] {
   filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.18));
+}
+/*
+ * A badge's own details (ui#310, badgeProps): a line around it, in its own
+ * colour or the badge's; its words' size, letter spacing and capitals; and
+ * a move from its place, towards the end side and down. Each only when
+ * set, so a badge without them draws as before.
+ */
+[data-badge][data-badge-line] {
+  border: var(--badge-line-width, 1px) solid
+    var(--badge-line, var(--badge-color, var(--site-button)));
+}
+[data-badge][data-badge-size] {
+  font-size: var(--badge-size);
+}
+[data-badge][data-badge-spacing] {
+  letter-spacing: var(--badge-spacing);
+}
+[data-badge][data-badge-caps] {
+  text-transform: uppercase;
+}
+[data-badge][data-badge-offset] {
+  translate: calc(var(--place-x, 0px) + var(--badge-x) * var(--place-flip))
+    calc(var(--place-y, 0px) + var(--badge-y));
 }
 /* A badge above the content of a section with no padding keeps clear of its edges. */
 .p-0 > [data-badge]:not([data-place]) {
@@ -779,7 +1318,9 @@
   height: 0.875rem;
   border-radius: 9999px;
   background-color: var(--status-color, var(--status-default));
-  box-shadow: 0 0 0 2px var(--site-surface);
+  /* Its ring (ui#312): the card's colour and 2px unless the status sets them. */
+  box-shadow: 0 0 0 var(--status-ring-width, 2px)
+    var(--status-ring-color, var(--site-surface));
 }
 [data-status-style='pill'] [data-status-dot] {
   width: 0.5rem;
@@ -795,7 +1336,8 @@
   background-color: var(--site-surface);
   box-shadow:
     inset 0 0 0 2px var(--status-color, var(--status-default)),
-    0 0 0 2px var(--site-surface);
+    0 0 0 var(--status-ring-width, 2px)
+      var(--status-ring-color, var(--site-surface));
 }
 [data-status-style='pill']:is([data-status='away'], [data-status='closed'])
   [data-status-dot] {
@@ -821,6 +1363,50 @@
 @media (prefers-reduced-motion: no-preference) {
   [data-status='live'] [data-status-dot]::after {
     animation: levuche-live-ping 1s cubic-bezier(0, 0, 0.2, 1) 4;
+  }
+}
+/*
+ * A status's own pulse (ui#322, data-status-pulse). With one set, live's
+ * own ping gives way to it: none keeps the dot still, and few spreads a
+ * ring from any dot four times, in four seconds, then rests. A live dot
+ * that doesn't move (pulse none, a pulse set and less motion asked for, or
+ * the page's attention effects off) shows a small hole in its middle, so
+ * live keeps a shape of its own beside online's filled dot. A dot whose
+ * status sets no pulse draws as before.
+ */
+[data-status='live'][data-status-pulse] [data-status-dot]::after,
+[data-attention-off] [data-status='live'] [data-status-dot]::after {
+  content: none;
+}
+[data-status='live'][data-status-pulse='none'] [data-status-dot],
+[data-attention-off] [data-status='live'] [data-status-dot] {
+  background-image: radial-gradient(
+    circle,
+    var(--site-surface) 0 22%,
+    transparent 26%
+  );
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-status='live'][data-status-pulse] [data-status-dot] {
+    background-image: radial-gradient(
+      circle,
+      var(--site-surface) 0 22%,
+      transparent 26%
+    );
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-status-pulse='few'] [data-status-dot]::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 0 2px var(--status-color, var(--status-default));
+    opacity: 0;
+    animation: levuche-status-ring 1s cubic-bezier(0, 0, 0.2, 1) 4;
+  }
+  [data-attention-off] [data-status-pulse='few'] [data-status-dot]::before {
+    content: none;
   }
 }
 /* A section that clips what's inside it would cut off a status across its edge. */
@@ -875,6 +1461,27 @@
   background-position: var(--page-picture-position, center);
   background-repeat: no-repeat;
   background-attachment: fixed;
+}
+/* A page picture whose cover fades from one side (see the block rule). */
+[data-site][data-page-background='image'][data-page-picture-fade] {
+  background-image: var(--page-cover), var(--page-picture);
+}
+/*
+ * A blurred page picture: a layer of the page's own (::after, which the page
+ * uses for nothing else), under every section, blurs the picture behind it.
+ */
+[data-site][data-page-picture-blur] {
+  position: relative;
+  isolation: isolate;
+}
+[data-site][data-page-picture-blur]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(var(--page-blur, 0px));
+  backdrop-filter: blur(var(--page-blur, 0px));
 }
 /*
  * Layers on the page, as on a block (see the layers rule above). A picture
@@ -976,6 +1583,130 @@
   }
 }
 /*
+ * Grain, and a pattern or glow that drifts, are drawn from lists that
+ * background.ts writes in --block-layers* and --page-layers*, as layers are
+ * (ui#368, ui#321). Only numbers and theme colours go into them. A page
+ * saved before has neither attribute, so it draws as it did.
+ */
+[data-block][data-background][data-background-list] {
+  background-image: var(--block-layers);
+  background-size: var(--block-layers-size);
+  background-position: var(--block-layers-position);
+  background-repeat: var(--block-layers-repeat);
+}
+[data-site][data-page-background][data-page-background-list] {
+  background-image: var(--page-layers);
+  background-size: var(--page-layers-size);
+  background-position: var(--page-layers-position);
+  background-repeat: var(--page-layers-repeat);
+  background-attachment: scroll;
+}
+/*
+ * A drifting background (ui#321) keeps moving, so it moves only beside its
+ * pause button (WCAG 2.2.2), which Block or CreatorTheme draws with it, and
+ * never for visitors who ask for less motion. Each layer sways a few dozen
+ * px to --*-drift-to and back over 30 seconds, in small steps four times a
+ * second, so the browser repaints it rarely and scrolling isn't affected.
+ * On a block it's drawn on a layer of its own under the words, so the
+ * block's own entrance and hover still play. Toward the start or end
+ * follows the page's direction.
+ */
+:is([data-block], [data-site]):dir(rtl) {
+  --drift-sign: -1;
+}
+@layer base {
+  [data-block]:is([data-background-drift], [data-background-video]) {
+    position: relative;
+    isolation: isolate;
+  }
+  [data-site]:is([data-page-background-video]) {
+    position: relative;
+    isolation: isolate;
+  }
+}
+[data-block][data-background][data-background-drift] {
+  background-image: none;
+}
+[data-background-drift-layer] {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: var(--block-layers);
+  background-size: var(--block-layers-size);
+  background-position: var(--block-layers-position);
+  background-repeat: var(--block-layers-repeat);
+}
+@keyframes levuche-block-drift {
+  from {
+    background-position: var(--block-layers-position);
+  }
+  to {
+    background-position: var(--block-drift-to);
+  }
+}
+@keyframes levuche-page-drift {
+  from {
+    background-position: var(--page-layers-position);
+  }
+  to {
+    background-position: var(--page-drift-to);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-block]:has(> [data-background-pause]) > [data-background-drift-layer] {
+    animation: levuche-block-drift 30s steps(120) infinite alternate both;
+  }
+  [data-site][data-page-background-drift]:has(> [data-background-pause]) {
+    animation: levuche-page-drift 30s steps(120) infinite alternate both;
+  }
+}
+/*
+ * A video background (ui#367): the block or page draws its still as a
+ * picture, and the clip plays over it, cropped to fill, under the same
+ * cover (--*-video-cover) and, when it has one, the same blur. Visitors who
+ * ask for less motion see the still alone; the clip isn't even loaded for
+ * them where the browser reads the <source>'s media.
+ */
+[data-background-video-layer] {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+[data-site] > [data-background-video-layer] {
+  position: fixed;
+  border-radius: 0;
+}
+[data-background-video-layer] video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+[data-background-video-layer]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--block-video-cover);
+}
+[data-site] > [data-background-video-layer]::after {
+  background-image: var(--page-video-cover);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-background-video-layer] {
+    display: none;
+  }
+}
+@media (prefers-reduced-data: reduce) {
+  [data-background-video-layer] {
+    display: none;
+  }
+}
+/*
  * A live dot that pulses and a picture's ping that spreads: each plays a
  * few times, under five seconds in all, then rests (WCAG 2.2.2).
  */
@@ -987,6 +1718,16 @@
 @keyframes levuche-live-ping {
   75%,
   100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+@keyframes levuche-status-ring {
+  from {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  to {
     transform: scale(2);
     opacity: 0;
   }
@@ -1045,6 +1786,7 @@
     :is([data-site-page] > *, [data-grid-block]):not(
       [data-motion],
       [data-effect],
+      [data-attention='wiggle'],
       :has([data-motion])
     ) {
     --entrance-step: 0.065s;
@@ -1057,6 +1799,7 @@
     :is([data-site-page] > *, [data-grid-block]):not(
       [data-motion],
       [data-effect],
+      [data-attention='wiggle'],
       :has([data-motion])
     ) {
     animation-name: levuche-page-fade;
@@ -1065,6 +1808,7 @@
     :is([data-site-page] > *, [data-grid-block]):not(
       [data-motion],
       [data-effect],
+      [data-attention='wiggle'],
       :has([data-motion])
     ) {
     animation-name: levuche-page-rise;
@@ -1073,6 +1817,7 @@
     :is([data-site-page] > *, [data-grid-block]):not(
       [data-motion],
       [data-effect],
+      [data-attention='wiggle'],
       :has([data-motion])
     ) {
     animation-name: levuche-page-stagger;
@@ -1115,6 +1860,103 @@
     animation-delay: calc(var(--entrance-step) * 8);
   }
 }
+/*
+ * The items of a list section, one after another (BlockLook.itemEntrance,
+ * data-items-entrance on the block, ui#317): its link rows and cards, each
+ * a list item (a lifted link or an item card). A short step apart, the ninth and later all together, so
+ * the last is in place within about a second.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-items-entrance='one-by-one']
+    li:has(> :is([data-lift], [data-item-card])) {
+    --entrance-step: 0.06s;
+    animation-name: levuche-item-rise;
+    animation-duration: 0.45s;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+    animation-fill-mode: backwards;
+    animation-delay: calc(var(--entrance-step) * 8);
+  }
+  [data-items-entrance='one-by-one']
+    li:has(> :is([data-lift], [data-item-card])):nth-child(1) {
+    animation-delay: 0s;
+  }
+  [data-items-entrance='one-by-one']
+    li:has(> :is([data-lift], [data-item-card])):nth-child(2) {
+    animation-delay: var(--entrance-step);
+  }
+  [data-items-entrance='one-by-one']
+    li:has(> :is([data-lift], [data-item-card])):nth-child(3) {
+    animation-delay: calc(var(--entrance-step) * 2);
+  }
+  [data-items-entrance='one-by-one']
+    li:has(> :is([data-lift], [data-item-card])):nth-child(4) {
+    animation-delay: calc(var(--entrance-step) * 3);
+  }
+  [data-items-entrance='one-by-one']
+    li:has(> :is([data-lift], [data-item-card])):nth-child(5) {
+    animation-delay: calc(var(--entrance-step) * 4);
+  }
+  [data-items-entrance='one-by-one']
+    li:has(> :is([data-lift], [data-item-card])):nth-child(6) {
+    animation-delay: calc(var(--entrance-step) * 5);
+  }
+  [data-items-entrance='one-by-one']
+    li:has(> :is([data-lift], [data-item-card])):nth-child(7) {
+    animation-delay: calc(var(--entrance-step) * 6);
+  }
+  [data-items-entrance='one-by-one']
+    li:has(> :is([data-lift], [data-item-card])):nth-child(8) {
+    animation-delay: calc(var(--entrance-step) * 7);
+  }
+}
+/*
+ * Entrances as each section scrolls into view (SiteTheme.entranceWhen,
+ * data-entrance-when on the page, ui#317): the page's entrance, a section's
+ * own and its items play on the view timeline instead of the clock, done
+ * once the section is fully in, or 10rem in for a tall one. Each comes in
+ * as it reaches the screen, so time steps are dropped. In a browser that
+ * can't run scroll-driven animation they are simply there, never hidden.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    [data-site][data-entrance-when='scroll']
+      :is(
+        [data-site-page]
+          > :not(
+            [data-motion],
+            [data-effect],
+            [data-attention='wiggle'],
+            :has([data-motion])
+          ),
+        [data-grid-block]:not(
+          [data-motion],
+          [data-effect],
+          [data-attention='wiggle'],
+          :has([data-motion])
+        ),
+        [data-motion]:not([data-motion='still']),
+        [data-items-entrance='one-by-one']
+          li:has(> :is([data-lift], [data-item-card]))
+      ) {
+      animation-delay: 0s;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+      animation-range: entry 0% entry min(100%, 10rem);
+    }
+  }
+  @supports not (animation-timeline: view()) {
+    [data-site][data-entrance-when='scroll']
+      :is(
+        [data-site-page] > *,
+        [data-grid-block],
+        [data-motion],
+        [data-items-entrance] li
+      ) {
+      animation-name: none;
+    }
+  }
+}
 @keyframes levuche-page-fade {
   from {
     opacity: 0;
@@ -1124,6 +1966,12 @@
   from {
     opacity: 0;
     translate: 0 1rem;
+  }
+}
+@keyframes levuche-item-rise {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
   }
 }
 /* The same as rise, under its own name, so a switch between them replays. */
@@ -1187,11 +2035,20 @@
  *   glow  a line and a soft glow in the button colour, inside the edge
  *   none  stays still
  *
+ * A section can pick one for its card, its buttons and its rows apart
+ * (cardHover, buttonHover, rowHover, data-card-hover and the like on the
+ * block, ui#318); each falls back to the section's and then the page's.
+ * Buttons only take an effect when their own is picked.
+ *
  * Movement (rise, zoom, press) is only for visitors who haven't asked for
  * less motion. For those who have, colour changes stay and zoom tints.
  */
 [data-site],
-:is([data-site], [data-block])[data-hover] {
+:is([data-site], [data-block])[data-hover],
+[data-card-hover][data-lift],
+[data-card-hover] [data-lift]:not([data-variant]),
+[data-row-hover] [data-lift][data-variant],
+[data-button-hover] :is(a, button).rounded-site-button {
   --block-hover-y: 0px;
   --block-hover-press: 1;
   --block-hover-tint: 0%;
@@ -1201,25 +2058,45 @@
   --block-hover-glow: 0%;
 }
 [data-site]:not([data-hover]),
-:is([data-site], [data-block])[data-hover='lift'] {
+:is([data-site], [data-block])[data-hover='lift'],
+[data-card-hover='lift'][data-lift],
+[data-card-hover='lift'] [data-lift]:not([data-variant]),
+[data-row-hover='lift'] [data-lift][data-variant],
+[data-button-hover='lift'] :is(a, button).rounded-site-button {
   --block-hover-y: -2px;
   --block-hover-press: 0.98;
 }
-:is([data-site], [data-block])[data-hover='tint'] {
+:is([data-site], [data-block])[data-hover='tint'],
+[data-card-hover='tint'][data-lift],
+[data-card-hover='tint'] [data-lift]:not([data-variant]),
+[data-row-hover='tint'] [data-lift][data-variant],
+[data-button-hover='tint'] :is(a, button).rounded-site-button {
   --block-hover-tint: 8%;
   --block-hover-bare: 8%;
 }
-:is([data-site], [data-block])[data-hover='zoom'] {
+:is([data-site], [data-block])[data-hover='zoom'],
+[data-card-hover='zoom'][data-lift],
+[data-card-hover='zoom'] [data-lift]:not([data-variant]),
+[data-row-hover='zoom'] [data-lift][data-variant],
+[data-button-hover='zoom'] :is(a, button).rounded-site-button {
   --block-hover-bare: 8%;
   --block-hover-zoom: 1.06;
   --block-hover-press: 0.98;
 }
-:is([data-site], [data-block])[data-hover='glow'] {
+:is([data-site], [data-block])[data-hover='glow'],
+[data-card-hover='glow'][data-lift],
+[data-card-hover='glow'] [data-lift]:not([data-variant]),
+[data-row-hover='glow'] [data-lift][data-variant],
+[data-button-hover='glow'] :is(a, button).rounded-site-button {
   --block-hover-line: 2px;
   --block-hover-glow: 40%;
 }
 @media (prefers-reduced-motion: reduce) {
-  :is([data-site], [data-block])[data-hover='zoom'] {
+  :is([data-site], [data-block])[data-hover='zoom'],
+  [data-card-hover='zoom'][data-lift],
+  [data-card-hover='zoom'] [data-lift]:not([data-variant]),
+  [data-row-hover='zoom'] [data-lift][data-variant],
+  [data-button-hover='zoom'] :is(a, button).rounded-site-button {
     --block-hover-tint: 8%;
   }
 }
@@ -1230,18 +2107,23 @@
  * the base layer, so a block's own position or overflow class still wins.
  */
 @layer base {
-  [data-lift] {
+  :is([data-lift], [data-button-hover] :is(a, button).rounded-site-button) {
     position: relative;
     overflow: clip;
   }
 }
-[data-lift] {
+:is([data-lift], [data-button-hover] :is(a, button).rounded-site-button) {
   --block-hover-fill: var(--block-hover-tint);
 }
-[data-lift]:not(:has(img)) {
+:is([data-lift], [data-button-hover] :is(a, button).rounded-site-button):not(
+  :has(img)
+) {
   --block-hover-fill: var(--block-hover-bare);
 }
-[data-lift]::after {
+:is(
+  [data-lift],
+  [data-button-hover] :is(a, button).rounded-site-button
+)::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -1265,11 +2147,14 @@
  * anything around it, "press" for the tap).
  */
 @media (hover: hover) {
-  [data-lift]:hover::after {
+  :is(
+      [data-lift],
+      [data-button-hover] :is(a, button).rounded-site-button
+    ):hover::after {
     opacity: 1;
   }
 }
-[data-lift]:is(
+:is([data-lift], [data-button-hover] :is(a, button).rounded-site-button):is(
     :active,
     :focus-visible,
     :has(:focus-visible),
@@ -1279,25 +2164,35 @@
   opacity: 1;
 }
 @media (prefers-reduced-motion: no-preference) {
-  [data-lift],
-  [data-lift] img {
+  :is([data-lift], [data-button-hover] :is(a, button).rounded-site-button),
+  :is([data-lift], [data-button-hover] :is(a, button).rounded-site-button) img {
     transition:
       translate 0.15s ease-out,
       scale 0.2s ease-out,
       opacity 0.15s ease-out;
   }
-  [data-lift]::after {
+  :is(
+    [data-lift],
+    [data-button-hover] :is(a, button).rounded-site-button
+  )::after {
     transition: opacity 0.15s ease-out;
   }
   @media (hover: hover) {
-    [data-lift]:hover {
+    :is(
+      [data-lift],
+      [data-button-hover] :is(a, button).rounded-site-button
+    ):hover {
       translate: 0 var(--block-hover-y);
     }
-    [data-lift]:hover img {
+    :is(
+        [data-lift],
+        [data-button-hover] :is(a, button).rounded-site-button
+      ):hover
+      img {
       scale: var(--block-hover-zoom);
     }
   }
-  [data-lift]:is(
+  :is([data-lift], [data-button-hover] :is(a, button).rounded-site-button):is(
     :focus-visible,
     :has(:focus-visible),
     [data-hover-preview],
@@ -1305,7 +2200,7 @@
   ) {
     translate: 0 var(--block-hover-y);
   }
-  [data-lift]:is(
+  :is([data-lift], [data-button-hover] :is(a, button).rounded-site-button):is(
       :focus-visible,
       :has(:focus-visible),
       [data-hover-preview],
@@ -1314,14 +2209,27 @@
     img {
     scale: var(--block-hover-zoom);
   }
-  [data-lift]:is(
+  :is([data-lift], [data-button-hover] :is(a, button).rounded-site-button):is(
     :active,
     [data-hover-preview='press'],
     [data-hover-preview='press'] *
   ) {
     translate: 0 0;
-    scale: var(--block-hover-press);
+    scale: var(--block-tap-press, var(--block-hover-press));
   }
+}
+/*
+ * The tap (ui#318): every linked card, row and chosen button presses down a
+ * little on tap and click (SiteTheme.tap, BlockLook.tap, data-tap), or
+ * not at all. Left unset, it follows the hover choice, as before: lift and
+ * zoom press, the others stay still. Never for visitors who ask for less
+ * motion.
+ */
+:is([data-site], [data-block])[data-tap='press'] {
+  --block-tap-press: 0.96;
+}
+:is([data-site], [data-block])[data-tap='none'] {
+  --block-tap-press: 1;
 }
 /*
  * A keyboard always shows where it is. A linked card draws the ring on
@@ -1345,6 +2253,10 @@
   --color-site-on-button: var(--site-on-button);
   --color-site-field: var(--site-field, var(--site-bg));
   --color-site-on-field: var(--site-on-field, var(--site-text));
+  --color-site-field-border: var(
+    --site-field-border,
+    color-mix(in srgb, var(--site-text) 60%, var(--site-bg))
+  );
 }
 /*
  * Fades a scrolling row out at both ends (LogoStrip, TextStrip). A mask only
@@ -1430,6 +2342,145 @@
     }
   }
 }
+/*
+ * The attention effect (BlockLook.attention, attention.ts): one section that
+ * shines or wiggles a few times (--attention-plays, 2 when unset) once it is
+ * on the page, then stays still. It starts 0.6s in, each play is 1.4s and
+ * the most is 3, so it is all over in under five seconds (WCAG 2.2.2). It
+ * waits while useBlockEffects marks the section off screen, and the page's
+ * data-attention-off stills every one. Wiggle turns the section with
+ * `rotate`, so it adds to how the section appears (translate, scale) and to
+ * its hover (transform). Shine is a light sweeping across a layer of its
+ * own (::before) by transform, inside the card, which clips it. Where the
+ * card can't clip (a badge or status across its edge) the light only fades
+ * in and out, and on the stars pattern, which has that layer already, the
+ * stars brighten instead. Never for visitors who ask for less motion.
+ */
+@layer base {
+  [data-attention='shine'] {
+    position: relative;
+    overflow: clip;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-attention='wiggle'] {
+    --levuche-attention: levuche-wiggle 1.4s ease-in-out 0.6s
+      var(--attention-plays, 2);
+    animation: var(--levuche-attention);
+  }
+  [data-motion='fade'][data-attention='wiggle'] {
+    animation:
+      levuche-fade 0.5s ease-out both,
+      var(--levuche-attention);
+  }
+  [data-motion='rise'][data-attention='wiggle'] {
+    animation:
+      levuche-rise 0.5s ease-out both,
+      var(--levuche-attention);
+  }
+  [data-motion='scale'][data-attention='wiggle'] {
+    animation:
+      levuche-scale 0.4s ease-out both,
+      var(--levuche-attention);
+  }
+  [data-attention='shine']:not([data-pattern='stars'])::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(
+      105deg,
+      transparent 30%,
+      color-mix(in oklab, #fff 38%, transparent) 50%,
+      transparent 70%
+    );
+    transform: translateX(-100%);
+    animation: levuche-shine 1.4s ease-in-out 0.6s var(--attention-plays, 2)
+      both;
+  }
+  [data-attention='shine']:is(
+      [data-badge-place='edge'],
+      [data-status-place='edge']
+    ):not([data-pattern='stars'])::before {
+    transform: none;
+    opacity: 0;
+    background: color-mix(in oklab, #fff 22%, transparent);
+    animation-name: levuche-glint;
+  }
+  [data-attention='shine'][data-pattern='stars']::before {
+    animation: levuche-twinkle 1.4s ease-in-out 0.6s var(--attention-plays, 2);
+  }
+  [data-attention][data-offscreen],
+  [data-attention][data-offscreen]::before {
+    animation-play-state: paused;
+  }
+  [data-attention-off] [data-attention='wiggle'] {
+    animation: none;
+  }
+  [data-attention-off] [data-motion='fade'][data-attention='wiggle'] {
+    animation: levuche-fade 0.5s ease-out both;
+  }
+  [data-attention-off] [data-motion='rise'][data-attention='wiggle'] {
+    animation: levuche-rise 0.5s ease-out both;
+  }
+  [data-attention-off] [data-motion='scale'][data-attention='wiggle'] {
+    animation: levuche-scale 0.4s ease-out both;
+  }
+  [data-attention-off] [data-attention='shine']::before {
+    animation: none;
+    opacity: 0;
+  }
+  [data-attention-off] [data-attention='shine'][data-pattern='stars']::before {
+    opacity: 1;
+  }
+}
+@keyframes levuche-wiggle {
+  0%,
+  50%,
+  100% {
+    rotate: 0deg;
+  }
+  10% {
+    rotate: -1.5deg;
+  }
+  20% {
+    rotate: 1.5deg;
+  }
+  30% {
+    rotate: -1deg;
+  }
+  40% {
+    rotate: 0.5deg;
+  }
+}
+@keyframes levuche-shine {
+  0% {
+    transform: translateX(-100%);
+  }
+  60%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+@keyframes levuche-glint {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+@keyframes levuche-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 0.35;
+  }
+}
 @keyframes levuche-float {
   50% {
     transform: translateY(-0.375rem);
@@ -1457,10 +2508,25 @@
 /*
  * Long names, titles and addresses wrap inside their block, even a word with
  * no place to break, so nothing spills off a phone. In the base layer, so a
- * block's own classes still win.
+ * block's own classes still win. The buy and order pages aren't blocks, so
+ * they name themselves here.
+ *
+ * break-word, not anywhere (app#1180): a word is only split when it alone is
+ * wider than its line, so "Instagram" stays whole in a narrow card on a
+ * phone. anywhere also let a grid squeeze an item below one word's width,
+ * which split short words mid-way. Addresses and emails, which can be one
+ * long unbroken run, keep [overflow-wrap:anywhere] on their own element.
  */
 @layer base {
   [data-block] {
+    overflow-wrap: break-word;
+  }
+  /*
+   * The buy and order pages keep anywhere: a seller's policy names, emails
+   * and titles there can be one long unbroken run inside a flex row, which
+   * break-word would let widen the page past a phone (the Longest stories).
+   */
+  [data-checkout] {
     overflow-wrap: anywhere;
   }
 }
@@ -1585,11 +2651,17 @@
   outline: 2px solid var(--block-frame-line);
   outline-offset: 6px;
 }
+/*
+ * The bar stands on its section's top edge, all of it above the section, so
+ * it never covers what it belongs to, like a profile's picture on a phone
+ * (app#700). It still touches the frame, so a pointer going up to it never
+ * leaves the frame and loses it.
+ */
 [data-block-frame-bar] {
   position: absolute;
   z-index: 20;
-  top: calc(var(--block-frame-button) / -2 - 0.25rem);
   right: 0.5rem;
+  bottom: 100%;
   display: flex;
   align-items: center;
   gap: 0.25rem;
@@ -1609,12 +2681,25 @@
     opacity 120ms ease,
     visibility 120ms;
 }
+/* A first Delete on the frame asks before it deletes (#1183). */
+[data-block-frame-name][data-asking] {
+  color: var(--block-frame-danger);
+}
+[data-block-frame-said] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 [data-block-frame-buttons] {
   display: flex;
   align-items: center;
   gap: 0.125rem;
 }
 [data-block-frame-bar] button,
+[data-block-frame-place],
 [data-block-frame-grip] {
   display: grid;
   place-items: center;
@@ -1628,7 +2713,82 @@
 [data-block-frame-grip] {
   cursor: grab;
 }
+/* Arranging on the page (app#551): the handle that drags the block across
+   the grid, the corner that resizes it and the one-press sizes. */
+[data-block-frame-place] {
+  cursor: move;
+  touch-action: none;
+}
+[data-block-frame-resize] {
+  position: absolute;
+  z-index: 20;
+  right: -0.375rem;
+  bottom: -0.375rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid var(--block-frame-text);
+  border-radius: 0.375rem;
+  background: var(--block-frame-bar);
+  box-shadow: var(--block-frame-shadow);
+  cursor: nwse-resize;
+  touch-action: none;
+}
+/* A 44 px place to press, around the small corner. */
+[data-block-frame-resize]::after {
+  content: '';
+  position: absolute;
+  inset: -0.75rem;
+}
+[data-block-frame-sizes] {
+  position: absolute;
+  z-index: 20;
+  left: 0.5rem;
+  bottom: calc(var(--block-frame-button) / -2 - 0.25rem);
+  display: flex;
+  gap: 0.125rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: var(--block-frame-bar);
+  color: var(--block-frame-text);
+  font-family: var(--font-sora, var(--font-sans, system-ui)), sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: var(--block-frame-shadow);
+}
+[data-block-frame-sizes] button {
+  height: var(--block-frame-button);
+  padding: 0 0.625rem;
+  border-radius: 999px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+[data-block-frame-sizes] button:hover {
+  background: var(--block-frame-hover);
+}
+[data-block-frame-sizes] button[aria-pressed='true'] {
+  background: var(--block-frame-text);
+  color: var(--block-frame-bar);
+}
+[data-block-frame-sizes] button:focus-visible {
+  outline: 2px solid var(--lv-accent, #ffb627);
+  outline-offset: 1px;
+}
+[data-block-frame-resize],
+[data-block-frame-sizes] {
+  opacity: 0;
+  visibility: hidden;
+}
+[data-block-frame][data-selected]
+  > :is([data-block-frame-resize], [data-block-frame-sizes]),
+[data-block-frame]:focus-within
+  > :is([data-block-frame-resize], [data-block-frame-sizes]) {
+  opacity: 1;
+  visibility: visible;
+}
 [data-block-frame-bar] button:hover,
+[data-block-frame-place]:hover,
 [data-block-frame-grip]:hover {
   background: var(--block-frame-hover);
 }
@@ -1683,6 +2843,33 @@
   > :is([data-block-frame-bar], [data-block-frame-add]) {
   opacity: 1;
   visibility: visible;
+}
+/*
+ * Room for the bars of the page's top row, which stand above their
+ * sections: without it the first section's bar is over the top of the page,
+ * where an editor that scrolls its preview cuts it off (app#700). Only a
+ * page that holds frames gets it, never the live page. It is the bar's
+ * height; an editor whose page already has room above it sets
+ * --block-frame-headroom to what's left, or 0. A section that stays in view
+ * (SiteGrid's sticky) stops that much lower, so its bar stays in view too.
+ */
+:is([data-site-page], [data-site-grid]):has([data-block-frame-bar]):not(
+    :is([data-site-page], [data-site-grid]) *
+  ) {
+  padding-top: var(--block-frame-headroom, 2.5rem);
+}
+[data-grid-block]:has([data-block-frame-bar]) {
+  top: calc(var(--block-frame-headroom, 2.5rem) + 0.5rem);
+}
+@media (pointer: coarse) {
+  :is([data-site-page], [data-site-grid]):has([data-block-frame-bar]):not(
+      :is([data-site-page], [data-site-grid]) *
+    ) {
+    padding-top: var(--block-frame-headroom, 3.25rem);
+  }
+  [data-grid-block]:has([data-block-frame-bar]) {
+    top: calc(var(--block-frame-headroom, 3.25rem) + 0.5rem);
+  }
 }
 /* Where a dragged block will land: a line above or below this one. */
 [data-block-frame][data-drop]::after {
@@ -1795,6 +2982,70 @@ html:has(dialog[data-overlay-kind]:popover-open) {
     animation: overlay-popup-in 0.2s ease-out;
   }
 }
+/*
+ * How a sheet or pop-up moves (ui#320, OverlayMotion), set for the page on
+ * [data-site] or for one sheet on its <dialog>; the sheet's own wins. `none`
+ * keeps it still. `in-out` also slides a sheet down, and fades a pop-up and
+ * its backdrop, as it closes: the browser keeps the closed dialog shown and
+ * in the top layer until it has gone (display and overlay, allow-discrete),
+ * with no script. A browser that can't simply closes it at once, as before.
+ * A page that sets neither draws exactly as before.
+ */
+[data-site][data-overlay-motion='none']
+  dialog[data-overlay-kind]:not([data-overlay-motion]),
+[data-site][data-overlay-motion='none']
+  dialog[data-overlay-kind]:not([data-overlay-motion])::backdrop,
+dialog[data-overlay-kind][data-overlay-motion='none'],
+dialog[data-overlay-kind][data-overlay-motion='none']::backdrop {
+  animation: none;
+  transition: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(
+    [data-site][data-overlay-motion='in-out']
+      dialog[data-overlay-kind]:not([data-overlay-motion]),
+    dialog[data-overlay-kind][data-overlay-motion='in-out']
+  ) {
+    transition:
+      translate 0.2s ease-in,
+      opacity 0.2s ease-in,
+      scale 0.2s ease-in,
+      overlay 0.2s allow-discrete,
+      display 0.2s allow-discrete;
+  }
+  :is(
+    [data-site][data-overlay-motion='in-out']
+      dialog[data-overlay-kind]:not([data-overlay-motion]),
+    dialog[data-overlay-kind][data-overlay-motion='in-out']
+  )::backdrop {
+    transition:
+      opacity 0.2s ease-in,
+      overlay 0.2s allow-discrete,
+      display 0.2s allow-discrete;
+  }
+  :is(
+    [data-site][data-overlay-motion='in-out']
+      dialog[data-overlay-kind='sheet']:not([data-overlay-motion]),
+    dialog[data-overlay-kind='sheet'][data-overlay-motion='in-out']
+  ):not([open], :popover-open) {
+    translate: 0 100%;
+  }
+  :is(
+    [data-site][data-overlay-motion='in-out']
+      dialog[data-overlay-kind='popup']:not([data-overlay-motion]),
+    dialog[data-overlay-kind='popup'][data-overlay-motion='in-out']
+  ):not([open], :popover-open) {
+    opacity: 0;
+    scale: 0.96;
+  }
+  :is(
+      [data-site][data-overlay-motion='in-out']
+        dialog[data-overlay-kind]:not([data-overlay-motion]),
+      dialog[data-overlay-kind][data-overlay-motion='in-out']
+    ):not([open], :popover-open)::backdrop {
+    opacity: 0;
+  }
+}
 
 /*
  * A form section (C7): the browser outlines a question left empty or
@@ -1807,4 +3058,1183 @@ html:has(dialog[data-overlay-kind]:popover-open) {
 [data-block='form-section'] [data-option]:has(:user-invalid),
 [data-block='form-section'] fieldset[data-invalid] [data-option] {
   border-color: var(--site-danger);
+}
+
+/*
+ * How a section lays out its items (item-layout.ts, ItemList): one under
+ * another, a grid, a row to swipe or masonry, with a count for each screen.
+ *
+ * The screen is the page's outer frame, `[data-site]`, or the SiteGrid
+ * inside it, so a page shown in a phone-wide editor preview takes the phone
+ * count however wide the window is: a phone below 48rem, a tablet from
+ * 48rem, a computer from 64rem (keep in step with ITEM_SCREENS and
+ * GRID_BREAKPOINTS). Every item stays at least --items-min wide, so
+ * a narrow section shows fewer side by side, never squashed ones.
+ */
+[data-site] {
+  container: site-screen / inline-size;
+}
+[data-items] {
+  --items-n: var(--items-phone, 1);
+  --items-gap: 0.625rem;
+  --items-min: min(100%, 12rem);
+  /* One item's width when --items-n sit side by side. */
+  --items-w: max(
+    var(--items-min),
+    calc((100% - (var(--items-n) - 1) * var(--items-gap)) / var(--items-n))
+  );
+}
+@container site-screen (min-width: 48rem) {
+  [data-items] {
+    --items-n: var(--items-tablet, 2);
+  }
+}
+@container site-screen (min-width: 64rem) {
+  [data-items] {
+    --items-n: var(--items-computer, 3);
+  }
+}
+[data-items='stack'] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--items-gap);
+}
+[data-items='grid'] {
+  display: grid;
+  gap: var(--items-gap);
+  grid-template-columns: repeat(auto-fill, minmax(var(--items-w), 1fr));
+}
+/* Masonry: CSS columns, each item whole; grid lanes where a browser has them. */
+[data-items='masonry'] {
+  /* A column is at least --items-col (a percentage can't go in column-width). */
+  columns: var(--items-n) var(--items-col, 12rem);
+  column-gap: var(--items-gap);
+}
+[data-items='masonry'] > li {
+  break-inside: avoid;
+  margin-block-end: var(--items-gap);
+}
+@supports (display: grid-lanes) {
+  [data-items='masonry'] {
+    display: grid-lanes;
+    columns: auto;
+    gap: var(--items-gap);
+    grid-template-columns: repeat(auto-fill, minmax(var(--items-w), 1fr));
+  }
+  [data-items='masonry'] > li {
+    margin-block-end: 0;
+  }
+}
+[data-items-frame] {
+  position: relative;
+}
+/* A row to swipe: snaps to each item, never moves by itself. */
+[data-items-track] {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  border-radius: var(--block-radius, 0.75rem);
+  /* Room for a card's shadow and the focus ring, inside the scroller. */
+  padding-block: 0.25rem;
+}
+[data-items-track]:focus-visible {
+  outline: 2px solid var(--site-accent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-items-track] {
+    scroll-behavior: smooth;
+  }
+}
+[data-items='carousel'] {
+  --items-peek: 0;
+  display: grid;
+  grid-auto-flow: column;
+  gap: var(--items-gap);
+  /* With a peek, about an eighth of the next item shows past the last whole one. */
+  grid-auto-columns: min(
+    100%,
+    max(
+      var(--items-min),
+      calc(
+        (
+            100% * (1 - 0.12 * var(--items-peek)) -
+              (var(--items-n) - 1 + var(--items-peek)) * var(--items-gap)
+          ) /
+          var(--items-n)
+      )
+    )
+  );
+}
+[data-peek] > [data-items='carousel'] {
+  --items-peek: 1;
+}
+[data-items='carousel'] > li {
+  scroll-snap-align: start;
+  /*
+   * Holds an item's own positioned parts (a badge, words only screen
+   * readers get), so the row clips them. Without it they belong to the
+   * page, and one in an item past the edge makes the whole page scroll.
+   */
+  position: relative;
+}
+[data-items='carousel'] > li > * {
+  height: 100%;
+}
+/*
+ * Arrows and dots, drawn by the browser from CSS where it can (Chrome and
+ * Edge 135+): real buttons and links in the tab order, named in the page's
+ * language from the track's data-previous, data-next and each item's
+ * data-item-label. Elsewhere the row still swipes and scrolls.
+ */
+[data-items-track][data-arrows]::scroll-button(*) {
+  position: absolute;
+  inset-block-start: calc(50% - 1.375rem);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border: 1px solid var(--site-border);
+  border-radius: 999px;
+  background: var(--site-surface);
+  color: var(--site-text);
+  font-size: 1.25rem;
+  line-height: 1;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.18);
+  cursor: pointer;
+}
+[data-items-track][data-arrows][data-dots]::scroll-button(*) {
+  /* Centred on the items, not the items and the dots under them. */
+  inset-block-start: calc(50% - 1.375rem - 0.875rem);
+}
+[data-items-track][data-arrows]::scroll-button(*):disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+[data-items-track][data-arrows]::scroll-button(*):focus-visible {
+  outline: 2px solid var(--site-accent);
+  outline-offset: 2px;
+}
+[data-items-track][data-arrows]::scroll-button(inline-start) {
+  content: '‹' / attr(data-previous);
+  inset-inline-start: -0.5rem;
+}
+[data-items-track][data-arrows]::scroll-button(inline-end) {
+  content: '›' / attr(data-next);
+  inset-inline-end: -0.5rem;
+}
+[data-items-track][data-dots] {
+  scroll-marker-group: after;
+}
+/*
+ * The dots sit in room the frame keeps under the row, so they never lie
+ * over what comes next (a browser may give their group no height).
+ */
+@supports (scroll-marker-group: after) {
+  [data-items-frame]:has(> [data-dots]) {
+    padding-block-end: 1.75rem;
+  }
+}
+[data-items-track][data-dots]::scroll-marker-group {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  overflow: hidden;
+  justify-content: center;
+  gap: 0.25rem;
+}
+[data-items-track][data-dots] [data-items='carousel'] > li::scroll-marker {
+  content: '' / attr(data-item-label);
+  /* A 24 px target (WCAG 2.5.8) round a small dot. */
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--site-text) 35%, transparent) 0 0.25rem,
+    transparent 0.3rem
+  );
+}
+[data-items-track][data-dots]
+  [data-items='carousel']
+  > li::scroll-marker:target-current {
+  background: radial-gradient(
+    circle,
+    var(--site-accent) 0 0.3125rem,
+    transparent 0.375rem
+  );
+}
+[data-items-track][data-dots]
+  [data-items='carousel']
+  > li::scroll-marker:focus-visible {
+  outline: 2px solid var(--site-accent);
+  outline-offset: -2px;
+}
+/*
+ * Chrome lets Tab reach a carousel's scroll buttons and dots behind a modal
+ * sheet or pop-up, though the page behind is inert, so they go while one is
+ * open (overlay-browser.spec.ts).
+ */
+:root:has(:modal) [data-items-track]::scroll-button(*) {
+  display: none;
+}
+:root:has(:modal) [data-items-track][data-dots] {
+  scroll-marker-group: none;
+}
+/*
+ * A link row's style (ui#313, row-style.ts): the section writes a word in
+ * data-row-style for each field set, and its value as a variable. Each rule
+ * applies one word to the section's rows, their icon tile and their round
+ * arrow, so a section without the attribute draws as before. The arrow is
+ * found by its place (the row's last part, round and hidden from screen
+ * readers), so rows keep their HTML byte for byte (link-marker.spec.ts). Unlayered, so
+ * it wins over the tile style's utilities.
+ */
+[data-row-style~='fill'] [data-variant='row']:not(ul) {
+  --site-text: var(--row-ink);
+  /* Full strength: a quieter line can drop under 4.5:1 on a mid fill. */
+  --site-text-2: var(--row-ink);
+  --site-surface-2: color-mix(in oklab, var(--row-ink) 8%, var(--row-fill));
+  background-color: var(--row-fill);
+  color: var(--row-ink);
+}
+[data-row-style~='line'] [data-variant='row']:not(ul) {
+  border: var(--row-line-width) solid var(--row-line, var(--site-border));
+}
+[data-row-style~='radius'] [data-variant='row']:not(ul) {
+  border-radius: var(--row-radius);
+}
+[data-row-style~='height'] [data-variant='row']:not(ul) {
+  min-height: var(--row-height);
+}
+[data-row-style~='padding'] [data-variant='row']:not(ul) {
+  padding: var(--row-padding);
+}
+@media (pointer: coarse) {
+  [data-row-style~='height'] [data-variant='row']:not(ul) {
+    min-height: max(var(--row-height), 3rem);
+  }
+}
+[data-row-style~='tile'] [data-variant='row']:not(ul) [data-row-tile] {
+  width: var(--row-tile);
+  height: var(--row-tile);
+}
+[data-row-style~='icon'] [data-variant='row']:not(ul) [data-row-tile] svg {
+  color: var(--row-icon);
+}
+[data-row-style~='icon-size'] [data-variant='row']:not(ul) [data-row-tile] svg {
+  width: var(--row-icon-size);
+  height: var(--row-icon-size);
+}
+[data-row-style~='icon-size']
+  [data-variant='row']:not(ul)
+  [data-row-tile]
+  > span {
+  font-size: var(--row-icon-size);
+}
+[data-row-style~='arrow']
+  [data-variant='row']:not(ul)
+  > .rounded-full[aria-hidden]:last-child {
+  width: var(--row-arrow);
+  height: var(--row-arrow);
+}
+[data-row-style~='arrow-fill']
+  [data-variant='row']:not(ul)
+  > .rounded-full[aria-hidden]:last-child {
+  background-color: var(--row-arrow-fill);
+}
+[data-row-style~='arrow-line']
+  [data-variant='row']:not(ul)
+  > .rounded-full[aria-hidden]:last-child {
+  border: var(--row-arrow-line-width) solid
+    var(--row-arrow-line, var(--site-border));
+}
+
+/*
+ * A section's button style (ui#307, button-style.ts): Block writes a CSS
+ * variable for each field set and its word in data-button-style, and only
+ * those words change the section's buttons, so an empty style changes
+ * nothing. A site button is an `a` or `button` with rounded-site-button.
+ * Fill and words are used exactly, also where a card turns its buttons
+ * inside out. On a touch screen a button stays at least 48 px tall.
+ */
+[data-button-style~='fill'] :is(a, button).rounded-site-button.bg-site-button {
+  background-color: var(--button-fill);
+}
+[data-button-style~='fill']
+  :is(a, button).rounded-site-button.border-site-button {
+  border-color: var(--button-fill);
+}
+[data-button-style~='ink'] :is(a, button).rounded-site-button.bg-site-button {
+  color: var(--button-ink);
+}
+[data-button-style~='height'] :is(a, button).rounded-site-button {
+  min-height: var(--button-height);
+}
+@media (pointer: coarse) {
+  [data-button-style~='height'] :is(a, button).rounded-site-button {
+    min-height: max(var(--button-height), 3rem);
+  }
+}
+[data-button-style~='radius'] :is(a, button).rounded-site-button {
+  border-radius: var(--button-radius);
+}
+[data-button-style~='font'] :is(a, button).rounded-site-button {
+  font-family: var(--button-font);
+}
+[data-button-style~='weight'] :is(a, button).rounded-site-button {
+  font-weight: var(--button-weight);
+}
+[data-button-style~='size'] :is(a, button).rounded-site-button {
+  font-size: var(--button-text);
+  line-height: 1.25;
+}
+/* The arrow at a button's end: a thinner line, a chevron, or none. */
+[data-button-style~='arrow-thin'] [data-button-arrow] {
+  stroke-width: 1.25;
+}
+[data-button-style~='arrow-chevron'] [data-button-arrow] > * {
+  visibility: hidden;
+}
+[data-button-style~='arrow-chevron'] [data-button-arrow] {
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+[data-button-style~='arrow-none']
+  :is([data-button-arrow], [data-button-arrow-box]) {
+  display: none;
+}
+/* The action card's round arrow takes the colours the other way round. */
+[data-button-style~='ink'] [data-button-arrow-box] {
+  background-color: var(--button-ink);
+}
+[data-button-style~='fill'] [data-button-arrow-box] {
+  color: var(--button-fill);
+}
+
+/*
+ * A row's or a button's shadow, see-through or frosted fill (ui#365,
+ * fill-effects.ts). The fill's strength is in --row-fill or --button-fill;
+ * a mostly see-through row (see-through) keeps the page's own words. A hard
+ * shadow (blur 0) moves the row half way onto its shadow as it's pressed.
+ */
+[data-row-style~='see-through'] [data-variant='row']:not(ul) {
+  background-color: var(--row-fill);
+}
+[data-row-style~='shadow'] [data-variant='row']:not(ul) {
+  box-shadow: var(--row-shadow);
+}
+[data-button-style~='shadow'] :is(a, button).rounded-site-button {
+  box-shadow: var(--button-shadow);
+}
+[data-row-style~='shadow-hard'] [data-variant='row']:not(ul):active {
+  box-shadow: var(--row-shadow-pressed);
+  translate: var(--row-press);
+}
+[data-button-style~='shadow-hard'] :is(a, button).rounded-site-button:active {
+  box-shadow: var(--button-shadow-pressed);
+  translate: var(--button-press);
+}
+[data-row-style~='frost'] [data-variant='row']:not(ul) {
+  -webkit-backdrop-filter: blur(var(--row-frost)) saturate(1.2);
+  backdrop-filter: blur(var(--row-frost)) saturate(1.2);
+}
+[data-button-style~='frost'] :is(a, button).rounded-site-button.bg-site-button {
+  -webkit-backdrop-filter: blur(var(--button-frost)) saturate(1.2);
+  backdrop-filter: blur(var(--button-frost)) saturate(1.2);
+}
+/*
+ * A row's or a filled button's shaped top and bottom edges (ui#366,
+ * fill-effects.ts). The row's own fill is drawn again on its ::before,
+ * masked to the shape, and the row's own is kept to its words (where the
+ * words cover it), so the row keeps its HTML, tap size and focus ring. The
+ * line and the shadow are drop shadows of that shape, so they follow it.
+ * Each shape is one fixed tile, so a torn edge is the same on every visit.
+ */
+[data-row-style~='edge'] [data-variant='row']:not(ul) {
+  --edge-depth: var(--row-edge-depth);
+  --edge-frost: var(--row-frost, 0px);
+}
+[data-button-style~='edge'] :is(a, button).rounded-site-button.bg-site-button {
+  --edge-depth: var(--button-edge-depth);
+  --edge-frost: var(--button-frost, 0px);
+}
+[data-row-style~='edge'][data-row-style~='shadow']
+  [data-variant='row']:not(ul) {
+  --edge-shadow: drop-shadow(var(--row-shadow));
+}
+[data-button-style~='edge'][data-button-style~='shadow']
+  :is(a, button).rounded-site-button.bg-site-button {
+  --edge-shadow: drop-shadow(var(--button-shadow));
+}
+[data-row-style~='edge'][data-row-style~='shadow-hard']
+  [data-variant='row']:not(ul):active {
+  --edge-shadow: drop-shadow(var(--row-shadow-pressed));
+}
+[data-button-style~='edge'][data-button-style~='shadow-hard']
+  :is(a, button).rounded-site-button.bg-site-button:active {
+  --edge-shadow: drop-shadow(var(--button-shadow-pressed));
+}
+[data-row-style~='edge'][data-row-style~='line'] [data-variant='row']:not(ul) {
+  --edge-line: drop-shadow(
+      var(--row-line-width) 0 0 var(--row-line, var(--site-border))
+    )
+    drop-shadow(
+      calc(-1 * var(--row-line-width)) 0 0 var(--row-line, var(--site-border))
+    )
+    drop-shadow(0 var(--row-line-width) 0 var(--row-line, var(--site-border)))
+    drop-shadow(
+      0 calc(-1 * var(--row-line-width)) 0 var(--row-line, var(--site-border))
+    );
+}
+:is(
+  [data-row-style~='edge-wavy'] [data-variant='row']:not(ul),
+  [data-button-style~='edge-wavy']
+    :is(a, button).rounded-site-button.bg-site-button
+) {
+  --edge-ratio: 4;
+  --edge-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 10' preserveAspectRatio='none'%3E%3Cpath d='M0 5 Q10 0 20 5 T40 5 V10 H0Z'/%3E%3C/svg%3E");
+  --edge-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 10' preserveAspectRatio='none'%3E%3Cpath d='M0 5 Q10 10 20 5 T40 5 V0 H0Z'/%3E%3C/svg%3E");
+}
+:is(
+  [data-row-style~='edge-scalloped'] [data-variant='row']:not(ul),
+  [data-button-style~='edge-scalloped']
+    :is(a, button).rounded-site-button.bg-site-button
+) {
+  --edge-ratio: 2;
+  --edge-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10' preserveAspectRatio='none'%3E%3Cpath d='M0 10 A10 10 0 0 1 20 10Z'/%3E%3C/svg%3E");
+  --edge-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10' preserveAspectRatio='none'%3E%3Cpath d='M0 0 A10 10 0 0 0 20 0Z'/%3E%3C/svg%3E");
+}
+:is(
+  [data-row-style~='edge-zigzag'] [data-variant='row']:not(ul),
+  [data-button-style~='edge-zigzag']
+    :is(a, button).rounded-site-button.bg-site-button
+) {
+  --edge-ratio: 2;
+  --edge-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10' preserveAspectRatio='none'%3E%3Cpath d='M0 10 L10 0 L20 10Z'/%3E%3C/svg%3E");
+  --edge-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 10' preserveAspectRatio='none'%3E%3Cpath d='M0 0 L10 10 L20 0Z'/%3E%3C/svg%3E");
+}
+:is(
+  [data-row-style~='edge-torn'] [data-variant='row']:not(ul),
+  [data-button-style~='edge-torn']
+    :is(a, button).rounded-site-button.bg-site-button
+) {
+  --edge-ratio: 10;
+  --edge-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M0.0 4 L6.25 1 L12.5 6 L18.75 2 L25.0 7 L31.25 3 L37.5 8 L43.75 2 L50.0 5 L56.25 0 L62.5 6 L68.75 3 L75.0 8 L81.25 2 L87.5 5 L93.75 1 L100.0 4 V10 H0Z'/%3E%3C/svg%3E");
+  --edge-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M0.0 5 L6.25 8 L12.5 3 L18.75 7 L25.0 4 L31.25 9 L37.5 6 L43.75 2 L50.0 7 L56.25 4 L62.5 8 L68.75 3 L75.0 6 L81.25 9 L87.5 4 L93.75 7 L100.0 5 V0 H0Z'/%3E%3C/svg%3E");
+}
+:is(
+  [data-row-style~='edge'] [data-variant='row']:not(ul),
+  [data-button-style~='edge'] :is(a, button).rounded-site-button.bg-site-button
+) {
+  position: relative;
+  isolation: isolate;
+  -webkit-background-clip: text;
+  background-clip: text;
+  border-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:is(
+  [data-row-style~='edge'] [data-variant='row']:not(ul),
+  [data-button-style~='edge'] :is(a, button).rounded-site-button.bg-site-button
+)::before {
+  --edge-width: calc(var(--edge-depth) * var(--edge-ratio));
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: inherit;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-mask:
+    var(--edge-top) top left / var(--edge-width) var(--edge-depth) repeat-x,
+    var(--edge-bottom) bottom left / var(--edge-width) var(--edge-depth)
+      repeat-x,
+    linear-gradient(#000, #000) center / 100%
+      calc(100% - 2 * var(--edge-depth) + 2px) no-repeat;
+  mask:
+    var(--edge-top) top left / var(--edge-width) var(--edge-depth) repeat-x,
+    var(--edge-bottom) bottom left / var(--edge-width) var(--edge-depth)
+      repeat-x,
+    linear-gradient(#000, #000) center / 100%
+      calc(100% - 2 * var(--edge-depth) + 2px) no-repeat;
+  -webkit-backdrop-filter: blur(var(--edge-frost, 0px)) saturate(1.2);
+  backdrop-filter: blur(var(--edge-frost, 0px)) saturate(1.2);
+  filter: var(--edge-line,) var(--edge-shadow,);
+}
+/* A row's opacity would stop its frosted ::before seeing the page. */
+:is(
+  [data-row-style~='edge'][data-row-style~='frost']
+    [data-variant='row']:not(ul),
+  [data-button-style~='edge'][data-button-style~='frost']
+    :is(a, button).rounded-site-button.bg-site-button
+):hover {
+  opacity: 1;
+}
+:is(
+    [data-row-style~='edge'][data-row-style~='frost']
+      [data-variant='row']:not(ul),
+    [data-button-style~='edge'][data-button-style~='frost']
+      :is(a, button).rounded-site-button.bg-site-button
+  ):hover::before {
+  opacity: 0.9;
+}
+
+/*
+ * A card's round photo with its own line or corners (ui#311, card-media.ts):
+ * the avatar writes its size inline, so its line and corners come from the
+ * variables on its box. Only a photo with them carries the mark.
+ */
+[data-card-media-photo] > :first-child {
+  box-sizing: border-box;
+  border: var(--media-line, 0 solid transparent);
+  border-radius: var(--media-radius, 9999px);
+}
+
+/*
+ * The creator header's own details (ui#314, header-style.ts). A ring around
+ * the photo with a gap of its own colour, drawn as two shadows so they
+ * follow its shape, with a margin on the photo's box as wide so nothing
+ * sits under them (the box stays the photo's size, so the tick and a live
+ * status still sit on the photo). The
+ * verified tick at its own size, its check scaled with it, and on the
+ * photo's bottom end corner when put there (a little in on a round photo,
+ * so it sits on the circle). Only headers with these marks change.
+ */
+[data-photo-ring] {
+  --photo-out: calc(var(--photo-gap-width) + var(--photo-ring-width));
+  margin: var(--photo-out);
+}
+[data-photo-ring] > [data-avatar] {
+  outline: none;
+  box-shadow:
+    0 0 0 var(--photo-gap-width) var(--photo-gap),
+    0 0 0 var(--photo-out) var(--photo-ring);
+}
+[data-tick-own] svg {
+  width: 55%;
+  height: 55%;
+}
+[data-tick-on-photo] {
+  position: absolute;
+  inset-inline-end: 0;
+  bottom: 0;
+  z-index: 1;
+}
+[data-avatar].rounded-full ~ [data-tick-on-photo] {
+  inset-inline-end: 4%;
+  bottom: 4%;
+}
+
+/*
+ * Prices as pills (ui#327, price-style.ts): a collection's item prices and
+ * a link list's own end words, in the pill's fill (the page's second
+ * surface if none), words and corners (fully round if none). The words
+ * inside take the pill's colour. Only lists with data-price-pill change.
+ */
+[data-price-pill] :is([data-card-price], [data-row-price]) {
+  --site-text: var(--pill-ink, var(--site-text));
+  --site-text-2: var(--pill-ink, var(--site-text-2));
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--pill-radius, 9999px);
+  background-color: var(--pill-fill, var(--site-surface-2));
+  color: var(--pill-ink, var(--site-text));
+  font-weight: 700;
+}
+/*
+ * A price's "Save …" words in a pill take the pill's own words colour, so
+ * they still show when the pill is filled with the link colour (ui#360).
+ * A pill with no colours of its own keeps them in the link colour.
+ */
+[data-price-pill] :is([data-card-price], [data-row-price]) [data-price-save] {
+  color: var(--pill-ink, var(--site-link));
+}
+
+/*
+ * The dot between a card's handle and platform (ui#299): seen as a dot,
+ * heard as a short pause, and never part of copied text, which keeps just
+ * the plain space before it. A browser without alternative text for
+ * generated content shows and reads the dot alone.
+ */
+[data-meta-sep]::before {
+  content: '· ';
+  content: '· ' / ', ';
+}
+
+/*
+ * A rich document's paragraph styles (app#1150, rich-text.ts): a paragraph
+ * a creator set as a title, subtitle or small print, in sizes beside the
+ * words around it. The page's own type scale, when it has one, reaches the
+ * same paragraphs (type-scale.ts) and wins. In the base layer, so a block's
+ * own classes still win.
+ */
+@layer base {
+  [data-site] [data-rich-style='title'] {
+    font-family: var(--site-heading-font, inherit);
+    font-size: 1.6em;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  [data-site] [data-rich-style='subtitle'] {
+    font-family: var(--site-heading-font, inherit);
+    font-size: 1.2em;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  [data-site] [data-rich-style='small'] {
+    font-size: 0.85em;
+  }
+}
+
+/*
+ * A section's own text styles (ui#466, section-text-style.ts): Block
+ * writes a CSS variable for each field set, as --ts-title-size, and its word
+ * in data-text-style, as title-size, and only those words change the
+ * section's words, so an empty style changes nothing. The word is repeated
+ * so a section's own field wins over the page's type scale, also over a
+ * page style the section picked for those words; a card's own inline style
+ * still wins. Generated by sectionTextStyleRules(), and checked against it
+ * (e2e/section-text-style.spec.ts): regenerate rather than edit by hand.
+ */
+[data-text-style~='title-font'][data-text-style~='title-font'][data-text-style~='title-font'][data-text-style~='title-font'][data-text-style~='title-font']
+  :is(h1, h2, [data-part='title']):not([data-part='name']) {
+  font-family: var(--ts-title-font);
+}
+[data-text-style~='title-size'][data-text-style~='title-size'][data-text-style~='title-size'][data-text-style~='title-size'][data-text-style~='title-size']
+  :is(h1, h2, [data-part='title']):not([data-part='name']) {
+  font-size: var(--ts-title-size);
+}
+[data-text-style~='title-weight'][data-text-style~='title-weight'][data-text-style~='title-weight'][data-text-style~='title-weight'][data-text-style~='title-weight']
+  :is(h1, h2, [data-part='title']):not([data-part='name']) {
+  font-weight: var(--ts-title-weight);
+}
+[data-text-style~='title-spacing'][data-text-style~='title-spacing'][data-text-style~='title-spacing'][data-text-style~='title-spacing'][data-text-style~='title-spacing']
+  :is(h1, h2, [data-part='title']):not([data-part='name']) {
+  letter-spacing: var(--ts-title-spacing);
+}
+[data-text-style~='title-line'][data-text-style~='title-line'][data-text-style~='title-line'][data-text-style~='title-line'][data-text-style~='title-line']
+  :is(h1, h2, [data-part='title']):not([data-part='name']) {
+  line-height: var(--ts-title-line);
+}
+[data-text-style~='title-case'][data-text-style~='title-case'][data-text-style~='title-case'][data-text-style~='title-case'][data-text-style~='title-case']
+  :is(h1, h2, [data-part='title']):not([data-part='name']) {
+  text-transform: var(--ts-title-case);
+}
+[data-text-style~='title-italic'][data-text-style~='title-italic'][data-text-style~='title-italic'][data-text-style~='title-italic'][data-text-style~='title-italic']
+  :is(h1, h2, [data-part='title']):not([data-part='name']) {
+  font-style: var(--ts-title-italic);
+}
+[data-text-style~='title-color'][data-text-style~='title-color'][data-text-style~='title-color'][data-text-style~='title-color'][data-text-style~='title-color']
+  :is(h1, h2, [data-part='title']):not([data-part='name']) {
+  color: var(--ts-title-color);
+}
+[data-text-style~='title-width'][data-text-style~='title-width'][data-text-style~='title-width'][data-text-style~='title-width'][data-text-style~='title-width']
+  :is(h1, h2, [data-part='title']):not([data-part='name']) {
+  font-stretch: var(--ts-title-width);
+}
+[data-text-style~='title-numbers'][data-text-style~='title-numbers'][data-text-style~='title-numbers'][data-text-style~='title-numbers'][data-text-style~='title-numbers']
+  :is(h1, h2, [data-part='title']):not([data-part='name']) {
+  font-variant-numeric: var(--ts-title-numbers);
+}
+[data-text-style~='title-caps'][data-text-style~='title-caps'][data-text-style~='title-caps'][data-text-style~='title-caps'][data-text-style~='title-caps']
+  :is(h1, h2, [data-part='title']):not([data-part='name']) {
+  font-variant-caps: var(--ts-title-caps);
+}
+[data-text-style~='title-ligatures'][data-text-style~='title-ligatures'][data-text-style~='title-ligatures'][data-text-style~='title-ligatures'][data-text-style~='title-ligatures']
+  :is(h1, h2, [data-part='title']):not([data-part='name']) {
+  font-variant-ligatures: var(--ts-title-ligatures);
+}
+[data-text-style~='detail-font'][data-text-style~='detail-font'][data-text-style~='detail-font'][data-text-style~='detail-font'][data-text-style~='detail-font']
+  [data-part='detail'] {
+  font-family: var(--ts-detail-font);
+}
+[data-text-style~='detail-size'][data-text-style~='detail-size'][data-text-style~='detail-size'][data-text-style~='detail-size'][data-text-style~='detail-size']
+  [data-part='detail'] {
+  font-size: var(--ts-detail-size);
+}
+[data-text-style~='detail-weight'][data-text-style~='detail-weight'][data-text-style~='detail-weight'][data-text-style~='detail-weight'][data-text-style~='detail-weight']
+  [data-part='detail'] {
+  font-weight: var(--ts-detail-weight);
+}
+[data-text-style~='detail-spacing'][data-text-style~='detail-spacing'][data-text-style~='detail-spacing'][data-text-style~='detail-spacing'][data-text-style~='detail-spacing']
+  [data-part='detail'] {
+  letter-spacing: var(--ts-detail-spacing);
+}
+[data-text-style~='detail-line'][data-text-style~='detail-line'][data-text-style~='detail-line'][data-text-style~='detail-line'][data-text-style~='detail-line']
+  [data-part='detail'] {
+  line-height: var(--ts-detail-line);
+}
+[data-text-style~='detail-case'][data-text-style~='detail-case'][data-text-style~='detail-case'][data-text-style~='detail-case'][data-text-style~='detail-case']
+  [data-part='detail'] {
+  text-transform: var(--ts-detail-case);
+}
+[data-text-style~='detail-italic'][data-text-style~='detail-italic'][data-text-style~='detail-italic'][data-text-style~='detail-italic'][data-text-style~='detail-italic']
+  [data-part='detail'] {
+  font-style: var(--ts-detail-italic);
+}
+[data-text-style~='detail-color'][data-text-style~='detail-color'][data-text-style~='detail-color'][data-text-style~='detail-color'][data-text-style~='detail-color']
+  [data-part='detail'] {
+  color: var(--ts-detail-color);
+}
+[data-text-style~='detail-width'][data-text-style~='detail-width'][data-text-style~='detail-width'][data-text-style~='detail-width'][data-text-style~='detail-width']
+  [data-part='detail'] {
+  font-stretch: var(--ts-detail-width);
+}
+[data-text-style~='detail-numbers'][data-text-style~='detail-numbers'][data-text-style~='detail-numbers'][data-text-style~='detail-numbers'][data-text-style~='detail-numbers']
+  [data-part='detail'] {
+  font-variant-numeric: var(--ts-detail-numbers);
+}
+[data-text-style~='detail-caps'][data-text-style~='detail-caps'][data-text-style~='detail-caps'][data-text-style~='detail-caps'][data-text-style~='detail-caps']
+  [data-part='detail'] {
+  font-variant-caps: var(--ts-detail-caps);
+}
+[data-text-style~='detail-ligatures'][data-text-style~='detail-ligatures'][data-text-style~='detail-ligatures'][data-text-style~='detail-ligatures'][data-text-style~='detail-ligatures']
+  [data-part='detail'] {
+  font-variant-ligatures: var(--ts-detail-ligatures);
+}
+[data-text-style~='text-font'][data-text-style~='text-font'][data-text-style~='text-font'][data-text-style~='text-font'][data-text-style~='text-font']
+  [data-part='text'] {
+  font-family: var(--ts-text-font);
+}
+[data-text-style~='text-size'][data-text-style~='text-size'][data-text-style~='text-size'][data-text-style~='text-size'][data-text-style~='text-size']
+  [data-part='text'] {
+  font-size: var(--ts-text-size);
+}
+[data-text-style~='text-weight'][data-text-style~='text-weight'][data-text-style~='text-weight'][data-text-style~='text-weight'][data-text-style~='text-weight']
+  [data-part='text'] {
+  font-weight: var(--ts-text-weight);
+}
+[data-text-style~='text-spacing'][data-text-style~='text-spacing'][data-text-style~='text-spacing'][data-text-style~='text-spacing'][data-text-style~='text-spacing']
+  [data-part='text'] {
+  letter-spacing: var(--ts-text-spacing);
+}
+[data-text-style~='text-line'][data-text-style~='text-line'][data-text-style~='text-line'][data-text-style~='text-line'][data-text-style~='text-line']
+  [data-part='text'] {
+  line-height: var(--ts-text-line);
+}
+[data-text-style~='text-case'][data-text-style~='text-case'][data-text-style~='text-case'][data-text-style~='text-case'][data-text-style~='text-case']
+  [data-part='text'] {
+  text-transform: var(--ts-text-case);
+}
+[data-text-style~='text-italic'][data-text-style~='text-italic'][data-text-style~='text-italic'][data-text-style~='text-italic'][data-text-style~='text-italic']
+  [data-part='text'] {
+  font-style: var(--ts-text-italic);
+}
+[data-text-style~='text-color'][data-text-style~='text-color'][data-text-style~='text-color'][data-text-style~='text-color'][data-text-style~='text-color']
+  [data-part='text'] {
+  color: var(--ts-text-color);
+}
+[data-text-style~='text-width'][data-text-style~='text-width'][data-text-style~='text-width'][data-text-style~='text-width'][data-text-style~='text-width']
+  [data-part='text'] {
+  font-stretch: var(--ts-text-width);
+}
+[data-text-style~='text-numbers'][data-text-style~='text-numbers'][data-text-style~='text-numbers'][data-text-style~='text-numbers'][data-text-style~='text-numbers']
+  [data-part='text'] {
+  font-variant-numeric: var(--ts-text-numbers);
+}
+[data-text-style~='text-caps'][data-text-style~='text-caps'][data-text-style~='text-caps'][data-text-style~='text-caps'][data-text-style~='text-caps']
+  [data-part='text'] {
+  font-variant-caps: var(--ts-text-caps);
+}
+[data-text-style~='text-ligatures'][data-text-style~='text-ligatures'][data-text-style~='text-ligatures'][data-text-style~='text-ligatures'][data-text-style~='text-ligatures']
+  [data-part='text'] {
+  font-variant-ligatures: var(--ts-text-ligatures);
+}
+[data-text-style~='label-font'][data-text-style~='label-font'][data-text-style~='label-font'][data-text-style~='label-font'][data-text-style~='label-font']
+  [data-part='label'] {
+  font-family: var(--ts-label-font);
+}
+[data-text-style~='label-size'][data-text-style~='label-size'][data-text-style~='label-size'][data-text-style~='label-size'][data-text-style~='label-size']
+  [data-part='label'] {
+  font-size: var(--ts-label-size);
+}
+[data-text-style~='label-weight'][data-text-style~='label-weight'][data-text-style~='label-weight'][data-text-style~='label-weight'][data-text-style~='label-weight']
+  [data-part='label'] {
+  font-weight: var(--ts-label-weight);
+}
+[data-text-style~='label-spacing'][data-text-style~='label-spacing'][data-text-style~='label-spacing'][data-text-style~='label-spacing'][data-text-style~='label-spacing']
+  [data-part='label'] {
+  letter-spacing: var(--ts-label-spacing);
+}
+[data-text-style~='label-line'][data-text-style~='label-line'][data-text-style~='label-line'][data-text-style~='label-line'][data-text-style~='label-line']
+  [data-part='label'] {
+  line-height: var(--ts-label-line);
+}
+[data-text-style~='label-case'][data-text-style~='label-case'][data-text-style~='label-case'][data-text-style~='label-case'][data-text-style~='label-case']
+  [data-part='label'] {
+  text-transform: var(--ts-label-case);
+}
+[data-text-style~='label-italic'][data-text-style~='label-italic'][data-text-style~='label-italic'][data-text-style~='label-italic'][data-text-style~='label-italic']
+  [data-part='label'] {
+  font-style: var(--ts-label-italic);
+}
+[data-text-style~='label-color'][data-text-style~='label-color'][data-text-style~='label-color'][data-text-style~='label-color'][data-text-style~='label-color']
+  [data-part='label'] {
+  color: var(--ts-label-color);
+}
+[data-text-style~='label-width'][data-text-style~='label-width'][data-text-style~='label-width'][data-text-style~='label-width'][data-text-style~='label-width']
+  [data-part='label'] {
+  font-stretch: var(--ts-label-width);
+}
+[data-text-style~='label-numbers'][data-text-style~='label-numbers'][data-text-style~='label-numbers'][data-text-style~='label-numbers'][data-text-style~='label-numbers']
+  [data-part='label'] {
+  font-variant-numeric: var(--ts-label-numbers);
+}
+[data-text-style~='label-caps'][data-text-style~='label-caps'][data-text-style~='label-caps'][data-text-style~='label-caps'][data-text-style~='label-caps']
+  [data-part='label'] {
+  font-variant-caps: var(--ts-label-caps);
+}
+[data-text-style~='label-ligatures'][data-text-style~='label-ligatures'][data-text-style~='label-ligatures'][data-text-style~='label-ligatures'][data-text-style~='label-ligatures']
+  [data-part='label'] {
+  font-variant-ligatures: var(--ts-label-ligatures);
+}
+[data-text-style~='name-font'][data-text-style~='name-font'][data-text-style~='name-font'][data-text-style~='name-font'][data-text-style~='name-font']
+  [data-part='name'] {
+  font-family: var(--ts-name-font);
+}
+[data-text-style~='name-size'][data-text-style~='name-size'][data-text-style~='name-size'][data-text-style~='name-size'][data-text-style~='name-size']
+  [data-part='name'] {
+  font-size: var(--ts-name-size);
+}
+[data-text-style~='name-weight'][data-text-style~='name-weight'][data-text-style~='name-weight'][data-text-style~='name-weight'][data-text-style~='name-weight']
+  [data-part='name'] {
+  font-weight: var(--ts-name-weight);
+}
+[data-text-style~='name-spacing'][data-text-style~='name-spacing'][data-text-style~='name-spacing'][data-text-style~='name-spacing'][data-text-style~='name-spacing']
+  [data-part='name'] {
+  letter-spacing: var(--ts-name-spacing);
+}
+[data-text-style~='name-line'][data-text-style~='name-line'][data-text-style~='name-line'][data-text-style~='name-line'][data-text-style~='name-line']
+  [data-part='name'] {
+  line-height: var(--ts-name-line);
+}
+[data-text-style~='name-case'][data-text-style~='name-case'][data-text-style~='name-case'][data-text-style~='name-case'][data-text-style~='name-case']
+  [data-part='name'] {
+  text-transform: var(--ts-name-case);
+}
+[data-text-style~='name-italic'][data-text-style~='name-italic'][data-text-style~='name-italic'][data-text-style~='name-italic'][data-text-style~='name-italic']
+  [data-part='name'] {
+  font-style: var(--ts-name-italic);
+}
+[data-text-style~='name-color'][data-text-style~='name-color'][data-text-style~='name-color'][data-text-style~='name-color'][data-text-style~='name-color']
+  [data-part='name'] {
+  color: var(--ts-name-color);
+}
+[data-text-style~='name-width'][data-text-style~='name-width'][data-text-style~='name-width'][data-text-style~='name-width'][data-text-style~='name-width']
+  [data-part='name'] {
+  font-stretch: var(--ts-name-width);
+}
+[data-text-style~='name-numbers'][data-text-style~='name-numbers'][data-text-style~='name-numbers'][data-text-style~='name-numbers'][data-text-style~='name-numbers']
+  [data-part='name'] {
+  font-variant-numeric: var(--ts-name-numbers);
+}
+[data-text-style~='name-caps'][data-text-style~='name-caps'][data-text-style~='name-caps'][data-text-style~='name-caps'][data-text-style~='name-caps']
+  [data-part='name'] {
+  font-variant-caps: var(--ts-name-caps);
+}
+[data-text-style~='name-ligatures'][data-text-style~='name-ligatures'][data-text-style~='name-ligatures'][data-text-style~='name-ligatures'][data-text-style~='name-ligatures']
+  [data-part='name'] {
+  font-variant-ligatures: var(--ts-name-ligatures);
+}
+[data-text-style~='value-font'][data-text-style~='value-font'][data-text-style~='value-font'][data-text-style~='value-font'][data-text-style~='value-font']
+  [data-part='value'] {
+  font-family: var(--ts-value-font);
+}
+[data-text-style~='value-size'][data-text-style~='value-size'][data-text-style~='value-size'][data-text-style~='value-size'][data-text-style~='value-size']
+  [data-part='value'] {
+  font-size: var(--ts-value-size);
+}
+[data-text-style~='value-weight'][data-text-style~='value-weight'][data-text-style~='value-weight'][data-text-style~='value-weight'][data-text-style~='value-weight']
+  [data-part='value'] {
+  font-weight: var(--ts-value-weight);
+}
+[data-text-style~='value-spacing'][data-text-style~='value-spacing'][data-text-style~='value-spacing'][data-text-style~='value-spacing'][data-text-style~='value-spacing']
+  [data-part='value'] {
+  letter-spacing: var(--ts-value-spacing);
+}
+[data-text-style~='value-line'][data-text-style~='value-line'][data-text-style~='value-line'][data-text-style~='value-line'][data-text-style~='value-line']
+  [data-part='value'] {
+  line-height: var(--ts-value-line);
+}
+[data-text-style~='value-case'][data-text-style~='value-case'][data-text-style~='value-case'][data-text-style~='value-case'][data-text-style~='value-case']
+  [data-part='value'] {
+  text-transform: var(--ts-value-case);
+}
+[data-text-style~='value-italic'][data-text-style~='value-italic'][data-text-style~='value-italic'][data-text-style~='value-italic'][data-text-style~='value-italic']
+  [data-part='value'] {
+  font-style: var(--ts-value-italic);
+}
+[data-text-style~='value-color'][data-text-style~='value-color'][data-text-style~='value-color'][data-text-style~='value-color'][data-text-style~='value-color']
+  [data-part='value'] {
+  color: var(--ts-value-color);
+}
+[data-text-style~='value-width'][data-text-style~='value-width'][data-text-style~='value-width'][data-text-style~='value-width'][data-text-style~='value-width']
+  [data-part='value'] {
+  font-stretch: var(--ts-value-width);
+}
+[data-text-style~='value-numbers'][data-text-style~='value-numbers'][data-text-style~='value-numbers'][data-text-style~='value-numbers'][data-text-style~='value-numbers']
+  [data-part='value'] {
+  font-variant-numeric: var(--ts-value-numbers);
+}
+[data-text-style~='value-caps'][data-text-style~='value-caps'][data-text-style~='value-caps'][data-text-style~='value-caps'][data-text-style~='value-caps']
+  [data-part='value'] {
+  font-variant-caps: var(--ts-value-caps);
+}
+[data-text-style~='value-ligatures'][data-text-style~='value-ligatures'][data-text-style~='value-ligatures'][data-text-style~='value-ligatures'][data-text-style~='value-ligatures']
+  [data-part='value'] {
+  font-variant-ligatures: var(--ts-value-ligatures);
+}
+[data-text-style~='meta-font'][data-text-style~='meta-font'][data-text-style~='meta-font'][data-text-style~='meta-font'][data-text-style~='meta-font']
+  [data-part='meta'] {
+  font-family: var(--ts-meta-font);
+}
+[data-text-style~='meta-size'][data-text-style~='meta-size'][data-text-style~='meta-size'][data-text-style~='meta-size'][data-text-style~='meta-size']
+  [data-part='meta'] {
+  font-size: var(--ts-meta-size);
+}
+[data-text-style~='meta-weight'][data-text-style~='meta-weight'][data-text-style~='meta-weight'][data-text-style~='meta-weight'][data-text-style~='meta-weight']
+  [data-part='meta'] {
+  font-weight: var(--ts-meta-weight);
+}
+[data-text-style~='meta-spacing'][data-text-style~='meta-spacing'][data-text-style~='meta-spacing'][data-text-style~='meta-spacing'][data-text-style~='meta-spacing']
+  [data-part='meta'] {
+  letter-spacing: var(--ts-meta-spacing);
+}
+[data-text-style~='meta-line'][data-text-style~='meta-line'][data-text-style~='meta-line'][data-text-style~='meta-line'][data-text-style~='meta-line']
+  [data-part='meta'] {
+  line-height: var(--ts-meta-line);
+}
+[data-text-style~='meta-case'][data-text-style~='meta-case'][data-text-style~='meta-case'][data-text-style~='meta-case'][data-text-style~='meta-case']
+  [data-part='meta'] {
+  text-transform: var(--ts-meta-case);
+}
+[data-text-style~='meta-italic'][data-text-style~='meta-italic'][data-text-style~='meta-italic'][data-text-style~='meta-italic'][data-text-style~='meta-italic']
+  [data-part='meta'] {
+  font-style: var(--ts-meta-italic);
+}
+[data-text-style~='meta-color'][data-text-style~='meta-color'][data-text-style~='meta-color'][data-text-style~='meta-color'][data-text-style~='meta-color']
+  [data-part='meta'] {
+  color: var(--ts-meta-color);
+}
+[data-text-style~='meta-width'][data-text-style~='meta-width'][data-text-style~='meta-width'][data-text-style~='meta-width'][data-text-style~='meta-width']
+  [data-part='meta'] {
+  font-stretch: var(--ts-meta-width);
+}
+[data-text-style~='meta-numbers'][data-text-style~='meta-numbers'][data-text-style~='meta-numbers'][data-text-style~='meta-numbers'][data-text-style~='meta-numbers']
+  [data-part='meta'] {
+  font-variant-numeric: var(--ts-meta-numbers);
+}
+[data-text-style~='meta-caps'][data-text-style~='meta-caps'][data-text-style~='meta-caps'][data-text-style~='meta-caps'][data-text-style~='meta-caps']
+  [data-part='meta'] {
+  font-variant-caps: var(--ts-meta-caps);
+}
+[data-text-style~='meta-ligatures'][data-text-style~='meta-ligatures'][data-text-style~='meta-ligatures'][data-text-style~='meta-ligatures'][data-text-style~='meta-ligatures']
+  [data-part='meta'] {
+  font-variant-ligatures: var(--ts-meta-ligatures);
+}
+[data-text-style~='quote-font'][data-text-style~='quote-font'][data-text-style~='quote-font'][data-text-style~='quote-font'][data-text-style~='quote-font']
+  [data-part='quote'] {
+  font-family: var(--ts-quote-font);
+}
+[data-text-style~='quote-size'][data-text-style~='quote-size'][data-text-style~='quote-size'][data-text-style~='quote-size'][data-text-style~='quote-size']
+  [data-part='quote'] {
+  font-size: var(--ts-quote-size);
+}
+[data-text-style~='quote-weight'][data-text-style~='quote-weight'][data-text-style~='quote-weight'][data-text-style~='quote-weight'][data-text-style~='quote-weight']
+  [data-part='quote'] {
+  font-weight: var(--ts-quote-weight);
+}
+[data-text-style~='quote-spacing'][data-text-style~='quote-spacing'][data-text-style~='quote-spacing'][data-text-style~='quote-spacing'][data-text-style~='quote-spacing']
+  [data-part='quote'] {
+  letter-spacing: var(--ts-quote-spacing);
+}
+[data-text-style~='quote-line'][data-text-style~='quote-line'][data-text-style~='quote-line'][data-text-style~='quote-line'][data-text-style~='quote-line']
+  [data-part='quote'] {
+  line-height: var(--ts-quote-line);
+}
+[data-text-style~='quote-case'][data-text-style~='quote-case'][data-text-style~='quote-case'][data-text-style~='quote-case'][data-text-style~='quote-case']
+  [data-part='quote'] {
+  text-transform: var(--ts-quote-case);
+}
+[data-text-style~='quote-italic'][data-text-style~='quote-italic'][data-text-style~='quote-italic'][data-text-style~='quote-italic'][data-text-style~='quote-italic']
+  [data-part='quote'] {
+  font-style: var(--ts-quote-italic);
+}
+[data-text-style~='quote-color'][data-text-style~='quote-color'][data-text-style~='quote-color'][data-text-style~='quote-color'][data-text-style~='quote-color']
+  [data-part='quote'] {
+  color: var(--ts-quote-color);
+}
+[data-text-style~='quote-width'][data-text-style~='quote-width'][data-text-style~='quote-width'][data-text-style~='quote-width'][data-text-style~='quote-width']
+  [data-part='quote'] {
+  font-stretch: var(--ts-quote-width);
+}
+[data-text-style~='quote-numbers'][data-text-style~='quote-numbers'][data-text-style~='quote-numbers'][data-text-style~='quote-numbers'][data-text-style~='quote-numbers']
+  [data-part='quote'] {
+  font-variant-numeric: var(--ts-quote-numbers);
+}
+[data-text-style~='quote-caps'][data-text-style~='quote-caps'][data-text-style~='quote-caps'][data-text-style~='quote-caps'][data-text-style~='quote-caps']
+  [data-part='quote'] {
+  font-variant-caps: var(--ts-quote-caps);
+}
+[data-text-style~='quote-ligatures'][data-text-style~='quote-ligatures'][data-text-style~='quote-ligatures'][data-text-style~='quote-ligatures'][data-text-style~='quote-ligatures']
+  [data-part='quote'] {
+  font-variant-ligatures: var(--ts-quote-ligatures);
+}
+[data-text-style~='caption-font'][data-text-style~='caption-font'][data-text-style~='caption-font'][data-text-style~='caption-font'][data-text-style~='caption-font']
+  [data-part='caption'] {
+  font-family: var(--ts-caption-font);
+}
+[data-text-style~='caption-size'][data-text-style~='caption-size'][data-text-style~='caption-size'][data-text-style~='caption-size'][data-text-style~='caption-size']
+  [data-part='caption'] {
+  font-size: var(--ts-caption-size);
+}
+[data-text-style~='caption-weight'][data-text-style~='caption-weight'][data-text-style~='caption-weight'][data-text-style~='caption-weight'][data-text-style~='caption-weight']
+  [data-part='caption'] {
+  font-weight: var(--ts-caption-weight);
+}
+[data-text-style~='caption-spacing'][data-text-style~='caption-spacing'][data-text-style~='caption-spacing'][data-text-style~='caption-spacing'][data-text-style~='caption-spacing']
+  [data-part='caption'] {
+  letter-spacing: var(--ts-caption-spacing);
+}
+[data-text-style~='caption-line'][data-text-style~='caption-line'][data-text-style~='caption-line'][data-text-style~='caption-line'][data-text-style~='caption-line']
+  [data-part='caption'] {
+  line-height: var(--ts-caption-line);
+}
+[data-text-style~='caption-case'][data-text-style~='caption-case'][data-text-style~='caption-case'][data-text-style~='caption-case'][data-text-style~='caption-case']
+  [data-part='caption'] {
+  text-transform: var(--ts-caption-case);
+}
+[data-text-style~='caption-italic'][data-text-style~='caption-italic'][data-text-style~='caption-italic'][data-text-style~='caption-italic'][data-text-style~='caption-italic']
+  [data-part='caption'] {
+  font-style: var(--ts-caption-italic);
+}
+[data-text-style~='caption-color'][data-text-style~='caption-color'][data-text-style~='caption-color'][data-text-style~='caption-color'][data-text-style~='caption-color']
+  [data-part='caption'] {
+  color: var(--ts-caption-color);
+}
+[data-text-style~='caption-width'][data-text-style~='caption-width'][data-text-style~='caption-width'][data-text-style~='caption-width'][data-text-style~='caption-width']
+  [data-part='caption'] {
+  font-stretch: var(--ts-caption-width);
+}
+[data-text-style~='caption-numbers'][data-text-style~='caption-numbers'][data-text-style~='caption-numbers'][data-text-style~='caption-numbers'][data-text-style~='caption-numbers']
+  [data-part='caption'] {
+  font-variant-numeric: var(--ts-caption-numbers);
+}
+[data-text-style~='caption-caps'][data-text-style~='caption-caps'][data-text-style~='caption-caps'][data-text-style~='caption-caps'][data-text-style~='caption-caps']
+  [data-part='caption'] {
+  font-variant-caps: var(--ts-caption-caps);
+}
+[data-text-style~='caption-ligatures'][data-text-style~='caption-ligatures'][data-text-style~='caption-ligatures'][data-text-style~='caption-ligatures'][data-text-style~='caption-ligatures']
+  [data-part='caption'] {
+  font-variant-ligatures: var(--ts-caption-ligatures);
+}
+[data-text-style~='message-font'][data-text-style~='message-font'][data-text-style~='message-font'][data-text-style~='message-font'][data-text-style~='message-font']
+  [data-part='message'] {
+  font-family: var(--ts-message-font);
+}
+[data-text-style~='message-size'][data-text-style~='message-size'][data-text-style~='message-size'][data-text-style~='message-size'][data-text-style~='message-size']
+  [data-part='message'] {
+  font-size: var(--ts-message-size);
+}
+[data-text-style~='message-weight'][data-text-style~='message-weight'][data-text-style~='message-weight'][data-text-style~='message-weight'][data-text-style~='message-weight']
+  [data-part='message'] {
+  font-weight: var(--ts-message-weight);
+}
+[data-text-style~='message-spacing'][data-text-style~='message-spacing'][data-text-style~='message-spacing'][data-text-style~='message-spacing'][data-text-style~='message-spacing']
+  [data-part='message'] {
+  letter-spacing: var(--ts-message-spacing);
+}
+[data-text-style~='message-line'][data-text-style~='message-line'][data-text-style~='message-line'][data-text-style~='message-line'][data-text-style~='message-line']
+  [data-part='message'] {
+  line-height: var(--ts-message-line);
+}
+[data-text-style~='message-case'][data-text-style~='message-case'][data-text-style~='message-case'][data-text-style~='message-case'][data-text-style~='message-case']
+  [data-part='message'] {
+  text-transform: var(--ts-message-case);
+}
+[data-text-style~='message-italic'][data-text-style~='message-italic'][data-text-style~='message-italic'][data-text-style~='message-italic'][data-text-style~='message-italic']
+  [data-part='message'] {
+  font-style: var(--ts-message-italic);
+}
+[data-text-style~='message-color'][data-text-style~='message-color'][data-text-style~='message-color'][data-text-style~='message-color'][data-text-style~='message-color']
+  [data-part='message'] {
+  color: var(--ts-message-color);
+}
+[data-text-style~='message-width'][data-text-style~='message-width'][data-text-style~='message-width'][data-text-style~='message-width'][data-text-style~='message-width']
+  [data-part='message'] {
+  font-stretch: var(--ts-message-width);
+}
+[data-text-style~='message-numbers'][data-text-style~='message-numbers'][data-text-style~='message-numbers'][data-text-style~='message-numbers'][data-text-style~='message-numbers']
+  [data-part='message'] {
+  font-variant-numeric: var(--ts-message-numbers);
+}
+[data-text-style~='message-caps'][data-text-style~='message-caps'][data-text-style~='message-caps'][data-text-style~='message-caps'][data-text-style~='message-caps']
+  [data-part='message'] {
+  font-variant-caps: var(--ts-message-caps);
+}
+[data-text-style~='message-ligatures'][data-text-style~='message-ligatures'][data-text-style~='message-ligatures'][data-text-style~='message-ligatures'][data-text-style~='message-ligatures']
+  [data-part='message'] {
+  font-variant-ligatures: var(--ts-message-ligatures);
+}
+[data-text-style~='price-font'][data-text-style~='price-font'][data-text-style~='price-font'][data-text-style~='price-font'][data-text-style~='price-font']
+  [data-part='price'] {
+  font-family: var(--ts-price-font);
+}
+[data-text-style~='price-size'][data-text-style~='price-size'][data-text-style~='price-size'][data-text-style~='price-size'][data-text-style~='price-size']
+  [data-part='price'] {
+  font-size: var(--ts-price-size);
+}
+[data-text-style~='price-weight'][data-text-style~='price-weight'][data-text-style~='price-weight'][data-text-style~='price-weight'][data-text-style~='price-weight']
+  [data-part='price'] {
+  font-weight: var(--ts-price-weight);
+}
+[data-text-style~='price-spacing'][data-text-style~='price-spacing'][data-text-style~='price-spacing'][data-text-style~='price-spacing'][data-text-style~='price-spacing']
+  [data-part='price'] {
+  letter-spacing: var(--ts-price-spacing);
+}
+[data-text-style~='price-line'][data-text-style~='price-line'][data-text-style~='price-line'][data-text-style~='price-line'][data-text-style~='price-line']
+  [data-part='price'] {
+  line-height: var(--ts-price-line);
+}
+[data-text-style~='price-case'][data-text-style~='price-case'][data-text-style~='price-case'][data-text-style~='price-case'][data-text-style~='price-case']
+  [data-part='price'] {
+  text-transform: var(--ts-price-case);
+}
+[data-text-style~='price-italic'][data-text-style~='price-italic'][data-text-style~='price-italic'][data-text-style~='price-italic'][data-text-style~='price-italic']
+  [data-part='price'] {
+  font-style: var(--ts-price-italic);
+}
+[data-text-style~='price-color'][data-text-style~='price-color'][data-text-style~='price-color'][data-text-style~='price-color'][data-text-style~='price-color']
+  [data-part='price'] {
+  color: var(--ts-price-color);
+}
+[data-text-style~='price-width'][data-text-style~='price-width'][data-text-style~='price-width'][data-text-style~='price-width'][data-text-style~='price-width']
+  [data-part='price'] {
+  font-stretch: var(--ts-price-width);
+}
+[data-text-style~='price-numbers'][data-text-style~='price-numbers'][data-text-style~='price-numbers'][data-text-style~='price-numbers'][data-text-style~='price-numbers']
+  [data-part='price'] {
+  font-variant-numeric: var(--ts-price-numbers);
+}
+[data-text-style~='price-caps'][data-text-style~='price-caps'][data-text-style~='price-caps'][data-text-style~='price-caps'][data-text-style~='price-caps']
+  [data-part='price'] {
+  font-variant-caps: var(--ts-price-caps);
+}
+[data-text-style~='price-ligatures'][data-text-style~='price-ligatures'][data-text-style~='price-ligatures'][data-text-style~='price-ligatures'][data-text-style~='price-ligatures']
+  [data-part='price'] {
+  font-variant-ligatures: var(--ts-price-ligatures);
 }

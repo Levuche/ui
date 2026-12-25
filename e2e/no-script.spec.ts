@@ -49,10 +49,15 @@ test('the check finds presses with no link and controls that need a script', () 
     '<a href="data:text/vcard;charset=utf-8,BEGIN" download="me.vcf">Save</a>',
     '<details><summary>Why?</summary>Because.</details>',
     '<form method="post" action="?form=b1"><input name="q0"/><button type="submit">Send</button></form>',
+    // A GET form that opens a page on this site: the buy page's zone list.
+    '<form method="get" action="/buy/b1"><select name="tz"><option>UTC</option></select><button type="submit">Show times</button></form>',
+    '<form method="get" action="?"><select name="tz"><option>UTC</option></select><button type="submit">Show times</button></form>',
     // Hidden until a script shows it: a visitor with none never meets it.
     '<button hidden="" type="button" data-action="copy">Copy</button>',
     // A closed sale is words, drawn like a button that can't be pressed.
     '<span data-sell-state="sold_out" class="rounded-site-button">Sold out</span>',
+    // A choice CSS alone reads, as PricingTable's monthly or yearly (ui#199).
+    '<fieldset class="rounded-site-button"><label class="rounded-site-button"><input type="radio" name="p" value="yearly" data-css-switch=""/>Yearly</label></fieldset>',
   ];
   for (const html of ok) expect(noScriptProblems(html), html).toEqual([]);
   const bad: [string, string][] = [
@@ -62,7 +67,12 @@ test('the check finds presses with no link and controls that need a script', () 
     ['<button type="button">Pick</button>', 'a <button>'],
     ['<dialog></dialog>', 'a <dialog>'],
     ['<form><input name="email"/></form>', 'a <form>'],
+    [
+      '<form method="get" action="https://example.com/x"><input name="q"/></form>',
+      'a <form>',
+    ],
     ['<iframe src="https://example.com"></iframe>', 'a <iframe>'],
+    ['<label><input type="radio" name="p"/>Yearly</label>', 'a <input>'],
     [
       '<span class="x rounded-site-button y">Send</span>',
       'a button drawn as a <span> with no link',
@@ -106,12 +116,9 @@ test('the blocks that need a script are the ones we know of', () => {
       .map((block) => block.id)
       .sort()
   ).toEqual([
-    // All five sell, and wait for selling (ui#188, #191 to #194, #199).
-    'lead-magnet',
+    // Both sell, and wait for selling (ui#193, #194).
     'pack-checkout',
-    'pricing-table',
     'slot-picker',
-    'tip-jar',
   ]);
 });
 
@@ -253,7 +260,7 @@ test('before and after stand side by side, each named', () => {
   expect(html).toContain('>After<');
 });
 
-test('a moving strip can be paused with a tick box that CSS reads', () => {
+test('a moving strip has no tick box and no button (ui#482)', () => {
   const logos = draw('logo-strip', {
     mode: 'scroll',
     logos: [
@@ -264,15 +271,13 @@ test('a moving strip can be paused with a tick box that CSS reads', () => {
   const words = draw('text-strip', { items: ['Tea', 'Spice', 'Calm'] });
   for (const html of [logos, words]) {
     expect(noScriptProblems(html)).toEqual([]);
-    expect(html).toMatch(/<input[^>]*type="checkbox"[^>]*data-css-switch=""/);
-    // The row stops while the box in its group is ticked.
-    expect(html).toContain('group/motion');
-    expect(html).toContain(
-      'group-has-[[data-css-switch]:checked]/motion:[animation-play-state:paused]'
-    );
+    expect(html).not.toContain('data-css-switch');
+    expect(html).not.toContain('<input');
     expect(html).not.toContain('<button');
+    // It still moves only for visitors who don't ask for less motion.
+    expect(html).toContain('motion-safe:animate-[levuche-marquee');
   }
-  expect(logos).toContain('aria-label="Stop the moving logos"');
+  expect(logos).not.toContain('Stop the moving logos');
   // The check still refuses any other tick box outside a form.
   expect(noScriptProblems('<input type="checkbox"/>')).toEqual(['a <input>']);
 });
@@ -303,6 +308,22 @@ test('a newsletter tile opens its form in the page, not in a pop-up', () => {
   expect(html).toMatch(/<summary[^>]*data-action="newsletter_open"/);
   expect(html).not.toContain('<dialog');
   expect(html).toContain('name="email"');
+});
+
+test('a newsletter tile opens on its thanks once sent, with no script (ui#264)', () => {
+  const tile = (status?: string) =>
+    draw('newsletter-band', {
+      title: 'News',
+      display: 'tile',
+      action: '?form=b2',
+      ...(status ? { status } : {}),
+    });
+  expect(tile()).not.toMatch(/<details[^>]*\sopen/);
+  for (const status of ['sent', 'error']) {
+    const html = tile(status);
+    expect(html).toMatch(/<details[^>]*\sopen=""/);
+    expect(noScriptProblems(html)).toEqual([]);
+  }
 });
 
 test('a locked link opens under its button: a link for an age check or a warning, a posted code', () => {
@@ -387,4 +408,56 @@ test('the check asks for the browser’s own player on sound and video', () => {
       '<details><summary class="rounded-site-button">Open</summary></details>'
     )
   ).toEqual([]);
+});
+
+test('a summary promises playing in place only where a live page plays it (website#434)', () => {
+  // What plays on a live page is the browser's own <video> or <audio>, or
+  // another site's player that a press on its cover opens in place
+  // (ui#495). Every other block's summary says what visitors really get,
+  // such as a button that opens the service.
+  const promises =
+    /\bplay(s|ed|er|ing)?\b|in place|in the page|on your page|pop-up/;
+  const plays = /<(video|audio)\b|<details[^>]*data-player="in-place"/;
+  const overpromise = BLOCKS.filter((block) => {
+    const html = liveHtml(block);
+    return promises.test(block.summary) && !plays.test(html);
+  }).map((block) => `${block.id}: ${block.summary}`);
+  expect(overpromise).toEqual([]);
+  // And the other way round: a section whose live page plays another
+  // site's player in place says so, not that it opens the service.
+  const undersold = BLOCKS.filter(
+    (block) =>
+      /data-player="in-place"/.test(liveHtml(block)) &&
+      /\bopens\b/.test(block.summary)
+  ).map((block) => `${block.id}: ${block.summary}`);
+  expect(undersold).toEqual([]);
+});
+
+test('another site’s player plays in place on a live page (ui#495)', () => {
+  const html = draw('youtube-video', {
+    video: 'https://www.youtube.com/watch?v=M7lc1UVf-VE',
+    title: 'How tea came to India',
+  });
+  // The cover is the summary of a <details>; the press that opens it needs
+  // no script, and the player is inside, not yet drawn.
+  expect(html).toMatch(
+    /<details[^>]*data-player="in-place"[^>]*><summary[^>]*data-action="[^"]+"[^>]*aria-label="[^"]*How tea came to India"/
+  );
+  expect(html).toMatch(
+    /<summary[\s\S]*<\/summary><object[^>]*data="https:\/\/www\.youtube-nocookie\.com\/embed\/M7lc1UVf-VE/
+  );
+  expect(html).not.toMatch(/<details[^>]* open/);
+  expect(html).not.toContain('<iframe');
+  expect(noScriptProblems(html)).toEqual([]);
+  // Only the fixed players pass: any other <object> still needs a script.
+  expect(
+    noScriptProblems(
+      '<object data="https://evil.example/embed" type="text/html"></object>'
+    )
+  ).toEqual(['a <object>']);
+  expect(
+    noScriptProblems(
+      '<object data="https://www.youtube-nocookie.com/v/x" type="application/x-shockwave-flash"></object>'
+    )
+  ).toEqual(['a <object>']);
 });

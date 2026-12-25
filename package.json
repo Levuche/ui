@@ -1,9 +1,9 @@
 {
   "name": "@levuche/ui",
-  "version": "0.16.0",
+  "version": "0.32.4",
   "private": true,
   "description": "The blocks creator sites on levuche.page are built from, themeable per creator.",
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "SEE LICENSE IN LICENSE.md",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Levuche/ui.git"
@@ -14,13 +14,16 @@
   ],
   "exports": {
     ".": "./src/index.ts",
+    "./safe-color": "./src/system/safe-color.ts",
     "./tokens.css": "./src/tokens.css",
     "./package.json": "./package.json"
   },
   "files": [
     "src",
     "README.md",
-    "LICENSE",
+    "LICENSE.md",
+    "NOTICE",
+    "THIRD_PARTY_NOTICES.md",
     "TRADEMARKS.md"
   ],
   "scripts": {
@@ -36,7 +39,9 @@
     "test:screenshots": "playwright test -c playwright.screenshots.config.ts",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "test:stories": "vitest run"
+    "test:stories": "vitest run",
+    "fonts:catalogue": "node scripts/font-catalogue.mjs",
+    "skills": "node .claude/shared-skills.mjs"
   },
   "peerDependencies": {
     "clsx": "^2.1.1",

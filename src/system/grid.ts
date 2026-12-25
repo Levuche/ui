@@ -19,17 +19,18 @@ export const GRID_SCREENS = ['phone', 'tablet', 'desktop'] as const;
 export type GridScreen = (typeof GRID_SCREENS)[number];
 
 /**
- * The page is laid out as a tablet from 42rem (672 px) wide and as a desktop
- * from 56rem (896 px). That's the page's own width, after the space around
- * it, so a tablet held upright gets the tablet layout even with a scroll bar
- * and some padding, and a tablet on its side or a laptop gets the desktop
- * one. Measured on the page itself, not the window, so a page inside an
- * editor's preview pane switches at the same sizes.
+ * The page is laid out as a tablet from 48rem (768 px) wide and as a desktop
+ * from 64rem (1024 px). These are the page's only screen widths: the grid,
+ * how a section lays out its items (ITEM_SCREENS) and Hide on all switch
+ * here (app#1189). Measured on the page itself, not the window, so a page
+ * inside an editor's preview pane switches at the same sizes: on a grid page
+ * that's the grid (SiteGrid is the `site-screen` container), elsewhere the
+ * page's outer frame (`[data-site]`).
  */
 export const GRID_BREAKPOINTS: Record<GridScreen, number> = {
   phone: 0,
-  tablet: 42,
-  desktop: 56,
+  tablet: 48,
+  desktop: 64,
 };
 
 /** One row is 3rem (48 px), and there's 1rem (16 px) between rows and columns. */
@@ -78,8 +79,8 @@ export type PageLayouts = Partial<Record<GridScreen, GridLayout>>;
  *   MapCard, QrCode, CourseCard, BookingEmbed, GitHubProfile, RepoCard,
  *   PackageStats, AudioPlayer, LocalTime
  * - media: YouTubeVideo, SiteImage, ImageCarousel, BeforeAfter, SpotifyEmbed,
- *   SoundCloudEmbed, AppleMusicEmbed, DeezerEmbed, TikTokVideo, InstagramPost,
- *   LinkEmbed
+ *   SoundCloudEmbed, AppleMusicEmbed, DeezerEmbed, AmazonMusicEmbed,
+ *   TikTokVideo, InstagramPost, LinkEmbed
  * - gallery: ImageGrid, ReelGrid, PackGrid, RepoList
  * - text: SiteText, Testimonials, FaqList, Timeline, TechStack, SectionHeading,
  *   TextBlock, Spacer
@@ -132,6 +133,13 @@ export type GridBlockSpec = {
    * says otherwise; anything else can join them, like a newsletter sign-up.
    */
   side?: boolean;
+  /**
+   * This block's own smallest or largest size, in rem, over its kind's: a
+   * section with a compact form (a small social card, a picture, a short
+   * text card) can be a small tile where its kind couldn't (ui#248). From
+   * the registry's `grid`, through blockGridSize.
+   */
+  size?: Partial<BlockSize>;
 };
 
 /** Size limits in columns and rows, the way grid editors take them. */
@@ -164,15 +172,53 @@ export function rowsFor(height: number) {
   );
 }
 
-/** A kind of block's size limits on a screen, in columns and rows. */
-export function limitsFor(kind: BlockKind, screen: GridScreen): GridLimits {
-  const size = BLOCK_SIZES[kind];
+/**
+ * How the grid's rows are sized, as SiteGrid's `rows`: `auto` rows are as
+ * tall as what's in them, `even` rows are all one height, a share of the
+ * page's width (see site-grid.tsx).
+ */
+export type GridRowMode = 'auto' | 'even';
+
+/**
+ * About how tall one even row and its gap are on each screen, in rem: a
+ * sixth of the page's width on a phone and a tablet, a fifteenth on a
+ * desktop, as SiteGrid's `rows="even"` sets them.
+ */
+const evenRow = (screen: GridScreen) =>
+  (GRID_WIDTH[screen] + GRID_GAP) / (screen === 'desktop' ? 15 : 6);
+
+/**
+ * How many even rows a height in rem takes on a screen, at least 1. A row
+ * still grows to fit what's in it, so a height within a tenth of a row of
+ * fitting counts as fitting: a 7rem card is one 6.5rem row on a tablet, not
+ * two with half of the tile empty (ui#281).
+ */
+export function evenRowsFor(height: number, screen: GridScreen) {
+  return Math.max(1, Math.ceil((height + GRID_GAP) / evenRow(screen) - 0.1));
+}
+
+/**
+ * A kind of block's size limits on a screen, in columns and rows. `own` is
+ * one block's own sizes (GridBlockSpec.size), which go over its kind's.
+ * With `rows` "even" the smallest height is counted in that screen's real
+ * rows, never more than with rows that fit their content.
+ */
+export function limitsFor(
+  kind: BlockKind,
+  screen: GridScreen,
+  own?: Partial<BlockSize>,
+  rows: GridRowMode = 'auto'
+): GridLimits {
+  const size = { ...BLOCK_SIZES[kind], ...own };
   const minW = columnsFor(size.minWidth, screen);
   const maxW =
     size.maxWidth === undefined
       ? GRID_COLUMNS
       : Math.max(minW, columnsFor(size.maxWidth, screen));
-  const minH = rowsFor(size.minHeight);
+  const minH =
+    rows === 'even'
+      ? Math.min(rowsFor(size.minHeight), evenRowsFor(size.minHeight, screen))
+      : rowsFor(size.minHeight);
   const maxH =
     size.maxHeight === undefined
       ? Number.POSITIVE_INFINITY
@@ -297,53 +343,124 @@ const overlaps = (a: GridItem, b: GridItem) =>
 
 /**
  * Makes a saved layout safe to show: drops blocks that are gone, keeps each
- * block inside the 10 columns and within its kind's size limits, moves a
- * block down if it would cover another, and adds any new block at the
- * bottom, as wide as its kind allows. Returns a new layout; the one given
- * isn't changed.
+ * block inside the 10 columns and within its size limits, moves a block down
+ * if it would cover another, and adds any new block at the bottom, as wide as
+ * its kind allows. Returns a new layout; the one given isn't changed.
+ *
+ * A block that had to grow wider than it was saved can run into the next one
+ * on its row, though the two were saved side by side. That one keeps its
+ * place in the row where there's room to its right; where there isn't, it
+ * and the rest of the row wrap to a new row from the row's left edge, in
+ * reading order. So four saved in a row that only fit two to a row come out
+ * as two rows of two, not as a zigzag with holes (ui#249).
  */
 export function fitLayout(
   layout: GridLayout,
   blocks: GridBlockSpec[],
-  screen: GridScreen
+  screen: GridScreen,
+  rows: GridRowMode = 'auto'
 ): GridLayout {
-  const kinds = new Map(blocks.map((block) => [block.i, block.kind]));
+  const specs = new Map(blocks.map((block) => [block.i, block]));
   const seen = new Set<string>();
-  const kept: GridItem[] = [];
+  // Each block as it fits, beside where it was saved (whole numbers).
+  const kept: { item: GridItem; saved: GridItem }[] = [];
   for (const saved of layout) {
-    const kind = kinds.get(saved.i);
-    if (!kind || seen.has(saved.i)) continue;
+    const spec = specs.get(saved.i);
+    if (!spec || seen.has(saved.i)) continue;
     seen.add(saved.i);
-    const limits = limitsFor(kind, screen);
+    const limits = limitsFor(spec.kind, screen, spec.size, rows);
     const whole = (value: number, fallback: number) =>
       Number.isFinite(value) ? Math.round(value) : fallback;
     const w = clamp(whole(saved.w, GRID_COLUMNS), limits.minW, limits.maxW);
     const h = clamp(whole(saved.h, limits.minH), limits.minH, limits.maxH);
     const x = clamp(whole(saved.x, 0), 0, GRID_COLUMNS - w);
     const y = Math.max(0, whole(saved.y, 0));
-    kept.push({ i: saved.i, x, y, w, h });
+    kept.push({
+      item: { i: saved.i, x, y, w, h },
+      saved: {
+        i: saved.i,
+        x: whole(saved.x, 0),
+        y,
+        w: Math.max(1, whole(saved.w, GRID_COLUMNS)),
+        h: Math.max(1, whole(saved.h, limits.minH)),
+      },
+    });
   }
 
   // Place from the top down; anything covering a placed block moves below it.
-  kept.sort((a, b) => a.y - b.y || a.x - b.x);
-  const placed: GridItem[] = [];
-  for (const item of kept) {
-    let clash = placed.find((other) => overlaps(item, other));
+  kept.sort((a, b) => a.item.y - b.item.y || a.item.x - b.item.x);
+  const placed: { item: GridItem; saved: GridItem; wrapped?: boolean }[] = [];
+  const clashOf = (item: GridItem) =>
+    placed.find((other) => overlaps(item, other.item));
+  // A row, for wrapping, is the blocks saved on one row at one height (a
+  // row of tiles); a tall neighbour, like the profile beside them, isn't
+  // part of it. Each row's left edge is where a wrapped row starts.
+  const rowKey = (saved: GridItem) => `${saved.y}:${saved.h}`;
+  const rowLeft = new Map<string, number>();
+  for (const { item, saved } of kept) {
+    const key = rowKey(saved);
+    rowLeft.set(key, Math.min(rowLeft.get(key) ?? item.x, item.x));
+  }
+  for (const entry of kept) {
+    const { item, saved } = entry;
+    // Saved side by side on one row, and only touching now that one grew.
+    const beside = (other: { saved: GridItem }) =>
+      other.saved.y === saved.y && !overlaps(saved, other.saved);
+    const items = () => placed.map((other) => other.item);
+    let clash = clashOf(item);
+    let wrapped = false;
     while (clash) {
-      item.y = clash.y + clash.h;
-      clash = placed.find((other) => overlaps(item, other));
+      const free = beside(clash) ? freeColumn(item, items()) : null;
+      // Its row's blocks still on the row they were saved on.
+      const onRow = placed
+        .filter(
+          (other) =>
+            beside(other) &&
+            !other.wrapped &&
+            rowKey(other.saved) === rowKey(saved)
+        )
+        .map((other) => other.item);
+      if (free !== null) {
+        // Along the row, to the right of what's in the way.
+        item.x = free;
+      } else if (beside(clash) && (wrapped || onRow.length > 0)) {
+        // No room: start a new row under this one, or go on down.
+        item.y = wrapped ? clash.item.y + clash.item.h : layoutBottom(onRow);
+        item.x = Math.min(
+          rowLeft.get(rowKey(saved)) ?? 0,
+          GRID_COLUMNS - item.w
+        );
+        wrapped = true;
+        item.x = freeColumn(item, items()) ?? item.x;
+      } else {
+        item.y = clash.item.y + clash.item.h;
+      }
+      clash = clashOf(item);
     }
-    placed.push(item);
+    placed.push({ ...entry, wrapped });
   }
 
   // New blocks go at the bottom, as wide as their kind allows.
-  let row = layoutBottom(placed);
+  const fitted = placed.map((entry) => entry.item);
+  let row = layoutBottom(fitted);
   for (const block of blocks.filter((spec) => !seen.has(spec.i))) {
-    const w = limitsFor(block.kind, screen).maxW;
-    placed.push({ i: block.i, x: 0, y: row, w, h: startRows(block) });
+    const w = limitsFor(block.kind, screen, block.size).maxW;
+    fitted.push({ i: block.i, x: 0, y: row, w, h: startRows(block) });
     row += startRows(block);
   }
-  return placed;
+  return fitted;
+}
+
+/**
+ * The first column at or right of the item's own where it covers nothing,
+ * on its own rows. Null when there's none inside the grid.
+ */
+function freeColumn(item: GridItem, placed: GridItem[]): number | null {
+  for (let x = item.x; x + item.w <= GRID_COLUMNS; x++) {
+    const at = { ...item, x };
+    if (!placed.some((other) => overlaps(at, other))) return x;
+  }
+  return null;
 }
 
 /**
@@ -413,13 +530,14 @@ export function fitHeights(
 /** A page's arrangement on every screen: saved ones made safe, missing ones made. */
 export function pageLayouts(
   blocks: GridBlockSpec[],
-  saved: PageLayouts = {}
+  saved: PageLayouts = {},
+  rows: GridRowMode = 'auto'
 ): Record<GridScreen, GridLayout> {
   const layouts = {} as Record<GridScreen, GridLayout>;
   for (const screen of GRID_SCREENS) {
     const layout = saved[screen];
     layouts[screen] = layout
-      ? fitLayout(layout, blocks, screen)
+      ? fitLayout(layout, blocks, screen, rows)
       : defaultLayout(blocks, screen);
   }
   return layouts;

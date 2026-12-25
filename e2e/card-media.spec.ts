@@ -120,7 +120,7 @@ test('an action card saved before keeps its look: after the words, the same size
     3
   );
   // Left out, the type is a photo, as the action card always drew it.
-  const photo = render('action-card', { name: 'Gui Paulino', live: true });
+  const photo = render('action-card', { name: 'Grey Pine', live: true });
   expect(photo).toContain('width:64px;height:64px');
   expect(photo).toContain('>GP<');
   expect(photo).toContain('aria-label="Live now"');
@@ -136,7 +136,7 @@ test('every card draws each kind, read by its alt text or skipped', () => {
     const icon = render(id, { type: 'icon', icon: '📦' });
     expect(icon, id).toContain('data-card-media-icon=""');
     expect(icon, id).toMatch(
-      /<span aria-hidden="true" data-edit="media.icon" data-edit-kind="text">📦<\/span>/
+      /<span aria-hidden="true" data-part="icon" data-edit="media.icon" data-edit-kind="text">📦<\/span>/
     );
 
     const logo = render(id, {
@@ -148,7 +148,7 @@ test('every card draws each kind, read by its alt text or skipped', () => {
     expect(logo, id).toContain('object-contain');
     expect(logo, id).not.toContain('📦');
 
-    const photo = render(id, { type: 'photo', name: 'Gui Paulino' });
+    const photo = render(id, { type: 'photo', name: 'Grey Pine' });
     expect(photo, id).toContain('>GP<');
 
     const stack = render(id, { type: 'stack', covers: THREE });

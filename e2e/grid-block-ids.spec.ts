@@ -89,3 +89,65 @@ test('a block’s links sit inside its own wrapper, so the app can number them',
     'https://blog.example/',
   ]);
 });
+
+test('even rows are a choice: a page that doesn’t make it draws as before (ui#251)', () => {
+  const draw = (rows?: 'auto' | 'even') =>
+    renderToStaticMarkup(createElement(SiteGrid, { blocks: BLOCKS, rows }));
+  const before = draw();
+  // The grid's classes as every page had them before even rows, with the
+  // reading order every grid follows (#278).
+  expect(before).toContain(
+    '<div data-site-grid="" class="-mb-4 grid auto-rows-auto grid-cols-10 gap-x-4 [reading-flow:grid-rows]">'
+  );
+  expect(before).not.toContain('data-rows');
+  expect(draw('auto')).toBe(before);
+  const even = draw('even');
+  expect(even).toContain('data-rows="even"');
+  expect(even).toContain('grid-auto-rows:minmax(');
+  expect(even).not.toContain('auto-rows-auto');
+  // Only the grid's own tag differs: every block is drawn the same.
+  const blocksOf = (html: string) =>
+    html.slice(html.indexOf('data-grid-block'));
+  expect(blocksOf(even)).toBe(blocksOf(before));
+});
+
+test('blocks are written in the order a phone shows them (#278)', () => {
+  // The phone's arrangement puts the email first and the links last; the
+  // computer's own arrangement doesn't change what a screen reader reads.
+  const layouts: PageLayouts = {
+    phone: [
+      { i: 'b_sticky', x: 0, y: 0, w: 10, h: 1 },
+      { i: 'profile', x: 0, y: 1, w: 10, h: 2 },
+      { i: 'b_side', x: 5, y: 3, w: 5, h: 2 },
+      { i: 'b_7Kq2', x: 0, y: 3, w: 5, h: 2 },
+    ],
+    desktop: [
+      { i: 'b_7Kq2', x: 0, y: 0, w: 10, h: 2 },
+      { i: 'profile', x: 0, y: 2, w: 10, h: 2 },
+    ],
+  };
+  expect(drawn(BLOCKS, layouts)).toEqual([
+    'b_sticky',
+    'profile',
+    'b_7Kq2',
+    'b_side',
+  ]);
+  const html = renderToStaticMarkup(
+    createElement(SiteGrid, { blocks: BLOCKS, layouts })
+  );
+  expect(html).toContain('[reading-flow:grid-rows]');
+});
+
+test('with even rows a card saved one row tall on a tablet is drawn one row tall (#281)', () => {
+  const blocks: SiteGridBlock[] = [
+    { id: 'call', kind: 'card', children: link('/book', 'Book a call') },
+  ];
+  const layouts: PageLayouts = {
+    tablet: [{ i: 'call', x: 0, y: 0, w: 5, h: 1 }],
+  };
+  const draw = (rows: 'auto' | 'even') =>
+    renderToStaticMarkup(createElement(SiteGrid, { blocks, layouts, rows }));
+  expect(draw('even')).toContain('--grid-t-row:1 / span 1');
+  // Rows as tall as their content keep a card's two rows.
+  expect(draw('auto')).toContain('--grid-t-row:1 / span 2');
+});

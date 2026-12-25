@@ -2,19 +2,23 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from '@playwright/test';
+import { WORDS_DE } from '../src/system/words/de';
 import {
   checkFormAnswers,
   cleanFormFields,
   cleanFormPhone,
   cleanFormSendTo,
+  ContactForm,
+  CreatorTheme,
   formCollects,
   formNextHref,
+  formRows,
   FormSection,
   type FormField,
 } from '../src';
 
 /*
- * The form section (C7 of the Gui Paulino clone test): which questions it
+ * The form section (C7 of the reference page rebuild test): which questions it
  * draws, how the server checks a visitor's answers, where the visitor goes
  * next, and what reaches the page (never where the answers go).
  */
@@ -200,6 +204,9 @@ test('each question is a labelled field the browser can check', () => {
   expect(page).toContain('>Weekend</legend>');
   // "Required" beside the required questions only.
   expect(page.match(/>Required</g)).toHaveLength(4);
+  // A space, not only a margin, sets "Required" apart in the field's name,
+  // so it isn't read as "Your nameRequired" (ui#297).
+  expect(page).toMatch(/>Your name<\/span> <span[^>]*><span[^>]*>Required</);
   expect(page).toContain('name="website"');
 });
 
@@ -247,4 +254,68 @@ test('no other block takes the form’s outlines', () => {
   for (const selector of selectors.split(/,\s*\n/)) {
     expect(selector.trim()).toMatch(/^\[data-block='form-section'\] /);
   }
+});
+
+test('half-width questions pair up, and a form without them draws as before', () => {
+  const before = html({});
+  expect(before).not.toContain('data-field-row');
+  // Saying "full" out loud changes nothing either.
+  const full = renderToStaticMarkup(
+    createElement(FormSection, {
+      fields: QUESTIONS.map((field) => ({ ...field, width: 'full' })),
+    } as Parameters<typeof FormSection>[0])
+  );
+  expect(full).toBe(before);
+
+  const fields: FormField[] = [
+    { label: 'Your name', width: 'half' },
+    { label: 'Email', type: 'email', width: 'half' },
+    { label: 'Phone', type: 'phone', width: 'half' },
+    { label: 'Anything else?', type: 'longText' },
+  ];
+  const shown = cleanFormFields(fields);
+  expect(formRows(shown).map((row) => row.map((field) => field.label))).toEqual(
+    [['Your name', 'Email'], ['Phone'], ['Anything else?']]
+  );
+  const page = renderToStaticMarkup(
+    createElement(FormSection, { fields } as Parameters<typeof FormSection>[0])
+  );
+  expect(page.match(/data-field-row/g)).toHaveLength(1);
+  // The pair keeps reading order: name, then email, then the lone phone.
+  const order = ['Your name', 'Email', 'Phone'].map((label) =>
+    page.indexOf(label)
+  );
+  expect(order).toEqual([...order].sort((a, b) => a - b));
+});
+
+test('the contact form marks each question required, read as its own word (ui#297)', () => {
+  const html = renderToStaticMarkup(createElement(ContactForm, {}));
+  // Name, email and message: each box is required and says so.
+  expect(html.match(/ required=""/g)).toHaveLength(3);
+  expect(html.match(/>Required</g)).toHaveLength(3);
+  for (const name of ['Your name', 'Your email', 'Message']) {
+    expect(html).toMatch(
+      new RegExp(
+        `>${name}</span> <span class="[^"]*"><span[^>]*>Required</span></span></label>`
+      )
+    );
+  }
+  // Email is an email box that the browser can fill.
+  expect(html).toMatch(
+    /type="email"[^>]*autoComplete="email"|autoComplete="email"[^>]*type="email"/i
+  );
+  // Without the name question, two.
+  const noName = renderToStaticMarkup(
+    createElement(ContactForm, { askName: false })
+  );
+  expect(noName.match(/>Required</g)).toHaveLength(2);
+  // In German, the page's word.
+  const de = renderToStaticMarkup(
+    createElement(
+      CreatorTheme,
+      { theme: { language: 'de' }, words: WORDS_DE },
+      createElement(ContactForm, {})
+    )
+  );
+  expect(de.match(/>Pflichtfeld</g)).toHaveLength(3);
 });

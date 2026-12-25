@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fireEvent, userEvent } from 'storybook/test';
 import {
+  AmazonMusicEmbed,
   AppleMusicEmbed,
   AudioPlayer,
   DeezerEmbed,
@@ -149,6 +150,45 @@ export const Deezer: StoryObj<typeof DeezerEmbed> = {
   },
 };
 
+/**
+ * An Amazon Music album from the US site, then a listener's own playlist
+ * from the India site: each plays from the country site its link is on, and
+ * an artist's page, which the player doesn't take, stays a plain link.
+ */
+export const AmazonMusic: StoryObj<typeof AmazonMusicEmbed> = {
+  render: () => (
+    <div className="flex flex-col gap-4">
+      <AmazonMusicEmbed
+        url="https://music.amazon.com/albums/B0CHAI2024"
+        title="Monsoon songs"
+      />
+      <AmazonMusicEmbed
+        url="https://music.amazon.in/user-playlists/0123456789abcdef0123456789abcdefsune"
+        title="Morning chai"
+      />
+      <AmazonMusicEmbed
+        url="https://music.amazon.com/artists/B0ARTIST01/desi-origins"
+        title="Desi Origins on Amazon Music"
+      />
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvasElement.querySelector('iframe')).toBeNull();
+    const play = canvas.getByRole('link', { name: 'Play: Monsoon songs' });
+    await expect(play).toHaveAttribute('data-action', 'play_amazonmusic');
+    await expectTapSize(play, 'Play');
+    await expect(
+      canvas.getByRole('link', { name: 'Play: Morning chai' })
+    ).toHaveAttribute('data-action', 'play_amazonmusic');
+    await expect(
+      canvas.getByRole('link', { name: /Desi Origins on Amazon Music/ })
+    ).toHaveAttribute(
+      'href',
+      'https://music.amazon.com/artists/B0ARTIST01/desi-origins'
+    );
+  },
+};
+
 /** A music link the block can't play shows as a plain link. */
 export const NotMusic: StoryObj<typeof DeezerEmbed> = {
   render: () => (
@@ -208,6 +248,84 @@ export const AnyLink: StoryObj<typeof LinkEmbed> = {
     await expect(
       canvasElement.querySelector('[data-block="link-embed"]')
     ).toHaveAttribute('data-service', 'vimeo');
+  },
+};
+
+/**
+ * An Apple Podcasts episode and a Twitch video in the any-link block, on a
+ * phone (app#12). Twitch's player is told the page's host when play is
+ * pressed, as Twitch asks.
+ */
+export const PodcastAndTwitch: StoryObj<typeof LinkEmbed> = {
+  globals: onScreen('phone'),
+  render: () => (
+    <div className="flex flex-col gap-4">
+      <LinkEmbed
+        url="https://podcasts.apple.com/us/podcast/introducing-apple-events/id1473854035?i=1000485307531"
+        title="Chai talks, episode 12"
+      />
+      <LinkEmbed
+        url="https://www.twitch.tv/videos/2929921638"
+        title="The great bake-off stream"
+      />
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const blocks = canvasElement.querySelectorAll('[data-block="link-embed"]');
+    await expect(blocks[0]).toHaveAttribute('data-service', 'applepodcasts');
+    await expect(blocks[1]).toHaveAttribute('data-service', 'twitch');
+    const podcast = canvas.getByRole('link', {
+      name: 'Play: Chai talks, episode 12',
+    });
+    await expect(podcast).toHaveAttribute('data-action', 'play_applepodcasts');
+    await expectTapSize(podcast, 'Play');
+    const twitch = canvas.getByRole('link', {
+      name: 'Play: The great bake-off stream',
+    });
+    await expect(twitch).toHaveAttribute(
+      'href',
+      'https://www.twitch.tv/videos/2929921638'
+    );
+    await userEvent.click(twitch);
+    const frame = await canvas.findByTitle('The great bake-off stream');
+    await expect(
+      new URL(frame.getAttribute('src') ?? '').searchParams.get('parent')
+    ).toBe(window.location.hostname);
+  },
+};
+
+/** A post from X and one from Threads in the any-link block (app#12). */
+export const XAndThreadsPosts: StoryObj<typeof LinkEmbed> = {
+  globals: onScreen('tablet'),
+  render: () => (
+    <div className="flex flex-col gap-4">
+      <LinkEmbed
+        url="https://x.com/Interior/status/463440424141459456"
+        title="My post about the new menu"
+      />
+      <LinkEmbed
+        url="https://www.threads.com/@chef/post/DDa1B2c3D4e"
+        title="Behind the kitchen door"
+      />
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvasElement.querySelector('iframe')).toBeNull();
+    const blocks = canvasElement.querySelectorAll('[data-block="link-embed"]');
+    await expect(blocks[0]).toHaveAttribute('data-service', 'x');
+    await expect(blocks[1]).toHaveAttribute('data-service', 'threads');
+    const x = canvas.getByRole('link', {
+      name: 'Play: My post about the new menu',
+    });
+    await expect(x).toHaveAttribute('data-action', 'play_x');
+    await expect(x).toHaveAttribute(
+      'href',
+      'https://x.com/Interior/status/463440424141459456'
+    );
+    await expectTapSize(x, 'Play');
+    await expect(
+      canvas.getByRole('link', { name: 'Play: Behind the kitchen door' })
+    ).toHaveAttribute('data-action', 'play_threads');
   },
 };
 

@@ -7,6 +7,8 @@
  * `src/test/no-script.ts` is the same check; keep the two in step.
  */
 
+import { playsInPage } from './embeds';
+
 /** Elements that need a script, a frame or a form to do anything. */
 const NEEDS_SCRIPT = [
   'button',
@@ -88,10 +90,11 @@ function openingTags(html: string): Tag[] {
 
 /**
  * A form a browser sends with no script: posted to an address on the same
- * site, as a form section posts to its own page (C7, `?form=<id>`).
+ * site, as a form section posts to its own page (C7, `?form=<id>`), or a
+ * GET form that opens one, as the buy page's zone list does (ui#194).
  */
 const POSTS_HERE = (attributes: Map<string, string>) =>
-  attributes.get('method')?.toLowerCase() === 'post' &&
+  ['post', 'get', ''].includes(attributes.get('method')?.toLowerCase() ?? '') &&
   /^(\?|\/(?!\/))\S*$/.test(attributes.get('action')?.trim() ?? '');
 
 /** What works inside such a form: its boxes, and a button that sends it. */
@@ -103,6 +106,12 @@ const SENDS_WITH_FORM = (tag: string, attributes: Map<string, string>) =>
       attributes.get('type')?.toLowerCase() ?? 'text'
     )) ||
   (tag === 'button' && (attributes.get('type') ?? 'submit') === 'submit');
+
+/** Where an <object> loads from, with the HTML's `&amp;` read back as `&`. */
+const playerAddress = (attributes: Map<string, string>) =>
+  attributes.get('type') === 'text/html'
+    ? (attributes.get('data') ?? '').replaceAll('&amp;', '&')
+    : '';
 
 /** One line for each element that wouldn't work, in page order. */
 export function noScriptProblems(html: string): string[] {
@@ -127,13 +136,20 @@ export function noScriptProblems(html: string): string[] {
     if (formEnd >= 0 && SENDS_WITH_FORM(tag, attributes)) continue;
     // The summary of a <details> opens it with no script, however drawn.
     if (tag === 'summary') continue;
-    // A tick box that CSS alone reads, such as a moving strip's pause.
+    // A tick box or radio that CSS alone reads, such as a moving strip's
+    // pause or PricingTable's monthly and yearly switch (ui#199).
     if (
       tag === 'input' &&
-      attributes.get('type')?.toLowerCase() === 'checkbox' &&
+      ['checkbox', 'radio'].includes(
+        attributes.get('type')?.toLowerCase() ?? ''
+      ) &&
       attributes.has('data-css-switch')
     )
       continue;
+    // Another site's player the page itself holds (ui#364, ui#495): the
+    // browser loads it with no script once it's drawn, in an open sheet or
+    // an opened <details>. Only the fixed players, at their own addresses.
+    if (tag === 'object' && playsInPage(playerAddress(attributes))) continue;
     // Sound or video plays with no script only on the browser's own player.
     if ((tag === 'video' || tag === 'audio') && !attributes.has('controls')) {
       problems.push(`a <${tag}> with no controls`);
@@ -157,7 +173,11 @@ export function noScriptProblems(html: string): string[] {
     if (role === 'button' || role === 'link')
       problems.push(`a <${tag} role="${role}">`);
     else if (action) problems.push(`a <${tag}${withAction}>`);
+    // A label or a group of choices drawn round like a button isn't a press
+    // of its own: what it holds is checked above.
     else if (
+      tag !== 'label' &&
+      tag !== 'fieldset' &&
       /(^|\s)rounded-site-button(\s|$)/.test(attributes.get('class') ?? '')
     )
       problems.push(`a button drawn as a <${tag}> with no link`);

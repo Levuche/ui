@@ -42,40 +42,50 @@ export function DiscountCode({
       name="discount-code"
       defaults={{ tone: 'notice' }}
       {...root}
-      className={cn('flex-row items-center gap-3', root.className)}
+      className={cn('@container', root.className)}
     >
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        {filled(detail) ? (
-          <p {...editable('detail')} className="m-0 text-sm">
-            {detail}
-          </p>
-        ) : null}
-        <code
-          {...editable('code')}
-          // One tap or click selects the whole code, to copy by hand on a
-          // page that runs no script (where the Copy button stays hidden).
-          className="font-[inherit] text-lg font-bold tracking-wider break-all select-all"
-        >
-          {code}
-        </code>
+      {/* On a narrow card (under 20rem of room, as on a 320 px phone) the
+          Copy button goes under the code, so the words and the code keep
+          the card's whole width instead of breaking a word a line (ui#429). */}
+      <div className="flex flex-col items-start gap-3 @[20rem]:flex-row @[20rem]:items-center">
+        <div className="flex w-full min-w-0 flex-col gap-0.5 @[20rem]:w-auto @[20rem]:flex-1">
+          {filled(detail) ? (
+            <p
+              data-part="detail"
+              {...editable('detail')}
+              className="m-0 text-sm"
+            >
+              {detail}
+            </p>
+          ) : null}
+          <code
+            data-part="value"
+            {...editable('code')}
+            // One tap or click selects the whole code, to copy by hand on a
+            // page that runs no script (where the Copy button stays hidden).
+            className="font-[inherit] text-lg font-bold tracking-wider break-all select-all"
+          >
+            {code}
+          </code>
+        </div>
+        <CopyButton
+          text={code}
+          copy={copy}
+          action="copy_code"
+          className="flex-none"
+          edit={editPaths('labels', [
+            'copy',
+            'copied',
+            'copiedStatus',
+            'failedStatus',
+          ])}
+          labels={{
+            copy: own.copyCode,
+            failedStatus: own.copyCodeFailed,
+            ...labels,
+          }}
+        />
       </div>
-      <CopyButton
-        text={code}
-        copy={copy}
-        action="copy_code"
-        className="flex-none"
-        edit={editPaths('labels', [
-          'copy',
-          'copied',
-          'copiedStatus',
-          'failedStatus',
-        ])}
-        labels={{
-          copy: own.copyCode,
-          failedStatus: own.copyCodeFailed,
-          ...labels,
-        }}
-      />
     </Block>
   );
 }

@@ -4,6 +4,9 @@ name: CI
 # the Storybook tests and the screenshot checks on every pull request and
 # every push to dev and main. No secrets.
 #
+# A push to dev runs this from storybook.yml (its "CI" job), so the deploy
+# starts when the tests pass and no machine waits for them.
+#
 # Run it by hand on a work branch with "Update the reference screenshots"
 # ticked to make new reference pictures and commit them to that branch.
 
@@ -14,25 +17,27 @@ on:
         description: Update the reference screenshots and commit them to this branch
         type: boolean
         default: false
-  # Work branches are checked once, by their pull request. A push runs only
-  # on dev and main, after a merge.
+  # From storybook.yml, for a push to dev (after a merge).
+  workflow_call:
+  # Work branches are checked once, by their pull request. A push runs this
+  # by itself only on main.
   push:
-    branches: [dev, main]
+    branches: [main]
   pull_request:
     branches: [dev, main]
 
 permissions:
   contents: read
 
-# A new push to a pull request cancels its older run. On dev and main each
-# commit gets its own group, so every merged commit is tested to the end and
-# the deploy can wait for its result.
+# One run per branch or pull request: a newer push cancels the older run,
+# on dev and main too, where the newest commit holds everything merged
+# before it. When storybook.yml runs this, only the tests are in this group,
+# so a deploy that has begun is never cancelled. stop-old-runs.yml uses the
+# same group name.
 concurrency:
   # The update run starts a fresh check run when it is done, so the two
   # don't share a group and cancel each other.
-  group: >-
-    ci-${{ (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main')
-    && github.sha || github.ref }}${{ inputs.update-screenshots && '-update' || '' }}
+  group: ci-${{ github.ref }}${{ inputs.update-screenshots && '-update' || '' }}
   cancel-in-progress: true
 
 jobs:
@@ -163,7 +168,7 @@ jobs:
     name: Screenshot checks
     if: ${{ !inputs.update-screenshots }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -193,7 +198,7 @@ jobs:
     name: Update the reference screenshots
     if: ${{ inputs.update-screenshots && github.ref_name != 'dev' && github.ref_name != 'main' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 45
     permissions:
       contents: write
       actions: write

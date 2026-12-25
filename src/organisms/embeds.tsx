@@ -5,6 +5,7 @@ import { ItemHead, type HeadingTag } from '../molecules/item-head';
 import { LinkTile } from '../molecules/link-tile';
 import { PlayFrame } from '../molecules/play-frame';
 import {
+  amazonMusicEmbed,
   appleMusicEmbed,
   deezerEmbed,
   embedFor,
@@ -88,7 +89,7 @@ function EmbedBody({
       {embed ? (
         // The cover picture shows until play is pressed: a click on it
         // changes the picture.
-        <div {...editable('poster', 'picture')}>
+        <div data-part="media" {...editable('poster', 'picture')}>
           <PlayFrame
             src={embed.src}
             title={title}
@@ -101,6 +102,7 @@ function EmbedBody({
             hrefEdit="url"
             action={`play_${embed.service}`}
             tint={embed.tint}
+            host={embed.host}
             consent={consent}
             site={OUTSIDE_SERVICES[embed.service].name}
             consentLabels={consentLabels}
@@ -112,18 +114,23 @@ function EmbedBody({
           icon={<LinkIcon size={20} />}
           detail={
             filled(detail) ? (
-              <span {...editable('detail', 'longText')}>{detail}</span>
+              <span data-part="detail" {...editable('detail', 'longText')}>
+                {detail}
+              </span>
             ) : undefined
           }
           tileStyle="soft"
           edit={{ href: 'url' }}
         >
-          <span {...editable('title')}>{title}</span>
+          <span data-part="title" {...editable('title')}>
+            {title}
+          </span>
         </LinkTile>
       )}
       {/* Without the title above the player, its detail sits under it. */}
       {embed && !showTitle && filled(detail) ? (
         <p
+          data-part="detail"
           {...editable('detail', 'longText')}
           className="text-site-text-2 m-0 text-sm whitespace-pre-line"
         >
@@ -183,7 +190,24 @@ export function DeezerEmbed(props: EmbedProps) {
   );
 }
 
-/** One TikTok video, played in place. */
+/**
+ * An Amazon Music song, album or playlist, from any of Amazon Music's
+ * country sites (ui#498).
+ */
+export function AmazonMusicEmbed(props: EmbedProps) {
+  return (
+    <EmbedBody
+      name="amazon-music-embed"
+      embed={amazonMusicEmbed(props.url)}
+      {...props}
+    />
+  );
+}
+
+/**
+ * One TikTok video. Visitors see its cover, and tapping it plays the video
+ * in place, also on a live page, which runs no script (ui#495).
+ */
 export function TikTokVideo(props: EmbedProps) {
   return (
     <EmbedBody name="tiktok-video" embed={tiktokEmbed(props.url)} {...props} />
@@ -203,8 +227,12 @@ export function InstagramPost(props: EmbedProps) {
 
 /**
  * Any link from a service on the list (YouTube, Spotify, TikTok, Instagram,
- * Vimeo, SoundCloud, Loom, Apple Music and Deezer) plays in place. Anything
- * else is shown as a link. `services` narrows the list; empty allows all.
+ * Vimeo, SoundCloud, Loom, Apple Music, Deezer, Amazon Music, Apple
+ * Podcasts, Twitch videos and clips, and X and Threads posts) shows a cover, and a press
+ * plays it in place, also on a live page, which runs no script (ui#495).
+ * Twitch must be told the page's host, which takes script, so on a live
+ * page its cover opens Twitch in a new tab. Anything else is shown as a
+ * link. `services` narrows the list; empty allows all.
  */
 export function LinkEmbed({
   services,

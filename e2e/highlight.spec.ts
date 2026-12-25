@@ -5,6 +5,7 @@ import { CreatorHeader } from '../src/organisms/profile';
 import {
   HIGHLIGHT_CLASS,
   HIGHLIGHT_IN_TEXT_CLASS,
+  HIGHLIGHT_IN_TITLE_CLASS,
 } from '../src/molecules/highlighted-text';
 import { cn } from '../src/system/cn';
 import { SectionHeading, TextBlock } from '../src/organisms/text-blocks';
@@ -131,6 +132,9 @@ const draw = (block: (typeof BLOCKS)[number], own: Record<string, unknown>) => {
   const props = withBuyLinks(block, {
     ...sampleProps(block.settings, block.id),
     ...appProps(block),
+    // A title a product sets (the event card's) is marked as the product,
+    // so these draw the creator's own title.
+    ...(block.id === 'event-card' ? { sell: undefined } : {}),
     ...own,
   });
   return renderToStaticMarkup(createElement(BLOCK_COMPONENT(block), props));
@@ -147,7 +151,8 @@ const part = (html: string, field: string) => {
   return html.slice(start, html.indexOf(`</${tag}>`, start));
 };
 
-const TITLE_CLASS = cn(HIGHLIGHT_CLASS, HIGHLIGHT_IN_TEXT_CLASS);
+const TITLE_CLASS = cn(HIGHLIGHT_CLASS, HIGHLIGHT_IN_TITLE_CLASS);
+const TEXT_CLASS = cn(HIGHLIGHT_CLASS, HIGHLIGHT_IN_TEXT_CLASS);
 
 test('headings, card titles and text blocks take words to set apart', () => {
   expect(TITLED.map((block) => block.id).sort()).toEqual(
@@ -165,13 +170,15 @@ test('headings, card titles and text blocks take words to set apart', () => {
       'membership-card',
       'newsletter-band',
       'section-heading',
+      'service-card',
+      'share-and-earn',
       'text-block',
     ].sort()
   );
   for (const block of TITLED) {
     const field = block.settings.find((f) => f.name === 'highlight')!;
     expect(field.type, block.id).toBe('text');
-    expect(field.label, block.id).toBe('Words to set apart');
+    expect(field.label, block.id).toBe('Highlighted words');
   }
 });
 
@@ -234,7 +241,7 @@ test('a text block sets apart the first place the words are on one line', () => 
       highlight: 'free stuff',
     })
   );
-  const mark = `<em class="${TITLE_CLASS}">`;
+  const mark = `<em class="${TEXT_CLASS}">`;
   expect(html.split(mark)).toHaveLength(2);
   // Italics typed around them aren't doubled inside.
   expect(html).toContain(`Start with the ${mark}free stuff</em>.`);

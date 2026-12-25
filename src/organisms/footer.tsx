@@ -26,6 +26,7 @@ export function CreatorFooter({
   copyright,
   credits,
   year,
+  divider,
   ...root
 }: BlockRootProps & {
   links: { label: string; href: string }[];
@@ -45,12 +46,17 @@ export function CreatorFooter({
   credits?: string;
   /** The year `{year}` becomes; left out, this year (UTC). */
   year?: number;
+  /** `false` leaves out the line above the footer (ui#316). */
+  divider?: boolean;
 }) {
   const own = usePageWords('props');
   const label = labelProp === undefined ? own.policies : labelProp;
   const credit = creditProp === undefined ? own.madeWith : creditProp;
   // Without links the credit keeps its place at the end of the row.
   const alone = links.length === 0;
+  // The line above, unless turned off; a footer saved before keeps it.
+  const line = divider === false ? undefined : 'border-t';
+  const lineOff = divider === false ? { 'data-footer-divider': 'off' } : {};
 
   const policyLinks =
     // No links, no navigation: an empty landmark only adds noise for
@@ -61,6 +67,7 @@ export function CreatorFooter({
           <SiteLink
             key={`${link.label} ${link.href}`}
             href={link.href}
+            data-part="link"
             {...editable(editPath('links', i, 'href'), 'link')}
             className="text-site-link"
           >
@@ -82,8 +89,10 @@ export function CreatorFooter({
         name="creator-footer"
         defaults={{ tone: 'plain', radius: 'none' }}
         {...root}
+        {...lineOff}
         className={cn(
-          'border-site-border text-site-text-2 flex-row flex-wrap justify-between gap-3 border-t px-4 py-3 text-xs',
+          'border-site-border text-site-text-2 flex-row flex-wrap justify-between gap-3 px-4 py-3 text-xs',
+          line,
           root.className
         )}
       >
@@ -92,6 +101,7 @@ export function CreatorFooter({
           creditHref ? (
             <SiteLink
               href={creditHref}
+              data-part="link"
               {...editable('creditHref', 'link')}
               className={cn('text-site-text-2', alone && 'ms-auto')}
             >
@@ -125,8 +135,10 @@ export function CreatorFooter({
       name="creator-footer"
       defaults={{ tone: 'plain', radius: 'none' }}
       {...root}
+      {...lineOff}
       className={cn(
-        'border-site-border text-site-text-2 gap-3 border-t px-4 py-3 text-xs',
+        'border-site-border text-site-text-2 gap-3 px-4 py-3 text-xs',
+        line,
         root.className
       )}
     >
@@ -145,6 +157,7 @@ export function CreatorFooter({
               {i > 0 ? <span aria-hidden="true">·</span> : null}
               <SiteLink
                 href={link.href}
+                data-part="link"
                 {...editable(editPath('menu', i, 'href'), 'link')}
                 className="text-site-text hover:text-site-link inline-flex min-h-6 items-center"
               >
@@ -163,6 +176,7 @@ export function CreatorFooter({
             creditHref ? (
               <SiteLink
                 href={creditHref}
+                data-part="link"
                 {...editable('creditHref', 'link')}
                 className={cn(
                   'text-site-text-2',
@@ -190,6 +204,7 @@ export function CreatorFooter({
           {content.copyright ? (
             // Typing in place starts from the saved words, {year} and all.
             <span
+              data-part="meta"
               {...editable('copyright')}
               {...{ [EDIT_START_ATTR]: content.copyright }}
             >
@@ -200,7 +215,9 @@ export function CreatorFooter({
             <span aria-hidden="true">·</span>
           ) : null}
           {content.credits ? (
-            <span {...editable('credits')}>{content.credits}</span>
+            <span data-part="value" {...editable('credits')}>
+              {content.credits}
+            </span>
           ) : null}
         </p>
       ) : null}

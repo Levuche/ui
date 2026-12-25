@@ -37,6 +37,11 @@ export type FooterContent = {
   credits?: string;
   /** How the site's footer is laid out; see FooterLayout. */
   layout?: FooterLayout;
+  /**
+   * The line above the footer (ui#316): drawn unless this is `false`, so a
+   * footer saved before it keeps its line.
+   */
+  divider?: boolean;
 };
 
 /** The most small links a footer shows. */
@@ -59,7 +64,8 @@ const line = (value: unknown, limit: number) => {
 /**
  * The footer in `value` that can be drawn: small links with words and an
  * address isSafeHref passes, the first MAX_FOOTER_LINKS of them; a copyright
- * line and credits of up to FOOTER_TEXT_LIMIT; a layout it knows. Anything
+ * line and credits of up to FOOTER_TEXT_LIMIT; a layout it knows; the line
+ * above turned off (`divider: false`, the only value kept). Anything
  * else is left out, so a footer saved by an older or wrong editor still
  * draws what it can. An empty object when nothing is left.
  */
@@ -85,6 +91,7 @@ export function cleanFooter(value: unknown): FooterContent {
   if (FOOTER_LAYOUTS.includes(value.layout as FooterLayout)) {
     footer.layout = value.layout as FooterLayout;
   }
+  if (value.divider === false) footer.divider = false;
   return footer;
 }
 

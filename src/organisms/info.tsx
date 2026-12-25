@@ -6,6 +6,12 @@ import { SiteLink } from '../atoms/link';
 import { Thumb } from '../atoms/thumb';
 import { CountUp, type NumberStyle } from '../molecules/count-up';
 import { ItemHead, subHeading, type HeadingTag } from '../molecules/item-head';
+import {
+  ArrowBadge,
+  LINK_TILE_SHAPES,
+  TILE_SHAPES,
+  type LinkTileShape,
+} from '../molecules/link-tile';
 import { PlayFrame } from '../molecules/play-frame';
 import { cn } from '../system/cn';
 import { editPath, editable } from '../system/edit';
@@ -73,6 +79,7 @@ export function StatsRow({
         {stats.map((stat, n) => (
           <div key={n} className="flex flex-col-reverse gap-1 text-center">
             <dt
+              data-part="label"
               {...editable(editPath('stats', n, 'label'))}
               className="text-site-text-2 text-sm"
             >
@@ -80,7 +87,10 @@ export function StatsRow({
             </dt>
             <dd className="text-block-title m-0 font-bold">
               {stat.prefix ? (
-                <span {...editable(editPath('stats', n, 'prefix'))}>
+                <span
+                  data-part="value"
+                  {...editable(editPath('stats', n, 'prefix'))}
+                >
                   {stat.prefix}
                 </span>
               ) : null}
@@ -92,7 +102,10 @@ export function StatsRow({
                 marks={editable(editPath('stats', n, 'value'), 'setting')}
               />
               {stat.suffix ? (
-                <span {...editable(editPath('stats', n, 'suffix'))}>
+                <span
+                  data-part="value"
+                  {...editable(editPath('stats', n, 'suffix'))}
+                >
                   {stat.suffix}
                 </span>
               ) : null}
@@ -145,6 +158,7 @@ export function Timeline({
       <ol className="m-0 flex list-none flex-col p-0">
         {items.map((item, n) => (
           <li
+            data-part="item"
             key={n}
             className="border-site-border relative ms-2 border-s-2 ps-6 pb-6 last:border-transparent last:pb-0"
           >
@@ -153,6 +167,7 @@ export function Timeline({
               className="bg-site-button border-site-surface absolute -start-[0.5625rem] top-1 size-4 rounded-full border-2"
             />
             <time
+              data-part="meta"
               {...editable(editPath('items', n, 'date'))}
               dateTime={item.dateTime}
               className="text-site-text-2 block text-sm font-semibold"
@@ -162,6 +177,7 @@ export function Timeline({
             <ItemHeading className="m-0 text-base font-bold">
               {item.href ? (
                 <SiteLink
+                  data-part="link"
                   {...editable(editPath('items', n, 'href'), 'link')}
                   href={item.href}
                   newTab={item.newTab}
@@ -170,18 +186,25 @@ export function Timeline({
                   opens={item.opens}
                   action="timeline_click"
                 >
-                  <span {...editable(editPath('items', n, 'title'))}>
+                  <span
+                    data-part="title"
+                    {...editable(editPath('items', n, 'title'))}
+                  >
                     {item.title}
                   </span>
                 </SiteLink>
               ) : (
-                <span {...editable(editPath('items', n, 'title'))}>
+                <span
+                  data-part="title"
+                  {...editable(editPath('items', n, 'title'))}
+                >
                   {item.title}
                 </span>
               )}
             </ItemHeading>
             {item.detail ? (
               <p
+                data-part="detail"
                 {...editable(editPath('items', n, 'detail'), 'longText')}
                 className="text-site-text-2 m-0 mt-1 whitespace-pre-line"
               >
@@ -204,7 +227,17 @@ export type MapCardLabels = {
   map: string;
   directions: string;
   hours: string;
+  /** The name of a map tile's link. {place} is filled in. */
+  directionsTo: string;
 };
+
+/**
+ * How a map card is drawn: the whole card, or a tile for a grid of tiles
+ * (the map picture fills it, the place is a label over it and the whole
+ * tile is the directions link).
+ */
+export const MAP_CARD_FORMS = ['card', 'tile'] as const;
+export type MapCardForm = (typeof MAP_CARD_FORMS)[number];
 
 export const MAP_CARD_LABELS: MapCardLabels = WORDS_EN.mapCard;
 
@@ -268,9 +301,52 @@ export function directionsUrl(place: {
 }
 
 /**
+ * A few streets, a park and a river in the page's own colours, for a map
+ * tile with no picture: it reads as a map and asks no map site for anything.
+ */
+function MapDrawing() {
+  return (
+    <svg
+      aria-hidden
+      data-map-drawing=""
+      viewBox="0 0 200 200"
+      preserveAspectRatio="xMidYMid slice"
+      className="bg-site-surface-2 text-site-border absolute inset-0 size-full"
+    >
+      <path
+        d="M-10 150 C40 120 70 175 120 150 S190 120 210 140 V210 H-10Z"
+        fill="var(--site-accent)"
+        fillOpacity="0.18"
+      />
+      <rect
+        x="118"
+        y="18"
+        width="58"
+        height="46"
+        rx="8"
+        fill="var(--site-accent)"
+        fillOpacity="0.1"
+      />
+      <g stroke="currentColor" strokeLinecap="round" fill="none">
+        <path d="M-10 84 H210 M70 -10 V210" strokeWidth="9" />
+        <path
+          d="M-10 34 H110 M-10 122 L210 104 M26 -10 V130 M112 -10 V118 M150 70 V210 M184 -10 L172 210"
+          strokeWidth="4"
+        />
+      </g>
+    </svg>
+  );
+}
+
+/**
  * A shop, studio or venue: its name, address, opening hours and a directions
  * button. The map is a picture and a button until the visitor taps it, so the
  * page stays fast and the map site sets no cookies before then.
+ *
+ * `form` tile draws it as a tile for a grid: `image` (a picture of the map
+ * or the place) fills it, or a drawn map where there's none; the place is a
+ * label over it, and the whole tile is the directions link. Nothing is
+ * asked of a map site. `shape` is the tile's shape, as a logo tile's.
  */
 export function MapCard({
   place,
@@ -283,6 +359,8 @@ export function MapCard({
   showMap = true,
   mapStyle = 'standard',
   mapCaption,
+  form = 'card',
+  shape = 'square',
   labels,
   consent,
   consentLabels,
@@ -306,6 +384,10 @@ export function MapCard({
   mapStyle?: MapStyle;
   /** A short line laid over the map's corner, such as "Upstairs, blue door". */
   mapCaption?: ReactNode;
+  /** The whole card, or a tile for a grid (see above). */
+  form?: MapCardForm;
+  /** A tile's shape: square, wide or tall. Tiles only. */
+  shape?: LinkTileShape;
   labels?: Partial<MapCardLabels>;
   /**
    * Whether the visitor agreed to the map's site (OpenStreetMap, or Google
@@ -330,6 +412,133 @@ export function MapCard({
       lng,
       address: typeof address === 'string' ? address : place,
     });
+  if (form === 'tile') {
+    const starts = LINK_TILE_SHAPES.includes(shape) ? shape : 'square';
+    // Each row keeps its place in `hours`, so its edit marks find it.
+    const hourRows = (hours ?? [])
+      .map((row, n) => ({ ...row, n }))
+      .filter((row) => filled(row.days) || filled(row.time));
+    // The address and hours as words on the tile (ui#300): a visitor sees
+    // where and when without opening a map, and search engines read them.
+    const details = filled(address) || hourRows.length > 0;
+    return (
+      <Block
+        name="map-card"
+        defaults={{ tone: 'plain' }}
+        {...root}
+        data-form="tile"
+        // The wide and tall shapes read this width.
+        className={cn('@container', root.className)}
+      >
+        <SiteLink
+          data-part="link"
+          {...editable('directionsHref', 'link')}
+          href={directions}
+          newTab
+          action="directions"
+          // With words on the tile, the link reads them: its name starts
+          // with "Get directions to" and goes on with the address and hours.
+          aria-label={details ? undefined : fill(words.directionsTo, place)}
+          data-lift=""
+          data-shape={starts}
+          data-details={details ? '' : undefined}
+          className={cn(
+            'rounded-block text-site-text relative flex flex-auto flex-col items-start justify-end p-3 font-semibold no-underline hover:opacity-90',
+            TILE_SHAPES[starts],
+            // overflow-clip keeps the corners round without making a scroll
+            // box, so a square tile grows to fit its words, never cuts them.
+            details
+              ? cn('overflow-clip', starts === 'square' && 'min-h-fit')
+              : 'overflow-hidden'
+          )}
+        >
+          {image ? (
+            <Thumb
+              src={image}
+              marks={editable('image', 'picture')}
+              sizes="(min-width: 768px) 288px, 50vw"
+              className="absolute inset-0 size-full rounded-none"
+            />
+          ) : (
+            <MapDrawing />
+          )}
+          <span
+            aria-hidden
+            className={cn(
+              'bg-site-accent text-site-on-accent border-site-surface absolute start-1/2 flex size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 shadow-md rtl:translate-x-1/2',
+              // Higher up when words fill the tile's foot, so both show.
+              details ? 'top-[30%]' : 'top-1/2'
+            )}
+          >
+            <MapPinIcon size={18} />
+          </span>
+          {details ? (
+            <span className="bg-site-surface text-site-text rounded-block-inner relative z-10 flex max-w-full min-w-0 flex-col gap-0.5 px-2.5 py-1.5 text-sm shadow-sm">
+              <span className="sr-only">
+                {fill(words.directionsTo, place)}
+                {', '}
+              </span>
+              <span
+                aria-hidden
+                data-part="meta"
+                {...editable('place')}
+                className="truncate"
+              >
+                {place}
+              </span>
+              {filled(address) ? (
+                <span
+                  data-part="meta"
+                  {...editable('address', 'longText')}
+                  className="text-site-text-2 line-clamp-2 text-xs font-normal [overflow-wrap:anywhere] whitespace-pre-line"
+                >
+                  {address}
+                </span>
+              ) : null}
+              {hourRows.length ? (
+                <span className="flex flex-col text-xs font-normal">
+                  <span className="sr-only">
+                    {words.hours}
+                    {': '}
+                  </span>
+                  {hourRows.map((row, i) => (
+                    <span key={row.n} className="[overflow-wrap:anywhere]">
+                      <span
+                        data-part="meta"
+                        {...editable(editPath('hours', row.n, 'days'))}
+                        className="font-semibold"
+                      >
+                        {row.days}
+                      </span>{' '}
+                      <span
+                        data-part="meta"
+                        {...editable(editPath('hours', row.n, 'time'))}
+                        className="text-site-text-2"
+                      >
+                        {row.time}
+                      </span>
+                      {i < hourRows.length - 1 ? (
+                        <span className="sr-only">, </span>
+                      ) : null}
+                    </span>
+                  ))}
+                </span>
+              ) : null}
+            </span>
+          ) : (
+            <span
+              data-part="meta"
+              {...editable('place')}
+              className="bg-site-surface text-site-text relative z-10 max-w-full truncate rounded-full px-2.5 py-1 text-sm"
+            >
+              {place}
+            </span>
+          )}
+          <ArrowBadge />
+        </SiteLink>
+      </Block>
+    );
+  }
   return (
     <Block name="map-card" {...root}>
       {showMap && hasPin ? (
@@ -356,6 +565,7 @@ export function MapCard({
           {mapCaption ? (
             // Over the map's corner; taps go through to the map under it.
             <p
+              data-part="caption"
               {...editable('mapCaption')}
               className="bg-site-surface text-site-text rounded-block-inner pointer-events-none absolute start-2 bottom-2 m-0 max-w-[calc(100%-1rem)] px-2.5 py-1 text-sm font-semibold shadow-md"
             >
@@ -377,6 +587,7 @@ export function MapCard({
         <address className="text-site-text-2 flex gap-2 not-italic">
           <MapPinIcon size={18} className="mt-0.5 flex-none" />
           <span
+            data-part="text"
             {...editable('address', 'longText')}
             className="whitespace-pre-line"
           >
@@ -394,12 +605,14 @@ export function MapCard({
             {hours.map((row, n) => (
               <div key={n} className="contents">
                 <dt
+                  data-part="meta"
                   {...editable(editPath('hours', n, 'days'))}
                   className="font-semibold"
                 >
                   {row.days}
                 </dt>
                 <dd
+                  data-part="meta"
                   {...editable(editPath('hours', n, 'time'))}
                   className="text-site-text-2 m-0"
                 >
@@ -412,6 +625,7 @@ export function MapCard({
       ) : null}
       {children}
       <SiteLinkButton
+        data-part="link"
         {...editable('directionsHref', 'link')}
         href={directions}
         newTab

@@ -262,6 +262,34 @@ export const CardWithoutPreview: StoryObj<typeof LinkCard> = {
   },
 };
 
+/**
+ * Cards with only words are as tall as their words (#301): no band under
+ * them, never under a tap target. The arrow, where shown, sets the height.
+ */
+export const TextOnlyCards: StoryObj<typeof LinkCard> = {
+  render: () => (
+    <div style={{ display: 'grid', gap: 12 }}>
+      <LinkCard
+        href="https://example.com/a"
+        title="My presets"
+        look="text"
+        arrow={false}
+      />
+      <LinkCard href="https://example.com/b" title="Book a call" look="text" />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const plain = canvas.getByRole('link', { name: /My presets/ });
+    await expectTapSize(plain);
+    await expect(plain.getBoundingClientRect().height).toBeLessThan(56);
+    const words = plain.querySelector('[data-edit="title"]')!;
+    await expect(
+      plain.getBoundingClientRect().bottom -
+        words.getBoundingClientRect().bottom
+    ).toBeLessThanOrEqual(13);
+  },
+};
+
 /** Badges for an app's store pages, in the page's colours. */
 export const StoreBadges: StoryObj<typeof AppBadges> = {
   render: () => (

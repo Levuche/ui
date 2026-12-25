@@ -118,7 +118,9 @@ export function TicketEmbed({
       action="tickets_fallback"
       className="self-center"
     >
-      <span {...editable('labels.fallback')}>{words.fallback}</span>
+      <span data-part="message" {...editable('labels.fallback')}>
+        {words.fallback}
+      </span>
     </SiteLinkButton>
   );
 
@@ -215,7 +217,11 @@ export function TicketEmbed({
           </SiteButton>
           <SiteDialog
             ref={dialog}
-            title={<span {...editable('title')}>{title}</span>}
+            title={
+              <span data-part="title" {...editable('title')}>
+                {title}
+              </span>
+            }
             size="lg"
             onClose={() => {
               setOpen(false);

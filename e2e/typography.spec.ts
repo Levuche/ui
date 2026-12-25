@@ -11,12 +11,16 @@ import {
   LinkCard,
   lookProps,
   MAX_FONT_FACES,
+  MAX_FONT_FAMILIES,
+  ownFontRefName,
   SITE_FONTS,
   SITE_LOOKS,
   SITE_TEXT_SIZES,
   siteFontStack,
   siteThemeAttributes,
   siteThemeStyle,
+  textStyleCss,
+  typeScaleCss,
   type SiteFontFace,
   type SiteTheme,
 } from '../src';
@@ -194,11 +198,22 @@ test('an uploaded font is drawn with swap, from a plain address only', () => {
     [700, 700],
   ]);
   // At most MAX_FONT_FACES.
-  const many = Array.from({ length: 12 }, (_, n) => ({
+  const many = Array.from({ length: MAX_FONT_FACES + 4 }, (_, n) => ({
     family: 'A',
     src: `/a${n}.woff2`,
   }));
   expect(cleanFontFaces(many)).toHaveLength(MAX_FONT_FACES);
+  // At most MAX_FONT_FAMILIES families: a face of one more family is left out,
+  // and more faces of a family already kept still come in.
+  const families = Array.from({ length: MAX_FONT_FAMILIES + 1 }, (_, n) => ({
+    family: `F${n}`,
+    src: `/f${n}.woff2`,
+  }));
+  families.push({ family: 'F0', src: '/f0-bold.woff2' });
+  expect(cleanFontFaces(families).map(({ family }) => family)).toEqual([
+    ...Array.from({ length: MAX_FONT_FAMILIES }, (_, n) => `F${n}`),
+    'F0',
+  ]);
   expect(isSafeFontFamily('Inter Tight')).toBe(true);
   expect(isSafeFontFamily('Noto Sans Devanagari')).toBe(true);
   expect(isSafeFontFamily('Inter;')).toBe(false);
@@ -295,4 +310,81 @@ test.describe('in a browser', () => {
     );
     expect(asked).toBe(false);
   });
+});
+
+test('a font named in any script can be a page’s font (app upload names)', () => {
+  // An uploaded font keeps its own name (isSafeFontFamily takes letters of
+  // any script), so the page's font list has to take the same names.
+  for (const name of ['Schrift Größe Ñandú 字体', 'नोटो सान्स', 'خط عربي']) {
+    expect(isSafeFontFamily(name), name).toBe(true);
+    expect(isSafeFont(siteFontStack(name)), name).toBe(true);
+    const html = renderToStaticMarkup(
+      createElement(
+        CreatorTheme,
+        { theme: { font: siteFontStack(name) } },
+        'Hi'
+      )
+    );
+    expect(html, name).toContain(`&#x27;${name}&#x27;`);
+  }
+  // Still nothing that could end the name or the rule inside CSS.
+  for (const bad of [
+    'Inter; color: red',
+    'Inter}',
+    'url(x)',
+    'Inter\\',
+    'a:b',
+    'Inter<',
+    'Inter(',
+    '@import',
+  ])
+    expect(isSafeFont(bad), bad).toBe(false);
+});
+
+test('an uploaded font named like a free font is the one that draws', () => {
+  // Both rules name the family "Inter". A browser takes the later rule
+  // first, so the page's own file has to come after the free font's.
+  const html = renderToStaticMarkup(
+    createElement(
+      CreatorTheme,
+      {
+        theme: {
+          font: 'g:inter',
+          fonts: [
+            { family: 'Inter', src: 'https://fonts.levuche.page/u/own.woff2' },
+          ],
+        },
+      },
+      'Hi'
+    )
+  );
+  const own = html.indexOf('https://fonts.levuche.page/u/own.woff2');
+  const free = html.lastIndexOf('/inter/');
+  expect(own).toBeGreaterThan(-1);
+  expect(free).toBeGreaterThan(-1);
+  expect(own).toBeGreaterThan(free);
+});
+
+test('a text style can pick one of the page’s own fonts by name', () => {
+  expect(ownFontRefName('u:Stress Sans')).toBe('Stress Sans');
+  expect(ownFontRefName('u:字体')).toBe('字体');
+  for (const bad of [
+    'Stress Sans',
+    'u:',
+    "u:x'; color: red",
+    'u:a,b',
+    'g:inter',
+  ])
+    expect(ownFontRefName(bad), bad).toBeNull();
+  expect(textStyleCss({ family: 'u:Stress Sans', weight: '700' })).toEqual({
+    fontFamily: "'Stress Sans', var(--site-font)",
+    fontWeight: 700,
+  });
+  // A name that isn't safe is dropped, and the words keep their font.
+  expect(textStyleCss({ family: "u:x'; color: red", weight: '700' })).toEqual({
+    fontWeight: 700,
+  });
+  expect(typeScaleCss({ title: { family: 'u:Stress Sans' } })).toContain(
+    "font-family:'Stress Sans', var(--site-font)"
+  );
 });

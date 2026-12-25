@@ -23,7 +23,10 @@ export function CheckList({
       {items.map((item, i) => (
         <li key={i} className="m-0 flex items-start gap-2">
           <CheckIcon size={18} className="text-site-link mt-px flex-none" />
-          <span {...editable(path ? editPath(path, i) : undefined)}>
+          <span
+            data-part="text"
+            {...editable(path ? editPath(path, i) : undefined)}
+          >
             {item}
           </span>
         </li>

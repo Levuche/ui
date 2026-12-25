@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { cn } from './cn';
-import { isSafeColor } from './theme';
+import { isSafeColor } from './safe-color';
 
 /*
  * How a creator's name, or a section heading, can be set apart from the rest

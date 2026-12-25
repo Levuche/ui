@@ -9,7 +9,7 @@ import type { ItemSell, SellState } from './sell';
 import type { BlockSurface } from './surface';
 
 /*
- * A collection (C8 of the Gui Paulino clone test, 6 Dec 2026): one section
+ * A collection (C8 of the reference page rebuild test, 6 Dec 2026): one section
  * that shows many items, each with a picture, a title, a price and a link,
  * as a list, a grid or a row to scroll through, with an optional closing row
  * at the end ("or get all 13 for $49"). For a catalogue, a course list,
@@ -124,3 +124,7 @@ export const collectionColumns = (columns: unknown): CollectionColumns =>
   COLLECTION_COLUMNS.includes(columns as CollectionColumns)
     ? (columns as CollectionColumns)
     : 2;
+
+/** How heavy an item's title is (ui#327); left out, semibold (600) as today. */
+export const ITEM_TITLE_WEIGHTS = ['500', '600', '700', '800', '900'] as const;
+export type ItemTitleWeight = (typeof ITEM_TITLE_WEIGHTS)[number];

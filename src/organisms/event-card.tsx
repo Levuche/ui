@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { Block, type BlockRootProps } from '../atoms/block';
-import { ClockIcon, MapPinIcon } from '../atoms/icons';
+import { ClockIcon, GlobeIcon, MapPinIcon } from '../atoms/icons';
 import { Skeleton } from '../atoms/skeleton';
 import { Badge } from '../atoms/text';
 import { Thumb } from '../atoms/thumb';
@@ -50,6 +50,8 @@ export type EventCardLabels = CalendarLabels & {
   loading: string;
   /** The title when there's none yet. */
   untitled: string;
+  /** In place of the venue, for an event that happens online. */
+  online: string;
 };
 
 export const EVENT_CARD_LABELS: EventCardLabels = WORDS_EN.eventCard;
@@ -105,7 +107,14 @@ const WASH: CSSProperties = {
  * colour sits behind it. Once the event is over it says "Ended", the
  * picture turns grey and the buttons go.
  *
- * Tickets go to `href`, or sell through BuildBase with `sell`. The creator
+ * Tickets go to `href`, or sell through BuildBase with `sell`. With a
+ * product, the title, times, zone and place are the product's event (the
+ * app fills them and they're marked as the product, not typed in place),
+ * the Sold out toggle is ignored and so is a published `sold_out`: a
+ * cached page can't know, so "Get tickets" stays a plain link and the buy
+ * page says when it's sold out or over (ui#196, app#345 E-S2).
+ * `priceLine` is the app's own "From $25" or "Free" under the place.
+ * `online` says "Online" in place of a venue. The creator
  * can leave the title, times, picture and place empty and paste the event's
  * link instead: the app reads that page and passes what it found in
  * `details` (with `loading` while it does), and the card fills the gaps.
@@ -129,6 +138,8 @@ export function EventCard({
   soldOut = false,
   tile = '2x1',
   calendar = true,
+  online = false,
+  priceLine,
   sell,
   sellState,
   sellLabels,
@@ -170,6 +181,13 @@ export function EventCard({
     tile?: EventCardTile;
     /** Show "Add to calendar". */
     calendar?: boolean;
+    /** It happens online: "Online" in place of the venue and city. */
+    online?: boolean;
+    /**
+     * The app's price line for a product, as "From $25" or "Free": app
+     * text, never typed, since the price shown is the price charged.
+     */
+    priceLine?: string;
     /** What the app read from the event's link, for the fields left empty. */
     details?: LiveProps<EventDetails>;
     /** Freeze the clock at this time (ms), for previews and tests. */
@@ -180,6 +198,10 @@ export function EventCard({
     headingAs?: HeadingTag;
   }) {
   const words = usePageWords('eventCard', labels);
+  // With a product, its event fills these and they aren't typed in place.
+  const product = sellJson(sell) !== '';
+  const factMark = (path: string, kind?: 'setting') =>
+    product ? editable('sell', 'setting') : editable(path, kind);
   const found = details?.data ?? undefined;
   const event = {
     title: title?.trim() || found?.title?.trim() || '',
@@ -253,9 +275,17 @@ export function EventCard({
   const past = state === 'past';
   let chip: ReactNode = null;
   if (state === 'live') {
-    chip = <span {...editable('labels.live')}>{words.live}</span>;
+    chip = (
+      <span data-part="status" {...editable('labels.live')}>
+        {words.live}
+      </span>
+    );
   } else if (past) {
-    chip = <span {...editable('labels.ended')}>{words.ended}</span>;
+    chip = (
+      <span data-part="status" {...editable('labels.ended')}>
+        {words.ended}
+      </span>
+    );
   } else if (state === 'upcoming' && span && now !== null) {
     const far = howFar(span, now, clock?.zone);
     chip = capitalise(
@@ -269,22 +299,28 @@ export function EventCard({
 
   const name = event.title || words.untitled;
   const named = (
-    <span {...editable(event.title ? 'title' : 'labels.untitled')}>
+    <span
+      data-part="title"
+      {...(event.title ? factMark('title') : editable('labels.untitled'))}
+    >
       {event.title ? <TitleWords text={name} highlight={highlight} /> : name}
     </span>
   );
-  const place = [
-    filled(event.venue) ? { path: 'venue', text: event.venue } : null,
-    filled(event.city) ? { path: 'city', text: event.city } : null,
-  ].filter((part) => part !== null);
+  const place = online
+    ? [{ path: 'labels.online', text: words.online, word: true }]
+    : [
+        filled(event.venue) ? { path: 'venue', text: event.venue } : null,
+        filled(event.city) ? { path: 'city', text: event.city } : null,
+      ].filter((part) => part !== null);
   const picture = toImageSource(event.image);
   const tall = tile === '2x2';
   const ownBackground = root.background !== undefined;
 
   let tickets: ReactNode = null;
-  if (soldOut && !sellJson(sell)) {
+  if (soldOut && !product) {
     tickets = (
       <Badge
+        data-part="meta"
         {...editable('labels.soldOut')}
         tone="outline"
         className="self-center"
@@ -298,8 +334,17 @@ export function EventCard({
         edit={{ href: 'href', sell: 'sell' }}
         href={href}
         sell={sell}
-        // The Sold out toggle closes the buy button too.
-        sellState={soldOut ? 'sold_out' : sellState}
+        // Without a product the Sold out toggle closes the button too. With
+        // one, sold out is the buy page's to say: a cached page can't know.
+        sellState={
+          product
+            ? sellState === 'sold_out'
+              ? 'idle'
+              : sellState
+            : soldOut
+              ? 'sold_out'
+              : sellState
+        }
         sellLabels={sellLabels}
         buyHref={buyHref}
         renderBuy={renderBuy}
@@ -388,7 +433,7 @@ export function EventCard({
       <div className="flex items-start gap-3">
         {when ? (
           <span
-            {...editable('start', 'setting')}
+            {...factMark('start', 'setting')}
             aria-hidden
             className="bg-site-surface text-site-text border-site-border rounded-block-inner flex w-14 flex-none flex-col items-center border py-1.5 leading-none"
           >
@@ -420,7 +465,7 @@ export function EventCard({
               <ClockIcon size={16} className="mt-0.5 flex-none" />
               <span>
                 <time
-                  {...editable('start', 'setting')}
+                  {...factMark('start', 'setting')}
                   dateTime={when.dateTime}
                 >
                   {when.text}
@@ -428,7 +473,7 @@ export function EventCard({
                 {when.zone ? (
                   <span className="text-site-text-2">
                     {' '}
-                    <span {...editable('timeZone', 'setting')}>
+                    <span {...factMark('timeZone', 'setting')}>
                       {when.zone}
                     </span>
                   </span>
@@ -437,16 +482,34 @@ export function EventCard({
             </p>
           ) : null}
           {place.length ? (
-            <p className="m-0 flex items-start gap-1.5 text-sm">
-              <MapPinIcon size={16} className="mt-0.5 flex-none" />
+            <p
+              data-part="meta"
+              className="m-0 flex items-start gap-1.5 text-sm"
+            >
+              {online ? (
+                <GlobeIcon size={16} className="mt-0.5 flex-none" />
+              ) : (
+                <MapPinIcon size={16} className="mt-0.5 flex-none" />
+              )}
               <span className="[overflow-wrap:anywhere]">
                 {place.map((part, i) => (
                   <Fragment key={part.path}>
                     {i > 0 ? ', ' : null}
-                    <span {...editable(part.path)}>{part.text}</span>
+                    <span
+                      {...('word' in part
+                        ? editable(part.path)
+                        : factMark(part.path))}
+                    >
+                      {part.text}
+                    </span>
                   </Fragment>
                 ))}
               </span>
+            </p>
+          ) : null}
+          {filled(priceLine) ? (
+            <p data-part="price" className="m-0 text-sm font-semibold">
+              {priceLine}
             </p>
           ) : null}
         </div>
@@ -454,6 +517,7 @@ export function EventCard({
 
       {tall && event.description ? (
         <p
+          data-part="detail"
           {...editable('description', 'longText')}
           className="text-site-text-2 m-0 line-clamp-4 text-sm whitespace-pre-line"
         >

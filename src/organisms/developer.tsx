@@ -11,14 +11,22 @@ import {
   type HeadingTag,
   type SubHeadingTag,
 } from '../molecules/item-head';
+import { ItemList } from '../molecules/item-list';
 import { LiveData, SkeletonLines } from '../molecules/live-data';
 import { Sparkline } from '../molecules/sparkline';
 import { StatList } from '../molecules/stat-list';
 import { cn } from '../system/cn';
 import { editable, editPath } from '../system/edit';
 import { imageAttrs } from '../system/image';
+import {
+  CHIP_MIN_WIDTH,
+  chipLayout,
+  takeItemLayout,
+  type ChipLayoutName,
+  type ItemLayoutProps,
+} from '../system/item-layout';
 import type { LiveProps } from '../system/live';
-import { isSafeColor } from '../system/theme';
+import { isSafeColor } from '../system/safe-color';
 import { WORDS_EN } from '../system/words/en';
 import { usePageLocale, usePageWords } from '../system/page-words';
 import { filled } from '../system/filled';
@@ -319,7 +327,7 @@ function RepoBody({
       : undefined;
   return (
     <>
-      <Heading className="m-0 text-base font-bold">
+      <Heading className="m-0 text-base font-bold [overflow-wrap:anywhere]">
         <SiteLink href={repo.url} newTab action="repo_click">
           {repo.owner ? (
             <span className="font-normal">{repo.owner}/</span>
@@ -328,7 +336,9 @@ function RepoBody({
         </SiteLink>
       </Heading>
       {repo.description ? (
-        <p className="text-site-text-2 m-0 text-sm">{repo.description}</p>
+        <p className="text-site-text-2 m-0 text-sm [overflow-wrap:anywhere]">
+          {repo.description}
+        </p>
       ) : null}
       <p className="text-site-text-2 m-0 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
         {repo.language ? (
@@ -436,7 +446,7 @@ export function RepoList({
         {(repos) => (
           <ul
             className={cn(
-              '@container m-0 grid list-none gap-3 p-0',
+              '@container m-0 grid list-none grid-cols-1 gap-3 p-0',
               columns === 2 && '@lg:grid-cols-2'
             )}
           >
@@ -555,17 +565,69 @@ export type TechItem = {
   href?: string;
 };
 
-/** The tools and languages someone works with, as logo chips. */
-export function TechStack({
-  items,
-  title,
-  headingAs = 'h3',
-  ...root
-}: BlockRootProps & {
-  items: TechItem[];
-  title?: ReactNode;
-  headingAs?: HeadingTag;
-}) {
+/**
+ * The tools and languages someone works with, as logo chips. Left as it
+ * is, the chips wrap onto the next line, each as wide as its words; any
+ * other layout (ui#284) gives every chip the same width in a grid, a stack,
+ * a row to swipe or masonry.
+ */
+export function TechStack(
+  props: BlockRootProps &
+    Omit<ItemLayoutProps, 'itemLayout'> & {
+      items: TechItem[];
+      title?: ReactNode;
+      headingAs?: HeadingTag;
+      /** `wrap` (or left out): chips as wide as their words, as before. */
+      itemLayout?: ChipLayoutName;
+    }
+) {
+  const [layoutProps, { items, title, headingAs = 'h3', ...root }] =
+    takeItemLayout(props as ItemLayoutProps & typeof props);
+  const layout = chipLayout(layoutProps);
+  const chipClass = cn(
+    'bg-site-surface-2 text-site-text rounded-site-button min-h-control inline-flex items-center gap-2 px-3 text-sm font-semibold no-underline',
+    layout && 'h-full w-full'
+  );
+  const chips = items.map((item, n) => {
+    const chip = (
+      <>
+        {typeof item.logo === 'string' ? (
+          item.logo.trim() ? (
+            <img
+              data-part="picture"
+              {...editable(editPath('items', n, 'logo'), 'picture')}
+              {...imageAttrs({ src: item.logo.trim() }, '20px')}
+              alt=""
+              className="size-5 object-contain"
+            />
+          ) : null
+        ) : (
+          item.logo
+        )}
+        <span data-part="name" {...editable(editPath('items', n, 'name'))}>
+          {item.name}
+        </span>
+      </>
+    );
+    return item.href ? (
+      <SiteLink
+        key={item.name}
+        data-part="link"
+        {...editable(editPath('items', n, 'href'), 'link')}
+        href={item.href}
+        newTab
+        action="tech_click"
+        className={chipClass}
+      >
+        {chip}
+      </SiteLink>
+    ) : (
+      <span key={item.name} className={chipClass}>
+        {chip}
+      </span>
+    );
+  });
+  const name = typeof title === 'string' ? title : undefined;
   return (
     <Block name="tech-stack" {...root}>
       {filled(title) ? (
@@ -575,48 +637,22 @@ export function TechStack({
           edit={{ title: 'title' }}
         />
       ) : null}
-      <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
-        {items.map((item, n) => {
-          const chip = (
-            <>
-              {typeof item.logo === 'string' ? (
-                item.logo.trim() ? (
-                  <img
-                    {...editable(editPath('items', n, 'logo'), 'picture')}
-                    {...imageAttrs({ src: item.logo.trim() }, '20px')}
-                    alt=""
-                    className="size-5 object-contain"
-                  />
-                ) : null
-              ) : (
-                item.logo
-              )}
-              <span {...editable(editPath('items', n, 'name'))}>
-                {item.name}
-              </span>
-            </>
-          );
-          const chipClass =
-            'bg-site-surface-2 text-site-text rounded-site-button min-h-control inline-flex items-center gap-2 px-3 text-sm font-semibold no-underline';
-          return (
-            <li key={item.name}>
-              {item.href ? (
-                <SiteLink
-                  {...editable(editPath('items', n, 'href'), 'link')}
-                  href={item.href}
-                  newTab
-                  action="tech_click"
-                  className={chipClass}
-                >
-                  {chip}
-                </SiteLink>
-              ) : (
-                <span className={chipClass}>{chip}</span>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+      {layout ? (
+        <ItemList
+          layout={layout}
+          name={name}
+          minWidth={CHIP_MIN_WIDTH}
+          gap={0.5}
+        >
+          {chips}
+        </ItemList>
+      ) : (
+        <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+          {chips.map((chip) => (
+            <li key={chip.key}>{chip}</li>
+          ))}
+        </ul>
+      )}
     </Block>
   );
 }

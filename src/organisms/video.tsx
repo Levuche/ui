@@ -106,6 +106,7 @@ export function VideoTile({
           href={transcriptHref}
           action="video_transcript"
           className="min-h-control inline-flex items-center self-start text-sm font-semibold"
+          data-part="link"
           {...editable('transcriptHref', 'link')}
         >
           <span {...editable('labels.transcript')}>{words.transcript}</span>

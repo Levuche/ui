@@ -3,7 +3,7 @@
 import { useEffect, useState, type RefObject } from 'react';
 
 /*
- * The browser side of the block effects (BlockLook.effect). The effects
+ * The browser side of the block effects (BlockLook.effect and attention). The effects
  * themselves are CSS (see tokens.css), so blocks stay Server Components; one
  * useBlockEffects on the page holds a block's loop while it's off screen and
  * makes `tilt` follow the pointer.
@@ -58,7 +58,9 @@ export function useBlockEffects(root?: RefObject<HTMLElement | null>) {
         : null;
     const watch = () => {
       if (!visible) return;
-      for (const el of node.querySelectorAll('[data-effect]')) {
+      for (const el of node.querySelectorAll(
+        '[data-effect], [data-attention]'
+      )) {
         if (watched.has(el)) continue;
         watched.add(el);
         visible.observe(el);

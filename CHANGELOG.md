@@ -4,7 +4,1817 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
-## Unreleased
+## 0.32.4 (2026-12-24)
+
+Fixes only: a page with a Latest videos section no longer slides sideways on
+a phone, and Latest posts' pictures stay square.
+
+**An app must change:** move `@levuche/ui` to `v0.32.4`. Nothing else.
+
+### Fixed
+
+- Latest videos: each cover is as wide as its column, whatever the picture's
+  own size. A large cover used to push the page wider than a phone.
+- Latest posts: a picture keeps its square beside a long post. It used to
+  stretch into a tall strip.
+- Repository and Repositories: a long name with no place to break wraps in
+  its card.
+
+## 0.32.3 (2026-12-24)
+
+One fix (#550): the newsletter sign-up's thank-you no longer promises an
+email.
+
+**An app must change:** move `@levuche/ui` to `v0.32.3`. Only an app that
+emails a visitor who signs up to a newsletter (to confirm, or a welcome) has
+more to do: it says so with `labels.sent` on `NewsletterBand`.
+
+### Fixed
+
+- The newsletter sign-up's thank-you no longer tells visitors to check their
+  inbox, in all six languages. Most pages send them no email, so it now says
+  "Thanks! Your sign-up went through."
+
+## 0.32.2 (2026-12-24)
+
+Fixes only (#546, #547): the Events section can be read on a phone, and a
+screen that only checks a colour or draws a link no longer downloads the font
+catalogue.
+
+**An app must change:** move `@levuche/ui` to `v0.32.2`. Nothing else is
+required. Its screens stop downloading the font catalogue where they only
+check a colour or draw a link. Pages with an Events section draw its rows
+differently, so an app that keeps drawings of its pages makes them again.
+
+### Added
+
+- `@levuche/ui/safe-color`: `isSafeColor` on its own, importing nothing.
+  `isSafeColor` from `@levuche/ui` is the same check and works as before.
+
+### Fixed
+
+- Events in a narrow space, such as a phone or a card: each event's words
+  keep room to read and its buttons go below them. The date was drawn over
+  "Sold out" and the title was squeezed when both buttons showed.
+  The date's and the place's icons keep their size when the words wrap.
+- Locked link: the lock keeps its size when a long label wraps on a phone.
+- Colour checks and links no longer bring the free font catalogue (over
+  400 KB) with them. `isSafeColor` and `schemeTheme` lived in the theme's
+  file and `anchorId`, which every link reads, in the rich text's, and both
+  bring the catalogue, so a screen that used nothing else of it could still
+  download it. Each is now in a small file of its own. The contrast checks (`colorHex`,
+  `contrastRatio`, `contrastIssues` and the rest), backgrounds, badges, name
+  styles, social links, surfaces, links and buttons are free of it too. The
+  drawn sections and the theme still read it, since they draw its fonts.
+
+## 0.32.1 (2026-12-23)
+
+Fixes only (#540): a page's own uploaded fonts in text styles, font names
+in any script, and an uploaded font over a free one of the same name.
+
+**An app must change:** move `@levuche/ui` to `v0.32.1`. Nothing else to
+keep working. To offer uploaded fonts in text styles, an app sends
+`u:<name>` as a style's `family`. Levuche/app#1365, already in the app's
+`dev`, uses these and moves its pin from the fix's branch to this tag.
+
+### Fixed
+
+- A page's own uploaded fonts in every place a font is picked
+  (Levuche/app custom font fixes):
+  - A text style (`TextStyle`: a card's styles, the page's styles and a
+    section's own) takes an uploaded font by its family name as
+    `u:<name>`, the way a rich text font mark does. `ownFontRefName` reads
+    such a reference and `ownFontList` is the font list it draws with.
+  - `isSafeFont` takes letters and digits of any script, as
+    `isSafeFontFamily` does, so an uploaded font named "Größe" or "字体"
+    can be the page's font. Before, a page's font list with such a name was
+    dropped and the page fell back to its default font. Both also take the
+    marks that join letters (Hindi vowel signs, an accent typed apart from
+    its letter), which a name in Devanagari needs.
+  - `CreatorTheme` writes the uploaded fonts' `@font-face` rules after the
+    free catalogue's, so an uploaded font named like a free font ("Inter")
+    is the one that draws when a page uses both.
+
+## 0.32.0 (2026-12-22)
+
+Custom fonts and rich text (#528): a free font catalogue of 75 families and
+23 pairs in many languages, font references in every text setting, the
+page's type scale, a section's own text styles with width and OpenType
+features, rich text documents with underline, highlight, colour, font and
+size, right-to-left pages, and uploads of up to 20 font families a page.
+A section with its own custom style also keeps its content in its box
+(#525).
+
+**An app must change:** move `@levuche/ui` to `v0.32.0`. Code that used
+`TextScript`'s `cjk` uses `japanese`, `han` or `korean`. Code that counted
+font faces against `MAX_FONT_FACES` gets 80, not 8. Nothing else is
+required: text that isn't a rich document reads as markdown as before, and a
+page without fonts or a type scale draws as before. The app's side is ready
+in Levuche/app#1306, which moves to this tag before it merges.
+
+### Added
+
+- Font width and OpenType features in text styles (ui#472,
+  Levuche/app#1152). A text style (`TextStyle`, so a card's styles, the
+  page's styles and a section's own) can set `width` (50 to 150 percent,
+  drawn as `font-stretch`), `numbers` (`normal`, `tabular`, `oldstyle`),
+  `smallCaps` and `ligatures` (`normal`, `none`, `fancy`). Each field is
+  shown only when the style's font is a free font that has it
+  (`catalogueChoicesWith`). The catalogue now says each family's `axes`
+  beyond weight (`CatalogueAxis`: width, and optical size, which the
+  browser sets by itself) and its `features` (`CATALOGUE_FEATURES`), and a
+  file that keeps its width axis has a `stretch` range, which
+  `catalogueFontFaceCss` writes as `font-stretch`. tokens.css has the
+  section rules for the four new fields. A style without them draws exactly
+  as before.
+
+- Right-to-left pages and words (ui#471): `<CreatorTheme>` writes
+  `dir="rtl"` for a page in Arabic, Persian, Urdu, Hebrew or another
+  right-to-left language (`languageDirection`), and `<RichText>` gives a
+  paragraph, heading or list item with Arabic or Hebrew letters
+  `dir="auto"` (`hasRightToLeftLetters`), so it reads right to left on any
+  page. Pages and words that aren't right to left keep the markup they had.
+  `languageScript` gives the script a page language is written in, for an
+  app's script warnings.
+
+- Free fonts for more languages (Levuche/app#1153): the catalogue now has 75
+  families and 23 pairs, with Gujarati, Bengali, Tamil, Arabic and Japanese
+  families and pairs for each. `CATALOGUE_SCRIPTS` (and so
+  `CatalogueScript`) gains `gujarati`, `bengali`, `tamil`, `arabic` and
+  `japanese`. Japanese families come in about 120 files, one per slice of
+  letters Google Fonts uses, so a page downloads only the slices its words
+  touch; `catalogueFontFaceCss` draws one rule per file as before, and
+  `catalogueFontPreloads` still picks the Latin file.
+- `textScripts` now tells Japanese kana (`japanese`), Chinese characters
+  (`han`) and Korean (`korean`) apart, and finds more Arabic letters.
+  `missingScripts` counts a Japanese font as drawing Chinese characters, and
+  a page in Urdu or Persian (`ur`, `fa`) as written in Arabic.
+
+- Fields that take rich text (Levuche/app#1151): a `longText` setting with
+  `rich: true` is drawn as rich text and can hold a rich document as well as
+  markdown. Text blocks' `text`, quotes' `quote` and FAQ answers have it.
+  `textProblem` counts a document by its words against `maxLength`, refuses
+  one in a field without `rich` (`not-rich`), and one that can't be read,
+  uses more than four fonts or is over `RICH_DOC_MAX_LENGTH` characters of
+  JSON (`rich-problem`). The JSON Schema tells agents a rich field takes a
+  document, with its marks, and allows `RICH_DOC_MAX_LENGTH` characters.
+- Rich text documents (ui#468, ui#470, Levuche/app#1150). A text field can
+  hold a rich document, saved as JSON in the same string
+  (`{"v":1,"blocks":[…]}`, `RICH_DOC_VERSION`), for what markdown can't say:
+  underline (`u`), a highlighter in the page's colour (`hl`), a colour
+  (`color`, `#rrggbb`), another font (`font`, a reference such as `g:inter`,
+  `heading` or `u:<own font name>`), a size (`size`: `small`, `large`,
+  `xlarge`, in em) and a named style for a paragraph (`style`: `title`,
+  `subtitle`, `body`, `small`). `parseRichText` and `<RichText>` read a
+  document through `readRichDoc`, which keeps only known blocks and marks, a
+  hex colour, a safe font reference, at most `MAX_RICH_TEXT_FONTS` (4) fonts
+  a field (a fifth draws in the font around it) and a bounded number of
+  nodes; anything else keeps its words without the mark. Text that isn't a
+  document reads as markdown, exactly as before. `richDocText` saves blocks,
+  `richDocFromMarkdown` turns markdown into blocks for an editor,
+  `richTextFonts` lists a field's fonts (to load the free ones),
+  `richTextProblems` says what's wrong before saving (more than four fonts,
+  a document that can't be read), and `richTextIssues` warns about words in
+  a colour too faint for their card or a font without their letters.
+  `plainWords` reads a document's words, never its JSON. A title paragraph
+  is reached by the type scale's title style
+  (`:where([data-rich-style='title'])`, so its specificity is unchanged),
+  a subtitle by the subtitle style, small print by the small style, with
+  sizes of their own in `tokens.css` on a page without a scale. Nothing is
+  required of an app: no field holds a document until it saves one.
+- Font references and the free font catalogue (ui#463, Levuche/app#1135).
+  A setting can name a font as `heading`, `text`, `d:<device font>`,
+  `g:<catalogue family>` or `u:<uploaded font>`: `parseFontRef` reads one,
+  `resolveFont(value, { uploads })` turns it into a font-family list and
+  `fontRefCss({ font, weight, italic })` into CSS, snapping a catalogue
+  family's weight to one it has and leaving out italic when it has none. A
+  bare device id and a font list saved before references read as they
+  always did; a reference to a font that doesn't exist keeps the font
+  around it. `FONT_CATALOGUE` (61 families, Latin, Latin Extended and
+  Devanagari) and `FONT_PAIRS` (15 pairs, 3 for Hindi) are a copy of the
+  app's font build (`npm run fonts:catalogue` copies it again).
+  `catalogueFontFaceCss(ids)` writes their `@font-face` rules from
+  `fonts.levuche.page`, each with its script's `unicode-range`, and
+  `catalogueFontsIn(values)` lists the families a page's values name.
+  `SiteTheme.catalogueFonts` lists the catalogue families a page uses, and
+  `font`, `headingFont`, `displayFont` and `highlightFont` also take
+  `g:<id>` and `d:<id>`; `<CreatorTheme>` draws the rules for both. Nothing
+  is required of an app yet: pages that use none of this draw exactly as
+  before. The app's font security policy must allow
+  `https://fonts.levuche.page` before a catalogue font loads
+  (Levuche/app#1137).
+- While a catalogue family loads, words wait in Arial, Times New Roman or
+  Courier New sized to take the same room (`"<Family> Fallback"`, with
+  `size-adjust` and ascent, descent and line gap overrides the app's font
+  build measured), so nothing on the page moves when the family arrives.
+  `resolveFont('g:<id>')` names it second, and `catalogueFontFaceCss`
+  writes its rule beside the family's. `catalogueFontPreloads(fonts)` gives
+  the upright Latin file nearest regular weight of each catalogue font in
+  `fonts`, at most two, for `<link rel="preload">` (Levuche/app#1139).
+
+- Readability warnings for text styles (ui#467, Levuche/app#1141):
+  `textReadabilityIssues` warns about words too faint for their card,
+  paragraphs under 14 px, small print under 12 px, letters 300 or lighter
+  under 20 px, and a free font without the letters the words or the page's
+  language use (`textScripts`, `missingScripts`), each with a fix.
+  `typeScaleIssues` and `sectionTextStyleIssues` check the page's named
+  styles and a section's own. Warnings only: nothing blocks saving.
+- A section's own text styles (ui#466, Levuche/app#1141): BlockLook
+  `textStyles`, one style per kind of words a section draws (titles, the
+  lines under them, paragraphs, labels, names, large numbers, dates, quotes,
+  captions, messages and prices, `TEXT_PARTS`), each a page style to start
+  from (`role`) and any text style field over it. Drawn as `--ts-*`
+  variables and `data-text-style` words that fixed rules in `tokens.css`
+  read; a picked page style is drawn by the type scale's sheet. A card's
+  own style still wins. In LOOK_SETTINGS as `textStyles` (one group per
+  kind); `blockTextParts(id)` lists the kinds a section draws,
+  `sectionTextStyleCatalogueFonts` the free fonts to load. A section with
+  none writes nothing, so it draws exactly as before.
+- The page's type scale (ui#465, Levuche/app#1141): `SiteTheme.typeScale`
+  takes five named text styles, `title`, `subtitle`, `body`, `small` and
+  `button`, and `<CreatorTheme>` draws them as one style sheet under the
+  page (`data-type-scale`, `<style data-site-type>`), reaching each
+  section's title, the titles inside it, its paragraphs, its small print
+  and its buttons (`TYPE_ROLE_SELECTORS`). Large sizes shrink on phones
+  (`scaleSizeCss`). A style's font skips sections with their own font, a
+  card's own text style still wins, and a free font a style names is
+  loaded with the page. `LOOK_TYPE_SCALES` offers a starting scale per
+  look, drawn only once picked. Text styles also take a free font
+  (`g:<id>` in `TEXT_STYLE_FONTS`), `lineHeight`, `case` and `italic`, and
+  the weights 100 to 300. Nothing is required of an app: a page without a
+  scale draws exactly as before.
+
+### Changed
+
+- `TextScript` no longer has `cjk`: use `japanese`, `han` or `korean`.
+
+- A page can upload 20 font families (ui#481, Levuche/app#1144).
+  `MAX_FONT_FAMILIES` is 20 and `MAX_FONT_FACES` rises from 8 to 80, four
+  styles each. `cleanFontFaces` leaves out a face of a 21st family. A browser
+  still fetches only the faces that words on the page use. An app that
+  counted its own room against `MAX_FONT_FACES` gets ten times the room.
+
+- A section with its own custom style keeps what's inside it in its box,
+  with 1.5rem of room for a badge or a status across its edge. Something
+  placed further out by the section's style is now cut at that edge. The
+  section's style can no longer set `clip-path`, `overflow-clip-margin`,
+  or an `overflow` other than hidden or clip on the section itself; what's
+  inside keeps them. Sections without a custom style are unchanged.
+
+## 0.31.0 (2026-12-22)
+
+Five example pages show the column counts and sizes a page of tiles already
+offers (#509), and Product in a list and Featured product draw better on a
+phone and beside a taller section (#514).
+
+**An app must change:** nothing is required to draw these. The app's test
+that counts the pages of tiles in `EXAMPLES` sees 25, not 20 (the five pages
+in columns), and levuche.com adds `COLUMN_EXAMPLES` to its gallery as it
+does `SEASONAL_EXAMPLES`, so it lists 240 examples.
+
+### Added
+
+- Five example pages in columns (#509), as the owner asked: pages of
+  tiles that show the column counts and sizes the grid already offers, each
+  with its own theme and a big profile (136 px photo), and their own
+  arrangement on a phone, a tablet and a computer: Lantern Letters
+  (writers, two equal columns), Basil & Brass (food, three columns of 3, 4
+  and 3), Quarry Press (art, five small tiles across), Clearwater Coaching
+  (coaching, a wide column beside a narrow one) and Night Tram Sound
+  (music, a mixed grid). They're `COLUMN_EXAMPLES` and the last pages of
+  their categories in `EXAMPLES` (240 now). **An app must change:** nothing
+  (the app finds them by slug); levuche.com adds `COLUMN_EXAMPLES` to its
+  gallery as it does `SEASONAL_EXAMPLES`.
+
+### Fixed
+
+- Product in a list keeps whole words on a phone (#514): its words and price
+  share a wrapping line, so a long price goes under the title instead of
+  leaving it a letter a line, and a price written in words ("Pay what you
+  want, from $1") wraps between them instead of being cut. An amount ("$12",
+  "₹1,499") still stays on one line and draws exactly as before.
+- A Featured product beside a taller section keeps its own height on a page
+  whose rows fit their content, with no empty box under its button (#514).
+  Other sections in a row still line up, and on a page of tiles it still
+  fills its tile.
+
+## 0.30.0 (2026-12-21)
+
+Players from other sites play on a live page itself, with no script, and
+there is an Amazon Music player (#495, #498). A page has one set of screen
+widths, 768 and 1024 px, measured on the page (Levuche/app#1189); custom
+style keeps a section in its place; SoundCloud is a social platform
+(Levuche/app#1243); and narrow cards, the editor's frame, a picture tile's
+caption and the example pages have fixes.
+
+**An app must change**, and each entry below says how: let the players'
+`<object>` pass its copy of the no-script check, and say that players play
+on the page (#495); offer the Amazon Music section, and let its twelve
+origins load wherever the app keeps its own list of players (#498); read
+`GRID_BREAKPOINTS` wherever it turns the screen widths into pixels, and
+expect a page saved before to take its phone and tablet arrangements at the
+new widths (Levuche/app#1189); and expect a saved section style that moves
+its section to be listed as refused CSS until it's fixed. An app may set
+`--block-frame-headroom` where its editor already leaves room above the
+first section (#489), and its social card's platform list can offer
+SoundCloud (Levuche/app#1243). levuche.com serves the two sample files of
+the example pages from `public/examples` (Levuche/app#1239).
+
+### Added
+
+- SoundCloud as a social platform (Levuche/app#1243): `soundcloud` in
+  `SOCIAL_PLATFORMS`, its mark in `SOCIAL_ICON_PATHS` (Simple Icons, CC0),
+  a social card that links from the name (`soundcloud.com/<name>`), and a
+  link or social icon to soundcloud.com that draws the mark instead of a
+  globe. **For the app:** the social card's platform list offers it.
+
+- An Amazon Music player (#498, Levuche/app#1170), as the owner asked:
+  the section `amazon-music-embed` (`AmazonMusicEmbed`, in the media pack,
+  shaped like `DeezerEmbed`) and the service `amazonmusic`, so `LinkEmbed`
+  plays an Amazon Music link too. `amazonMusicEmbed(link)` takes an album
+  (`/albums/B0…`, with `?trackAsin=B0…` for one song of it), a song
+  (`/tracks/B0…`), a playlist (`/playlists/B0…`) and a listener's own
+  playlist (`/user-playlists/…`) on `music.amazon.com` and eleven country
+  sites (`AMAZON_MUSIC_HOSTS`), and plays it from the country site the link
+  is on, at `/embed/<id>/`. An artist's page and a podcast stay a plain
+  link. Every one takes the `tall` shape. Nobody has seen Amazon's player
+  in a page yet: look at it on dev before offering it. **An app must
+  change:** offer the section (its name, line, group and drawing), and let
+  the twelve new origins in `IN_PAGE_PLAYER_ORIGINS` load wherever it keeps
+  its own list of players beside a live page's `object-src` and
+  `frame-src`, which read the list.
+- Players from other sites play on a live page itself, with no script
+  (#495, Levuche/app#1170), as the owner asked: YouTube, Vimeo, Loom,
+  TikTok, Instagram, Spotify, SoundCloud, Apple Music, Deezer, Apple
+  Podcasts, and X and Threads posts. On a page that runs no script,
+  `PlayFrame` draws its cover as the `<summary>` of a `<details>` (marked
+  `data-player="in-place"`) and the player as an `<object>` inside it, which
+  isn't drawn, so hasn't loaded, until the visitor's press opens it; the
+  player then takes the cover's place. Until now the cover was a link that
+  opened the other site in a new tab, and a player played in the page only
+  in a sheet or pop-up. The visitor presses play once more in the player
+  itself, and full screen stays on the other site, as in a sheet. Twitch
+  keeps its link out, a player waiting for consent keeps its notice, the
+  editor's preview keeps its still picture, and a page that runs script
+  plays on the press as before. The eight player sections' `summary` now
+  say they play on the page, and `noScriptProblems` lets an `<object>` from
+  `IN_PAGE_PLAYER_ORIGINS` pass. **An app must change:** its copy of the
+  no-script check lets the same `<object>` pass; its words that say a
+  player opens the other site (a section's line, the help guide, what
+  agents are told) say it plays on the page; and a live page that counts a
+  press on play by the link's `ping` finds another way, since the cover is
+  no longer a link. A live page already lets these players load in
+  `object-src` and `frame-src`, for sheets.
+
+### Changed
+
+- Custom style keeps a section in its place: on the section itself it
+  refuses position, offsets, z-index, transforms, animation and negative
+  margins (what is inside keeps them); `content:` holds at most 3
+  characters; and animations and transitions only run for visitors who
+  haven't asked for reduced motion. **For the app:** a saved section style
+  that used any of these now has issues, so it isn't drawn until fixed;
+  the editor and Publish list them as for any refused CSS.
+- One set of screen widths for a page (Levuche/app#1189): the grid, how a
+  section lays out its items and Hide on all switch to a tablet at 48rem
+  (768 px) and a computer at 64rem (1024 px), measured on the page, not the
+  window. `GRID_BREAKPOINTS` is now `{ tablet: 48, desktop: 64 }` and
+  `ITEM_SCREENS` `{ tablet: 48, computer: 64 }`. `SiteGrid` is now the
+  page's `site-screen` container, so item counts and Hide on inside it
+  measure the grid, and Hide on follows an editor's preview width.
+
+  **Old pages:** between 672 and 767 px a page now gets its phone
+  arrangement (it was the tablet one), and between 896 and 1023 px its
+  tablet arrangement (it was the desktop one). Item counts take the phone
+  count up to 767 px (it was 639 px). Hide on keeps 768 and 1024 px but
+  counts the page's width, which is the window less the page's side space,
+  so a window just over 768 or 1024 px can now count as the smaller screen.
+  An app that turns these widths into pixels (picture sizes, an editor's
+  preview) should read `GRID_BREAKPOINTS`.
+
+### Fixed
+
+- A picture link tile's caption over its picture takes two lines before it
+  is cut, so a short name on a half-width phone tile reads in full
+  (Levuche/app#1244). The chip's corners follow the block's inner radius.
+- The example pages read true (Levuche/app#1239, #1240): every picture's
+  description says what that picture shows (`pictureAlt`, from one list,
+  `EXAMPLE_PICTURE_ALTS`); Spotify cards carry their address, so they draw
+  with their button; audio and video play `/examples/sample-song.mp3` and
+  `/examples/sample-video.mp4` instead of addresses that aren't there; a
+  header's badge is a status, not a product's name; and every prefilled
+  message is a whole sentence. **For levuche.com:** serve the two sample
+  files from `public/examples`, beside the pictures.
+- The editor's section buttons no longer cover the section they belong to
+  (#489, Levuche/app#700): `BlockFrame`'s bar now stands on the section's top
+  edge, all of it above the section, where it used to sit half over it and
+  hid a profile's picture on a phone. A `SitePage` or `SiteGrid` that holds
+  frames gets room above its first row for the bar (40 px, 52 px on a touch
+  screen), and a `SiteGrid` section that stays in view stops that much
+  lower, so no bar is cut off at the top of an editor that scrolls its
+  preview. The live page is unchanged. **An app may change:** an editor
+  whose page already has space above its first section sets
+  `--block-frame-headroom` to what's still missing, or `0`; and a test that
+  presses something just above a selected section should check the bar
+  isn't over it now.
+- A Featured product in a narrow card, as at half a phone's width, puts
+  its button under the price with the words whole (#491, Levuche/app#1039): on
+  one line with the price, the button was squeezed until "I'll take it"
+  broke one letter a line.
+- A card's icon, photo or pictures beside its words (`MediaBeside`, card
+  media) go on top of the words when the card is too narrow to keep the
+  words beside them, about 9rem. Before, a two-up Collection on a phone
+  squeezed the words into a column a few letters wide, so ordinary words
+  split ("chocolat / e", "Snickerd / oodles"). It is the row wrapping, so it
+  follows the card's own width on every block that takes card media; a
+  wide card looks as before. On a centred or end-aligned card the media on
+  its own line follows the card's alignment. In a grid row taller than a
+  card's words, the media and words now sit at the top of the card
+  together instead of in its middle (app#1180).
+- The editor's frame asks before it deletes a section from the keyboard: the first Delete or Backspace shows and says "Press again to delete", and a second press within 4 seconds deletes it (app#1183). New label `deleteAgain`.
+- Words in a narrow card stay whole on phones (Levuche/app#1180). Every
+  block's base rule was `overflow-wrap: anywhere`, which split short words
+  such as "Instagram" in the detail of a two-up card at 320 to 390 px and
+  let a grid squeeze an item below one word's width. It's now
+  `overflow-wrap: break-word`: a word only splits when it alone is wider
+  than its line. Addresses and emails that set `[overflow-wrap:anywhere]` on
+  their own element keep it. The buy and order pages (`[data-checkout]`)
+  keep `anywhere`, since a seller's long unbroken words there sit in flex
+  rows that would otherwise widen past a phone.
+
+## 0.29.0 (2026-12-18)
+
+The ring of words around a creator's photo no longer overlaps the photo's
+border, the dot where the ring closes has its space, and moving parts have
+no pause button any more (ui#482, ui#490).
+
+### Fixed
+
+- `CreatorHeader`'s word ring sat right on the photo's outline, so the
+  letters ran over the border, and more so with the photo's own ring and
+  gap (`headerStyle`). The words now sit a small gap (`WORD_RING_GAP`, 6px)
+  past whichever ring the photo has. `wordRingShape` takes a fourth
+  argument, `reach`, and `WordRing` a `reach` prop, for how far the photo's
+  ring reaches; `photoRingReach(look)` gives it for a header style. A ring
+  of words grows a few px wider, and nothing else moves.
+- The word ring's last separator sat right against the first word where
+  the circle closes, because the repeated words were trimmed at the end.
+  The ring now ends with a non-breaking space, so every separator has the
+  same space on both sides (ui#490).
+
+### Changed
+
+- No pause button on any moving part, as the owner asked: the word ring,
+  `TextStrip`, a scrolling `LogoStrip`, an autoplaying `ImageCarousel`, and
+  a moving section or page background (`BackgroundPause` now draws an empty
+  hidden marker). The no-script tick boxes for the strips and backgrounds
+  are gone too. Motion keeps running, still holds off screen and on hover
+  or focus where it did, and stays still for visitors who ask for less
+  motion, as before.
+- The settings `wordRingLabels` and the strips' `labels` stay so saved
+  pages load, but show nowhere; their panel labels say so. The pause and
+  play words stay in every language for the same reason.
+
+Nothing is required of an app. A page that hid the ring's overlap with its
+own custom CSS can drop that CSS once it moves to this version.
+
+## 0.28.0 (2026-12-17)
+
+Fifteen Christmas example pages and two Christmas themes. Nothing on an
+existing example or theme moves. Nothing is required of an app; levuche.com
+reads `SEASONAL_EXAMPLES` for its Christmas examples.
+
+### Added
+
+- Three Christmas example pages, made by hand from existing sections and
+  added last in their categories (`SEASONAL_EXAMPLES`, also in `EXAMPLES`):
+  Hollyberry Café (Local businesses: holiday hours on the map card, a
+  Christmas menu made from Collection, a WhatsApp message button), Clove and
+  Crumb Kitchen (Food: a Christmas baking guide to download) and For Sam,
+  with love (Travel and lifestyle: pictures, a letter, a song and a video).
+  `EXAMPLES` grows from 220 to 223; no earlier example moves. levuche.com
+  reads `SEASONAL_EXAMPLES` instead of keeping its own copy.
+- Two Christmas themes in `EXAMPLE_THEMES`, which the Christmas pages use:
+  Christmas Eve (dark pine green with cranberry and gold, twinkling stars)
+  and Snowfall (snowy white with berry red and pine, dots drifting down).
+  They're theme data only, in no category's rotation, so no earlier
+  example's theme moves. `EXAMPLE_THEMES` grows from 20 to 22.
+- Twelve more Christmas example pages, made by hand from existing sections
+  (`src/system/examples/christmas.ts`, added to `SEASONAL_EXAMPLES` after the
+  first three): four that sell a digital product (Fireside Knits, Pine &
+  Pixel, Calm Christmas Planner, Candlelight Carols), four shops with
+  Christmas hours (Evergreen Flower Shop, Little Lantern Bakery, Juniper
+  Books, Holly & Hue) and four pages for someone you love (Merry Christmas,
+  Grandma; Our first Christmas; For Mum, from all of us; Twelve days of
+  Maya). They use both Christmas themes. `EXAMPLES` grows from 223 to 235;
+  no earlier example moves.
+
+## 0.27.0 (2026-12-16)
+
+A dark version of the page's heading colours, so a page that follows the
+visitor's device can colour its headings and subheadings in both versions.
+Pages saved before draw exactly as they did. An app must change: on an Auto
+page, offer a heading and subheading colour for the dark version and check
+each version's colour on that version.
+
+### Added
+
+- A dark version of the page's heading colours (Levuche/app#3): on an Auto
+  page, `SiteTheme.darkHeadingColor` and `darkSubheadingColor` colour the
+  headings and subheadings when the visitor's device is dark, and
+  `headingColor` and `subheadingColor` become the light version's, so each
+  version can have a colour that reads on it. Left out, the dark version
+  uses the light one, as before. `headingColorIssue(color, theme, version)`
+  checks one version's colour on that version alone. On an Auto page
+  `data-heading-color` and `data-subheading-color` now name the versions
+  that have a colour (`light dark`, `light` or `dark`); on a light or dark
+  page they stay empty. **An app must change:** on an Auto page, offer a
+  colour for each version, check each with
+  `headingColorIssue(color, theme, version)` and save the dark ones with the
+  page's theme.
+
+## 0.26.0 (2026-12-16)
+
+Own icons on link rows and card buttons, and page and section backgrounds
+that keep their picture's focal point in view. The package is now under the
+PolyForm Noncommercial License 1.0.0, and pull requests are merged from the
+Levuche team only. Pages saved before draw exactly as they did. An app must
+change: offer an upload beside the icon from the set on link rows and card
+buttons, clean it with `cleanOwnIcon`, show its problem's words when it
+refuses a file and save the cleaned `svg`; let the creator tap a background
+picture to set its point and save it as `{ src, focus }`. The entries below
+say what each change asks of an app.
+
+### Added
+
+- Own icons (ui#325, Levuche/app#1002): a link row's `iconSvg` and a card button's `iconSvg` draw an SVG the creator uploads, in the tile's or the button's own colours. An emoji wins over it on a row; it wins over the icon from the set. `cleanOwnIcon(text)` rebuilds the file from its plain shapes (paths, circles, rectangles, lines, polygons) in `currentColor`, keeping strokes, moves and sizes, and refuses a file with a script, a handler, a link elsewhere, text or a picture, with a `problem` and words for it in `OWN_ICON_PROBLEM_WORDS`. The cleaned text is at most `OWN_ICON_MAX` (8000) characters; `<OwnIcon />` draws it, decorative, and a value that isn't a clean icon draws nothing. The new `iconSvg` text kind checks it in `fitsSetting` (`not-an-icon`), and the JSON schema says what it holds. Pages saved before draw exactly as they did. An app must change: offer an upload beside the icon from the set on link rows and card buttons, run the file through `cleanOwnIcon` in the editor, show the problem's words when it refuses one, and save the cleaned `svg`.
+
+### Changed
+
+- A page or section background keeps its picture's focal point in view (ui#326, Levuche/app#1001): a picture background, and a video background's still and clip, are placed on the `focus` saved with the picture, over the `position` word. `picturePosition` gives the position for either. A background saved before, or one whose picture has no point, draws as it did. An app must change: let the creator tap a background picture to set its point, as for other pictures, and save it as `{ src, focus }`.
+- The licence is now the PolyForm Noncommercial License 1.0.0 (`LICENSE.md`, `NOTICE`): free for noncommercial use; any commercial use needs a commercial licence from Jagodana LLC. It replaces the "free to use, with no reselling" licence.
+- Pull requests are now merged from the Levuche team only, until there is a contributor agreement. Ideas and fixes from outside the team go in issues (`.github/CONTRIBUTING.md`).
+
+## 0.25.0 (2026-12-15)
+
+A Share and earn card for a creator's own affiliate program, heading and
+subheading colours for the whole page, footer and policy words in six
+languages, and more players in the media sections: a YouTube section plays
+a playlist, and the any-link section plays Apple Podcasts and Twitch and
+shows posts from X and Threads. The Discount code card fits a 320 px phone,
+the pay what you want box keeps to the product's limits, and the moving
+parts of Scrolling words, a scrolling Logo strip and a smooth progress bar
+are marked for the layout checks. Pages saved before draw exactly as they
+did. An app must change: offer the Share and earn block on pages whose
+affiliate program is open and pass the program to it; offer, check and save
+the two heading colours with the page's theme; draw the footer and its
+policy links from the new words in the page's language; add
+`https://embed.podcasts.apple.com`, `https://platform.twitter.com` and
+`https://www.threads.com` to the levuche.page Worker's `PLAYER_ORIGINS`,
+let `player.twitch.tv` and `clips.twitch.tv` in `frame-src`, and name Apple
+Podcasts, Twitch, X and Threads on its privacy page; pass a pay what you
+want product's least and most amounts. The entries below say what each
+change asks of an app.
+
+### Added
+
+- Heading and subheading colours for the whole page (ui#444, Levuche/app#3):
+  `SiteTheme.headingColor` colours the creator's name and section titles
+  (`h1`, `h2`), and `subheadingColor` the titles inside sections (`h3` to
+  `h6`). A heading given another colour (the accent, a name tint, the softer
+  text) keeps it, and so do headings on a card with its own fill, a coloured
+  tone or a section with its own colours, which lookProps now marks with
+  `data-own-colors`. `headingColorIssue(color, theme)` says when one
+  wouldn't read. Left out, every page draws as before. **An app must
+  change:** offer both colours in the design panel and to agents, check them
+  with `headingColorIssue`, and save them with the page's theme.
+- Footer and policy words for the creator page, in six languages under
+  `props` (ui#443, Levuche/app#10): the creator's own policy links by kind
+  (`privacyPolicy`, `termsPolicy`, `refundPolicy`, `legalNotice`),
+  Levuche's small print (`levucheTerms`, `levuchePrivacy`,
+  `cookiePolicy`) and `reportPage`. **An app must change:** draw
+  `SiteFooter` and `LEGAL_LABELS` from these with the page's language,
+  so a page in German no longer shows an English footer.
+- `ShareAndEarn` (`share-and-earn`, Offers, core pack) invites fans to
+  join the creator's own affiliate program from the page (ui#430,
+  Levuche/app#1018): a title (default "Share and earn"), the creator's
+  description, what an affiliate earns ("Earn {percent} on every sale you
+  bring") and one link to the program's join page in the app ("Join the
+  program", or "Apply to join" when the creator approves each fan). The
+  app passes `program` (`joinHref`, `rate`, `joining`); with none the card
+  draws nothing. Words in six languages under `shareAndEarn`. An app must
+  change: offer the block on a page whose program is open or by approval,
+  and pass the program from Sales > Affiliates (Levuche/app#1022).
+- The YouTube video section plays a playlist (Levuche/app#12). A
+  playlist's own link (`youtube.com/playlist?list=…`) plays it from its
+  first video through `youtube-nocookie.com/embed/videoseries`, and with no
+  script its button opens the playlist on YouTube; a playlist's link has no
+  video to take YouTube's picture from, so it shows the cover picture or
+  none, and ignores `start` and `vertical`. A video's link inside a
+  playlist (`watch?v=…&list=…`) plays that video, then the rest of the list.
+  `embedFor` does the same, and the new `youtubePlaylistId` reads the list
+  id (12 to 64 letters, digits, `-`, `_`; a visitor's own WL and LL lists
+  never count). **An app must change:** nothing, but an app that checks a
+  YouTube section's `video` with `youtubeId` alone should take
+  `youtubePlaylistId` too, or it turns playlists away.
+- The any-link section (`LinkEmbed`, and `embedFor`) plays Apple Podcasts
+  and Twitch links (Levuche/app#12). `applePodcastsEmbed` reads a show
+  (`podcasts.apple.com/us/podcast/name/id123`, a tall player) or one
+  episode of it (`?i=456`, a slim one) by id, and plays it from
+  `embed.podcasts.apple.com`, in a sheet too. `twitchEmbed` reads a past
+  broadcast (`twitch.tv/videos/123`, with `?t=1h2m3s` to start there) or a
+  clip (`twitch.tv/name/clip/Slug`, `clips.twitch.tv/Slug`); a channel's own
+  address stays the Live status block's. Twitch's player must be told which
+  site it's on, so its `Embed` carries `host: 'parent'` and `PlayFrame`
+  (new `host` prop) puts the page's host in when play is pressed, through
+  the new `hostedSrc`; with no script, and in a sheet, its button opens the
+  video on Twitch. `EMBED_SERVICES` gains `applepodcasts` and `twitch`,
+  `OUTSIDE_SERVICES` gains `applepodcasts` (Twitch's hosts gain
+  `clips.twitch.tv`), and the any-link section's privacy note lists both.
+  **An app must change:** add `https://embed.podcasts.apple.com` to its own
+  copy of `IN_PAGE_PLAYER_ORIGINS` (the levuche.page Worker's
+  `PLAYER_ORIGINS`, which a test checks against this list), let
+  `player.twitch.tv` and `clips.twitch.tv` in `frame-src` wherever a page
+  with script plays players, and name Apple Podcasts and Twitch on its
+  privacy page.
+- The any-link section (`LinkEmbed`, and `embedFor`) shows a post from X
+  or Threads (Levuche/app#12). `xPostEmbed` reads a post's id from
+  `x.com/name/status/123` (or `twitter.com`, `mobile.twitter.com`,
+  `x.com/i/web/status/123`, or a photo or video link inside the post) and
+  shows X's own embed page, `platform.twitter.com/embed/Tweet.html`, with
+  "do not track" on. `threadsPostEmbed` reads `threads.com/@name/post/Code`
+  (or `threads.net`) and shows `www.threads.com/@name/post/Code/embed`.
+  Both load only on press, upright like an Instagram post, and play in a
+  sheet too; with no script the button opens the post. `EMBED_SERVICES`
+  and `OUTSIDE_SERVICES` gain `x` and `threads`, and the any-link
+  section's privacy note lists both. **An app must change:** add
+  `https://platform.twitter.com` and `https://www.threads.com` to the
+  levuche.page Worker's `PLAYER_ORIGINS`, as for Apple Podcasts above.
+
+### Fixed
+
+- The moving row of Scrolling words and of a scrolling Logo strip, and the
+  slid-back fill of a smooth bar in Goal and Progress bars, carry
+  `data-layout-ignore`, so the layout checks on levuche.com and in the app
+  leave out what's clipped on purpose (ui#428). Nothing looks different.
+  An app or site can take these parts out of its own list of known
+  problems once it uses this release.
+- The Discount code card puts its Copy button under the code when the card
+  has under 20rem of room, as on a 320 px phone, so the words and the code
+  keep the card's whole width instead of breaking into a word a line
+  (ui#429). Wider cards look as before. Nothing for an app to change.
+- BuySummary's pay what you want box takes `amount.min` and `amount.max`,
+  so the browser holds the buyer to the product's own limits instead of
+  `min="0"` and no most (Levuche/app#1038, ui#433). Without them the box
+  keeps `min="0"`. An app must change: pass the product's least and most
+  amounts as `amount.min` and `amount.max`, and keep checking the amount on
+  the server.
+
+## 0.24.0 (2026-12-15)
+
+Selling services, shipped goods and event tickets from a creator's page.
+A new service card sells a call, a review or a custom piece; a shipped
+product shows its pictures, options, stock and shipping; the buy page asks
+a buyer's questions, takes a size or colour, a country and a way to ship,
+and shows an event's date, place and tickets left; and the order page
+follows a booking, a ticket with its QR code, a service and a parcel, with
+pages to cancel or move a booking. A video background stops while the tab
+is hidden. Pages saved before draw exactly as they did. An app must
+change: offer only event products in an event card's product picker; add
+the service card to the section picker for pages that sell; pass the new
+product fields to the cards, the buy page and the order page, and check
+every posted answer, option, country, shipping pick, tier and quantity on
+the server; serve the cancel and move pages for bookings. The entries
+below say what each change asks of an app.
+
+### Added
+
+- An event card's product setting takes event products only (ui#196):
+  `itemKinds: ['event']`, as a booking card takes bookings. An app must
+  change: offer only event products in the event card's product picker
+  (Levuche/app#345).
+
+- Bookings and tickets on the order page (ui#195, ui#198). `OrderSummary`
+  takes `booking` (`start`, `end`, `timeZone`, `buyerTimeZone`, `online`,
+  `venue`, `city`, `joinHref`, `over`, `length`, `moved`, `moveHref`,
+  `cancelHref`, `rule`): the buyer's time, then the creator's, length,
+  place or "Online", and once paid and not over Join online, Add to
+  calendar, the rule and Move and Cancel links. It takes `ticket` (the
+  same time and place fields plus `tier`, `quantity`, `code`): the event's
+  time, both zones when online, tier and how many, Add to calendar, and
+  the code as a 224 px QR code with the code in text (`ticketCode` keeps
+  only plain codes up to 200 characters). New state `cancelled` for one
+  called off with nothing back. New `OrderCancel` (the confirm page, a
+  POST form) and `OrderMove` (times to pick from, passed in as `times`,
+  then a POST form to confirm `to`). Words in six languages, new group
+  `orderChange`. An app must change: pass `booking` or `ticket` on
+  `/order` from the order (the join link only once paid), `state: 'cancelled'`
+  for a cancel with no refund, and serve the cancel and move
+  pages with these components, checking every post.
+
+- The buy page for tickets (ui#197). `BuySummary` takes `event`
+  (`start`, `end`, `timeZone`, `online`, `venue`, `city`,
+  `buyerTimeZone`): the event's date and time where it happens, with its
+  UTC offset, and its place or "Online", under the product and also on a
+  closed page. For an online event whose clock differs where the buyer
+  is, "Your time: …" follows. `left` says "{n} left" (`leftCount` keeps
+  only 1 to 99,999). Every closed state, `sold-out` and `ended` too, keeps
+  the event shown. `spanInZone` (calendar) moves an event's moments onto
+  another zone's clock. Words in six languages. An app must change: on
+  `/buy` for an event product, pass `event` from the product (and
+  `buyerTimeZone` when the request carries one), `left` from what's left,
+  `choices` for tiers and `quantity`, and `state: 'ended'` once the event
+  is over (app#345 E-S2: the buy page, not the card, says sold out or
+  over).
+
+- What a buy page asks before paying, with no script (ui#204, ui#206).
+  `BuySummary` takes `axes` (a product's size and colour, radio groups
+  posted as `option.<name>`, sold out values turned off), `questions`
+  (up to 5, each a plain field posted as `q.<key>`: a line, a box, radio
+  buttons or a link), `deposit` ("Pay {now} now and {later} when it's
+  delivered"), `deliveryLine`, `country` (a list posted as `country`, with
+  an Update button that posts `refresh=1`) and `shipping` (ways to ship
+  posted as `shipping`, or "{seller} doesn't ship to {country}" with no
+  Continue). `values.answers` and `invalid.answers`, `invalid.options`,
+  `invalid.country` and `invalid.shipping` draw the form again. Words in
+  six languages under `buyDetails`; the parts are exported from
+  `molecules/buy-details`. A buy page without them draws as before. An app
+  must change: pass them from the product, answer `refresh=1` by drawing
+  the page again with the shipping for the posted country, and check
+  every answer, option and shipping pick on the server.
+
+- A shipped product's pictures, options, stock and shipping (ui#205).
+  `FeaturedPack` takes `images` (up to 6, with alt words), shown as a row
+  of pictures that swipes and snaps with no script, and `PackGrid` shows
+  each product's first. Both take `options` (up to 3 ways it comes, each
+  a name and its values, shown as text), `stockLeft` with `lowStockAt`
+  ("Only {n} left" at or under it), `shippingLine` (the app's words) and
+  `priceFrom` ("From {price}"; `Price` gained `from` for it). All are
+  app-owned (`PRODUCT_FACTS_APP_ONLY`), with words in six languages under
+  `productFacts` (`productLabels`). `ItemSell` gains `optionValues`: up
+  to 3 keys and values, each matching `OPTION_VALUE`, kept by
+  `cleanSellRef` only when all of it is valid. A product without them
+  draws exactly as before. An app must change: pass the new fields from
+  the product, and map `optionValues` to its variant and check them again
+  on the buy page.
+- The order page follows a service and a shipped order (ui#204, ui#206).
+  `OrderSummary` takes the states `requested`, `in-progress`, `late` and
+  `delivered`, the buyer's `answers`, the seller's `note`, the rest of a
+  deposit as `balance` (Pay the rest, a plain form), and for goods
+  `items`, `shippingMethod`, `shipsTo`, `shipments` with tracking links and
+  a `returnForm` slot. New page words `orderDetails` in every language. An
+  app passes these when it sells services or goods; orders it already
+  shows draw as before.
+
+- `ServiceCard` (`service-card`, Offers, core pack) for selling a service
+  through BuildBase (ui#203): a call, a review, a custom piece. The
+  creator types the title, detail, picture, "What you get" (up to 6
+  lines) and the button words (default "Request"); the app gives the
+  price, up to 3 `tiers` ("From {price}" when their prices differ),
+  `deliveryDays`, `slotsLeft` with `lowSlotsAt` ("Only {n} left") and
+  `deposit`. The press is a link to `buyHref` only, and the closed states
+  use service words ("Not taking requests right now",
+  `SERVICE_SELL_LABELS`). Words in six languages under `serviceCard` and
+  `serviceClosed`. An app must change: add the block to its section
+  picker for pages that sell and pass the app-owned fields from the
+  product.
+
+### Fixed
+
+- A video background stops while the visitor's tab is hidden and plays on
+  when they come back (app#3). `BackgroundPause` stops only the clips that
+  were playing, so one paused with its button stays paused. A drift needs
+  nothing, as browsers don't run CSS animations in a hidden tab. Nothing
+  for an app to change.
+
+## 0.23.0 (2026-12-14)
+
+Page looks that common link-in-bio templates use, selling from a creator's page with
+plain links, and fixes in words and screen readers. A page or section
+picture now goes from the photo as it is to fully covered, with a fade from
+one side and a blur; a player in a sheet plays in the page with no script;
+link rows and buttons take shadows, see-through and frosted fills and
+shaped edges; backgrounds take grain, a slow drift and a looping video. For
+selling: each product gets its own buy page, the buy and order pages say
+more, a tip jar, a pricing table's monthly and yearly switch and free
+products work with no script, course, event and booking cards sell from
+their product, a buyer picks a booking's time on the buy page, and there
+are pages for a buyer's course, lessons, purchases and membership. Also:
+sections, card styles and badges take their own dark colours, link rows and
+card buttons take icons from a set, a picture keeps a focal point, sheets
+can slide away, and the link list and tech stack take the shared list
+layouts. Pages saved before draw exactly as they did, apart from fixes
+listed below and a tip jar's amounts, which are now in the currency's minor
+units. `SocialCard` no longer takes `headingAs`, and the tip jar's
+"Currency sign" and "Picked at first" settings are gone. An app must
+change: build every `buyHref` with `buyPath` and keep `appPagesOnly`
+sections off a creator's page; follow each selling entry below for the tip
+jar, pricing table, lead magnet, course, event and booking cards, the
+booking times and the buyer pages; let the in-page player origins load in
+its live page's `object-src` and `frame-src`, and video in `media-src`; to
+offer the new settings, show them in the editor and design panel and pass
+`behind` to the row and button contrast checks. The entries below say what
+each change asks of an app.
+
+### Added
+
+- A pick-one list and a quantity box on the buy page (ui#204, ui#206,
+  ui#197). `BuySummary` takes `choices` (a `label` and up to 12
+  `options`, each a `value`, `name`, and optional `price`, `detail` and
+  `soldOut`, with one `selected`) drawn as radio buttons posted as
+  `variant`, and `quantity` (`min`, `max` up to 999, `value`) drawn as a
+  number box posted as `quantity`, with "Up to {max}" under it. Both come
+  first in the form, before name and email; `invalid.variant` and
+  `invalid.quantity` say what to fix. A sold-out option can't be picked
+  and says so. `cleanBuyChoices` and `cleanBuyQuantity` drop what the
+  page can't draw, and the pieces (`BuyChoicesField`, `BuyQuantityField`,
+  `BuyRadioGroup`) are exported for the order and booking pages to reuse. Words in all six page
+  languages under `buyOptions`. An app must change: pass `choices` and
+  `quantity` when a product has tiers or a stock count, and read and
+  check `variant` and `quantity` on the posted `/buy` form; the page
+  decides nothing about price or stock.
+- Free products from a creator's page with plain links only (ui#192). A
+  `LeadMagnet` given a free product in `sell` draws one "Get it free" link
+  to `buyHref` (`SellButton`, `action="claim"`) and no form, so the block
+  no longer needs a script; with no product it is the email form as
+  before, and its new `sellLabels` setting holds the words about getting
+  it. `BuySummary` takes `mode: 'claim'` (type `BuyMode`): "Free", the
+  terms without refunds, no amount or tax, and Get it free. It also takes
+  `honeypot`, a hidden box only bots fill in, and `newsConsent`, an
+  unticked box for the seller's news posted as `newsConsent=yes`.
+  `OrderSummary` takes `state: 'check-email'`. New words in every page
+  language: `buySummary.free`, `claimTerms`, `claimEmailHint`, `claim`,
+  `honeypot`, `newsConsent`, `orderSummary.checkEmail`, `checkEmailHint`
+  and `props.getItFree`. An app must change: pass the free product as the
+  lead magnet's `sell` with its `buyHref`; draw that page with
+  `BuySummary` `mode: 'claim'`, drop any claim whose honeypot is filled,
+  send the link by email, then show `OrderSummary` `state: 'check-email'`;
+  read `newsConsent=yes` only as the fan's yes to the creator's news.
+
+- A course card's outline and free lesson (ui#201). `outline`, from the
+  app, lists the course's first five modules with their lessons under
+  "What's inside", then "And {n} more"; `previewHref` links to a lesson
+  anyone can watch ("Watch a free lesson"). `lessons` and `duration` are
+  now `fromProduct: 'sell'`, like the price, so a card with a product
+  marks them as the product's. A card without them draws as before. An app
+  must change: pass `outline` and the product's lessons and length to a
+  course card that sells (Levuche/app#347), offer `previewHref` in its
+  editor, and treat `lessons` and `duration` as locked with a product
+  (`NumberSetting` now takes `fromProduct`).
+
+- An event card that sells tickets from its product (ui#196, app#345).
+  With `sell`, the title, start, end, time zone, venue, city and the new
+  `online` setting are the product's event (`fromProduct: 'sell'`, which a
+  `dateTime` and a `toggle` setting can now carry), marked as the product
+  in edit mode. "Get tickets" is a plain link to the buy page; Sold out is
+  left to the buy page, so with a product the toggle is ignored and a
+  published `sold_out` keeps the link. `online` says "Online" (a new
+  `eventCard.online` word in every language) in place of the place. A new
+  app-only `priceLine` draws the app's "From" price under the place. A
+  setting's `when` can now be `{ field, blank: true }`: shown only while
+  that field is empty, as the Sold out toggle without a product. An app
+  must change: fill the event facts and `online` from an event product and
+  lock them in the panel, honour `when.blank` in its panel, pass
+  `priceLine` written from the product's lowest price, and stop passing
+  `sold_out` for an event card it expects to close (the buy page refuses).
+
+- The course pages a buyer reads, `CourseOutline` and `LessonPage`
+  (ui#202). The outline shows "{done} of {total} done" and each module's
+  lessons as open, done, a free preview or locked with the day it opens,
+  each lesson that opens a link. A lesson shows its video on the browser's
+  own player with captions (or a link to watch it on another site), its
+  text, its files as download forms, Mark as done or not done as a form,
+  and previous, next and back links. A locked lesson shows only its name
+  and the day it opens. Neither runs a script or is a block. Words in all
+  six languages (`courseOutline`, `lessonPage`). An app must change: draw
+  them on the course and lesson pages, give each lesson's state for the
+  buyer, and answer the progress and file forms (Levuche/app#347).
+
+- PricingTable's Monthly and Yearly switch works with no script (ui#199).
+  Each plan draws both periods, each in a `data-period` wrapper with its
+  own price, lines and buy link, and the radios show one with CSS, so the
+  table no longer carries `needsScript` and a live page can show it.
+  `period` and `onPeriodChange` still let an app own the switch. A plan
+  takes `yearlySellState`, `amount` and `yearlyAmount` (minor units, for
+  the saving: `yearlySavingFromAmounts`), and `trialLine`, `renewsLine`,
+  `yearlyTrialLine` and `yearlyRenewsLine`; `MembershipCard` takes
+  `trialLine` and `renewsLine`. All are app-only. `Segmented` takes
+  `defaultValue` for a choice the browser keeps, and the no-script check
+  accepts a radio marked `data-css-switch`. An app must change: let the
+  table on live pages, sell the monthly and yearly prices of one item,
+  give the amounts and the trial and renewal words, and copy the radio
+  rule into its own no-script check (`src/test/no-script.ts`).
+
+- The buyer's own area (ui#200): `AccessRequest` (sign in with an emailed
+  link: the email form, busy, "If you bought here, a link is on its way",
+  the link's Continue page and an old link), `BuyerAccount` ("Your
+  purchases from {seller}" with each purchase's kind, state and link, and
+  Sign out), `SubscriptionManage` (a membership's tier, status and next
+  charge; Pay now after a failed payment; switch tier through a preview of
+  today's charge; cancel at the end of the period, or keep it while it's
+  ending) and `MembersArea` (the members-only sections with the tier, a
+  community link and Manage your membership). Like the order page they run
+  no script and write no block: every step is a link or a form that posts
+  to a same-site path. New page words `accessRequest`, `buyerAccount`,
+  `subscriptionManage` and `membersArea` in every page language. An app
+  must change: serve these pages and answer their forms
+  (Levuche/app#381 for signing in and the purchases page,
+  Levuche/app#384 for the membership and members pages).
+
+- A booking card that sells (ui#193). With `sell`, a booking's length
+  (`duration`) comes from its product like its price (`fromProduct:
+'sell'`) and is marked as the product in edit mode, the press says "See
+  times" (in every page language; `buttonLabel` still wins) and links to
+  the buy page, where the buyer picks a time, and `policyLine` shows one
+  line of the booking's rules under the price. Product settings can take
+  only some kinds of product: `itemKinds` on the setting, from
+  `ITEM_KINDS` (`download`, `tip`, `free`, `booking`, `event`,
+  `membership`, `course`, `service`, `physical`), with `productKinds`,
+  `itemKindFits` and `sellSettingsFor`; `BookingCard` and `SlotPicker`
+  take bookings only. A card without `sell` draws as before. An app must
+  change: map each item type to a kind, filter the product picker by the
+  setting's `itemKinds` and refuse any other kind in its server check
+  (gate `sell-kind`), fill `duration` from the product, and pass
+  `policyLine` from the booking's rules.
+
+- Picking a time on the buy page, with no script (ui#194). `BuyTimes`
+  draws a booking's free times as days and times, each a link the app
+  builds (`?day=`, `?slot=`), grouped in the buyer's zone with the
+  creator's time beside each when their clock reads differently, with
+  Earlier and Later dates (`?from=`) and a plain GET form to change the zone
+  (`tz`). `BuySummary` takes `booking` (the picked time in both zones, its
+  length and Change time, sent as `slot`) and two new states, `no-times`
+  and `ended`. Words in every page language (`buyTimes`, and new
+  `buySummary` words). The no-script check now accepts a GET form to a
+  path on the site. An app must change: draw `BuyTimes` on a booking's buy
+  page with the slots it reads and its own links, pass `booking` once a
+  time is picked, read `slot` from the form, and pass `no-times` or
+  `ended` when they hold.
+
+- Selling downloads from a creator's page with plain links only (ui#188).
+  A section that sells several products now says so in the registry,
+  `buyPages: 'each'` (`pack-grid`, `collection`, `pricing-table`), and
+  `buyPath(section, product)` builds each product's own buy page,
+  `/buy/<section>/<product>`; one product, `buyPath(section)`.
+  `payWhatYouWantPrice({ minimum, suggested }, words)` writes a pay what
+  you want price as "{suggested} or more" or "From {minimum}", with new
+  words `sell.orMore` and `sell.fromMinimum` in every page language.
+  `pack-checkout` carries the new registry flag `appPagesOnly`: it posts
+  a form, so it never goes on a creator's page, whose buy page holds the
+  consent box. The "Checkout on another site" help no longer names the
+  selling service, and "Words when it can't be bought" is now "Words
+  about buying", as it holds the price words too. An app must change:
+  build every `buyHref` with `buyPath`, one per product where `buyPages`
+  is `'each'`; keep `appPagesOnly` sections out of a creator's menu and
+  refuse them there; write pay what you want prices with
+  `payWhatYouWantPrice`.
+- A tip jar that works on a creator's page, with no script and no form
+  (ui#191). `TipJar` is now a Server Component: each amount is a plain
+  link to the item's buy page (`buyHref?amount=<minor units>`), "Other
+  amount" links to `otherHref` or the buy page, and a sold-out or closed
+  item shows one label in BuyLink's words. Its `amounts` are in the
+  product's minor units, written in the product's currency
+  (`currencyCode`) and the visitor's `locale`; the "Currency sign" and
+  "Picked at first" settings are gone, and a new tip jar starts at 300,
+  500 and 1000. New helpers: `tipAmounts`, `minorAmount`, `minorDigits`
+  (ISO 4217 minor digits; `SaleSplit` now reads amounts with it too, so
+  an IDR split is no longer off by 100). An app must change: pass
+  `buyHref`, `currencyCode` and `sellState` to the tip jar on a creator's
+  page, and have the buy page read `?amount=`; multiply the amounts of a
+  tip jar saved before by the currency's minor unit (100 for USD, 1 for
+  JPY) when its product is set; use `TipJarForm` (the old form, with
+  `onSubmit`, `action` and `status`) on its own pages that run a script.
+  With no buy page, as in the editor's preview, `TipJar` still draws the
+  old form, and a typed `currency` gives way to the product's.
+
+- Grain, a slow drift and a looping video for any section's background
+  and the page's (ui#368, ui#321, ui#367). `pattern: 'grain'` draws fine
+  dark and light specks from numbers alone, with `grainSize` (40 to 240
+  px) for the tile. `drift` (`up`, `down`, `start`, `end`) and
+  `driftSpeed` (`slow`, `slower`, `slowest`) move dots, grid, waves, grain
+  or a glow a few dozen px and back over 30 seconds. `type: 'video'` plays
+  a muted clip (`video`, MP4 or WebM, up to 15 s and 8 MB) round and round
+  over its still (`src`), under the same cover, fade and blur as a
+  picture. Anything that keeps moving comes with a pause button
+  (`BackgroundPause`, with words in every page language), and stays still
+  for visitors who ask for less motion; the clip isn't fetched for them or
+  for a device that asks to save data. A background saved before draws
+  exactly as it did. An app must change: offer the new fields in its
+  editor, check an uploaded clip's type, length and size against
+  `VIDEO_BACKGROUND_TYPES`, `MAX_VIDEO_BACKGROUND_SECONDS` and
+  `MAX_VIDEO_BACKGROUND_BYTES`, and let video load from its media host in
+  its security rules' `media-src`.
+
+- A badge's own colour in dark mode (ui#324). `tag.darkColor`, kept only
+  with a `color`, is the badge's colour on an Auto page when the device is
+  dark and in the editor's dark preview. A filled badge's words are worked
+  out to reach 4.5:1 on it; a tint or a line keeps the page's words. The
+  page-wide badge look (`sectionDefaults.badge`) takes it too, and the
+  editor and agents get it as a colour just after the badge's colour.
+  Without it, a badge draws as before.
+
+- The link list on the shared list layouts (ui#284). `itemLayout` takes
+  `shape` (the default, every shape drawn exactly as before, with
+  `columns`) or `stack`, `grid`, `carousel` and `masonry`, for rows,
+  square tiles and chips alike, with `perPhone`, `perTablet`,
+  `perComputer`, `peek`, `arrows` and `dots`. Left unset, the counts are
+  the shape's own: rows 1, 2 and 3, square tiles 2, 3 and 4, chips 3, 4
+  and 6. `columns` shows only with `shape`. New exports: `LINK_LAYOUTS`,
+  `LINK_SHAPE_LAYOUTS`, `linkLayout`, `linkLayoutSettings`,
+  `LinkLayoutName`. Nothing to change in an app: a saved link list draws
+  as before. Its name is read once, on the navigation, in every layout.
+- Shadows, see-through and frosted fills, and shaped edges on link rows
+  and buttons (ui#365, ui#366). `rowStyle` (link list and link card rows)
+  and `buttonStyle` (every section's buttons) take `shadowColor`,
+  `shadowOpacity`, `shadowBlur`, `shadowX` and `shadowY`, as a section's
+  surface shadow does, soft or hard; a hard shadow (blur 0) moves in as the
+  row is pressed. `fillOpacity` and `frost` make the fill see-through and
+  blur what's behind it; under 60 percent a row keeps the page's own words.
+  `edge` (`wavy`, `scalloped`, `zigzag` or `torn`) and `edgeDepth` shape
+  the top and bottom edges, with the fill, line and shadow following the
+  shape, the same on every visit; the row keeps its HTML, tap size, words
+  and focus ring. `rowStyleIssue` and `buttonStyleIssue` take `behind`, to
+  read a see-through fill over what's behind it. New exports:
+  `EDGE_SHAPES`, `FILL_EFFECT_LIMITS`, `DEFAULT_EDGE_DEPTH`,
+  `SEE_THROUGH_INK_FROM`, `cleanFillEffects`, `fillEffectFields`,
+  `fillEffectVars`, `fillAsSeen`, `atStrength`, `EdgeShape`, `FillEffects`.
+  A page saved before writes and draws exactly as it did. An app must
+  change: nothing to keep pages as they are. To offer the settings, the
+  editor shows the new fields of the row and button style groups (their
+  `when` hints say when each shows), and passes the page or section colour
+  as `behind` to the contrast checks.
+
+- `sectionContrastIssues(theme, look)` checks a section's own colours
+  (`colors` and `darkColors`, ui#324) over the page's, like
+  `contrastIssues` does for the page: each faint pair with a `label`, the
+  colour to `change` and a `suggestion` that passes. On an Auto page the
+  dark version is checked too, so a section whose light text stays on a
+  dark device is caught `inDark`, with the `darkColors` key to set. Only
+  pairs with one of the section's colours are listed, and a section with
+  none has no issues. Nothing draws differently.
+
+- A card style can have its own colour in dark mode (ui#324, third step).
+  `surface.darkColor` (and `darkColor2` for a gradient's end) is what the
+  card uses on an Auto page when the visitor's device is dark, and in an
+  editor's preview of the dark version. It's worked out like `color`, so
+  the words stay readable, and with `exact` on, `surfaceIssue` checks it
+  and says "in dark mode". It needs a `color`; left out, or not a plain
+  colour, the card draws the same HTML as before. The card style group has
+  the two new colour fields after the gradient end.
+
+- A section's own dark colours (ui#324, first step). On an Auto page, a
+  section's `darkColors`, the same keys as its `colors`, are what it uses
+  when the visitor's device is dark, and in an editor's preview of the dark
+  version, which `<CreatorTheme scheme="dark">` now marks with
+  `data-site-version="dark"` for an Auto theme. A key left out keeps its
+  light colour. Light and dark pages, and every section without dark
+  colours, draw exactly as before. The look settings have a new
+  `darkColors` group beside `colors`, and `schemeLook(look, scheme)` gives
+  each version for contrast checks. Card style, badge and highlight colours
+  come in a later step.
+
+- A card's own buttons can start with an icon from the set (ui#325, second
+  step). A button's `icon` (one of `SITE_ICON_NAMES`) draws a 16 px line
+  icon before its words, in each button style's own text colour, light and
+  dark. A button with none, or a name not in the set, draws the same HTML
+  as before. `CARD_ACTIONS_SETTINGS` has a new `icon` choice beside
+  `arrow`, so the editor and agents get it with the list.
+
+- Icons from a built-in set for link rows (ui#325, first step). A link's
+  `iconName` (one of `SITE_ICON_NAMES`: link, globe, mail, phone, music,
+  shop and about 25 more) draws a line icon in its small tile, in the
+  tile's colours, so on a tile of its own colour it reads at 3:1 as the
+  emoji does. They're inline SVG in this package, so a page loads nothing
+  more. An emoji wins over the icon, and a name not in the set draws
+  nothing, so saved pages are unchanged. The link list's links have a new
+  `iconName` choice. `<SiteIcon>` draws one anywhere. Icons for card
+  buttons, and uploading an icon of one's own, come later.
+
+- A tech stack can lay out its chips as a grid, one under another, a row to
+  swipe or masonry (ui#284), each chip the same width. Left out, or `wrap`,
+  the chips wrap as before and draw the same HTML. `chipLayoutSettings()`
+  and `chipLayout()` are for any section of chips.
+
+- Sheets and pop-ups can slide away as they close (ui#320). The page's
+  `sheetMotion` (`in`, `in-out` or `none`, in PAGE_MOTION_SETTINGS) and one
+  sheet's `opens.motion` (which wins) choose how it moves: `in-out` slides
+  a sheet down, and fades a pop-up and its backdrop, as it closes, with no
+  script; `none` keeps it still. Left out, every sheet comes in and goes
+  at once as before, with the same id and HTML. Still for visitors who ask
+  for less motion. Swiping a sheet down to close it needs a script, which a
+  live page doesn't run yet, so it waits on the app.
+
+- A picture's focal point (ui#326). A cropped picture (a profile photo, a
+  thumbnail, a player's or video's cover) keeps `focus: { x, y }`, in
+  percent from its left and top, in view instead of its middle: give it in
+  an `ImageSource`, or save a picture setting as `{ src, focus }` in place
+  of the address (`isSavedPicture` checks one). `pictureFocus` and
+  `focusStyle` give the CSS. Nothing changes for a picture with no focus or
+  for a saved page. Cropping is not part of this. The agent's schema still
+  takes a picture as an address.
+
+- A player in a sheet or pop-up plays in the page, with no script
+  (ui#364). Put a YouTube, Vimeo, Loom, TikTok, Instagram, Spotify,
+  SoundCloud, Apple Music or Deezer section in a sheet (`overlay`) and open
+  it from any link: the player is an `<object>` in the page's HTML
+  (`data-player="in-page"`). A closed sheet isn't drawn, so nothing loads
+  from the other site until the visitor opens it. The visitor presses play
+  inside the player. Closing the sheet doesn't stop it: in Chrome a
+  playing song or video goes on until the visitor opens the sheet again
+  and pauses it.
+  Outside a sheet, in the editor's preview and while a player waits for
+  consent, nothing changes. `IN_PAGE_PLAYER_ORIGINS` lists where these
+  players load from and `playsInPage(src)` checks one; a player from
+  anywhere else keeps its link out. An app must change: let these origins
+  load on a live page, in its security rules' `object-src` and
+  `frame-src`, or the sheet shows the link out instead of the player.
+
+- A page or section picture at any strength, with a fade and a blur
+  (ui#363). `ImageBackground.dim`, the cover of the page colour over the
+  picture, now goes from 0 (the photo as it is) to 100; it could not go
+  under 50 before. `fade` (`top`, `bottom`, `left` or `right`) runs the
+  cover as a gradient from that side, `fadeStrength` percent there (100 if
+  left out) easing to `dim` at the other. `blur` softens the picture by up
+  to 24 px with CSS alone, on a section and on the page, not in layers. A
+  picture layer takes `dim` from 0 and a fade. The contrast check measures
+  words at the faintest part of the cover over the darkest and lightest
+  picture there could be, so a faint cover over a photo still fails and
+  `fixBackground` / `fixPageBackground` raise it (and the fade's strength).
+  New exports: `MIN_COVER`, `MAX_BLUR`, `DEFAULT_FADE_STRENGTH`,
+  `PICTURE_SIDES`, `weakestCover`, `CleanImageBackground`, `PictureLayer`,
+  `PictureSide`. A picture saved before cleans and draws exactly as it did.
+  An app must change: nothing to keep pages as they are. `MIN_DIM` is still
+  50, so the app's lightest picture choice is unchanged; to offer fainter
+  covers, a fade and a blur, the design panel uses the new fields, and
+  `CreatorTheme` already writes the page's `data-page-picture-fade` and
+  `data-page-picture-blur`.
+
+- The buy page says whether tax is in the price, how long a refund can be
+  asked for and every policy (ui#187). `BuySummary` takes `tax`
+  (`included`, "Tax included.", or `added`, "Any tax is added before you
+  pay.") or the app's own `taxNote`, drawn under the price;
+  `refundWindowDays` ("You can ask for a refund up to 14 days after
+  buying."); and `policies`, more links such as Levuche's Privacy notice,
+  in a list named "Policies". With `refundHref`, `refundText` now shows its
+  first paragraph and "Read the whole Refund policy"; with no
+  `refundHref` it shows whole, as before. A new state, `not-sold-here`
+  ("Not sold where you are."), joins `BUY_SUMMARY_STATES`. New exports:
+  `BuyTax`, `BuyPolicyLink`, `refundWindow`, `shortRefund`. Words in all
+  six languages. An app must change: to show them, pass `tax` or
+  `taxNote`, `refundWindowDays` and `policies` from the buy route, and
+  pass `state="not-sold-here"` in place of its own `notOnSale` words for
+  that note. A long refund text with a Refund policy page is now cut to
+  its first paragraph on the buy page.
+
+- The order page gives everything an order can (ui#189). `OrderSummary`
+  takes `deliveries`: a `file` (name, size, version, version date, notes,
+  and a same-site form `action` with hidden `fields`, posted by default so
+  the app makes the download address only when it's pressed), a `link`
+  (Open {title}), a licence `key` shown as text to select, with an
+  activations line, and a `message` in rich text, all under "What you
+  bought". Files group by version, the newest first and marked Latest.
+  `downloadsLeft` says "Downloads left: 3", and at 0 hides the files and
+  says every download is used. `invoiceHref` adds "Download the invoice".
+  A new state, `refunded`, says "This order was refunded" and gives
+  nothing but the invoice; `ORDER_SUMMARY_STATES` lists the three. New
+  exports: `OrderDelivery` and its kinds, `OrderFileGroup`,
+  `cleanDeliveries`, `orderFileGroups`, `downloadsLeftCount`. Words in all
+  six languages. An app must change: nothing for what it shows today
+  (`downloads` still works). To use them, pass `deliveries` in place of
+  `downloads` and its own links, keys and notes, answer each file's form
+  at its `action`, and pass `state="refunded"`, `downloadsLeft` and
+  `invoiceHref` in place of drawing them itself.
+
+### Fixed
+
+- The back links on the course and buyer pages keep a space between the
+  arrow and their words, and an open lesson's ring in `CourseOutline` shows
+  on a dark scheme and on the lesson the buyer is on (ui#200, ui#202).
+
+- A map tile shows the place's address and opening hours as words over its
+  map (ui#300). Before, a tile showed only the place's name, so a visitor
+  had to open a map to learn where or when. Now a panel at the tile's foot
+  holds the name, the address (two lines at most) and every row of hours,
+  and the directions link reads them: "Get directions to The studio, 12 High
+  Street, Opening hours: Mon–Fri 10 am – 7 pm". A square tile grows taller
+  to fit them; a tile with neither looks as it did. An app must change:
+  nothing; LocalBusiness data for search engines is its own follow-up.
+- Form buttons say what they do (ui#298). The contact form's button now
+  reads "Send message" and a form section's "Send answers", in all six
+  languages, so a page with both no longer has two buttons that say only
+  "Send". The newsletter tile's "Sign up" reads with the section's title
+  for a screen reader ("Sign up: The Friday letter"); what's seen doesn't
+  change. The editor's help for the button words and the tile asks for
+  words like "Get the Friday letter", and says the form in the section
+  asks for the email in one step. A creator's own words still win. An app
+  must change: nothing; pages with no button words of their own show the
+  new ones once it moves to this version.
+- Form questions read whole and text boxes have an edge you can see
+  (ui#297). The contact form's name, email and message now say "Required"
+  beside them, as a form section's required questions do, with a space so
+  a screen reader reads "Your email Required" (the form section's own fix
+  landed in #359). Both use the new `RequiredMark` (in the field
+  molecule) and a new `required` word in the contact form's labels,
+  in six languages. Text boxes draw their edge in `--site-field-border`,
+  60% of the box's text over the box, at least 3:1 against it in the light,
+  dark and sample creator themes, in place of the card border (pale mint on
+  white in a creator's theme). An app must change: nothing.
+- A social card's name and handle are a line of text, not a heading
+  (ui#296). A live page made every social card an h2, so its outline was a
+  list of handles ("@example", "Nova") while real sections had none.
+  `SocialCard` no longer takes `headingAs`, and it has left the
+  registry's `appOnly`, so the app no longer passes `h2`. The look is the
+  same. An app must change: nothing; once it moves to this version its
+  live pages draw the name as a paragraph. To keep the outline whole, put a
+  Section heading above a list of FAQs, quotes, links or pictures.
+
+- A price's "Save …" words show on a pill filled with the link colour
+  (ui#360). In a pill they take the pill's own words colour; a pill with
+  no colours of its own keeps them in the link colour. The words carry
+  `data-price-save`.
+
+- A collection's card titles keep their words whole on a phone (ui#361).
+  A title over 24 px shrinks with a narrow card, to a ninth of one card's
+  share of the width and never below 18 px, and breaks only a word longer
+  than the whole line. Before, a two-up grid at 26 px split "coordination"
+  and "Nachtblume" in the middle. `cardTitleCss` draws the size.
+
+- A social card's handle and platform are joined with nothing stray
+  (ui#299). The dot between them is drawn by CSS (`data-meta-sep`), seen
+  as " · " and heard as a short pause, so copied text reads "@example
+  YouTube" with no lone comma. With no handle there's no separator.
+
+- "Add to contacts" and "Save the QR code" checked as a visitor clicks
+  them (ui#302): both save a file (`.vcf`, `.svg`) and leave the visitor on
+  the page. A QR code with its own picture now saves with that picture's
+  file type (`pictureExtension`), and since a picture from another site
+  can't be saved by the link alone, it opens in a new tab to save there.
+
+- A buy or order page whose title, seller or policy is one long word with no
+  place to break (or an email) wraps inside a phone screen, as blocks do,
+  instead of running off the side (ui#187).
+- The box only bots fill on the form section and the contact form is now
+  out of reach of screen readers, the keyboard and password managers
+  (ui#294): it sits in an `inert`, `aria-hidden` wrapper (`SpamTrap`,
+  `data-spam-trap`), still off screen rather than hidden, so bots fill it
+  and a send with it filled is still dropped. Its name stays `website`.
+  An app must change: nothing.
+- Setting labels say the everyday name for what they set (ui#293): "Under
+  the pointer" is "Hover effect", "Words to set apart" is "Highlighted
+  words", "Line under the title" is "Description", "Line up" is
+  "Alignment" (a tile's "Line up the words" is "Text alignment", so a
+  section with both doesn't show two "Alignment" settings), and "One turn
+  takes" is "Seconds per turn". Labels only: the stored keys (`hover`,
+  `highlight`, `detail`, `align`, `tileAlign`, `wordRingSpeed`) are
+  unchanged. An app must change: nothing, but an editor test or help page
+  that finds a setting by its old label must use the new one.
+- Block summaries for players and embeds say what a visitor gets on a live
+  page, which runs no script (Levuche/website#434). They no longer promise
+  playing in place or a pop-up. YouTube, Spotify, SoundCloud, Apple Music,
+  Deezer, TikTok, Instagram and the Player (link-embed) show a cover that
+  opens the service. The booking page, tickets and a public calendar are a
+  button that opens them in a new tab. Live or offline has a link to watch
+  while live. `e2e/no-script.spec.ts` now fails when a summary promises
+  playing where the live drawing has no `<video>` or `<audio>`. Words
+  only: blocks draw as before. An app must change nothing, but its own
+  hints for these sections (the editor's paste-a-link "Plays in your
+  page") should match.
+- The tick beside a creator's name (creator-header and social-card
+  `verified`) is now a plain mark: Levuche doesn't check anything, so it no
+  longer says "Verified". Screen readers skip it (`aria-hidden`) unless the
+  creator typed their own `verifiedLabel` on the header, which is then its
+  name as before. The setting is now labelled "Tick beside the name", with
+  help saying Levuche doesn't check it, and the header style's "Verified
+  tick" place setting is "Where the tick sits" (ui#295). It looks the same,
+  and saved keys (`verified`, `verifiedLabel`, `verifiedColor`, `tickPlace`)
+  are unchanged. The `verified` word is gone from the page words in all six
+  languages; social-card's `labels.verified` is still accepted but no longer
+  read. An app must change: nothing, but its editor and help should stop
+  calling it a verified tick.
+
+- A form question's "Required" mark is now a word of its own in the
+  field's accessible name, so screen readers say "Your email Required", not
+  "Your emailRequired" (ui#297). It looks the same. An app needn't change.
+- Arranging on the page (`BlockFrame`'s place handle and resize corner) now
+  moves a section by whole columns and rows when an editor draws the page
+  at a screen's true width and zooms it down to fit, as app's Computer
+  preview does: the frame measures the grid's laid-out width and turns the
+  pointer's zoomed pixels back. Unzoomed pages behave as before. An app
+  must change: nothing.
+
+## 0.22.0 (2026-12-10)
+
+Motion, page-wide looks and a few details creators asked for: press-down on
+tap and hovers per part, entrances as sections scroll into view, page-wide
+section defaults, half-width form questions, a footer line that can be
+turned off, a live status ring and pulse, a "catch the eye" shine or wiggle
+on one section, and `blockPaint` for an editor's colour checks. Every new
+motion respects less motion and the page's off switch. Pages saved before
+draw exactly as they did. An app must change: show the page's
+`attention` and `PAGE_SECTION_DEFAULT_SETTINGS` in its design panel and
+accept `sectionDefaults` where an agent sets the design, add `attention` to
+the look settings and keep it on one section (`attentionKeeper`), and pass
+the footer's `divider` to `CreatorFooter` if it picks props by name; the
+rest reaches the editor and agents from the registry.
+
+- Live status pulse (#322): a status's `presence` takes `pulse`: `auto`
+  (the default, as before), `none`, or `few`, a ring that spreads from any
+  state's dot four times, within five seconds. A live dot that stays still
+  (pulse `none`, less motion asked for with a pulse set, or the page's
+  `attention: 'off'`) shows a small hole in its middle so it keeps its own
+  shape. The page's `attention: 'off'` now stills status pulses too. Statuses
+  that set no pulse draw as before. An app must change: nothing for the
+  setting, which is in the **Live status** group.
+- Catch the eye (#319): every section's look takes `attention`
+  (`{ effect: 'shine' | 'wiggle', plays }`, plays 1 to 3, 2 if left out). It
+  plays a few times from 0.6s in, all within five seconds, then stays still;
+  it takes the place of `effect`, moves by transform only, waits off screen
+  and never plays for less motion. `attentionKeeper` says which one section
+  of a page keeps it, and the page theme's `attention: 'off'` stills them
+  all (`PAGE_MOTION_SETTINGS`). Pages that set neither draw exactly as
+  before. An app must change: add `attention` to the look settings it shows
+  and the page's `attention` to its design panel, and keep it on one section
+  (move it with `attentionKeeper` and say so in the editor).
+- Live status ring (#312): a status's `presence` takes `ring` (`card`, the
+  default, as before; `color` with `ringColor`; `none`) and `ringWidth`
+  (0 to 4 px, 2 if left out) for the thin ring around a dot. A pill takes
+  none. They show in the **Live status** group and the agent schema, and a
+  dot with no ring is marked `data-status-ring="none"`; each state keeps its
+  own shape without it. Statuses that never set them draw exactly as before.
+  An app must change: nothing, as the group's new fields come from
+  `LOOK_SETTINGS`.
+- Footer line on or off (#316): `CreatorFooter` and a site's footer
+  (`FooterContent`) take `divider`; `false` leaves out the line above the
+  footer, in both its one-row and column layouts, and marks it
+  `data-footer-divider="off"`. `FOOTER_SETTINGS` offers it as **Line above**,
+  on by default, and `cleanFooter` keeps only `false`. Policy links stay.
+  Footers that never set it draw exactly as before. An app must change:
+  pass `divider` from the site's saved footer to `CreatorFooter` if it picks
+  the footer's props by name.
+- The colours a section is drawn in, for an editor's checks (app#748):
+  `blockPaint(theme, look)` gives the fill (both ends of a gradient) and the
+  words' colours for one version of the theme, from its tone and its own
+  surface, as `tokens.css` draws them. `tonePaint` gives a tone's colours
+  alone and `mixHex` mixes two colours the way `tokens.css` does, worked out
+  in sRGB. Pass `schemeTheme(theme, 'light')` and `'dark'` to check both.
+  Nothing a page draws changes. An app must change: nothing; an editor can
+  pass `blockPaint(...).fills` to `textStyleIssue` and the other checks.
+
+- Press-down on tap, and hovers per part (#318): the page theme and every
+  section take `tap` (`auto`, the default, follows the hover as before;
+  `press` presses down a little on tap and click, visible on phones; `none`
+  stays still). A section takes `cardHover`, `buttonHover` and `rowHover`
+  for its linked card, its buttons and its list rows, each falling back to
+  the section's `hover` and then the page's; buttons take an effect only
+  when `buttonHover` is set. Keyboard rings stay, and nothing moves for
+  visitors who ask for less motion. Pages that set none of these draw
+  exactly as before. An app must change: nothing, since the editor and
+  agents get the fields from `PAGE_MOTION_SETTINGS` and the look settings.
+
+- Name and email side by side (#315): a form question takes `width`
+  (`full`, the default, or `half`). Two half questions next to each other
+  share a row once the form is at least 28rem wide and stack on a phone;
+  a half question with no half neighbour keeps the whole row. Forms that
+  never set `width` draw exactly as before. An app must change: nothing,
+  since the editor and agents get the field from the registry.
+- Entrances as sections scroll into view, and items one after another
+  (#317): the page theme takes `entranceWhen` (`open`, the default, or
+  `scroll`), played with CSS scroll-driven animation and simply there where
+  a browser can't run it. A section's `motion` takes `still`, which keeps
+  it still whatever the page does, and its new `itemEntrance`
+  (`together`, the default, or `one-by-one`) brings a list's link rows or
+  cards in a short step apart, all in place within a second. Never for
+  visitors who ask for less motion. Pages that set none of these draw
+  exactly as before. An app must change: nothing, since the editor and
+  agents get the fields from `PAGE_MOTION_SETTINGS` and the look settings.
+- Page-wide section defaults (#323): the page theme takes
+  `sectionDefaults`, with a `shadow`, a card style (`surface`), a
+  `buttonStyle` and a `badge` look that every section takes unless it sets
+  its own. A section's own setting wins, field by field for buttons and
+  badges, and clearing it goes back to the page's. Pages that set none
+  draw exactly as before. An app must change: show
+  `PAGE_SECTION_DEFAULT_SETTINGS` in the page's design panel and accept
+  `sectionDefaults` where the agent sets the design.
+
+## 0.21.0 (2026-12-10)
+
+Settings that used to need custom CSS: part names on every section, text,
+button, card, badge, picture, link row and header styles, a section's own
+space, price pills and sheet details, and a longer custom style (6,000
+characters). Pages saved before draw exactly as they did. An app must
+change: read `MAX_SECTION_CSS` rather than a copy and show
+`customStyleTooLong` when a paste is too long (done in Levuche/app#746);
+nothing else is required, since the editor and agents get the new fields
+from the registry.
+
+- Prices as pills and sheet details (#327): collections and link lists
+  take `priceStyle` (`shape: 'pill'` with `fill`, `ink`, `radius`; in a
+  collection list the pill sits at the row's end), collections take
+  `itemTitleWeight`, and a link's `opens` takes `titleWeight`, a sheet's
+  grab `handle` (decorative) and a `divider` under the heading. Lists and
+  sheets without them render as before, and overlays keep their ids
+  (`e2e/price-pill.spec.ts`). An app must change: nothing; the editor and
+  agents get the new fields from the registry and the `opens` group.
+- The creator header's own details (#314): `headerStyle` takes a ring
+  around the photo with a gap of its own colour, the verified tick on the
+  photo with its own size and line, and the name's exact size and letter
+  spacing (`HEADER_STYLE_FIELDS`, `cleanHeaderStyle`). The tick keeps its
+  accessible name. A header without it renders as before
+  (`e2e/header-style.spec.ts`). An app must change: nothing; the editor
+  gets the "Photo, tick and name details" group from the registry.
+- A link row's style (#313): link lists and link cards take `rowStyle`
+  (row fill, line, corners, height, padding; icon tile size; icon colour
+  and size; the round arrow's size, fill and line). An icon colour is kept
+  at 3:1 on the list's icon tile. New exports `cleanRowStyle`,
+  `rowStyleProps`, `rowStyleIssue`, `ROW_STYLE_FIELDS`, `ROW_STYLE_LIMITS`,
+  `RowStyle` and `readableOn`. Rows' icon tiles now carry `data-row-tile`;
+  nothing else changes for a section without a row style (`e2e/row-style.spec.ts`). An app must
+  change: nothing; the editor gets the "Row style" group from the registry.
+  It can show `rowStyleIssue` beside it.
+- Card media's own details (#311): `media` takes `width` (an exact size,
+  24 to 160 px, in rem), a `line` colour and `lineWidth`, `radius` and, for
+  a stack or fan, `spread` (`CARD_MEDIA_LIMITS`, `mediaPictureStyle`).
+  Pictures keep their alt text rules. A card without them draws as before
+  (`e2e/card-media-style.spec.ts`). An app must change: nothing; the
+  editor and `get_section_schema` get the new fields from
+  `CARD_MEDIA_SETTING`.
+- A badge's own details (#310): `tag` takes a `line` colour and
+  `lineWidth`, its words' `size`, letter `spacing` and `caps`, and `x` and
+  `y` to move it from its place (`BADGE_LIMITS`). Link list rows take a
+  badge of their own (`links[].tag`), as collection items do. A badge or
+  row without them draws as before (`e2e/badge-style.spec.ts`). An app
+  must change: nothing; the editor and `get_section_schema` get the new
+  fields from `TAG_SETTING`.
+- A section's own space above and below it (#309): every section's look
+  takes `space` (`{ top, bottom }`, 0 to 96 px, drawn in rem) in place of
+  the page's gap on that side, in a one-column page. Left out, the page's
+  gap applies as before and nothing new is written
+  (`e2e/section-space.spec.ts`). A page of tiles keeps its gap. New
+  exports `cleanSpace`, `spaceProps`, `MAX_SECTION_SPACE`, `BlockSpace`.
+  An app must change: nothing; the editor and `get_section_schema` get the
+  "Space around" group from `LOOK_SETTINGS`.
+- A Link card with only words (no picture, icon or own media) is as tall
+  as its words, at least a tap target (44 px, 48 px on touch), not 56 px,
+  so there is no empty band under one line (#301). With its round arrow
+  the arrow sets the height and the words stay centred. Cards with a
+  picture or icon keep their 56 px; featured links and action cards had
+  no minimum height and are unchanged (`e2e/text-card-height.spec.ts`).
+  An app must change: nothing.
+- The card style's own details (#308): `surface` takes `exact` (draw the
+  colour and gradient end exactly, not moved for the words), a top `line`
+  with `lineWidth` (1 to 3 px), its own shadow (`shadowColor`,
+  `shadowOpacity`, `shadowBlur`, `shadowX`, `shadowY`, in place of
+  `shadow`'s sizes), and `radius` and `padding` in px (drawn in rem as
+  `--block-radius` and `--block-pad`). Collection items take them too.
+  `surfaceIssue` checks exact colours against the words at both gradient
+  ends. A card style saved before draws exactly as it did
+  (`e2e/card-style-exact.spec.ts`). An app must change: nothing; the
+  editor and `get_section_schema` get the new fields from
+  `SURFACE_SETTING`. It can show `surfaceIssue` beside the card style.
+- A section's own button style (#307): link, featured, action, picture,
+  video and text cards, Collection, Booking card and Form take
+  `buttonStyle`: fill and words colours used exactly, height (44 to 72 px,
+  at least 48 px on touch), corners, font, weight, text size, and the arrow
+  as today's, a thin arrow, a chevron or none. One shared group
+  (`BUTTON_STYLE_FIELDS`, `BUTTON_STYLE_SETTING`); Block writes it as CSS
+  variables and `data-button-style`, read by `tokens.css`. Pages look the
+  same: with no style set nothing is written (`e2e/button-style.spec.ts`).
+  The action card's round arrow carries `data-button-arrow-box` and its
+  arrow `data-button-arrow`. An app must change: nothing; the editor and
+  `get_section_schema` pick the group up from the registry. It can show
+  `buttonStyleIssue` beside the setting.
+- Title and detail text styles (#306): Action card, Featured link and Link
+  card take `titleStyle` and `detailStyle`, and Collection gives each item
+  the same two. One shared group (`TEXT_STYLE_FIELDS`): font, size 10 to
+  48px, weight 400 to 900, letter spacing -3 to 6px, colour and opacity 40
+  to 100%. `textStyleCss` draws it, `cleanTextStyle` drops bad values and
+  `textStyleIssue` checks contrast against the card (large text only
+  warns). Pages look the same: with no style set no inline style is
+  written (`e2e/text-style.spec.ts`). An app must change: nothing; the
+  editor and `get_section_schema` pick the groups up from the registry.
+  It can show `textStyleIssue` beside the setting.
+- A section's custom style holds 6,000 characters (`MAX_SECTION_CSS`, was
+  2,000), so a card styled in full fits (Levuche/app#728). Longer styles
+  are refused with one sentence, from `customStyleTooLong(length, scope)`:
+  how many characters over, and for a section that rules several sections
+  share can go in the page's custom style. Styles already saved draw
+  exactly as before. An app must change: read `MAX_SECTION_CSS` (or the
+  setting's `maxLength`), not a copy, and show this sentence when a paste
+  is too long rather than cut it (Levuche/app#728).
+- Part names for custom styles (#305): every meaningful part of every
+  section carries a fixed `data-part` (`card`, `link-row`, `title`,
+  `detail`, `picture`, `row-icon-tile`, `arrow-circle`, `tag`, `button`,
+  `button-icon`, `price` and the rest of `PARTS`), the same name wherever
+  the part appears, so a creator's custom style reaches
+  `[data-part='title']` instead of `& > :last-child > :first-child`.
+  `BLOCK_PARTS` and `blockParts(id)` list each section's parts; a test
+  fails when a section draws a part it doesn't list or stops drawing one.
+  The names are a public API from now on: renaming or removing one needs a
+  migration of saved custom styles and a note here. Pages look the same:
+  the attributes only add hooks, and nothing in `tokens.css` reads them.
+  An app must change: nothing. It can show `blockParts(id)` beside the
+  custom style box and in `get_section_schema` (Levuche/app#735).
+
+## 0.20.1 (2026-12-08)
+
+Fixes only: tiles that fill their tile and narrow cards. Nothing for an
+app to change.
+
+- A Link card under 20rem wide puts its preview picture, or its own media,
+  above its words, which used to be squeezed to a few letters a line on a
+  narrow column (#268). Nothing for an app to change; levuche.com's layout
+  check can stop leaving `[data-block="link-card"]` out.
+- Pinned badges, statuses and marks (`data-place`) are placed only when
+  they also carry `data-place-overlap`, which `placementProps` always
+  writes, so an app's own element with a bare `data-place` is no longer
+  pulled out of its box (#267). Nothing for an app to change.
+- On even rows a QR code grows into a tile with room to spare, up to 20rem
+  and never wider than the tile, still square (#273).
+- A large social card's own pictures fill the room under the name whatever
+  their count: four go two by two, one to three stay side by side. Three
+  used to keep their shape and leave an empty band under them (#273).
+- `SiteGrid` passes its own `rows` to `pageLayouts`, so with even rows a
+  card saved one row tall on a tablet is drawn one row tall. 0.20.0 let
+  the editor and agents save it, but the page still drew two rows (#281).
+
+## 0.20.0 (2026-12-08)
+
+The shared list layouts reach three more sections: Collection, Pricing
+table and Event list take `itemLayout`, a count for each screen, and for a
+row to swipe `peek`, `arrows` and `dots`.
+
+- **Collection**: `layout` (list, grid, carousel) and `columns` are
+  replaced by the shared settings, so it gains masonry, its own count on a
+  phone, a tablet and a computer, and arrows and dots on its row. The
+  section still reads the old two on a page saved with them
+  (`itemLayoutFromCollection`), and `data-layout` on its root is now
+  `stack`, `grid`, `carousel` or `masonry`.
+- **Pricing table**: plans sit in a grid as before (one on a phone, two on
+  a tablet, as many as there are plans on a computer, up to four) until a
+  creator picks otherwise. The plans are now a list (`ul` and `li`).
+- **Event list**: one under another draws the rows as before; a grid, a
+  row to swipe or masonry draws each event as a card.
+- `ItemList` takes `gap` (rem) and `label` (the list's name for screen
+  readers when no heading names it).
+- Fixes: an item in a row to swipe now holds its own positioned parts, so
+  words only screen readers get in an item past the edge no longer make
+  the page scroll sideways; the dots have their own room under the row
+  and no longer lie over what comes next.
+- With even rows a section's smallest height is counted in the screen's
+  real rows: `limitsFor`, `fitLayout` and `pageLayouts` take `rows`
+  (`'auto'` or `'even'`, type `GridRowMode`), and `evenRowsFor(height,
+screen)` is exported. A short card can be one row on a tablet, where it
+  was held at two with half of the tile empty (#281). Nothing changes
+  without the new argument.
+
+### An app must change
+
+- Pass the page's `rows` to `fitLayout`, `pageLayouts` and `limitsFor`
+  wherever it passes the same value to `SiteGrid`, or a tablet's short
+  cards stay two rows tall.
+- Nothing new if it already runs `withItemLayout(type, props)` on saved
+  sections: it now also turns a collection's saved `layout` and `columns`
+  into the shared settings, so the editor shows what the page draws.
+- A collection row to swipe is found by `[data-items-track]`, no longer
+  `[data-collection-track]`.
+
+## 0.19.0 (2026-12-08), merged just before the tag
+
+These changes reached `dev` after the release section below was written
+and are in the `v0.19.0` tag too.
+
+Layouts for list sections: one under another, a grid, a row to swipe or
+masonry, with how many sit side by side on a phone, a tablet and a
+computer. And a box for the buyer's own price on a pay what you want buy
+page.
+
+### An app must change
+
+- Run `withItemLayout(type, props)` on a saved section before reading its
+  settings. `testimonials`, `image-grid`, `reel-grid`, `pack-grid` and
+  `top-picks` no longer have `columns`; without it, a saved `columns`
+  would be dropped and those sections would change on live pages.
+- The new settings sit in the Style tab (`panel: 'style'`), with `when`
+  hiding the counts for the stack and the swipe options for other layouts.
+- Builds print warnings for `::scroll-button` and `::scroll-marker`, which
+  the CSS optimiser doesn't know yet. They are kept and work.
+- Nothing is required for a buy page: it draws as before without
+  `amount`. To sell a pay what you want price, an app passes `amount` to
+  `BuySummary`, reads the form's `amount` field, and passes
+  `invalid.amount` (`too-low`, `too-high` or `not-an-amount`) when its
+  check refuses it.
+
+### Added
+
+- `itemLayoutSettings`, `itemLayout`, `takeItemLayout`, `ItemList` and
+  `ITEM_LIST_LABELS` (words group `itemList`, six languages): `itemLayout`
+  (`stack`, `grid`, `carousel`, `masonry`), `perPhone`, `perTablet`,
+  `perComputer`, `peek`, `arrows`, `dots`.
+- Testimonials, questions and answers, picture grid, reels, product grid
+  and top picks take them. Questions keep their old markup in the stack.
+- `[data-site]` is a CSS container named `site-screen`, so the counts
+  follow the page's screen in an editor preview too.
+- `itemLayoutFromColumns`, `withItemLayout`, `COLUMNS_TO_LAYOUT`,
+  `itemPictureSizes`.
+- `BuySummary` takes `amount` (`BuyAmount`: `currencyLabel`, `decimals`,
+  `minimumText`, `maximumText`, `suggested`, `value`) for a pay what you
+  want price (#190). A labelled number box, "Your price (USD)", takes the
+  price line's place, with "At least {minimum}" and "Up to {maximum}"
+  under it. It posts as `amount` with the buy form, steps by the
+  currency's smallest unit (`amountStep`: "0.01", or "1" for yen) and
+  starts at `suggested`, or at what the buyer typed.
+- `invalid.amount` says what to pay: "Pay at least {minimum}.", "Pay at
+  most {maximum}." or "Enter an amount in numbers.".
+- The page words `buySummary.amount`, `amountAtLeast`, `amountUpTo`,
+  `amountTooLow`, `amountTooHigh` and `amountError`, in every page
+  language.
+- `Field` passes on `inputMode`, `step`, `min` and `form`.
+
+### Removed
+
+- `columns` on `Testimonials`, `ImageGrid`, `ReelGrid`, `PackGrid` and
+  `TopPicks` (see above).
+
+### Fixes found on a page that holds every section as tiles
+
+Nothing an app must change. Two things an app may see: `SiteGrid` now writes its
+blocks in the order the phone's arrangement shows them (the order of
+`blocks` when no arrangement is saved), and on even rows a short block sits
+in the middle of its tile.
+
+- Even rows: what's in a tile sits in its middle, not at the top over an
+  empty band. A profile's picture (picture over name) grows into its tile,
+  up to 14rem; a featured link's picture and a video's cover grow to the
+  tile's height (#273).
+- A tile's corner arrow moves to the bottom end corner when a badge or a
+  status is pinned top end, so neither is cut off (#274).
+- `QuoteBlock` draws its quote as rich text, as the setting says: `**bold**`
+  no longer shows its stars (#275).
+- `LocalTime` with no clock (a page with no script) writes the creator's
+  hours under the city, as "Mon – Fri, 09:00 – 17:00". New
+  `describeHours` in `system/local-time` (#276).
+- `LogoTile` with its own surface: the colour or gradient fills the tile,
+  not a frame around a filled square (#277).
+- `SiteGrid` writes blocks in the order a phone shows them and sets
+  `reading-flow: grid-rows`, so the Tab key and screen readers follow the
+  page as it is arranged (#278).
+
+## 0.19.0 (2026-12-08)
+
+Example pages of tiles, so an app can copy one with its arrangement, and
+arranging a block on the page itself from its frame.
+
+### An app must change
+
+Nothing is required. To copy a page of tiles as it is drawn, an app that
+starts a page from an example should save `example.grid`, when it has one,
+as the page's arrangement on each screen and turn even rows on.
+
+### Added
+
+- 20 more example pages, 2 in each category, with the new layout `tiles`
+  ("Page of tiles"): `EXAMPLES` is now 220. No earlier example's address,
+  layout or theme moves.
+- `Example.grid` (`ExampleGrid`, `ExamplePlace`): where each section of a
+  page of tiles sits on a phone, a tablet and a computer, for
+  `SiteGrid rows="even"`.
+- `exampleIssues` says when a `grid` doesn't place every section.
+- `BlockFrame` arranges a block on its `SiteGrid`, on the page itself
+  (app#551): `onArrange` (a place handle in the bar and a resize corner,
+  reporting a `BlockArrangeDrag` in the grid's columns and rows), `onNudge`
+  (arrow keys move, Shift with them resizes; `BlockNudge`) and `sizes` with
+  `onSize` (one-press sizes under the selected block; `BlockFrameSize`).
+  New labels `place`, `resize` and `sizes`. A frame without these props is
+  as before.
+
+## 0.18.0 (2026-12-07)
+
+Pages of tiles: small, wide, tall and big tiles that line up on even rows,
+a map tile, picture link tiles at any size, a creator's own pictures on
+the social card, and pictures that fill their tile.
+
+### An app must change
+
+Nothing is required: a page draws as before until it uses the new
+settings. To offer pages of tiles an app should pass
+`blockGridSize(type, settings)` as each block's `size` to `SiteGrid` and
+to `limitsFor` in its arranging screen, and offer `rows="even"` as a page
+setting.
+
+### Added (even rows, ui#251, and a whole page of tiles, ui#255)
+
+- `SiteGrid` takes `rows`: `auto` (as before, the default) or `even`. Even
+  rows are a fixed share of the page's width, so a 2 by 3 tile on a
+  computer (5 by 3 on a phone or tablet) is a square, 4 by 3 a wide tile, 2
+  by 6 a tall one and 4 by 6 a big square. A row still grows when what's in
+  it needs more room. `GRID_ROWS` and `GridRows` are exported, and the grid
+  carries `data-rows="even"`. **An app offers it as a page setting** and
+  passes it on.
+- On even rows, the four pictures of a large (`2x2`) social card go two by
+  two and fill the room left under the name.
+- Story `Pages/Grid page/A page of tiles`: social cards, pictures, text
+  cards and link tiles of every size on one page, on a computer and a
+  phone, with even rows and without.
+
+### Changed (ui#251)
+
+- A wide (`2x1`) social card puts the creator's pictures beside the name
+  from 24rem wide (it was 28rem), so it fits a wide tile on a computer.
+
+### Added (small tiles on the grid, ui#248)
+
+- A section can say its own smallest size on the grid: `grid` on a
+  registry entry (`Partial<BlockSize>`, in rem), read with
+  `blockGridSize(id)`. `social-card`, `site-image` and `text-block` have
+  `minWidth: 9`, so they go down to 2 of 10 columns on a desktop and 5 on
+  a phone: four to a row on a computer, two on a phone.
+  `limitsFor(kind, screen, own?)` takes those sizes as its third argument,
+  and `GridBlockSpec` and `SiteGridBlock` take them as `size`.
+- A social card with under 11rem of room puts its mark over the name, so
+  the name and handle keep whole words in a small tile. Wider cards draw
+  as before.
+- Story `Pages/Grid page/Small tiles`.
+
+### Added (pictures that fill their tile, ui#250)
+
+- `SiteImage` takes `fill` (setting "Fill its tile", off by default): on a
+  grid, a picture beside a taller section grows to the row's height,
+  cropped from the middle, so the row ends level. Alone in its row, or off
+  a grid, it draws as before. Story `Pages/Grid page/Pictures that fill
+their tile`.
+
+### Added (picture link tiles at any size, ui#254)
+
+- `LogoTile` takes `shape` (setting "Shape": Square, Wide, Tall; square by
+  default). Wide is two squares side by side and tall is one over the
+  other, sized with the grid's gap so they line up with the square tiles
+  beside them. `LinkTile` takes the same `shape` for its `icon` variant;
+  `LINK_TILE_SHAPES` and `LinkTileShape` are exported.
+- A logo tile's registry `grid` is `{ maxWidth: 40, maxHeight: 40 }`, so it
+  can be wide, tall or a big square on the grid (it stopped at 18rem).
+  Pass `blockGridSize('logo-tile')` as the block's `size`.
+- Story `Pages/Grid page/Picture link tiles`.
+
+### Added (a map tile, ui#253)
+
+- `MapCard` takes `form` (setting "Show as": Card or Tile; card by
+  default) and, for a tile, `shape`. A tile is one link to directions: the
+  `image` fills it, or a map drawn in the page's colours where there's
+  none, with the place on a label, a pin and an arrow badge. It loads
+  nothing from a map site and works with no script. New word
+  `mapCard.directionsTo` ("Get directions to {place}") in six languages.
+  `MAP_CARD_FORMS` and `MapCardForm` are exported.
+- A registry entry can say sizes that hold only in one form: `gridWhen`
+  (`{ field, is, size }`). `blockGridSize(id, settings?)` takes the
+  section's settings and adds them; a map card is 7rem at least as a tile
+  and a whole card otherwise. **An app should pass the settings** wherever
+  it calls `blockGridSize`.
+- Stories `Blocks/Info/Map tile` and `Map tile with picture`.
+
+### Changed (ui#254)
+
+- A logo tile in a grid cell taller than its shape grows to fill the cell
+  (it left a gap under itself). Its root is a container (`@container`). A
+  logo is at most 10rem wide and a site icon 6rem, so a big tile doesn't
+  blow them up.
+
+### Added (a creator's own pictures on a social card, ui#252)
+
+- `SocialCard` takes `pictures` (setting "Your pictures", up to four, each
+  a picture, what it shows and an optional link): on a `2x1` card they sit
+  beside the name from 28rem wide, two by two, with the button under the
+  count; on a `2x2` card they sit under the name, where posts would. Posts
+  from the platform win over them, and a `1x1` card shows neither. New
+  word `socialCard.pictures` in six languages; new exports `SocialPicture`
+  and `SOCIAL_CARD_PICTURES`.
+
+### Fixed (holes and a zigzag in a saved arrangement, ui#249)
+
+- `fitLayout`: a block that had to grow wider than it was saved no longer
+  pushes its neighbour a row down at its old column. The neighbour moves
+  along the row where there's room, and where there isn't the rest of the
+  row wraps to a new row from the row's left edge.
+
+### An app must change (small tiles)
+
+- Nothing breaks. To let creators make small tiles, pass
+  `size: blockGridSize(type)` with each block given to `SiteGrid`, and use
+  `limitsFor(kind, screen, blockGridSize(type))` wherever an editor asks
+  for a section's limits (app#532).
+
+### Fixed (a newsletter tile once sent, ui#264)
+
+- A newsletter sign-up shown as a tile opens on its thanks (or its error)
+  once sent: `DialogButton` takes `open`, which starts the `<details>` open
+  on a page with no script and opens the pop-up with one. Before, the page
+  drawn after a send had the tile closed, with the thanks hidden inside it
+  (ui#264). Nothing for an app to change: give `status` as before.
+
+## 0.17.0 (2026-12-07)
+
+Sections that work on a live page with no script, a media kit section for
+brand deals, parsers for the links feed and developer sections load from,
+and a label on paid and affiliate links.
 
 ### Added (links a section loads data from, ui#147)
 
@@ -123,6 +1933,13 @@ value)` in the editor and at publish, and fetch by the id it answers
   `PaidLinkLabel`, `paidLinkLabel`, `PAID_LINK_OPTIONS`, `PaidLink`. Top
   picks keep their own Affiliate mark and add no second one.
 
+### Changed
+
+- `SiteGrid`'s wrapper around each block keeps the block's id in
+  `data-grid-block`, now as a tested contract (ui#233): the app's Worker
+  reads it to count link presses per section. Nothing changes on the
+  page.
+
 ### Fixed
 
 - A referral code goes on a link only when it is 3 to 32 letters, digits,
@@ -139,7 +1956,7 @@ value)` in the editor and at publish, and fetch by the id it answers
 
 ## 0.16.0 (2026-12-07)
 
-Everything the Gui Paulino rebuild needed, each a shared setting that
+Everything the reference page rebuild needed, each a shared setting that
 leaves a page as it was until it's set: buttons, badges, media and prices
 on cards, sheets and pop-ups, form and collection sections, live statuses,
 layered backgrounds, fonts, motion, footers, page states, words set apart,
@@ -147,7 +1964,7 @@ link markers, sizing and custom style.
 
 ### Added
 
-- What the Gui Paulino rebuild found missing (6 Dec 2026), each a shared
+- What the reference page rebuild found missing (6 Dec 2026), each a shared
   setting, and every page draws as before until it's set:
   - A card button can go across the card (`width: 'full'` on an action,
     `CARD_BUTTON_WIDTHS`) and end in an arrow (`arrow`). The booking card

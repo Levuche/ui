@@ -1,11 +1,13 @@
 import type { CSSProperties } from 'react';
 import { cn } from '../system/cn';
 import {
+  focusStyle,
   columnSizes,
   imageAttrs,
   toImageSource,
   type ImageSrc,
 } from '../system/image';
+import { part } from '../system/parts';
 import type { EditMarks } from '../system/edit';
 
 /** The shapes a picture can take. `auto` keeps the picture's own shape. */
@@ -66,9 +68,16 @@ export function Thumb({
     return (
       <img
         {...marks}
+        {...part('picture')}
         {...imageAttrs(source, sizes)}
         alt={alt}
-        style={shape ? { ...shape, ...style } : style}
+        style={
+          fit === 'contain'
+            ? shape
+              ? { ...shape, ...style }
+              : style
+            : focusStyle(source, shape ? { ...shape, ...style } : style)
+        }
         className={cn(
           fit === 'contain' ? 'object-contain' : 'object-cover',
           classes
@@ -81,6 +90,7 @@ export function Thumb({
   return alt ? (
     <span
       {...marks}
+      {...part('picture')}
       role="img"
       aria-label={alt}
       style={style}
@@ -89,6 +99,7 @@ export function Thumb({
   ) : (
     <span
       {...marks}
+      {...part('picture')}
       aria-hidden
       style={style}
       className={cn('bg-site-surface-2', classes)}

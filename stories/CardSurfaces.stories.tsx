@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 import {
   BookingCard,
+  CreatorTheme,
   LinkCard,
   SURFACE_FILLS,
   type BlockSurface,
@@ -127,5 +128,96 @@ export const DarkWordsOnRed: Story = {
   play: async ({ canvasElement }) => {
     const card = canvasElement.querySelector<HTMLElement>('[data-surface]')!;
     await expect(getComputedStyle(card).color).toBe('rgb(20, 18, 28)');
+  },
+};
+
+/*
+ * The card style's own details (ui#308), at the customisation test's
+ * values: the gradient #ED793E to #DD6631 drawn exactly, a 1px #F29F74
+ * line along the top, a shadow 0 8px 18px in #AA4619 at 18%, 22px corners
+ * and 14px inside. The test put white words on it, which reach only about
+ * 2.9:1, so surfaceIssue warns; here the words are dark, which read.
+ */
+export const ExactColoursLineAndShadow: Story = {
+  render: () => (
+    <LinkCard
+      href="https://example.com/presets"
+      title="Lightroom presets"
+      detail="12 warm film looks for travel photos"
+      look="text"
+      tileStyle="plain"
+      surface={{
+        fill: 'gradient',
+        color: '#ED793E',
+        color2: '#DD6631',
+        ink: 'dark',
+        exact: true,
+        line: '#F29F74',
+        shadowColor: '#AA4619',
+        shadowOpacity: 18,
+        shadowBlur: 18,
+        shadowY: 8,
+        radius: 22,
+        padding: 14,
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const card = canvasElement.querySelector<HTMLElement>(
+      '[data-block="link-card"]'
+    )!;
+    const css = getComputedStyle(card);
+    await expect(css.backgroundImage).toContain('rgb(237, 121, 62)');
+    await expect(css.backgroundImage).toContain('rgb(221, 102, 49)');
+    await expect(css.backgroundImage).toContain('rgb(242, 159, 116)');
+    await expect(css.borderTopLeftRadius).toBe('22px');
+    await expect(css.paddingTop).toBe('14px');
+    await expect(css.boxShadow).toMatch(/0px 8px 18px/);
+  },
+};
+
+/**
+ * A card's own colour with a dark mode one (ui#324), side by side as an
+ * Auto page draws it on a light and a dark device.
+ */
+export const DarkModeColour: Story = {
+  name: 'Its own colour in dark mode',
+  render: (args) => (
+    <div className="grid gap-4 sm:grid-cols-2">
+      {(['light', 'dark'] as const).map((scheme) => (
+        <CreatorTheme
+          key={scheme}
+          theme={{ scheme: 'auto' }}
+          scheme={scheme}
+          data-version={scheme}
+          className="flex flex-col gap-3 p-5"
+        >
+          <BookingCard
+            {...args}
+            surface={{
+              fill: 'gradient',
+              color: ORANGE,
+              darkColor: '#1e3a8a',
+              shadow: 'md',
+            }}
+          />
+        </CreatorTheme>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const card = (scheme: string) =>
+      canvasElement.querySelector<HTMLElement>(
+        `[data-version="${scheme}"] [data-surface]`
+      )!;
+    const colour = (el: HTMLElement) =>
+      getComputedStyle(el).getPropertyValue('--surface-color').trim();
+    await expect(card('dark')).toHaveAttribute('data-surface-dark', '');
+    await expect(colour(card('dark'))).toBe(
+      card('dark').style.getPropertyValue('--surface-dark-color')
+    );
+    await expect(colour(card('light'))).toBe(
+      card('light').style.getPropertyValue('--surface-color')
+    );
   },
 };

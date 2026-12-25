@@ -211,6 +211,8 @@ test('a link’s platform is read from its host and nothing else', () => {
     ['https://www.linkedin.com/in/asha-menon/', 'linkedin'],
     ['https://desiorigins.substack.com/', 'substack'],
     ['https://open.spotify.com/artist/1', 'spotify'],
+    ['https://soundcloud.com/desiorigins', 'soundcloud'],
+    ['https://on.soundcloud.com/AbC12', 'soundcloud'],
     ['https://in.pinterest.com/desiorigins', 'pinterest'],
     ['https://www.pinterest.co.uk/desiorigins', 'pinterest'],
     ['https://discord.gg/abc', 'discord'],
@@ -446,6 +448,20 @@ test('a card that can’t make its link asks for one before publishing', () => {
       handle: 'asha@mastodon.social',
     })
   ).toBe(false);
+  // SoundCloud: a name makes the profile; a pasted profile gives its name,
+  // and a track or a short share link isn't a name (app#1243).
+  expect(socialCardHref('soundcloud', 'desiorigins')).toBe(
+    'https://soundcloud.com/desiorigins'
+  );
+  expect(cleanUsername('soundcloud', 'soundcloud.com/desiorigins/track')).toBe(
+    'desiorigins'
+  );
+  expect(
+    cleanUsername('soundcloud', 'https://soundcloud.com/discover')
+  ).not.toBe('discover');
+  expect(
+    cleanUsername('soundcloud', 'https://on.soundcloud.com/AbC12')
+  ).not.toBe('AbC12');
   expect(socialCardHref('mastodon', '@asha@mastodon.social')).toBe(
     'https://mastodon.social/@asha'
   );
@@ -470,4 +486,65 @@ test('a card that can’t make its link asks for one before publishing', () => {
     const link = socialCardHref(platform, 'desi.origins');
     if (link) expect(isSafeHref(link), platform).toBe(true);
   }
+});
+
+test('the handle and platform are joined with nothing stray (ui#299)', () => {
+  const text = (html: string) =>
+    html
+      .split(/<[^>]*>/)
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  const meta = (props: object) => {
+    const html = renderToStaticMarkup(
+      createElement(SocialCard, props as never)
+    );
+    const line = /<p class="text-site-text-2[^"]*">(.*?)<\/p>/.exec(html);
+    return line?.[1] ?? '';
+  };
+  // A handle and the platform: one separator, drawn by CSS, no comma or dot
+  // in the text itself.
+  const both = meta({
+    platform: 'youtube',
+    handle: 'example',
+    name: 'Desi Origins',
+  });
+  expect(text(both)).toBe('@example YouTube');
+  // Copied as it reads, with one plain space between the two.
+  // (Read from the rendered HTML's text pieces; this is a test, not a
+  // sanitizer.)
+  expect(both.split(/<[^>]*>/).join('')).toBe('@example YouTube');
+  expect(both.match(/data-meta-sep/g)).toHaveLength(1);
+  // No handle, or a handle that is only an "@" or spaces: no separator.
+  for (const handle of [undefined, '', '  ', '@']) {
+    const alone = meta({ platform: 'youtube', handle, name: 'Desi Origins' });
+    expect(text(alone), String(handle)).toBe('YouTube');
+    expect(alone, String(handle)).not.toContain('data-meta-sep');
+  }
+  // The handle as the title isn't repeated, so no separator either.
+  const titled = meta({ platform: 'instagram', handle: 'asha' });
+  expect(text(titled)).toBe('Instagram');
+});
+
+test('the name and handle are lines of text, not headings (ui#296)', () => {
+  const draw = (props: Record<string, unknown>) =>
+    renderToStaticMarkup(
+      createElement(SocialCard, {
+        platform: 'instagram',
+        handle: 'example',
+        ...props,
+      } as never)
+    );
+  // With a name, and with only the handle as its title, and with the tick.
+  for (const html of [
+    draw({ name: 'Nova Lane Studio', verified: true }),
+    draw({}),
+  ]) {
+    expect(html).not.toMatch(/<h[1-6][\s>]/);
+    expect(html).toMatch(
+      /<p class="[^"]*text-block-title[^"]*"><span data-part="title"/
+    );
+  }
+  // The app no longer sets a level for it, so a live page draws no h2.
+  expect(blockInfo('social-card')!.appOnly).not.toContain('headingAs');
 });

@@ -1,5 +1,12 @@
+import type { CSSProperties } from 'react';
 import { cn } from '../system/cn';
-import { imageAttrs, toImageSource, type ImageSrc } from '../system/image';
+import {
+  focusStyle,
+  imageAttrs,
+  toImageSource,
+  type ImageSrc,
+} from '../system/image';
+import { part } from '../system/parts';
 import type { EditMarks } from '../system/edit';
 
 /**
@@ -28,6 +35,7 @@ export function Avatar({
   initialsFont = 'body',
   alt = '',
   className,
+  sizes,
   marks,
 }: {
   name: string;
@@ -42,10 +50,19 @@ export function Avatar({
   initialsFont?: 'body' | 'display';
   alt?: string;
   className?: string;
+  /** The img sizes, when the picture can show bigger than `size`. */
+  sizes?: string;
   /** Marks the picture for edit mode, as editable(path, 'picture'). */
   marks?: EditMarks;
 }) {
-  const style = { width: size, height: size, fontSize: Math.round(size / 3) };
+  // --avatar-size lets a page of tiles grow the picture into a tile's free
+  // room and never make it smaller than this (tokens.css, #273).
+  const style = {
+    width: size,
+    height: size,
+    fontSize: Math.round(size / 3),
+    '--avatar-size': `${size}px`,
+  } as CSSProperties;
   const classes = cn(
     'flex-none',
     shape === 'circle'
@@ -62,11 +79,13 @@ export function Avatar({
     return (
       <img
         {...marks}
-        {...imageAttrs(source, `${size}px`)}
+        {...part('picture')}
+        data-avatar=""
+        {...imageAttrs(source, sizes ?? `${size}px`)}
         alt={alt}
         width={size}
         height={size}
-        style={style}
+        style={focusStyle(source, style)}
         className={cn('object-cover', classes)}
       />
     );
@@ -74,6 +93,8 @@ export function Avatar({
   return (
     <span
       {...marks}
+      {...part('picture')}
+      data-avatar=""
       {...(alt ? { role: 'img', 'aria-label': alt } : { 'aria-hidden': true })}
       style={style}
       className={cn(

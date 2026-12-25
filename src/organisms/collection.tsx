@@ -1,5 +1,5 @@
 import { TitleWords } from '../molecules/highlighted-text';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { Block, type BlockRootProps } from '../atoms/block';
 import { SiteLink } from '../atoms/link';
 import { SectionBadge } from '../atoms/section-badge';
@@ -9,19 +9,31 @@ import { cleanCardMedia } from '../system/card-media';
 import { cleanCardPrice } from '../system/card-price';
 import { cn } from '../system/cn';
 import {
-  collectionColumns,
   collectionEnd,
   collectionItems,
-  collectionLayout,
   type CollectionColumns,
   type CollectionEnd,
   type CollectionItem,
   type CollectionLayout,
   type ShownCollectionItem,
+  ITEM_TITLE_WEIGHTS,
+  type ItemTitleWeight,
 } from '../system/collection';
+import {
+  cleanTextStyle,
+  textStyleCss,
+  type TextStyle,
+} from '../system/text-style';
 import { editable, editPath } from '../system/edit';
 import { filled } from '../system/filled';
-import { columnSizes } from '../system/image';
+import {
+  COLLECTION_LAYOUT,
+  itemLayout,
+  itemLayoutFromCollection,
+  itemPictureSizes,
+  type ItemLayout,
+  type ItemLayoutProps,
+} from '../system/item-layout';
 import { usePageWords } from '../system/page-words';
 import { sellJson } from '../system/sell';
 import { surfaceProps } from '../system/surface';
@@ -29,7 +41,9 @@ import { WORDS_EN } from '../system/words/en';
 import { CardActions } from '../molecules/card-actions';
 import { MediaBeside } from '../molecules/card-media';
 import { CardPriceView } from '../molecules/card-price';
+import { priceStyleProps, type PriceStyle } from '../system/price-style';
 import type { HeadingTag } from '../molecules/item-head';
+import { ItemList } from '../molecules/item-list';
 import { SellButton, type SellProps } from '../molecules/sell-button';
 
 /** The words a collection shows. */
@@ -40,21 +54,23 @@ export type CollectionLabels = {
 
 export const COLLECTION_LABELS: CollectionLabels = WORDS_EN.collection;
 
-/** Each item's width in a row to scroll: most of a phone, then a share of the row. */
-const CAROUSEL_COLUMNS: Record<CollectionColumns, string> = {
-  2: 'md:auto-cols-[calc((100%-0.625rem)/2)]',
-  3: 'md:auto-cols-[calc((100%-1.25rem)/3)]',
-  4: 'md:auto-cols-[calc((100%-1.875rem)/4)]',
-};
+/** An item with a picture stays at least this wide, in rem. */
+const COLLECTION_MIN_WIDTH = 8;
 
 const CARD =
   'bg-site-surface text-site-text rounded-block relative flex h-full flex-col gap-2 p-3 no-underline';
 
 type ItemContext = {
-  layout: CollectionLayout;
-  columns: CollectionColumns;
+  layout: ItemLayout;
   ratio: ThumbRatio;
   buttonLabel: ReactNode;
+  /** Every item's title and detail line, as their own text style. */
+  titleCss?: CSSProperties;
+  detailCss?: CSSProperties;
+  /** Prices as pills, at the end of each row in a list (price-style.ts). */
+  pill?: boolean;
+  /** The items' titles at their own weight. */
+  titleWeight?: ItemTitleWeight;
 } & Pick<SellProps, 'sellLabels' | 'renderBuy'>;
 
 /**
@@ -66,12 +82,16 @@ type ItemContext = {
 function ItemCard({
   item,
   layout,
-  columns,
   ratio,
   buttonLabel,
   sellLabels,
   renderBuy,
+  titleCss,
+  detailCss,
+  pill,
+  titleWeight,
 }: ItemContext & { item: ShownCollectionItem }) {
+  const weight = titleWeight ? { style: { fontWeight: titleWeight } } : {};
   const path = editPath('items', item.index) ?? 'items';
   const selling = Boolean(sellJson(item.sell));
   const media = cleanCardMedia(item.media);
@@ -80,6 +100,8 @@ function ItemCard({
   const buttons = cardActions(item.actions).length > 0;
   const href = filled(item.href) ? item.href : undefined;
   const whole = Boolean(href) && !selling && !buttons;
+  // In a list, a price drawn as a pill goes to the end of the row.
+  const priceAtEnd = Boolean(pill && price && layout.as === 'stack');
   const Tag = whole ? 'span' : 'div';
   const { style, ...surface } = surfaceProps(item.surface);
   const link = {
@@ -97,11 +119,26 @@ function ItemCard({
         {...link}
         action="view_item"
         className="text-site-text font-semibold underline-offset-2 hover:underline"
+        {...weight}
       >
-        <span {...editable(`${path}.title`)}>{item.title}</span>
+        <span
+          data-part="title"
+          {...editable(`${path}.title`)}
+          className={TITLE_WRAP}
+          style={titleCss}
+        >
+          {item.title}
+        </span>
       </SiteLink>
     ) : (
-      <Tag {...editable(`${path}.title`)} className="font-semibold">
+      <Tag
+        data-part="title"
+        {...editable(`${path}.title`)}
+        className={cn('font-semibold', TITLE_WRAP)}
+        style={
+          titleWeight ? { ...titleCss, fontWeight: titleWeight } : titleCss
+        }
+      >
         {item.title}
       </Tag>
     );
@@ -110,13 +147,17 @@ function ItemCard({
       {title}
       {filled(item.detail) ? (
         <Tag
+          data-part="detail"
           {...editable(`${path}.detail`, 'longText')}
           className="text-site-text-2 text-sm whitespace-pre-line"
+          style={detailCss}
         >
           {item.detail}
         </Tag>
       ) : null}
-      <CardPriceView price={price} edit={`${path}.price`} />
+      {priceAtEnd ? null : (
+        <CardPriceView price={price} edit={`${path}.price`} />
+      )}
     </>
   );
   const wordsBox = media ? (
@@ -131,17 +172,13 @@ function ItemCard({
   ) : (
     <Tag className="flex min-w-0 flex-1 flex-col gap-1">{words}</Tag>
   );
-  const list = layout === 'list';
+  const list = layout.as === 'stack';
   const picture = item.image ? (
     <Thumb
       src={item.image}
       alt={item.imageAlt ?? ''}
       ratio={list ? 'square' : ratio}
-      sizes={
-        list
-          ? '56px'
-          : columnSizes(1 / columns, layout === 'carousel' ? 0.85 : 1 / 2)
-      }
+      sizes={list ? '56px' : itemPictureSizes(layout)}
       className={list ? 'size-14' : 'w-full'}
       marks={editable(`${path}.image`, 'picture')}
     />
@@ -153,6 +190,13 @@ function ItemCard({
         <Tag className="flex items-center gap-3">
           {picture}
           {wordsBox}
+          {priceAtEnd ? (
+            <CardPriceView
+              price={price}
+              edit={`${path}.price`}
+              className="flex-none"
+            />
+          ) : null}
         </Tag>
       ) : (
         <>
@@ -164,6 +208,7 @@ function ItemCard({
   );
   const card = {
     'data-item-card': '',
+    'data-part': 'card' as const,
     ...surface,
     style,
   };
@@ -240,11 +285,12 @@ function EndRow({
   };
   const words = (
     <>
-      <Tag {...editable('end.title')} className="font-bold">
+      <Tag data-part="title" {...editable('end.title')} className="font-bold">
         {end.title}
       </Tag>
       {filled(end.detail) ? (
         <Tag
+          data-part="detail"
           {...editable('end.detail', 'longText')}
           className="text-site-text-2 text-sm whitespace-pre-line"
         >
@@ -315,40 +361,88 @@ function EndRow({
  * scroll runs no script and never moves by itself: Tab reaches it, the arrow
  * keys scroll it, and each item snaps into place.
  */
+/**
+ * A card's title keeps its words whole and only breaks a word too long for
+ * the whole line (ui#361). With the block's `anywhere` a title beside a
+ * price or in a two-up grid on a phone could be squeezed until ordinary
+ * words split.
+ */
+const TITLE_WRAP = '[overflow-wrap:break-word]';
+
+/**
+ * A card's title at its own size, but never so big on a narrow card that
+ * ordinary words break in the middle (ui#361). Above 24 px it shrinks with
+ * the card, to a ninth of one item's share of the width (`--items-n` side
+ * by side), and never below 18 px. A wide card keeps the size it was given,
+ * and so does every title of 24 px or less, as on pages saved before.
+ */
+export function cardTitleCss(style: unknown): CSSProperties | undefined {
+  const css = textStyleCss(style);
+  const size = cleanTextStyle(style)?.size;
+  if (!css || size === undefined || size <= 24) return css;
+  return {
+    ...css,
+    fontSize: `min(${String(css.fontSize)}, max(1.125rem, calc(100cqi / var(--items-n, 1) / 9)))`,
+  };
+}
+
 export function Collection({
   title,
   highlight,
   detail,
   items,
-  layout: layoutProp,
-  columns: columnsProp,
+  layout: oldLayout,
+  columns: oldColumns,
+  itemLayout: as,
+  perPhone,
+  perTablet,
+  perComputer,
+  peek,
+  arrows,
+  dots,
   ratio = 'square',
   end,
   buttonLabel: buttonLabelProp,
   sellLabels,
   renderBuy,
+  titleStyle,
+  detailStyle,
   labels,
   headingAs: Heading = 'h3',
+  priceStyle,
+  itemTitleWeight,
   ...root
 }: BlockRootProps &
+  ItemLayoutProps &
   Pick<SellProps, 'sellLabels' | 'renderBuy'> & {
     title?: string;
     /** Words of the title to set apart (see HIGHLIGHT_SETTING). */
     highlight?: string;
     detail?: ReactNode;
     items: CollectionItem[];
-    /** One under another (the default), in a grid, or in a row to scroll. */
+    /**
+     * @deprecated Use `itemLayout` and the counts for each screen. Read
+     * only when `itemLayout` is left out (see itemLayoutFromCollection).
+     */
     layout?: CollectionLayout;
-    /** Items to a row from a tablet up, in a grid or a row to scroll. */
+    /** @deprecated As `layout`: use `perTablet` and `perComputer`. */
     columns?: CollectionColumns;
-    /** The shape of each item's picture in a grid or a row to scroll. */
+    /** The shape of each item's picture, unless one sits under another. */
     ratio?: ThumbRatio;
     /** A row after the items, as a bundle of them all. */
     end?: CollectionEnd;
     /** The words on each buy button, for items that sell a product. */
     buttonLabel?: ReactNode;
+    /** Every item's title, as its own text style (see text-style.ts). */
+    titleStyle?: TextStyle;
+    /** Every item's detail line, as its own text style. */
+    detailStyle?: TextStyle;
     labels?: Partial<CollectionLabels>;
     headingAs?: HeadingTag;
+    /** Prices on a line under the words, or as pills (see price-style.ts). */
+    priceStyle?: PriceStyle;
+    /** How heavy each item's title is. Left out, semibold. */
+    itemTitleWeight?: ItemTitleWeight;
   }) {
   const words = usePageWords('collection', labels);
   const own = usePageWords('props');
@@ -357,23 +451,41 @@ export function Collection({
   const closing = collectionEnd(end);
   // Nothing to show takes no space (rule 12).
   if (!shown.length && !closing) return null;
-  const layout = collectionLayout(layoutProp);
-  const columns = collectionColumns(columnsProp);
+  // A page saved before the shared layouts draws as it did.
+  const layout = itemLayout(
+    {
+      ...(as === undefined
+        ? itemLayoutFromCollection(oldLayout, oldColumns)
+        : { itemLayout: as }),
+      ...(perPhone === undefined ? {} : { perPhone }),
+      ...(perTablet === undefined ? {} : { perTablet }),
+      ...(perComputer === undefined ? {} : { perComputer }),
+      peek,
+      arrows,
+      dots,
+    },
+    COLLECTION_LAYOUT
+  );
+  const { style: pillVars, ...pillMark } = priceStyleProps(priceStyle);
+  const pill = 'data-price-pill' in pillMark;
+  const titleWeight = ITEM_TITLE_WEIGHTS.includes(
+    itemTitleWeight as ItemTitleWeight
+  )
+    ? itemTitleWeight
+    : undefined;
   const context: ItemContext = {
     layout,
-    columns,
     ratio,
     buttonLabel,
     sellLabels,
     renderBuy,
+    titleCss: cardTitleCss(titleStyle),
+    detailCss: textStyleCss(detailStyle),
+    ...(pill ? { pill } : {}),
+    ...(titleWeight ? { titleWeight } : {}),
   };
   const cards = shown.map((item) => (
-    <li
-      key={`${item.index}-${item.title}`}
-      className={cn('m-0', layout === 'carousel' && 'snap-start')}
-    >
-      <ItemCard item={item} {...context} />
-    </li>
+    <ItemCard key={`${item.index}-${item.title}`} item={item} {...context} />
   ));
   const name = filled(title) ? title : words.name;
 
@@ -381,11 +493,14 @@ export function Collection({
     <Block
       name="collection"
       defaults={{ tone: 'plain' }}
-      data-layout={layout}
+      data-layout={layout.as}
       {...root}
+      {...pillMark}
+      {...(pill ? { style: { ...pillVars, ...root.style } } : {})}
     >
       {filled(title) ? (
         <Heading
+          data-part="title"
           {...editable('title')}
           className="text-block-title m-0 font-bold"
         >
@@ -394,48 +509,24 @@ export function Collection({
       ) : null}
       {filled(detail) ? (
         <p
+          data-part="detail"
           {...editable('detail', 'longText')}
           className="text-site-text-2 m-0 whitespace-pre-line"
         >
           {detail}
         </p>
       ) : null}
-      {!shown.length ? null : layout === 'carousel' ? (
-        // A scrolling area must be reachable with the keyboard (WCAG 2.1.1).
-        <div
-          role="region"
-          aria-label={name}
-          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-          tabIndex={0}
-          data-collection-track=""
-          className="rounded-block-inner -my-2 snap-x snap-mandatory [scrollbar-width:thin] overflow-x-auto overscroll-x-contain py-2 focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:scroll-smooth"
-        >
-          <ul
-            className={cn(
-              'm-0 grid list-none auto-cols-[85%] grid-flow-col gap-2.5 p-0',
-              CAROUSEL_COLUMNS[columns]
-            )}
-          >
-            {cards}
-          </ul>
-        </div>
-      ) : (
-        <ul
-          aria-label={filled(title) ? undefined : name}
-          className={cn(
-            'm-0 list-none p-0',
-            layout === 'list'
-              ? 'flex flex-col gap-2'
-              : cn(
-                  'grid grid-cols-2 gap-2.5',
-                  columns === 3 && 'md:grid-cols-3',
-                  columns === 4 && 'md:grid-cols-4'
-                )
-          )}
+      {shown.length ? (
+        <ItemList
+          layout={layout}
+          name={name}
+          label={filled(title) ? undefined : name}
+          gap={layout.as === 'stack' ? 0.5 : undefined}
+          minWidth={COLLECTION_MIN_WIDTH}
         >
           {cards}
-        </ul>
-      )}
+        </ItemList>
+      ) : null}
       {closing ? (
         <EndRow
           end={closing}

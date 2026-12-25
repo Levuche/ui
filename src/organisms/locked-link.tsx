@@ -239,13 +239,14 @@ export function LockedLink({
         >
           <summary
             data-action="lock_open"
+            data-part="button"
             className={siteButtonClasses({
               variant: buttonVariant,
               fullWidth: true,
               className: NO_MARKER,
             })}
           >
-            <LockIcon size={18} />
+            <LockIcon size={18} className="flex-none" />
             {buttonWords}
           </summary>
           <div className="flex flex-col gap-3 pt-3">
@@ -284,6 +285,7 @@ export function LockedLink({
                 </p>
                 {mode === 'warning' && filled(message) ? (
                   <div
+                    data-part="text"
                     {...editable('message', 'longText')}
                     className="text-site-text-2 whitespace-pre-line"
                   >
@@ -315,7 +317,7 @@ export function LockedLink({
       <SiteButton
         ref={trigger}
         variant={buttonVariant}
-        icon={<LockIcon size={18} />}
+        icon={<LockIcon size={18} className="flex-none" />}
         action="lock_open"
         aria-haspopup="dialog"
         fullWidth
@@ -418,6 +420,7 @@ export function LockedLink({
           <>
             {filled(message) ? (
               <div
+                data-part="text"
                 {...editable('message', 'longText')}
                 className="text-site-text-2 whitespace-pre-line"
               >

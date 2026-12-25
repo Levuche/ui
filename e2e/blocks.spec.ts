@@ -246,10 +246,15 @@ for (const [id, expected] of Object.entries(THEMES)) {
       await expect(
         offers.getByRole('link', { name: 'Book a call' })
       ).toHaveAttribute('href', 'https://example.com/book');
-      await expect(offers.getByRole('link', { name: 'Join' })).toHaveAttribute(
+      await expect(
+        offers.getByRole('link', { name: 'Join', exact: true })
+      ).toHaveAttribute('href', 'https://example.com/join');
+      const share = offers.getByRole('link', { name: 'Apply to join' });
+      await expect(share).toHaveAttribute(
         'href',
-        'https://example.com/join'
+        'https://app.levuche.com/affiliates/join/p_1'
       );
+      await expect(share).toHaveAttribute('data-action', 'affiliate_join');
     });
 
     test('the free guide checks the address before sending', async () => {
@@ -429,7 +434,7 @@ for (const [id, expected] of Object.entries(THEMES)) {
     test('questions open to show their answer', async () => {
       const reviews = panel.getByTestId('reviews');
       await expect(
-        reviews.getByRole('img', { name: '5 out of 5 stars' })
+        reviews.getByRole('img', { name: '5 out of 5 stars' }).first()
       ).toBeVisible();
       const answer = reviews.getByText(
         '100 prompts, a guide and 12 templates.'
@@ -475,14 +480,9 @@ for (const [id, expected] of Object.entries(THEMES)) {
         row.evaluate((el) => el.getAnimations()[0]?.playState);
       await strip.scrollIntoViewIfNeeded();
       await expect.poll(state).toBe('running');
-      await strip
-        .getByRole('button', { name: 'Stop the moving words' })
-        .click();
-      await expect.poll(state).toBe('paused');
-      await expect(
-        strip.getByRole('button', { name: 'Move the words again' })
-      ).toBeVisible();
-      // The ring around the picture reads its words once, and pauses too.
+      // No pause button on the strip or the ring (ui#482).
+      await expect(strip.getByRole('button')).toHaveCount(0);
+      // The ring around the picture reads its words once, and keeps turning.
       await expect(
         motion.getByText('Chai • Stories • Since 2019', { exact: true })
       ).toHaveCount(1);
@@ -493,10 +493,9 @@ for (const [id, expected] of Object.entries(THEMES)) {
       // Scroll the still box, not the turning svg, which is never "stable".
       await motion.locator('[data-word-ring]').scrollIntoViewIfNeeded();
       await expect.poll(turning).toBe('running');
-      await motion
-        .getByRole('button', { name: 'Stop the turning words' })
-        .click();
-      await expect.poll(turning).toBe('paused');
+      await expect(
+        motion.locator('[data-word-ring]').getByRole('button')
+      ).toHaveCount(0);
     });
 
     test('has no serious accessibility problems', async ({ page }) => {
@@ -532,7 +531,7 @@ test('nothing moves for visitors who ask for less motion', async ({ page }) => {
     (el) => el.getAnimations({ subtree: true }).length
   );
   expect(moving).toBe(0);
-  // Nothing to pause, so no pause buttons, and the words sit still, once.
+  // No pause buttons, and the words sit still, once.
   await expect(motion.getByRole('button')).toHaveCount(0);
   await expect(motion.locator('li:visible')).toHaveCount(3);
 });
