@@ -4,6 +4,23 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## 0.32.7 (2026-12-25)
+
+Fixes only (#567), for Contributions and Live status.
+
+**An app must change:** move `@levuche/ui` to `v0.32.7`. Nothing else is
+required. A test that compares a page's stored HTML sees new classes on
+Contributions and Live status.
+
+### Fixed
+
+- Contributions opens on the newest weeks on a phone, where a year is wider
+  than its card. It opened on the oldest (#567).
+- Contributions stays inside its card when the section is set to Centre or
+  End. It made a phone's page wider than its screen (#567).
+- A long channel name breaks inside its card in Live status, and Live now
+  stays on one line beside it (#567).
+
 ## 0.32.6 (2026-12-25)
 
 Fixes only (#561, #562, #564): centred lists keep their width, words and links on

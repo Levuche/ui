@@ -316,10 +316,13 @@ export function LiveStatus({
           return (
             <>
               <div className="flex items-center justify-between gap-2">
-                <Heading className="text-block-title m-0 font-bold">
+                <Heading className="text-block-title m-0 min-w-0 font-bold">
                   {status.channel}
                 </Heading>
-                <Badge tone={status.live ? 'solid' : 'outline'}>
+                <Badge
+                  tone={status.live ? 'solid' : 'outline'}
+                  className="max-w-3/5 flex-none"
+                >
                   {status.live ? (
                     <span
                       aria-hidden
