@@ -73,6 +73,16 @@ export function hasRightToLeftLetters(text: unknown): boolean {
 }
 
 /**
+ * dir="auto" for a part whose words have right-to-left letters, to spread on
+ * its element: a heading or a question starts from the same side as the
+ * RichText with it, which does the same (ui#471, app#1505). Nothing for
+ * other words, which keep the markup they had.
+ */
+export function autoDir(text: unknown): { dir?: 'auto' } {
+  return hasRightToLeftLetters(text) ? { dir: 'auto' } : {};
+}
+
+/**
  * The ready word set a language uses: "pt-BR" uses "pt", and a language
  * without a set of its own uses English.
  */

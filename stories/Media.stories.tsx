@@ -22,7 +22,7 @@ export const Video: Story = {
   play: async ({ canvas, canvasElement, userEvent }) => {
     await expect(canvasElement.querySelector('iframe')).toBeNull();
     await userEvent.click(
-      canvas.getByRole('link', { name: 'Play: How tea came to India' })
+      canvas.getByRole('link', { name: 'Play: How tea came to India, YouTube' })
     );
     await waitFor(() =>
       expect(canvasElement.querySelector('iframe')).not.toBeNull()
@@ -56,7 +56,7 @@ export const Playlist: Story = {
   },
   play: async ({ canvas, canvasElement, userEvent }) => {
     const play = canvas.getByRole('link', {
-      name: 'Play: Tea, start to finish',
+      name: 'Play: Tea, start to finish, YouTube',
     });
     await expect(play).toHaveAttribute(
       'href',

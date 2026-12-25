@@ -73,7 +73,9 @@ test.describe('with no script, as on a live page', () => {
     const cover = video.locator('summary');
     const player = video.locator('object');
     await expect(cover).toBeVisible();
-    await expect(cover).toHaveAccessibleName('Play: How tea came to India');
+    await expect(cover).toHaveAccessibleName(
+      'Play: How tea came to India, YouTube'
+    );
     await expect(player).toBeHidden();
     const before = await video.boundingBox();
     await page.waitForLoadState('networkidle');
