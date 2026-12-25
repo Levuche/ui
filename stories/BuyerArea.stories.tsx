@@ -286,8 +286,8 @@ export const PurchasesLongest: AccountStory = {
     const row = canvasElement
       .querySelector('[data-purchase-kind]')!
       .getBoundingClientRect();
-    const state = canvas
-      .getByText('Ends on December 31, 2027')
+    const state = canvasElement
+      .querySelector('[data-state="ending"]')!
       .getBoundingClientRect();
     await expect(title.width).toBeGreaterThan(row.width * 0.75);
     await expect(state.bottom).toBeLessThanOrEqual(title.top);

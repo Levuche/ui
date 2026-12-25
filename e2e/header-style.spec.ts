@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { createElement as h } from 'react';
+import { createElement as h, type ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
   BLOCKS,
@@ -93,11 +93,7 @@ const CSS = readdirSync('gallery-dist/assets')
   .map((file) => readFileSync(`gallery-dist/assets/${file}`, 'utf8'))
   .join('\n');
 
-async function show(
-  page: Page,
-  element: ReturnType<typeof header>,
-  dir = 'ltr'
-) {
+async function show(page: Page, element: ReactElement, dir = 'ltr') {
   await page.setContent(
     `<!doctype html><html dir="${dir}"><head><style>${CSS}</style></head><body style="margin:0;width:390px">${renderToStaticMarkup(
       h(CreatorTheme, { theme: { scheme: 'light' } }, element)
