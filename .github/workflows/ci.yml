@@ -220,7 +220,7 @@ jobs:
 
       - name: Make every reference picture again
         run: |
-          npm run test:screenshots -- --update-snapshots=all -g "Row and button looks|Buyer area|Blocks/Profile|Example pages|Link markers|Creator page|Grid page|Right to left|Edit mode|Block frame|Every setting|Live status"
+          npm run test:screenshots -- dsf.spec.ts
 
       - name: Commit the pictures and check them
         env:
