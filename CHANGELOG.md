@@ -4,6 +4,29 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## 0.32.5 (2026-12-25)
+
+Fixes only (#557): a screen reader says whose photo is at the top of a page,
+and a word ring no longer shows its separator twice.
+
+**An app must change:** move `@levuche/ui` to `v0.32.5`. Nothing else is
+required. A test that compares a page's stored HTML sees the photo's new
+`alt`.
+
+### Fixed
+
+- The Profile's photo has the creator's name as its description (#501). It
+  had none, so a screen reader skipped it. Initials, drawn when there's no
+  picture, stay silent: the name is beside them.
+- The word ring keeps one separator where its words meet (#502). Words typed
+  with one at the start or the end, as `Tax • Raises • Roth •`, showed two
+  side by side. This covers the ring's own separator and •, ·, ∙ and |.
+
+### Added
+
+- `THIRD_PARTY_NOTICES.md` says where the example pictures and other outside
+  parts came from (#556). It ships with the package.
+
 ## 0.32.4 (2026-12-24)
 
 Fixes only: a page with a Latest videos section no longer slides sideways on
