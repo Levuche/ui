@@ -3485,7 +3485,11 @@ dialog[data-overlay-kind][data-overlay-motion='none']::backdrop {
  * fill-effects.ts). The row's own fill is drawn again on its ::before,
  * masked to the shape, and the row's own is kept to its words (where the
  * words cover it), so the row keeps its HTML, tap size and focus ring. The
- * line and the shadow are drop shadows of that shape, so they follow it.
+ * line and the shadow are drop shadows of the whole row, so they follow the
+ * shape (ui#560): on the masked ::before the mask would cut them off,
+ * since a mask is applied after a filter. A see-through or frosted fill
+ * (edge-glass) keeps them on the ::before, faint and inside the shape: on
+ * the row they'd outline its words, and stop the frost seeing the page.
  * Each shape is one fixed tile, so a torn edge is the same on every visit.
  */
 [data-row-style~='edge'] [data-variant='row']:not(ul) {
@@ -3603,6 +3607,22 @@ dialog[data-overlay-kind][data-overlay-motion='none']::backdrop {
   backdrop-filter: blur(var(--edge-frost, 0px)) saturate(1.2);
   filter: var(--edge-line,) var(--edge-shadow,);
 }
+:is(
+  [data-row-style~='edge']:not([data-row-style~='edge-glass'])
+    [data-variant='row']:not(ul),
+  [data-button-style~='edge']:not([data-button-style~='edge-glass'])
+    :is(a, button).rounded-site-button.bg-site-button
+) {
+  filter: var(--edge-line,) var(--edge-shadow,);
+}
+:is(
+  [data-row-style~='edge']:not([data-row-style~='edge-glass'])
+    [data-variant='row']:not(ul),
+  [data-button-style~='edge']:not([data-button-style~='edge-glass'])
+    :is(a, button).rounded-site-button.bg-site-button
+)::before {
+  filter: none;
+}
 /* A row's opacity would stop its frosted ::before seeing the page. */
 :is(
   [data-row-style~='edge'][data-row-style~='frost']
@@ -3651,6 +3671,29 @@ dialog[data-overlay-kind][data-overlay-motion='none']::backdrop {
   box-shadow:
     0 0 0 var(--photo-gap-width) var(--photo-gap),
     0 0 0 var(--photo-out) var(--photo-ring);
+}
+/*
+ * The name and its tick (ui#560). The room for the tick is padding after
+ * the name's last word, and a negative margin moves the tick into it, so the
+ * tick takes no width of its own and never goes to the next line. It's
+ * centred on the capitals. A name or a badge that wraps lines up with the
+ * header's own align.
+ */
+[data-name-tick] {
+  min-width: 0;
+}
+[data-name-tick] > :first-child {
+  padding-inline-end: calc(var(--tick-size, 1.25rem) + 0.375rem);
+}
+[data-name-tick] > [data-tick] {
+  margin-inline-start: calc(-1 * var(--tick-size, 1.25rem));
+  vertical-align: calc(0.36em - var(--tick-size, 1.25rem) / 2);
+}
+.text-center > [data-profile-stack] > :is(h1, h2, h3, h4, h5, h6) {
+  justify-content: center;
+}
+.text-end > [data-profile-stack] > :is(h1, h2, h3, h4, h5, h6) {
+  justify-content: flex-end;
 }
 [data-tick-own] svg {
   width: 55%;
