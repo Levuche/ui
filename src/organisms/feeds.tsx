@@ -84,7 +84,7 @@ export function LatestVideos({
           <>
             <ul
               className={cn(
-                '@container m-0 grid list-none grid-cols-1 gap-3 p-0',
+                '@container m-0 grid w-full list-none grid-cols-1 gap-3 p-0',
                 columns >= 2 && '@md:grid-cols-2',
                 columns === 3 && '@3xl:grid-cols-3'
               )}
@@ -457,7 +457,8 @@ export function EventList({
     <>
       <div
         className={cn(
-          'flex min-w-0 flex-col gap-0.5',
+          // A word longer than the card breaks, so it never runs out of it.
+          'flex min-w-0 flex-col gap-0.5 [overflow-wrap:anywhere]',
           // In a row the words keep room to read: where the buttons leave
           // them less, the buttons go below. A card is a column already.
           layout.as === 'stack' ? 'grow basis-48' : 'flex-1'

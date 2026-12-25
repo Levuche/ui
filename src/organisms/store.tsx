@@ -324,7 +324,9 @@ export function TopPicks(
             // The card draws its own Affiliate mark, so the link adds none.
             sponsored={pick.affiliate ? 'hidden' : false}
             action="pick_click"
-            className="bg-site-surface-2 rounded-block-inner flex items-center gap-3 p-2 no-underline transition-opacity hover:opacity-90 motion-reduce:transition-none"
+            // The words keep room to read: where the price and the mark
+            // would leave them less, those go below.
+            className="bg-site-surface-2 rounded-block-inner flex flex-wrap items-center gap-3 p-2 no-underline transition-opacity hover:opacity-90 motion-reduce:transition-none"
           >
             {pick.image !== undefined ? (
               <Thumb
@@ -336,7 +338,7 @@ export function TopPicks(
                 marks={editable(editPath('picks', n, 'image'), 'picture')}
               />
             ) : null}
-            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="flex min-w-0 flex-[1_1_7rem] flex-col gap-0.5 [overflow-wrap:anywhere]">
               <span
                 data-part="name"
                 {...editable(editPath('picks', n, 'name'))}
@@ -354,7 +356,7 @@ export function TopPicks(
                 </span>
               ) : null}
             </span>
-            <span className="flex flex-none flex-col items-end gap-1">
+            <span className="ms-auto flex max-w-full flex-none flex-col items-end gap-1">
               {pick.price ? (
                 <Price
                   value={pick.price}

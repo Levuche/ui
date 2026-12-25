@@ -83,7 +83,13 @@ export function ItemList({
       data-items={layout.as}
       aria-label={swipe ? undefined : label}
       style={swipe ? gapStyle : { ...style, ...gapStyle }}
-      className={cn('m-0 list-none p-0', !swipe && className)}
+      // Side by side, the list takes the whole width whatever the section's
+      // side: centred, it would shrink to one narrow column.
+      className={cn(
+        'm-0 list-none p-0',
+        layout.as !== 'stack' && 'w-full',
+        !swipe && className
+      )}
     >
       {items.map((item, i) => (
         <li
@@ -100,7 +106,7 @@ export function ItemList({
   );
   if (!swipe) return list;
   return (
-    <div data-items-frame="" className={className}>
+    <div data-items-frame="" className={cn('w-full', className)}>
       {/* A scrolling area must be reachable with the keyboard (WCAG 2.1.1). */}
       <div
         role="region"

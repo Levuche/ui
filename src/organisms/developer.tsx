@@ -446,7 +446,7 @@ export function RepoList({
         {(repos) => (
           <ul
             className={cn(
-              '@container m-0 grid list-none grid-cols-1 gap-3 p-0',
+              '@container m-0 grid w-full list-none grid-cols-1 gap-3 p-0',
               columns === 2 && '@lg:grid-cols-2'
             )}
           >
@@ -521,8 +521,13 @@ export function PackageStats({
         {(pkg) => (
           <>
             <Heading className="m-0 inline-flex items-center gap-2 font-mono text-base font-bold">
-              <CodeIcon size={18} />
-              <SiteLink href={pkg.url} newTab action="package_click">
+              <CodeIcon size={18} className="flex-none" />
+              <SiteLink
+                href={pkg.url}
+                newTab
+                action="package_click"
+                className="min-w-0 [overflow-wrap:anywhere]"
+              >
                 {pkg.name}
               </SiteLink>
             </Heading>
