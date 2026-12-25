@@ -259,10 +259,39 @@ async function show(
   { scheme = 'light', behind = '' }: { scheme?: string; behind?: string } = {}
 ) {
   await page.setContent(
-    `<!doctype html><html><head><style>${CSS()}</style></head><body style="margin:0;width:390px;padding:24px;${behind}">${renderToStaticMarkup(
+    `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1"><style>${CSS()}</style></head><body style="margin:0;width:390px;padding:24px;${behind}">${renderToStaticMarkup(
       h(CreatorTheme, { theme: { scheme } } as never, element)
     )}</body></html>`
   );
+}
+
+/**
+ * The share of dark pixels along an element's bottom edge, from what the
+ * browser drew: a `filter` value can be right while a mask cuts it off.
+ */
+async function darkAlongBottom(
+  page: Page,
+  target: ReturnType<Page['locator']>
+) {
+  const box = (await target.boundingBox())!;
+  const shot = await page.screenshot({
+    clip: { x: box.x, y: box.y + box.height - 4, width: box.width, height: 8 },
+  });
+  return page.evaluate(async (png) => {
+    const picture = new Image();
+    picture.src = `data:image/png;base64,${png}`;
+    await picture.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = picture.width;
+    canvas.height = picture.height;
+    const context = canvas.getContext('2d')!;
+    context.drawImage(picture, 0, 0);
+    const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+    let dark = 0;
+    for (let i = 0; i < data.length; i += 4)
+      if (data[i]! + data[i + 1]! + data[i + 2]! < 200) dark += 1;
+    return dark / (data.length / 4);
+  }, shot.toString('base64'));
 }
 
 const rowOf = (page: Page) => page.locator('a[data-variant="row"]').first();
@@ -327,7 +356,8 @@ test.describe('in a browser', () => {
         const words = el.querySelector('span span, span')!;
         return {
           mask: before.maskImage || before.webkitMaskImage,
-          filter: before.filter,
+          maskedFilter: before.filter,
+          filter: own.filter,
           ownShadow: own.boxShadow,
           clip: own.backgroundClip,
           // The words aren't masked: only ::before is.
@@ -336,7 +366,9 @@ test.describe('in a browser', () => {
         };
       });
       expect(drawn.mask).toContain('data:image/svg+xml');
+      // On the row, not on the masked ::before, which would cut it off.
       expect(drawn.filter).toContain('drop-shadow');
+      expect(drawn.maskedFilter).toBe('none');
       expect(drawn.ownShadow).toBe('none');
       expect(drawn.clip).toBe('text');
       expect(drawn.ownMask).toBe('none');
@@ -351,6 +383,38 @@ test.describe('in a browser', () => {
       expect(outline).not.toBe('none');
     });
   }
+
+  for (const edge of ['wavy', 'scalloped', 'zigzag', 'torn'] as const) {
+    test(`a ${edge} edge’s line and shadow are drawn (#560)`, async ({
+      page,
+    }) => {
+      await show(page, list({ ...HARD, edge, edgeDepth: 8 }));
+      expect(await darkAlongBottom(page, rowOf(page))).toBeGreaterThan(0.2);
+      // With neither, nothing is.
+      await show(page, list({ fill: '#FFFFFF', edge, edgeDepth: 8 }));
+      expect(await darkAlongBottom(page, rowOf(page))).toBe(0);
+    });
+  }
+
+  test('a see-through or frosted shape keeps its filter off the row', async ({
+    page,
+  }) => {
+    // A filter on the row would outline its words through the fill, and
+    // stop its frost seeing the page.
+    for (const glass of [{ fillOpacity: 70 }, { frost: 8 }]) {
+      const style: RowStyle = { ...HARD, ...glass, edge: 'torn' };
+      expect(rowStyleProps(style)['data-row-style']!.split(' ')).toContain(
+        'edge-glass'
+      );
+      await show(page, list(style));
+      expect(
+        await rowOf(page).evaluate((el) => [
+          getComputedStyle(el).filter,
+          getComputedStyle(el, '::before').filter.includes('drop-shadow'),
+        ])
+      ).toEqual(['none', true]);
+    }
+  });
 
   test('a filled button takes the same shadow, glass and edge', async ({
     page,
@@ -369,11 +433,12 @@ test.describe('in a browser', () => {
     const button = page.locator('a.rounded-site-button').first();
     const drawn = await button.evaluate((el) => ({
       mask: getComputedStyle(el, '::before').maskImage,
-      filter: getComputedStyle(el, '::before').filter,
+      filter: getComputedStyle(el).filter,
       height: el.getBoundingClientRect().height,
     }));
     expect(drawn.mask).toContain('data:image/svg+xml');
     expect(drawn.filter).toContain('drop-shadow');
     expect(drawn.height).toBeGreaterThanOrEqual(44);
+    expect(await darkAlongBottom(page, button)).toBeGreaterThan(0.1);
   });
 });

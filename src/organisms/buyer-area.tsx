@@ -112,10 +112,12 @@ function StatePill({
   children,
   strong = false,
   state,
+  className,
 }: {
   children: ReactNode;
   strong?: boolean;
   state: string;
+  className?: string;
 }) {
   return (
     <span
@@ -124,7 +126,8 @@ function StatePill({
         'rounded-full px-2.5 py-0.5 text-xs font-semibold',
         strong
           ? 'bg-site-button text-site-on-button'
-          : 'bg-site-surface-2 text-site-text'
+          : 'bg-site-surface-2 text-site-text',
+        className
       )}
     >
       {children}
@@ -522,36 +525,46 @@ export function BuyerAccount({
                     size={20}
                     className="text-site-text-2 mt-0.5 flex-none"
                   />
-                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                  {/* The state sits beside the kind, never beside the title,
+                      so a long title keeps the row's whole width on a phone
+                      (#560). It stays last in the HTML: a screen reader
+                      hears what it is before where it stands. The titles
+                      break anywhere, so one long word can't widen the kind's
+                      column. */}
+                  <div className="grid min-w-0 flex-1 grid-cols-[minmax(min-content,1fr)_auto] items-center gap-x-3 gap-y-1">
                     <span className="text-site-text-2 text-xs font-semibold">
                       {words[purchase.kind]}
                     </span>
                     <SiteHeading
                       as={subHeading}
                       size="sm"
-                      className="break-words"
+                      className="col-span-2 [overflow-wrap:anywhere]"
                     >
                       {purchase.title}
                     </SiteHeading>
                     {purchase.detail ? (
-                      <SiteText muted className="text-sm break-words">
+                      <SiteText
+                        muted
+                        className="col-span-2 text-sm [overflow-wrap:anywhere]"
+                      >
                         {purchase.detail}
                       </SiteText>
                     ) : null}
                     {bought ? (
-                      <SiteText muted className="text-sm">
+                      <SiteText muted className="col-span-2 text-sm">
                         {fill(words.bought, { date: bought })}
                       </SiteText>
                     ) : null}
+                    {state ? (
+                      <StatePill
+                        state={purchase.state!}
+                        strong={purchase.state === 'payment-failed'}
+                        className="col-start-2 row-start-1"
+                      >
+                        {state}
+                      </StatePill>
+                    ) : null}
                   </div>
-                  {state ? (
-                    <StatePill
-                      state={purchase.state!}
-                      strong={purchase.state === 'payment-failed'}
-                    >
-                      {state}
-                    </StatePill>
-                  ) : null}
                 </div>
                 {purchase.href ? (
                   <SiteLinkButton

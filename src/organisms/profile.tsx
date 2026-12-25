@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { Avatar } from '../atoms/avatar';
 import { Block, type BlockRootProps } from '../atoms/block';
 import { CheckIcon } from '../atoms/icons';
@@ -176,10 +176,30 @@ export function CreatorHeader({
         )}
         style={ownName ? { ...nameStyle.style, ...ownName } : nameStyle.style}
       >
-        <span data-part="name" {...editable('name')}>
-          {name}
-        </span>
-        {tickOnPhoto ? null : tick}
+        {tick && !tickOnPhoto ? (
+          // The tick stays with the name's last word when the name takes two
+          // lines (#560, drawn by tokens.css). Room for it is kept after
+          // that word, so it can't go to a line of its own.
+          <span
+            data-name-tick=""
+            style={
+              ownTick?.width
+                ? ({ '--tick-size': ownTick.width } as CSSProperties)
+                : undefined
+            }
+          >
+            <span>
+              <span data-part="name" {...editable('name')}>
+                {name}
+              </span>
+            </span>
+            {tick}
+          </span>
+        ) : (
+          <span data-part="name" {...editable('name')}>
+            {name}
+          </span>
+        )}
         {filled(badge) ? (
           // A small pill, not words at the name's size, so a longer badge
           // goes under the name instead of squeezing it. The space keeps the
