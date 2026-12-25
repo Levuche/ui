@@ -681,6 +681,9 @@ test('with no cover a player says what it is and where it’s from (app#1501)', 
       })
     );
   expect(video(null)).toContain('data-blank-cover');
+  // Every word it shows is in the button's name too, for someone who says it.
+  expect(video(null)).toContain('aria-label="Play: Chai at dawn, YouTube"');
+  expect(video()).toContain('aria-label="Play: Chai at dawn"');
   // Left empty, YouTube's own picture is the cover.
   expect(video()).not.toContain('data-blank-cover');
 });

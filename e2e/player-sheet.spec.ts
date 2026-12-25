@@ -63,7 +63,9 @@ test('a player outside a sheet waits for a press, then plays in place (ui#495)',
   // it, held out of the drawing until the <details> is open.
   expect(html).toMatch(/<details[^>]*data-player="in-place"/);
   expect(html).not.toMatch(/<details[^>]* open/);
-  expect(html).toMatch(/<summary[^>]*aria-label="Play: How tea came to India"/);
+  expect(html).toMatch(
+    /<summary[^>]*aria-label="Play: How tea came to India, YouTube"/
+  );
   const player = /<object[^>]*>/.exec(html)?.[0] ?? '';
   expect(player).toContain(
     'data="https://www.youtube-nocookie.com/embed/M7lc1UVf-VE?autoplay=1&amp;rel=0"'

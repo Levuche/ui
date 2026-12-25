@@ -283,7 +283,9 @@ export function PlayFrame({
       />
     );
   }
-  const label = playLabel ?? embedWords.play.replace('{title}', title);
+  const play = playLabel ?? embedWords.play.replace('{title}', title);
+  // Every word on the frame is in its name, for a visitor who speaks it.
+  const label = blank && !cover ? `${play}, ${blank.site}` : play;
   const button = 'bg-site-button text-site-on-button';
   /** The cover again, with no words: what an <object> falls back to. */
   const face = (
@@ -307,7 +309,7 @@ export function PlayFrame({
       </span>
     </>
   );
-  // The control's own name (aria-label) says the title already.
+  // The control's own name (aria-label) says these words already.
   const front =
     blank && !cover ? (
       <span
@@ -340,7 +342,7 @@ export function PlayFrame({
               >
                 {blank.title}
               </span>
-            ) : null}
+            ) : null}{' '}
             <span className="text-site-text-2 text-sm leading-tight">
               {blank.site}
             </span>

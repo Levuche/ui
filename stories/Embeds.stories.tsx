@@ -36,7 +36,9 @@ type Story = StoryObj<typeof meta>;
 export const Spotify: Story = {
   play: async ({ canvas, canvasElement }) => {
     await expect(canvasElement.querySelector('iframe')).toBeNull();
-    const play = canvas.getByRole('link', { name: 'Play: Chai at dawn' });
+    const play = canvas.getByRole('link', {
+      name: 'Play: Chai at dawn, Spotify',
+    });
     await expect(play).toHaveAttribute('data-action', 'play_spotify');
   },
 };
@@ -66,13 +68,13 @@ export const WithoutACover: Story = {
   play: async ({ canvas, canvasElement }) => {
     const covers = canvasElement.querySelectorAll('[data-blank-cover]');
     await expect(covers).toHaveLength(3);
-    await expect(covers[0]).toHaveTextContent('Chai at dawnSpotify');
+    await expect(covers[0]).toHaveTextContent('Chai at dawn Spotify');
     // The title is above this one already.
     await expect(covers[1]).toHaveTextContent('Spotify');
     await expect(covers[1]).not.toHaveTextContent('Chai at dawn');
     await expect(covers[2]).toHaveTextContent('Instagram');
     await expect(
-      canvas.getAllByRole('link', { name: 'Play: Chai at dawn' })
+      canvas.getAllByRole('link', { name: 'Play: Chai at dawn, Spotify' })
     ).toHaveLength(2);
   },
 };
@@ -108,7 +110,9 @@ export const SoundCloud: StoryObj<typeof SoundCloudEmbed> = {
   ),
   play: async ({ canvas, canvasElement }) => {
     await expect(canvasElement.querySelector('iframe')).toBeNull();
-    const play = canvas.getByRole('link', { name: 'Play: Chai at dawn' });
+    const play = canvas.getByRole('link', {
+      name: 'Play: Chai at dawn, SoundCloud',
+    });
     await expect(play).toHaveAttribute('data-action', 'play_soundcloud');
     await expectTapSize(play, 'Play');
     await expect(
@@ -161,7 +165,7 @@ export const AppleMusic: StoryObj<typeof AppleMusicEmbed> = {
   play: async ({ canvas, canvasElement }) => {
     await expect(canvasElement.querySelector('iframe')).toBeNull();
     await expect(
-      canvas.getByRole('link', { name: 'Play: Monsoon songs' })
+      canvas.getByRole('link', { name: 'Play: Monsoon songs, Apple Music' })
     ).toHaveAttribute('data-action', 'play_applemusic');
     await expect(playerHeight(canvasElement, /Monsoon songs/)).toBeGreaterThan(
       playerHeight(canvasElement, /Chai at dawn/)
@@ -180,7 +184,9 @@ export const Deezer: StoryObj<typeof DeezerEmbed> = {
     />
   ),
   play: async ({ canvas }) => {
-    const play = canvas.getByRole('link', { name: 'Listen: Morning chai' });
+    const play = canvas.getByRole('link', {
+      name: 'Listen: Morning chai, Deezer',
+    });
     await expect(play).toHaveAttribute('data-action', 'play_deezer');
     await expectTapSize(play, 'Play');
   },
@@ -210,11 +216,13 @@ export const AmazonMusic: StoryObj<typeof AmazonMusicEmbed> = {
   ),
   play: async ({ canvas, canvasElement }) => {
     await expect(canvasElement.querySelector('iframe')).toBeNull();
-    const play = canvas.getByRole('link', { name: 'Play: Monsoon songs' });
+    const play = canvas.getByRole('link', {
+      name: 'Play: Monsoon songs, Amazon Music',
+    });
     await expect(play).toHaveAttribute('data-action', 'play_amazonmusic');
     await expectTapSize(play, 'Play');
     await expect(
-      canvas.getByRole('link', { name: 'Play: Morning chai' })
+      canvas.getByRole('link', { name: 'Play: Morning chai, Amazon Music' })
     ).toHaveAttribute('data-action', 'play_amazonmusic');
     await expect(
       canvas.getByRole('link', { name: /Desi Origins on Amazon Music/ })
@@ -311,12 +319,12 @@ export const PodcastAndTwitch: StoryObj<typeof LinkEmbed> = {
     await expect(blocks[0]).toHaveAttribute('data-service', 'applepodcasts');
     await expect(blocks[1]).toHaveAttribute('data-service', 'twitch');
     const podcast = canvas.getByRole('link', {
-      name: 'Play: Chai talks, episode 12',
+      name: 'Play: Chai talks, episode 12, Apple Podcasts',
     });
     await expect(podcast).toHaveAttribute('data-action', 'play_applepodcasts');
     await expectTapSize(podcast, 'Play');
     const twitch = canvas.getByRole('link', {
-      name: 'Play: The great bake-off stream',
+      name: 'Play: The great bake-off stream, Twitch',
     });
     await expect(twitch).toHaveAttribute(
       'href',
@@ -351,7 +359,7 @@ export const XAndThreadsPosts: StoryObj<typeof LinkEmbed> = {
     await expect(blocks[0]).toHaveAttribute('data-service', 'x');
     await expect(blocks[1]).toHaveAttribute('data-service', 'threads');
     const x = canvas.getByRole('link', {
-      name: 'Play: My post about the new menu',
+      name: 'Play: My post about the new menu, X',
     });
     await expect(x).toHaveAttribute('data-action', 'play_x');
     await expect(x).toHaveAttribute(
@@ -360,7 +368,9 @@ export const XAndThreadsPosts: StoryObj<typeof LinkEmbed> = {
     );
     await expectTapSize(x, 'Play');
     await expect(
-      canvas.getByRole('link', { name: 'Play: Behind the kitchen door' })
+      canvas.getByRole('link', {
+        name: 'Play: Behind the kitchen door, Threads',
+      })
     ).toHaveAttribute('data-action', 'play_threads');
   },
 };
