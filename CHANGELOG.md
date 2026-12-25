@@ -4,6 +4,37 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## 0.32.6 (2026-12-25)
+
+Fixes only (#561, #562): centred lists keep their width, words and links on
+coloured and quiet cards can be read, long words stay inside their card, and
+shaped rows keep their line and shadow.
+
+**An app must change:** move `@levuche/ui` to `v0.32.6`. Nothing else is
+required. A test that compares a page's stored HTML sees new classes on
+lists, Events, Locked link, Package stats and Top picks, and a wrapper around
+a name with a tick.
+
+### Fixed
+
+- A list keeps the section's whole width when the section is set to Centre or
+  End (#562). Latest videos, Repositories, Stats, the tile gallery and any
+  list in a grid, a swipe row or masonry shrank to a sliver.
+- A box inside an Accent, Band, Notice or solid colour card is a shade away
+  from its words, so they read at 4.5:1 there too (#562). It was a shade
+  nearer them.
+- Links on a quiet (`muted`) or pressed-in (`inset`) card take a fifth of the
+  words' colour, so one that only just passes on the page passes there
+  (#562).
+- A word longer than its card breaks inside it in Events, Locked link,
+  Package stats and Top picks, and a pick's price goes below its words when
+  there's no room beside them (#562).
+- Link rows and buttons with a wavy, scalloped, zigzag or torn edge show
+  their line and shadow (#561). A see-through or frosted one still shows none
+  outside its shape.
+- A long title in a buyer's purchases has the row's whole width on a phone,
+  and the tick stays after the last word of a creator's name (#561).
+
 ## 0.32.5 (2026-12-25)
 
 Fixes only (#557): a screen reader says whose photo is at the top of a page,
