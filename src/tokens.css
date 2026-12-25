@@ -535,6 +535,18 @@
   --site-button: var(--site-accent);
   --site-on-button: var(--site-on-accent);
 }
+/*
+ * A quiet or pressed-in card is a shade nearer the page's words, so a link
+ * that only just passes 4.5:1 on the page failed on it. A fifth of the
+ * words' colour brings the worst such pair back over 4.5:1.
+ */
+[data-site] [data-block]:is([data-tone='muted'], [data-tone='inset']) {
+  --site-link: color-mix(
+    in oklab,
+    var(--site-page-link) 80%,
+    var(--site-page-text)
+  );
+}
 [data-block] {
   --block-pad: 0.875rem;
   --block-gap: 0.75rem;

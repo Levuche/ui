@@ -146,6 +146,65 @@ test('words in a box inside a coloured card can be read, in every look', async (
     }
 });
 
+test('a link on a quiet or pressed-in card can be read, in every look', async ({
+  page,
+}) => {
+  const themes = [
+    ...SITE_LOOK_NAMES.flatMap((name) =>
+      (['light', 'dark'] as const).map((scheme) => ({
+        ...lookTheme(name, scheme),
+        scheme,
+      }))
+    ),
+    // A creator's link that only just passes on the page itself.
+    {
+      scheme: 'light' as const,
+      colors: { bg: '#ffffff', text: '#111111', link: '#767676' },
+    },
+  ];
+  for (const theme of themes) {
+    await draw(
+      page,
+      (['muted', 'inset'] as const).map((tone) =>
+        createElement(
+          BLOCK_COMPONENT(BLOCKS.find((block) => block.id === 'text-block')!),
+          { key: tone, tone, text: 'Hello' }
+        )
+      ),
+      theme
+    );
+    const pairs = await page
+      .locator('#drawn-test [data-block]')
+      .evaluateAll((cards) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 1;
+        const pen = canvas.getContext('2d', { willReadFrequently: true })!;
+        const hex = (colour: string) => {
+          pen.fillStyle = colour;
+          pen.fillRect(0, 0, 1, 1);
+          return `#${[...pen.getImageData(0, 0, 1, 1).data.slice(0, 3)]
+            .map((part) => part.toString(16).padStart(2, '0'))
+            .join('')}`;
+        };
+        return cards.map((card) => {
+          const link = document.createElement('i');
+          link.style.color = 'var(--site-link)';
+          card.append(link);
+          return [
+            hex(getComputedStyle(link).color),
+            hex(getComputedStyle(card).backgroundColor),
+          ] as const;
+        });
+      });
+    expect(pairs).toHaveLength(2);
+    for (const [link, card] of pairs)
+      expect(
+        contrastRatio(link, card),
+        `${JSON.stringify(theme.colors)}: ${link} on ${card}`
+      ).toBeGreaterThanOrEqual(4.5);
+  }
+});
+
 test('a word longer than the card breaks inside it', async ({ page }) => {
   const LONG = 'Donaudampfschifffahrtsgesellschaftskapitänsmützenabzeichen';
   const props: Record<string, Record<string, unknown>> = {
