@@ -170,12 +170,13 @@ test('5: a colour for words set apart has to read', () => {
   expect(highlightColorIssue('#9A3E16', { colors: { bg: '#F6F0E6' } })).toBe(
     null
   );
-  // They can sit in body text, so they need what body text needs.
-  expect(
-    highlightColorIssue('#DC6530', { colors: { bg: '#F6F0E6' } })?.needed
-  ).toBe(4.5);
+  // A title carries it at 3:1; small words draw a deeper shade (app#731,
+  // highlight-small.spec.ts).
+  expect(highlightColorIssue('#DC6530', { colors: { bg: '#F6F0E6' } })).toBe(
+    null
+  );
   const faint = highlightColorIssue('#F6E0D0', { colors: { bg: '#FFFFFF' } });
-  expect(faint?.needed).toBe(4.5);
+  expect(faint?.needed).toBe(3);
   expect(highlightColorIssue('url(x)')).toBe(null);
 });
 

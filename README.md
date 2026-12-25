@@ -56,7 +56,7 @@ Install a released version straight from GitHub (no npm account or token
 needed):
 
 ```bash
-npm install github:Levuche/ui#v0.32.3
+npm install github:Levuche/ui#v0.32.4
 ```
 
 The package ships TypeScript source. In a Next.js app:
@@ -129,6 +129,26 @@ contrastIssues({ colors: { accent: '#fbbf24', onAccent: '#ffffff' } });
 //    change: 'onAccent', suggestion: '#545454', ... }, ...]
 ```
 
+A colour for words set apart (`highlightColor`, the page's or a section's)
+needs only 3:1, which `highlightColorIssue(color, theme, look)` checks. A
+title shows it exactly as picked, and smaller words draw it in the nearest
+shade of the same hue that reaches 4.5:1, which `highlightSmallColor` gives
+an editor to show or explain.
+
+### Reminders for an editor
+
+Two checks find what a visitor would miss, to list beside a field and never
+to refuse a page over:
+
+- `pictureDescriptionIssues(id, props)`: the pictures in a section with an
+  empty description and no words beside them, as
+  `[{ path: ['pictures', 0, 'alt'], label: 'What it shows' }]`. A picture
+  beside its own title isn't one, since an empty description is right when
+  it only repeats those words.
+- `customStyleWarnings(css)`: a custom style that hides the outline showing
+  people on a keyboard where they are, with nothing in its place, with its
+  line and what to do.
+
 ## Theming
 
 Every block reads only `--site-*` CSS variables. `<CreatorTheme>` sets them:
@@ -177,7 +197,8 @@ Every block reads only `--site-*` CSS variables. `<CreatorTheme>` sets them:
   holds up to `MAX_SECTION_CSS` (6,000) characters and the site's
   `MAX_SITE_CSS` (10,000); a longer one is refused whole with
   `customStyleTooLong`'s sentence, which says how far over it is. See
-  `src/system/custom-style.ts`.
+  `src/system/custom-style.ts`. What's allowed but hides the keyboard's
+  focus outline is in `customStyleWarnings`.
   A style reaches a part of a section by its **part name**, never by its
   place in the markup: every meaningful part carries `data-part`
   (`[data-part='title'] { letter-spacing: -0.02em }`). The same part has

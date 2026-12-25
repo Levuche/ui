@@ -141,6 +141,23 @@ export const Repos: StoryObj<typeof RepoList> = {
   },
 };
 
+/** A name with no place to break stays in its card on the narrowest phone. */
+export const ReposWithALongName: StoryObj<typeof RepoList> = {
+  globals: onScreen('small'),
+  render: () => (
+    <RepoList
+      title="Pinned"
+      data={[{ ...REPOS[0], name: 'averyveryverylongname'.repeat(4) }]}
+      locale="en"
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.scrollWidth).toBeLessThanOrEqual(
+      canvasElement.clientWidth
+    );
+  },
+};
+
 /** A package's version, weekly downloads and a chart, on a tablet. */
 export const Package: StoryObj<typeof PackageStats> = {
   globals: onScreen('tablet'),

@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 import {
   ActionCard,
+  CreatorTheme,
+  highlightSmallColor,
   LinkCard,
   MembershipCard,
   SectionHeading,
@@ -26,6 +28,8 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+const BRIGHT_PAGE = { bg: '#F6F0E6', surface: '#FFFFFF' };
 
 /** Each section's words set apart. */
 const setApart = (root: HTMLElement) => [
@@ -84,6 +88,50 @@ export const EverySection: Story = {
     await expect(canvasElement.querySelector('em strong')?.textContent).toBe(
       'inner'
     );
+  },
+};
+
+/**
+ * A colour that's bright enough for a title but not for small words: the
+ * title shows it as picked, and the text a deeper shade of it that reads.
+ */
+export const BrightColour: Story = {
+  render: () => (
+    <CreatorTheme
+      theme={{ colors: BRIGHT_PAGE, highlightColor: '#DC6530' }}
+      className="p-4"
+    >
+      <div className="flex flex-col gap-4">
+        <SectionHeading title="New drop today" highlight="today" />
+        <TextBlock text="Free postage until Sunday." highlight="Sunday" />
+        <LinkCard
+          href="https://example.com/small"
+          title="A small card"
+          highlight="small"
+          size="sm"
+        />
+        <LinkCard
+          href="https://example.com/muted"
+          title="A muted card"
+          highlight="muted"
+          tone="muted"
+        />
+      </div>
+    </CreatorTheme>
+  ),
+  play: async ({ canvasElement }) => {
+    const shade = highlightSmallColor('#DC6530', { colors: BRIGHT_PAGE })!;
+    const rgb = (hex: string) =>
+      `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`;
+    const colours = setApart(canvasElement).map(
+      (em) => getComputedStyle(em).color
+    );
+    await expect(colours).toEqual([
+      rgb('#DC6530'),
+      rgb(shade),
+      rgb(shade),
+      rgb(shade),
+    ]);
   },
 };
 

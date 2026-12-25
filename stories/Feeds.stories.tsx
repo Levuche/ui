@@ -109,6 +109,42 @@ export const Videos: Story = {
   },
 };
 
+/** A cover with its own size, as YouTube's are: larger than the phone. */
+const COVER = {
+  src: `data:image/svg+xml,${encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720"><rect width="1280" height="720" fill="#b45309"/></svg>'
+  )}`,
+  width: 1280,
+  height: 720,
+};
+
+/**
+ * On the narrowest phone, one to a row: each cover is as wide as the list,
+ * whatever its own size, and nothing slides sideways.
+ */
+export const VideosOnASmallPhone: Story = {
+  globals: onScreen('small'),
+  args: { data: VIDEOS.map((video) => ({ ...video, thumbnail: COVER })) },
+  play: async ({ canvasElement }) => {
+    const list = canvasElement.querySelector('ul')!;
+    const covers = list.querySelectorAll('img');
+    await expect(covers).toHaveLength(4);
+    for (const cover of covers)
+      await expect(Math.round(cover.getBoundingClientRect().width)).toBe(
+        Math.round(list.getBoundingClientRect().width)
+      );
+    await expect(canvasElement.scrollWidth).toBeLessThanOrEqual(
+      canvasElement.clientWidth
+    );
+  },
+};
+
+/** On a usual phone too. */
+export const VideosOnAPhone: Story = {
+  ...VideosOnASmallPhone,
+  globals: onScreen('phone'),
+};
+
 /** While the app fetches the channel. */
 export const VideosLoading: Story = {
   args: { data: null, loading: true },
@@ -127,6 +163,25 @@ export const Posts: StoryObj<typeof LatestPosts> = {
       'datetime',
       '2026-11-12'
     );
+  },
+};
+
+/** A picture keeps its square beside a long post, never a tall strip. */
+export const PostsWithPictures: StoryObj<typeof LatestPosts> = {
+  globals: onScreen('small'),
+  render: () => (
+    <LatestPosts
+      title="From the blog"
+      data={POSTS.map((post) => ({ ...post, image: COVER }))}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const pictures = canvasElement.querySelectorAll('li img');
+    await expect(pictures).toHaveLength(2);
+    for (const picture of pictures) {
+      const { width, height } = picture.getBoundingClientRect();
+      await expect(Math.round(height)).toBe(Math.round(width));
+    }
   },
 };
 
