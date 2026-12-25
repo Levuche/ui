@@ -252,8 +252,14 @@ export function ContributionGraph({
                   new Intl.NumberFormat(locale).format(year.total)
                 )}
               </p>
-              <div className="overflow-x-auto" aria-hidden>
-                <div className="grid w-max grid-flow-col grid-rows-7 gap-[3px]">
+              {/* Laid out from its end, so on a phone, where a year is wider
+                  than the card, the newest weeks show first and the older
+                  ones are a scroll away. */}
+              <div
+                className="flex flex-row-reverse overflow-x-auto"
+                aria-hidden
+              >
+                <div className="me-auto grid w-max flex-none grid-flow-col grid-rows-7 gap-[3px]">
                   {contributionCells(year.weeks).flatMap((week, w) =>
                     week.map((count, d) => (
                       <span

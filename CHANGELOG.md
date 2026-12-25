@@ -6,7 +6,7 @@ change when it moves to that version.
 
 ## 0.32.6 (2026-12-25)
 
-Fixes only (#561, #562): centred lists keep their width, words and links on
+Fixes only (#561, #562, #564): centred lists keep their width, words and links on
 coloured and quiet cards can be read, long words stay inside their card, and
 shaped rows keep their line and shadow.
 
@@ -32,6 +32,8 @@ a name with a tick.
 - Link rows and buttons with a wavy, scalloped, zigzag or torn edge show
   their line and shadow (#561). A see-through or frosted one still shows none
   outside its shape.
+- A long word stays inside the Membership, Booking, Map and Newsletter cards
+  on a narrow phone, and initials are never half an emoji (#564).
 - A long title in a buyer's purchases has the row's whole width on a phone,
   and the tick stays after the last word of a creator's name (#561).
 
