@@ -279,7 +279,7 @@ export function SaveContact({
   detail?: ReactNode;
   buttonLabel?: ReactNode;
   buttonVariant?: SiteButtonVariant;
-  /** Defaults to the name, as "Desi Origins.vcf". */
+  /** Defaults to the name, as "Asha Rao.vcf". */
   fileName?: string;
   headingAs?: HeadingTag;
 }) {

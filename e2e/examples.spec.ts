@@ -134,6 +134,60 @@ test('a header badge is a status, not a product, and a message is whole', () => 
   }
 });
 
+test('no made-up creator shows the tick', () => {
+  for (const [at, block] of blocks())
+    expect(block.props.verified ?? false, at).toBe(false);
+});
+
+test('a shop front has a shop, and each category its own section', () => {
+  const holds = (example: (typeof ALL)[number], type: string) =>
+    example.blocks.some((block) => block.type === type);
+  const prices = (example: (typeof ALL)[number]) =>
+    objects(example.blocks.map((block) => block.props)).filter(
+      (props) => typeof props.value === 'string'
+    ).length;
+  for (const [category, type] of [
+    ['music', 'audio-player'],
+    ['writers', 'newsletter-band'],
+    ['art', 'contact-form'],
+  ])
+    expect(
+      EXAMPLES.filter(
+        (example) => example.category === category && holds(example, type!)
+      ).length,
+      category
+    ).toBeGreaterThanOrEqual(3);
+  // The Christmas shop fronts are made by hand, around one download each.
+  const byHand = new Set(
+    Object.values(SEASONAL_EXAMPLES)
+      .flat()
+      .map((example) => example.slug)
+  );
+  const shops = EXAMPLES.filter(
+    (example) => example.recipe === 'shop' && !byHand.has(example.slug)
+  );
+  expect(shops.length).toBeGreaterThan(20);
+  for (const shop of shops) {
+    expect(holds(shop, 'collection'), shop.slug).toBe(true);
+    expect(prices(shop), shop.slug).toBeGreaterThanOrEqual(3);
+  }
+});
+
+test('a renamed brand keeps its address, and names in a category differ', () => {
+  const food = EXAMPLES.filter((example) => example.category === 'food');
+  for (const slug of ['crumb-and-ember', 'pickle-lantern', 'crumb-theory'])
+    expect(food.some((example) => example.slug === slug)).toBe(true);
+  // Two names that start alike read as one brand (website#455).
+  for (const word of ['Crumb', 'Pickle'])
+    expect(
+      food.filter((example) => example.name.startsWith(word)).length,
+      word
+    ).toBe(1);
+  expect(
+    new Set(EXAMPLES.map(({ category, slug }) => `${category}/${slug}`)).size
+  ).toBe(EXAMPLES.length);
+});
+
 const CSS = readdirSync('gallery-dist/assets')
   .filter((file) => file.endsWith('.css'))
   .map((file) => readFileSync(`gallery-dist/assets/${file}`, 'utf8'))

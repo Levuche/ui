@@ -1917,7 +1917,7 @@ export const LOOK_SETTINGS = [
       accent: 'Accent',
       band: 'Band',
       notice: 'Notice',
-      outline: 'Outline',
+      outline: 'Outlined card',
       plain: 'On the page',
       inset: 'Pressed in',
     },

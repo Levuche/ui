@@ -351,7 +351,7 @@ const PRESETS = page({
       'Pine & Pixel',
       'Warm, glowing Christmas photo presets for your phone.',
       'glowing',
-      { layout: 'row', nameWeight: 'black', verified: true }
+      { layout: 'row', nameWeight: 'black' }
     ),
     heading(
       'Twinkle lights, candle glow, snowy mornings',

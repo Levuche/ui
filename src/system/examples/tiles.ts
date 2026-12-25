@@ -11,12 +11,12 @@ export const TILE_BRANDS: Record<
 > = {
   food: [
     [
-      'Crumb & Ember',
+      'Hearthwood Loaves',
       'Wood-fired bakes and the recipes behind them.',
       'Wood-fired bakes',
     ],
     [
-      'Pickle Lantern',
+      'Slow Jar Ferments',
       'Small-batch ferments, classes and a monthly jar.',
       'a monthly jar',
     ],
@@ -108,7 +108,7 @@ export const TILE_BRANDS: Record<
   local: [
     [
       'Kettle & Kerb',
-      'A corner cafe with bikes outside and cake inside.',
+      'A corner café with bikes outside and cake inside.',
       'cake inside',
     ],
     [

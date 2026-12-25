@@ -65,8 +65,13 @@ true }` or `{ field, blank: true }` for a setting a product replaces, a
   `exampleStarter`, which keeps only design settings, empties lists, blanks
   required words and drops `verified`, `lat` and `lng`, is still exported
   but the app's new-page flow no longer uses it. A
-  brand's slug is its address on levuche.com, so never rename a brand or
-  reorder a category's list. The 2 pages of tiles in each category
+  brand's slug is its address on levuche.com, so never reorder a category's
+  list, and give a renamed brand its old slug in `KEPT_SLUGS`
+  (`catalog.ts`). What a category is known for is in `signature.ts`: the
+  shop with prices every Shop front has, and one section for its creators
+  (a song for music, a newsletter for writers and food, a contact form for
+  art). Use only sections every page gets free there. No example shows the
+  tick (website#391). The 2 pages of tiles in each category
   (`tiles.ts`, layout `tiles`) are built after its 20 for that reason, and
   carry `grid`: each block's place on phone, tablet and desktop, in block
   order, for even rows. The app keeps its own copy of nothing: it reads
