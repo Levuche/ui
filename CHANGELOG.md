@@ -4,6 +4,25 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## 0.32.8 (2026-12-26)
+
+Fixes only (#571): a page with next to nothing on it is one centred column on
+a tablet and a computer.
+
+**An app must change:** move `@levuche/ui` to `v0.32.8`. Nothing else is
+required. A live page with only a profile and one or two links, and no saved
+arrangement, looks different on a tablet and a computer. So does a test that
+checks where `defaultLayout` or `pageLayouts` puts those blocks. If your help
+says the profile always sits beside the rest, add this case.
+
+### Fixed
+
+- A page with only a profile and one or two links, such as its social icons
+  and a button, is one centred column on a tablet and a computer (#303). The
+  two sat in a column each, far apart on an empty screen. A third link, or any
+  other section, brings the two columns back. A phone and a saved arrangement
+  stay as they were.
+
 ## 0.32.7 (2026-12-25)
 
 Fixes only (#567), for Contributions and Live status.
