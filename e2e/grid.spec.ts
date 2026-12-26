@@ -103,6 +103,68 @@ test('a page with no profile uses the whole width', () => {
   expect(desktop.app).toMatchObject({ x: 5, w: 5 });
 });
 
+test('a page with only a profile and a link or two is one centred column (#303)', () => {
+  const profile: GridBlockSpec = { i: 'profile', kind: 'profile' };
+  const socials: GridBlockSpec = { i: 'socials', kind: 'link' };
+  const button: GridBlockSpec = { i: 'button', kind: 'link' };
+  for (const screen of ['tablet', 'desktop'] as const) {
+    for (const blocks of [
+      [profile, socials],
+      [profile, socials, button],
+    ]) {
+      const layout = defaultLayout(blocks, screen);
+      const { minW, maxW } = limitsFor('profile', screen);
+      let row = 0;
+      for (const item of layout) {
+        expect(item.w, screen).toBe(layout[0].w);
+        // As much room on its left as on its right.
+        expect(item.x * 2 + item.w, screen).toBe(GRID_COLUMNS);
+        expect(item.y, screen).toBe(row);
+        row += item.h;
+      }
+      expect(layout.map((item) => item.i)).toEqual(blocks.map(({ i }) => i));
+      expect(layout[0].w, screen).toBeGreaterThanOrEqual(minW);
+      expect(layout[0].w, screen).toBeLessThanOrEqual(maxW);
+      // Opened in an editor and saved as it is, it stays where it was.
+      expect(fitLayout(layout, blocks, screen)).toEqual(layout);
+    }
+  }
+});
+
+test('a third link, or anything bigger, goes beside the profile again (#303)', () => {
+  const links = ['a', 'b', 'c'].map((i) => ({ i, kind: 'link' as const }));
+  for (const rest of [
+    links,
+    [{ i: 'video', kind: 'media' as const }],
+    [links[0], { i: 'about', kind: 'text' as const }],
+  ]) {
+    const blocks: GridBlockSpec[] = [
+      { i: 'profile', kind: 'profile' },
+      ...rest,
+    ];
+    expect(byId(defaultLayout(blocks, 'tablet')).profile).toMatchObject({
+      x: 0,
+      w: 4,
+    });
+    expect(byId(defaultLayout(blocks, 'desktop')).profile).toMatchObject({
+      x: 6,
+      w: 4,
+    });
+  }
+});
+
+test('a saved arrangement of a short page stays as the creator put it (#303)', () => {
+  const blocks: GridBlockSpec[] = [
+    { i: 'profile', kind: 'profile' },
+    { i: 'socials', kind: 'link' },
+  ];
+  const saved: GridLayout = [
+    { i: 'profile', x: 0, y: 0, w: 4, h: 3 },
+    { i: 'socials', x: 4, y: 0, w: 6, h: 1 },
+  ];
+  expect(pageLayouts(blocks, { desktop: saved }).desktop).toEqual(saved);
+});
+
 test('anything can join the profile in the side column', () => {
   const blocks: GridBlockSpec[] = [
     ...BLOCKS,
