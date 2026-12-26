@@ -521,6 +521,10 @@ the editor's preview; `e2e/screen-widths.spec.ts` keeps the three in step. A kin
 so with `grid: { minWidth: 9 }` in the registry (2 columns on a desktop, 5
 on a phone; social-card, site-image, text-block so far, ui#248), and an app
 passes `blockGridSize(type)` as `size` to `SiteGrid` and to `limitsFor`.
+`defaultLayout` puts a profile and one or two `link` blocks (social icons
+are kind `link`) in one centred column on a tablet and a desktop (ui#303);
+a third link, or any other kind, brings the two columns back. A saved
+arrangement is never changed by it.
 Before adding `grid` to a section, look at it 5 phone columns wide (about
 10rem): whole words, a 44 px button. Beside a profile (3 columns at least)
 7 are left, so three small tiles, not four. `fitLayout` wraps a row whose

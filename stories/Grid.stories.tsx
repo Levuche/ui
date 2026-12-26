@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
-import { CreatorHeader, SiteGrid, type PageLayouts } from '../src';
+import { CreatorHeader, SiteGrid, SocialIcons, type PageLayouts } from '../src';
 import { SampleGridPage } from './sample-grid';
 import { SCREENS, onScreen, type ScreenName } from './screens';
 
@@ -240,4 +240,76 @@ export const ProfileWithOnlyANameOnDesktop: Story = {
   render: onlyAName,
   globals: { theme: 'light', ...onScreen('desktop') },
   play: async ({ canvasElement }) => expectNoSpaceUnder(canvasElement),
+};
+
+/*
+ * A page with only a profile and social icons (#303): one centred column on
+ * a tablet and a computer, the icons right under the profile, not a column
+ * each with an empty screen between them.
+ */
+const aShortPage = () => (
+  <SiteGrid
+    blocks={[
+      {
+        id: 'profile',
+        kind: 'profile',
+        children: (
+          <CreatorHeader name="Riya Bakes" tagline="Cakes and small bakes" />
+        ),
+      },
+      {
+        id: 'socials',
+        kind: 'link',
+        children: (
+          <SocialIcons
+            links={[
+              { href: 'https://instagram.com/riyabakes', label: 'Instagram' },
+              { href: 'https://youtube.com/@riyabakes', label: 'YouTube' },
+            ]}
+          />
+        ),
+      },
+    ]}
+  />
+);
+
+async function expectOneCentredColumn(root: HTMLElement, screen: ScreenName) {
+  await expectGridFits(root, screen);
+  const profile = boxOf(root, 'profile');
+  const socials = boxOf(root, 'socials');
+  const grid = root.querySelector('[data-site-grid]')!.getBoundingClientRect();
+  await expect(Math.round(socials.left)).toBe(Math.round(profile.left));
+  await expect(Math.round(socials.right)).toBe(Math.round(profile.right));
+  await expect(socials.top).toBeGreaterThanOrEqual(profile.bottom);
+  const before = profile.left - grid.left;
+  const after = grid.right - profile.right;
+  await expect(Math.abs(before - after)).toBeLessThan(2);
+}
+
+export const ShortPageOnPhone: Story = {
+  render: aShortPage,
+  globals: { theme: 'light', ...onScreen('phone') },
+  play: async ({ canvasElement }) =>
+    expectOneCentredColumn(canvasElement, 'phone'),
+};
+
+export const ShortPageOnTablet: Story = {
+  render: aShortPage,
+  globals: { theme: 'light', ...onScreen('tablet') },
+  play: async ({ canvasElement }) =>
+    expectOneCentredColumn(canvasElement, 'tablet'),
+};
+
+export const ShortPageOnDesktop: Story = {
+  render: aShortPage,
+  globals: { theme: 'light', ...onScreen('desktop') },
+  play: async ({ canvasElement }) =>
+    expectOneCentredColumn(canvasElement, 'desktop'),
+};
+
+export const ShortPageOnDesktopRightToLeft: Story = {
+  render: aShortPage,
+  globals: { theme: 'dark', direction: 'rtl', ...onScreen('desktop') },
+  play: async ({ canvasElement }) =>
+    expectOneCentredColumn(canvasElement, 'desktop'),
 };

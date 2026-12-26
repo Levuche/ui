@@ -2227,6 +2227,9 @@ import { SiteGrid, type PageLayouts } from '@levuche/ui';
   in a grid on the left, two links or cards to a row where they fit, and the
   profile on the right. Set `side: true` on any block to put it in the
   profile's column too.
+  A page with only a profile and one or two links (its social icons, a
+  button) is one centred column on a tablet and a desktop: there's nothing
+  to put beside the profile.
 - **Size limits:** each block has a `kind` (profile, link, links, tile,
   chip, card, media, gallery, text or band), and `BLOCK_SIZES` gives each kind's smallest
   and largest width and height in rem. `limitsFor(kind, screen)` turns those
