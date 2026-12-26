@@ -1943,7 +1943,7 @@ export const LOOK_SETTINGS = [
     type: 'choice',
     options: BLOCK_RADII,
     optionLabels: {
-      theme: 'As the page',
+      theme: 'Default',
       none: 'Square',
       sm: 'Slightly round',
       md: 'Round',
@@ -2182,14 +2182,14 @@ export const LOOK_SETTINGS = [
     type: 'choice',
     options: BLOCK_MOTIONS,
     optionLabels: {
-      none: 'As the page',
+      none: 'Default',
       fade: 'Fade in',
       rise: 'Rise',
       scale: 'Grow',
       still: 'Already there',
     },
     default: 'none',
-    help: 'Left as the page, the section appears as the page’s sections do. Already there keeps it still whatever the page does. Always still for visitors who ask for less motion.',
+    help: 'Left on Default, the section appears as the page’s sections do. Already there keeps it still whatever the page does. Always still for visitors who ask for less motion.',
     panel: 'style',
   },
   {
@@ -2320,7 +2320,7 @@ export const LOOK_SETTINGS = [
     type: 'choice',
     options: SITE_TAPS,
     optionLabels: {
-      auto: 'As the page',
+      auto: 'Default',
       press: 'Press down',
       none: 'Stay still',
     },
