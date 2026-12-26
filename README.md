@@ -56,7 +56,7 @@ Install a released version straight from GitHub (no npm account or token
 needed):
 
 ```bash
-npm install github:Levuche/ui#v0.32.7
+npm install github:Levuche/ui#v0.32.8
 ```
 
 The package ships TypeScript source. In a Next.js app:
@@ -2227,6 +2227,9 @@ import { SiteGrid, type PageLayouts } from '@levuche/ui';
   in a grid on the left, two links or cards to a row where they fit, and the
   profile on the right. Set `side: true` on any block to put it in the
   profile's column too.
+  A page with only a profile and one or two links (its social icons, a
+  button) is one centred column on a tablet and a desktop: there's nothing
+  to put beside the profile.
 - **Size limits:** each block has a `kind` (profile, link, links, tile,
   chip, card, media, gallery, text or band), and `BLOCK_SIZES` gives each kind's smallest
   and largest width and height in rem. `limitsFor(kind, screen)` turns those
@@ -2542,8 +2545,8 @@ Accessibility tab shows the same checks while you work. CI runs them as
 It is published at https://storybook.levuche.com from the dev branch, and
 every pull request into dev gets its own Storybook preview link, posted as a
 comment (`.github/workflows/storybook.yml`, `wrangler.jsonc`). The workflow
-needs the `CLOUDFLARE_API_TOKEN` secret and the `CLOUDFLARE_ACCOUNT_ID`
-variable, the same pair the website uses.
+needs the `CLOUDFLARE_API_TOKEN` secret of the GitHub environment `storybook`
+and the `CLOUDFLARE_ACCOUNT_ID` variable.
 
 ### Adding a block
 

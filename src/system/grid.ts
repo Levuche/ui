@@ -312,6 +312,17 @@ function stretchSide(side: GridLayout, main: GridLayout) {
   return [...side, ...main];
 }
 
+/*
+ * One centred column for a page with next to nothing on it, every block one
+ * under the other in the order given: as wide as a profile may be, in an
+ * even number of columns, so it sits in the middle.
+ */
+function centredColumn(blocks: GridBlockSpec[], screen: GridScreen) {
+  const { maxW } = limitsFor('profile', screen);
+  const w = maxW - (maxW % 2);
+  return stackLayout(blocks, (GRID_COLUMNS - w) / 2, w);
+}
+
 /**
  * The arrangement a page starts with on each screen:
  *
@@ -320,6 +331,11 @@ function stretchSide(side: GridLayout, main: GridLayout) {
  *   other on the right
  * - desktop: the rest in a grid on the left, two cards to a row where they
  *   fit, and the profile in a column on the right
+ *
+ * A page whose rest is only one or two links (its social icons and a button,
+ * say) has nothing to put beside the profile: in two columns they'd sit far
+ * apart on an empty screen. A tablet and a desktop show it in one centred
+ * column (#303).
  */
 export function defaultLayout(
   blocks: GridBlockSpec[],
@@ -331,6 +347,9 @@ export function defaultLayout(
     return screen === 'desktop'
       ? packLayout(blocks, 0, GRID_COLUMNS)
       : stackLayout(blocks);
+  }
+  if (main.length <= 2 && main.every((block) => block.kind === 'link')) {
+    return centredColumn(blocks, screen);
   }
   if (screen === 'tablet') {
     return stretchSide(stackLayout(side, 0, 4), stackLayout(main, 4, 6));
