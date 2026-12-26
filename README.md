@@ -2542,8 +2542,8 @@ Accessibility tab shows the same checks while you work. CI runs them as
 It is published at https://storybook.levuche.com from the dev branch, and
 every pull request into dev gets its own Storybook preview link, posted as a
 comment (`.github/workflows/storybook.yml`, `wrangler.jsonc`). The workflow
-needs the `CLOUDFLARE_API_TOKEN` secret and the `CLOUDFLARE_ACCOUNT_ID`
-variable, the same pair the website uses.
+needs the `CLOUDFLARE_API_TOKEN` secret of the GitHub environment `storybook`
+and the `CLOUDFLARE_ACCOUNT_ID` variable.
 
 ### Adding a block
 
