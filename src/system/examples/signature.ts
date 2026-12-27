@@ -7,6 +7,9 @@ import type { CategoryId, ExampleBlock } from './types';
  * window with its prices, and the one section its creators come for, such
  * as a song to play for musicians or a newsletter for writers. Only
  * sections every page gets free, so a copied example can go live as it is.
+ *
+ * A gig is one that comes round every month, said in words: a date would
+ * pass, and the example would say "Ended" from then on.
  */
 
 type ShopItem = [title: string, detail: string, price: string];
@@ -218,4 +221,75 @@ export function signature(
     };
   const contact = CONTACTS[category];
   return contact ? { type: 'contact-form', props: contact } : null;
+}
+
+/** The shows among the writers' brands, whose visitors come to listen. */
+const PODCASTS = new Set([
+  'The Long Way Round',
+  'Monsoon Mysteries',
+  'The Cricket Pod',
+  'Two Moms Talking',
+  'Haunted Hindi',
+  'The Money Diaries Pod',
+  'Film Club Fridays',
+]);
+
+/**
+ * A podcast's player, or null for a brand that isn't a show. It plays the
+ * sample song, so it's the show's theme tune, not an episode.
+ */
+export function podcast(
+  name: string,
+  index: number,
+  pictures: readonly string[]
+): ExampleBlock | null {
+  if (!PODCASTS.has(name)) return null;
+  return {
+    type: 'audio-player',
+    props: {
+      src: SAMPLE_SONG,
+      title: 'Our theme tune',
+      detail: name,
+      image: `/examples/${pictures[index % pictures.length]}.jpg`,
+    },
+  };
+}
+
+const GIGS: [title: string, venue: string, description: string][] = [
+  [
+    'First Friday live',
+    'The Boathouse',
+    'The first Friday of every month. Doors at 7 pm, music from 8.',
+  ],
+  [
+    'Sunday Sessions',
+    'The Lantern Room',
+    'The last Sunday of every month. A quiet set, all seated, from 6 pm.',
+  ],
+  [
+    'Late Set Saturday',
+    'Platform Nine',
+    'The second Saturday of every month. Two sets, from 10 pm.',
+  ],
+];
+
+/** A musician's monthly show with its tickets, or null elsewhere. */
+export function gig(
+  category: CategoryId,
+  index: number,
+  pictures: readonly string[]
+): ExampleBlock | null {
+  if (category !== 'music') return null;
+  const [title, venue, description] = GIGS[index % GIGS.length]!;
+  return {
+    type: 'event-card',
+    props: {
+      title,
+      venue,
+      description,
+      href: 'https://example.com/tickets',
+      image: `/examples/${pictures[(index + 2) % pictures.length]}.jpg`,
+      tile: '2x2',
+    },
+  };
 }

@@ -148,6 +148,8 @@ test('a shop front has a shop, and each category its own section', () => {
     ).length;
   for (const [category, type] of [
     ['music', 'audio-player'],
+    ['music', 'event-card'],
+    ['writers', 'audio-player'],
     ['writers', 'newsletter-band'],
     ['art', 'contact-form'],
   ])
@@ -171,6 +173,20 @@ test('a shop front has a shop, and each category its own section', () => {
     expect(holds(shop, 'collection'), shop.slug).toBe(true);
     expect(prices(shop), shop.slug).toBeGreaterThanOrEqual(3);
   }
+});
+
+test('an event has no date that would pass, and says when in words', () => {
+  let events = 0;
+  for (const [at, block] of blocks()) {
+    if (block.type !== 'event-card') continue;
+    events += 1;
+    expect(block.props.start, at).toBeUndefined();
+    expect(block.props.end, at).toBeUndefined();
+    expect(block.props.description, at).toMatch(/every month/);
+    // Only the large card shows the description, so when it is.
+    expect(block.props.tile, at).toBe('2x2');
+  }
+  expect(events).toBeGreaterThan(0);
 });
 
 test('a renamed brand keeps its address, and names in a category differ', () => {
