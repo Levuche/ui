@@ -8,7 +8,7 @@ import type {
   Social,
 } from './types';
 import { pictureAlt } from './pictures';
-import { shopWindow, signature } from './signature';
+import { gig, podcast, shopWindow, signature } from './signature';
 import { socialCardNeedsLink } from '../social';
 
 /*
@@ -200,6 +200,13 @@ const shop = (ctx: Ctx) =>
 /** The section the category is known for (signature.ts), if it has one. */
 const known = (ctx: Ctx) =>
   signature(ctx.content.id, ctx.index, ctx.content.pictures);
+
+/** A podcast's player, above its newsletter (signature.ts), if it's a show. */
+const player = (ctx: Ctx) => podcast(ctx.name, ctx.index, ctx.content.pictures);
+
+/** A musician's next show with its tickets (signature.ts). */
+const tickets = (ctx: Ctx) =>
+  gig(ctx.content.id, ctx.index, ctx.content.pictures);
 
 function booking(ctx: Ctx, accent = false): ExampleBlock {
   const offer = pick(ctx, ctx.content.bookings);
@@ -495,6 +502,7 @@ export const RECIPES: Record<RecipeId, Recipe> = {
         socials(ctx),
         featured(ctx),
         links(ctx, 5),
+        player(ctx),
         known(ctx),
         quote(ctx),
       ]),
@@ -575,6 +583,7 @@ export const RECIPES: Record<RecipeId, Recipe> = {
         socials(ctx),
         video(ctx),
         links(ctx, 4, 2),
+        player(ctx),
         known(ctx),
         grid(ctx, 4, 2),
         featured(ctx, 1),
@@ -595,7 +604,9 @@ export const RECIPES: Record<RecipeId, Recipe> = {
         header(ctx),
         picture(ctx),
         about(ctx),
+        player(ctx),
         known(ctx),
+        tickets(ctx),
         quote(ctx),
         links(ctx, 4, 1),
         message(ctx),
@@ -611,14 +622,17 @@ export const RECIPES: Record<RecipeId, Recipe> = {
       'The FAQ answers the big one: can I cancel?',
     ],
     goals: ['sell', 'grow'],
-    build: (ctx) => [
-      header(ctx),
-      heading(ctx, 0),
-      membership(ctx, ctx.index % 2 ? 'band' : 'accent'),
-      testimonials(ctx, 2, 2),
-      faqs(ctx, 3),
-      socials(ctx),
-    ],
+    build: (ctx) =>
+      present([
+        header(ctx),
+        heading(ctx, 0),
+        membership(ctx, ctx.index % 2 ? 'band' : 'accent'),
+        player(ctx),
+        tickets(ctx),
+        testimonials(ctx, 2, 2),
+        faqs(ctx, 3),
+        socials(ctx),
+      ]),
   },
   local: {
     id: 'local',

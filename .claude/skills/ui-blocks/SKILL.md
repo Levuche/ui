@@ -70,7 +70,10 @@ true }` or `{ field, blank: true }` for a setting a product replaces, a
   (`catalog.ts`). What a category is known for is in `signature.ts`: the
   shop with prices every Shop front has, and one section for its creators
   (a song for music, a newsletter for writers and food, a contact form for
-  art). Use only sections every page gets free there. No example shows the
+  art). A musician's story and club pages also have a monthly gig with
+  tickets, with no date, because a date passes and the card says "Ended",
+  and a brand that is a podcast (`PODCASTS`) has a player. Use only
+  sections every page gets free there. No example shows the
   tick (website#391). The 2 pages of tiles in each category
   (`tiles.ts`, layout `tiles`) are built after its 20 for that reason, and
   carry `grid`: each block's place on phone, tablet and desktop, in block
