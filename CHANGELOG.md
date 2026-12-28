@@ -4,11 +4,11 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
-## Unreleased
+## 0.32.9 (2026-12-28)
 
-Fixes found testing a live creator page, which runs no script.
+Fixes (#576) found testing a live creator page, which runs no script.
 
-**An app must change:** to move Countdown and Local time on a page with no
+**An app must change:** move `@levuche/ui` to `v0.32.9`. To move Countdown and Local time on a page with no
 script, give each `drawnAt` (when the page was made, in ms) and write how old
 the page is by now, in seconds, as `--page-age` on an element around them.
 Draw such a page again on each quarter of an hour, and when a countdown ends.
