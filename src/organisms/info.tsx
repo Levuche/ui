@@ -313,7 +313,7 @@ function MapDrawing() {
       data-map-drawing=""
       viewBox="0 0 200 200"
       preserveAspectRatio="xMidYMid slice"
-      className="bg-site-surface-2 text-site-border absolute inset-0 size-full"
+      className="bg-site-surface-2 text-site-text-2/35 absolute inset-0 size-full"
     >
       <path
         d="M-10 150 C40 120 70 175 120 150 S190 120 210 140 V210 H-10Z"
@@ -555,6 +555,7 @@ export function MapCard({
             title={fill(words.map, place)}
             playLabel={fill(words.showMap, place)}
             poster={image}
+            drawing={<MapDrawing />}
             playIcon={<MapPinIcon size={28} />}
             href={directions}
             action="map_load"

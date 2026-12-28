@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import { Block, type BlockRootProps } from '../atoms/block';
+import { TickingNumber } from '../atoms/ticking-number';
 import { parseEventTime } from '../system/calendar';
 import { editable } from '../system/edit';
 import { SERVER_LOCALE } from '../system/locale';
@@ -34,6 +35,38 @@ export function timeLeft(to: Date | string, now: number) {
     const value = Math.floor(left / unit.ms);
     left -= value * unit.ms;
     return { label: unit.key as string, value };
+  });
+}
+
+/**
+ * How each number of a countdown moves with no script, from what was left
+ * when the page was made: hours, minutes and seconds round and round as
+ * often as they still have to, and the days once down to none.
+ */
+export function countdownTicks(left: number) {
+  const day = UNITS[0].ms;
+  return UNITS.map((unit, i) => {
+    const round = i === 0 ? null : UNITS[i - 1]!.ms;
+    // The days: as many steps as there are, the last of them today.
+    if (round === null) {
+      const days = Math.floor(left / day);
+      return {
+        label: unit.key as string,
+        from: days,
+        to: 0,
+        every: day,
+        into: (days + 1) * day - left,
+        times: 1,
+      };
+    }
+    return {
+      label: unit.key as string,
+      from: round / unit.ms - 1,
+      to: 0,
+      every: unit.ms,
+      into: round - (left % round),
+      times: Math.floor(left / round) + 1,
+    };
   });
 }
 
@@ -95,12 +128,18 @@ export function countdownDate(
   return { iso: instant.toISOString(), text };
 }
 
+/** One number and its name, and the number itself. */
+const UNIT =
+  'bg-site-surface-2 rounded-block-inner flex min-w-14 flex-col items-center px-2 py-1.5';
+const NUMBER = 'text-2xl font-bold tabular-nums';
+
 /**
  * A countdown to a launch, a live stream or the end of a sale. It ticks once
  * a second in the visitor's browser and shows `doneLabel` once time is up.
  * Screen readers read it when they reach it, not on every tick. Until the
- * first tick, and so on a live page that runs no script, it shows the date
- * and time it ends instead of numbers that can't move.
+ * first tick it shows the date and time it ends instead of numbers that
+ * can't move. With `drawnAt`, on a live page that runs no script, the style
+ * sheet moves the numbers (ticking-number.tsx), over that date.
  */
 export function Countdown({
   to,
@@ -111,6 +150,7 @@ export function Countdown({
   labels,
   showSeconds = true,
   now: fixedNow,
+  drawnAt,
   onDone,
   ...root
 }: BlockRootProps & {
@@ -125,6 +165,12 @@ export function Countdown({
   showSeconds?: boolean;
   /** Freeze the clock at this time (ms), for previews and tests. */
   now?: number;
+  /**
+   * When the page was made (ms), on a page that runs no script: the numbers
+   * then count from there, and the app says how old the page is in
+   * `--page-age` (ticking-number.tsx).
+   */
+  drawnAt?: number;
   /** Called once when time runs out in the visitor's browser. */
   onDone?: () => void;
 }) {
@@ -149,7 +195,8 @@ export function Countdown({
   // A date that can't be read shows dashes and never ends.
   const end = new Date(to).getTime();
   const valid = Number.isFinite(end);
-  const done = valid && now !== null && end <= now;
+  // With no script, whether it was over when the page was made.
+  const done = valid && end <= (now ?? drawnAt ?? -Infinity);
   useEffect(() => {
     if (done && fixedNow === undefined) onDone?.();
     // Only when it turns done.
@@ -161,6 +208,12 @@ export function Countdown({
   const ends =
     now === null && valid
       ? countdownDate(to, pageLocale ?? SERVER_LOCALE)
+      : null;
+  const ticks =
+    ends && drawnAt !== undefined
+      ? countdownTicks(end - drawnAt).filter(
+          (part) => showSeconds || part.label !== 'seconds'
+        )
       : null;
 
   const parts = (
@@ -203,9 +256,35 @@ export function Countdown({
           </div>
         ) : null
       ) : ends ? (
-        <p {...editable('to', 'setting')} className="m-0 text-xl font-bold">
-          <time dateTime={ends.iso}>{ends.text}</time>
-        </p>
+        <>
+          {ticks ? (
+            // Screen readers get the date under it, which holds still.
+            <p
+              aria-hidden
+              data-css-clock=""
+              className="m-0 flex justify-center gap-2"
+            >
+              {ticks.map(({ label, ...tick }) => (
+                <span key={label} className={UNIT}>
+                  <span className={NUMBER}>
+                    <TickingNumber {...tick} />
+                  </span>
+                  <span data-part="label" className="text-site-text-2 text-xs">
+                    {words[label as keyof CountdownLabels]}
+                  </span>
+                </span>
+              ))}
+            </p>
+          ) : null}
+          <p
+            {...editable('to', 'setting')}
+            className={
+              ticks ? 'text-site-text-2 m-0 text-sm' : 'm-0 text-xl font-bold'
+            }
+          >
+            <time dateTime={ends.iso}>{ends.text}</time>
+          </p>
+        </>
       ) : (
         <p
           {...editable('to', 'setting')}
@@ -213,11 +292,8 @@ export function Countdown({
           className="m-0 flex justify-center gap-2"
         >
           {parts.map((part) => (
-            <span
-              key={part.label}
-              className="bg-site-surface-2 rounded-block-inner flex min-w-14 flex-col items-center px-2 py-1.5"
-            >
-              <span className="text-2xl font-bold tabular-nums">
+            <span key={part.label} className={UNIT}>
+              <span className={NUMBER}>
                 {part.value === null
                   ? '–'
                   : String(part.value).padStart(2, '0')}

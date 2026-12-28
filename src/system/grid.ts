@@ -361,7 +361,8 @@ const overlaps = (a: GridItem, b: GridItem) =>
   a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
 /**
- * Makes a saved layout safe to show: drops blocks that are gone, keeps each
+ * Makes a saved layout safe to show: drops blocks that are gone and closes
+ * the place each leaves (closeUp), keeps each
  * block inside the 10 columns and within its size limits, moves a block down
  * if it would cover another, and adds any new block at the bottom, as wide as
  * its kind allows. Returns a new layout; the one given isn't changed.
@@ -379,11 +380,16 @@ export function fitLayout(
   screen: GridScreen,
   rows: GridRowMode = 'auto'
 ): GridLayout {
+  const closed = layout.some(
+    (item) => !blocks.some((block) => block.i === item.i)
+  )
+    ? closeUp(layout, blocks, screen, rows)
+    : layout;
   const specs = new Map(blocks.map((block) => [block.i, block]));
   const seen = new Set<string>();
   // Each block as it fits, beside where it was saved (whole numbers).
   const kept: { item: GridItem; saved: GridItem }[] = [];
-  for (const saved of layout) {
+  for (const saved of closed) {
     const spec = specs.get(saved.i);
     if (!spec || seen.has(saved.i)) continue;
     seen.add(saved.i);
@@ -468,6 +474,105 @@ export function fitLayout(
     row += startRows(block);
   }
   return fitted;
+}
+
+/**
+ * Closes the hole a block leaves in a saved layout when it's gone (removed,
+ * or not shown), so the page doesn't keep an empty place for it:
+ *
+ * - blocks that stood beside it on its row, at its height, share its width
+ *   when they're as many as fill the row evenly and may be that wide, or
+ *   else move along it, so the space is at the row's end;
+ * - else everything below it in its columns
+ *   moves up by its height, together, so rows below stay lined up.
+ *
+ * Only what the block itself left is closed: a hole the creator made by
+ * arranging stays. Returns a new layout.
+ */
+function closeUp(
+  layout: GridLayout,
+  blocks: GridBlockSpec[],
+  screen: GridScreen,
+  rows: GridRowMode
+): GridLayout {
+  const specs = new Map(blocks.map((block) => [block.i, block]));
+  let items = layout.map((item) => ({ ...item }));
+  const gone = items
+    .filter((item) => !specs.has(item.i))
+    .sort((a, b) => b.y - a.y || b.x - a.x);
+  for (const hole of gone) {
+    items = items.filter((item) => item !== hole);
+    const sound = [hole.x, hole.y, hole.w, hole.h].every(Number.isFinite);
+    if (!sound) continue;
+    // The run of blocks touching it on its row, all at its height.
+    const row = items.filter(
+      (item) => specs.has(item.i) && item.y === hole.y && item.h === hole.h
+    );
+    const run = [hole];
+    for (let grew = true; grew;) {
+      const next = row.find(
+        (item) =>
+          !run.includes(item) &&
+          run.some(
+            (other) =>
+              other.x + other.w === item.x || item.x + item.w === other.x
+          ) &&
+          // The profile's column beside a row isn't a part of it.
+          item.w === hole.w
+      );
+      grew = Boolean(next);
+      if (next) run.push(next);
+    }
+    const beside = run.filter((item) => item !== hole);
+    const left = Math.min(...run.map((item) => item.x));
+    const width = run.reduce((sum, item) => sum + item.w, 0);
+    const each = width / beside.length;
+    if (
+      beside.length &&
+      Number.isInteger(each) &&
+      beside.every((item) => {
+        const spec = specs.get(item.i)!;
+        return each <= limitsFor(spec.kind, screen, spec.size, rows).maxW;
+      })
+    ) {
+      beside
+        .sort((a, b) => a.x - b.x)
+        .forEach((item, at) => {
+          item.x = left + at * each;
+          item.w = each;
+        });
+      continue;
+    }
+    // They can't fill the row: at least the hole goes to its end.
+    if (beside.some((item) => item.x > hole.x)) {
+      for (const item of beside) if (item.x > hole.x) item.x -= hole.w;
+      continue;
+    }
+    const inColumns = (item: GridItem) =>
+      item.x < hole.x + hole.w && hole.x < item.x + item.w;
+    const below = items.filter(
+      (item) => item.y >= hole.y + hole.h && inColumns(item)
+    );
+    // Whatever shares a row with one of those moves with it.
+    for (let grew = true; grew;) {
+      const next = items.find(
+        (item) =>
+          !below.includes(item) &&
+          item.y >= hole.y + hole.h &&
+          below.some(
+            (other) => other.y < item.y + item.h && item.y < other.y + other.h
+          )
+      );
+      grew = Boolean(next);
+      if (next) below.push(next);
+    }
+    const moved = below.map((item) => ({ ...item, y: item.y - hole.h }));
+    const still = items.filter((item) => !below.includes(item));
+    if (moved.some((item) => still.some((other) => overlaps(item, other))))
+      continue;
+    below.forEach((item) => (item.y -= hole.h));
+  }
+  return items;
 }
 
 /**

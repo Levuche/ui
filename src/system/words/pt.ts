@@ -489,6 +489,7 @@ export const WORDS_PT: PageWords = {
   },
   embed: {
     play: 'Tocar: {title}',
+    open: 'Abrir no {site}',
   },
   consent: {
     notice:
