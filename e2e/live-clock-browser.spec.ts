@@ -58,7 +58,7 @@ const livePage = (age: number) =>
 /** The numbers a clock shows now, as the browser worked them out. */
 const numbers = (page: Page, block: string) =>
   page
-    .locator(`[data-block="${block}"] [data-tick]`)
+    .locator(`[data-block="${block}"] [data-clock-number]`)
     .evaluateAll((all) =>
       all.map((one) => Number(getComputedStyle(one).getPropertyValue('--tick')))
     );

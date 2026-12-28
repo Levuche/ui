@@ -158,7 +158,7 @@ test('a countdown on a live page counts from when the page was made', () => {
     renderToStaticMarkup(createElement(Countdown, { to, drawnAt, ...more }));
   const html = draw(Date.UTC(2026, 11, 29, 14, 56, 57));
   expect(html).toContain('data-css-clock');
-  expect(html.match(/data-tick="padded"/g)).toHaveLength(4);
+  expect(html.match(/data-clock-number="padded"/g)).toHaveLength(4);
   // Its end is still written, for screen readers and older browsers.
   expect(html).toContain('December 31, 2026 at 6:00 PM UTC');
   expect(draw(Date.UTC(2026, 11, 29), { showSeconds: false })).not.toContain(
@@ -194,7 +194,7 @@ test('a live page’s local time moves from when the page was made', () => {
   const at = Date.UTC(2026, 11, 28, 15, 35, 30);
   const html = draw(at);
   expect(html).toContain('data-css-clock');
-  expect(html.match(/data-tick="/g)).toHaveLength(2);
+  expect(html.match(/data-clock-number="/g)).toHaveLength(2);
   expect(html).toContain('Dec 28');
   expect(draw(undefined)).not.toContain('data-css-clock');
   expect(clockFace(at, 'Asia/Kolkata', 'en-US')).toEqual({

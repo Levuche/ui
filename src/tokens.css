@@ -1843,11 +1843,11 @@
     visibility: visible;
   }
 }
-[data-tick]::after {
+[data-clock-number]::after {
   counter-reset: tick var(--tick);
   content: counter(tick, decimal-leading-zero);
 }
-[data-tick='plain']::after {
+[data-clock-number='plain']::after {
   content: counter(tick);
 }
 @supports not (color: rgb(from white r g b)) {

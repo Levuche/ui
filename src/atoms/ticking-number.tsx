@@ -44,7 +44,7 @@ export function TickingNumber({
   const still = steps < 2 || steps > MAX_STEPS;
   return (
     <span
-      data-tick={pad ? 'padded' : 'plain'}
+      data-clock-number={pad ? 'padded' : 'plain'}
       style={
         (still
           ? { '--tick': from }
