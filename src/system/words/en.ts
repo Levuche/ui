@@ -497,6 +497,8 @@ export const WORDS_EN = {
   },
   embed: {
     play: 'Play: {title}',
+    /** Under a playing player: the thing's own page. {site} is filled in. */
+    open: 'Open on {site}',
   },
   /** Every block's notice before it loads another site. {service} is filled in. */
   consent: {

@@ -233,6 +233,47 @@ test('a block covering another moves down, and new blocks go at the bottom', () 
   );
 });
 
+test('a block taken away leaves no hole in a saved layout', () => {
+  const card = (i: string): GridBlockSpec => ({ i, kind: 'card' });
+  const profile: GridBlockSpec = { i: 'profile', kind: 'profile' };
+  const saved = [
+    { i: 'profile', x: 0, y: 0, w: 4, h: 9 },
+    { i: 'wide', x: 4, y: 0, w: 6, h: 3 },
+    { i: 'a', x: 4, y: 3, w: 3, h: 3 },
+    { i: 'b', x: 7, y: 3, w: 3, h: 3 },
+    { i: 'c', x: 4, y: 6, w: 3, h: 3 },
+    { i: 'd', x: 7, y: 6, w: 3, h: 3 },
+  ];
+  const fit = (...ids: string[]) =>
+    byId(fitLayout(saved, [profile, ...ids.map(card)], 'desktop'));
+
+  // A whole row goes: the rows under it move up, side by side as before.
+  const up = fit('a', 'b', 'c', 'd');
+  expect(up.a).toMatchObject({ x: 4, y: 0, w: 3 });
+  expect(up.b).toMatchObject({ x: 7, y: 0, w: 3 });
+  expect(up.d).toMatchObject({ x: 7, y: 3, w: 3 });
+  expect(up.profile).toMatchObject({ x: 0, y: 0, w: 4 });
+
+  // One of a pair goes: the other takes the row.
+  const pair = fit('wide', 'b', 'c', 'd');
+  expect(pair.b).toMatchObject({ x: 4, y: 3, w: 6 });
+  expect(pair.c).toMatchObject({ x: 4, y: 6, w: 3 });
+
+  // Both of a pair go: the row closes.
+  const none = fit('wide', 'c', 'd');
+  expect(none.c).toMatchObject({ x: 4, y: 3 });
+  expect(none.d).toMatchObject({ x: 7, y: 3 });
+
+  // A hole the creator left stays, and so does the layout given.
+  const own = [
+    { i: 'wide', x: 0, y: 0, w: 6, h: 3 },
+    { i: 'a', x: 0, y: 6, w: 6, h: 3 },
+  ];
+  expect(fitLayout(own, [card('wide'), card('a')], 'desktop')).toEqual(own);
+  expect(saved).toHaveLength(6);
+  expect(saved[2]).toEqual({ i: 'a', x: 4, y: 3, w: 3, h: 3 });
+});
+
 test('a row whose blocks had to grow wraps, with no zigzag (ui#249)', () => {
   const blocks: GridBlockSpec[] = [
     { i: 'profile', kind: 'profile' },

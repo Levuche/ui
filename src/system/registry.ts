@@ -2474,7 +2474,7 @@ export const BLOCKS = [
         from: 'COUNTDOWN_LABELS',
       },
     ],
-    appOnly: ['now', 'onDone', 'headingAs'],
+    appOnly: ['now', 'drawnAt', 'onDone', 'headingAs'],
     privacy: LOADS_NOTHING,
     accessibility: {
       keyboard: 'There is nothing to press, so Tab goes past it.',
@@ -7463,7 +7463,7 @@ export const BLOCKS = [
         from: 'LOCAL_TIME_LABELS',
       },
     ],
-    appOnly: ['locale', 'now', 'live', 'visitorTimeZone'],
+    appOnly: ['locale', 'now', 'drawnAt', 'live', 'visitorTimeZone'],
     privacy: LOADS_NOTHING,
     accessibility: {
       keyboard: 'There is nothing to press, so Tab goes past it.',

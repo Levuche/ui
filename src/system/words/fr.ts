@@ -496,6 +496,7 @@ export const WORDS_FR: PageWords = {
   },
   embed: {
     play: 'Lire : {title}',
+    open: 'Ouvrir sur {site}',
   },
   consent: {
     notice:

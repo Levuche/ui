@@ -6,6 +6,7 @@ import {
   useId,
   useRef,
   useState,
+  type CSSProperties,
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
@@ -71,9 +72,10 @@ const watchLessMotion = (change: () => void) => {
  * and never moves for visitors who ask their device for less motion.
  *
  * On a page that runs no script (a live creator page) the slides still
- * scroll by hand and every slide's button works; the arrows, dots and
- * counter show only once the page runs one, and nothing moves on
- * its own (ui#149).
+ * scroll by hand and every slide's button works; the dots and counter show
+ * only once the page runs one, and nothing moves on its own (ui#149). The
+ * arrows there are the browser's own (`data-css-arrows`, tokens.css), where
+ * it has them; elsewhere the scroll bar shows.
  *
  * The slide shown can be the block's own (`defaultIndex`) or the app's
  * (`index` and `onIndexChange`).
@@ -242,6 +244,15 @@ export function ImageCarousel({
         <div
           ref={track}
           id={`${id}-track`}
+          data-css-arrows={hydrated || total < 2 ? undefined : ''}
+          style={
+            hydrated || total < 2
+              ? undefined
+              : ({
+                  '--carousel-previous': JSON.stringify(words.previous),
+                  '--carousel-next': JSON.stringify(words.next),
+                } as CSSProperties)
+          }
           aria-live={turning || !hydrated ? 'off' : 'polite'}
           // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
           tabIndex={0}

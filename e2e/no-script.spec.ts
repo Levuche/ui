@@ -1,7 +1,14 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from '@playwright/test';
-import { Countdown, countdownDate } from '../src/organisms/countdown';
+import {
+  Countdown,
+  countdownDate,
+  countdownTicks,
+} from '../src/organisms/countdown';
+import { TikTokVideo } from '../src/organisms/embeds';
+import { LocalTime } from '../src/organisms/local-time';
+import { clockFace } from '../src/system/local-time';
 import { DiscountCode } from '../src/organisms/discount';
 import { noScriptProblems } from '../src/system/no-script';
 import type { BlockInfo } from '../src/system/registry';
@@ -143,6 +150,86 @@ test('a countdown with no script shows when it ends, not dashes', () => {
   // A date that can't be read keeps its dashes and never ends.
   const unread = renderToStaticMarkup(createElement(Countdown, { to: 'soon' }));
   expect(unread).toContain('–');
+});
+
+test('a countdown on a live page counts from when the page was made', () => {
+  const to = '2026-12-31T18:00:00Z';
+  const draw = (drawnAt: number, more = {}) =>
+    renderToStaticMarkup(createElement(Countdown, { to, drawnAt, ...more }));
+  const html = draw(Date.UTC(2026, 11, 29, 14, 56, 57));
+  expect(html).toContain('data-css-clock');
+  expect(html.match(/data-clock-number="padded"/g)).toHaveLength(4);
+  // Its end is still written, for screen readers and older browsers.
+  expect(html).toContain('December 31, 2026 at 6:00 PM UTC');
+  expect(draw(Date.UTC(2026, 11, 29), { showSeconds: false })).not.toContain(
+    'steps(60, jump-none);animation-iteration-count:infinite'
+  );
+  // Over when the page was made: the end words, and no numbers.
+  const over = draw(Date.UTC(2027, 0, 1), { doneLabel: 'We are open' });
+  expect(over).toContain('We are open');
+  expect(over).not.toContain('data-css-clock');
+
+  // Each number, worked out as the style sheet does: where its round is, and
+  // the step that lands on.
+  const shown = (left: number, later: number) =>
+    countdownTicks(left).map(({ from, every, into, times }) => {
+      const round = (from + 1) * every;
+      const at = Math.min(into + later, times * round - 1);
+      return from - Math.floor((at % round) / every);
+    });
+  const left = ((2 * 24 + 3) * 60 + 3) * 60_000 + 3_500;
+  expect(shown(left, 0)).toEqual([2, 3, 3, 3]);
+  expect(shown(left, 4_000)).toEqual([2, 3, 2, 59]);
+  expect(shown(left, 3 * 3_600_000 + 4 * 60_000)).toEqual([1, 23, 59, 3]);
+  // It stops at nothing left.
+  expect(shown(left, left + 90_000)).toEqual([0, 0, 0, 0]);
+});
+
+test('a live page’s local time moves from when the page was made', () => {
+  const draw = (drawnAt: number | undefined, more = {}) =>
+    renderToStaticMarkup(
+      createElement(LocalTime, { city: 'mumbai', drawnAt, ...more })
+    );
+  // 21:05:30 in Mumbai.
+  const at = Date.UTC(2026, 11, 28, 15, 35, 30);
+  const html = draw(at);
+  expect(html).toContain('data-css-clock');
+  expect(html.match(/data-clock-number="/g)).toHaveLength(2);
+  expect(html).toContain('Dec 28');
+  expect(draw(undefined)).not.toContain('data-css-clock');
+  expect(clockFace(at, 'Asia/Kolkata', 'en-US')).toEqual({
+    between: ':',
+    hours: { from: 1, to: 12, pad: false },
+    hoursInto: (8 * 60 + 5) * 60_000 + 30_000,
+    minutesInto: 5 * 60_000 + 30_000,
+    dayInto: (21 * 60 + 5) * 60_000 + 30_000,
+    periods: { morning: 'AM', afternoon: 'PM', first: false },
+  });
+  expect(clockFace(at, 'Asia/Kolkata', 'en-US', 24)?.hours).toEqual({
+    from: 0,
+    to: 23,
+    pad: true,
+  });
+  // Midnight and noon are twelve: the last step of the round.
+  for (const hour of [0, 12])
+    expect(
+      clockFace(Date.UTC(2026, 11, 28, hour), 'UTC', 'en-US')?.hoursInto
+    ).toBe(11 * 3_600_000);
+  // Digits a counter doesn't write keep the words.
+  expect(clockFace(at, 'Asia/Kolkata', 'ar-EG')).toBeNull();
+});
+
+test('a player that opens in place has a way to its own page', () => {
+  const html = renderToStaticMarkup(
+    createElement(TikTokVideo, {
+      url: 'https://www.tiktok.com/@maya/video/7300000000000000000',
+      title: 'Folding dough',
+    })
+  );
+  expect(html).toContain('data-player="in-place"');
+  expect(html).toMatch(
+    /<a href="https:\/\/www\.tiktok\.com\/@maya[^>]*data-player-page=""[^>]*>Open on TikTok<\/a>/
+  );
 });
 
 test('the end is written as the creator wrote it, in the page’s language', () => {

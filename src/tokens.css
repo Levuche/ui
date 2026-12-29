@@ -1752,6 +1752,114 @@
     opacity: 0;
   }
 }
+/*
+ * The arrows of a carousel on a page that runs no script (carousel.tsx): the
+ * browser's own scroll buttons, drawn as the ones a script has. They step
+ * one slide and are off at each end. A browser with none keeps the scroll
+ * bar, which these make room for by hiding it.
+ */
+@supports selector(::scroll-button(*)) {
+  [data-css-arrows] {
+    scrollbar-width: none;
+    scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-css-arrows] {
+      scroll-behavior: auto;
+    }
+  }
+  [data-css-arrows]::scroll-button(*) {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: 9999px;
+    background-color: var(--site-surface);
+    color: var(--site-text);
+    font: 700 1.5rem/1 system-ui;
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+    cursor: pointer;
+  }
+  [data-css-arrows]::scroll-button(*):disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  [data-css-arrows]::scroll-button(*):focus-visible {
+    outline: 2px solid var(--site-text);
+    outline-offset: 2px;
+  }
+  [data-css-arrows]::scroll-button(inline-start) {
+    content: '\2039' / var(--carousel-previous);
+    inset-inline-start: 0.5rem;
+  }
+  [data-css-arrows]::scroll-button(inline-end) {
+    content: '\203A' / var(--carousel-next);
+    inset-inline-end: 0.5rem;
+  }
+  [dir='rtl'] [data-css-arrows]::scroll-button(inline-start) {
+    content: '\203A' / var(--carousel-previous);
+  }
+  [dir='rtl'] [data-css-arrows]::scroll-button(inline-end) {
+    content: '\2039' / var(--carousel-next);
+  }
+}
+/*
+ * A clock's numbers on a page that runs no script (ticking-number.tsx):
+ * --tick is a whole number an animation steps through, drawn as a counter.
+ * A browser that doesn't know @property would jump once, half way, so the
+ * numbers show only in ones that do (a colour made from another came to
+ * Firefox and Safari with it, and to Chrome after it), and the words
+ * (data-clock-words) in the rest. Not motion to turn down: each number
+ * changes in place, as a clock on the wall.
+ */
+@property --tick {
+  syntax: '<integer>';
+  inherits: true;
+  initial-value: 0;
+}
+@keyframes levuche-tick {
+  from {
+    --tick: var(--tick-from);
+  }
+  to {
+    --tick: var(--tick-to);
+  }
+}
+/* The first half of the clock's day, and the second. */
+@keyframes levuche-morning {
+  50%,
+  100% {
+    visibility: hidden;
+  }
+}
+@keyframes levuche-afternoon {
+  0% {
+    visibility: hidden;
+  }
+  50%,
+  100% {
+    visibility: visible;
+  }
+}
+[data-clock-number]::after {
+  counter-reset: tick var(--tick);
+  content: counter(tick, decimal-leading-zero);
+}
+[data-clock-number='plain']::after {
+  content: counter(tick);
+}
+@supports not (color: rgb(from white r g b)) {
+  [data-css-clock] {
+    display: none !important;
+  }
+}
+@supports (color: rgb(from white r g b)) {
+  [data-clock-words] {
+    display: none !important;
+  }
+}
 @keyframes levuche-status-ring {
   from {
     transform: scale(1);

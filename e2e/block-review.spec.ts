@@ -123,6 +123,13 @@ function sources(dir: URL): { file: string; text: string }[] {
   });
 }
 
+/**
+ * A clock on a page that runs no script (ticking-number.tsx) isn't motion:
+ * each number changes in place once a second, minute or hour, as it does
+ * with a script, and one that stood still for less motion would be wrong.
+ */
+const CLOCKS = ['ticking-number.tsx', 'local-time.tsx'];
+
 test('nothing moves forever for visitors who ask for less motion', () => {
   // The owner took the pause buttons off every moving part (ui#482), so
   // what keeps looping must at least stand still for less motion.
@@ -142,6 +149,7 @@ test('nothing moves forever for visitors who ask for less motion', () => {
       }
       continue;
     }
+    if (CLOCKS.includes(file)) continue;
     endless++;
     const loops = text.match(/infinite/g)?.length ?? 0;
     const safe =

@@ -2,12 +2,14 @@
 
 import { Fragment, useEffect, useRef, useState, type RefObject } from 'react';
 import { Block, type BlockRootProps } from '../atoms/block';
+import { pageAgeDelay, TickingNumber } from '../atoms/ticking-number';
 import { cn } from '../system/cn';
 import { editable, type EditMarks } from '../system/edit';
 import { useHydrated, useVisitorLocale } from '../system/locale';
 import { usePageWords } from '../system/page-words';
 import { WORDS_EN } from '../system/words/en';
 import {
+  clockFace,
   describeHours,
   describeOffset,
   formatLocalDate,
@@ -20,6 +22,7 @@ import {
   offsetFromVisitor,
   zoneDateTime,
   zoneOffset,
+  type ClockFace,
   type LocalTimeCity,
   type LocalTimeClock,
   type LocalTimeHours,
@@ -107,6 +110,63 @@ function useMinuteClock(
   return live ? (ticked ?? start ?? null) : (start ?? null);
 }
 
+const DAY = 86_400_000;
+
+/** One half of the day's word, shown while it's that half. */
+function HalfDay({
+  word,
+  name,
+  into,
+}: {
+  word: string;
+  name: 'morning' | 'afternoon';
+  into: number;
+}) {
+  return (
+    <span
+      className="[grid-area:1/1]"
+      style={{
+        animation: `levuche-${name} ${DAY / 1000}s step-end infinite both`,
+        animationDelay: pageAgeDelay(into),
+      }}
+    >
+      {word}
+    </span>
+  );
+}
+
+/** The time on a page that runs no script, moved on by the style sheet. */
+function StyledClock({ face, large }: { face: ClockFace; large: boolean }) {
+  const { hours, periods } = face;
+  const period = periods ? (
+    <span
+      className={cn(
+        'inline-grid font-semibold tracking-normal',
+        large ? 'text-2xl' : 'text-lg',
+        periods.first ? 'me-1.5' : 'ms-1.5'
+      )}
+    >
+      <HalfDay word={periods.morning} name="morning" into={face.dayInto} />
+      <HalfDay word={periods.afternoon} name="afternoon" into={face.dayInto} />
+    </span>
+  ) : null;
+  return (
+    <span data-css-clock="">
+      {periods?.first ? period : null}
+      <TickingNumber
+        from={hours.from}
+        to={hours.to}
+        every={3_600_000}
+        into={face.hoursInto}
+        pad={hours.pad}
+      />
+      {face.between}
+      <TickingNumber from={0} to={59} every={60_000} into={face.minutesInto} />
+      {periods?.first ? null : period}
+    </span>
+  );
+}
+
 /**
  * The creator's local time, so visitors in other countries know whether it's
  * a good moment to message or book: a title, the time large, and the date
@@ -120,6 +180,12 @@ function useMinuteClock(
  * moves the time on once a minute, only while the block is on screen and the
  * tab is showing. Screen readers read the time when they reach it, never on
  * each tick, and nothing moves.
+ *
+ * On a live page that runs no script, `drawnAt` says when the page was made:
+ * the style sheet then moves the time on from there (ticking-number.tsx),
+ * with the date, and "Open now" or "Away", as they were then. So the app
+ * draws such a page again now and then: on each quarter of an hour is
+ * enough, since zones and opening hours change on those.
  *
  * `timeZone`, an IANA zone such as "Europe/Lisbon", wins over the city's;
  * one Intl doesn't know falls back to the city's, so a typo can't break the
@@ -138,6 +204,7 @@ export function LocalTime({
   labels,
   locale,
   now: start,
+  drawnAt,
   live = true,
   visitorTimeZone,
   ...root
@@ -165,6 +232,8 @@ export function LocalTime({
    * clock when it made the page. Left out, a placeholder until the page runs.
    */
   now?: number;
+  /** When the page was made (ms), on a page that runs no script; see above. */
+  drawnAt?: number;
   /** False keeps showing `now`, for previews and tests. */
   live?: boolean;
   /** The visitor's IANA time zone. Left out, the browser's, once it runs. */
@@ -179,7 +248,12 @@ export function LocalTime({
   const shownLocale = useVisitorLocale(locale);
   const hydrated = useHydrated();
   const timeRef = useRef<HTMLParagraphElement>(null);
-  const at = useMinuteClock(start, live, timeRef);
+  const ticked = useMinuteClock(start, live, timeRef);
+  const face =
+    ticked === null && !hydrated && drawnAt !== undefined
+      ? clockFace(drawnAt, zone, shownLocale, clock)
+      : null;
+  const at = ticked ?? (face ? drawnAt! : null);
   const large = tile === '2x2';
 
   const visitorZone = isValidTimeZone(visitorTimeZone)
@@ -247,7 +321,21 @@ export function LocalTime({
           large ? 'text-5xl @md:text-6xl' : 'text-4xl'
         )}
       >
-        {at === null ? (
+        {face ? (
+          <>
+            <StyledClock face={face} large={large} />
+            {/* What a browser that can't move it shows. */}
+            <span
+              data-clock-words=""
+              className={cn(
+                'block leading-tight tracking-normal',
+                large ? 'text-3xl' : 'text-2xl'
+              )}
+            >
+              {place}
+            </span>
+          </>
+        ) : at === null ? (
           // No clock yet, and none ever on a page with no script: the
           // place, never dashes (ui#149).
           hydrated || !place ? (
