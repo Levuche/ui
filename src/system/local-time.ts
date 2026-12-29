@@ -310,6 +310,73 @@ export function localTimeParts(
     .filter((piece) => piece.value);
 }
 
+/** How a clock's hours and minutes are written, and where they stand. */
+export type ClockFace = {
+  /** "3" and "05" are drawn by the page; this is what's between them. */
+  between: string;
+  /** The hours it counts, 1 to 12 or 0 to 23, and whether as "03". */
+  hours: { from: number; to: number; pad: boolean };
+  /** How far into its round of hours the clock is, in ms. */
+  hoursInto: number;
+  /** How far into the hour. */
+  minutesInto: number;
+  /** How far into the day, and the words for its halves, on a 12-hour one. */
+  dayInto: number;
+  periods: { morning: string; afternoon: string; first: boolean } | null;
+};
+
+const HOUR = 3_600_000;
+
+/**
+ * What a clock that moves with no script needs (ticking-number.tsx), from
+ * the time it was drawn at. Null where the locale writes the time in
+ * digits, or an order, that a counter can't.
+ */
+export function clockFace(
+  at: number,
+  zone: string,
+  locale?: string,
+  clock: LocalTimeClock = 'auto'
+): ClockFace | null {
+  const c = zoneClock(at, zone);
+  const wall = Date.UTC(c.year, c.month - 1, c.day);
+  // On UTC, so a day the clocks change still has every hour to ask for.
+  const written = (hour: number) =>
+    localTimeParts(wall + hour * HOUR, 'UTC', locale, clock);
+  const five = written(5);
+  const time = five.find((part) => part.type === 'time');
+  const read = /^(0?5)(\D+)00$/.exec(time?.value ?? '');
+  if (!read || five.filter((part) => part.type === 'time').length !== 1)
+    return null;
+  const period = (hour: number) =>
+    written(hour).find((part) => part.type === 'period')?.value;
+  const morning = period(5);
+  const afternoon = period(17);
+  const twelve = !written(17).some((part) => part.value.startsWith('17'));
+  if (twelve && (!morning || !afternoon)) return null;
+  // Some languages have more names than two for the parts of a day.
+  if (twelve && (period(0) !== morning || period(20) !== afternoon))
+    return null;
+  const minutesInto = (c.minute * 60 + c.second) * 1000;
+  return {
+    between: read[2]!,
+    hours: twelve
+      ? { from: 1, to: 12, pad: read[1] !== '5' }
+      : { from: 0, to: 23, pad: read[1] !== '5' },
+    // The 12-hour round starts at one o'clock, so it ends on twelve.
+    hoursInto: (twelve ? (c.hour + 11) % 12 : c.hour) * HOUR + minutesInto,
+    minutesInto,
+    dayInto: c.hour * HOUR + minutesInto,
+    periods: twelve
+      ? {
+          morning: morning!,
+          afternoon: afternoon!,
+          first: written(5)[0]?.type === 'period',
+        }
+      : null,
+  };
+}
+
 /** The time in a zone as one string: "3:05 PM" or "15:05". */
 export function formatLocalTime(
   at: number,

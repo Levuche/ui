@@ -4,6 +4,36 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## 0.32.9 (2026-12-28)
+
+Fixes (#576) found testing a live creator page, which runs no script.
+
+**An app must change:** move `@levuche/ui` to `v0.32.9`. To move Countdown and Local time on a page with no
+script, give each `drawnAt` (when the page was made, in ms) and write how old
+the page is by now, in seconds, as `--page-age` on an element around them.
+Draw such a page again on each quarter of an hour, and when a countdown ends.
+Without `drawnAt` nothing changes. A test that compares a page's stored HTML
+sees new markup on Carousel, Map card and the players that open in place.
+
+### Added
+
+- `drawnAt` on `Countdown` and `LocalTime`: their numbers move on a page that
+  runs no script, drawn by the style sheet. A browser that can't shows the
+  date it ends, or the city, as before.
+- `embed.open` in the page's words, in all six languages ("Open on TikTok").
+
+### Fixed
+
+- A carousel on a page with no script has arrows in browsers that have
+  scroll buttons of their own (Chrome and Edge). Others keep the scroll bar.
+- A player that opens in place has a link under it to the thing's own page,
+  for a visitor whose country blocks the service (TikTok in India), who got
+  an empty box.
+- Map card with a pin and no picture shows a drawn map behind its button,
+  not a plain colour.
+- A block taken off a page with a saved arrangement leaves no hole: the one
+  beside it takes its place, or what's below moves up (`fitLayout`).
+
 ## 0.32.8 (2026-12-26)
 
 Fixes only (#571): a page with next to nothing on it is one centred column on

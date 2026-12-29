@@ -85,6 +85,10 @@ const COVER_RATIOS: Record<FrameRatio, string> = {
  * reach it (IN_PAGE_PLAYER_ORIGINS), each at its own privacy-friendly
  * address; any other player in a sheet works as it does elsewhere.
  *
+ * Where a player can't say so itself, a visitor may meet an empty frame: a
+ * service their country blocks, or one that's down. So once one plays in
+ * place, a link under it opens the thing's own page.
+ *
  * With no picture, `blank` writes what it is beside the button: its title
  * and the service it's from (app#1501). A frame too narrow for words keeps
  * the button alone. With a picture nothing changes.
@@ -94,6 +98,7 @@ export function PlayFrame({
   title,
   poster,
   blank,
+  drawing,
   playLabel,
   ratio = 'video',
   allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen',
@@ -124,6 +129,8 @@ export function PlayFrame({
    * service's name.
    */
   blank?: { title?: string; edit?: string; site: string };
+  /** Drawn behind the button when there's no picture, such as a map. */
+  drawing?: ReactNode;
   /** The play button's name; defaults to "Play: {title}" in the page's language. */
   playLabel?: string;
   ratio?: FrameRatio;
@@ -297,7 +304,9 @@ export function PlayFrame({
           style={focusStyle(cover)}
           className="absolute inset-0 size-full object-cover"
         />
-      ) : null}
+      ) : (
+        drawing
+      )}
       <span
         aria-hidden
         className={cn(
@@ -355,8 +364,11 @@ export function PlayFrame({
   if (!hydrated && !preview && playsInPage(src)) {
     // No script yet, and on a live page there never is: the press opens the
     // <details>, and only then is the player drawn, so only then loaded.
-    return (
-      <details className={cn(frame, 'group/player')} data-player="in-place">
+    const player = (
+      <details
+        className={cn(frame, 'group/player peer/player')}
+        data-player="in-place"
+      >
         <summary
           data-action={action}
           data-part="media"
@@ -395,6 +407,22 @@ export function PlayFrame({
           ) : null}
         </object>
       </details>
+    );
+    if (!page || !isExternalHref(page)) return player;
+    return (
+      <div className="w-full">
+        {player}
+        <a
+          href={page}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-action={action}
+          data-player-page=""
+          className="text-site-link mt-2 hidden min-h-6 w-fit text-sm underline peer-open/player:block"
+        >
+          {embedWords.open.replace('{site}', site ?? siteName(src) ?? page)}
+        </a>
+      </div>
     );
   }
   if (page && isExternalHref(page) && !preview) {

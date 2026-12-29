@@ -485,6 +485,7 @@ export const WORDS_HI: PageWords = {
   },
   embed: {
     play: 'चलाएँ: {title}',
+    open: '{site} पर खोलें',
   },
   consent: {
     notice:
