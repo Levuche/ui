@@ -38,6 +38,13 @@ states and a `code` run.
   the last day of a launch price.
 - Lesson text: tables, quotes, code and boxed remarks, up to 100,000
   letters, read only with `lesson` on `RichText` and `parseRichText`.
+- `Certificate` for a finished course, on a screen and on one printed page
+  of A4 or US letter, in the creator's colours moved only as far as they
+  must be to read; `CertificateCheck`, the public page that checks its
+  number; and `CertificateName`, where the learner types their name, sees it
+  first, and agrees or not to show it.
+- `StudentView`, the bar a creator sees while they look at their course as a
+  student of one version on one day, and `CourseList`, a buyer's courses.
 - `RetryIcon`, `InfoIcon` and `ChecklistIcon`.
 
 ### Changed

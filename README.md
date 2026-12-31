@@ -1694,9 +1694,38 @@ backticks, or one around words), and boxed remarks (`> [!note]`, `[!tip]`,
 `[!warning]`), up to `LESSON_TEXT_MAX_LENGTH` letters. It's drawn as React
 elements like the rest, never as HTML, and text elsewhere reads as before.
 
+A finished course has a certificate, on three more pages like these:
+
+- `Certificate` (`organisms/certificate.tsx`), a sheet of paper lying
+  sideways from 42rem of room and a card of normal-sized words under that.
+  Printed, the browser's own Print gives one page of A4 or US letter
+  (`paper`) with nothing else on it. `design` holds the look (`frame`,
+  `band`, `plain`) and three colours: the words are moved in lightness only
+  as far as 4.5:1 on the paper asks, and `certificateDesignMoved` tells an
+  editor which were. It has the learner's name, the course, the creator,
+  their `logo`, `signer`, `wording`, `hours`, `number` and `checkAddress` as
+  words. "It isn't a degree or a licence" is always there: `labels` can't
+  change it. `printable={false}` is for a preview beside other things.
+- `CertificateCheck`, the public page behind a number: `valid`, `ended` with
+  a reason in a word (`replaced`, `withdrawn`, `cancelled`), `expired` or
+  `unknown`, which any state it doesn't know reads as. It draws the
+  learner's name only when the app gives one, which is only when they
+  agreed.
+- `CertificateName`, where the learner types their name: the form posts
+  `step=preview` with `name` and `show`, then the certificate as it will be
+  with `step=save` or `step=type` to change it. The box to show the name to
+  others starts empty.
+
+`StudentView` (`organisms/student-view.tsx`) is the bar over a course while
+its creator looks at it as a student: a version and a day after buying, in a
+GET form with `tier` and `day`, and the way out. `CourseList` is a buyer's
+courses with how far they are, what's next, how long each stays open and its
+certificate.
+
 The course pages' words are the page words `courseOutline`, `lessonPage`,
-`lessonText`, `lessonParts`, `courseClosed`, `quizQuestion`, `quizPage` and
-`assignmentPage`.
+`lessonText`, `lessonParts`, `courseClosed`, `quizQuestion`, `quizPage`,
+`assignmentPage`, `certificate`, `certificateCheck`, `certificateName`,
+`studentView` and `courseList`.
 
 Their words are the page words `buySummary`, `orderSummary`,
 `orderDetails` and `orderChange`, in every page language.
@@ -2418,22 +2447,22 @@ Left empty, a title draws exactly as typed.
 
 ## What's in it
 
-| Group       | Blocks                                                                                                                                                                                                                                                                                                                                               |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Theme, look | `CreatorTheme`, `siteThemeStyle`, `isSafeColor`, `isSafeFont`, `SITE_FONTS`, `siteFontStack`, `fontFaceCss`, `contrastIssues`, `fixContrast`, `Block`, `withBlockLook`, `BlockLook`                                                                                                                                                                  |
-| Atoms       | `SiteButton`, `SiteLinkButton`, `SiteLink`, `SiteHeading`, `SiteText`, `Badge`, `Ribbon`, `Thumb`, `Avatar`, `SiteInput`, `Skeleton`, `ProgressBar`, icons                                                                                                                                                                                           |
-| Molecules   | `SiteSection`, `ItemHead`, `LinkTile`, `Price`, `Rating`, `CheckList`, `Field`, `EmailForm`, `CopyButton`, `PlayFrame`, `ConsentCover`, `SiteDialog`, `Segmented`, `ChoiceChips`, `CountUp`, `DaysLeft`, `StatList`, `Sparkline`, `LiveData`, `AudioBar`, `SellButton`, `BuyLink`, `SaleSplit`, `MessageComposer`, `AddToCalendar`, `ItemList`       |
-| Page        | `SitePage`, `SiteGrid`, `CreatorFooter`, `PolicyPage`, `MapCard`, `QrCode`, `TextStrip`                                                                                                                                                                                                                                                              |
-| Profile     | `CreatorHeader`, `SocialIcons`, `SocialCard`, `SaveContact`, `LocalTime`                                                                                                                                                                                                                                                                             |
-| Links       | `ActionCard`, `LinkList`, `FeaturedLink`, `LockedLink`, `LinkCard`, `LogoTile`, `LinkChip`, `AppBadges`                                                                                                                                                                                                                                              |
-| Selling     | `FeaturedPack`, `PackRow`, `PackGrid`, `BuyButton`, `PackCheckout`, `CourseCard`, `PricingTable`, `CreditPack`, `SlotPicker`, `TopPicks`, `BuySummary`, `BuyTimes`, `OrderSummary`, `CourseOutline`, `LessonPage`, `LessonParts`, `QuizPage`, `AssignmentPage`, `CourseClosed`, `AccessRequest`, `BuyerAccount`, `SubscriptionManage`, `MembersArea` |
-| Offers      | `BookingCard`, `BookingEmbed`, `ServiceCard`, `ShareAndEarn`, `MembershipCard`, `LeadMagnet`, `TipJar`, `DiscountCode`, `Countdown`, `EventCard`, `Collection`                                                                                                                                                                                       |
-| Trust       | `Testimonials`, `FaqList`, `LogoStrip`, `MediaKit`, `StatsRow`, `Timeline`, `GoalTracker`, `ProgressList`                                                                                                                                                                                                                                            |
-| Text        | `SectionHeading`, `TextBlock`, `QuoteBlock`, `Spacer`, `RichText`                                                                                                                                                                                                                                                                                    |
-| Media       | `YouTubeVideo`, `ReelGrid`, `ImageGrid`, `SiteImage`, `ImageCarousel`, `TileGallery`, `VideoTile`, `BeforeAfter`, `SpotifyEmbed`, `SoundCloudEmbed`, `AppleMusicEmbed`, `DeezerEmbed`, `AmazonMusicEmbed`, `TikTokVideo`, `InstagramPost`, `LinkEmbed`, `AudioPlayer`, `PodcastEpisodes`                                                             |
-| Forms       | `NewsletterBand`, `ContactForm`, `FormSection`, `MessageCard`                                                                                                                                                                                                                                                                                        |
-| Feeds       | `LatestVideos`, `LatestPosts`, `LiveStatus`, `EventList`, `ReviewSummary`, `NowPlaying`                                                                                                                                                                                                                                                              |
-| Developer   | `GitHubProfile`, `ContributionGraph`, `RepoCard`, `RepoList`, `PackageStats`, `TechStack`                                                                                                                                                                                                                                                            |
+| Group       | Blocks                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Theme, look | `CreatorTheme`, `siteThemeStyle`, `isSafeColor`, `isSafeFont`, `SITE_FONTS`, `siteFontStack`, `fontFaceCss`, `contrastIssues`, `fixContrast`, `Block`, `withBlockLook`, `BlockLook`                                                                                                                                                                                                                                                     |
+| Atoms       | `SiteButton`, `SiteLinkButton`, `SiteLink`, `SiteHeading`, `SiteText`, `Badge`, `Ribbon`, `Thumb`, `Avatar`, `SiteInput`, `Skeleton`, `ProgressBar`, icons                                                                                                                                                                                                                                                                              |
+| Molecules   | `SiteSection`, `ItemHead`, `LinkTile`, `Price`, `Rating`, `CheckList`, `Field`, `EmailForm`, `CopyButton`, `PlayFrame`, `ConsentCover`, `SiteDialog`, `Segmented`, `ChoiceChips`, `CountUp`, `DaysLeft`, `StatList`, `Sparkline`, `LiveData`, `AudioBar`, `SellButton`, `BuyLink`, `SaleSplit`, `MessageComposer`, `AddToCalendar`, `ItemList`                                                                                          |
+| Page        | `SitePage`, `SiteGrid`, `CreatorFooter`, `PolicyPage`, `MapCard`, `QrCode`, `TextStrip`                                                                                                                                                                                                                                                                                                                                                 |
+| Profile     | `CreatorHeader`, `SocialIcons`, `SocialCard`, `SaveContact`, `LocalTime`                                                                                                                                                                                                                                                                                                                                                                |
+| Links       | `ActionCard`, `LinkList`, `FeaturedLink`, `LockedLink`, `LinkCard`, `LogoTile`, `LinkChip`, `AppBadges`                                                                                                                                                                                                                                                                                                                                 |
+| Selling     | `FeaturedPack`, `PackRow`, `PackGrid`, `BuyButton`, `PackCheckout`, `CourseCard`, `PricingTable`, `CreditPack`, `SlotPicker`, `TopPicks`, `BuySummary`, `BuyTimes`, `OrderSummary`, `CourseOutline`, `LessonPage`, `LessonParts`, `QuizPage`, `AssignmentPage`, `CourseClosed`, `Certificate`, `CertificateCheck`, `CertificateName`, `StudentView`, `CourseList`, `AccessRequest`, `BuyerAccount`, `SubscriptionManage`, `MembersArea` |
+| Offers      | `BookingCard`, `BookingEmbed`, `ServiceCard`, `ShareAndEarn`, `MembershipCard`, `LeadMagnet`, `TipJar`, `DiscountCode`, `Countdown`, `EventCard`, `Collection`                                                                                                                                                                                                                                                                          |
+| Trust       | `Testimonials`, `FaqList`, `LogoStrip`, `MediaKit`, `StatsRow`, `Timeline`, `GoalTracker`, `ProgressList`                                                                                                                                                                                                                                                                                                                               |
+| Text        | `SectionHeading`, `TextBlock`, `QuoteBlock`, `Spacer`, `RichText`                                                                                                                                                                                                                                                                                                                                                                       |
+| Media       | `YouTubeVideo`, `ReelGrid`, `ImageGrid`, `SiteImage`, `ImageCarousel`, `TileGallery`, `VideoTile`, `BeforeAfter`, `SpotifyEmbed`, `SoundCloudEmbed`, `AppleMusicEmbed`, `DeezerEmbed`, `AmazonMusicEmbed`, `TikTokVideo`, `InstagramPost`, `LinkEmbed`, `AudioPlayer`, `PodcastEpisodes`                                                                                                                                                |
+| Forms       | `NewsletterBand`, `ContactForm`, `FormSection`, `MessageCard`                                                                                                                                                                                                                                                                                                                                                                           |
+| Feeds       | `LatestVideos`, `LatestPosts`, `LiveStatus`, `EventList`, `ReviewSummary`, `NowPlaying`                                                                                                                                                                                                                                                                                                                                                 |
+| Developer   | `GitHubProfile`, `ContributionGraph`, `RepoCard`, `RepoList`, `PackageStats`, `TechStack`                                                                                                                                                                                                                                                                                                                                               |
 
 `BLOCKS` in the registry lists every block with its group, so this table
 is a summary; the registry is the full list.

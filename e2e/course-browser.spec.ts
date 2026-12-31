@@ -4,15 +4,21 @@ import { createElement as h, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
   AssignmentPage,
+  Certificate,
+  CertificateCheck,
+  CertificateName,
   CourseCard,
   CourseClosed,
+  CourseList,
   CourseOutline,
   CreatorTheme,
   LessonPage,
   QuizPage,
+  StudentView,
 } from '../src';
 import { expectNoA11yViolations } from './a11y';
 import {
+  CERTIFICATE,
   COURSE,
   COURSE_ITEMS,
   LESSON_PARTS,
@@ -212,6 +218,110 @@ const PAGES: Record<string, { page: ReactNode; width: number }> = {
   },
 };
 
+const { learner: LEARNER, ...CERTIFICATE_PREVIEW } = CERTIFICATE;
+
+Object.assign(PAGES, {
+  certificate: {
+    width: 64,
+    page: h(Certificate, {
+      ...CERTIFICATE,
+      checkHref: '/certificate/DO-7K4M-92QX',
+      correctHref: '/learn/spice/certificate/name',
+      backHref: '/learn/spice',
+    }),
+  },
+  // The longest words a certificate takes, on US paper with a band.
+  'certificate-long': {
+    width: 64,
+    page: h(Certificate, {
+      ...CERTIFICATE,
+      learner:
+        'Maria Aurelia Donaudampfschifffahrtsgesellschaft de la Fuente y Villanueva',
+      courseTitle:
+        'The complete home cook’s guide to blending, roasting and keeping your own spices',
+      paper: 'letter',
+      design: { style: 'band', paper: '#fffaf0', accent: '#0f766e' },
+    }),
+  },
+  'certificate-check': {
+    width: 40,
+    page: h(CertificateCheck, {
+      state: 'valid',
+      learner: LEARNER,
+      number: CERTIFICATE.number,
+      courseTitle: COURSE,
+      seller: CERTIFICATE.seller,
+      issuedOn: '2026-12-29',
+      finishedOn: '2026-12-28',
+      hours: '12 hours',
+      checkAction: '/certificate',
+    }),
+  },
+  'certificate-ended': {
+    width: 40,
+    page: h(CertificateCheck, {
+      state: 'ended',
+      endedOn: '2027-01-02',
+      endReason: 'replaced',
+      number: CERTIFICATE.number,
+      courseTitle: COURSE,
+      seller: CERTIFICATE.seller,
+      checkAction: '/certificate',
+    }),
+  },
+  'certificate-name': {
+    width: 40,
+    page: h(CertificateName, { action: '/name', backHref: '/learn/spice' }),
+  },
+  'certificate-preview': {
+    width: 64,
+    page: h(CertificateName, {
+      action: '/name',
+      name: LEARNER,
+      showName: true,
+      preview: CERTIFICATE_PREVIEW,
+    }),
+  },
+  'student-view': {
+    width: 68,
+    page: h(StudentView, {
+      tiers: [
+        { id: 't1', name: 'The course' },
+        { id: 't2', name: 'With feedback' },
+      ],
+      tier: 't2',
+      day: 8,
+      date: '2027-01-05',
+      action: '/learn/spice',
+      exitHref: '/store',
+    }),
+  },
+  'course-list': {
+    width: 48,
+    page: h(CourseList, {
+      backHref: '/',
+      courses: [
+        {
+          title: COURSE,
+          href: '/account/course/c1',
+          state: 'started',
+          progress: { done: 3, total: 24 },
+          next: 'Roasting',
+          until: '2027-12-31',
+        },
+        {
+          title: 'Pickles for every season, from raw mango to lime',
+          href: '/account/course/c2',
+          state: 'finished',
+          progress: { done: 9, total: 9 },
+          certificateHref: '/certificate/c2',
+        },
+        { title: 'Breads', href: '/account/course/c3', state: 'ended' },
+      ],
+    }),
+  },
+} satisfies Record<string, { page: ReactNode; width: number }>);
+
 const html = (name: string, scheme: 'light' | 'dark', rtl = false) =>
   `<!doctype html><html lang="en"><head><title>${name}</title><meta name="viewport" content="width=device-width, initial-scale=1"><style>${CSS}</style></head><body style="margin:0">${renderToStaticMarkup(
     h(
@@ -364,4 +474,69 @@ test('the outline sits beside a lesson on a wide screen, under it on a phone', a
   await page.setViewportSize({ width: 390, height: 900 });
   const phone = await boxes();
   expect(phone.aside.top).toBeGreaterThan(phone.lesson.bottom);
+});
+
+test('a certificate prints alone, on one page of its own paper', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'one printer is enough');
+  for (const [name, width, height] of [
+    ['certificate', 841.9, 595.3],
+    ['certificate-long', 792, 612],
+  ] as const) {
+    // The rest of an app's page around it, which mustn't reach the paper.
+    await page.setContent(
+      html(name, 'dark')
+        .replace('<main', '<header style="height:900px">Shop</header><main')
+        .replace('</main>', '</main><footer>Terms</footer>')
+    );
+    const pdf = await page.pdf({
+      preferCSSPageSize: true,
+      printBackground: true,
+      ...(SHOTS ? { path: `${SHOTS}/${name}-print.pdf` } : {}),
+    });
+    const text = pdf.toString('latin1');
+    expect(text.match(/\/Type\s*\/Page\b/g), name).toHaveLength(1);
+    const box = text.match(/\/MediaBox\s*\[\s*0 0 ([\d.]+) ([\d.]+)/)!;
+    expect(Math.abs(Number(box[1]) - width), name).toBeLessThan(1.5);
+    expect(Math.abs(Number(box[2]) - height), name).toBeLessThan(1.5);
+    await page.emulateMedia({ media: 'print' });
+    await expect(page.getByText('Shop')).toBeHidden();
+    await expect(page.getByText('Terms')).toBeHidden();
+    await expect(page.locator('[data-certificate-sheet]')).toBeVisible();
+    await page.emulateMedia({ media: null });
+  }
+});
+
+test('a certificate keeps its shape, with nothing cut, from a small tablet up', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'sets its own widths');
+  for (const name of ['certificate', 'certificate-long'])
+    for (const width of [720, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.setContent(html(name, 'light'));
+      const found = await page.evaluate(() => {
+        const sheet = document.querySelector<HTMLElement>(
+          '[data-certificate-sheet]'
+        )!;
+        const box = sheet.getBoundingClientRect();
+        const small = [
+          ...sheet.querySelectorAll<HTMLElement>('p, dt, dd, span'),
+        ]
+          .filter((el) => el.textContent?.trim() && !el.children.length)
+          .filter((el) => parseFloat(getComputedStyle(el).fontSize) < 12);
+        return {
+          ratio: box.width / box.height,
+          cut: sheet.scrollHeight - sheet.clientHeight,
+          small: small.map((el) => el.textContent),
+        };
+      });
+      const paper = name === 'certificate' ? 297 / 210 : 11 / 8.5;
+      expect(Math.abs(found.ratio - paper), `${name} ${width}`).toBeLessThan(
+        0.02
+      );
+      expect(found.cut, `${name} ${width}`).toBeLessThanOrEqual(1);
+      expect(found.small, `${name} ${width}`).toEqual([]);
+    }
 });

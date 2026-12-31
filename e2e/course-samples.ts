@@ -305,3 +305,16 @@ export const QUIZ_VALUES = {
   q5: '35',
   q6: 'Two parts cumin, one part coriander.',
 };
+
+/** A certificate as the app hands it over. */
+export const CERTIFICATE = {
+  learner: 'Asha Rao',
+  courseTitle: COURSE,
+  seller: 'Desi Origins',
+  wording: 'Twelve blends, roasted and ground by hand.',
+  finishedOn: '2026-12-28',
+  hours: '12 hours',
+  number: 'DO-7K4M-92QX',
+  checkAddress: 'desi.levuche.page/certificate/DO-7K4M-92QX',
+  signer: { name: 'Mira Shah', role: 'Cook and teacher' },
+};
