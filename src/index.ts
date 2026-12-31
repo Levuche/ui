@@ -1456,6 +1456,48 @@ export {
   type QuizResult,
 } from './organisms/quiz';
 export {
+  CERTIFICATE_CHECK_LABELS,
+  CERTIFICATE_LABELS,
+  CERTIFICATE_NAME_LABELS,
+  CERTIFICATE_STATES,
+  Certificate,
+  CertificateCheck,
+  CertificateName,
+  type CertificateCheckLabels,
+  type CertificateDetails,
+  type CertificateEndReason,
+  type CertificateLabels,
+  type CertificateNameLabels,
+  type CertificateSigner,
+  type CertificateState,
+} from './organisms/certificate';
+export {
+  CERTIFICATE_NAME_MAX,
+  CERTIFICATE_PAPERS,
+  CERTIFICATE_STYLES,
+  certificateColors,
+  certificateDesignMoved,
+  certificatePrintCss,
+  type CertificateColors,
+  type CertificateDesign,
+  type CertificatePaper,
+  type CertificateStyle,
+} from './system/certificate';
+export {
+  COURSE_LIST_LABELS,
+  COURSE_LIST_STATES,
+  CourseList,
+  STUDENT_VIEW_LABELS,
+  STUDENT_VIEW_MOST_DAYS,
+  StudentView,
+  cleanCourseList,
+  type CourseListItem,
+  type CourseListLabels,
+  type CourseListState,
+  type StudentTier,
+  type StudentViewLabels,
+} from './organisms/student-view';
+export {
   QUIZ_QUESTION_LABELS,
   type QuizQuestionLabels,
 } from './molecules/quiz-question';

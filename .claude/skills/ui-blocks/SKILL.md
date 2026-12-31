@@ -1449,6 +1449,21 @@ PR; `storybook.levuche.com` follows `dev`.
     says someone hasn't bought it.
   - `e2e/course-browser.spec.ts` measures every page at 320 to 1440 px;
     `COURSE_SCREENS=<folder>` keeps a picture of each.
+    The certificate (`organisms/certificate.tsx`, `system/certificate.ts`),
+    the student bar and the course list (`student-view.tsx`) follow them too:
+  - The sheet swaps the site's colours for the paper's own inside it, so it
+    looks the same on a dark page. Set a new colour in `certificateColors`,
+    which holds every word to 4.5:1, never as a class of its own.
+  - Its sizes are in `cqw` from 42rem of room, so it scales like a picture;
+    small words stop at 0.75rem. Keep `overflow-clip`: `overflow-hidden`
+    stops a box with an `aspect-ratio` growing, and long words are cut.
+  - It prints by hiding what isn't the sheet or around it with `:has()`. Two
+    printable sheets on a page would fight, so a preview is
+    `printable={false}`.
+  - The line that it isn't a degree or a licence is read apart from
+    `labels`. Never make it one a creator can change.
+  - A refund or a dispute reads as `cancelled` on the public page, and a
+    state it doesn't know as `unknown`, never as valid.
 - A selling block's sample needs its buy page: `appProps` gives `buyHref`
   to blocks whose `appOnly` has it, and `withBuyLinks(block, props)` (in
   `e2e/setting-samples.ts`) fills list items' `buyHref`/`yearlyBuyHref`.
