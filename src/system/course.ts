@@ -61,3 +61,227 @@ export function outlineShown(
     more: outline.length - shown,
   };
 }
+
+/* ---------------------------------------------- What a buyer reads first */
+
+/** A version of the course to buy, as "With feedback". */
+export type CourseTier = {
+  name: string;
+  /** Written by the app, as "$120" or "Free". */
+  price: string;
+  /** The price before, struck through. */
+  was?: string;
+  /** What's in it, in a line. */
+  detail?: string;
+  soldOut?: boolean;
+};
+
+/** The unit a length is said in. */
+export type CourseLengthUnit = 'day' | 'month' | 'year';
+
+/** How long the course stays open to a buyer. */
+export type CourseCardAccess =
+  | { kind: 'no_end' }
+  | {
+      kind: 'length';
+      n: number;
+      unit: CourseLengthUnit;
+      /** Counted from buying when left out. */
+      from?: 'bought' | 'first_opened';
+    }
+  | { kind: 'until'; on: string };
+
+/** The refund rule, in one sentence on the card. */
+export type CourseCardRefund =
+  | {
+      kind: 'days';
+      n: number;
+      from?: 'bought' | 'first_opened';
+      /** Only when no more than this share was opened, as 20. */
+      maxOpenedPercent?: number;
+    }
+  | { kind: 'none' }
+  /** The creator's own words. */
+  | { kind: 'own'; words: string };
+
+/** What the app tells a buyer about a course on its card. */
+export type CourseFacts = {
+  /** Up to four versions, in the creator's order. */
+  tiers?: CourseTier[];
+  access?: CourseCardAccess;
+  refund?: CourseCardRefund;
+  /** The languages spoken, as codes: ['en', 'hi']. */
+  languages?: string[];
+  /** The captions' languages; `automatic` for ones nobody has checked. */
+  captions?: { language: string; automatic?: boolean }[];
+  /** When the lessons last changed, as an ISO date. */
+  updated?: string;
+  /** Its trailer's page: a path on this same site, or a safe address. */
+  trailerHref?: string;
+  /** Places left, when they're limited. */
+  placesLeft?: number;
+  /** The last day of a launch price, as an ISO date. It must be true. */
+  priceEnds?: string;
+};
+
+/** The most versions a card lists. */
+export const MOST_COURSE_TIERS = 4;
+
+const UNITS: readonly CourseLengthUnit[] = ['day', 'month', 'year'];
+
+type Raw = Partial<Record<string, unknown>>;
+const object = (value: unknown): Raw | null =>
+  value && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Raw)
+    : null;
+const words = (value: unknown) =>
+  typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined;
+const count = (value: unknown, least: number) =>
+  typeof value === 'number' &&
+  Number.isInteger(value) &&
+  value >= least &&
+  value <= MOST_LESSONS
+    ? value
+    : undefined;
+const day = (value: unknown) => {
+  const iso = words(value);
+  return iso && !Number.isNaN(new Date(iso).getTime()) ? iso : undefined;
+};
+const startOf = (raw: Raw) =>
+  raw.from === 'first_opened' ? { from: 'first_opened' as const } : {};
+
+function cleanAccess(value: unknown): CourseCardAccess | undefined {
+  const raw = object(value);
+  if (raw?.kind === 'no_end') return { kind: 'no_end' };
+  if (raw?.kind === 'until') {
+    const on = day(raw.on);
+    return on ? { kind: 'until', on } : undefined;
+  }
+  if (raw?.kind !== 'length') return undefined;
+  const n = count(raw.n, 1);
+  const unit = UNITS.find((one) => one === raw.unit);
+  return n && unit ? { kind: 'length', n, unit, ...startOf(raw) } : undefined;
+}
+
+function cleanRefund(value: unknown): CourseCardRefund | undefined {
+  const raw = object(value);
+  if (raw?.kind === 'none') return { kind: 'none' };
+  if (raw?.kind === 'own') {
+    const text = words(raw.words);
+    return text ? { kind: 'own', words: text } : undefined;
+  }
+  if (raw?.kind !== 'days') return undefined;
+  const n = count(raw.n, 1);
+  if (!n) return undefined;
+  const percent = raw.maxOpenedPercent;
+  // A limit it can't read must never read as "for any reason".
+  if (percent !== undefined && count(percent, 1) === undefined)
+    return undefined;
+  return {
+    kind: 'days',
+    n,
+    ...startOf(raw),
+    ...(percent !== undefined ? { maxOpenedPercent: percent as number } : {}),
+  };
+}
+
+/**
+ * The facts a card can show: anything unreadable is left out rather than
+ * shown half, so a refund or an access sentence is either whole or absent.
+ */
+export function cleanCourseFacts(facts: unknown): CourseFacts {
+  const raw = object(facts);
+  if (!raw) return {};
+  const tiers = (Array.isArray(raw.tiers) ? raw.tiers : [])
+    .flatMap((item): CourseTier[] => {
+      const tier = object(item);
+      const name = words(tier?.name);
+      const price = words(tier?.price);
+      if (!tier || !name || !price) return [];
+      const was = words(tier.was);
+      const detail = words(tier.detail);
+      return [
+        {
+          name,
+          price,
+          ...(was ? { was } : {}),
+          ...(detail ? { detail } : {}),
+          ...(tier.soldOut === true ? { soldOut: true } : {}),
+        },
+      ];
+    })
+    .slice(0, MOST_COURSE_TIERS);
+  const access = cleanAccess(raw.access);
+  const refund = cleanRefund(raw.refund);
+  const languages = (Array.isArray(raw.languages) ? raw.languages : []).flatMap(
+    (one) => words(one) ?? []
+  );
+  const captions = (Array.isArray(raw.captions) ? raw.captions : []).flatMap(
+    (item) => {
+      const one = object(item);
+      const language = words(one?.language);
+      return language
+        ? [
+            {
+              language,
+              ...(one?.automatic === true ? { automatic: true } : {}),
+            },
+          ]
+        : [];
+    }
+  );
+  const updated = day(raw.updated);
+  const trailerHref = words(raw.trailerHref);
+  const placesLeft = count(raw.placesLeft, 0);
+  const priceEnds = day(raw.priceEnds);
+  return {
+    ...(tiers.length ? { tiers } : {}),
+    ...(access ? { access } : {}),
+    ...(refund ? { refund } : {}),
+    ...(languages.length ? { languages } : {}),
+    ...(captions.length ? { captions } : {}),
+    ...(updated ? { updated } : {}),
+    ...(trailerHref ? { trailerHref } : {}),
+    ...(placesLeft !== undefined ? { placesLeft } : {}),
+    ...(priceEnds ? { priceEnds } : {}),
+  };
+}
+
+/** "6 months" or "1 year", in the page's language. */
+export function courseLength(
+  n: number,
+  unit: CourseLengthUnit,
+  locale?: string
+): string {
+  const options = { style: 'unit', unit, unitDisplay: 'long' } as const;
+  try {
+    return new Intl.NumberFormat(locale || 'en', options).format(n);
+  } catch {
+    return new Intl.NumberFormat('en', options).format(n);
+  }
+}
+
+/** Languages by their names in the page's own, as "English and Hindi". */
+export function languageNames(
+  codes: readonly string[],
+  locale?: string
+): string {
+  const named = (page: string) => {
+    const names = new Intl.DisplayNames([page], { type: 'language' });
+    const list = codes.map((code) => {
+      try {
+        return names.of(code) ?? code;
+      } catch {
+        return code;
+      }
+    });
+    return new Intl.ListFormat(page, { type: 'conjunction' }).format([
+      ...new Set(list),
+    ]);
+  };
+  try {
+    return named(locale || 'en');
+  } catch {
+    return named('en');
+  }
+}

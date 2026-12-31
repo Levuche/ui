@@ -5011,13 +5011,13 @@ export const BLOCKS = [
       ...SELL_SETTINGS,
       ...LINK_BEHAVIOR_SETTINGS,
     ],
-    appOnly: [...SELL_APP_ONLY, 'headingAs', 'outline'],
+    appOnly: [...SELL_APP_ONLY, 'headingAs', 'outline', 'facts'],
     privacy: LOADS_NOTHING,
     accessibility: {
       keyboard:
-        'Tab reaches the free lesson link, then the buy button; Enter or Space presses it.',
+        'Tab reaches the trailer and free lesson links, then the buy button; Enter or Space presses it.',
       screenReader:
-        'The course as a heading, its outline as a list named "What’s inside", its lessons, length and price, and the button.',
+        'The course as a heading, its outline as a list named "What’s inside", its versions and facts as lists, its lessons, length and price, and the button.',
     },
   },
   {

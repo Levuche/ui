@@ -8,6 +8,7 @@ import {
   ServiceCard,
   ShareAndEarn,
   Countdown,
+  CourseCard,
   DiscountCode,
   EventCard,
   FaqList,
@@ -465,6 +466,42 @@ export function Panel({
             now={NOW}
             locale="en-US"
             headingAs="p"
+          />
+        </Group>
+
+        <Group id={id} name="course" title="Course">
+          <CourseCard
+            title="Spice blending at home"
+            detail="Buy, roast and blend your own, in short lessons."
+            level="Beginner"
+            lessons={24}
+            duration="3 h 20 min"
+            price="$40"
+            was="$70"
+            href="https://example.com/course"
+            previewHref="https://example.com/course/lesson-1"
+            headingAs="p"
+            outline={[
+              { title: 'Whole spices', lessons: 8 },
+              { title: 'Blends', lessons: 16 },
+            ]}
+            facts={{
+              tiers: [
+                { name: 'The course', price: '$40', was: '$70' },
+                {
+                  name: 'With feedback',
+                  detail: 'I read your work and write back',
+                  price: '$90',
+                },
+              ],
+              access: { kind: 'length', n: 12, unit: 'month' },
+              refund: { kind: 'days', n: 14 },
+              languages: ['en'],
+              captions: [{ language: 'en' }],
+              updated: '2026-11-20',
+              placesLeft: 7,
+              priceEnds: '2027-01-15',
+            }}
           />
         </Group>
 

@@ -16,6 +16,13 @@
  * A backslash before * _ ~ [ ] ( ) or \ keeps it as it is. Emoji are just
  * text. Plain functions only, so this runs on a server or in a test.
  *
+ * With `lesson` on (a course's lessons), it also reads:
+ *
+ *   > quoted words                    > [!tip] a boxed remark (note, tip,
+ *                                       warning), its lines starting `> `
+ *   | a | b |  under a row of |---|   a table
+ *   ``` … ```                         code kept as typed, and `code` in a line
+ *
  * A rich document (Levuche/app#1150) is the same blocks and runs saved as
  * JSON in the same text field, `{"v":1,"blocks":[…]}`, for what the
  * markdown above can't say: underline, a highlighter, a colour, another
@@ -52,7 +59,9 @@ export type RichInline =
   /** In another font: a reference, as `g:inter` or `heading` (typography.ts). */
   | { type: 'font'; font: string; children: RichInline[] }
   /** Smaller or larger than the words around it. */
-  | { type: 'size'; size: RichSize; children: RichInline[] };
+  | { type: 'size'; size: RichSize; children: RichInline[] }
+  /** Code inside a line, kept as typed (lesson text only). */
+  | { type: 'code'; children: RichInline[] };
 
 /** The sizes words can take beside the words around them. */
 export const RICH_SIZES = ['small', 'large', 'xlarge'] as const;
@@ -84,6 +93,31 @@ export type RichBlock =
   | { type: 'list'; ordered: boolean; start: number; items: RichLine[] }
   | { type: 'heading'; level: 2 | 3; line: RichLine };
 
+/** What a boxed remark is: a plain note, a tip or a warning. */
+export const CALLOUT_TONES = ['note', 'tip', 'warning'] as const;
+export type CalloutTone = (typeof CALLOUT_TONES)[number];
+
+/** How a table's column lines up. */
+export type TableAlign = 'start' | 'center' | 'end';
+
+/** What a lesson's text holds beside a page's own blocks. */
+export type LessonRichBlock =
+  | RichBlock
+  | { type: 'quote'; lines: RichLine[] }
+  | { type: 'code'; code: string; language?: string }
+  | { type: 'callout'; tone: CalloutTone; lines: RichLine[] }
+  | {
+      type: 'table';
+      head: RichLine[];
+      rows: RichLine[][];
+      align: TableAlign[];
+    };
+
+/** The most text a lesson reads. */
+export const LESSON_TEXT_MAX_LENGTH = 100_000;
+/** The most columns a table keeps; more can't be read on any screen. */
+export const MAX_TABLE_COLUMNS = 12;
+
 /** The most text read; anything longer is cut, so a page can't stall. */
 export const RICH_TEXT_MAX_LENGTH = 20_000;
 
@@ -94,9 +128,27 @@ export const POLICY_TEXT_MAX_LENGTH = 100_000;
 export type RichTextOptions = {
   /** Reads `## ` and `### ` lines as headings. Off for text blocks. */
   headings?: boolean;
-  /** The most text read; RICH_TEXT_MAX_LENGTH unless set. */
+  /**
+   * The most text read; RICH_TEXT_MAX_LENGTH unless set, or
+   * LESSON_TEXT_MAX_LENGTH with `lesson`.
+   */
   maxLength?: number;
+  /**
+   * Reads a lesson's text: tables, quotes, code and boxed remarks too. Off
+   * everywhere else, so other text reads as it always has.
+   */
+  lesson?: boolean;
 };
+
+type LessonOptions = RichTextOptions & { lesson: true };
+
+/** The most text read with these options. */
+const mostText = ({ maxLength, lesson }: RichTextOptions) =>
+  maxLength !== undefined && maxLength > 0
+    ? maxLength
+    : lesson
+      ? LESSON_TEXT_MAX_LENGTH
+      : RICH_TEXT_MAX_LENGTH;
 
 const BULLET = /^\s*[-*•]\s+(.*)$/;
 const NUMBERED = /^\s*(\d{1,6})[.)]\s+(.*)$/;
@@ -109,28 +161,155 @@ const REACH = 2000;
 /** How deep marks may sit inside each other; deeper ones stay as typed. */
 const MAX_DEPTH = 8;
 
+// Read on a trimmed line, so a long run of spaces can't slow it down.
+const FENCE = /^```\s?([\w+#.-]{0,24})$/;
+const QUOTED = /^\s{0,3}>\s?(.*)$/;
+const CALLOUT = /^\[!(note|tip|warning)\]\s*(.*)$/i;
+const TABLE_ROW = /^\s*\|.*\|\s*$/;
+const TABLE_RULE = /^:?-{1,}:?$/;
+
+/** A table row's cells: split on each `|` that isn't escaped (`\\|`). */
+function tableCells(line: string): string[] {
+  const row = line.trim();
+  const cells: string[] = [];
+  let cell = '';
+  // From after the first bar to before the last one.
+  for (let i = 1; i < row.length; i++) {
+    if (row[i] === '\\' && row[i + 1] === '|') {
+      cell += '|';
+      i++;
+    } else if (row[i] === '|') {
+      cells.push(cell.trim());
+      cell = '';
+    } else cell += row[i];
+  }
+  return cells;
+}
+
+/** The columns' alignment from a table's rule (`|---|:-:|--:|`), or null. */
+function tableRule(line: string | undefined): TableAlign[] | null {
+  if (!line || !TABLE_ROW.test(line)) return null;
+  const cells = tableCells(line);
+  if (!cells.length || !cells.every((cell) => TABLE_RULE.test(cell)))
+    return null;
+  return cells.map((cell) =>
+    cell.endsWith(':') ? (cell.startsWith(':') ? 'center' : 'end') : 'start'
+  );
+}
+
+/** A lesson's own block starting at line `at`, and the line after it. */
+function lessonBlock(
+  lines: readonly string[],
+  at: number
+): { block: LessonRichBlock | null; next: number } | null {
+  const line = lines[at]!;
+  const fence = FENCE.exec(line.trim());
+  if (fence) {
+    let end = at + 1;
+    while (end < lines.length && lines[end]!.trim() !== '```') end += 1;
+    const code = lines.slice(at + 1, end).join('\n');
+    return {
+      block: code.trim()
+        ? {
+            type: 'code',
+            code,
+            ...(fence[1] ? { language: fence[1] } : {}),
+          }
+        : null,
+      next: end + 1,
+    };
+  }
+  if (QUOTED.test(line)) {
+    const quoted: string[] = [];
+    let end = at;
+    for (; end < lines.length; end++) {
+      const words = QUOTED.exec(lines[end]!);
+      if (!words) break;
+      quoted.push(words[1]!.trim());
+    }
+    const callout = CALLOUT.exec(quoted[0]!);
+    if (callout) quoted[0] = callout[2]!;
+    const rows = quoted
+      .filter((words) => words !== '')
+      .map((words) => parseInline(words, false, 0, true));
+    if (!rows.length) return { block: null, next: end };
+    return {
+      block: callout
+        ? {
+            type: 'callout',
+            tone: callout[1]!.toLowerCase() as CalloutTone,
+            lines: rows,
+          }
+        : { type: 'quote', lines: rows },
+      next: end,
+    };
+  }
+  const align = TABLE_ROW.test(line) ? tableRule(lines[at + 1]) : null;
+  if (align) {
+    const columns = Math.min(align.length, MAX_TABLE_COLUMNS);
+    const row = (text: string): RichLine[] => {
+      const cells = tableCells(text);
+      return Array.from({ length: columns }, (_, i) =>
+        parseInline(cells[i] ?? '', false, 0, true)
+      );
+    };
+    const rows: RichLine[][] = [];
+    let end = at + 2;
+    for (; end < lines.length && TABLE_ROW.test(lines[end]!); end++)
+      rows.push(row(lines[end]!));
+    return {
+      block: {
+        type: 'table',
+        head: row(line),
+        rows,
+        align: align.slice(0, columns),
+      },
+      next: end,
+    };
+  }
+  return null;
+}
+
 /** Reads a creator's text into paragraphs and lists. */
 export function parseRichText(
   text: string | null | undefined,
+  options: LessonOptions
+): LessonRichBlock[];
+export function parseRichText(
+  text: string | null | undefined,
+  options?: RichTextOptions
+): RichBlock[];
+export function parseRichText(
+  text: string | null | undefined,
   options: RichTextOptions = {}
-): RichBlock[] {
+): LessonRichBlock[] {
   if (typeof text !== 'string') return [];
-  if (isRichDocText(text)) return readRichDoc(text, options) ?? [];
-  const max = options.maxLength ?? RICH_TEXT_MAX_LENGTH;
+  if (isRichDocText(text))
+    return readRichDoc(text, options as LessonOptions) ?? [];
   const lines = text
-    .slice(0, max > 0 ? max : RICH_TEXT_MAX_LENGTH)
+    .slice(0, mostText(options))
     .replace(/\r\n?/g, '\n')
     .split('\n');
-  const blocks: RichBlock[] = [];
+  const lesson = options.lesson === true;
+  const read = (words: string) => parseInline(words, false, 0, lesson);
+  const blocks: LessonRichBlock[] = [];
   // The block being added to: the last one, unless a blank line ended it.
   let open = false;
-  for (const line of lines) {
+  for (let at = 0; at < lines.length; at++) {
+    const line = lines[at]!;
+    const own = lesson ? lessonBlock(lines, at) : null;
+    if (own) {
+      if (own.block) blocks.push(own.block);
+      open = false;
+      at = own.next - 1;
+      continue;
+    }
     const heading = options.headings ? HEADING.exec(line) : null;
     if (heading) {
       blocks.push({
         type: 'heading',
         level: heading[1]!.length === 2 ? 2 : 3,
-        line: parseInline(heading[2]!),
+        line: read(heading[2]!),
       });
       open = false;
       continue;
@@ -140,7 +319,7 @@ export function parseRichText(
     const last = open ? blocks.at(-1) : undefined;
     if (bullet || numbered) {
       const ordered = Boolean(numbered);
-      const words = parseInline((bullet ? bullet[1] : numbered![2])!.trim());
+      const words = read((bullet ? bullet[1] : numbered![2])!.trim());
       if (last?.type === 'list' && last.ordered === ordered) {
         last.items.push(words);
       } else {
@@ -155,7 +334,7 @@ export function parseRichText(
     } else if (line.trim() === '') {
       open = false;
     } else {
-      const words = parseInline(line.trim());
+      const words = read(line.trim());
       if (last?.type === 'paragraph') last.lines.push(words);
       else blocks.push({ type: 'paragraph', lines: [words] });
       open = true;
@@ -203,11 +382,15 @@ function findBracket(src: string, open: number, left: string, right: string) {
 const unescape = (value: string) =>
   value.replace(/\\([*_~[\]()\\])/g, (_, char: string) => char);
 
-/** Reads bold, italic, struck-through words and links in one line of text. */
+/**
+ * Reads bold, italic, struck-through words and links in one line of text.
+ * With `code`, words between backticks are kept as typed (lesson text).
+ */
 export function parseInline(
   src: string,
   inLink = false,
-  depth = 0
+  depth = 0,
+  code = false
 ): RichInline[] {
   if (depth > MAX_DEPTH)
     return src ? [{ type: 'text', text: unescape(src) }] : [];
@@ -226,12 +409,23 @@ export function parseInline(
       i += 2;
       continue;
     }
+    if (code && char === '`') {
+      const end = src.indexOf('`', i + 1);
+      if (end > i + 1 && end - i <= REACH) {
+        push({
+          type: 'code',
+          children: [{ type: 'text', text: src.slice(i + 1, end) }],
+        });
+        i = end + 1;
+        continue;
+      }
+    }
     if (src.startsWith('**', i)) {
       const end = findClose(src, '**', i + 2);
       if (end > i + 2) {
         push({
           type: 'strong',
-          children: parseInline(src.slice(i + 2, end), inLink, depth + 1),
+          children: parseInline(src.slice(i + 2, end), inLink, depth + 1, code),
         });
         i = end + 2;
         continue;
@@ -244,7 +438,7 @@ export function parseInline(
       if (inner !== '' && inner.trim() === inner) {
         push({
           type: 'del',
-          children: parseInline(inner, inLink, depth + 1),
+          children: parseInline(inner, inLink, depth + 1, code),
         });
         i = end + 2;
         continue;
@@ -262,7 +456,10 @@ export function parseInline(
         inner !== '' &&
         (char === '*' || !WORD.test(after))
       ) {
-        push({ type: 'em', children: parseInline(inner, inLink, depth + 1) });
+        push({
+          type: 'em',
+          children: parseInline(inner, inLink, depth + 1, code),
+        });
         i = end + 1;
         continue;
       }
@@ -275,7 +472,12 @@ export function parseInline(
           push({
             type: 'link',
             href: unescape(src.slice(close + 2, end).trim()),
-            children: parseInline(src.slice(i + 1, close), true, depth + 1),
+            children: parseInline(
+              src.slice(i + 1, close),
+              true,
+              depth + 1,
+              code
+            ),
           });
           i = end + 1;
           continue;
@@ -316,14 +518,18 @@ export function richTextWords(
     nodes
       .map((node) => (node.type === 'text' ? node.text : words(node.children)))
       .join('');
-  return parseRichText(text, options)
-    .map((block) =>
-      block.type === 'heading'
-        ? words(block.line)
-        : (block.type === 'list' ? block.items : block.lines)
-            .map(words)
-            .join('\n')
-    )
+  return parseRichText(text, options as LessonOptions)
+    .map((block) => {
+      if (block.type === 'heading') return words(block.line);
+      if (block.type === 'code') return block.code;
+      if (block.type === 'table')
+        return [block.head, ...block.rows]
+          .map((row) => row.map(words).filter(Boolean).join(', '))
+          .join('\n');
+      return (block.type === 'list' ? block.items : block.lines)
+        .map(words)
+        .join('\n');
+    })
     .join('\n\n');
 }
 
@@ -347,6 +553,8 @@ export function richDocText(blocks: readonly RichBlock[]): string {
 const HEX = /^#[0-9a-f]{6}$/;
 /** How many blocks, items, lines and runs a document reads, so it can't stall a page. */
 const MAX_NODES = 5000;
+/** The same for a lesson, which holds five times the letters. */
+const MAX_LESSON_NODES = 25_000;
 
 /**
  * The font-family list for a font mark: a free font, a device font, the
@@ -367,7 +575,13 @@ function cleanFont(value: unknown): string | null {
   return parseFontRef(value) ? value : null;
 }
 
-type Budget = { nodes: number; chars: number; fonts: Set<string> };
+type Budget = {
+  nodes: number;
+  chars: number;
+  fonts: Set<string>;
+  /** Whether `code` runs are kept (lesson text). */
+  code: boolean;
+};
 
 function cleanRuns(value: unknown, budget: Budget, depth = 0): RichInline[] {
   if (!Array.isArray(value)) return [];
@@ -400,6 +614,19 @@ function cleanRuns(value: unknown, budget: Budget, depth = 0): RichInline[] {
       case 'u':
       case 'hl':
         out.push({ type: node.type, children });
+        break;
+      case 'code':
+        // Code is plain words: a mark inside it would only be drawn over.
+        out.push(
+          ...(budget.code
+            ? [
+                {
+                  type: 'code' as const,
+                  children: children.flatMap(unwrap),
+                },
+              ]
+            : children)
+        );
         break;
       case 'link':
         if (typeof node.href === 'string' && node.href.length <= 2000)
@@ -443,6 +670,61 @@ function unwrap(node: RichInline): RichInline[] {
 }
 
 /**
+ * A lesson's own block from a rich document, null for one with nothing to
+ * show, or undefined for a block every text has.
+ */
+function cleanLessonBlock(
+  block: Record<string, unknown>,
+  budget: Budget,
+  lines: (value: unknown) => RichLine[]
+): LessonRichBlock | null | undefined {
+  if (block.type === 'quote' || block.type === 'callout') {
+    const rows = lines(block.lines);
+    if (!rows.length) return null;
+    if (block.type === 'quote') return { type: 'quote', lines: rows };
+    const tone = CALLOUT_TONES.find((one) => one === block.tone) ?? 'note';
+    return { type: 'callout', tone, lines: rows };
+  }
+  if (block.type === 'code') {
+    if (typeof block.code !== 'string' || !block.code.trim()) return null;
+    const code = block.code.replace(/\r\n?/g, '\n').slice(0, budget.chars);
+    budget.chars -= code.length;
+    const language =
+      typeof block.language === 'string' &&
+      /^[\w+#.-]{1,24}$/.test(block.language)
+        ? block.language
+        : undefined;
+    return { type: 'code', code, ...(language ? { language } : {}) };
+  }
+  if (block.type === 'table') {
+    const head = Array.isArray(block.head) ? block.head : [];
+    const columns = Math.min(head.length, MAX_TABLE_COLUMNS);
+    if (!columns) return null;
+    // Empty cells stay: a cell's place says what it's about.
+    const row = (cells: unknown) =>
+      Array.from({ length: columns }, (_, i) =>
+        cleanRuns(Array.isArray(cells) ? cells[i] : [], budget)
+      );
+    const given: unknown[] = Array.isArray(block.align) ? block.align : [];
+    const top = row(head);
+    const rows: RichLine[][] = [];
+    for (const cells of Array.isArray(block.rows) ? block.rows : []) {
+      if (budget.nodes-- <= 0 || budget.chars <= 0) break;
+      rows.push(row(cells));
+    }
+    return {
+      type: 'table',
+      head: top,
+      rows,
+      align: Array.from({ length: columns }, (_, i) =>
+        given[i] === 'center' || given[i] === 'end' ? given[i] : 'start'
+      ),
+    };
+  }
+  return undefined;
+}
+
+/**
  * The blocks of a rich document, from its saved text or the object itself,
  * with only what the format allows: known blocks and marks, a hex colour,
  * a font reference (at most MAX_RICH_TEXT_FONTS in the field), a size from
@@ -452,11 +734,19 @@ function unwrap(node: RichInline): RichInline[] {
  */
 export function readRichDoc(
   value: unknown,
+  options: LessonOptions
+): LessonRichBlock[] | null;
+export function readRichDoc(
+  value: unknown,
+  options?: RichTextOptions
+): RichBlock[] | null;
+export function readRichDoc(
+  value: unknown,
   options: RichTextOptions = {}
-): RichBlock[] | null {
+): LessonRichBlock[] | null {
   let doc: unknown = value;
   if (typeof value === 'string') {
-    const max = options.maxLength ?? RICH_TEXT_MAX_LENGTH;
+    const max = mostText(options);
     // The saved JSON can be several times its words; allow room for it.
     if (value.length > Math.max(max, RICH_TEXT_MAX_LENGTH) * 8) return null;
     try {
@@ -469,19 +759,29 @@ export function readRichDoc(
   const { v, blocks } = doc as { v?: unknown; blocks?: unknown };
   if (v !== RICH_DOC_VERSION || !Array.isArray(blocks)) return null;
   const budget: Budget = {
-    nodes: MAX_NODES,
-    chars: options.maxLength ?? RICH_TEXT_MAX_LENGTH,
+    nodes: options.lesson ? MAX_LESSON_NODES : MAX_NODES,
+    chars: options.lesson
+      ? mostText(options)
+      : (options.maxLength ?? RICH_TEXT_MAX_LENGTH),
     fonts: new Set(),
+    code: options.lesson === true,
   };
   const lines = (value: unknown) =>
     (Array.isArray(value) ? value : [])
       .map((line) => cleanRuns(line, budget))
       .filter((line) => line.length > 0);
-  const out: RichBlock[] = [];
+  const out: LessonRichBlock[] = [];
   for (const raw of blocks) {
     if (budget.nodes-- <= 0 || budget.chars <= 0) break;
     if (!raw || typeof raw !== 'object') continue;
     const block = raw as Record<string, unknown>;
+    if (options.lesson) {
+      const own = cleanLessonBlock(block, budget, lines);
+      if (own !== undefined) {
+        if (own) out.push(own);
+        continue;
+      }
+    }
     if (block.type === 'paragraph') {
       const rows = lines(block.lines);
       if (!rows.length) continue;

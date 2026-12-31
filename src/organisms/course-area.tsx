@@ -1,384 +1,59 @@
-import { Fragment, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { SiteButton, SiteLinkButton } from '../atoms/button';
 import {
   CheckIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  LockIcon,
+  ChevronDownIcon,
+  ClockIcon,
   PlayIcon,
 } from '../atoms/icons';
-import { SiteLink } from '../atoms/link';
 import { SiteHeading, SiteText } from '../atoms/text';
+import {
+  ClosedPanel,
+  CourseBackLink,
+  CourseForm,
+  CourseNeighbours,
+  CoursePanel,
+  courseTime,
+  fillWords,
+  HiddenFields,
+  type ClosedInfo,
+  type CourseClosedLabels,
+  type LessonLink,
+} from '../molecules/course-bits';
+import { NO_MARKER } from '../molecules/dialog-button';
+import { Field } from '../molecules/field';
 import { RichText } from '../molecules/rich-text';
 import type { VideoTrack } from '../molecules/video-frame';
 import { cn } from '../system/cn';
+import { courseNumber, coursePercent } from '../system/course-dates';
+import { lessonState, type LessonState } from '../system/course-outline';
 import { filled } from '../system/filled';
-import {
-  isSafeHref,
-  isSafeMediaSrc,
-  safeHref,
-  sameSitePath,
-} from '../system/href';
+import { isSafeHref, isSafeMediaSrc, sameSitePath } from '../system/href';
 import { safeImageSource, type ImageSrc } from '../system/image';
+import type { LessonPart } from '../system/lesson';
 import { usePageLocale, usePageWords } from '../system/page-words';
 import { WORDS_EN } from '../system/words/en';
-import { policyDate } from './policy';
+import { LessonParts, type LessonPartsLabels } from './lesson-parts';
 
 /*
- * The two pages a buyer reads a course on, drawn by the app on the
- * creator's own address in the creator's theme (ui#202): the course's
- * outline and one lesson. Like the order page they run no script: lessons
- * are links, the video is the browser's own player and "Mark as done" is a
- * small form that posts to the app. They show what the app gives them and
- * decide nothing: the app checks the buyer, picks each lesson's state and
- * keeps the progress.
+ * One lesson as a buyer reads it, drawn by the app on the creator's own
+ * address in the creator's theme (ui#202). Like the order page it runs no
+ * script: the player is a frame the app hands in, or the browser's own, and
+ * "Mark as done" is a small form that posts to the app. It shows what the
+ * app gives it and decides nothing: the app checks the buyer, picks the
+ * lesson's state and keeps the progress. The outline is in
+ * course-outline.tsx, a quiz and an assignment in quiz.tsx.
  *
- * They aren't blocks a creator adds, so they write no data-block and have
- * no settings or edit marks.
+ * It isn't a block a creator adds, so it writes no data-block and has no
+ * settings or edit marks.
  */
 
-/** The outline page's words. */
-export type CourseOutlineLabels = typeof WORDS_EN.courseOutline;
-
-export const COURSE_OUTLINE_LABELS: CourseOutlineLabels =
-  WORDS_EN.courseOutline;
+export type { LessonLink } from '../molecules/course-bits';
 
 /** The lesson page's words. */
 export type LessonPageLabels = typeof WORDS_EN.lessonPage;
 
 export const LESSON_PAGE_LABELS: LessonPageLabels = WORDS_EN.lessonPage;
-
-/**
- * Where a lesson stands for this buyer:
- * - open: theirs to watch
- * - done: watched and marked as done
- * - locked: not open yet, on `opensOn` when the course drips
- * - preview: free to watch before buying
- */
-export type LessonState = 'open' | 'done' | 'locked' | 'preview';
-
-/** Every lesson state, in the order the stories show them. */
-export const LESSON_STATES: readonly LessonState[] = [
-  'open',
-  'done',
-  'locked',
-  'preview',
-];
-
-/** One lesson in the outline. */
-export interface CourseLesson {
-  title: string;
-  /** The lesson's page: a path on this same site. Locked lessons have none. */
-  href?: string;
-  state?: LessonState;
-  /** When a locked lesson opens, as an ISO date. */
-  opensOn?: string;
-  /** How long it is, written by the app, as "12 min". */
-  length?: string;
-  /** The lesson the buyer is on, marked for a screen reader. */
-  current?: boolean;
-}
-
-/** A module of the course and its lessons. */
-export interface CourseOutlineModule {
-  title: string;
-  lessons: CourseLesson[];
-}
-
-/** A lesson's state, or open when the app gave none it knows. */
-export const lessonState = (state: unknown): LessonState =>
-  LESSON_STATES.includes(state as LessonState)
-    ? (state as LessonState)
-    : 'open';
-
-/**
- * The modules a buyer can read, in the order given: each needs a title and
- * at least one lesson with a title. Lessons are trimmed, given a known
- * state, and keep `href` only as a path on this site and only when they
- * aren't locked, so a locked lesson can never be a link.
- */
-export function cleanOutlineModules(modules: unknown): CourseOutlineModule[] {
-  if (!Array.isArray(modules)) return [];
-  const out: CourseOutlineModule[] = [];
-  for (const raw of modules) {
-    if (!raw || typeof raw !== 'object') continue;
-    const m = raw as Partial<Record<string, unknown>>;
-    if (typeof m.title !== 'string' || !filled(m.title)) continue;
-    const lessons: CourseLesson[] = [];
-    for (const item of Array.isArray(m.lessons) ? m.lessons : []) {
-      if (!item || typeof item !== 'object') continue;
-      const l = item as Partial<Record<string, unknown>>;
-      if (typeof l.title !== 'string' || !filled(l.title)) continue;
-      const state = lessonState(l.state);
-      const href =
-        state === 'locked' ? undefined : sameSitePath(l.href as string);
-      lessons.push({
-        title: l.title.trim(),
-        state,
-        ...(href ? { href } : {}),
-        ...(typeof l.opensOn === 'string' && filled(l.opensOn)
-          ? { opensOn: l.opensOn }
-          : {}),
-        ...(typeof l.length === 'string' && filled(l.length)
-          ? { length: l.length.trim() }
-          : {}),
-        ...(l.current === true ? { current: true } : {}),
-      });
-    }
-    if (lessons.length) out.push({ title: m.title.trim(), lessons });
-  }
-  return out;
-}
-
-/**
- * How far the buyer is: lessons done of every lesson that isn't a free
- * preview (a preview isn't part of what they're working through).
- */
-export function courseProgress(modules: readonly CourseOutlineModule[]): {
-  done: number;
-  total: number;
-} {
-  let done = 0;
-  let total = 0;
-  for (const module of modules)
-    for (const lesson of module.lessons) {
-      if (lesson.state === 'preview') continue;
-      total += 1;
-      if (lesson.state === 'done') done += 1;
-    }
-  return { done, total };
-}
-
-/** A sentence with its {words} filled in, where a filling can be a node. */
-function fill(words: string, values: Record<string, ReactNode>): ReactNode {
-  return words.split(/(\{\w+\})/).map((part, i) => {
-    const key = /^\{(\w+)\}$/.exec(part)?.[1];
-    return (
-      <Fragment key={i}>
-        {key && Object.hasOwn(values, key) ? values[key] : part}
-      </Fragment>
-    );
-  });
-}
-
-/** "Opens on {date}", with the date as a <time>, or "Locked" with none. */
-function opensLine(
-  opensOn: string | undefined,
-  locale: string | undefined,
-  words: { opensOn: string; locked: string }
-): ReactNode {
-  const date = policyDate(opensOn, locale);
-  return date
-    ? fill(words.opensOn, {
-        date: <time dateTime={opensOn}>{date}</time>,
-      })
-    : words.locked;
-}
-
-/** The small mark before a lesson: a tick, a lock, a play or a ring. */
-function StateMark({ state }: { state: LessonState }) {
-  const box =
-    'flex size-6 flex-none items-center justify-center rounded-full border-2';
-  if (state === 'done')
-    return (
-      <span
-        aria-hidden="true"
-        className={cn(
-          box,
-          'bg-site-button text-site-on-button border-transparent'
-        )}
-      >
-        <CheckIcon size={14} />
-      </span>
-    );
-  if (state === 'locked')
-    return (
-      <span
-        aria-hidden="true"
-        className={cn(box, 'text-site-text-2 border-transparent')}
-      >
-        <LockIcon size={16} />
-      </span>
-    );
-  if (state === 'preview')
-    return (
-      <span
-        aria-hidden="true"
-        className={cn(box, 'text-site-link border-current')}
-      >
-        <PlayIcon size={12} />
-      </span>
-    );
-  return <span aria-hidden="true" className={cn(box, 'border-site-text-2')} />;
-}
-
-/** "← Back to …", or nothing without a page to go back to. */
-function BackLink({ href, children }: { href?: string; children: ReactNode }) {
-  const path = safeHref(href);
-  if (!path) return null;
-  return (
-    <SiteLink
-      href={path}
-      newTab={false}
-      className="text-site-link min-h-control inline-flex items-center gap-1 self-start text-sm font-semibold"
-      data-course-back=""
-    >
-      <span aria-hidden="true">←</span>
-      {children}
-    </SiteLink>
-  );
-}
-
-/**
- * A course's outline for a buyer: its modules, each lesson's state (done,
- * open, a free preview, or locked with the day it opens) and how far they
- * are, "3 of 12 done". Each lesson they can open is a link to its page; a
- * locked lesson is words only.
- */
-export function CourseOutline({
-  title,
-  modules,
-  backHref,
-  headingAs = 'h1',
-  labels,
-  locale,
-  className,
-}: {
-  /** The course's name. */
-  title: string;
-  /** Its modules and lessons, with each lesson's state, from the app. */
-  modules: readonly CourseOutlineModule[];
-  /** The creator's page, for Back to the page. */
-  backHref?: string;
-  /** The page heading's level: `h1` on a page of its own. */
-  headingAs?: 'h1' | 'h2';
-  labels?: Partial<CourseOutlineLabels>;
-  /** The locale for open dates; the page's language when unset. */
-  locale?: string;
-  className?: string;
-}) {
-  const words = usePageWords('courseOutline', labels);
-  const shownLocale = usePageLocale(locale);
-  const shown = cleanOutlineModules(modules);
-  const { done, total } = courseProgress(shown);
-  const subHeading = headingAs === 'h1' ? 'h2' : 'h3';
-  const percent = total ? Math.round((done / total) * 100) : 0;
-  return (
-    <section
-      data-course="outline"
-      className={cn('text-site-text flex flex-col gap-5', className)}
-    >
-      <div className="flex flex-col gap-2">
-        <SiteHeading as={headingAs} size="lg" className="break-words">
-          {title}
-        </SiteHeading>
-        {total > 0 ? (
-          <div className="flex flex-col gap-1.5" data-course-progress="">
-            <SiteText muted className="text-sm tabular-nums">
-              {fill(words.progress, { done, total })}
-            </SiteText>
-            <div
-              aria-hidden="true"
-              className="bg-site-surface-2 h-2 overflow-hidden rounded-full"
-            >
-              <div
-                className="bg-site-button h-full rounded-full"
-                style={{ width: `${percent}%` }}
-              />
-            </div>
-          </div>
-        ) : null}
-      </div>
-      {shown.length === 0 ? (
-        <SiteText muted className="text-sm" data-course-empty="">
-          {words.empty}
-        </SiteText>
-      ) : (
-        shown.map((module, m) => (
-          <div key={m} className="flex flex-col gap-2" data-course-module="">
-            <SiteHeading as={subHeading} size="sm" className="break-words">
-              {module.title}
-            </SiteHeading>
-            <ol className="m-0 flex list-none flex-col gap-1 p-0">
-              {module.lessons.map((lesson, l) => (
-                <OutlineLesson
-                  key={l}
-                  lesson={lesson}
-                  words={words}
-                  locale={shownLocale}
-                />
-              ))}
-            </ol>
-          </div>
-        ))
-      )}
-      <BackLink href={backHref}>{words.back}</BackLink>
-    </section>
-  );
-}
-
-/** One lesson's row: its mark, its title (a link when it opens) and a note. */
-function OutlineLesson({
-  lesson,
-  words,
-  locale,
-}: {
-  lesson: CourseLesson;
-  words: CourseOutlineLabels;
-  locale?: string;
-}) {
-  const state = lessonState(lesson.state);
-  const href = state === 'locked' ? undefined : sameSitePath(lesson.href);
-  const note =
-    state === 'locked'
-      ? opensLine(lesson.opensOn, locale, words)
-      : state === 'done'
-        ? words.done
-        : state === 'preview'
-          ? words.preview
-          : null;
-  const name = <span className="min-w-0 break-words">{lesson.title}</span>;
-  return (
-    <li
-      data-lesson-state={state}
-      className={cn(
-        'rounded-block-inner flex items-start gap-3 px-2 py-2',
-        lesson.current && 'bg-site-surface-2'
-      )}
-    >
-      <StateMark state={state} />
-      <div className="flex min-w-0 flex-1 flex-col">
-        {href ? (
-          <SiteLink
-            href={href}
-            newTab={false}
-            aria-current={lesson.current ? 'page' : undefined}
-            className="text-site-text min-h-control -my-2 inline-flex items-center font-semibold underline-offset-2 hover:underline"
-          >
-            {name}
-          </SiteLink>
-        ) : (
-          <span
-            className={cn(
-              'min-h-control -my-2 inline-flex items-center font-semibold',
-              state === 'locked' && 'text-site-text-2'
-            )}
-          >
-            {name}
-          </span>
-        )}
-        {note || filled(lesson.length) ? (
-          <span className="text-site-text-2 flex flex-wrap gap-x-2 text-sm">
-            {note ? <span data-lesson-note="">{note}</span> : null}
-            {filled(lesson.length) ? (
-              <span className="tabular-nums">{lesson.length}</span>
-            ) : null}
-          </span>
-        ) : null}
-      </div>
-    </li>
-  );
-}
 
 /** The lesson's video: a file the browser plays, or a link to another site. */
 export type LessonVideo =
@@ -411,34 +86,6 @@ export interface LessonFile {
   method?: 'post' | 'get';
 }
 
-/** A lesson next to this one, for the previous and next links. */
-export interface LessonLink {
-  title: string;
-  /** Its page: a path on this same site. */
-  href: string;
-}
-
-const FIELD_NAME = /^[\w.-]{1,64}$/;
-
-/** Hidden inputs with a safe name and a string value. */
-function HiddenFields({
-  fields,
-}: {
-  fields?: Readonly<Record<string, string>>;
-}) {
-  return (
-    <>
-      {Object.entries(fields ?? {})
-        .filter(
-          ([name, value]) => FIELD_NAME.test(name) && typeof value === 'string'
-        )
-        .map(([name, value]) => (
-          <input key={name} type="hidden" name={name} value={value} />
-        ))}
-    </>
-  );
-}
-
 /** The video files and captions that can play: safe addresses only. */
 function playable(video: LessonVideo | undefined) {
   if (!video || typeof video !== 'object') return null;
@@ -457,88 +104,259 @@ function playable(video: LessonVideo | undefined) {
   return { ...video, tracks };
 }
 
+/** Ask the creator: a link to where it's asked, or a small form right here. */
+export type LessonAsk =
+  | {
+      /** The page to ask on: a path on this same site, or an email link. */
+      href: string;
+    }
+  | {
+      /** Where the question posts as `question`: a path on this same site. */
+      action: string;
+      fields?: Readonly<Record<string, string>>;
+      /** What the app did with the last one. */
+      status?: 'idle' | 'sent' | 'error';
+      /** What was typed, to draw it again after an error. */
+      value?: string;
+    };
+
+/** The most letters of a question to the creator. */
+export const LESSON_ASK_MAX = 2000;
+
+function AskCreator({
+  ask,
+  words,
+}: {
+  ask: LessonAsk;
+  words: LessonPageLabels;
+}) {
+  if ('href' in ask)
+    return isSafeHref(ask.href) ? (
+      <SiteLinkButton
+        href={ask.href}
+        newTab={false}
+        variant="outline"
+        action="ask_creator"
+        className="max-w-full self-start"
+        data-lesson-ask=""
+      >
+        {words.ask}
+      </SiteLinkButton>
+    ) : null;
+  if (!sameSitePath(ask.action)) return null;
+  const status = ask.status ?? 'idle';
+  return (
+    <details
+      open={status !== 'idle'}
+      className="group/ask border-site-border rounded-block-inner min-w-0 border"
+      data-lesson-ask=""
+    >
+      <summary
+        className={cn(
+          'min-h-control-md rounded-block-inner flex cursor-pointer items-center justify-between gap-2 px-4 font-semibold',
+          NO_MARKER
+        )}
+      >
+        {words.ask}
+        <ChevronDownIcon
+          size={18}
+          className="flex-none group-open/ask:rotate-180 motion-safe:transition-transform"
+        />
+      </summary>
+      <div className="flex flex-col gap-3 px-4 pb-4">
+        <p role="status" className="m-0 text-sm font-semibold empty:sr-only">
+          {status === 'sent' ? words.askSent : null}
+        </p>
+        <CourseForm
+          action={ask.action}
+          fields={ask.fields}
+          className="flex flex-col gap-3"
+        >
+          <Field
+            label={words.askLabel}
+            name="question"
+            multiline
+            rows={4}
+            required
+            maxLength={LESSON_ASK_MAX}
+            hint={words.askHint}
+            defaultValue={status === 'sent' ? undefined : ask.value}
+            error={status === 'error' ? words.askError : undefined}
+          />
+          <SiteButton
+            type="submit"
+            variant="outline"
+            action="ask_creator"
+            className="self-start"
+          >
+            {words.askSend}
+          </SiteButton>
+        </CourseForm>
+      </div>
+    </details>
+  );
+}
+
+/** Old props of a locked lesson as the panel's reason. */
+const lockedInfo = (state: LessonState, opensOn?: string): ClosedInfo =>
+  state === 'ended'
+    ? { reason: 'access-ended' }
+    : { reason: 'opens', ...(opensOn ? { on: opensOn } : {}) };
+
 /**
- * One lesson for a buyer: its title, the video on the browser's own player
- * (with captions when given) or a link to watch it on another site, its
- * text, files to download, a Mark as done form, and links to the previous
- * and next lessons and back to the outline.
+ * One lesson for a buyer: its place in the course, its parts in the
+ * creator's order (text, video or sound, files, pictures, lines to tick, a
+ * question to check yourself, links), a Mark as done form, a way to ask the
+ * creator, and links to the previous and next lessons and back to the
+ * outline. `aside` holds the outline beside it on a wide screen, and under it
+ * on a phone.
  *
- * A locked lesson shows only its title and the day it opens: nothing of
- * the lesson reaches the page. A free preview has no progress form.
+ * A closed lesson (`closed`, or `state` locked or ended) shows only its
+ * title and why, with the one step that helps: nothing of the lesson reaches
+ * the page. A state it doesn't know is closed too. A free preview has no
+ * progress form, and with `buyHref` a way to get the whole course.
  */
 export function LessonPage({
   courseTitle,
   title,
+  position,
+  length,
+  optional = false,
   state = 'open',
+  closed,
   opensOn,
+  closesOn,
+  parts,
   video,
   text,
   files = [],
+  buyHref,
   doneAction,
   doneFields,
+  doneGoesOn = false,
+  doneAfterWatched,
+  ask,
   previous,
   next,
   outlineHref,
+  aside,
   headingAs = 'h1',
   labels,
+  closedLabels,
+  partsLabels,
   locale,
+  timeZone,
   className,
 }: {
   /** The course's name, above the lesson's. */
   courseTitle?: string;
   /** The lesson's name. */
   title: string;
+  /** Its place in the course, as lesson 3 of 24. */
+  position?: { n: number; total: number };
+  /** Written by the app, as "12 min". */
+  length?: string;
+  /** Doesn't count towards finishing the course. */
+  optional?: boolean;
   state?: LessonState;
+  /** Why it can't be opened: shown in place of the lesson. */
+  closed?: ClosedInfo;
   /** When a locked lesson opens, as an ISO date. */
   opensOn?: string;
+  /** The day the whole course closes, as an ISO date. */
+  closesOn?: string;
+  /** What's in it, in order. */
+  parts?: readonly LessonPart[];
+  /** One video over everything else; `parts` holds any number. */
   video?: LessonVideo;
-  /** The lesson's text, as rich text. */
+  /** The lesson's text, as rich text; `parts` holds any number. */
   text?: string;
   files?: readonly LessonFile[];
+  /** On a free preview, where to get the whole course. */
+  buyHref?: string;
   /**
    * Where Mark as done posts: a path on this same site. The form sends
    * `done` as "1" or "0" with `doneFields`. Without it there's no form.
    */
   doneAction?: string;
   doneFields?: Readonly<Record<string, string>>;
+  /** The app opens the next lesson after it: the button says so. */
+  doneGoesOn?: boolean;
+  /** Marks itself done after this share of it was watched, as 80. */
+  doneAfterWatched?: number;
+  ask?: LessonAsk;
   previous?: LessonLink;
   next?: LessonLink;
   /** The course's outline, for Back to the course. */
   outlineHref?: string;
+  /** Beside the lesson on a wide screen: `<CourseOutline side … />`. */
+  aside?: ReactNode;
   /** The page heading's level: `h1` on a page of its own. */
   headingAs?: 'h1' | 'h2';
   labels?: Partial<LessonPageLabels>;
-  /** The locale for the open date; the page's language when unset. */
+  closedLabels?: Partial<CourseClosedLabels>;
+  partsLabels?: Partial<LessonPartsLabels>;
+  /** The locale for dates; the page's language when unset. */
   locale?: string;
+  /** The course's time zone: a day with an hour is said on its clock. */
+  timeZone?: string;
   className?: string;
 }) {
   const words = usePageWords('lessonPage', labels);
+  const outlineWords = usePageWords('courseOutline');
   const shownLocale = usePageLocale(locale);
-  const shown = lessonState(state);
-  const locked = shown === 'locked';
-  const media = locked ? null : playable(video);
+  const shown = closed ? 'locked' : lessonState(state, 'locked');
+  const shut = shown === 'locked' || shown === 'ended';
+  const info = shut ? (closed ?? lockedInfo(shown, opensOn)) : undefined;
+  const media = shut ? null : playable(video);
   const poster =
     media?.kind === 'file' ? safeImageSource(media.poster ?? null) : null;
-  const shownFiles = locked
+  const shownFiles = shut
     ? []
     : (Array.isArray(files) ? files : []).filter(
         (file) => filled(file?.name) && !!sameSitePath(file.action)
       );
-  const doneTo =
-    locked || shown === 'preview' ? undefined : sameSitePath(doneAction);
+  const isPreview = shown === 'preview';
+  const doneTo = shut || isPreview ? undefined : sameSitePath(doneAction);
   const isDone = shown === 'done';
-  const prev =
-    previous && filled(previous.title)
-      ? sameSitePath(previous.href)
-      : undefined;
-  const after =
-    next && filled(next.title) ? sameSitePath(next.href) : undefined;
   const subHeading = headingAs === 'h1' ? 'h2' : 'h3';
-  return (
+  const closing = courseTime(
+    closesOn,
+    shownLocale,
+    timeZone,
+    outlineWords.zone
+  );
+  const facts = [
+    position && position.n > 0 && position.total >= position.n ? (
+      <span key="position">
+        {words.position
+          .replace('{n}', courseNumber(position.n, shownLocale))
+          .replace('{total}', courseNumber(position.total, shownLocale))}
+      </span>
+    ) : null,
+    filled(length) && !shut ? <span key="length">{length}</span> : null,
+    optional ? <span key="optional">{words.optional}</span> : null,
+  ].filter(Boolean);
+  const buyTo = isPreview && isSafeHref(buyHref) ? buyHref : undefined;
+  const watched =
+    typeof doneAfterWatched === 'number' &&
+    doneAfterWatched > 0 &&
+    !shut &&
+    !isPreview &&
+    !isDone
+      ? words.watched.replace(
+          '{percent}',
+          coursePercent(doneAfterWatched, shownLocale)
+        )
+      : null;
+  const article = (
     <article
       data-course="lesson"
       data-lesson-state={shown}
-      className={cn('text-site-text flex min-w-0 flex-col gap-5', className)}
+      className={cn(
+        'text-site-text flex min-w-0 flex-col gap-5',
+        aside ? undefined : className
+      )}
     >
       <div className="flex flex-col gap-1">
         {filled(courseTitle) ? (
@@ -549,6 +367,11 @@ export function LessonPage({
         <SiteHeading as={headingAs} size="lg" className="break-words">
           {title}
         </SiteHeading>
+        {facts.length ? (
+          <div className="text-site-text-2 flex flex-wrap gap-x-3 text-sm tabular-nums">
+            {facts}
+          </div>
+        ) : null}
         {isDone ? (
           <span
             className="text-site-text-2 inline-flex items-center gap-1.5 text-sm font-semibold"
@@ -557,28 +380,52 @@ export function LessonPage({
             <CheckIcon size={16} />
             {words.done}
           </span>
-        ) : shown === 'preview' ? (
+        ) : isPreview && !buyTo ? (
           <span className="text-site-link text-sm font-semibold">
             {words.preview}
           </span>
         ) : null}
       </div>
-      {locked ? (
-        <div
-          className="bg-site-surface-2 rounded-block-inner flex items-start gap-3 p-4"
-          data-lesson-locked=""
+      {closing && !shut ? (
+        <CoursePanel
+          icon={<ClockIcon size={22} />}
+          title={fillWords(outlineWords.closing, { date: closing })}
+          strong
+          data-course-closing=""
+        />
+      ) : null}
+      {buyTo ? (
+        <CoursePanel
+          icon={<PlayIcon size={22} />}
+          title={
+            filled(courseTitle)
+              ? fillWords(words.previewOf, { title: courseTitle })
+              : words.previewLine
+          }
+          data-lesson-buy=""
         >
-          <LockIcon size={20} className="text-site-text-2 mt-0.5 flex-none" />
-          <div className="flex flex-col gap-1">
-            <p className="m-0 font-semibold">{words.lockedTitle}</p>
-            <SiteText muted className="text-sm">
-              {opensLine(opensOn, shownLocale, {
-                opensOn: words.opensOn,
-                locked: words.opensLater,
-              })}
-            </SiteText>
-          </div>
-        </div>
+          <SiteLinkButton
+            href={buyTo}
+            newTab={false}
+            action="buy_from_preview"
+            className="mt-2 max-w-full self-start text-center"
+          >
+            {words.buy}
+          </SiteLinkButton>
+        </CoursePanel>
+      ) : null}
+      {info ? (
+        <ClosedPanel
+          closed={info}
+          labels={{
+            opensTitle: words.lockedTitle,
+            opensOn: words.opensOn,
+            opensLater: words.opensLater,
+            ...closedLabels,
+          }}
+          locale={shownLocale}
+          timeZone={timeZone}
+        />
       ) : null}
       {media?.kind === 'file' ? (
         <div className="bg-site-surface-2 rounded-block-inner aspect-video overflow-hidden">
@@ -619,7 +466,14 @@ export function LessonPage({
           {words.watch}
         </SiteLinkButton>
       ) : null}
-      {!locked && filled(text) ? <RichText text={text} headings /> : null}
+      {!shut && filled(text) ? <RichText text={text} headings /> : null}
+      {!shut && parts ? (
+        <LessonParts
+          parts={parts}
+          headingAs={subHeading}
+          labels={partsLabels}
+        />
+      ) : null}
       {shownFiles.length ? (
         <div className="flex flex-col gap-2" data-lesson-files="">
           <SiteHeading as={subHeading} size="sm">
@@ -640,7 +494,7 @@ export function LessonPage({
                     fullWidth
                     action="download"
                   >
-                    {fill(words.download, { name: file.name })}
+                    {fillWords(words.download, { name: file.name })}
                   </SiteButton>
                 </form>
                 {filled(file.size) ? (
@@ -653,6 +507,11 @@ export function LessonPage({
           </ul>
         </div>
       ) : null}
+      {watched ? (
+        <SiteText muted className="text-sm">
+          {watched}
+        </SiteText>
+      ) : null}
       {doneTo ? (
         <form method="post" action={doneTo} data-lesson-progress="">
           <HiddenFields fields={doneFields} />
@@ -660,60 +519,94 @@ export function LessonPage({
           <SiteButton
             type="submit"
             variant={isDone ? 'outline' : 'solid'}
+            size={parts ? 'lg' : 'md'}
             fullWidth
             action={isDone ? 'lesson_not_done' : 'lesson_done'}
           >
-            {isDone ? words.markNotDone : words.markDone}
+            {isDone
+              ? words.markNotDone
+              : doneGoesOn
+                ? words.doneGoOn
+                : words.markDone}
           </SiteButton>
         </form>
       ) : null}
-      {prev || after ? (
-        <nav
-          aria-label={words.lessons}
-          className="grid grid-cols-1 gap-2 sm:grid-cols-2"
-          data-lesson-nav=""
-        >
-          {prev ? (
-            <SiteLink
-              href={prev}
-              newTab={false}
-              rel="prev"
-              className="border-site-border rounded-block-inner text-site-text min-h-control flex min-w-0 items-center gap-2 border px-3 py-2 no-underline"
-            >
-              <ChevronLeftIcon
-                size={18}
-                className="flex-none rtl:-scale-x-100"
-              />
-              <span className="flex min-w-0 flex-col">
-                <span className="text-site-text-2 text-xs">
-                  {words.previous}
-                </span>
-                <span className="font-semibold break-words">
-                  {previous!.title}
-                </span>
-              </span>
-            </SiteLink>
-          ) : null}
-          {after ? (
-            <SiteLink
-              href={after}
-              newTab={false}
-              rel="next"
-              className="border-site-border rounded-block-inner text-site-text min-h-control flex min-w-0 items-center justify-end gap-2 border px-3 py-2 text-end no-underline sm:col-start-2"
-            >
-              <span className="flex min-w-0 flex-col">
-                <span className="text-site-text-2 text-xs">{words.next}</span>
-                <span className="font-semibold break-words">{next!.title}</span>
-              </span>
-              <ChevronRightIcon
-                size={18}
-                className="flex-none rtl:-scale-x-100"
-              />
-            </SiteLink>
-          ) : null}
-        </nav>
+      <CourseNeighbours previous={previous} next={next} words={words} />
+      {ask && !shut && !isPreview ? (
+        <AskCreator ask={ask} words={words} />
       ) : null}
-      <BackLink href={outlineHref}>{words.back}</BackLink>
+      <CourseBackLink href={outlineHref}>{words.back}</CourseBackLink>
     </article>
+  );
+  if (!aside) return article;
+  // The lesson comes first in the page, so a phone and a screen reader meet
+  // it before the outline; a wide screen puts the outline beside it.
+  return (
+    <div className={cn('@container min-w-0', className)}>
+      <div className="grid min-w-0 grid-cols-1 gap-8 @4xl:grid-cols-[minmax(0,1fr)_18rem] @4xl:gap-10">
+        {article}
+        <aside
+          aria-label={outlineWords.lessons}
+          className="border-site-border min-w-0 border-t pt-6 @4xl:border-s @4xl:border-t-0 @4xl:ps-6 @4xl:pt-0"
+          data-lesson-aside=""
+        >
+          {aside}
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+/* A page of its own that says why -------------------------------------- */
+
+/**
+ * A whole page that says why a course can't be opened: the access has
+ * ended or is paused, the course has closed, or the app couldn't check just
+ * now. For one lesson, pass `closed` to `<LessonPage>` instead, which keeps
+ * its neighbours.
+ */
+export function CourseClosed({
+  title,
+  closed,
+  backHref,
+  headingAs = 'h1',
+  labels,
+  locale,
+  timeZone,
+  className,
+}: {
+  /** The course's name, when the app knows it. */
+  title?: string;
+  closed: ClosedInfo;
+  /** The creator's page, for Back to the page. */
+  backHref?: string;
+  headingAs?: 'h1' | 'h2';
+  labels?: Partial<CourseClosedLabels>;
+  locale?: string;
+  timeZone?: string;
+  className?: string;
+}) {
+  const outline = usePageWords('courseOutline');
+  const named = filled(title);
+  return (
+    <section
+      data-course="closed"
+      className={cn('text-site-text flex min-w-0 flex-col gap-5', className)}
+    >
+      {named ? (
+        <SiteHeading as={headingAs} size="lg" className="break-words">
+          {title}
+        </SiteHeading>
+      ) : null}
+      <ClosedPanel
+        closed={closed}
+        // With no course to name, the reason is the page's heading.
+        titleAs={named ? 'p' : headingAs}
+        labels={labels}
+        locale={locale}
+        timeZone={timeZone}
+      />
+      <CourseBackLink href={backHref}>{outline.back}</CourseBackLink>
+    </section>
   );
 }

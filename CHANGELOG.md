@@ -4,6 +4,47 @@ What changed in each release of `@levuche/ui`, newest first. Each release
 pull request into `dev` adds its section here, with anything an app must
 change when it moves to that version.
 
+## Unreleased
+
+**An app must change:** nothing is required. To sell a course, give
+`CourseOutline` its `items` and `LessonPage` its `parts`, and draw
+`QuizPage`, `AssignmentPage` and `CourseClosed` on their own addresses
+(README, "A course is read on pages of its own"). An app with its own list
+of every `LessonState`, or of every kind of rich text run, meets five new
+states and a `code` run.
+
+### Added
+
+- `CourseOutline` takes `items`: sections, lessons, quizzes and assignments
+  on three levels, sections locked as a whole, the creator's own names for
+  the levels, optional and preview marks, what a locked step waits for, and
+  the hour it opens on the course's own clock. New states: started, waiting
+  for an answer, sent back, not passed yet, access ended. Go on with, what's
+  new, finished, days left to ask for a refund, how long it stays open, and
+  the day a course closes. Long outlines fold into their sections: 604
+  lessons read as a short list.
+- `LessonPage` takes `parts`, an ordered list: text, video or sound in the
+  app's player, PDFs and files, pictures, checklists, questions to check
+  yourself, links, other sites' players behind a press, code, boxed remarks
+  and links to other steps. Also `position`, `length`, `optional`, `closed`,
+  `closesOn`, `buyHref`, `doneGoesOn`, `doneAfterWatched`, `ask`, `aside`
+  and `timeZone`.
+- `QuizPage` and `AssignmentPage`: one page and one form each, with no
+  script, and their results.
+- `CourseClosed`: why a course can't be opened, in plain words with the one
+  step that helps.
+- `CourseCard` takes `facts` from the app: versions and prices, access,
+  refund rule, languages, captions, last update, trailer, places left and
+  the last day of a launch price.
+- Lesson text: tables, quotes, code and boxed remarks, up to 100,000
+  letters, read only with `lesson` on `RichText` and `parseRichText`.
+- `RetryIcon`, `InfoIcon` and `ChecklistIcon`.
+
+### Changed
+
+- `LessonPage` with a `state` it doesn't know is shut, not open.
+- A locked lesson's panel has a calendar mark where it had a lock.
+
 ## 0.32.9 (2026-12-28)
 
 Fixes (#576) found testing a live creator page, which runs no script.

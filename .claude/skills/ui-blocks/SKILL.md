@@ -1416,13 +1416,39 @@ PR; `storybook.levuche.com` follows `dev`.
   `sameSitePath`, and hidden `fields` keep names to `[\w.-]`. A state the
   page doesn't know reads as `paid`, and a refunded order gives nothing but
   the invoice.
-  The course pages (`CourseOutline`, `LessonPage` in
-  `organisms/course-area.tsx`, ui#202) follow the same rules: a lesson is
-  a link only to a `sameSitePath` and never when `locked`
-  (`cleanOutlineModules` drops its `href`), the video is a bare `<video
-controls playsInline preload="metadata">` (not `VideoFrame`, which is a
-  client component with its own play button), progress is a form posting
-  `done`, and a locked lesson draws nothing of the lesson but its name.
+  The course pages (`CourseOutline` in `organisms/course-outline.tsx`,
+  `LessonPage` and `CourseClosed` in `course-area.tsx`, `LessonParts`,
+  `QuizPage` and `AssignmentPage` in `quiz.tsx`; ui#202) follow the same
+  rules: a lesson is a link only to a `sameSitePath` and never when shut
+  (the cleaners in `system/course-outline.ts` drop its `href`), progress,
+  ticks, answers and questions are forms, and a closed lesson draws nothing
+  of the lesson but its name. What bit while building them:
+  - Two outline inputs, two answers to an unknown state: `modules` (old
+    pages) reads it as open, `items` and `LessonPage` as locked. Keep it so.
+  - A lesson's `parts` come from the app, so every kind goes through
+    `cleanLessonParts`; a new kind needs its name in `LESSON_PART_KINDS`, a
+    case there, one in `lesson-parts.tsx` and a sample in
+    `e2e/course-samples.ts` (a test compares the samples with the list).
+  - The player is the app's `<iframe>`, a slot: `noScriptProblems` lists it,
+    and the spec expects exactly those two lines. Anything else it lists is
+    a dead control.
+  - `<noscript>` draws only where the browser has scripts off. A page whose
+    CSP blocks scripts doesn't draw it, which is right: the frame still runs.
+  - The lesson-only rich text (tables, quotes, code, boxed remarks) sits
+    behind `lesson: true`. Never turn it on for other text: a bio with a `|`
+    or a `>` must stay as typed. Its patterns run on 100,000 letters, so
+    trim a line before a pattern with `\s*` at both ends (a spec times it).
+  - A number answer is a text box with `inputMode="decimal"`: a number box
+    refuses "3,5" where people write it so.
+  - Links and code in a notice-coloured box set `--site-link` and the text
+    colour themselves: the page's link colour is checked only on the page
+    and its cards.
+  - A day with no time is read in UTC; a moment says its hour only with the
+    course's `timeZone`, by the place's name (`courseMoment`).
+  - The sentences about access never say "lifetime", and `try-again` never
+    says someone hasn't bought it.
+  - `e2e/course-browser.spec.ts` measures every page at 320 to 1440 px;
+    `COURSE_SCREENS=<folder>` keeps a picture of each.
 - A selling block's sample needs its buy page: `appProps` gives `buyHref`
   to blocks whose `appOnly` has it, and `withBuyLinks(block, props)` (in
   `e2e/setting-samples.ts`) fills list items' `buyHref`/`yearlyBuyHref`.
