@@ -134,6 +134,22 @@ export const APP_DATA: Record<string, Record<string, unknown>> = {
       { title: 'Roasting and grinding', lessons: 4 },
       { title: 'Blends to keep', lessons: 5 },
     ],
+    // What a buyer reads before paying (made-up prices and dates).
+    facts: {
+      tiers: [
+        { name: 'The course', price: '$40', was: '$70' },
+        { name: 'With feedback', price: '$90', detail: 'Your work read' },
+        { name: 'With a call', price: '$310', soldOut: true },
+      ],
+      access: { kind: 'length', n: 12, unit: 'month' },
+      refund: { kind: 'days', n: 14 },
+      languages: ['en', 'hi'],
+      captions: [{ language: 'en' }, { language: 'hi', automatic: true }],
+      updated: '2026-12-01',
+      trailerHref: '/preview/spice/trailer',
+      placesLeft: 7,
+      priceEnds: '2027-01-15',
+    },
   },
   // The creator's own affiliate program, from the app (ui#430).
   'share-and-earn': {

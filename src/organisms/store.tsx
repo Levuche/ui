@@ -2,7 +2,15 @@ import { TitleWords } from '../molecules/highlighted-text';
 import { useId, type ReactNode } from 'react';
 import { Block, type BlockRootProps } from '../atoms/block';
 import type { SiteButtonVariant } from '../atoms/button';
-import { ClockIcon, PlayIcon, VideoIcon } from '../atoms/icons';
+import {
+  CalendarIcon,
+  ChatIcon,
+  ClockIcon,
+  GlobeIcon,
+  PlayIcon,
+  RetryIcon,
+  VideoIcon,
+} from '../atoms/icons';
 import { SiteLink } from '../atoms/link';
 import { Badge } from '../atoms/text';
 import { Thumb } from '../atoms/thumb';
@@ -22,11 +30,17 @@ import {
 import { WORDS_EN } from '../system/words/en';
 import { usePageLocale, usePageWords } from '../system/page-words';
 import { filled } from '../system/filled';
+import { courseMoment, coursePercent } from '../system/course-dates';
 import {
+  cleanCourseFacts,
   cleanCourseOutline,
+  courseLength,
+  languageNames,
   lessonCount,
   outlineShown,
+  type CourseFacts,
   type CourseModule,
+  type CourseTier,
 } from '../system/course';
 
 /* -------------------------------------------------------------- CourseCard */
@@ -42,9 +56,168 @@ export type CourseCardLabels = {
   more: string;
   /** The free lesson's link, as "Watch a free lesson". */
   preview: string;
+  /** Over the versions, as "Pick what you get". */
+  tiers: string;
+  /** The trailer's link. */
+  trailer: string;
+  /** Names the facts for a screen reader. */
+  facts: string;
+  /** How long it stays open; {length} is as "6 months". */
+  accessNoEnd: string;
+  accessBought: string;
+  accessOpened: string;
+  accessUntil: string;
+  /** The refund rule; {length} is as "14 days". */
+  refundBought: string;
+  refundOpened: string;
+  refundPercent: string;
+  refundNone: string;
+  /** {languages} is as "English and Hindi". */
+  languages: string;
+  captions: string;
+  captionsAutomatic: string;
+  updated: string;
+  placesLeft: string;
+  onePlace: string;
+  priceEnds: string;
 };
 
 export const COURSE_CARD_LABELS: CourseCardLabels = WORDS_EN.courseCard;
+
+/** The versions to buy: names, prices and what's in each. */
+function CourseTiers({
+  tiers,
+  words,
+  soldOut,
+}: {
+  tiers: readonly CourseTier[];
+  words: CourseCardLabels;
+  /** The words a closed sale says, the same as the card's button. */
+  soldOut: ReactNode;
+}) {
+  const id = useId();
+  return (
+    <div data-course-tiers="" className="flex flex-col gap-1.5 text-sm">
+      <p
+        id={id}
+        data-part="label"
+        className="text-site-text-2 m-0 font-semibold"
+        {...editable('labels.tiers')}
+      >
+        {words.tiers}
+      </p>
+      <ul
+        aria-labelledby={id}
+        className="m-0 flex list-none flex-col gap-1.5 p-0"
+      >
+        {tiers.map((tier, i) => (
+          // The price goes under the words where both don't fit.
+          <li
+            key={i}
+            className="border-site-border rounded-block-inner flex flex-wrap items-baseline gap-x-3 gap-y-1 border px-3 py-2"
+          >
+            <span className="flex min-w-0 flex-[1_1_8rem] flex-col">
+              <span className="font-semibold break-words">{tier.name}</span>
+              {tier.detail ? (
+                <span
+                  data-part="detail"
+                  className="text-site-text-2 break-words"
+                >
+                  {tier.detail}
+                </span>
+              ) : null}
+            </span>
+            {tier.soldOut ? (
+              <span
+                data-part="meta"
+                className="text-site-text-2 font-semibold"
+                {...editable('sellLabels.soldOut')}
+              >
+                {soldOut}
+              </span>
+            ) : (
+              <Price value={tier.price} was={tier.was} size="sm" />
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** What a buyer should know before paying, one short sentence to a line. */
+function courseFactLines(
+  facts: CourseFacts,
+  words: CourseCardLabels,
+  locale?: string
+): { key: string; icon: typeof ClockIcon; text: string }[] {
+  const { access, refund, languages, captions } = facts;
+  const date = (iso: string) => courseMoment(iso, locale)?.text ?? iso;
+  const lines: { key: string; icon: typeof ClockIcon; text: string }[] = [];
+  const add = (key: string, icon: typeof ClockIcon, text: string) =>
+    lines.push({ key, icon, text });
+  if (access?.kind === 'no_end') add('access', ClockIcon, words.accessNoEnd);
+  if (access?.kind === 'until')
+    add(
+      'access',
+      ClockIcon,
+      words.accessUntil.replace('{date}', date(access.on))
+    );
+  if (access?.kind === 'length')
+    add(
+      'access',
+      ClockIcon,
+      (access.from === 'first_opened'
+        ? words.accessOpened
+        : words.accessBought
+      ).replace('{length}', courseLength(access.n, access.unit, locale))
+    );
+  if (refund?.kind === 'none') add('refund', RetryIcon, words.refundNone);
+  if (refund?.kind === 'own') add('refund', RetryIcon, refund.words);
+  if (refund?.kind === 'days') {
+    const { maxOpenedPercent } = refund;
+    add(
+      'refund',
+      RetryIcon,
+      (maxOpenedPercent !== undefined
+        ? words.refundPercent.replace(
+            '{percent}',
+            coursePercent(maxOpenedPercent, locale)
+          )
+        : refund.from === 'first_opened'
+          ? words.refundOpened
+          : words.refundBought
+      ).replace('{length}', courseLength(refund.n, 'day', locale))
+    );
+  }
+  if (languages)
+    add(
+      'languages',
+      GlobeIcon,
+      words.languages.replace('{languages}', languageNames(languages, locale))
+    );
+  for (const automatic of [false, true]) {
+    const some = (captions ?? [])
+      .filter((one) => Boolean(one.automatic) === automatic)
+      .map((one) => one.language);
+    if (some.length)
+      add(
+        automatic ? 'captions-automatic' : 'captions',
+        ChatIcon,
+        (automatic ? words.captionsAutomatic : words.captions).replace(
+          '{languages}',
+          languageNames(some, locale)
+        )
+      );
+  }
+  if (facts.updated)
+    add(
+      'updated',
+      CalendarIcon,
+      words.updated.replace('{date}', date(facts.updated))
+    );
+  return lines;
+}
 
 /**
  * A course: its picture, title, how many lessons, how long, the price and a
@@ -52,6 +225,10 @@ export const COURSE_CARD_LABELS: CourseCardLabels = WORDS_EN.courseCard;
  * so "₹499" or "Free" show as written. With `outline` (from the app) it
  * lists the first modules and their lessons, then "And {n} more"; with
  * `previewHref` a link to a free lesson sits above the price (ui#201).
+ * `facts`, also from the app, adds the versions to buy, the trailer, and
+ * what a buyer should know first: how long it stays open, the refund rule,
+ * languages and captions, the last update, places left and the last day of
+ * a launch price.
  */
 export function CourseCard({
   title,
@@ -66,6 +243,7 @@ export function CourseCard({
   was,
   href,
   outline,
+  facts,
   previewHref,
   sell,
   sellState,
@@ -106,6 +284,8 @@ export function CourseCard({
      * with their lessons, then "And {n} more".
      */
     outline?: CourseModule[];
+    /** What the app tells a buyer before paying (never typed). */
+    facts?: CourseFacts;
     /** A free lesson to watch before buying. */
     previewHref?: string;
     labels?: Partial<CourseCardLabels>;
@@ -113,6 +293,7 @@ export function CourseCard({
     headingAs?: HeadingTag;
   }) {
   const words = usePageWords('courseCard', labels);
+  const sellWords = usePageWords('sell', sellLabels);
   const language = usePageLocale();
   const count = (n: number) =>
     new Intl.NumberFormat(language ?? 'en-US').format(n);
@@ -123,6 +304,23 @@ export function CourseCard({
   const fromProduct = sellJson(sell) ? 'sell' : undefined;
   const { modules, more } = outlineShown(cleanCourseOutline(outline));
   const insideId = useId();
+  const known = cleanCourseFacts(facts);
+  const { tiers, trailerHref, placesLeft, priceEnds } = known;
+  const lines = courseFactLines(known, words, language);
+  const urgent = [
+    priceEnds
+      ? words.priceEnds.replace(
+          '{date}',
+          courseMoment(priceEnds, language)?.text ?? priceEnds
+        )
+      : null,
+    // None left is the sold out state's to say.
+    placesLeft
+      ? placesLeft === 1
+        ? words.onePlace
+        : words.placesLeft.replace('{n}', count(placesLeft))
+      : null,
+  ].filter(filled);
   return (
     <Block as="article" name="course-card" {...root}>
       <ItemHead
@@ -182,6 +380,43 @@ export function CourseCard({
           ) : null}
         </div>
       ) : null}
+      {tiers ? (
+        <CourseTiers tiers={tiers} words={words} soldOut={sellWords.soldOut} />
+      ) : null}
+      {lines.length ? (
+        <ul
+          data-course-facts=""
+          aria-label={words.facts}
+          className="m-0 flex list-none flex-col gap-1.5 p-0 text-sm"
+        >
+          {lines.map(({ key, icon: Icon, text }) => (
+            <li
+              key={key}
+              data-fact={key}
+              className="text-site-text-2 flex items-start gap-2"
+            >
+              <Icon size={16} className="mt-0.5 flex-none" />
+              <span data-part="meta" className="min-w-0 break-words">
+                {text}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {trailerHref ? (
+        <SiteLink
+          href={trailerHref}
+          newTab={newTab}
+          action="watch_trailer"
+          data-part="link"
+          className="text-site-link min-h-control inline-flex items-center gap-1.5 self-start text-sm font-semibold underline-offset-4 hover:underline"
+        >
+          <VideoIcon size={16} />
+          <span data-part="label" {...editable('labels.trailer')}>
+            {words.trailer}
+          </span>
+        </SiteLink>
+      ) : null}
       {filled(previewHref) ? (
         <SiteLink
           href={previewHref}
@@ -237,6 +472,17 @@ export function CourseCard({
           edit={{ save: 'saveLabel', value: 'price', was: 'was' }}
         />
       </div>
+      {urgent.length ? (
+        <p
+          data-course-urgent=""
+          data-part="meta"
+          className="text-site-text m-0 flex flex-wrap gap-x-3 text-sm font-semibold"
+        >
+          {urgent.map((line) => (
+            <span key={line}>{line}</span>
+          ))}
+        </p>
+      ) : null}
       <SellButton
         edit={{ href: 'href', sell: 'sell' }}
         href={href}

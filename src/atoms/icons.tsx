@@ -324,3 +324,22 @@ export const SparkIcon = (p: IconProps) => (
     <path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" />
   </Svg>
 );
+/** Once more: a quiz to try again, work sent back. */
+export const RetryIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4 12a8 8 0 1 0 2.6-5.9" />
+    <path d="M4 3v5h5" />
+  </Svg>
+);
+export const InfoIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 11v5M12 7.5v.01" />
+  </Svg>
+);
+export const ChecklistIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M3 6l1.5 1.5L7 5M3 13l1.5 1.5L7 12M3 20l1.5 1.5L7 19" />
+    <path d="M11 6h10M11 13h10M11 20h10" />
+  </Svg>
+);

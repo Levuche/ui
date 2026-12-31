@@ -7,17 +7,23 @@ import type { EditMarks } from '../system/edit';
 import {
   inlineWords,
   markRichBlocks,
+  type MarkedBlock,
   type MarkedInline,
   type MarkedLine,
 } from '../system/highlight';
 import { isSafeHref } from '../system/href';
 import { autoDir } from '../system/language';
+import { usePageWords } from '../system/page-words';
 import {
   anchorId,
   parseRichText,
   RICH_SIZE_EM,
   richFontFamily,
+  type CalloutTone,
+  type LessonRichBlock,
+  type RichLine,
   type RichLineStyle,
+  type TableAlign,
 } from '../system/rich-text';
 import { HIGHLIGHT_CLASS, HIGHLIGHT_IN_TEXT_CLASS } from './highlighted-text';
 
@@ -43,6 +49,16 @@ function inline(nodes: MarkedInline[], inMark = false): ReactNode[] {
           <em key={i} className={cn(HIGHLIGHT_CLASS, HIGHLIGHT_IN_TEXT_CLASS)}>
             {inline(node.children, true)}
           </em>
+        );
+      case 'code':
+        return (
+          <code
+            key={i}
+            dir="ltr"
+            className="bg-site-surface-2 text-site-text rounded-[0.3em] px-[0.3em] py-[0.1em] font-mono text-[0.9em] [overflow-wrap:anywhere]"
+          >
+            {inline(node.children, inMark)}
+          </code>
         );
       case 'u':
         return (
@@ -138,6 +154,129 @@ function lineStyle(style: RichLineStyle) {
   };
 }
 
+const ALIGN: Record<TableAlign, string> = {
+  start: 'text-start',
+  center: 'text-center',
+  end: 'text-end',
+};
+
+/**
+ * A lesson's table. A wide one scrolls sideways in its own box, which takes
+ * focus so the keyboard can move it; the page itself never scrolls.
+ */
+function RichTable({
+  table,
+}: {
+  table: Extract<LessonRichBlock, { type: 'table' }>;
+}) {
+  const words = usePageWords('lessonText');
+  const headed = table.head.some((cell) => lineWords(cell).trim() !== '');
+  return (
+    <div
+      role="region"
+      aria-label={words.table}
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a box that scrolls must take focus (WCAG 2.1.1)
+      tabIndex={0}
+      className="border-site-border rounded-block-inner max-w-full overflow-x-auto border"
+      data-rich-table=""
+    >
+      <table className="w-full border-collapse text-sm">
+        {headed ? (
+          <thead className="bg-site-surface-2">
+            <tr>
+              {table.head.map((cell, c) => (
+                <th
+                  key={c}
+                  scope="col"
+                  className={cn(
+                    'min-w-24 px-3 py-2 align-bottom font-bold',
+                    ALIGN[table.align[c] ?? 'start']
+                  )}
+                  {...linesDir([cell])}
+                >
+                  {inline(cell)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+        ) : null}
+        <tbody>
+          {table.rows.map((row, r) => (
+            <tr key={r} className="border-site-border border-t">
+              {row.map((cell, c) => (
+                <td
+                  key={c}
+                  className={cn(
+                    'min-w-24 px-3 py-2 align-top',
+                    ALIGN[table.align[c] ?? 'start']
+                  )}
+                  {...linesDir([cell])}
+                >
+                  {inline(cell)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** A lesson's code, as typed: always left to right, in a box that scrolls. */
+function RichCode({ code, language }: { code: string; language?: string }) {
+  const words = usePageWords('lessonText');
+  return (
+    <div
+      className="border-site-border bg-site-surface rounded-block-inner overflow-hidden border"
+      data-rich-code=""
+    >
+      {language ? (
+        <p className="border-site-border text-site-text-2 m-0 border-b px-3 py-1.5 text-xs font-semibold">
+          {language}
+        </p>
+      ) : null}
+      <pre
+        dir="ltr"
+        role="region"
+        aria-label={words.code}
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a box that scrolls must take focus (WCAG 2.1.1)
+        tabIndex={0}
+        className="m-0 overflow-x-auto p-3 text-start font-mono text-sm leading-relaxed"
+      >
+        <code>{code}</code>
+      </pre>
+    </div>
+  );
+}
+
+/** A boxed remark, with what it is in words, never by its colour alone. */
+function RichCallout({ tone, rows }: { tone: CalloutTone; rows: RichLine[] }) {
+  const words = usePageWords('lessonText');
+  return (
+    <div
+      role="note"
+      aria-label={words[tone]}
+      className={cn(
+        // A link in it takes the box's own ink: the page's link colour is only
+        // checked on the page and its cards.
+        'rounded-block-inner flex flex-col gap-1 border-s-4 px-4 py-3 [--site-link:currentColor]',
+        tone === 'warning'
+          ? 'bg-site-notice text-site-on-notice border-current'
+          : 'bg-site-surface-2 text-site-text border-site-button'
+      )}
+      data-rich-callout={tone}
+    >
+      <p aria-hidden="true" className="m-0 text-sm font-bold">
+        {words[tone]}
+      </p>
+      <p className="m-0" {...linesDir(rows)}>
+        {lines(rows)}
+      </p>
+    </div>
+  );
+}
+
 /**
  * A creator's text with bold, italic, links and lists (see rich-text.ts for
  * the format), drawn as React elements. Nothing in it is ever read as HTML,
@@ -154,6 +293,7 @@ export function RichText({
   headings = false,
   maxLength,
   highlight,
+  lesson = false,
 }: {
   text: string | null | undefined;
   /** `inside` keeps bullets with centred or end-aligned text. */
@@ -175,11 +315,15 @@ export function RichText({
    * markRichBlocks). Left out, the text draws exactly as before.
    */
   highlight?: string | null;
+  /**
+   * Reads a lesson's text: tables, quotes, code and boxed remarks too, up to
+   * LESSON_TEXT_MAX_LENGTH letters. `highlight` isn't read with it.
+   */
+  lesson?: boolean;
 }) {
-  const blocks = markRichBlocks(
-    parseRichText(text, { headings, maxLength }),
-    highlight
-  );
+  const blocks: (MarkedBlock | LessonRichBlock)[] = lesson
+    ? parseRichText(text, { headings, maxLength, lesson })
+    : markRichBlocks(parseRichText(text, { headings, maxLength }), highlight);
   // Two headings with the same words get -2, -3… so each id stays unique.
   const ids = new Map<string, number>();
   const headingId = (line: MarkedLine) => {
@@ -227,6 +371,23 @@ export function RichText({
             </p>
           );
         }
+        if (block.type === 'table') return <RichTable key={i} table={block} />;
+        if (block.type === 'code')
+          return (
+            <RichCode key={i} code={block.code} language={block.language} />
+          );
+        if (block.type === 'callout')
+          return <RichCallout key={i} tone={block.tone} rows={block.lines} />;
+        if (block.type === 'quote')
+          return (
+            <blockquote
+              key={i}
+              className="border-site-button text-site-text-2 m-0 border-s-4 ps-4 italic"
+              {...linesDir(block.lines)}
+            >
+              <p className="m-0">{lines(block.lines)}</p>
+            </blockquote>
+          );
         const items = block.items.map((item, at) => (
           <li key={at} className="m-0" {...linesDir([item])}>
             {inline(item)}

@@ -1431,7 +1431,13 @@ page says what it sells: no `data-sell`, no item ids.
   `COURSE_OUTLINE_SHOWN` under "What's inside", then "And {n} more"
   (`cleanCourseOutline` drops a module with no title or a lesson count that
   isn't a whole number). `previewHref`, a setting, links to a free lesson
-  ("Watch a free lesson") above the price.
+  ("Watch a free lesson") above the price. `facts`, also from the app, adds
+  what a buyer should read first: up to `MOST_COURSE_TIERS` versions with
+  their prices, how long it stays open, the refund rule as one sentence,
+  languages and captions (automatic ones apart), the last update, the
+  trailer, places left and the last day of a launch price. A fact it can't
+  read is left out whole (`cleanCourseFacts`), so a refund rule never shows
+  without its limit. The app draws the page again once `priceEnds` passes.
 - `renderBuy` draws your own control in the block's place; it gets the
   `href` too.
 - `PackCheckout` is for the app's own pages: its registry entry carries
@@ -1633,26 +1639,64 @@ are drawn by the app with two organisms. Neither runs a script or writes
   the buy page's time list); with `to`, it asks to confirm the new time
   with a plain form and Pick another time.
 
-A course is read on two more pages, drawn the same way (ui#202, in
-`organisms/course-area.tsx`):
+A course is read on pages of its own, drawn the same way (ui#202). The app
+decides who may open what; these only make sure a shut step can't be a
+link and that nothing of it reaches the page.
 
-- `CourseOutline`, the body of the course's own page: its `title`, "{done}
-  of {total} done" with a bar (free previews don't count), then each of
-  `modules` with its lessons. A lesson's `state` is `open`, `done`,
-  `preview` ("Free preview") or `locked` ("Opens on {date}" from
-  `opensOn`, or "Locked"); every lesson but a locked one is a link to its
-  same-site `href`, and `current` marks the one the buyer is on.
-  `cleanOutlineModules` and `courseProgress` are what it draws from.
-- `LessonPage`, the body of one lesson: the course and lesson names, the
-  video (`video.kind: 'file'` is the browser's own player with
-  `controls playsinline preload="metadata"` and its caption `tracks`;
-  `kind: 'link'` is "Watch the video" on another site), `text` as rich
-  text, `files` as download forms like the order page's, Mark as done (a
-  form posting `done=1` or `done=0` with `doneFields` to the same-site
-  `doneAction`), `previous` and `next` lessons and Back to the course
-  (`outlineHref`). A `locked` lesson shows its name and the day it opens,
-  and nothing else of the lesson reaches the page; a `preview` has no
-  progress form.
+- `CourseOutline` (`organisms/course-outline.tsx`), the course's own page:
+  its `title`, "{done} of {total} done" with a bar, and its steps. `items`
+  is a tree of sections, lessons, quizzes and assignments on up to three
+  levels; `modules` is the older two-level list and still works. A lesson's
+  `state` is `open`, `started`, `done`, `waiting`, `sent-back`, `failed`,
+  `locked`, `ended` or `preview`, each with a mark and words of its own; in
+  `items` a state it doesn't know is locked. `why`, `after` and `opensOn`
+  say what a locked one waits for, and a section with `locked` locks all in
+  it. `levelNames` are the creator's ("Week"), `timeZone` puts an hour
+  beside a day, on the course's own clock. Optional lessons and free
+  previews don't count towards the bar; `progress` is the app's own count.
+  More than `OUTLINE_OPEN_LESSONS` lessons fold into their sections with
+  the learner's own open, and a run of more than `OUTLINE_LONG_RUN` with no
+  section is cut into "Lessons 1 to 25", so 600 lessons read as a short
+  list. `goOn`, `news`, `finished`, `refund`, `access` and `closesOn` each
+  add a line or a panel; `side` draws it small, beside a lesson.
+- `LessonPage` (`organisms/course-area.tsx`), one lesson: names, `position`
+  ("Lesson 3 of 24"), `parts` in the creator's order, Mark as done (a form
+  posting `done=1` or `done=0` with `doneFields` to the same-site
+  `doneAction`), `ask` (a link, or a small form posting `question`),
+  previous, next and Back to the course. `aside` holds the outline: beside
+  the lesson from 56rem of room, under it on a phone. With `closed`, or a
+  `state` of `locked` or `ended`, it shows the name, why, and the one step
+  that helps, and nothing of the lesson. A `preview` with `buyHref` offers
+  the whole course. The older `video`, `text` and `files` still work.
+- `LessonParts` draws the parts: `text`, `video` and `audio` (the app's own
+  `player` frame, with its title, length, "Automatic captions", a
+  transcript that folds open and a line for a browser with scripts off),
+  `pdf` and `file`, `picture`, `checklist` (posts `tick` for each line),
+  `question` (posts `q.<id>`; its `mark` is drawn once it's answered),
+  `embed` (another site's player, loaded on a press), `link`, `code_text`,
+  `callout` and `item_ref`. `cleanLessonParts` leaves out a part with an
+  unsafe address or of a kind it doesn't know.
+- `CourseClosed`, a page of its own that says why a course can't be opened,
+  from `CLOSED_REASONS`. `try-again` is for when the app couldn't check: it
+  never says someone hasn't bought it.
+- `QuizPage` (`organisms/quiz.tsx`): every question on one page and in one
+  form, each answer posted as `q.<question id>`; Save for later posts
+  `save=1` beside them. With `result` it shows the score, passed or not in
+  words, each answer and its mark, and the right answers only when the app
+  sends them. `AssignmentPage`: what to do, example files, words or a link
+  to hand in (`text`, `link`), then waiting, sent back with a note, or
+  approved, with earlier versions folded under it.
+
+A lesson's text is the rich text format with more in it, read only with
+`lesson` on (`<RichText lesson>`, `parseRichText(text, { lesson: true })`):
+tables (`| a | b |` over `|---|---|`), quotes (`> `), code (three
+backticks, or one around words), and boxed remarks (`> [!note]`, `[!tip]`,
+`[!warning]`), up to `LESSON_TEXT_MAX_LENGTH` letters. It's drawn as React
+elements like the rest, never as HTML, and text elsewhere reads as before.
+
+The course pages' words are the page words `courseOutline`, `lessonPage`,
+`lessonText`, `lessonParts`, `courseClosed`, `quizQuestion`, `quizPage` and
+`assignmentPage`.
 
 Their words are the page words `buySummary`, `orderSummary`,
 `orderDetails` and `orderChange`, in every page language.
@@ -2374,22 +2418,22 @@ Left empty, a title draws exactly as typed.
 
 ## What's in it
 
-| Group       | Blocks                                                                                                                                                                                                                                                                                                                                         |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Theme, look | `CreatorTheme`, `siteThemeStyle`, `isSafeColor`, `isSafeFont`, `SITE_FONTS`, `siteFontStack`, `fontFaceCss`, `contrastIssues`, `fixContrast`, `Block`, `withBlockLook`, `BlockLook`                                                                                                                                                            |
-| Atoms       | `SiteButton`, `SiteLinkButton`, `SiteLink`, `SiteHeading`, `SiteText`, `Badge`, `Ribbon`, `Thumb`, `Avatar`, `SiteInput`, `Skeleton`, `ProgressBar`, icons                                                                                                                                                                                     |
-| Molecules   | `SiteSection`, `ItemHead`, `LinkTile`, `Price`, `Rating`, `CheckList`, `Field`, `EmailForm`, `CopyButton`, `PlayFrame`, `ConsentCover`, `SiteDialog`, `Segmented`, `ChoiceChips`, `CountUp`, `DaysLeft`, `StatList`, `Sparkline`, `LiveData`, `AudioBar`, `SellButton`, `BuyLink`, `SaleSplit`, `MessageComposer`, `AddToCalendar`, `ItemList` |
-| Page        | `SitePage`, `SiteGrid`, `CreatorFooter`, `PolicyPage`, `MapCard`, `QrCode`, `TextStrip`                                                                                                                                                                                                                                                        |
-| Profile     | `CreatorHeader`, `SocialIcons`, `SocialCard`, `SaveContact`, `LocalTime`                                                                                                                                                                                                                                                                       |
-| Links       | `ActionCard`, `LinkList`, `FeaturedLink`, `LockedLink`, `LinkCard`, `LogoTile`, `LinkChip`, `AppBadges`                                                                                                                                                                                                                                        |
-| Selling     | `FeaturedPack`, `PackRow`, `PackGrid`, `BuyButton`, `PackCheckout`, `CourseCard`, `PricingTable`, `CreditPack`, `SlotPicker`, `TopPicks`, `BuySummary`, `BuyTimes`, `OrderSummary`, `CourseOutline`, `LessonPage`, `AccessRequest`, `BuyerAccount`, `SubscriptionManage`, `MembersArea`                                                        |
-| Offers      | `BookingCard`, `BookingEmbed`, `ServiceCard`, `ShareAndEarn`, `MembershipCard`, `LeadMagnet`, `TipJar`, `DiscountCode`, `Countdown`, `EventCard`, `Collection`                                                                                                                                                                                 |
-| Trust       | `Testimonials`, `FaqList`, `LogoStrip`, `MediaKit`, `StatsRow`, `Timeline`, `GoalTracker`, `ProgressList`                                                                                                                                                                                                                                      |
-| Text        | `SectionHeading`, `TextBlock`, `QuoteBlock`, `Spacer`, `RichText`                                                                                                                                                                                                                                                                              |
-| Media       | `YouTubeVideo`, `ReelGrid`, `ImageGrid`, `SiteImage`, `ImageCarousel`, `TileGallery`, `VideoTile`, `BeforeAfter`, `SpotifyEmbed`, `SoundCloudEmbed`, `AppleMusicEmbed`, `DeezerEmbed`, `AmazonMusicEmbed`, `TikTokVideo`, `InstagramPost`, `LinkEmbed`, `AudioPlayer`, `PodcastEpisodes`                                                       |
-| Forms       | `NewsletterBand`, `ContactForm`, `FormSection`, `MessageCard`                                                                                                                                                                                                                                                                                  |
-| Feeds       | `LatestVideos`, `LatestPosts`, `LiveStatus`, `EventList`, `ReviewSummary`, `NowPlaying`                                                                                                                                                                                                                                                        |
-| Developer   | `GitHubProfile`, `ContributionGraph`, `RepoCard`, `RepoList`, `PackageStats`, `TechStack`                                                                                                                                                                                                                                                      |
+| Group       | Blocks                                                                                                                                                                                                                                                                                                                                               |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Theme, look | `CreatorTheme`, `siteThemeStyle`, `isSafeColor`, `isSafeFont`, `SITE_FONTS`, `siteFontStack`, `fontFaceCss`, `contrastIssues`, `fixContrast`, `Block`, `withBlockLook`, `BlockLook`                                                                                                                                                                  |
+| Atoms       | `SiteButton`, `SiteLinkButton`, `SiteLink`, `SiteHeading`, `SiteText`, `Badge`, `Ribbon`, `Thumb`, `Avatar`, `SiteInput`, `Skeleton`, `ProgressBar`, icons                                                                                                                                                                                           |
+| Molecules   | `SiteSection`, `ItemHead`, `LinkTile`, `Price`, `Rating`, `CheckList`, `Field`, `EmailForm`, `CopyButton`, `PlayFrame`, `ConsentCover`, `SiteDialog`, `Segmented`, `ChoiceChips`, `CountUp`, `DaysLeft`, `StatList`, `Sparkline`, `LiveData`, `AudioBar`, `SellButton`, `BuyLink`, `SaleSplit`, `MessageComposer`, `AddToCalendar`, `ItemList`       |
+| Page        | `SitePage`, `SiteGrid`, `CreatorFooter`, `PolicyPage`, `MapCard`, `QrCode`, `TextStrip`                                                                                                                                                                                                                                                              |
+| Profile     | `CreatorHeader`, `SocialIcons`, `SocialCard`, `SaveContact`, `LocalTime`                                                                                                                                                                                                                                                                             |
+| Links       | `ActionCard`, `LinkList`, `FeaturedLink`, `LockedLink`, `LinkCard`, `LogoTile`, `LinkChip`, `AppBadges`                                                                                                                                                                                                                                              |
+| Selling     | `FeaturedPack`, `PackRow`, `PackGrid`, `BuyButton`, `PackCheckout`, `CourseCard`, `PricingTable`, `CreditPack`, `SlotPicker`, `TopPicks`, `BuySummary`, `BuyTimes`, `OrderSummary`, `CourseOutline`, `LessonPage`, `LessonParts`, `QuizPage`, `AssignmentPage`, `CourseClosed`, `AccessRequest`, `BuyerAccount`, `SubscriptionManage`, `MembersArea` |
+| Offers      | `BookingCard`, `BookingEmbed`, `ServiceCard`, `ShareAndEarn`, `MembershipCard`, `LeadMagnet`, `TipJar`, `DiscountCode`, `Countdown`, `EventCard`, `Collection`                                                                                                                                                                                       |
+| Trust       | `Testimonials`, `FaqList`, `LogoStrip`, `MediaKit`, `StatsRow`, `Timeline`, `GoalTracker`, `ProgressList`                                                                                                                                                                                                                                            |
+| Text        | `SectionHeading`, `TextBlock`, `QuoteBlock`, `Spacer`, `RichText`                                                                                                                                                                                                                                                                                    |
+| Media       | `YouTubeVideo`, `ReelGrid`, `ImageGrid`, `SiteImage`, `ImageCarousel`, `TileGallery`, `VideoTile`, `BeforeAfter`, `SpotifyEmbed`, `SoundCloudEmbed`, `AppleMusicEmbed`, `DeezerEmbed`, `AmazonMusicEmbed`, `TikTokVideo`, `InstagramPost`, `LinkEmbed`, `AudioPlayer`, `PodcastEpisodes`                                                             |
+| Forms       | `NewsletterBand`, `ContactForm`, `FormSection`, `MessageCard`                                                                                                                                                                                                                                                                                        |
+| Feeds       | `LatestVideos`, `LatestPosts`, `LiveStatus`, `EventList`, `ReviewSummary`, `NowPlaying`                                                                                                                                                                                                                                                              |
+| Developer   | `GitHubProfile`, `ContributionGraph`, `RepoCard`, `RepoList`, `PackageStats`, `TechStack`                                                                                                                                                                                                                                                            |
 
 `BLOCKS` in the registry lists every block with its group, so this table
 is a summary; the registry is the full list.

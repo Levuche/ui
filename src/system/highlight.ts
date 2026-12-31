@@ -141,7 +141,7 @@ export function isPlainRuns(runs: HighlightRun[]): boolean {
 export type MarkedInline =
   | { type: 'text'; text: string }
   | {
-      type: 'strong' | 'em' | 'del' | 'mark' | 'u' | 'hl';
+      type: 'strong' | 'em' | 'del' | 'mark' | 'u' | 'hl' | 'code';
       children: MarkedInline[];
     }
   | { type: 'link'; href: string; children: MarkedInline[] }
